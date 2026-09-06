@@ -1,5 +1,7 @@
 "use client";
 
+import { forgetSession, rememberSession } from "./session-history";
+
 import type {
   Citation,
   DiagnosticSession,
@@ -28,10 +30,9 @@ export interface ProcedurePayload {
  * The backend is a separate service/repo. Point this at wherever it is
  * running — see `.env.example`.
  */
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000").replace(
-  /\/$/,
-  "",
-);
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000"
+).replace(/\/$/, "");
 export const API_CONTRACT_VERSION = "2026-09-01";
 
 function tokenKey(sessionId: string): string {
@@ -93,6 +94,8 @@ async function request<T>(
   ) {
     throw new ApiError("api_contract_mismatch", 502);
   }
+  const sessionPayload = payload as Partial<SessionPayload>;
+  if (sessionPayload.session) rememberSession(sessionPayload.session);
   return payload;
 }
 
@@ -102,13 +105,26 @@ export const api = {
       method: "POST",
       json: { complaint },
     });
-    if (!payload.sessionAccessToken) throw new ApiError("session_token_missing", 502);
+    if (!payload.sessionAccessToken)
+      throw new ApiError("session_token_missing", 502);
     rememberSessionToken(payload.session.id, payload.sessionAccessToken);
     return payload;
   },
 
   getSession: (id: string) =>
     request<SessionPayload>(`/api/sessions/${id}`, { sessionId: id }),
+
+  deleteSession: async (id: string) => {
+    try {
+      await request<void>(`/api/sessions/${id}`, {
+        method: "DELETE",
+        sessionId: id,
+      });
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 404)) throw error;
+    }
+    forgetSession(id);
+  },
 
   patchVehicle: (id: string, patch: Record<string, unknown>) =>
     request<SessionPayload>(`/api/sessions/${id}/vehicle`, {

@@ -13,6 +13,8 @@ import { EvidenceUploader } from "@/components/evidence/EvidenceUploader";
 import { MissingDetailsForm } from "@/components/vehicle/MissingDetailsForm";
 import { VehicleStage } from "@/components/vehicle/VehicleStage";
 import { api, type SessionPayload } from "@/lib/client/api";
+import { downloadSessionReport } from "@/lib/client/session-report";
+import { OutcomeRecorder } from "@/components/repair/OutcomeRecorder";
 import type { VisualFocus } from "@/types";
 
 export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
@@ -28,7 +30,8 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
         if (!cancelled) setPayload(result);
       })
       .catch(() => {
-        if (!cancelled) setError("Session not found. Start a new one from the home page.");
+        if (!cancelled)
+          setError("Session not found. Start a new one from the home page.");
       });
     return () => {
       cancelled = true;
@@ -68,13 +71,25 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="label-caps">Diagnostic workspace</p>
+        <button
+          className="btn-secondary"
+          onClick={() => downloadSessionReport(payload)}
+        >
+          Download handoff report
+        </button>
+      </div>
       <ProgressRail progress={update.progress} />
 
       <SafetyGateBanner gates={update.safetyGates} />
 
       <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr]">
         <div className="space-y-6">
-          <VehicleStage focus={focus} caption={session.complaint || undefined} />
+          <VehicleStage
+            focus={focus}
+            caption={session.complaint || undefined}
+          />
 
           {update.nextQuestion ? (
             <QuestionCard
@@ -83,16 +98,23 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
               busy={busy}
               onAnswer={(value, freeText) =>
                 void run(() =>
-                  api.answer(sessionId, update.nextQuestion!.id, value, freeText),
+                  api.answer(
+                    sessionId,
+                    update.nextQuestion!.id,
+                    value,
+                    freeText,
+                  ),
                 )
               }
             />
           ) : (
             <section className="panel p-5">
-              <h2 className="text-base font-semibold">Interview complete</h2>
+              <h2 className="text-base font-semibold">
+                No further interview questions
+              </h2>
               <p className="mt-1 text-sm text-shop-muted">
-                Every question that would change the ranking has been answered.
-                What is left is measurement.
+                Review the current assessment and any blocking conditions before
+                continuing. You can add evidence or download a handoff report.
               </p>
             </section>
           )}
@@ -150,7 +172,9 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
           <EvidenceUploader
             evidence={session.evidence}
             busy={busy}
-            onSubmit={(item) => void run(() => api.addEvidence(sessionId, item))}
+            onSubmit={(item) =>
+              void run(() => api.addEvidence(sessionId, item))
+            }
           />
         </div>
 
@@ -172,6 +196,22 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
       </div>
 
       <CitationList citations={update.citations} />
+
+      <details className="panel p-5">
+        <summary className="cursor-pointer text-sm font-semibold">
+          Record the session outcome
+        </summary>
+        <div className="mt-4">
+          <OutcomeRecorder
+            outcome={session.outcome}
+            performedTestIds={session.outcome?.performedTestIds ?? []}
+            busy={busy}
+            onSubmit={(outcome) =>
+              void run(() => api.recordOutcome(sessionId, outcome))
+            }
+          />
+        </div>
+      </details>
 
       {error ? (
         <p role="alert" className="text-sm text-danger">

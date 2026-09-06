@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 /**
  * The full MVP journey in scripted mode, with zero credentials configured.
@@ -15,18 +16,26 @@ import { expect, test, type Page } from "@playwright/test";
 async function identifyVehicle(page: Page) {
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "What are we working on?" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "What are we working on?" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: /Toyota Land Cruiser/ }).click();
 
-  await expect(page.getByRole("heading", { name: "Which series?" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Which series?" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: /80 Series/ }).click();
 
-  await expect(page.getByRole("heading", { name: "Trim or sub-model" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Trim or sub-model" }),
+  ).toBeVisible();
   await page
     .getByRole("button", { name: "I don't know — keep it unresolved" })
     .click();
 
-  await expect(page.getByRole("heading", { name: "Which diesel engine?" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Which diesel engine?" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: /1HD-T/ }).click();
 
   // Deliberately skip every optional applicability field so the specification
@@ -56,15 +65,21 @@ async function answer(page: Page, prompt: RegExp, option: string) {
 }
 
 test.describe("Cruiser Copilot MVP journey", () => {
-  test("runs identification through outcome without credentials", async ({ page }) => {
+  test("runs identification through outcome without credentials", async ({
+    page,
+  }) => {
     await identifyVehicle(page);
 
     // 1. One question at a time, with a visible reason for asking it.
     const questionCard = page.getByRole("region", { name: "Current question" });
     await expect(questionCard).toBeVisible();
     await expect(questionCard.getByRole("heading")).toHaveCount(1);
-    await questionCard.getByRole("button", { name: "Why this question?" }).click();
-    await expect(questionCard.getByText(/decides|separates|because|which/i).first()).toBeVisible();
+    await questionCard
+      .getByRole("button", { name: "Why this question?" })
+      .click();
+    await expect(
+      questionCard.getByText(/decides|separates|because|which/i).first(),
+    ).toBeVisible();
 
     // 2. Interview.
     await answer(page, /What is the Land Cruiser doing\?/, "Hard to start");
@@ -73,13 +88,17 @@ test.describe("Cruiser Copilot MVP journey", () => {
     await answer(page, /smoke/i, "White");
 
     // 3. Ranked hypotheses, explicitly not probabilities.
-    const hypotheses = page.getByRole("region", { name: "Ranked possibilities" });
+    const hypotheses = page.getByRole("region", {
+      name: "Ranked possibilities",
+    });
     await expect(hypotheses).toBeVisible();
     await expect(hypotheses.getByText(/not probabilities/i)).toBeVisible();
     await expect(hypotheses.getByRole("meter").first()).toBeVisible();
 
     // 4. Exactly one recommended next test.
-    const nextTest = page.getByRole("region", { name: "Recommended next test" });
+    const nextTest = page.getByRole("region", {
+      name: "Recommended next test",
+    });
     await expect(nextTest).toBeVisible();
 
     // 5. A surfaced source conflict with the applicability reason.
@@ -94,6 +113,27 @@ test.describe("Cruiser Copilot MVP journey", () => {
     await expect(page.getByText(/Official \(OEM\)/i).first()).toBeVisible();
     await expect(page.getByText(/Community/i).first()).toBeVisible();
 
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download handoff report" }).click();
+    const download = await downloadPromise;
+    const report = await readFile((await download.path())!, "utf8");
+    expect(report).toContain("DIAGNOSTIC HANDOFF");
+    expect(report).toContain("Specification: LOCKED");
+    const currentSessionUrl = page.url();
+    const currentId = new URL(currentSessionUrl).pathname.split("/").pop();
+    const token = await page.evaluate(
+      (id) => localStorage.getItem(`cruiser-copilot:session:${id}`),
+      currentId,
+    );
+    expect(token).toBeTruthy();
+    expect(report).not.toContain(token!);
+    await page.getByRole("link", { name: "Saved sessions" }).click();
+    await expect(
+      page.getByRole("heading", { name: /Hard to start when cold/ }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Resume", exact: true }).click();
+    await expect(page).toHaveURL(currentSessionUrl);
+
     // 8. A measurement is stored but explicitly not interpreted.
     const evidence = page.getByRole("region", { name: "Add evidence" });
     await evidence.getByRole("tab", { name: /Measurement/ }).click();
@@ -105,7 +145,9 @@ test.describe("Cruiser Copilot MVP journey", () => {
 
     await expect(page.getByText(/0\.9 mm/).first()).toBeVisible();
     await expect(
-      page.getByText(/cannot be interpreted|not be compared against any value/i).first(),
+      page
+        .getByText(/cannot be interpreted|not be compared against any value/i)
+        .first(),
     ).toBeVisible();
 
     // 9. A guided repair step, with OEM and community content separated.
@@ -120,12 +162,16 @@ test.describe("Cruiser Copilot MVP journey", () => {
     const firstStep = page.getByRole("checkbox").first();
     await firstStep.check();
     await expect(firstStep).toBeChecked();
-    await expect(page.getByText(/Community tip — not a Toyota instruction/).first()).toBeVisible();
+    await expect(
+      page.getByText(/Community tip — not a Toyota instruction/).first(),
+    ).toBeVisible();
 
     // 10. The outcome is recorded.
     const outcome = page.getByRole("region", { name: "Record the outcome" });
     await outcome.getByText("Improved, not fixed").click();
-    await outcome.getByLabel("Notes").fill("Timing not adjusted; no verified specification available.");
+    await outcome
+      .getByLabel("Notes")
+      .fill("Timing not adjusted; no verified specification available.");
     await outcome.getByRole("button", { name: "Record outcome" }).click();
     await expect(page.getByText(/Outcome recorded/i)).toBeVisible();
   });
@@ -141,7 +187,9 @@ test.describe("Cruiser Copilot MVP journey", () => {
 
   test("is fully usable with reduced motion", async ({ page }) => {
     await identifyVehicle(page);
-    await expect(page.getByRole("region", { name: "Current question" })).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Current question" }),
+    ).toBeVisible();
     // The stage always states the current view in text, never by animation alone.
     await expect(page.getByText("Live vehicle map").first()).toBeVisible();
   });

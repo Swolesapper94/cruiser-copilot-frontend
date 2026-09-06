@@ -83,6 +83,19 @@ contract version; the client stops with `api_contract_mismatch` instead of
 rendering a response from an incompatible backend. When that version changes,
 update the mirror and both contract constants together.
 
+## Review and pilot workspace
+
+`/review` provides extraction import, a state-filtered queue, claims beside their
+source passages, vehicle scope, duplicate warnings, review decisions and history.
+Enter the backend `INGESTION_ADMIN_TOKEN`; it is held in component memory only.
+No administrator credential is bundled or stored in browser storage.
+
+`/garage` resumes sessions created in this browser. The backend must use persistent
+session storage to retain them across restarts. Cross-device accounts are not yet
+implemented. Sessions can be deleted and a plain-text technician handoff can be
+downloaded from the diagnostic workspace. The download contains diagnostic data
+but never session access tokens.
+
 ## Safety
 
 This tool assists a competent person; it does not replace one. Diesel

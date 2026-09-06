@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import "./globals.css";
 import { Disclaimer } from "@/components/Disclaimer";
 
@@ -21,7 +22,10 @@ export default function RootLayout({
         <div className="mx-auto flex min-h-dvh w-full max-w-[1380px] flex-col px-4 pb-16 pt-5 sm:px-7">
           <header className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[#292b29] pb-5">
             <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 place-items-center rounded-lg border border-[#5b4a33] bg-[#191712] font-mono text-xs font-bold text-practical" aria-hidden>
+              <span
+                className="grid h-9 w-9 place-items-center rounded-lg border border-[#5b4a33] bg-[#191712] font-mono text-xs font-bold text-practical"
+                aria-hidden
+              >
                 CC
               </span>
               <div>
@@ -33,7 +37,20 @@ export default function RootLayout({
                 </p>
               </div>
             </div>
-            <p className="label-caps">Vehicle → symptom → evidence</p>
+            <nav
+              className="flex flex-wrap items-center gap-4 text-xs text-shop-muted"
+              aria-label="Main navigation"
+            >
+              <Link href="/" className="hover:text-shop-text">
+                New diagnosis
+              </Link>
+              <Link href="/garage" className="hover:text-shop-text">
+                Saved sessions
+              </Link>
+              <Link href="/review" className="hover:text-shop-text">
+                Evidence review
+              </Link>
+            </nav>
           </header>
 
           <main className="flex-1">{children}</main>
