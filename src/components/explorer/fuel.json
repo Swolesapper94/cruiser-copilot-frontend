@@ -1,0 +1,2322 @@
+{
+  "version": "lc80.fuel.1",
+  "engine": "1HD-T",
+  "status": "reference-only",
+  "vehicleMatched": false,
+  "settings": {
+    "visual": "Engine off and cool. Look only. If fuel is leaking, do not start or drive. Never feel for a leak.",
+    "shop": "Workshop only. Isolate and depressurise before disturbing lines. Never loosen a running engine’s injection pipes.",
+    "electric": "Auto electrician. Verify voltage, connector face and circuit first. Isolate the circuit for resistance tests. Keep ignition sources away from fuel.",
+    "bench": "Injection specialist only. Use a guarded calibrated tester. Keep hands away from spray. Suspected injection injuries need emergency care.",
+    "clean": "Clean diesel workshop. Keep each needle with its own body and keep each stack identified by cylinder. Protect lapped faces."
+  },
+  "symptoms": {
+    "start": "Hard starting",
+    "stop": "Cranks but will not fire",
+    "stall": "Stalls or loses prime",
+    "power": "Low power",
+    "idle": "Rough idle",
+    "smoke": "Excess smoke",
+    "leak": "Fuel leak or odour",
+    "gauge": "Wrong level reading",
+    "lamp": "Warning lamp or buzzer",
+    "cold": "Cold-weather restriction",
+    "service": "After service",
+    "noise": "Knock or vibration",
+    "fill": "Difficult filling"
+  },
+  "options": {
+    "model": [
+      "HDJ81V-RNMEX",
+      "HDJ81V-RNPEX",
+      "HDJ81V-RNPGX"
+    ],
+    "market": [
+      "Europe",
+      "Other market"
+    ],
+    "bacs": [
+      "BACS fitted",
+      "Without BACS"
+    ],
+    "hac": [
+      "HAC fitted",
+      "Without HAC"
+    ],
+    "acsd": [
+      "ACSD fitted",
+      "Without ACSD"
+    ],
+    "volts": [
+      "12 V solenoid",
+      "24 V solenoid"
+    ],
+    "engine": [
+      "1HD-T · RM172E",
+      "Other engine / revised system"
+    ],
+    "chassis": [
+      "HDJ80",
+      "HDJ81V",
+      "Other chassis"
+    ],
+    "tanks": [
+      "Main only",
+      "Main + factory sub",
+      "Modified tank system"
+    ],
+    "heater": [
+      "Heater fitted",
+      "No heater"
+    ],
+    "cluster": [
+      "With tachometer",
+      "Without tachometer"
+    ],
+    "transmission": [
+      "Manual",
+      "Automatic"
+    ],
+    "nozzle": [
+      "New nozzle",
+      "Used nozzle",
+      "Different holder / unknown conversion"
+    ]
+  },
+  "optionalParts": {
+    "tanks:1": [
+      "tank.sub",
+      "tank.subBands",
+      "tank.subTube",
+      "tank.subHose",
+      "tank.subSender",
+      "tank.subPlug"
+    ],
+    "heater:0": [
+      "filter.heater",
+      "filter.vacuum",
+      "filter.relay",
+      "filter.fuses"
+    ],
+    "chassis:0": [
+      "filter.relay",
+      "filter.fuses"
+    ]
+  },
+  "checks": {
+    "shell": {
+      "name": "Shell, mount and shield survey",
+      "setting": "visual",
+      "tool": "Light and inspection mirror",
+      "observe": "Check for impact, cracks, wet seams, loose mountings and displaced cushions. Identify the tank and protector before interpreting any fastener callout.",
+      "caution": "BO-96 covers multiple powertrains. An electric pump in that drawing does not establish diesel fitment.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-96",
+          "pdfPage": 811
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-97",
+          "pdfPage": 812
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-98",
+          "pdfPage": 813
+        }
+      ],
+      "requires": []
+    },
+    "fill": {
+      "name": "Filler and vent continuity",
+      "setting": "visual",
+      "tool": "Visual trace",
+      "observe": "Follow the neck, lower joint, breather and valve. Note loose hoses, damage, wet joints or kinks. Compare full-tank and refuelling symptoms.",
+      "caution": "Do not pressurise the tank. No valve cracking pressure is established here.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-96",
+          "pdfPage": 811
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-97",
+          "pdfPage": 812
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-98",
+          "pdfPage": 813
+        }
+      ],
+      "requires": []
+    },
+    "drain": {
+      "name": "Drain and flange seals",
+      "setting": "shop",
+      "tool": "Clean dry inspection and matching drawing",
+      "observe": "Distinguish seepage at the plug from a trail down the tank wall. Verify the correct new gasket at each opened joint.",
+      "caution": "Main drain values must not be transferred to the sub tank.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-96",
+          "pdfPage": 811
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-97",
+          "pdfPage": 812
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-98",
+          "pdfPage": 813
+        }
+      ],
+      "requires": []
+    },
+    "auxiliary": {
+      "name": "Sub-tank hardware and routing",
+      "setting": "shop",
+      "tool": "Dual-tank diagram and fitted line trace",
+      "observe": "Identify the separate tube, sender, drain, bands and filler branch. Check each for damage or seepage. Trace switching hardware against the fitted parts list.",
+      "caution": "Transfer logic and aftermarket capacities require a vehicle-specific supplement.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-97",
+          "pdfPage": 812
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-98",
+          "pdfPage": 813
+        }
+      ],
+      "requires": [
+        "tanks:1"
+      ]
+    },
+    "mainLevel": {
+      "name": "Main sender sweep",
+      "setting": "electric",
+      "tool": "Ohmmeter and float datum diagram",
+      "observe": "Compare resistance at full and empty using the main connector and float datum. Look for dropouts across travel.",
+      "caution": "Endpoint readings are approximate. Check connector identity.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-57",
+          "pdfPage": 610
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-58",
+          "pdfPage": 611
+        }
+      ],
+      "requires": []
+    },
+    "mainMeter": {
+      "name": "Main receiver and harness",
+      "setting": "electric",
+      "tool": "Meter and specified test load",
+      "observe": "An open sender circuit should indicate empty. With the prescribed test load the needle moves toward full after settling. Check the receiver network for this cluster.",
+      "caution": "Do not substitute a short for the specified load.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-57",
+          "pdfPage": 610
+        }
+      ],
+      "requires": []
+    },
+    "auxLevel": {
+      "name": "Sub sender sweep",
+      "setting": "electric",
+      "tool": "Ohmmeter and sub float diagram",
+      "observe": "Compare endpoints using the sub sender terminals and float heights. Check for interrupted travel.",
+      "caution": "Use the sub gauge circuit only.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-59",
+          "pdfPage": 612
+        }
+      ],
+      "requires": [
+        "tanks:1"
+      ]
+    },
+    "auxMeter": {
+      "name": "Sub receiver and harness",
+      "setting": "electric",
+      "tool": "Meter and specified test load",
+      "observe": "Check empty indication on open circuit and movement toward full with the correct load. Confirm accessory versus combination meter.",
+      "caution": "Verify the fitted cluster.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-58",
+          "pdfPage": 611
+        }
+      ],
+      "requires": [
+        "tanks:1"
+      ]
+    },
+    "low": {
+      "name": "Low-level indicator",
+      "setting": "electric",
+      "tool": "Warning lamp and sender circuit test",
+      "observe": "Separate the harness lamp response from the delayed dry-switch response. The sender warning element should extinguish the test lamp when immersed per the manual.",
+      "caution": "Specialist fuel-safe test area only.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-59",
+          "pdfPage": 612
+        }
+      ],
+      "requires": []
+    },
+    "trace": {
+      "name": "Suction and return line survey",
+      "setting": "visual",
+      "tool": "Light, routing diagram and hose joint detail",
+      "observe": "Trace both directions. Look for flattened tubes, hard or split hose ends, wet connections and displaced clips. Identify supply and return before judging flow.",
+      "caution": "A dry suction joint can still admit air. BO-98 clip dimensions apply to the illustrated connection only.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-2",
+          "pdfPage": 141
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-98",
+          "pdfPage": 813
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-6",
+          "pdfPage": 17
+        }
+      ],
+      "requires": []
+    },
+    "prime": {
+      "name": "Prime and supply isolation",
+      "setting": "shop",
+      "tool": "Hand primer and controlled low-pressure supply comparison",
+      "observe": "Record resistance while priming, how long prime holds and whether starting changes. A shop can compare with a clean supply at tank level, then isolate the filter and each hose.",
+      "caution": "A bypass changes several variables. Do not condemn the pump from a primer response.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-5",
+          "pdfPage": 144
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-6",
+          "pdfPage": 17
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-11",
+          "pdfPage": 22
+        }
+      ],
+      "requires": []
+    },
+    "element": {
+      "name": "Element seating and restriction",
+      "setting": "shop",
+      "tool": "Filter wrench, seat inspection and service record",
+      "observe": "Check the correct element, clean sealing face and single wetted gasket. Verify hand seating from first contact, recovery of primer resistance and absence of leaks.",
+      "caution": "No replacement interval or differential-pressure threshold is inferred.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-4",
+          "pdfPage": 143
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-5",
+          "pdfPage": 144
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-11",
+          "pdfPage": 22
+        }
+      ],
+      "requires": []
+    },
+    "water": {
+      "name": "Sedimenter and lower seal",
+      "setting": "shop",
+      "tool": "Safe sample vessel and drain inspection",
+      "observe": "Check for separated water and debris. Inspect the cock and float housing for seepage. The replacement switch seal is fuel-wetted and installed by hand.",
+      "caution": "A lamp alone cannot distinguish water from a wiring fault.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-4",
+          "pdfPage": 143
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-5",
+          "pdfPage": 144
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-60",
+          "pdfPage": 613
+        }
+      ],
+      "requires": []
+    },
+    "float": {
+      "name": "Water switch continuity",
+      "setting": "electric",
+      "tool": "Isolated ohmmeter",
+      "observe": "Compare float down and float up. A correct switch directs attention to the connector and vehicle circuit.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-60",
+          "pdfPage": 613
+        }
+      ],
+      "requires": []
+    },
+    "alarm": {
+      "name": "Filter lamp and buzzer",
+      "setting": "electric",
+      "tool": "Vehicle wiring diagram and buzzer test",
+      "observe": "Check the lamp and buzzer together under the manual’s charge-fuse test condition. Test buzzer polarity separately before blaming the float.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-60",
+          "pdfPage": 613
+        }
+      ],
+      "requires": []
+    },
+    "heater": {
+      "name": "Heater element resistance",
+      "setting": "electric",
+      "tool": "Vacuum source, gauge and low-ohms meter",
+      "observe": "Measure the specified terminal to body with vacuum applied and at the stated temperature. Compensate for lead resistance.",
+      "caution": "Use the printed mmHg datum. The vacuum conversion in the switch paragraph is suspect.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-7",
+          "pdfPage": 146
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-9",
+          "pdfPage": 326
+        }
+      ],
+      "requires": [
+        "heater:0"
+      ]
+    },
+    "vacuum": {
+      "name": "Vacuum switch transition",
+      "setting": "electric",
+      "tool": "Vacuum gauge and continuity meter",
+      "observe": "Compare terminal-to-body continuity at rest and under specified vacuum. Check the element separately if switching is correct.",
+      "caution": "The manual treats switch and heater as one service assembly.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-7",
+          "pdfPage": 146
+        }
+      ],
+      "requires": [
+        "heater:0"
+      ]
+    },
+    "relay": {
+      "name": "Relay coil and contacts",
+      "setting": "electric",
+      "tool": "Isolated continuity and correctly rated relay test",
+      "observe": "Separate coil continuity from contact operation. Confirm contacts close under rated excitation and reopen when released.",
+      "caution": "HDJ80 heater diagram only. Never infer HDJ81V wiring from this row.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-6",
+          "pdfPage": 145
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-8",
+          "pdfPage": 147
+        }
+      ],
+      "requires": [
+        "heater:0",
+        "chassis:0"
+      ]
+    },
+    "circuit": {
+      "name": "Heater power branches",
+      "setting": "electric",
+      "tool": "Vehicle wiring diagram",
+      "observe": "Distinguish ignition control feed, dedicated heater fuse, relay and body return. Identify the main link by market before testing.",
+      "caution": "No fuse substitution. Confirm local wiring and actual supply voltage.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-6",
+          "pdfPage": 145
+        }
+      ],
+      "requires": [
+        "heater:0",
+        "chassis:0"
+      ]
+    },
+    "fittings": {
+      "name": "Inlet versus metered return",
+      "setting": "shop",
+      "tool": "Pump port identification",
+      "observe": "Check that the OUT-marked orificed fitting is on the return and the distinct inlet is in its proper port. Confirm hoses were not crossed during service.",
+      "caution": "Inlet and outlet torque references conflict. Neither value is selected.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-11",
+          "pdfPage": 22
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-2",
+          "pdfPage": 141
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-92",
+          "pdfPage": 231
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-20",
+          "pdfPage": 337
+        }
+      ],
+      "requires": []
+    },
+    "spill": {
+      "name": "Overflow and return routing",
+      "setting": "shop",
+      "tool": "Low-pressure circuit trace",
+      "observe": "Check for trapped hoses, leakage and obstruction from the overflow fitting and leak-off pipe to the tank. Separate pump return faults from individual nozzle leakage.",
+      "caution": "Use the matched pump bench plan for flow. No generic installed return limit.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-2",
+          "pdfPage": 141
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-26",
+          "pdfPage": 165
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-98",
+          "pdfPage": 813
+        }
+      ],
+      "requires": []
+    },
+    "pipe": {
+      "name": "Individual high-pressure pipe",
+      "setting": "shop",
+      "tool": "Depressurised inspection and cylinder record",
+      "observe": "Identify each cylinder first. Inspect each pipe and union for cracks, seating damage, fretting and incorrect routing. Keep both ends identified.",
+      "caution": "Use the 1HD-T row. A fitting torque is not a test pressure. Never crack a line to locate a running misfire.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-6",
+          "pdfPage": 17
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-16",
+          "pdfPage": 155
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-26",
+          "pdfPage": 165
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-94",
+          "pdfPage": 233
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-20",
+          "pdfPage": 337
+        }
+      ],
+      "requires": []
+    },
+    "order": {
+      "name": "Delivery order and cylinder identity",
+      "setting": "shop",
+      "tool": "Outlet drawing, injection order and physical trace",
+      "observe": "Verify the head orientation against FU-41 and trace both ends of every fitted pipe. Keep A–F site marks separate from cylinder numbers.",
+      "caution": "Rendered bends are schematic. Do not route pipes from the model.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-41",
+          "pdfPage": 180
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-11",
+          "pdfPage": 328
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-16",
+          "pdfPage": 155
+        }
+      ],
+      "requires": []
+    },
+    "leakoff": {
+      "name": "Leak-off stack and hose",
+      "setting": "shop",
+      "tool": "Leakage manifold and union inspection",
+      "observe": "Identify the hollow bolts and fresh gasket pair at each holder. Distinguish a damp banjo joint from a high-pressure seat or leaking hose.",
+      "caution": "Check for leakage after service under workshop controls.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-16",
+          "pdfPage": 155
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-26",
+          "pdfPage": 165
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-20",
+          "pdfPage": 337
+        }
+      ],
+      "requires": []
+    },
+    "seating": {
+      "name": "Seat, clamp and outer seal",
+      "setting": "shop",
+      "tool": "Holder bore and clamp inspection",
+      "observe": "Verify renewed seats and O-rings, clean bores, washer orientation and clamp retention. Preserve cylinder order.",
+      "caution": "The clamp bolt, leakage bolt and retaining nut have different functions.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-16",
+          "pdfPage": 155
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-17",
+          "pdfPage": 156
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-26",
+          "pdfPage": 165
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-20",
+          "pdfPage": 337
+        }
+      ],
+      "requires": []
+    },
+    "tip": {
+      "name": "Needle tip and body seat",
+      "setting": "clean",
+      "tool": "Clean diesel, magnification and visual inspection",
+      "observe": "Look for burnt or corroded seats, tip damage, corrosion and carbon. Separate removable deposits from permanent damage.",
+      "caution": "Protect lapped surfaces. A damaged matched pair needs specialist replacement.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-18",
+          "pdfPage": 157
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-19",
+          "pdfPage": 158
+        }
+      ],
+      "requires": []
+    },
+    "slide": {
+      "name": "Needle free return",
+      "setting": "clean",
+      "tool": "Clean matched nozzle pair",
+      "observe": "Check gravity return at the specified inclination and projection. Repeat at several rotational positions. Motion should be smooth under the needle’s own weight.",
+      "caution": "Inspect for assembly distortion before interpreting a sticking needle.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-19",
+          "pdfPage": 158
+        }
+      ],
+      "requires": []
+    },
+    "drips": {
+      "name": "Static nozzle leakage",
+      "setting": "bench",
+      "tool": "Guarded hand tester and timer",
+      "observe": "Use a pressure BELOW the measured No. 1 opening point. Watch the tip and retaining nut separately for the full interval.",
+      "caution": "The pressure figure is an offset below opening, never an absolute target.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-17",
+          "pdfPage": 156
+        }
+      ],
+      "requires": []
+    },
+    "pattern": {
+      "name": "Spray and shudder",
+      "setting": "bench",
+      "tool": "Guarded nozzle tester and spray enclosure",
+      "observe": "Observe the pattern during shudder at a cadence appropriate to nozzle history. Compare with the FU-17 illustrated good and faulty sprays.",
+      "caution": "Cadence is tester strokes per minute. Use the new or used row only after identification.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-17",
+          "pdfPage": 156
+        }
+      ],
+      "requires": []
+    },
+    "stack": {
+      "name": "Stack alignment and nut load",
+      "setting": "clean",
+      "tool": "Clean fixture and calibrated torque tool",
+      "observe": "Align holder, distance piece and body passages using the straight pins. Check assembly order, correct shim locations and nut load.",
+      "caution": "Excess retaining load can distort the nozzle and bind its needle.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-18",
+          "pdfPage": 157
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-22",
+          "pdfPage": 161
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-23",
+          "pdfPage": 162
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-24",
+          "pdfPage": 163
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-20",
+          "pdfPage": 337
+        }
+      ],
+      "requires": []
+    },
+    "lift": {
+      "name": "Needle pre-lift",
+      "setting": "clean",
+      "tool": "Dial indicator, surface plate and nozzle fixture",
+      "observe": "Measure both fixture stacks independently after zeroing. Subtract the nozzle-side reading ℓ2 from holder-side ℓ1. A thicker capsule shim reduces lift.",
+      "caution": "Reference heights are not independent pass limits. The spring shim controls a different quantity.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-20",
+          "pdfPage": 159
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-21",
+          "pdfPage": 160
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-22",
+          "pdfPage": 161
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-10",
+          "pdfPage": 327
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-11",
+          "pdfPage": 328
+        }
+      ],
+      "requires": []
+    },
+    "second": {
+      "name": "No. 2 capsule inspection",
+      "setting": "bench",
+      "tool": "Guarded tester and capsule fixture",
+      "observe": "Only the special zero-pre-lift inspection stack applies. No. 1 spring and its shim are omitted. Read at the start of pressure drop and check for post-injection drips.",
+      "caution": "Not a second pop reading on a fully assembled injector. Verify the capsule plug is restored before the full-stack check.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-22",
+          "pdfPage": 161
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-23",
+          "pdfPage": 162
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-24",
+          "pdfPage": 163
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-10",
+          "pdfPage": 327
+        }
+      ],
+      "requires": []
+    },
+    "first": {
+      "name": "No. 1 opening pressure",
+      "setting": "bench",
+      "tool": "Guarded tester with complete nozzle stack",
+      "observe": "Verify capsule plug restored, pre-lift checked and first spring present. Read the first gauge drop. Check for drips after injection. Only the first spring shim sets this preload.",
+      "caution": "Do not stack shims. The fallback shim’s inch conversion in FU-24 is inconsistent and withheld.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-24",
+          "pdfPage": 163
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-25",
+          "pdfPage": 164
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-10",
+          "pdfPage": 327
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-11",
+          "pdfPage": 328
+        }
+      ],
+      "requires": []
+    },
+    "timing": {
+      "name": "Installed pump timing",
+      "setting": "shop",
+      "tool": "Dial indicator and matched timing adapter",
+      "observe": "Confirm compression reference, minimum-indicator zero and timing marks. Release cold advance if fitted and identify BACS access. Compare repeat readings.",
+      "caution": "Installed lift differs from internal pump pre-stroke and injector pre-lift.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-23",
+          "pdfPage": 34
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-24",
+          "pdfPage": 35
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-25",
+          "pdfPage": 36
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-26",
+          "pdfPage": 37
+        }
+      ],
+      "requires": []
+    },
+    "speed": {
+      "name": "Warm idle and linkage",
+      "setting": "shop",
+      "tool": "Diesel tachometer",
+      "observe": "Check free return to the stop after warm-up, neutral, accessories off, air cleaner fitted and timing verified. Use only the matching gearbox row.",
+      "caution": "A/C idle-up is a separate test condition.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-8",
+          "pdfPage": 19
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-27",
+          "pdfPage": 38
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-29",
+          "pdfPage": 40
+        }
+      ],
+      "requires": []
+    },
+    "compression": {
+      "name": "Compression as an alternative",
+      "setting": "shop",
+      "tool": "Diesel compression tester, charged battery and correct adapter",
+      "observe": "Compare warm readings across all six cylinders at adequate cranking speed with fuel disabled. Keep standard, service minimum and cylinder spread separate.",
+      "caution": "A weak cylinder can mimic a poor nozzle. Resolve cranking speed before comparing readings.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-30",
+          "pdfPage": 41
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-31",
+          "pdfPage": 42
+        }
+      ],
+      "requires": []
+    },
+    "shutoff": {
+      "name": "Fuel cut command",
+      "setting": "electric",
+      "tool": "Wiring diagram and meter",
+      "observe": "Compare ignition command, supply and actuator response. Missing supply warrants electrical diagnosis. A click alone cannot prove flow.",
+      "caution": "Unreliable engine shutoff is a stop-use fault.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-6",
+          "pdfPage": 17
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-13",
+          "pdfPage": 24
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-3",
+          "pdfPage": 142
+        }
+      ],
+      "requires": []
+    }
+  },
+  "modes": [
+    {
+      "id": "tank-damage",
+      "name": "Tank impact or mounting damage",
+      "parts": [
+        "tank.shell",
+        "tank.guard",
+        "tank.straps",
+        "tank.pads"
+      ],
+      "observations": [
+        "leak",
+        "noise"
+      ],
+      "direct": [
+        "shell"
+      ],
+      "alternatives": [
+        "drain",
+        "fill"
+      ],
+      "supports": "Impact marks, displaced supports or a wet seam localise concern to the tank.",
+      "alternative": "Trace fuel down from a higher joint before blaming the shell.",
+      "pumpModes": []
+    },
+    {
+      "id": "drain-seal",
+      "name": "Lower plug or flange seepage",
+      "parts": [
+        "tank.plug",
+        "tank.seal",
+        "tank.flange",
+        "tank.sender",
+        "tank.shell"
+      ],
+      "observations": [
+        "leak",
+        "service"
+      ],
+      "direct": [
+        "drain"
+      ],
+      "alternatives": [
+        "shell",
+        "fill"
+      ],
+      "supports": "The first wet point is a recently disturbed plug or sender flange.",
+      "alternative": "A leak above the plug can collect at the lowest point.",
+      "pumpModes": []
+    },
+    {
+      "id": "neck",
+      "name": "Filler joint leak",
+      "parts": [
+        "tank.filler",
+        "tank.cap",
+        "tank.shell"
+      ],
+      "observations": [
+        "leak",
+        "fill"
+      ],
+      "direct": [
+        "fill"
+      ],
+      "alternatives": [
+        "shell"
+      ],
+      "supports": "Wetness appears near the neck after filling.",
+      "alternative": "A vent restriction can also cause filling complaints.",
+      "pumpModes": []
+    },
+    {
+      "id": "vent",
+      "name": "Vent obstruction or split hose",
+      "parts": [
+        "tank.breather",
+        "tank.valve",
+        "tank.filler"
+      ],
+      "observations": [
+        "fill",
+        "power",
+        "stall"
+      ],
+      "direct": [
+        "fill"
+      ],
+      "alternatives": [
+        "trace",
+        "prime"
+      ],
+      "supports": "Kinked or damaged vent plumbing merits investigation.",
+      "alternative": "A supply restriction can cause similar power loss.",
+      "pumpModes": []
+    },
+    {
+      "id": "aux",
+      "name": "Sub-tank leakage or incorrect routing",
+      "parts": [
+        "tank.sub",
+        "tank.subBands",
+        "tank.subTube",
+        "tank.subHose",
+        "tank.subPlug",
+        "tank.subSender"
+      ],
+      "observations": [
+        "leak",
+        "service",
+        "fill",
+        "stall"
+      ],
+      "direct": [
+        "auxiliary"
+      ],
+      "alternatives": [
+        "trace",
+        "auxLevel"
+      ],
+      "supports": "Problems appear only with the auxiliary circuit in use.",
+      "alternative": "Confirm actual level independently of the sub gauge.",
+      "pumpModes": []
+    },
+    {
+      "id": "level",
+      "name": "Main level signal inconsistent",
+      "parts": [
+        "tank.sender",
+        "tank.pickup"
+      ],
+      "observations": [
+        "gauge",
+        "stop",
+        "stall"
+      ],
+      "direct": [
+        "mainLevel"
+      ],
+      "alternatives": [
+        "mainMeter"
+      ],
+      "supports": "A dead spot on the isolated sweep implicates the sender.",
+      "alternative": "A good sender shifts attention to the receiver and wiring.",
+      "pumpModes": []
+    },
+    {
+      "id": "receiver",
+      "name": "Main gauge or wiring fault",
+      "parts": [
+        "tank.sender"
+      ],
+      "observations": [
+        "gauge"
+      ],
+      "direct": [
+        "mainMeter"
+      ],
+      "alternatives": [
+        "mainLevel"
+      ],
+      "supports": "Incorrect response with a known load supports a circuit fault.",
+      "alternative": "Check the float before replacing the receiver.",
+      "pumpModes": []
+    },
+    {
+      "id": "sub-level",
+      "name": "Auxiliary indication fault",
+      "parts": [
+        "tank.subSender",
+        "tank.sub"
+      ],
+      "observations": [
+        "gauge",
+        "stall"
+      ],
+      "direct": [
+        "auxLevel",
+        "auxMeter"
+      ],
+      "alternatives": [
+        "auxiliary"
+      ],
+      "supports": "Compare the sub sweep with the sub receiver test.",
+      "alternative": "A normal gauge does not prove transfer or pickup flow.",
+      "pumpModes": []
+    },
+    {
+      "id": "reserve",
+      "name": "Low-level warning failure",
+      "parts": [
+        "tank.sender"
+      ],
+      "observations": [
+        "lamp",
+        "gauge"
+      ],
+      "direct": [
+        "low"
+      ],
+      "alternatives": [
+        "mainLevel"
+      ],
+      "supports": "The lamp responds but the warning element fails its state test.",
+      "alternative": "A gauge reading alone does not test the warning circuit.",
+      "pumpModes": []
+    },
+    {
+      "id": "block",
+      "name": "Pickup or supply restriction",
+      "parts": [
+        "tank.pickup",
+        "tank.screen",
+        "lines.main",
+        "lines.inlet",
+        "filter.head",
+        "pump.feed"
+      ],
+      "observations": [
+        "stop",
+        "stall",
+        "power"
+      ],
+      "direct": [
+        "trace",
+        "prime"
+      ],
+      "alternatives": [
+        "element",
+        "shutoff"
+      ],
+      "supports": "Improvement on an isolated supply narrows the restriction to the bypassed section.",
+      "alternative": "Test the element and suction joints separately.",
+      "pumpModes": [
+        "inlet-starvation"
+      ]
+    },
+    {
+      "id": "air",
+      "name": "Suction leak or drain-back",
+      "parts": [
+        "lines.inlet",
+        "lines.main",
+        "lines.clips",
+        "lines.clean",
+        "lines.union",
+        "filter.gasket",
+        "filter.head",
+        "filter.primer",
+        "pump.body"
+      ],
+      "observations": [
+        "start",
+        "stall",
+        "service"
+      ],
+      "direct": [
+        "trace",
+        "prime"
+      ],
+      "alternatives": [
+        "element",
+        "water"
+      ],
+      "supports": "Short-lived recovery after priming and repeat loss after standing support air entry.",
+      "alternative": "Filter restriction and primer faults can behave similarly.",
+      "pumpModes": [
+        "inlet-joint",
+        "inlet-starvation"
+      ]
+    },
+    {
+      "id": "filter",
+      "name": "Restricted element",
+      "parts": [
+        "filter.can",
+        "filter.head",
+        "filter.primer",
+        "lines.inlet"
+      ],
+      "observations": [
+        "power",
+        "smoke",
+        "stop"
+      ],
+      "direct": [
+        "element",
+        "prime"
+      ],
+      "alternatives": [
+        "trace",
+        "pattern"
+      ],
+      "supports": "A verified recovery after element replacement supports restriction.",
+      "alternative": "Persistent symptoms warrant inlet checks before pump work.",
+      "pumpModes": [
+        "inlet-starvation"
+      ]
+    },
+    {
+      "id": "seat-filter",
+      "name": "Filter gasket displaced",
+      "parts": [
+        "filter.can",
+        "filter.gasket",
+        "filter.head",
+        "filter.support"
+      ],
+      "observations": [
+        "leak",
+        "service",
+        "start"
+      ],
+      "direct": [
+        "element"
+      ],
+      "alternatives": [
+        "water",
+        "trace"
+      ],
+      "supports": "The first damp point or loss of prime follows a filter change.",
+      "alternative": "Check the lower switch seal and hose connections.",
+      "pumpModes": []
+    },
+    {
+      "id": "sediment",
+      "name": "Water collected in the filter",
+      "parts": [
+        "filter.can",
+        "filter.drain",
+        "filter.switch"
+      ],
+      "observations": [
+        "lamp",
+        "stall",
+        "power"
+      ],
+      "direct": [
+        "water"
+      ],
+      "alternatives": [
+        "float",
+        "alarm"
+      ],
+      "supports": "Separated water in a controlled sample corroborates the warning.",
+      "alternative": "A warning without water may be electrical.",
+      "pumpModes": []
+    },
+    {
+      "id": "cock",
+      "name": "Switch seal or drain leak",
+      "parts": [
+        "filter.ring",
+        "filter.drain",
+        "filter.drainRing",
+        "filter.switch",
+        "filter.can"
+      ],
+      "observations": [
+        "leak",
+        "start",
+        "service"
+      ],
+      "direct": [
+        "water"
+      ],
+      "alternatives": [
+        "element"
+      ],
+      "supports": "Seepage originates at the lower seal or drain.",
+      "alternative": "Fuel from the upper gasket can track down the canister.",
+      "pumpModes": []
+    },
+    {
+      "id": "switch",
+      "name": "Sticking float or failed switch",
+      "parts": [
+        "filter.switch",
+        "filter.connector"
+      ],
+      "observations": [
+        "lamp"
+      ],
+      "direct": [
+        "float"
+      ],
+      "alternatives": [
+        "water",
+        "alarm"
+      ],
+      "supports": "An isolated switch does not change state with float position.",
+      "alternative": "A good switch points toward the harness or warning circuit.",
+      "pumpModes": []
+    },
+    {
+      "id": "buzzer",
+      "name": "Warning circuit interrupted",
+      "parts": [
+        "filter.connector",
+        "filter.switch"
+      ],
+      "observations": [
+        "lamp"
+      ],
+      "direct": [
+        "alarm"
+      ],
+      "alternatives": [
+        "float"
+      ],
+      "supports": "Lamp or buzzer fails the controlled harness test.",
+      "alternative": "Compare each output before blaming the float.",
+      "pumpModes": []
+    },
+    {
+      "id": "warm",
+      "name": "Heater element out of range",
+      "parts": [
+        "filter.heater",
+        "filter.vacuum"
+      ],
+      "observations": [
+        "cold",
+        "power"
+      ],
+      "direct": [
+        "heater"
+      ],
+      "alternatives": [
+        "vacuum",
+        "element"
+      ],
+      "supports": "Resistance remains abnormal with correct vacuum and temperature.",
+      "alternative": "Verify switch closure and filter restriction first.",
+      "pumpModes": []
+    },
+    {
+      "id": "vacuum",
+      "name": "Heater switch stuck",
+      "parts": [
+        "filter.vacuum",
+        "filter.heater"
+      ],
+      "observations": [
+        "cold"
+      ],
+      "direct": [
+        "vacuum"
+      ],
+      "alternatives": [
+        "heater",
+        "trace"
+      ],
+      "supports": "Switch does not open at rest or close under the test vacuum.",
+      "alternative": "Correct switching redirects diagnosis to element and supply.",
+      "pumpModes": []
+    },
+    {
+      "id": "relay",
+      "name": "Heater relay or supply fault",
+      "parts": [
+        "filter.relay",
+        "filter.fuses",
+        "filter.heater"
+      ],
+      "observations": [
+        "cold"
+      ],
+      "direct": [
+        "relay",
+        "circuit"
+      ],
+      "alternatives": [
+        "vacuum",
+        "heater"
+      ],
+      "supports": "Coil or contacts fail the specified state comparison.",
+      "alternative": "Trace both power branches and ground before replacing hardware.",
+      "pumpModes": []
+    },
+    {
+      "id": "swap",
+      "name": "Inlet and return fittings reversed",
+      "parts": [
+        "lines.union",
+        "lines.overflow",
+        "lines.clean",
+        "pump.body"
+      ],
+      "observations": [
+        "power",
+        "service",
+        "start"
+      ],
+      "direct": [
+        "fittings"
+      ],
+      "alternatives": [
+        "prime",
+        "spill"
+      ],
+      "supports": "The metered fitting is at the inlet after pump work.",
+      "alternative": "Correct orientation shifts attention to supply and housing pressure.",
+      "pumpModes": [
+        "return-reversal",
+        "regulator-drift"
+      ]
+    },
+    {
+      "id": "back",
+      "name": "Return path restricted or leaking",
+      "parts": [
+        "lines.bypass",
+        "lines.return",
+        "lines.overflow",
+        "pipes.tail",
+        "tank.pickup",
+        "pump.body"
+      ],
+      "observations": [
+        "leak",
+        "power",
+        "service"
+      ],
+      "direct": [
+        "spill",
+        "trace"
+      ],
+      "alternatives": [
+        "fittings",
+        "leakoff"
+      ],
+      "supports": "Damage or occlusion in the common return warrants isolation.",
+      "alternative": "Do not infer pump wear from an unmeasured return.",
+      "pumpModes": [
+        "regulator-drift"
+      ]
+    },
+    {
+      "id": "delivery-1",
+      "name": "Cylinder 1 pipe or union leak",
+      "parts": [
+        "pipes.line1",
+        "pipes.unions",
+        "pump.delivery",
+        "injectors.holder"
+      ],
+      "observations": [
+        "leak",
+        "idle",
+        "stop"
+      ],
+      "direct": [
+        "pipe"
+      ],
+      "alternatives": [
+        "leakoff",
+        "drips"
+      ],
+      "supports": "A crack or damaged seat localised to this run supports a delivery-side fault.",
+      "alternative": "A wet return banjo, holder or pump outlet can look similar.",
+      "pumpModes": [
+        "holder-leak"
+      ]
+    },
+    {
+      "id": "delivery-2",
+      "name": "Cylinder 2 pipe or union leak",
+      "parts": [
+        "pipes.line2",
+        "pipes.unions",
+        "pump.delivery",
+        "injectors.holder"
+      ],
+      "observations": [
+        "leak",
+        "idle",
+        "stop"
+      ],
+      "direct": [
+        "pipe"
+      ],
+      "alternatives": [
+        "leakoff",
+        "drips"
+      ],
+      "supports": "A crack or damaged seat localised to this run supports a delivery-side fault.",
+      "alternative": "A wet return banjo, holder or pump outlet can look similar.",
+      "pumpModes": [
+        "holder-leak"
+      ]
+    },
+    {
+      "id": "delivery-3",
+      "name": "Cylinder 3 pipe or union leak",
+      "parts": [
+        "pipes.line3",
+        "pipes.unions",
+        "pump.delivery",
+        "injectors.holder"
+      ],
+      "observations": [
+        "leak",
+        "idle",
+        "stop"
+      ],
+      "direct": [
+        "pipe"
+      ],
+      "alternatives": [
+        "leakoff",
+        "drips"
+      ],
+      "supports": "A crack or damaged seat localised to this run supports a delivery-side fault.",
+      "alternative": "A wet return banjo, holder or pump outlet can look similar.",
+      "pumpModes": [
+        "holder-leak"
+      ]
+    },
+    {
+      "id": "delivery-4",
+      "name": "Cylinder 4 pipe or union leak",
+      "parts": [
+        "pipes.line4",
+        "pipes.unions",
+        "pump.delivery",
+        "injectors.holder"
+      ],
+      "observations": [
+        "leak",
+        "idle",
+        "stop"
+      ],
+      "direct": [
+        "pipe"
+      ],
+      "alternatives": [
+        "leakoff",
+        "drips"
+      ],
+      "supports": "A crack or damaged seat localised to this run supports a delivery-side fault.",
+      "alternative": "A wet return banjo, holder or pump outlet can look similar.",
+      "pumpModes": [
+        "holder-leak"
+      ]
+    },
+    {
+      "id": "delivery-5",
+      "name": "Cylinder 5 pipe or union leak",
+      "parts": [
+        "pipes.line5",
+        "pipes.unions",
+        "pump.delivery",
+        "injectors.holder"
+      ],
+      "observations": [
+        "leak",
+        "idle",
+        "stop"
+      ],
+      "direct": [
+        "pipe"
+      ],
+      "alternatives": [
+        "leakoff",
+        "drips"
+      ],
+      "supports": "A crack or damaged seat localised to this run supports a delivery-side fault.",
+      "alternative": "A wet return banjo, holder or pump outlet can look similar.",
+      "pumpModes": [
+        "holder-leak"
+      ]
+    },
+    {
+      "id": "delivery-6",
+      "name": "Cylinder 6 pipe or union leak",
+      "parts": [
+        "pipes.line6",
+        "pipes.unions",
+        "pump.delivery",
+        "injectors.holder"
+      ],
+      "observations": [
+        "leak",
+        "idle",
+        "stop"
+      ],
+      "direct": [
+        "pipe"
+      ],
+      "alternatives": [
+        "leakoff",
+        "drips"
+      ],
+      "supports": "A crack or damaged seat localised to this run supports a delivery-side fault.",
+      "alternative": "A wet return banjo, holder or pump outlet can look similar.",
+      "pumpModes": [
+        "holder-leak"
+      ]
+    },
+    {
+      "id": "crossed",
+      "name": "Delivery lines incorrectly paired",
+      "parts": [
+        "pipes.line1",
+        "pipes.line2",
+        "pipes.line3",
+        "pipes.line4",
+        "pipes.line5",
+        "pipes.line6",
+        "pump.delivery",
+        "pipes.unions"
+      ],
+      "observations": [
+        "stop",
+        "noise",
+        "service"
+      ],
+      "direct": [
+        "order"
+      ],
+      "alternatives": [
+        "timing",
+        "pipe"
+      ],
+      "supports": "The fitted pipe trace conflicts with the verified outlet and cylinder order.",
+      "alternative": "Check static timing and actual head orientation.",
+      "pumpModes": [
+        "drive-index"
+      ]
+    },
+    {
+      "id": "banjo",
+      "name": "Leakage manifold joint weeping",
+      "parts": [
+        "pipes.leakage",
+        "pipes.bolts",
+        "pipes.washers",
+        "pipes.tail",
+        "injectors.holder"
+      ],
+      "observations": [
+        "leak",
+        "service"
+      ],
+      "direct": [
+        "leakoff"
+      ],
+      "alternatives": [
+        "pipe",
+        "spill"
+      ],
+      "supports": "A wet banjo face or cracked tail hose localises a return leak.",
+      "alternative": "Separate the source from injection union wetness.",
+      "pumpModes": []
+    },
+    {
+      "id": "seal",
+      "name": "Nozzle seat or clamp distress",
+      "parts": [
+        "injectors.seat",
+        "injectors.seal",
+        "injectors.clamp",
+        "injectors.washer",
+        "injectors.bolt",
+        "injectors.holder",
+        "engine.head"
+      ],
+      "observations": [
+        "noise",
+        "service",
+        "leak"
+      ],
+      "direct": [
+        "seating"
+      ],
+      "alternatives": [
+        "leakoff",
+        "compression"
+      ],
+      "supports": "Seat damage, displaced seal or poor clamp retention supports an installation fault.",
+      "alternative": "Check nearby liquid leak paths and cylinder condition.",
+      "pumpModes": []
+    },
+    {
+      "id": "tip",
+      "name": "Nozzle deposits or seat erosion",
+      "parts": [
+        "injectors.nozzle",
+        "injectors.needle",
+        "injectors.nut",
+        "engine.pistons"
+      ],
+      "observations": [
+        "smoke",
+        "power",
+        "idle"
+      ],
+      "direct": [
+        "tip",
+        "pattern"
+      ],
+      "alternatives": [
+        "first",
+        "compression"
+      ],
+      "supports": "Tip deposits with an abnormal pattern warrant specialist assessment.",
+      "alternative": "Opening pressure and cylinder compression can produce overlapping symptoms.",
+      "pumpModes": []
+    },
+    {
+      "id": "drag",
+      "name": "Needle binding in the body",
+      "parts": [
+        "injectors.needle",
+        "injectors.nozzle",
+        "injectors.nut",
+        "injectors.distance",
+        "injectors.dowels"
+      ],
+      "observations": [
+        "smoke",
+        "idle",
+        "noise"
+      ],
+      "direct": [
+        "slide",
+        "stack"
+      ],
+      "alternatives": [
+        "tip",
+        "first"
+      ],
+      "supports": "Repeated sticking of a clean matched pair supports binding.",
+      "alternative": "Check alignment and distortion before assigning wear.",
+      "pumpModes": []
+    },
+    {
+      "id": "weep",
+      "name": "Nozzle tip or retaining joint drips",
+      "parts": [
+        "injectors.nozzle",
+        "injectors.needle",
+        "injectors.nut",
+        "injectors.holder"
+      ],
+      "observations": [
+        "smoke",
+        "idle",
+        "leak"
+      ],
+      "direct": [
+        "drips"
+      ],
+      "alternatives": [
+        "stack",
+        "tip"
+      ],
+      "supports": "Observe whether leakage originates at the tip or retaining nut.",
+      "alternative": "Leak-off plumbing is a separate circuit.",
+      "pumpModes": []
+    },
+    {
+      "id": "spray",
+      "name": "Spray distribution abnormal",
+      "parts": [
+        "injectors.nozzle",
+        "injectors.needle",
+        "engine.head",
+        "engine.pistons"
+      ],
+      "observations": [
+        "smoke",
+        "power",
+        "noise"
+      ],
+      "direct": [
+        "pattern"
+      ],
+      "alternatives": [
+        "first",
+        "tip",
+        "timing"
+      ],
+      "supports": "A distorted spray observed during the correct shudder test supports a nozzle fault.",
+      "alternative": "Smoke colour alone does not establish nozzle failure.",
+      "pumpModes": []
+    },
+    {
+      "id": "lift",
+      "name": "Incorrect capsule shim or stack height",
+      "parts": [
+        "injectors.adjust",
+        "injectors.capsule",
+        "injectors.distance",
+        "injectors.dowels",
+        "injectors.pin",
+        "injectors.holder"
+      ],
+      "observations": [
+        "idle",
+        "noise",
+        "service"
+      ],
+      "direct": [
+        "lift"
+      ],
+      "alternatives": [
+        "stack",
+        "second"
+      ],
+      "supports": "A repeatable difference outside the pre-lift band supports a stack-height fault.",
+      "alternative": "Recheck fixture zero, cleanliness and alignment before considering shim selection.",
+      "pumpModes": []
+    },
+    {
+      "id": "capsule",
+      "name": "Capsule inspection pressure out of range",
+      "parts": [
+        "injectors.capsule",
+        "injectors.adjust",
+        "injectors.plug",
+        "injectors.pin",
+        "injectors.nozzle"
+      ],
+      "observations": [
+        "noise",
+        "service",
+        "smoke"
+      ],
+      "direct": [
+        "second"
+      ],
+      "alternatives": [
+        "lift",
+        "stack"
+      ],
+      "supports": "An abnormal result is meaningful only in the isolated capsule setup.",
+      "alternative": "A full-stack gauge reading cannot establish a capsule fault.",
+      "pumpModes": []
+    },
+    {
+      "id": "preload",
+      "name": "First spring preload incorrect",
+      "parts": [
+        "injectors.spring",
+        "injectors.pin",
+        "injectors.shim",
+        "injectors.plug",
+        "injectors.holder",
+        "injectors.needle"
+      ],
+      "observations": [
+        "smoke",
+        "service",
+        "start",
+        "idle"
+      ],
+      "direct": [
+        "first"
+      ],
+      "alternatives": [
+        "slide",
+        "lift",
+        "drips"
+      ],
+      "supports": "A repeatably incorrect opening point on a complete stack warrants checking first-spring preload.",
+      "alternative": "Exclude needle drag, leakage and a disturbed capsule plug.",
+      "pumpModes": []
+    },
+    {
+      "id": "index",
+      "name": "Installed timing displaced",
+      "parts": [
+        "pump.shaft",
+        "pump.timer",
+        "pump.plunger",
+        "pump.body",
+        "engine.crank",
+        "engine.pistons"
+      ],
+      "observations": [
+        "start",
+        "noise",
+        "smoke",
+        "power"
+      ],
+      "direct": [
+        "timing"
+      ],
+      "alternatives": [
+        "order",
+        "first"
+      ],
+      "supports": "Repeatable installed lift outside the correct band warrants a timing review.",
+      "alternative": "Check cold advance state before interpreting a reading.",
+      "pumpModes": [
+        "mounted-timing",
+        "wax-delay"
+      ]
+    },
+    {
+      "id": "idle",
+      "name": "Warm idle does not settle",
+      "parts": [
+        "pump.governor",
+        "pump.boost"
+      ],
+      "observations": [
+        "idle",
+        "service"
+      ],
+      "direct": [
+        "speed"
+      ],
+      "alternatives": [
+        "timing",
+        "pipe"
+      ],
+      "supports": "The lever fails to return or warm speed misses the transmission-specific band.",
+      "alternative": "Accessory idle-up and fuel leakage can affect the same observation.",
+      "pumpModes": [
+        "external-link",
+        "idle-control"
+      ]
+    },
+    {
+      "id": "cut",
+      "name": "Shutoff command or valve failure",
+      "parts": [
+        "pump.solenoid",
+        "pump.head"
+      ],
+      "observations": [
+        "stop",
+        "stall"
+      ],
+      "direct": [
+        "shutoff"
+      ],
+      "alternatives": [
+        "prime"
+      ],
+      "supports": "Command and actuator disagree with verified supply.",
+      "alternative": "An upstream restriction can also prevent delivery.",
+      "pumpModes": [
+        "no-supply",
+        "valve-closed"
+      ]
+    },
+    {
+      "id": "cylinder",
+      "name": "Low cylinder sealing pressure",
+      "parts": [
+        "engine.pistons",
+        "engine.head",
+        "engine.block",
+        "injectors.seat"
+      ],
+      "observations": [
+        "start",
+        "power",
+        "smoke",
+        "idle"
+      ],
+      "direct": [
+        "compression"
+      ],
+      "alternatives": [
+        "pattern",
+        "timing"
+      ],
+      "supports": "Low or uneven pressure at valid crank speed points beyond fuel metering.",
+      "alternative": "Slow cranking can depress every reading.",
+      "pumpModes": []
+    }
+  ],
+  "catalogue": {
+    "source": "ToyoDIY · Japan · 1992 selector",
+    "groups": {
+      "2201": "Injection nozzle",
+      "2202": "Injection pump assembly",
+      "2203": "Injection pump body",
+      "2302": "Fuel filter",
+      "7751": "Fuel tank & tube"
+    },
+    "holderPeriods": [
+      [
+        "1990-01",
+        "1992-07"
+      ],
+      [
+        "1992-08",
+        "1992-09"
+      ],
+      [
+        "1992-10",
+        "1993-06"
+      ]
+    ],
+    "models": [
+      {
+        "code": "HDJ81V-RNMEX",
+        "from": "1990-01",
+        "gearbox": "0"
+      },
+      {
+        "code": "HDJ81V-RNPEX",
+        "from": "1990-01",
+        "gearbox": "1"
+      },
+      {
+        "code": "HDJ81V-RNPGX",
+        "from": "1992-08",
+        "gearbox": "1"
+      }
+    ]
+  },
+  "pumpVersion": "rm172e.pump.1",
+  "pumpModes": [
+    {
+      "id": "inlet-starvation",
+      "name": "Inadequate supply at the pump",
+      "group": "body"
+    },
+    {
+      "id": "return-reversal",
+      "name": "Inlet and overflow fittings exchanged",
+      "group": "body"
+    },
+    {
+      "id": "regulator-drift",
+      "name": "Housing pressure out of control",
+      "group": "body"
+    },
+    {
+      "id": "inlet-joint",
+      "name": "Seepage or air ingress at the inlet",
+      "group": "body"
+    },
+    {
+      "id": "pickup-open",
+      "name": "Pickup winding open or shorted",
+      "group": "body"
+    },
+    {
+      "id": "drive-index",
+      "name": "Drive phase displaced",
+      "group": "shaft"
+    },
+    {
+      "id": "mounted-timing",
+      "name": "Installed timing displaced",
+      "group": "shaft"
+    },
+    {
+      "id": "blade-bind",
+      "name": "Sliding vanes sticking",
+      "group": "feed"
+    },
+    {
+      "id": "liner-index",
+      "name": "Feed outlet misaligned",
+      "group": "feed"
+    },
+    {
+      "id": "uneven-rollers",
+      "name": "Unequal roller heights",
+      "group": "rollers"
+    },
+    {
+      "id": "pin-disengaged",
+      "name": "Timer movement lost at the roller ring",
+      "group": "rollers"
+    },
+    {
+      "id": "cam-reversed",
+      "name": "Face cam indexed incorrectly",
+      "group": "cam"
+    },
+    {
+      "id": "coupling-fatigue",
+      "name": "Coupling spring out of specification",
+      "group": "cam"
+    },
+    {
+      "id": "plunger-drag",
+      "name": "Plunger binds during travel",
+      "group": "plunger"
+    },
+    {
+      "id": "spill-binding",
+      "name": "Spill ring sticks or has lost motion",
+      "group": "plunger"
+    },
+    {
+      "id": "return-springs",
+      "name": "Return spring geometry unequal",
+      "group": "plunger"
+    },
+    {
+      "id": "prestroke-offset",
+      "name": "Internal pre-stroke outside range",
+      "group": "plunger"
+    },
+    {
+      "id": "head-depth",
+      "name": "Plunger position outside the head datum",
+      "group": "head"
+    },
+    {
+      "id": "head-leak",
+      "name": "Fuel escaping at the head",
+      "group": "head"
+    },
+    {
+      "id": "valve-drag",
+      "name": "One delivery valve sticking",
+      "group": "delivery"
+    },
+    {
+      "id": "seat-load",
+      "name": "Delivery spring free length incorrect",
+      "group": "delivery"
+    },
+    {
+      "id": "holder-leak",
+      "name": "Leak at a delivery joint",
+      "group": "delivery"
+    },
+    {
+      "id": "timer-drag",
+      "name": "Automatic advance sticking",
+      "group": "timer"
+    },
+    {
+      "id": "timer-preset",
+      "name": "Timer baseline displaced",
+      "group": "timer"
+    },
+    {
+      "id": "load-response",
+      "name": "Advance does not follow load",
+      "group": "timer"
+    },
+    {
+      "id": "wax-delay",
+      "name": "Cold advance or fast idle absent",
+      "group": "timer"
+    },
+    {
+      "id": "external-link",
+      "name": "Lever cannot reach or leave its stop",
+      "group": "governor"
+    },
+    {
+      "id": "holder-play",
+      "name": "Governor holder end float incorrect",
+      "group": "governor"
+    },
+    {
+      "id": "sleeve-delivery",
+      "name": "Incorrect starting fuel quantity",
+      "group": "governor"
+    },
+    {
+      "id": "speed-control",
+      "name": "Governor cutback outside range",
+      "group": "governor"
+    },
+    {
+      "id": "idle-control",
+      "name": "Idle delivery unstable",
+      "group": "governor"
+    },
+    {
+      "id": "membrane-leak",
+      "name": "Boost pressure decays too quickly",
+      "group": "boost"
+    },
+    {
+      "id": "boost-binding",
+      "name": "Boost response sticks",
+      "group": "boost"
+    },
+    {
+      "id": "boost-preload",
+      "name": "Compensator preload mismatched",
+      "group": "boost"
+    },
+    {
+      "id": "no-supply",
+      "name": "Switched power interrupted",
+      "group": "solenoid"
+    },
+    {
+      "id": "valve-closed",
+      "name": "Shutoff valve fails to open",
+      "group": "solenoid"
+    },
+    {
+      "id": "valve-open",
+      "name": "Fuel delivery persists after key-off",
+      "group": "solenoid"
+    }
+  ],
+  "routes": [
+    {
+      "name": "Suction",
+      "parts": [
+        "tank.screen",
+        "tank.pickup",
+        "lines.main",
+        "lines.inlet",
+        "filter.head",
+        "filter.can",
+        "lines.clean",
+        "lines.union",
+        "pump.feed"
+      ]
+    },
+    {
+      "name": "Pressure & combustion",
+      "parts": [
+        "pump.feed",
+        "pump.body",
+        "pump.plunger",
+        "pump.head",
+        "pump.delivery",
+        "pipes.unions",
+        "injectors.holder",
+        "injectors.needle",
+        "injectors.nozzle",
+        "engine.pistons"
+      ]
+    },
+    {
+      "name": "Pump return",
+      "parts": [
+        "pump.body",
+        "lines.overflow",
+        "lines.bypass",
+        "lines.return",
+        "tank.pickup"
+      ]
+    },
+    {
+      "name": "Nozzle return",
+      "parts": [
+        "injectors.holder",
+        "pipes.bolts",
+        "pipes.leakage",
+        "pipes.tail",
+        "lines.return",
+        "tank.pickup"
+      ]
+    }
+  ]
+}

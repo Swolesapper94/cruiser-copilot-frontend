@@ -22,6 +22,10 @@
       {
         "relation": "Returns fuel to",
         "target": "tank.pickup"
+      },
+      {
+        "relation": "Discharges via",
+        "target": "lines.overflow"
       }
     ],
     "pump.shaft": [
@@ -58,6 +62,10 @@
       {
         "relation": "Draws through",
         "target": "filter.head"
+      },
+      {
+        "relation": "Draws through",
+        "target": "lines.union"
       }
     ],
     "pump.rollers": [
@@ -120,6 +128,34 @@
       {
         "relation": "Feeds",
         "target": "injectors.holder"
+      },
+      {
+        "relation": "Clamped by",
+        "target": "pipes.unions"
+      },
+      {
+        "relation": "Pressurise",
+        "target": "pipes.line1"
+      },
+      {
+        "relation": "Pressurise",
+        "target": "pipes.line2"
+      },
+      {
+        "relation": "Pressurise",
+        "target": "pipes.line3"
+      },
+      {
+        "relation": "Pressurise",
+        "target": "pipes.line4"
+      },
+      {
+        "relation": "Pressurise",
+        "target": "pipes.line5"
+      },
+      {
+        "relation": "Pressurise",
+        "target": "pipes.line6"
       }
     ],
     "pump.timer": [
@@ -172,6 +208,42 @@
         "target": "pump.delivery"
       },
       {
+        "relation": "Drains through",
+        "target": "pipes.bolts"
+      },
+      {
+        "relation": "Receives via",
+        "target": "pipes.unions"
+      },
+      {
+        "relation": "Connected through",
+        "target": "pipes.line1"
+      },
+      {
+        "relation": "Connected through",
+        "target": "pipes.line2"
+      },
+      {
+        "relation": "Connected through",
+        "target": "pipes.line3"
+      },
+      {
+        "relation": "Connected through",
+        "target": "pipes.line4"
+      },
+      {
+        "relation": "Connected through",
+        "target": "pipes.line5"
+      },
+      {
+        "relation": "Connected through",
+        "target": "pipes.line6"
+      },
+      {
+        "relation": "Secured by",
+        "target": "injectors.clamp"
+      },
+      {
         "relation": "Returns excess to",
         "target": "tank.pickup"
       },
@@ -198,8 +270,28 @@
         "target": "pump.feed"
       },
       {
+        "relation": "Fed via",
+        "target": "lines.inlet"
+      },
+      {
+        "relation": "Discharges via",
+        "target": "lines.clean"
+      },
+      {
+        "relation": "Supports",
+        "target": "filter.gasket"
+      },
+      {
+        "relation": "May carry",
+        "target": "filter.heater"
+      },
+      {
         "relation": "Draws from",
         "target": "tank.pickup"
+      },
+      {
+        "relation": "Secured by",
+        "target": "filter.support"
       },
       {
         "relation": "Carries",
@@ -252,12 +344,24 @@
         "target": "pump.body"
       },
       {
+        "relation": "Feeds",
+        "target": "lines.main"
+      },
+      {
+        "relation": "Receives from",
+        "target": "lines.return"
+      },
+      {
         "relation": "Receives leak-off from",
         "target": "injectors.holder"
       },
       {
         "relation": "Feeds",
         "target": "filter.head"
+      },
+      {
+        "relation": "Draws through",
+        "target": "tank.screen"
       },
       {
         "relation": "Draws from",
@@ -288,8 +392,12 @@
     ],
     "injectors.nozzle": [
       {
-        "relation": "Sprays into",
+        "relation": "Located by",
         "target": "engine.head"
+      },
+      {
+        "relation": "Sprays toward",
+        "target": "engine.pistons"
       },
       {
         "relation": "Retained by",
@@ -310,6 +418,14 @@
         "target": "injectors.nozzle"
       },
       {
+        "relation": "Seats",
+        "target": "injectors.seat"
+      },
+      {
+        "relation": "Anchors",
+        "target": "injectors.bolt"
+      },
+      {
         "relation": "Grounds",
         "target": "glow.bodies"
       },
@@ -324,6 +440,614 @@
       {
         "relation": "Bolts to",
         "target": "engine.block"
+      }
+    ],
+    "engine.pistons": [
+      {
+        "relation": "Receive spray from",
+        "target": "injectors.nozzle"
+      },
+      {
+        "relation": "Run in",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Drive",
+        "target": "engine.crank"
+      }
+    ],
+    "injectors.seat": [
+      {
+        "relation": "Seals against",
+        "target": "engine.head"
+      },
+      {
+        "relation": "Seals",
+        "target": "injectors.nut"
+      }
+    ],
+    "injectors.bolt": [
+      {
+        "relation": "Anchored to",
+        "target": "engine.head"
+      },
+      {
+        "relation": "Loads",
+        "target": "injectors.washer"
+      }
+    ],
+    "lines.main": [
+      {
+        "relation": "Draws from",
+        "target": "tank.pickup"
+      },
+      {
+        "relation": "Feeds",
+        "target": "lines.inlet"
+      }
+    ],
+    "lines.inlet": [
+      {
+        "relation": "Enters",
+        "target": "filter.head"
+      },
+      {
+        "relation": "Fed by",
+        "target": "lines.main"
+      },
+      {
+        "relation": "Secured by",
+        "target": "lines.clips"
+      }
+    ],
+    "lines.clean": [
+      {
+        "relation": "Supplied by",
+        "target": "filter.head"
+      },
+      {
+        "relation": "Secured by",
+        "target": "lines.clips"
+      },
+      {
+        "relation": "Feeds",
+        "target": "lines.union"
+      }
+    ],
+    "lines.union": [
+      {
+        "relation": "Feeds",
+        "target": "pump.feed"
+      },
+      {
+        "relation": "Supplied by",
+        "target": "lines.clean"
+      }
+    ],
+    "lines.overflow": [
+      {
+        "relation": "Meters spill from",
+        "target": "pump.body"
+      },
+      {
+        "relation": "Discharges via",
+        "target": "lines.bypass"
+      }
+    ],
+    "lines.return": [
+      {
+        "relation": "Returns via",
+        "target": "tank.pickup"
+      },
+      {
+        "relation": "Collects from",
+        "target": "pipes.tail"
+      },
+      {
+        "relation": "Collects from",
+        "target": "lines.bypass"
+      }
+    ],
+    "pipes.tail": [
+      {
+        "relation": "Returns via",
+        "target": "lines.return"
+      },
+      {
+        "relation": "Collects from",
+        "target": "pipes.leakage"
+      }
+    ],
+    "pipes.bolts": [
+      {
+        "relation": "Thread into",
+        "target": "injectors.holder"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "pipes.washers"
+      },
+      {
+        "relation": "Connect to",
+        "target": "pipes.leakage"
+      }
+    ],
+    "pipes.unions": [
+      {
+        "relation": "Seat at",
+        "target": "injectors.holder"
+      },
+      {
+        "relation": "Seat at",
+        "target": "pump.delivery"
+      },
+      {
+        "relation": "Retain",
+        "target": "pipes.line1"
+      },
+      {
+        "relation": "Retain",
+        "target": "pipes.line2"
+      },
+      {
+        "relation": "Retain",
+        "target": "pipes.line3"
+      },
+      {
+        "relation": "Retain",
+        "target": "pipes.line4"
+      },
+      {
+        "relation": "Retain",
+        "target": "pipes.line5"
+      },
+      {
+        "relation": "Retain",
+        "target": "pipes.line6"
+      }
+    ],
+    "pipes.line1": [
+      {
+        "relation": "Supplied by",
+        "target": "pump.delivery"
+      },
+      {
+        "relation": "Feeds one of six",
+        "target": "injectors.holder"
+      },
+      {
+        "relation": "Secured by",
+        "target": "pipes.unions"
+      }
+    ],
+    "pipes.line2": [
+      {
+        "relation": "Supplied by",
+        "target": "pump.delivery"
+      },
+      {
+        "relation": "Feeds one of six",
+        "target": "injectors.holder"
+      },
+      {
+        "relation": "Secured by",
+        "target": "pipes.unions"
+      }
+    ],
+    "pipes.line3": [
+      {
+        "relation": "Supplied by",
+        "target": "pump.delivery"
+      },
+      {
+        "relation": "Feeds one of six",
+        "target": "injectors.holder"
+      },
+      {
+        "relation": "Secured by",
+        "target": "pipes.unions"
+      }
+    ],
+    "pipes.line4": [
+      {
+        "relation": "Supplied by",
+        "target": "pump.delivery"
+      },
+      {
+        "relation": "Feeds one of six",
+        "target": "injectors.holder"
+      },
+      {
+        "relation": "Secured by",
+        "target": "pipes.unions"
+      }
+    ],
+    "pipes.line5": [
+      {
+        "relation": "Supplied by",
+        "target": "pump.delivery"
+      },
+      {
+        "relation": "Feeds one of six",
+        "target": "injectors.holder"
+      },
+      {
+        "relation": "Secured by",
+        "target": "pipes.unions"
+      }
+    ],
+    "pipes.line6": [
+      {
+        "relation": "Supplied by",
+        "target": "pump.delivery"
+      },
+      {
+        "relation": "Feeds one of six",
+        "target": "injectors.holder"
+      },
+      {
+        "relation": "Secured by",
+        "target": "pipes.unions"
+      }
+    ],
+    "pipes.washers": [
+      {
+        "relation": "Seal",
+        "target": "pipes.bolts"
+      },
+      {
+        "relation": "Seal",
+        "target": "pipes.leakage"
+      }
+    ],
+    "pipes.leakage": [
+      {
+        "relation": "Receives from",
+        "target": "pipes.bolts"
+      },
+      {
+        "relation": "Drains through",
+        "target": "pipes.tail"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "pipes.washers"
+      }
+    ],
+    "lines.clips": [
+      {
+        "relation": "Retain",
+        "target": "lines.inlet"
+      },
+      {
+        "relation": "Retain",
+        "target": "lines.clean"
+      }
+    ],
+    "lines.bypass": [
+      {
+        "relation": "Receives from",
+        "target": "lines.overflow"
+      },
+      {
+        "relation": "Joins",
+        "target": "lines.return"
+      }
+    ],
+    "injectors.plug": [
+      {
+        "relation": "Threads into",
+        "target": "injectors.capsule"
+      }
+    ],
+    "injectors.capsule": [
+      {
+        "relation": "Closed by",
+        "target": "injectors.plug"
+      },
+      {
+        "relation": "Acts through",
+        "target": "injectors.shim"
+      },
+      {
+        "relation": "Positioned by",
+        "target": "injectors.adjust"
+      },
+      {
+        "relation": "Housed in",
+        "target": "injectors.holder"
+      }
+    ],
+    "injectors.nut": [
+      {
+        "relation": "Rests against",
+        "target": "injectors.seat"
+      },
+      {
+        "relation": "Clamps",
+        "target": "injectors.nozzle"
+      },
+      {
+        "relation": "Threads onto",
+        "target": "injectors.holder"
+      }
+    ],
+    "injectors.clamp": [
+      {
+        "relation": "Retains",
+        "target": "injectors.holder"
+      },
+      {
+        "relation": "Loaded via",
+        "target": "injectors.washer"
+      }
+    ],
+    "injectors.washer": [
+      {
+        "relation": "Bears on",
+        "target": "injectors.clamp"
+      },
+      {
+        "relation": "Under",
+        "target": "injectors.bolt"
+      }
+    ],
+    "filter.gasket": [
+      {
+        "relation": "Seals",
+        "target": "filter.can"
+      },
+      {
+        "relation": "Seats on",
+        "target": "filter.head"
+      }
+    ],
+    "filter.can": [
+      {
+        "relation": "Sealed by",
+        "target": "filter.gasket"
+      },
+      {
+        "relation": "Seals against",
+        "target": "filter.head"
+      },
+      {
+        "relation": "Houses",
+        "target": "filter.switch"
+      },
+      {
+        "relation": "Drained by",
+        "target": "filter.drain"
+      }
+    ],
+    "filter.connector": [
+      {
+        "relation": "Connects to",
+        "target": "filter.switch"
+      }
+    ],
+    "filter.switch": [
+      {
+        "relation": "Signals via",
+        "target": "filter.connector"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "filter.ring"
+      },
+      {
+        "relation": "Threads into",
+        "target": "filter.can"
+      }
+    ],
+    "filter.heater": [
+      {
+        "relation": "Warms fuel at",
+        "target": "filter.head"
+      },
+      {
+        "relation": "Switched by",
+        "target": "filter.vacuum"
+      }
+    ],
+    "filter.vacuum": [
+      {
+        "relation": "Controls",
+        "target": "filter.heater"
+      },
+      {
+        "relation": "Powered via",
+        "target": "filter.relay"
+      }
+    ],
+    "filter.relay": [
+      {
+        "relation": "Supplies",
+        "target": "filter.vacuum"
+      },
+      {
+        "relation": "Protected by",
+        "target": "filter.fuses"
+      }
+    ],
+    "filter.fuses": [
+      {
+        "relation": "Protect",
+        "target": "filter.relay"
+      }
+    ],
+    "tank.cap": [
+      {
+        "relation": "Closes",
+        "target": "tank.filler"
+      }
+    ],
+    "tank.filler": [
+      {
+        "relation": "Closed by",
+        "target": "tank.cap"
+      },
+      {
+        "relation": "Can fill via",
+        "target": "tank.subHose"
+      },
+      {
+        "relation": "Fills",
+        "target": "tank.shell"
+      }
+    ],
+    "tank.breather": [
+      {
+        "relation": "Vents",
+        "target": "tank.shell"
+      },
+      {
+        "relation": "Connects to",
+        "target": "tank.valve"
+      }
+    ],
+    "tank.shell": [
+      {
+        "relation": "Vented by",
+        "target": "tank.breather"
+      },
+      {
+        "relation": "Monitored by",
+        "target": "tank.sender"
+      },
+      {
+        "relation": "Drained by",
+        "target": "tank.plug"
+      },
+      {
+        "relation": "Protected by",
+        "target": "tank.guard"
+      },
+      {
+        "relation": "Rests against",
+        "target": "tank.pads"
+      },
+      {
+        "relation": "Filled via",
+        "target": "tank.filler"
+      },
+      {
+        "relation": "Held by",
+        "target": "tank.straps"
+      },
+      {
+        "relation": "Houses",
+        "target": "tank.screen"
+      },
+      {
+        "relation": "Supplies",
+        "target": "tank.pickup"
+      }
+    ],
+    "tank.valve": [
+      {
+        "relation": "Seats under",
+        "target": "tank.breather"
+      }
+    ],
+    "tank.sender": [
+      {
+        "relation": "Measures level in",
+        "target": "tank.shell"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "tank.flange"
+      }
+    ],
+    "tank.flange": [
+      {
+        "relation": "Seals",
+        "target": "tank.sender"
+      }
+    ],
+    "tank.plug": [
+      {
+        "relation": "Drains",
+        "target": "tank.shell"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "tank.seal"
+      }
+    ],
+    "tank.seal": [
+      {
+        "relation": "Seals",
+        "target": "tank.plug"
+      }
+    ],
+    "tank.guard": [
+      {
+        "relation": "Shields",
+        "target": "tank.shell"
+      }
+    ],
+    "tank.pads": [
+      {
+        "relation": "Cushion",
+        "target": "tank.shell"
+      }
+    ],
+    "tank.subBands": [
+      {
+        "relation": "Carry",
+        "target": "tank.sub"
+      }
+    ],
+    "tank.sub": [
+      {
+        "relation": "Secured by",
+        "target": "tank.subBands"
+      },
+      {
+        "relation": "Monitored by",
+        "target": "tank.subSender"
+      },
+      {
+        "relation": "Plumbed via",
+        "target": "tank.subTube"
+      },
+      {
+        "relation": "Filled via",
+        "target": "tank.subHose"
+      },
+      {
+        "relation": "Drained by",
+        "target": "tank.subPlug"
+      }
+    ],
+    "tank.subSender": [
+      {
+        "relation": "Gauges",
+        "target": "tank.sub"
+      }
+    ],
+    "tank.subTube": [
+      {
+        "relation": "Connects to",
+        "target": "tank.sub"
+      }
+    ],
+    "tank.subHose": [
+      {
+        "relation": "Fills",
+        "target": "tank.sub"
+      },
+      {
+        "relation": "Branches from",
+        "target": "tank.filler"
+      }
+    ],
+    "tank.subPlug": [
+      {
+        "relation": "Drains",
+        "target": "tank.sub"
       }
     ],
     "starter.pinion": [
@@ -812,26 +1536,6 @@
         "target": "engine.head"
       }
     ],
-    "engine.pistons": [
-      {
-        "relation": "Run in",
-        "target": "engine.block"
-      },
-      {
-        "relation": "Drive",
-        "target": "engine.crank"
-      }
-    ],
-    "injectors.nut": [
-      {
-        "relation": "Clamps",
-        "target": "injectors.nozzle"
-      },
-      {
-        "relation": "Threads onto",
-        "target": "injectors.holder"
-      }
-    ],
     "injectors.needle": [
       {
         "relation": "Slides in",
@@ -892,20 +1596,6 @@
         "target": "injectors.capsule"
       }
     ],
-    "injectors.capsule": [
-      {
-        "relation": "Acts through",
-        "target": "injectors.shim"
-      },
-      {
-        "relation": "Positioned by",
-        "target": "injectors.adjust"
-      },
-      {
-        "relation": "Housed in",
-        "target": "injectors.holder"
-      }
-    ],
     "injectors.adjust": [
       {
         "relation": "Positions",
@@ -918,24 +1608,32 @@
         "target": "injectors.holder"
       }
     ],
+    "filter.support": [
+      {
+        "relation": "Carries",
+        "target": "filter.head"
+      }
+    ],
+    "filter.drainRing": [
+      {
+        "relation": "Seals",
+        "target": "filter.drain"
+      }
+    ],
+    "filter.drain": [
+      {
+        "relation": "Sealed by",
+        "target": "filter.drainRing"
+      },
+      {
+        "relation": "Drains",
+        "target": "filter.can"
+      }
+    ],
     "filter.primer": [
       {
         "relation": "Mounted on",
         "target": "filter.head"
-      }
-    ],
-    "filter.can": [
-      {
-        "relation": "Seals against",
-        "target": "filter.head"
-      },
-      {
-        "relation": "Houses",
-        "target": "filter.switch"
-      },
-      {
-        "relation": "Drained by",
-        "target": "filter.drain"
       }
     ],
     "filter.ring": [
@@ -944,40 +1642,14 @@
         "target": "filter.switch"
       }
     ],
-    "filter.switch": [
+    "tank.screen": [
       {
-        "relation": "Sealed by",
-        "target": "filter.ring"
-      },
-      {
-        "relation": "Threads into",
-        "target": "filter.can"
-      }
-    ],
-    "filter.drain": [
-      {
-        "relation": "Drains",
-        "target": "filter.can"
-      }
-    ],
-    "tank.filler": [
-      {
-        "relation": "Fills",
-        "target": "tank.shell"
-      }
-    ],
-    "tank.shell": [
-      {
-        "relation": "Filled via",
-        "target": "tank.filler"
-      },
-      {
-        "relation": "Held by",
-        "target": "tank.straps"
-      },
-      {
-        "relation": "Supplies",
+        "relation": "Screens flow to",
         "target": "tank.pickup"
+      },
+      {
+        "relation": "Submerged in",
+        "target": "tank.shell"
       }
     ],
     "turbo.rotor": [
@@ -1328,6 +2000,10 @@
         "target": "tank"
       },
       {
+        "relation": "Discharges via",
+        "target": "lines"
+      },
+      {
         "relation": "Timed to",
         "target": "engine"
       },
@@ -1338,6 +2014,10 @@
       {
         "relation": "Feeds",
         "target": "injectors"
+      },
+      {
+        "relation": "Clamped by",
+        "target": "pipes"
       },
       {
         "relation": "Receives pressure from",
@@ -1354,11 +2034,15 @@
         "target": "pump"
       },
       {
+        "relation": "Drains through",
+        "target": "pipes"
+      },
+      {
         "relation": "Returns excess to",
         "target": "tank"
       },
       {
-        "relation": "Sprays into",
+        "relation": "Located by",
         "target": "engine"
       }
     ],
@@ -1366,6 +2050,10 @@
       {
         "relation": "Supplies",
         "target": "pump"
+      },
+      {
+        "relation": "Fed via",
+        "target": "lines"
       },
       {
         "relation": "Draws from",
@@ -1430,6 +2118,10 @@
         "target": "pump"
       },
       {
+        "relation": "Feeds",
+        "target": "lines"
+      },
+      {
         "relation": "Receives leak-off from",
         "target": "injectors"
       },
@@ -1458,6 +2150,38 @@
       {
         "relation": "Supplies via relay",
         "target": "glow"
+      }
+    ],
+    "lines": [
+      {
+        "relation": "Draws from",
+        "target": "tank"
+      },
+      {
+        "relation": "Enters",
+        "target": "filter"
+      },
+      {
+        "relation": "Feeds",
+        "target": "pump"
+      },
+      {
+        "relation": "Collects from",
+        "target": "pipes"
+      }
+    ],
+    "pipes": [
+      {
+        "relation": "Returns via",
+        "target": "lines"
+      },
+      {
+        "relation": "Thread into",
+        "target": "injectors"
+      },
+      {
+        "relation": "Seat at",
+        "target": "pump"
       }
     ],
     "starter": [
@@ -1790,6 +2514,16 @@
         },
         {
           "manual": "RM172E",
+          "printedPage": "FU-16",
+          "pdfPage": 155
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-17",
+          "pdfPage": 156
+        },
+        {
+          "manual": "RM172E",
           "printedPage": "FU-19",
           "pdfPage": 158
         },
@@ -1800,8 +2534,18 @@
         },
         {
           "manual": "RM172E",
+          "printedPage": "FU-21",
+          "pdfPage": 160
+        },
+        {
+          "manual": "RM172E",
           "printedPage": "FU-22",
           "pdfPage": 161
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-23",
+          "pdfPage": 162
         },
         {
           "manual": "RM172E",
@@ -1817,6 +2561,21 @@
           "manual": "RM172E",
           "printedPage": "FU-26",
           "pdfPage": 165
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-10",
+          "pdfPage": 327
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-11",
+          "pdfPage": 328
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-20",
+          "pdfPage": 337
         }
       ],
       "parts": [
@@ -1876,9 +2635,205 @@
           "role": "Seals the outside of the holder. It is separate from the internal needle seat."
         },
         {
+          "id": "plug",
+          "name": "Capsule plug screw",
+          "role": "Its bench position changes between isolated capsule inspection and full-stack testing."
+        },
+        {
+          "id": "seat",
+          "name": "Nozzle seat",
+          "role": "Renewable seal between nozzle and cylinder head."
+        },
+        {
+          "id": "clamp",
+          "name": "Holder clamp",
+          "role": "Retains the holder against the seat."
+        },
+        {
+          "id": "washer",
+          "name": "Clamp washer",
+          "role": "Distributes bolt load on the fork."
+        },
+        {
+          "id": "bolt",
+          "name": "Clamp bolt",
+          "role": "Anchors the clamp in the cylinder head."
+        },
+        {
           "id": "holder",
           "name": "Nozzle holder",
           "role": "Receives the high-pressure supply and houses the capsule and spring stack."
+        }
+      ]
+    },
+    "lines": {
+      "name": "Supply & return lines",
+      "scope": "Suction feed with recirculation for lubrication and cooling. Route and distances are illustrative. Verify any added lift pump, extra filters or tank switching separately.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-2",
+          "pdfPage": 141
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-3",
+          "pdfPage": 142
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-6",
+          "pdfPage": 17
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-11",
+          "pdfPage": 22
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-98",
+          "pdfPage": 813
+        }
+      ],
+      "parts": [
+        {
+          "id": "main",
+          "name": "Tank supply tube",
+          "role": "Carries unfiltered fuel along the frame under suction."
+        },
+        {
+          "id": "inlet",
+          "name": "Filter inlet hose",
+          "role": "Joins the chassis tube to the dirty side of the filter."
+        },
+        {
+          "id": "clips",
+          "name": "Low-pressure hose clips",
+          "role": "Retain the low-pressure hose ends. Inspect with the hose and tube."
+        },
+        {
+          "id": "clean",
+          "name": "Filter outlet hose",
+          "role": "Feeds filtered fuel to the pump inlet. A suction leak can admit air without a puddle."
+        },
+        {
+          "id": "union",
+          "name": "Pump inlet fitting",
+          "role": "Unmetered inlet. Identify separately from the marked overflow screw."
+        },
+        {
+          "id": "overflow",
+          "name": "Overflow screw",
+          "role": "Metered outlet on the pump. Verify the OUT mark and orifice."
+        },
+        {
+          "id": "bypass",
+          "name": "Pump overflow hose",
+          "role": "Routes excess pump fuel to the return circuit."
+        },
+        {
+          "id": "return",
+          "name": "Tank return tube",
+          "role": "Carries spill and nozzle leakage fuel back to the tank."
+        }
+      ]
+    },
+    "pipes": {
+      "name": "Injection pipes & leak-off",
+      "scope": "Six separate steel injection pipes and one low-pressure leakage manifold. Trace each pipe on the truck. The drawing shows the cylinder ends in order, with schematic pump ends.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-16",
+          "pdfPage": 155
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-17",
+          "pdfPage": 156
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-26",
+          "pdfPage": 165
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-94",
+          "pdfPage": 233
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-11",
+          "pdfPage": 328
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-20",
+          "pdfPage": 337
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-6",
+          "pdfPage": 17
+        }
+      ],
+      "parts": [
+        {
+          "id": "line1",
+          "name": "Cylinder 1 pipe",
+          "role": "Dedicated delivery to cylinder 1. Preserve the actual routing and cylinder identity."
+        },
+        {
+          "id": "line2",
+          "name": "Cylinder 2 pipe",
+          "role": "Dedicated delivery to cylinder 2. Preserve the actual routing and cylinder identity."
+        },
+        {
+          "id": "line3",
+          "name": "Cylinder 3 pipe",
+          "role": "Dedicated delivery to cylinder 3. Preserve the actual routing and cylinder identity."
+        },
+        {
+          "id": "line4",
+          "name": "Cylinder 4 pipe",
+          "role": "Dedicated delivery to cylinder 4. Preserve the actual routing and cylinder identity."
+        },
+        {
+          "id": "line5",
+          "name": "Cylinder 5 pipe",
+          "role": "Dedicated delivery to cylinder 5. Preserve the actual routing and cylinder identity."
+        },
+        {
+          "id": "line6",
+          "name": "Cylinder 6 pipe",
+          "role": "Dedicated delivery to cylinder 6. Preserve the actual routing and cylinder identity."
+        },
+        {
+          "id": "unions",
+          "name": "Pipe union nuts",
+          "role": "Seat the high-pressure pipes at the pump and nozzle ends."
+        },
+        {
+          "id": "leakage",
+          "name": "Nozzle leakage pipe",
+          "role": "Collects spill from all six holders."
+        },
+        {
+          "id": "bolts",
+          "name": "Leak-off hollow bolts",
+          "role": "Pass return fuel from each holder into the leakage pipe."
+        },
+        {
+          "id": "washers",
+          "name": "Leak-off gaskets",
+          "role": "Seal both sides of each banjo connection. Renew as a set."
+        },
+        {
+          "id": "tail",
+          "name": "Leak-off hose",
+          "role": "Connects the leakage manifold to the return pipe."
         }
       ]
     },
@@ -1900,6 +2855,26 @@
           "manual": "RM172E",
           "printedPage": "FU-5",
           "pdfPage": 144
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-60",
+          "pdfPage": 613
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-6",
+          "pdfPage": 145
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-7",
+          "pdfPage": 146
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-8",
+          "pdfPage": 147
         }
       ],
       "parts": [
@@ -1919,6 +2894,36 @@
           "role": "Traps contamination and separates water before fuel reaches the pump."
         },
         {
+          "id": "gasket",
+          "name": "Filter gasket",
+          "role": "Seals the canister against the cleaned filter head."
+        },
+        {
+          "id": "connector",
+          "name": "Warning connector",
+          "role": "Connects the float switch to the lamp and buzzer circuit."
+        },
+        {
+          "id": "heater",
+          "name": "Fuel heater",
+          "role": "Optional resistive heater, serviced with the vacuum switch. Shown separated for identification."
+        },
+        {
+          "id": "vacuum",
+          "name": "Vacuum switch",
+          "role": "Closes the heater circuit under sufficient suction if fitted."
+        },
+        {
+          "id": "relay",
+          "name": "Fuel heater relay",
+          "role": "The HDJ80 diagram shows this in the engine room relay box. Shown beside the filter for circuit tracing only."
+        },
+        {
+          "id": "fuses",
+          "name": "Heater circuit fuses",
+          "role": "Protect control and load branches in the HDJ80 heater diagram. Confirm the wiring edition."
+        },
+        {
           "id": "ring",
           "name": "Switch O-ring",
           "role": "Seals the switch at the bottom of the filter."
@@ -1929,6 +2934,16 @@
           "role": "Signals collected water. Inspect the connector separately from the float."
         },
         {
+          "id": "drainRing",
+          "name": "Drain plug O-ring",
+          "role": "Seals the drain plug separately from the warning switch gasket. Verify the fitted cap and element using Japan catalogue 23-02."
+        },
+        {
+          "id": "support",
+          "name": "Filter support",
+          "role": "Secures the head to the vehicle. Check bracket alignment against the fitted filter. Japan catalogue 23-02 lists more than one support."
+        },
+        {
           "id": "drain",
           "name": "Drain cock",
           "role": "Provides the drain path at the bottom of the sedimenter."
@@ -1937,7 +2952,7 @@
     },
     "tank": {
       "name": "Fuel tank",
-      "scope": "Single tank shown. Auxiliary tanks and changeover hardware depend on fitment.",
+      "scope": "Compare main and optional sub-tank layouts. The BO-96 drawing includes a pump on some configurations. Do not infer an electric feed pump on this diesel.",
       "sources": [
         {
           "manual": "RM172E",
@@ -1948,6 +2963,31 @@
           "manual": "RM184E",
           "printedPage": "BO-96",
           "pdfPage": 811
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-97",
+          "pdfPage": 812
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-98",
+          "pdfPage": 813
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-57",
+          "pdfPage": 610
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-58",
+          "pdfPage": 611
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-59",
+          "pdfPage": 612
         }
       ],
       "parts": [
@@ -1965,6 +3005,86 @@
           "id": "filler",
           "name": "Filler neck",
           "role": "Routes fuel from the body opening to the tank."
+        },
+        {
+          "id": "cap",
+          "name": "Filler cap",
+          "role": "Closes the inlet assembly. Verify the fitted neck and seal."
+        },
+        {
+          "id": "breather",
+          "name": "Breather tube",
+          "role": "Vents the tank through a dedicated connection."
+        },
+        {
+          "id": "valve",
+          "name": "Vent valve & gasket",
+          "role": "Seats below the breather tube. Confirm layout before tracing."
+        },
+        {
+          "id": "sender",
+          "name": "Main sender",
+          "role": "A float moves the variable resistor for the main gauge."
+        },
+        {
+          "id": "flange",
+          "name": "Sender gasket",
+          "role": "Seals the main sender flange to the tank."
+        },
+        {
+          "id": "plug",
+          "name": "Main drain plug",
+          "role": "Closes the low point in the main tank."
+        },
+        {
+          "id": "seal",
+          "name": "Drain gasket",
+          "role": "Renewable seal under the main drain plug."
+        },
+        {
+          "id": "guard",
+          "name": "Tank protector",
+          "role": "Shields the main fuel tank."
+        },
+        {
+          "id": "pads",
+          "name": "Tank cushions",
+          "role": "Isolate the shell from its mounting points."
+        },
+        {
+          "id": "sub",
+          "name": "Sub-tank",
+          "role": "Optional additional reservoir. Verify transfer or selection plumbing on the actual vehicle."
+        },
+        {
+          "id": "subBands",
+          "name": "Sub-tank bands",
+          "role": "Support the auxiliary tank independently."
+        },
+        {
+          "id": "subSender",
+          "name": "Sub-tank sender",
+          "role": "Feeds the separate sub gauge. The float dimensions differ from the main sender."
+        },
+        {
+          "id": "subTube",
+          "name": "Sub-tank main tube",
+          "role": "Separate connection on the auxiliary tank. Confirm where it leads before diagnosing flow."
+        },
+        {
+          "id": "subHose",
+          "name": "Sub-tank inlet hose",
+          "role": "Branch of the filler on the dual-tank diagram."
+        },
+        {
+          "id": "subPlug",
+          "name": "Sub-tank drain & gasket",
+          "role": "Separate sub-tank drain. Never borrow the main plug torque."
+        },
+        {
+          "id": "screen",
+          "name": "Pickup strainer",
+          "role": "First coarse barrier at the suction tube. ToyoDIY Japan 77-51 lists this on HDJ81V examples. Confirm the actual pickup before assuming fitment."
         },
         {
           "id": "pickup",

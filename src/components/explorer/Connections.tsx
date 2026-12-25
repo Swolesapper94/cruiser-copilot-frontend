@@ -33,6 +33,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { available, type Profile } from "./fuelBook";
 import { connections, destination, systems } from "./graph";
 import type { Part } from "./parts";
 import s from "./explorer.module.css";
@@ -42,6 +43,8 @@ const icons: Record<Part, LucideIcon> = {
   pump: Gauge,
   injectors: Droplets,
   filter: Filter,
+  lines: GitFork,
+  pipes: Network,
   tank: Fuel,
   turbo: Wind,
   exhaust: Unplug,
@@ -74,6 +77,31 @@ const components: Record<string, LucideIcon> = {
   boost: Wind,
   solenoid: Zap,
   spring: Activity,
+  heater: Thermometer,
+  vacuum: Gauge,
+  connector: PlugZap,
+  relay: Zap,
+  fuses: Zap,
+  valve: Settings2,
+  bolts: Bolt,
+  bolt: Bolt,
+  seat: Disc3,
+  plug: Bolt,
+  cap: Disc3,
+  breather: Wind,
+  leakage: Droplets,
+  drain: Droplets,
+  sender: Gauge,
+  subSender: Gauge,
+  washers: CircleDot,
+  washer: CircleDot,
+  gasket: CircleDot,
+  flange: CircleDot,
+  clips: Link2,
+  unions: Link2,
+  overflow: SlidersHorizontal,
+  sub: Fuel,
+  element: Filter,
   needle: Droplets,
   rotor: RotateCw,
   filter: Filter,
@@ -112,12 +140,16 @@ export function Connections({
   group,
   active,
   follow,
+  profile = {},
 }: {
   group: Part;
   active: string | null;
   follow: Follow;
+  profile?: Profile;
 }) {
-  const edges = connections(group, active);
+  const edges = connections(group, active).filter((e) =>
+    available(profile, e.target),
+  );
   return (
     <div className={s.relations}>
       <h4>

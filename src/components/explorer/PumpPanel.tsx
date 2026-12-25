@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { type Profile } from "./fuelBook";
 import { PumpAtlas } from "./PumpAtlas";
 import atlas from "./atlas.module.css";
 import { useState, useEffect, useRef, type ReactNode } from "react";
@@ -104,8 +105,12 @@ export function PumpPanel({
   pick,
   children,
   local,
+  profile,
+  book,
 }: Selection & {
   children: ReactNode;
+  profile: Profile;
+  book?: PumpFact[];
   local?: { pump: PumpReference; facts: PumpFact[] };
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -211,7 +216,8 @@ export function PumpPanel({
               {opened && (
                 <PumpAtlas
                   graph={data.diagnostics}
-                  initialFacts={local?.facts}
+                  initialFacts={book ?? local?.facts}
+                  profile={profile}
                   initial={active}
                   onClose={() => dialog.current?.close()}
                   onPick={(id) => {

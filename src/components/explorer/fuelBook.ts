@@ -1,0 +1,188 @@
+import fuel from "./fuel.json";
+import type { PumpFact, PumpDiagnostics } from "../../types/pump";
+import { readPumpBook } from "./pumpBook";
+
+export type Option = keyof typeof fuel.options;
+export type Profile = Partial<Record<Option | "month", string>>;
+export type FuelFact = {
+  id: string;
+  check: string;
+  quantity: string;
+  condition: string;
+  values: (string | number)[];
+  unit: string;
+  sources: string[];
+  kind: string;
+  requires: string[];
+};
+export type FuelBook = { facts: FuelFact[]; pumpFacts: PumpFact[] };
+export type Mode = (typeof fuel.modes)[number];
+export const checks: Record<string, (typeof fuel.checks)["auxiliary"]> =
+  fuel.checks;
+export const optionKeys = Object.keys(fuel.options) as Option[];
+export const requirements = (id: string) =>
+  Object.entries(fuel.optionalParts)
+    .filter(([, ps]) => ps.includes(id))
+    .map(([req]) => req);
+function requirement(rule: string) {
+  const [key, value] = rule.split(":") as [Option, string];
+  return { key, value, label: fuel.options[key]?.[Number(value)] };
+}
+export function restriction(profile: Profile, rules: string[]) {
+  const terms = rules.map(requirement);
+  const conflict = terms.some(
+    ({ key, value }) => profile[key] && profile[key] !== value,
+  );
+  const pending = terms.some(({ key }) => !profile[key]);
+  return { conflict, pending, label: terms.map((t) => t.label).join(" · ") };
+}
+export function available(profile: Profile, id: string) {
+  return !restriction(profile, requirements(id)).conflict;
+}
+export function showValues(profile: Profile, check: string) {
+  if (profile.engine === "1") return false;
+  if (
+    profile.tanks === "2" &&
+    checks[check].sources.some((s) => s.manual === "RM184E")
+  )
+    return false;
+  if (
+    profile.nozzle === "2" &&
+    checks[check].sources.some((s) =>
+      /^FU-(1[6-9]|2[0-6])$/.test(s.printedPage),
+    )
+  )
+    return false;
+  return !restriction(profile, checks[check].requires).conflict;
+}
+export function pumpRows(profile: Profile, facts: PumpFact[]) {
+  if (profile.engine === "1") return [];
+  const codes: Record<string, [keyof Profile, unknown, unknown]> = {
+    transmission: ["transmission", "M/T", "A/T"],
+    market: ["market", "Europe", "other"],
+    bacs: ["bacs", true, false],
+    hac: ["hac", true, false],
+    ACSD: ["acsd", true, false],
+    solenoidVolts: ["volts", 12, 24],
+  };
+  return facts.filter((f) =>
+    Object.entries(f.applicability ?? {}).every(([key, value]) => {
+      if (key === "PCS" && value === true) return false;
+      const variants = codes[key];
+      if (!variants) return true;
+      const choice = profile[variants[0]];
+      return !choice || variants[choice === "0" ? 1 : 2] === value;
+    }),
+  );
+}
+export function readFuelBook(raw: string, graph: PumpDiagnostics): FuelBook {
+  const pumpFacts = readPumpBook(raw, graph);
+  const data = JSON.parse(raw).fuel;
+  const invalid = () => {
+    throw Error("Expected the local 1HD-T fuel reference.");
+  };
+  if (
+    data?.version !== fuel.version ||
+    data.status !== "reference-only" ||
+    data.vehicleMatched !== false ||
+    data.engine !== "1HD-T" ||
+    !Array.isArray(data.facts) ||
+    data.facts.length < 1 ||
+    data.facts.length > 2000
+  )
+    invalid();
+  const ids = new Set<string>();
+  for (const r of data.facts as FuelFact[]) {
+    if (
+      !r ||
+      ![r.id, r.check, r.quantity, r.condition, r.unit, r.kind].every(
+        (v) => typeof v === "string" && v.length <= 500,
+      ) ||
+      ids.has(r.id) ||
+      !Object.hasOwn(checks, r.check)
+    )
+      invalid();
+    ids.add(r.id);
+    const test = checks[r.check];
+    if (
+      !Array.isArray(r.sources) ||
+      !r.sources.length ||
+      !r.sources.every((s) => test.sources.some((p) => p.printedPage === s)) ||
+      !Array.isArray(r.requires) ||
+      !r.requires.every(
+        (t) =>
+          typeof t === "string" &&
+          /^[a-z]+:[0-9]$/.test(t) &&
+          !!requirement(t).label,
+      ) ||
+      ![
+        "range",
+        "nominal",
+        "minimum",
+        "maximum",
+        "code",
+        "options",
+        "tolerance",
+        "approx",
+        "reference",
+      ].includes(r.kind) ||
+      !Array.isArray(r.values) ||
+      !r.values.length ||
+      r.values.length > 100 ||
+      !r.values.every((v) =>
+        r.kind === "code"
+          ? typeof v === "string" && v.length < 150
+          : Number.isFinite(v),
+      ) ||
+      (r.kind !== "options" &&
+        r.values.length !==
+          (["range", "tolerance"].includes(r.kind) ? 2 : 1)) ||
+      (r.kind === "range" && r.values[1] < r.values[0])
+    )
+      invalid();
+  }
+  return { facts: data.facts, pumpFacts };
+}
+export function format(r: FuelFact) {
+  const prefix: Record<string, string> = {
+    approx: "≈ ",
+    reference: "Ref. ",
+    minimum: "≥ ",
+    maximum: "≤ ",
+  };
+  return (
+    (prefix[r.kind] ?? "") +
+    r.values
+      .map((v) =>
+        typeof v === "number" && r.kind === "options" ? v.toFixed(3) : v,
+      )
+      .join(r.kind === "range" ? "–" : r.kind === "tolerance" ? " ± " : ", ") +
+    " " +
+    r.unit
+  );
+}
+
+// A production window is a lead for an EPC enquiry, never a vehicle match.
+export function holderWindow(p: Profile) {
+  const model = fuel.catalogue.models.find(
+    (m) => m.code === fuel.options.model[Number(p.model)],
+  );
+  if (
+    !p.model ||
+    !model ||
+    !p.month ||
+    !/^\d{4}-(0[1-9]|1[0-2])$/.test(p.month)
+  )
+    return;
+  if (
+    p.engine === "1" ||
+    p.market === "0" ||
+    (p.chassis && p.chassis !== "1") ||
+    (p.transmission && p.transmission !== model.gearbox) ||
+    p.month < model.from
+  )
+    return;
+  return fuel.catalogue.holderPeriods.find(
+    ([from, to]) => from <= p.month! && p.month! <= to,
+  );
+}

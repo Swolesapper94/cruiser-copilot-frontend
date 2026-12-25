@@ -479,3 +479,101 @@
 .standalone > .inside {
   padding: 6px 0;
 }
+.shortcuts,
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+.shortcuts button,
+.atlas .partLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  font-size: 12px;
+  font-weight: 620;
+  color: #174d45;
+  background: #e5efea;
+  border-radius: 6px;
+}
+.shortcuts button {
+  flex: 1;
+  justify-content: center;
+  white-space: nowrap;
+}
+.shortcuts button:hover,
+.atlas .partLink:hover {
+  background: #c8e0d7;
+}
+.conditional {
+  font-weight: 600;
+}
+.options {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(208px, 100%), 1fr));
+  margin: 20px 0;
+}
+.options label {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+.atlas .options select {
+  margin-top: 4px;
+  width: 100%;
+  border-radius: 7px;
+  background: #eef4f0;
+  border: 1px solid #c3d4cc;
+  font-size: 14px;
+  padding: 9px;
+  text-overflow: ellipsis;
+}
+.row summary {
+  cursor: pointer;
+  color: var(--teal);
+  font-weight: 600;
+}
+.row > div {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.row span {
+  flex-shrink: 1;
+}
+.atlas .article > .tool {
+  margin-top: 16px;
+}
+@media (max-width: 540px) {
+  .header {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .header strong {
+    font-size: 15px;
+  }
+  .header h4 {
+    font-size: 9px;
+  }
+}
+.atlas .options input {
+  font-size: 14px;
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 9px;
+  border-radius: 7px;
+  border: 1px solid #c3d4cc;
+  background: #eef4f0;
+}
+.chips a {
+  font-size: 13px;
+  color: var(--teal);
+  text-decoration: underline;
+  padding: 4px;
+}

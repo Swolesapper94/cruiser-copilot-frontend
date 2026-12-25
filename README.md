@@ -193,7 +193,7 @@ requires a workspace or host running both services.
 
 ### Truck, subsystem and component views
 
-The explorer covers 21 assemblies and 114 selectable component groups. These
+The explorer covers 23 assemblies and 162 selectable component groups. These
 counts describe the model, not the part count of a complete Land Cruiser.
 A group can represent several matching pieces, such as the six piston and
 rod assemblies. Select **Isolate assembly**, choose a group and use **Inspect**
@@ -209,15 +209,36 @@ to pan. The image control renders the current camera to a PNG with a
 target long edge of 3200 pixels and a 7.5 megapixel cap. Markers and the
 application UI stay out of the export.
 
-The pump and the component browser use the same mechanical identities.
-The frontend includes a local snapshot from the backend so disconnected
-viewing works. To refresh after backend graph changes, start the matching
-backend and run the following from the frontend root.
+### Fuel system explorer
+
+Start at `/?assembly=pipes&component=line3`. Choose **Fuel tests & specs**
+for symptoms, hypotheses, tests and alternative explanations. Each check
+lists the workshop setting, observations, manual pages and links back to
+related hypotheses. **Fuel paths** follows the suction, delivery and two
+return paths. **Variants** changes comparisons for this view only.
+Optional equipment appears in isolated views while unknown. Select the
+matching options to show it on the truck. An explicit exclusion removes
+the corresponding hardware, links and checks.
+
+For the pump, use **Failure modes & specs** for internal pump work or
+**Wider fuel system** to investigate supply and delivery. Unverified
+reference data never changes the diagnostic score. The 80 Series viewer
+excludes the PCS-only branch. Filter pump records by market, gearbox,
+compensation, cold-start equipment and solenoid rating independently.
+The HDJ81V model and month selector displays third-party leads for
+the complete holder only. Confirm the actual pump and nozzle before use.
+
+Load the combined private book with **Fuel tests & specs → Load JSON**.
+The browser reads the values into memory and uses the public graphs for
+navigation. The app does not upload the file. Load only a trusted copy.
+Reloading clears these settings. The public snapshots contain neither
+the table values nor the owner's records.
+
+To refresh the graphs from the matching backend checkout, run from the
+frontend root with dependencies installed in both repositories.
 
 ```sh
-mkdir -p out
-curl -fsS http://127.0.0.1:4000/api/assemblies/1hd-t -o out/vehicle.json
-node -e 'const fs=require("node:fs"),g=require("./out/vehicle.json"); if(g.version!=="lc80.components.1"||g.status!=="reference-only")throw Error("Unexpected graph"); fs.writeFileSync("src/components/explorer/vehicle.json",JSON.stringify(g,null,2)+"\n")'
+(cd ../cruiser-copilot-backend && npx tsx src/scripts/export-explorer.ts ../cruiser-copilot-frontend/src/components/explorer)
 npm run check:model
 ```
 
@@ -225,14 +246,14 @@ The model check verifies mesh coverage, finite geometry, independent
 separation tracks, pump names and link destinations. It cannot certify
 measurements. See [model fidelity and reference capture](docs/MODEL_FIDELITY.md).
 
-The private truck edition also includes the owner's pump book. Generate
-it with the same trusted source as the pump-only book.
+The private truck edition accepts the combined fuel book or the older
+pump-only book. The older file omits fuel tables outside the pump.
 
 ```sh
-npm run build:pump-book -- ../cruiser-copilot-backend/data/manuals/pump-specs.json --truck
+npm run build:pump-book -- ../cruiser-copilot-backend/data/manuals/fuel-specs.json --truck
 ```
 
 Open `out/LC80-explorer.html` locally. WebGL 2 is needed to render 3D.
-Vehicle selection, the mechanical graph and the pump diagnostic reference
+Vehicle selection, the mechanical graph and the included diagnostic references
 work offline. Session creation, online catalogue lookup and evidence review
 remain in the web app. Never publish this generated file.

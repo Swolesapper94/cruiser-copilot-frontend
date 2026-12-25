@@ -20,6 +20,20 @@ export const parts = {
     "Smoke",
     "Does the smoke change as the engine warms?",
   ],
+  lines: [
+    "Engine & fuel",
+    "Supply & return lines",
+    "Suction, inlet, overflow and tank return",
+    "Hard to start",
+    "Does hand priming change how long the engine takes to start?",
+  ],
+  pipes: [
+    "Engine & fuel",
+    "Injection pipes & leak-off",
+    "Cylinder supply lines, union nuts and leakage manifold",
+    "Fluid leak",
+    "Where was fuel first seen? Never touch a suspected high-pressure leak.",
+  ],
   filter: [
     "Engine & fuel",
     "Fuel filter",

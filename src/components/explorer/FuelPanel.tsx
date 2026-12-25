@@ -1,0 +1,756 @@
+import { useRef, useState } from "react";
+import {
+  ArrowRight,
+  SlidersHorizontal,
+  Route,
+  ClipboardCheck,
+} from "lucide-react";
+import { api } from "../../lib/client/api";
+import type { PumpDiagnostics } from "../../types/pump";
+import { PumpAtlas } from "./PumpAtlas";
+import { destination, systems } from "./graph";
+import { PartIcon, type Follow } from "./Connections";
+import fuel from "./fuel.json";
+import {
+  available,
+  checks,
+  format,
+  optionKeys,
+  holderWindow,
+  type Option,
+  readFuelBook,
+  requirements,
+  restriction,
+  showValues,
+  type Profile,
+  type FuelBook,
+  type Mode,
+} from "./fuelBook";
+import s from "./atlas.module.css";
+
+const symptomNames: Record<string, string> = fuel.symptoms;
+const labels: Record<Option, string> = {
+  model: "Japanese model code",
+  engine: "Engine",
+  chassis: "Chassis",
+  tanks: "Tank layout",
+  heater: "Filter heater",
+  cluster: "Instrument cluster",
+  transmission: "Gearbox",
+  nozzle: "Nozzle history",
+  market: "Pump market",
+  bacs: "Boost compensation",
+  hac: "Altitude compensation",
+  acsd: "Cold start device",
+  volts: "Stop solenoid",
+};
+type Props = {
+  target: string;
+  follow: Follow;
+  profile: Profile;
+  configure: (p: Profile) => void;
+  book?: FuelBook;
+  load: (b?: FuelBook) => void;
+  offline?: PumpDiagnostics;
+};
+export function FuelPanel({
+  target,
+  follow,
+  profile,
+  configure,
+  book,
+  load,
+  offline,
+}: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const [tab, view] = useState<"modes" | "tests" | "options" | "flow">("modes");
+  const previousTab = useRef<typeof tab>("modes");
+  const period = holderWindow(profile);
+  const [scope, focus] = useState(target);
+  const [query, search] = useState("");
+  const [symptom, narrow] = useState("");
+  const [chosen, pick] = useState("");
+  const [error, fail] = useState("");
+  const [pump, setPump] = useState<PumpDiagnostics | undefined>(offline);
+  const [pumpMode, inspect] = useState("");
+  const [open, toggle] = useState(false);
+  const versions = optionKeys.filter((k) => profile[k]);
+  const matches = (m: Mode, part: string) =>
+    m.parts.some((p) => !part || p === part || p.startsWith(part + "."));
+  const modes = fuel.modes.filter(
+    (m) =>
+      m.parts.some((p) => available(profile, p)) &&
+      m.direct.some(
+        (id) => !restriction(profile, checks[id].requires).conflict,
+      ),
+  );
+  const terms = query.toLowerCase().trim();
+  const filtered = modes.filter(
+    (m) => matches(m, scope) && (!symptom || m.observations.includes(symptom)),
+  );
+  const ids = new Set(
+    filtered.flatMap((m) => [...m.direct, ...m.alternatives]),
+  );
+  const valid = (id: string) =>
+    !restriction(profile, checks[id].requires).conflict;
+  const testText = (id: string) =>
+    [
+      checks[id].name,
+      checks[id].tool,
+      ...checks[id].sources.map((p) => p.printedPage),
+      ...(book?.facts.filter((f) => f.check === id).map((f) => f.quantity) ??
+        []),
+    ].join(" ");
+  const hits =
+    tab === "tests"
+      ? [...ids]
+          .filter(
+            (id) => valid(id) && testText(id).toLowerCase().includes(terms),
+          )
+          .sort(
+            (a, b) =>
+              Number(checks[b].name.toLowerCase().startsWith(terms)) -
+              Number(checks[a].name.toLowerCase().startsWith(terms)),
+          )
+          .map((id) => ({
+            id,
+            name: checks[id].name,
+            sub: checks[id].sources[0].printedPage + " · " + checks[id].tool,
+          }))
+      : filtered
+          .filter((m) =>
+            [
+              m.name,
+              ...m.parts.map((p) => destination(p).name),
+              ...m.observations.map((o) => symptomNames[o]),
+              ...m.direct.map(testText),
+            ]
+              .join(" ")
+              .toLowerCase()
+              .includes(terms),
+          )
+          .map((m) => ({
+            id: m.id,
+            name: m.name,
+            sub: destination(m.parts[0]).name,
+          }));
+  const selected = hits.find((h) => h.id === chosen) ?? hits[0];
+  const mode =
+    tab === "modes" ? modes.find((m) => m.id === selected?.id) : undefined;
+  const check = tab === "tests" && selected ? checks[selected.id] : undefined;
+  const cross = fuel.pumpModes.find((p) => p.id === pumpMode);
+  const rowList =
+    book?.facts.filter(
+      (r) =>
+        r.check === selected?.id && !restriction(profile, r.requires).conflict,
+    ) ?? [];
+  const limited = scope && destination(scope).name;
+  const localCount = modes.filter((m) => matches(m, target)).length;
+  function show(next: typeof tab) {
+    previousTab.current = "modes";
+    view(next);
+    pick("");
+    search("");
+    narrow("");
+    focus(localCount ? target : "");
+    fail("");
+    inspect("");
+    toggle(true);
+    dialog.current?.showModal();
+  }
+  function jump(next: "modes" | "tests", id = "") {
+    view(next);
+    focus("");
+    search("");
+    narrow("");
+    pick(id);
+  }
+  async function reference() {
+    if (pump) return pump;
+    const data = (await api.pumpReference()).diagnostics;
+    if (!data || data.version !== fuel.pumpVersion) throw Error();
+    setPump(data);
+    return data;
+  }
+  function part(p: string) {
+    if (!available(profile, p)) return null;
+    const { assembly, id, name } = destination(p);
+    return (
+      <button
+        key={p}
+        className={s.partLink}
+        onClick={() => {
+          dialog.current?.close();
+          follow(assembly, id);
+        }}
+      >
+        <PartIcon group={assembly} id={id} />
+        {name}
+        <ArrowRight size={13} />
+      </button>
+    );
+  }
+  function testLink(id: string) {
+    if (!valid(id)) return null;
+    return (
+      <button key={id} className={s.jump} onClick={() => jump("tests", id)}>
+        {checks[id].name} → <small>{checks[id].sources[0].printedPage}</small>
+      </button>
+    );
+  }
+  return (
+    <>
+      <button className={s.open} onClick={() => show("modes")}>
+        <ClipboardCheck size={16} />
+        {target.startsWith("pump") ? "Wider fuel system" : "Fuel tests & specs"}
+        <ArrowRight size={16} />
+      </button>
+      <div className={s.shortcuts}>
+        <button onClick={() => show("flow")}>
+          <Route size={14} /> Fuel paths
+        </button>
+        <button onClick={() => show("options")}>
+          <SlidersHorizontal size={14} /> Variants {versions.length || ""}
+        </button>
+      </div>
+      {requirements(target).length > 0 && (
+        <p className={s.conditional}>
+          Conditional · {restriction(profile, requirements(target)).label}
+        </p>
+      )}
+      <dialog
+        ref={dialog}
+        className={s.modal}
+        aria-label="Fuel system diagnostics"
+        onClose={() => toggle(false)}
+      >
+        {open &&
+          (cross && pump ? (
+            <PumpAtlas
+              graph={pump}
+              profile={profile}
+              initialMode={cross.id}
+              initialFacts={book?.pumpFacts}
+              onPick={(id) => {
+                dialog.current?.close();
+                follow("pump", id);
+              }}
+              onClose={() => inspect("")}
+            />
+          ) : (
+            <div className={s.atlas}>
+              <header className={s.header}>
+                <div>
+                  <h4>1HD-T · Reference</h4>
+                  <strong>Fuel system</strong>
+                </div>
+                <div className={s.actions}>
+                  {!offline && (
+                    <>
+                      <input
+                        hidden
+                        type="file"
+                        aria-label="Local fuel JSON"
+                        accept=".json"
+                        ref={input}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (!file) return;
+                          try {
+                            if (file.size > 3000000) throw Error();
+                            const graph = await reference();
+                            load(readFuelBook(await file.text(), graph));
+                            fail("");
+                          } catch {
+                            load();
+                            fail(
+                              "File rejected. Check the API and choose the matching LC80 fuel JSON.",
+                            );
+                          }
+                        }}
+                      />
+                      <button
+                        onClick={() => (book ? load() : input.current?.click())}
+                      >
+                        {book ? "Unload JSON" : "Load JSON"}
+                      </button>
+                    </>
+                  )}
+                  <button
+                    onClick={() => {
+                      if (tab === "options") {
+                        if (scope && !available(profile, scope)) focus("");
+                        view(previousTab.current);
+                      } else {
+                        previousTab.current = tab;
+                        view("options");
+                      }
+                    }}
+                  >
+                    {tab === "options" ? "Done" : "Variants"}
+                  </button>
+                  <button
+                    className={s.close}
+                    aria-label="Close fuel diagnostics"
+                    onClick={() => dialog.current?.close()}
+                  >
+                    ×
+                  </button>
+                </div>
+              </header>
+              <div role="status" className={s.notice}>
+                {error ||
+                  (profile.engine === "1"
+                    ? "Engine mismatch. Reference diagrams only. All values hidden."
+                    : (book
+                        ? book.facts.length + " fuel records · "
+                        : "Use LC80-fuel.json locally for values · ") +
+                      (versions.length ? versions.length + " filters · " : "") +
+                      "Vehicle unverified. Compare only.")}
+              </div>
+              {tab === "options" ? (
+                <article className={s.article}>
+                  <h4>Comparison only · Current tab</h4>
+                  <h2>Which equipment is fitted?</h2>
+                  <p>
+                    Leave unknowns open to compare labelled alternatives.
+                    Choices filter the drawing and manual tables. They never
+                    match a vehicle, change a case or authorise a repair.
+                  </p>
+                  <div className={s.options}>
+                    {(
+                      [
+                        "engine",
+                        "chassis",
+                        "model",
+                        "tanks",
+                        "heater",
+                        "cluster",
+                        "transmission",
+                        "nozzle",
+                        "market",
+                        "bacs",
+                        "hac",
+                        "acsd",
+                        "volts",
+                      ] as const
+                    ).map((k) => (
+                      <label key={k}>
+                        {labels[k]}
+                        <select
+                          value={profile[k] ?? ""}
+                          onChange={(e) =>
+                            configure({ ...profile, [k]: e.target.value })
+                          }
+                        >
+                          <option value="">Unconfirmed</option>
+                          {fuel.options[k].map((v, i) => (
+                            <option value={String(i)} key={v}>
+                              {v}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ))}
+                    <label>
+                      Production month
+                      <input
+                        type="month"
+                        placeholder="YYYY-MM"
+                        value={profile.month ?? ""}
+                        onChange={(e) =>
+                          configure({ ...profile, month: e.target.value })
+                        }
+                      />
+                    </label>
+                  </div>
+                  <h3>Japanese catalogue · Nozzle holder</h3>
+                  {!profile.model || !profile.month ? (
+                    <p>
+                      Use the full plate code and production month. The 1992
+                      holder listing changes in August and again in October.
+                      Seat, pump and filter changes have their own dates.
+                    </p>
+                  ) : period ? (
+                    <p>
+                      Group 22-01 candidate window · {period[0]} to {period[1]}.
+                      Check the fitted holder and confirm the parts listing by
+                      frame before using any service value.
+                    </p>
+                  ) : (
+                    <p>
+                      No supported holder window for this combination. Check the
+                      chassis, market, gearbox and build month. Do not
+                      extrapolate beyond the listed dates.
+                    </p>
+                  )}
+                  {period && (
+                    <div className={s.chips}>
+                      {Object.entries(fuel.catalogue.groups).map(
+                        ([id, name]) => (
+                          <a
+                            key={id}
+                            target="_blank"
+                            rel="noreferrer"
+                            href={
+                              "https://www.toyodiy.com/parts/p_J_1992_TOYOTA_LAND+CRUISER_" +
+                              fuel.options.model[Number(profile.model)] +
+                              "_" +
+                              id +
+                              ".html"
+                            }
+                          >
+                            ToyoDIY · {id.slice(0, 2)}-{id.slice(2)} {name} ↗
+                          </a>
+                        ),
+                      )}
+                    </div>
+                  )}
+                  <div className={s.warn}>
+                    RM172E and RM184E do not establish HDJ81V fitment. For
+                    HDJ81V, confirm the build month, fitted pump, nozzle and
+                    market wiring. HDJ80 heater relay data is excluded on other
+                    chassis. Modified tank or nozzle selections withhold the
+                    corresponding manual values.
+                  </div>
+                  <p>
+                    Optional hardware is shown for comparison in isolated views.
+                    Confirm the relevant options to show it on the full truck.
+                    The 1PZ, 1HZ, 1HD-FT and later injection systems require
+                    separate references.
+                  </p>
+                  <button className={s.jump} onClick={() => configure({})}>
+                    Clear comparisons
+                  </button>
+                  <button
+                    className={s.jump}
+                    onClick={() => dialog.current?.close()}
+                  >
+                    Return to the model →
+                  </button>
+                </article>
+              ) : tab === "flow" ? (
+                <article className={s.article}>
+                  <h4>Mechanical links · Select a part to inspect</h4>
+                  <h2>From tank to cylinder</h2>
+                  <p>
+                    The pump draws through the filter. The two return paths
+                    carry excess fuel back to the tank. No electric lift pump or
+                    transfer arrangement is assumed.
+                  </p>
+                  {fuel.routes.map((r) => (
+                    <div key={r.name}>
+                      <h3>{r.name}</h3>
+                      <div className={s.chips}>{r.parts.map(part)}</div>
+                    </div>
+                  ))}
+                  <h3>Individual cylinder pipes</h3>
+                  <div className={s.chips}>
+                    {systems.pipes.parts
+                      .filter((p) => p.id.startsWith("line"))
+                      .map((p) => part("pipes." + p.id))}
+                  </div>
+                  <button className={s.jump} onClick={() => jump("modes")}>
+                    All fuel failure modes →
+                  </button>
+                </article>
+              ) : (
+                <div className={s.body}>
+                  <aside className={s.sidebar}>
+                    <div className={s.filters}>
+                      <div className={s.tabs}>
+                        {(["modes", "tests"] as const).map((t) => (
+                          <button
+                            key={t}
+                            aria-pressed={tab === t}
+                            onClick={() => {
+                              view(t);
+                              pick("");
+                              search("");
+                            }}
+                          >
+                            {t === "modes" ? "Failure modes" : "Tests & specs"}
+                          </button>
+                        ))}
+                      </div>
+                      <input
+                        type="search"
+                        aria-label="Search fuel diagnostics"
+                        placeholder="Find a test, symptom or page"
+                        value={query}
+                        onChange={(e) => {
+                          search(e.target.value);
+                          pick("");
+                        }}
+                      />
+                      <div className={s.drop}>
+                        <select
+                          aria-label="Fuel component"
+                          value={scope}
+                          onChange={(e) => {
+                            focus(e.target.value);
+                            pick("");
+                          }}
+                        >
+                          <option value="">All fuel parts</option>
+                          {(
+                            [
+                              "tank",
+                              "lines",
+                              "filter",
+                              "pump",
+                              "pipes",
+                              "injectors",
+                              "engine",
+                            ] as const
+                          ).map((g) => (
+                            <optgroup key={g} label={systems[g].name}>
+                              <option value={g}>{systems[g].name} · All</option>
+                              {systems[g].parts
+                                .filter(
+                                  (p) =>
+                                    available(profile, g + "." + p.id) &&
+                                    modes.some((m) =>
+                                      m.parts.includes(g + "." + p.id),
+                                    ),
+                                )
+                                .map((p) => (
+                                  <option key={p.id} value={g + "." + p.id}>
+                                    {p.name}
+                                  </option>
+                                ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                        <select
+                          aria-label="Fuel symptom"
+                          value={symptom}
+                          onChange={(e) => {
+                            narrow(e.target.value);
+                            pick("");
+                          }}
+                        >
+                          <option value="">All symptoms</option>
+                          {Object.entries(symptomNames).map(([id, v]) => (
+                            <option key={id} value={id}>
+                              {v}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className={s.meta}>
+                        <span>
+                          {hits.length}{" "}
+                          {hits.length === 1 ? "result" : "results"}
+                        </span>
+                        <button onClick={() => view("flow")}>Fuel paths</button>
+                        <button onClick={() => jump(tab)}>Show all</button>
+                      </div>
+                      {selected && (
+                        <select
+                          className={s.compact}
+                          aria-label="Choose fuel result"
+                          value={selected.id}
+                          onChange={(e) => pick(e.target.value)}
+                        >
+                          {hits.map((h) => (
+                            <option key={h.id} value={h.id}>
+                              {h.name}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+                    <div className={s.list} key={tab + symptom + scope + query}>
+                      {hits.map((h) => (
+                        <button
+                          key={h.id}
+                          aria-pressed={h.id === selected.id}
+                          onClick={() => pick(h.id)}
+                        >
+                          <small>{h.sub}</small>
+                          {h.name}
+                        </button>
+                      ))}
+                    </div>
+                  </aside>
+                  <article key={selected?.id} className={s.article}>
+                    {!selected ? (
+                      <>
+                        <h2>No matches</h2>
+                        <button className={s.jump} onClick={() => jump(tab)}>
+                          Show all fuel results
+                        </button>
+                      </>
+                    ) : mode ? (
+                      <>
+                        <h4>{limited || "Fuel system"} · Possible cause</h4>
+                        <h2>{mode.name}</h2>
+                        <div className={s.chips}>
+                          {mode.observations.map((id) => (
+                            <button
+                              className={s.partLink}
+                              key={id}
+                              onClick={() => {
+                                jump("modes", mode.id);
+                                narrow(id);
+                              }}
+                            >
+                              {symptomNames[id]}
+                            </button>
+                          ))}
+                        </div>
+                        <div className={s.evidence}>
+                          <section>
+                            <h4>What supports it</h4>
+                            <p>{mode.supports}</p>
+                          </section>
+                          <section>
+                            <h4>What else to check</h4>
+                            <p>{mode.alternative}</p>
+                          </section>
+                        </div>
+                        <h3>Direct checks</h3>
+                        {mode.direct.map(testLink)}
+                        {mode.alternatives.some(valid) && (
+                          <>
+                            <h3>Alternative checks</h3>
+                            {mode.alternatives.map(testLink)}
+                          </>
+                        )}
+                        <h3>Inspect on the model</h3>
+                        <div className={s.chips}>{mode.parts.map(part)}</div>
+                        {mode.pumpModes.length > 0 && (
+                          <>
+                            <h3>Linked pump diagnoses</h3>
+                            {mode.pumpModes.map((id) => (
+                              <button
+                                key={id}
+                                className={s.jump}
+                                onClick={async () => {
+                                  try {
+                                    await reference();
+                                    inspect(id);
+                                  } catch {
+                                    fail(
+                                      "Pump catalogue unavailable. Try the offline viewer.",
+                                    );
+                                  }
+                                }}
+                              >
+                                {fuel.pumpModes.find((p) => p.id === id)?.name}{" "}
+                                →
+                              </button>
+                            ))}
+                          </>
+                        )}
+                        <p className={s.foot}>
+                          These paths are workshop hypotheses. A symptom alone
+                          cannot establish a failed component.
+                        </p>
+                      </>
+                    ) : check ? (
+                      <>
+                        <h4>
+                          {check.sources[0].manual} · {check.setting}
+                        </h4>
+                        <h2>{check.name}</h2>
+                        <div className={s.safety}>
+                          {
+                            fuel.settings[
+                              check.setting as keyof typeof fuel.settings
+                            ]
+                          }
+                        </div>
+                        <div className={s.tool}>{check.tool}</div>
+                        <p>{check.observe}</p>
+                        {check.caution && (
+                          <div className={s.warn}>{check.caution}</div>
+                        )}
+                        {check.requires.length > 0 && (
+                          <p>
+                            Only for{" "}
+                            {restriction(profile, check.requires).label}
+                          </p>
+                        )}
+                        <div className={s.pages}>
+                          {check.sources.map((p) => (
+                            <span key={p.printedPage}>
+                              {p.manual} · {p.printedPage} · PDF {p.pdfPage}
+                            </span>
+                          ))}
+                        </div>
+                        {!showValues(profile, selected.id) ? (
+                          <div className={s.warn}>
+                            Values withheld for the selected configuration.
+                            Obtain a matching supplement.
+                          </div>
+                        ) : rowList.length > 0 ? (
+                          <div className={s.rows}>
+                            <h4>Manual data · Unmatched</h4>
+                            {rowList.map((r) => (
+                              <div className={s.row} key={r.id}>
+                                <div>
+                                  <strong>{r.quantity}</strong>
+                                  <span>{r.sources.join(" / ")}</span>
+                                </div>
+                                {r.requires.length > 0 && (
+                                  <h4>
+                                    {restriction(profile, r.requires).label}
+                                  </h4>
+                                )}
+                                {r.kind === "options" ? (
+                                  <details>
+                                    <summary>
+                                      {r.values.length} listed sizes
+                                    </summary>
+                                    <b>{format(r)}</b>
+                                  </details>
+                                ) : (
+                                  <b>{format(r)}</b>
+                                )}
+                                <small>{r.condition}</small>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p>
+                            {book
+                              ? "Use the observation criteria above. No matching numerical row."
+                              : "Load your private LC80-fuel.json to see available values."}
+                          </p>
+                        )}
+                        <h3>Related failure modes</h3>
+                        {modes
+                          .filter(
+                            (m) =>
+                              m.direct.includes(selected.id) ||
+                              m.alternatives.includes(selected.id),
+                          )
+                          .map((m) => (
+                            <button
+                              key={m.id}
+                              className={s.jump}
+                              onClick={() => jump("modes", m.id)}
+                            >
+                              {m.name} →{" "}
+                              <small>
+                                {m.direct.includes(selected.id)
+                                  ? "Direct"
+                                  : "Alternative"}
+                              </small>
+                            </button>
+                          ))}
+                      </>
+                    ) : null}
+                  </article>
+                </div>
+              )}
+            </div>
+          ))}
+      </dialog>
+    </>
+  );
+}

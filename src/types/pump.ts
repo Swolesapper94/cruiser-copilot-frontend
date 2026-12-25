@@ -76,6 +76,7 @@ export interface PumpDiagnostics {
   warnings: { check: string; issue: string; sources: PumpPage[] }[];
 }
 export interface PumpFact {
+  applicability?: Record<string, boolean | string | number>;
   id: string;
   check: string;
   quantity: string;

@@ -6,6 +6,7 @@ import type {
   PumpMode,
 } from "../../types/pump";
 import { pumpIds, pumpParts, partNumber, type PumpId } from "./pumpParts";
+import { pumpRows, type Profile } from "./fuelBook";
 import { context, reading, readPumpBook } from "./pumpBook";
 import s from "./atlas.module.css";
 
@@ -173,6 +174,8 @@ type Props = {
   graph: PumpDiagnostics;
   initial?: PumpId | null;
   initialFacts?: PumpFact[];
+  profile?: Profile;
+  initialMode?: string;
   onPick?: (id: PumpId) => void;
   onClose?: () => void;
 };
@@ -180,20 +183,24 @@ export function PumpAtlas({
   graph: g,
   initial,
   initialFacts,
+  profile,
+  initialMode,
   onPick,
   onClose,
 }: Props) {
   const [group, setGroup] = useState<string>(initial ?? "");
   const [symptom, setSymptom] = useState("");
   const [query, setQuery] = useState("");
-  const [chosen, choose] = useState("");
+  const [chosen, choose] = useState(initialMode ?? "");
   const [tests, setTests] = useState(false);
-  const [facts, setFacts] = useState<PumpFact[]>(initialFacts ?? []);
+  const [allFacts, setFacts] = useState<PumpFact[]>(initialFacts ?? []);
+  const facts = profile ? pumpRows(profile, allFacts) : allFacts;
   const [error, setError] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const search = query.toLowerCase().trim();
   const matching = g.modes.filter(
     (m) =>
+      (!profile || m.id !== "pcs-link") &&
       (!group || m.group === group) &&
       (!symptom || m.observations.includes(symptom)),
   );
@@ -291,11 +298,11 @@ export function PumpAtlas({
               />
               <button
                 onClick={() => {
-                  if (facts.length) setFacts([]);
+                  if (allFacts.length) setFacts([]);
                   else file.current?.click();
                 }}
               >
-                {facts.length ? "Clear local data" : "Load local JSON"}
+                {allFacts.length ? "Clear local data" : "Load local JSON"}
               </button>
             </>
           )}
@@ -313,10 +320,15 @@ export function PumpAtlas({
       <div role="status" className={s.notice}>
         {error
           ? "File rejected. Choose a matching 1HD-T RM172E reference JSON."
-          : facts.length
-            ? facts.length +
-              " local records · Vehicle and pump unverified. Reference only."
-            : "Vehicle and pump unverified. Values stay locked for diagnosis. Load a private reference file to browse the tables locally."}
+          : profile?.engine === "1"
+            ? "Engine mismatch. Pump data hidden. Reference only."
+            : allFacts.length
+              ? facts.length +
+                (facts.length !== allFacts.length
+                  ? " of " + allFacts.length
+                  : "") +
+                " local records · Vehicle and pump unverified. Reference only."
+              : "Vehicle and pump unverified. Values stay locked for diagnosis. Load a private reference file to browse the tables locally."}
       </div>
       <div className={s.body}>
         <aside className={s.sidebar}>

@@ -22,6 +22,13 @@ import {
 } from "lucide-react";
 import { PartIcon, Connections, type Follow } from "./Connections";
 import { systems, partDetail } from "./graph";
+import { FuelPanel } from "./FuelPanel";
+import {
+  available,
+  requirements,
+  type FuelBook,
+  type Profile,
+} from "./fuelBook";
 import { PumpPanel } from "./PumpPanel";
 import type { PumpId } from "./pumpParts";
 import { ids, parts, type Part } from "./parts";
@@ -39,11 +46,13 @@ export function VehicleMap({
 }: {
   children?: ReactNode;
   renderCase?: (part: Part | null, component: string | null) => ReactNode;
-  local?: { pump: PumpReference; facts: PumpFact[] };
+  local?: { pump: PumpReference; facts: PumpFact[]; fuel?: FuelBook };
   initial?: Part | null;
   openAssembly?: boolean;
   initialComponent?: string | null;
 }) {
+  const [profile, compare] = useState<Profile>({});
+  const [book, load] = useState<FuelBook | undefined>(local?.fuel);
   const [selected, select] = useState(initial);
   const [amount, setAmount] = useState(initial ? 85 : 72);
   const [solo, isolate] = useState(openAssembly);
@@ -88,7 +97,7 @@ export function VehicleMap({
   }
   function jump(group: Part, id: string | null) {
     select(group);
-    setComponent(id);
+    setComponent(id && available(profile, group + "." + id) ? id : null);
     setDetail(100);
     setCloseup(false);
     isolate(true);
@@ -139,8 +148,8 @@ export function VehicleMap({
     };
   }, []);
   useEffect(() => {
-    engine.current?.update(selected, position, solo, active, closeup);
-  }, [selected, position, solo, state, active, closeup]);
+    engine.current?.update(selected, position, solo, active, closeup, profile);
+  }, [selected, position, solo, state, active, closeup, profile]);
   useEffect(() => {
     engine.current?.labels(labels);
   }, [labels, state]);
@@ -164,14 +173,51 @@ export function VehicleMap({
   }, [large]);
   const term = query.trim().toLowerCase();
   const visible = ids.filter((id) =>
-    [...parts[id].slice(0, 3), ...systems[id].parts.map((p) => p.name)]
+    [
+      ...parts[id].slice(0, 3),
+      ...systems[id].parts
+        .filter((p) => available(profile, id + "." + p.id))
+        .map((p) => p.name),
+    ]
       .join(" ")
       .toLowerCase()
       .includes(term),
   );
   const title = node?.name ?? group?.name;
   const relations = selected && (
-    <Connections group={selected} active={active} follow={follow} />
+    <>
+      {[
+        "tank",
+        "filter",
+        "lines",
+        "pipes",
+        "injectors",
+        "pump",
+        "engine",
+      ].includes(selected) && (
+        <FuelPanel
+          target={selected + (active ? "." + active : "")}
+          profile={profile}
+          configure={(p) => {
+            compare(p);
+            if (active && !available(p, selected + "." + active)) reveal(null);
+            setTrail((t) =>
+              t.filter((a) => !a.id || available(p, a.group + "." + a.id)),
+            );
+          }}
+          follow={follow}
+          offline={local?.pump.diagnostics}
+          book={book}
+          load={load}
+        />
+      )}
+      <Connections
+        group={selected}
+        active={active}
+        follow={follow}
+        profile={profile}
+      />
+    </>
   );
   return (
     <section aria-label="Live vehicle map" className={styles.explorer}>
@@ -188,24 +234,32 @@ export function VehicleMap({
                 {group.name}
                 <ChevronRight size={14} />
               </button>
-              {group.parts.map(({ id, name }, i) => (
-                <div key={id}>
-                  {i === 0 && (
-                    <h4>{pumpView ? "Drive & delivery" : "Components"}</h4>
-                  )}
-                  {pumpView && id === "timer" && <h4>Control &amp; timing</h4>}
-                  <button
-                    aria-pressed={active === id}
-                    onClick={() => reveal(id)}
-                  >
-                    <PartIcon group={selected} id={id} />
-                    <span className={styles.number}>
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    {name}
-                  </button>
-                </div>
-              ))}
+              {group.parts.map(
+                ({ id, name }, i) =>
+                  available(profile, selected + "." + id) && (
+                    <div key={id}>
+                      {i === 0 && (
+                        <h4>{pumpView ? "Drive & delivery" : "Components"}</h4>
+                      )}
+                      {pumpView && id === "timer" && (
+                        <h4>Control &amp; timing</h4>
+                      )}
+                      <button
+                        aria-pressed={active === id}
+                        onClick={() => reveal(id)}
+                      >
+                        <PartIcon group={selected} id={id} />
+                        <span className={styles.number}>
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        {name}
+                        {requirements(selected + "." + id).length > 0 && (
+                          <span title="Conditional equipment"> ◇</span>
+                        )}
+                      </button>
+                    </div>
+                  ),
+              )}
             </div>
           </>
         ) : (
@@ -248,7 +302,11 @@ export function VehicleMap({
                   </button>
                   {term &&
                     systems[id].parts
-                      .filter((p) => p.name.toLowerCase().includes(term))
+                      .filter(
+                        (p) =>
+                          available(profile, id + "." + p.id) &&
+                          p.name.toLowerCase().includes(term),
+                      )
                       .map((p) => (
                         <button
                           className={styles.found}
@@ -398,6 +456,8 @@ export function VehicleMap({
         {pumpView ? (
           <PumpPanel
             local={local}
+            profile={profile}
+            book={book?.pumpFacts}
             active={active as PumpId | null}
             pick={reveal}
           >
@@ -460,8 +520,11 @@ export function VehicleMap({
                   </h4>
                   {(
                     [
-                      "engine",
+                      "tank",
+                      "lines",
+                      "filter",
                       "pump",
+                      "pipes",
                       "injectors",
                       "turbo",
                       "starter",

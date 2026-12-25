@@ -57,3 +57,66 @@ console.log(
   parts,
   "component groups match selectable meshes and links.",
 );
+
+// Variant choices narrow reference rows without proving fitment.
+import {
+  available,
+  holderWindow,
+  pumpRows,
+  showValues,
+  restriction,
+  type Profile,
+} from "../src/components/explorer/fuelBook";
+import type { PumpFact } from "../src/types/pump";
+const hdj: Profile = { chassis: "1", model: "1", month: "1992-07" };
+for (const [month, from] of [
+  ["1992-07", "1990-01"],
+  ["1992-08", "1992-08"],
+  ["1992-09", "1992-08"],
+  ["1992-10", "1992-10"],
+]) {
+  assert.equal(holderWindow({ ...hdj, month })?.[0], from);
+}
+for (const p of [
+  { transmission: "0" },
+  { engine: "1" },
+  { chassis: "0" },
+  { market: "0" },
+  { month: "1993-07" },
+  { model: "2" },
+  { month: "1992-00" },
+]) {
+  assert.equal(holderWindow({ ...hdj, ...p }), undefined);
+}
+assert(available({}, "tank.sub"));
+assert(!available({ tanks: "0" }, "tank.sub"));
+assert(!available(hdj, "filter.relay"));
+assert(!available({ heater: "1" }, "filter.heater"));
+assert(restriction({}, ["nozzle:1"]).pending);
+assert(restriction({ nozzle: "0" }, ["nozzle:1"]).conflict);
+assert(!showValues({ engine: "1" }, "speed"));
+assert(!showValues({ nozzle: "2" }, "second"));
+assert(!showValues({ tanks: "2" }, "shell"));
+assert(!showValues(hdj, "circuit"));
+const fixture: PumpFact[] = [
+  {
+    id: "sample",
+    check: "sample",
+    quantity: "test",
+    unit: "",
+    kind: "nominal",
+    values: [1],
+    scope: "Synthetic",
+    condition: "",
+    sources: [],
+    applicability: { transmission: "A/T", market: "other", bacs: true },
+  },
+];
+assert.equal(pumpRows({ transmission: "0" }, fixture).length, 0);
+assert.equal(pumpRows({ market: "0" }, fixture).length, 0);
+assert.equal(pumpRows({ bacs: "1" }, fixture).length, 0);
+assert.equal(pumpRows({ engine: "1" }, fixture).length, 0);
+assert.equal(
+  pumpRows({ transmission: "1", market: "1", bacs: "0" }, fixture).length,
+  1,
+);

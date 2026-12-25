@@ -195,7 +195,7 @@ test("follows the fuel path between assemblies, focuses a shim and returns to th
   await view.getByRole("button", { name: "Inspect Capsule shim" }).click();
   await view.getByRole("button", { name: "Back to assembly" }).click();
   await view.getByRole("button", { name: "Toggle part markers" }).click();
-  await expect(view.getByRole("button", { name: /^Locate / })).toHaveCount(12);
+  await expect(view.getByRole("button", { name: /^Locate / })).toHaveCount(17);
   await view
     .getByRole("button", { name: "Locate Needle", exact: true })
     .click();

@@ -680,7 +680,10 @@ export function makeTruck() {
   cyl(brass, 0.084, 0, 0, 0.04, 0.172, "x");
   for (const x of [0.137, 0.163, 0.596, 0.62])
     ring(dark, x, 0, 0, 0.101, 0.007);
+  mark("plug", -0.19, 0.54, 0, "detail");
   cyl(dark, 0.68, 0, 0, 0.103, 0.069, "x", 6);
+  cyl(metal, 0.618, 0, 0, 0.052, 0.095, "x");
+  for (let i = 0; i < 4; i++) ring(dark, 0.58 + 0.016 * i, 0, 0, 0.053, 0.005);
   nozzlePart("adjust", -0.046);
   sleeve(brass, 0.727, 0, 0, 0.106, 0.034, 0.024);
   nozzlePart("seal", 0.746);
@@ -700,6 +703,23 @@ export function makeTruck() {
     ring(metal, 1.981 + i * 0.024, 0, 0, 0.102, 0.008);
   sleeve(metal, 1.811, 0.238, 0, 0.097, 0.046, 0.238, "y", 6);
   sleeve(brass, 1.811, 0.41, 0, 0.068, 0.028, 0.128, "y");
+  // FU-16 external retention. The fork and bolt lift off the long axis.
+  nozzlePart("seat", -4.95);
+  sleeve(brass, -1.334, 0, 0, 0.19, 0.093, 0.036);
+  mark("clamp", 2.38, 0.67, 0, "detail");
+  for (const z of [-0.228, 0.228]) {
+    box(dark, 1.15, 0, z, 0.48, 0.18, 0.093, 0.022);
+    box(metal, 1.15, 0.34, z, 0.36, 0.71, 0.095, 0.022);
+  }
+  box(dark, 1.15, 0.62, 0, 0.398, 0.23, 0.545, 0.045);
+  sleeve(metal, 1.15, 0.62, 0, 0.141, 0.073, 0.42);
+  mark("washer", 3.13, 0.67, 0, "detail");
+  sleeve(brass, 1.378, 0.62, 0, 0.152, 0.072, 0.033);
+  mark("bolt", 3.98, 0.67, 0, "detail");
+  cyl(metal, 1.466, 0.62, 0, 0.14, 0.14, "x", 6);
+  cyl(dark, 0.979, 0.62, 0, 0.064, 0.835, "x");
+  for (let i = 0; i < 12; i++)
+    ring(metal, 0.58 + 0.023 * i, 0.62, 0, 0.063, 0.008);
   finish("injectors", -0.2, 1.583, -0.327);
 
   mark("rail", 0, 0.153);
@@ -724,9 +744,15 @@ export function makeTruck() {
   for (const y of [0.865, 0.879, 1.07])
     ring(dark, fx, y, fz, 0.096, 0.005, "y");
   cyl(0x295849, fx, 0.994, fz, 0.098, 0.03);
+  mark("gasket", 0, 0.056);
+  ring(rubber, fx, 1.082, fz, 0.082, 0.006, "y");
   mark("head", 0, 0.122);
   cyl(dark, fx, 1.102, fz, 0.11, 0.063);
+  mark("support", -0.062, 0.144, -0.169);
   box(metal, fx, 1.111, fz - 0.096, 0.197, 0.089, 0.034, 0.009);
+  for (const s of sides)
+    ring(dark, fx + 0.069 * s, 1.114, fz - 0.117, 0.013, 0.004, "z");
+  mark("head", 0, 0.122);
   for (const s of sides) {
     cyl(metal, fx + s * 0.123, 1.106, fz, 0.018, 0.079, "x");
     cyl(brass, fx + s * 0.15, 1.106, fz, 0.021, 0.01, "x");
@@ -749,10 +775,59 @@ export function makeTruck() {
     [fx + 0.126, 0.847, fz],
     [fx + 0.132, 0.906, fz],
   );
+  mark("connector", 0.105, -0.123);
   box(brass, fx + 0.132, 0.916, fz, 0.022, 0.04, 0.023, 0.005);
-  mark("drain", 0, -0.234);
+  mark("drainRing", 0, -0.213);
+  ring(rubber, fx, 0.796, fz, 0.021, 0.004, "y");
+  mark("drain", 0, -0.284);
   cyl(brass, fx, 0.772, fz, 0.018, 0.053);
   box(dark, fx, 0.781, fz, 0.084, 0.015, 0.021, 0.003);
+  // The electrical pair is shown beside the filter in the isolated view.
+  mark("heater", -0.202, 0.12);
+  sleeve(brass, fx - 0.105, 1.101, fz + 0.04, 0.034, 0.014, 0.099, "x", 6);
+  for (let j = 0; j < 5; j++)
+    ring(metal, fx - 0.11 + 0.011 * j, 1.101, fz + 0.04, 0.029, 0.004);
+  mark("vacuum", -0.365, 0.12);
+  cyl(dark, fx - 0.19, 1.101, fz + 0.04, 0.052, 0.067, "x");
+  cyl(brass, fx - 0.249, 1.101, fz + 0.04, 0.014, 0.052, "x");
+  cyl(bright, fx - 0.194, 1.155, fz + 0.04, 0.015, 0.04);
+  mark("relay", 0.18, 0.15, 0, "detail");
+  box(trim, fx + 0.216, 1.109, fz, 0.093, 0.091, 0.094, 0.009);
+  box(dark, fx + 0.216, 1.07, fz, 0.098, 0.018, 0.098, 0.004);
+  for (const a of sides)
+    for (const b of sides)
+      box(
+        brass,
+        fx + 0.216 + a * 0.026,
+        1.045,
+        fz + b * 0.026,
+        0.014,
+        0.038,
+        0.005,
+      );
+  mark("fuses", 0.184, 0.258, 0, "detail");
+  for (const k of sides) {
+    box(
+      k === 1 ? orange : 0x4789ac,
+      fx + 0.216 + k * 0.035,
+      1.18,
+      fz,
+      0.049,
+      0.043,
+      0.019,
+      0.004,
+    );
+    for (const h of sides)
+      box(
+        metal,
+        fx + 0.216 + k * 0.035 + h * 0.015,
+        1.148,
+        fz,
+        0.011,
+        0.023,
+        0.005,
+      );
+  }
   finish("filter", 0.33, 0.75, 1.02);
 
   mark("shell");
@@ -779,10 +854,210 @@ export function makeTruck() {
       [1.921, 0.726, s * 0.035],
       [1.794, 0.754, s * 0.035],
     );
+  mark("screen", -0.37, 0.117, 0.257);
+  box(brass, 1.885, 0.448, 0.035, 0.177, 0.038, 0.076, 0.015);
+  for (let i = -4; i < 5; i++)
+    box(trim, 1.885 + 0.016 * i, 0.468, 0.035, 0.006, 0.003, 0.061, 0.001);
+  cyl(metal, 1.921, 0.473, 0.035, 0.021, 0.027);
   mark("filler", 0.278, 0.118, -0.304);
   pipe(trim, 0.04, [2, 0.591, 0], [2, 0.81, -0.592], [2, 1.027, -0.865]);
   cyl(metal, 2, 1.027, -0.884, 0.059, 0.046, "z");
+  mark("cap", 0.278, 0.118, -0.54);
+  cyl(trim, 2, 1.027, -0.927, 0.067, 0.046, "z", 20);
+  box(dark, 2, 1.027, -0.954, 0.098, 0.025, 0.026, 0.005);
+  mark("breather", -0.31, 0.53, -0.236);
+  pipe(
+    metal,
+    0.014,
+    [1.77, 0.708, -0.219],
+    [1.77, 0.784, -0.222],
+    [1.85, 0.891, -0.554],
+    [2, 0.996, -0.828],
+  );
+  mark("valve", -0.31, 0.235, -0.236);
+  cyl(brass, 1.77, 0.698, -0.219, 0.034, 0.076);
+  ring(trim, 1.77, 0.699, -0.219, 0.042, 0.009, "y");
+  function floatUnit(x: number, y: number, z: number, scale: number) {
+    cyl(metal, x, y, z, 0.081, 0.024);
+    for (let j = 0; j < 6; j++)
+      cyl(
+        brass,
+        x + 0.067 * Math.cos(alpha(j, 6)),
+        y + 0.015,
+        z + 0.067 * Math.sin(alpha(j, 6)),
+        0.007,
+        0.016,
+        "y",
+        6,
+      );
+    box(trim, x, y + 0.027, z, 0.052, 0.033, 0.036, 0.006);
+    box(dark, x, y - 0.075 * scale, z, 0.043, 0.149 * scale, 0.046, 0.005);
+    pipe(
+      metal,
+      0.006,
+      [x, y - 0.121 * scale, z],
+      [x + 0.086, y - 0.179 * scale, z],
+      [x + 0.186, y - 0.22 * scale, z],
+    );
+    cyl(bright, x + 0.187, y - 0.22 * scale, z, 0.036, 0.105, "z");
+  }
+  mark("sender", 0.12, 0.64, 0.254);
+  floatUnit(1.835, 0.701, 0.285, 1);
+  mark("flange", 0.12, 0.223, 0.254);
+  sleeve(rubber, 1.835, 0.69, 0.285, 0.082, 0.056, 0.009, "y");
+  mark("plug", 0.286, -0.431, 0.32);
+  cyl(brass, 2.079, 0.342, 0.145, 0.036, 0.046, "y", 6);
+  cyl(dark, 2.079, 0.375, 0.145, 0.023, 0.03);
+  mark("seal", 0.286, -0.276, 0.32);
+  sleeve(brass, 2.079, 0.363, 0.145, 0.034, 0.024, 0.008, "y");
+  mark("guard", 0, -0.673);
+  box(metal, 1.914, 0.315, 0, 0.704, 0.041, 1.114, 0.019);
+  for (let i = -2; i < 3; i++)
+    box(dark, 1.914, 0.292, i * 0.174, 0.56, 0.023, 0.058, 0.008);
+  for (const z of sides)
+    box(dark, 1.914, 0.365, z * 0.547, 0.699, 0.134, 0.027, 0.01);
+  mark("pads", 0, 0.186);
+  for (const z of sides)
+    box(rubber, 1.914, 0.698, z * 0.445, 0.44, 0.033, 0.053, 0.01);
+  // Auxiliary diagram, BO-97. Position is indicative only.
+  mark("sub", -1.014, 0, 0);
+  box(dark, 0.824, 0.542, 0, 0.72, 0.208, 0.785, 0.056);
+  box(metal, 0.824, 0.524, 0, 0.748, 0.015, 0.811, 0.007);
+  for (let i = -2; i < 3; i++)
+    box(trim, 0.77, 0.642, 0.12 * i, 0.325, 0.016, 0.033, 0.006);
+  mark("subBands", -1.014, -0.423);
+  for (const z of sides)
+    pipe(
+      metal,
+      0.018,
+      [0.419, 0.621, 0.27 * z],
+      [0.535, 0.43, 0.27 * z],
+      [1.123, 0.43, 0.27 * z],
+      [1.218, 0.621, 0.27 * z],
+    );
+  mark("subSender", -1.014, 0.59, 0.195);
+  floatUnit(0.853, 0.656, 0.17, 0.67);
+  mark("subTube", -1.155, 0.403, -0.13);
+  cyl(brass, 0.853, 0.656, -0.108, 0.056, 0.02);
+  pipe(
+    metal,
+    0.013,
+    [0.853, 0.477, -0.108],
+    [0.853, 0.709, -0.108],
+    [0.709, 0.756, -0.108],
+  );
+  mark("subHose", -0.639, 0.129, -0.387);
+  pipe(
+    trim,
+    0.034,
+    [0.941, 0.586, -0.34],
+    [1.108, 0.694, -0.539],
+    [1.8, 0.916, -0.743],
+    [2, 0.979, -0.81],
+  );
+  mark("subPlug", -1.136, -0.39, 0.075);
+  cyl(brass, 0.936, 0.425, 0.091, 0.035, 0.03, "y", 6);
+  ring(trim, 0.936, 0.441, 0.091, 0.027, 0.008, "y");
   finish("tank", 0.901, 0.33, 0);
+
+  // Low pressure feed (green), return (copper) and flexible joins.
+  const supply = 0x377d72,
+    spill = 0xb5703a;
+  mark("main", 0, -0.09, 0.198);
+  pipe(
+    supply,
+    0.019,
+    [1.794, 0.754, 0.035],
+    [1.44, 0.657, 0.29],
+    [0.63, 0.624, 0.52],
+    [-0.37, 0.641, 0.52],
+    [-0.583, 0.838, 0.584],
+  );
+  mark("inlet", 0.108, 0.198, 0.198);
+  pipe(
+    trim,
+    0.022,
+    [-0.583, 0.838, 0.584],
+    [-0.561, 1.046, 0.621],
+    [fx + 0.15, 1.106, fz],
+  );
+  mark("clips", 0, 0.386, 0.198);
+  for (const sign of sides)
+    for (const dx of [0.154, 0.166])
+      ring(metal, fx + sign * dx, 1.106, fz, 0.024, 0.005);
+  mark("clean", -0.142, 0.198, 0.198);
+  pipe(
+    supply,
+    0.022,
+    [fx - 0.15, 1.106, fz],
+    [-1.3, 1.112, 0.635],
+    [-1.514, 1.091, 0.52],
+    [-1.57, 1.024, 0.448],
+  );
+  mark("union", -0.38, 0.26, 0.198);
+  sleeve(brass, -1.57, 1.023, 0.448, 0.041, 0.019, 0.067, "y", 6);
+  mark("overflow", -0.379, -0.128, -0.175);
+  sleeve(metal, -1.439, 1.004, 0.39, 0.043, 0.017, 0.069, "y", 6);
+  sleeve(brass, -1.439, 1.034, 0.39, 0.026, 0.009, 0.023, "y");
+  mark("bypass", -0.19, -0.19, -0.17);
+  pipe(
+    spill,
+    0.018,
+    [-1.439, 1.033, 0.39],
+    [-1.28, 1.056, 0.381],
+    [-0.837, 0.892, 0.303],
+    [-0.6, 0.787, 0.282],
+  );
+  mark("return", 0, -0.356, -0.192);
+  pipe(
+    spill,
+    0.018,
+    [-0.6, 0.787, 0.282],
+    [-0.388, 0.632, 0.329],
+    [0.587, 0.568, 0.369],
+    [1.452, 0.576, 0.202],
+    [1.794, 0.754, -0.035],
+  );
+  finish("lines", 0.17, -0.659, 1.06);
+  // Six rigid routes. Endpoint positions are schematic, not a port assignment.
+  for (let j = 0; j < 6; j++) {
+    const x = -1.75 + j * 0.16,
+      py = 0.807 + j * 0.022,
+      pz = 0.41 + j * 0.017;
+    mark("line" + (j + 1), (j - 2.5) * 0.181, 0.035 * j, 0.104 * j);
+    pipe(
+      j % 2 ? 0x74929a : 0x4a7378,
+      0.012,
+      [-1.301, py, pz],
+      [-1.172 + 0.046 * j, py + 0.072, pz],
+      [x + 0.121, 1.359 + j * 0.025, 0.249],
+      [x, 1.448 + j * 0.025, -0.156],
+      [x, 1.302, -0.214],
+    );
+    mark("unions", 0.07, 0.43, -0.058);
+    sleeve(brass, x, 1.304, -0.214, 0.027, 0.013, 0.056, "y", 6);
+    sleeve(brass, -1.3, py, pz, 0.014, 0.009, 0.039, "x", 6);
+    mark("leakage", 0, -0.172, -0.31);
+    sleeve(spill, x, 1.249, -0.15, 0.031, 0.016, 0.029, "z");
+    if (j < 5) cyl(spill, x + 0.08, 1.249, -0.15, 0.011, 0.116, "x");
+    mark("bolts", 0, -0.505, -0.475);
+    sleeve(metal, x, 1.249, -0.114, 0.029, 0.009, 0.027, "z", 6);
+    sleeve(dark, x, 1.249, -0.166, 0.014, 0.008, 0.079, "z");
+    for (const side of sides) {
+      mark("washers", 0, side > 0 ? -0.325 : -0.052, side > 0 ? -0.389 : -0.21);
+      sleeve(brass, x, 1.249, -0.15 + side * 0.019, 0.028, 0.016, 0.006, "z");
+    }
+  }
+  mark("tail", 0.397, -0.326, -0.16);
+  pipe(
+    rubber,
+    0.016,
+    [-0.928, 1.249, -0.15],
+    [-0.776, 1.21, -0.145],
+    [-0.624, 1.047, 0.16],
+    [-0.6, 0.787, 0.282],
+  );
+  finish("pipes", 0.36, 1.024, 0.468);
 
   // Common-shaft turbo. Scrolls are stylised, with the two fluids routed separately.
   for (const s of sides) {

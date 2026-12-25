@@ -1,5 +1,6 @@
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { available, requirements, restriction, type Profile } from "./fuelBook";
 import { makeTruck } from "./model";
 import styles from "./explorer.module.css";
 import { makePump } from "./pumpModel";
@@ -240,6 +241,7 @@ export function scene(
     isolate: boolean,
     component: string | null,
     closeup: boolean,
+    profile: Profile = {},
   ) {
     const changed = solo !== isolate || (isolate && selected !== id);
     const wasFocus = focus;
@@ -252,9 +254,13 @@ export function scene(
     shown.length = 0;
     for (const [key, { tracks, offset }] of items) {
       for (const { mesh, travel, view } of tracks) {
-        mesh.visible = solo
-          ? key === id && view !== "truck" && (!focus || mesh.name === focus)
-          : view !== "detail";
+        const node = key + "." + mesh.name;
+        mesh.visible =
+          available(profile, node) &&
+          (solo
+            ? key === id && view !== "truck" && (!focus || mesh.name === focus)
+            : view !== "detail" &&
+              !restriction(profile, requirements(node)).pending);
         if (!mesh.visible) continue;
         shown.push(mesh);
         mesh.position.copy(solo ? travel : offset).multiplyScalar(amount);
