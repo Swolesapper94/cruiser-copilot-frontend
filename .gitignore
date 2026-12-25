@@ -37,3 +37,11 @@ LC80-explorer.html
 # Private vehicle profiles and standalone exports
 *.cruiser.json
 *.cruiser.html
+
+# Hosting configuration and personal reference files
+.vercel/
+LC80-fuel.json
+**/manuals/
+*.pdf
+*.heic
+*.HEIC

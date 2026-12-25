@@ -162,22 +162,20 @@ test("links private photo pins to components without persisting images or assert
   const image = await page.evaluate(() =>
     document.createElement("canvas").toDataURL("image/jpeg"),
   );
-  await dialog
-    .getByLabel("Vehicle JSON")
-    .setInputFiles(
-      json({
-        ...sample,
-        entries: [
-          {
-            id: "example",
-            kind: "photo",
-            targets: ["wheels.rim"],
-            source: "Test photo",
-            title: "Wheel photo",
-          },
-        ],
-      }),
-    );
+  await dialog.getByLabel("Vehicle JSON").setInputFiles(
+    json({
+      ...sample,
+      entries: [
+        {
+          id: "example",
+          kind: "photo",
+          targets: ["wheels.rim"],
+          source: "Test photo",
+          title: "Wheel photo",
+        },
+      ],
+    }),
+  );
   await expect(dialog.getByText("Wheel photo", { exact: true })).toBeVisible();
   await button("Close vehicle records").click();
   await button("Link photos").click();
@@ -214,4 +212,104 @@ test("links private photo pins to components without persisting images or assert
   );
   await page.reload();
   await expect(button("Link photos")).toBeVisible();
+});
+
+test("opens a private kit locally and restores photos without duplicating history", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.goto("/?assembly=filter");
+  const frame = page.getByRole("dialog", { name: "Vehicle records" });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const sent: string[] = [];
+  page.on("request", (request) => {
+    if (
+      (request.postData() || "").includes("synthetic-private") ||
+      request.url().includes("synthetic-private")
+    )
+      sent.push(request.method());
+  });
+  const row = {
+    id: "synthetic-private",
+    quantity: "Sample",
+    unit: "mm",
+    kind: "nominal",
+    values: [98765],
+    scope: "Example",
+    condition: "",
+  };
+  const reference = {
+    version: "rm172e.pump.1",
+    status: "reference-only",
+    vehicleMatched: false,
+    source: { publication: "RM172E", engine: "1HD-T" },
+    facts: [{ ...row, check: "advance", sources: ["FU-78"] }],
+    fuel: {
+      version: "lc80.fuel.1",
+      status: "reference-only",
+      vehicleMatched: false,
+      engine: "1HD-T",
+      facts: [{ ...row, check: "shell", sources: ["BO-96"], requires: [] }],
+    },
+  };
+  const image = await page.evaluate(() =>
+    document.createElement("canvas").toDataURL("image/jpeg"),
+  );
+  const entry = {
+    id: "photograph",
+    kind: "photo",
+    targets: ["wheels.rim"],
+    title: "Sample view",
+    source: "synthetic-private",
+  };
+  const kit = {
+    version: "cruiser.private.1",
+    record: { ...sample, entries: [entry] },
+    reference,
+    photos: {
+      version: "cruiser.photos.1",
+      vehicle: sample.id,
+      views: [
+        {
+          entry: entry.id,
+          aspect: 2,
+          label: "Sample",
+          bounds: [0, 0, 1, 1],
+          image,
+          points: [{ target: "wheels.rim", x: 0.5, y: 0.5 }],
+        },
+      ],
+    },
+  };
+  const open = async () => {
+    await frame
+      .getByLabel("Vehicle JSON")
+      .setInputFiles({
+        name: "kit.cruiser.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(kit)),
+      });
+    await expect(frame.getByText(/Private kit open/)).toBeVisible({
+      timeout: 15000,
+    });
+    await expect(frame.getByText("Sample view", { exact: true })).toHaveCount(
+      1,
+    );
+    await button("Close vehicle records").click();
+    await expect(button("Photos · 1")).toBeVisible();
+  };
+  await button("My vehicles").click();
+  await open();
+  await button("Fuel tests & specs").click();
+  await expect(page.getByText(/1 fuel records/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(button("Link photos")).toBeVisible();
+  const saved = await page.evaluate(() => JSON.stringify(localStorage));
+  expect(saved).not.toContain("data:image/jpeg");
+  expect(saved).not.toContain("98765");
+  await button("Open vehicle records").click();
+  await open();
+  expect(sent).toEqual([]);
 });

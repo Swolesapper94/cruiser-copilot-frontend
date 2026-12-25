@@ -389,8 +389,17 @@ type Props = {
   target?: string;
   follow?: (target: string) => void;
   standalone?: boolean;
+  importKit?: (data: unknown) => Promise<void>;
+  kitOpen?: boolean;
 };
-export function Records({ garage, target = "", follow, standalone }: Props) {
+export function Records({
+  garage,
+  target = "",
+  follow,
+  standalone,
+  importKit,
+  kitOpen,
+}: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const upload = useRef<HTMLInputElement>(null);
   const { state, record: r, vehicle } = garage;
@@ -571,10 +580,27 @@ export function Records({ garage, target = "", follow, standalone }: Props) {
                     e.target.value = "";
                     if (!file) return;
                     try {
+                      if (file.size > (importKit ? 24000000 : 4000000))
+                        throw Error();
+                      const parsed = JSON.parse(await file.text());
+                      if (
+                        importKit &&
+                        parsed?.version === "cruiser.private.1"
+                      ) {
+                        try {
+                          await importKit(parsed);
+                          filter("");
+                          search("");
+                          fail("");
+                        } catch {
+                          fail(
+                            "Could not open this private kit. Check the reference service, the selected vehicle and the file.",
+                          );
+                        }
+                        return;
+                      }
                       if (file.size > 4000000) throw Error();
-                      const data = recordSchema.parse(
-                        JSON.parse(await file.text()),
-                      );
+                      const data = recordSchema.parse(parsed);
                       write(() => {
                         garage.put(data);
                         filter("");
@@ -621,6 +647,13 @@ export function Records({ garage, target = "", follow, standalone }: Props) {
                   ? "Choosing a profile links it to this case vehicle on this device. Profiles with a different chassis or engine are disabled."
                   : "Records stay in this browser. Export a backup before changing devices or clearing storage."}
               </p>
+              {importKit && (
+                <p role="status">
+                  {kitOpen
+                    ? "Private kit open. Photos and reference tables stay in this view. Reimport after reloading to restore them. Existing history edits are preserved."
+                    : "Import accepts a vehicle record or a private kit with photos and reference tables. The file stays on this device."}
+                </p>
+              )}
               {r ? (
                 <>
                   <div className={s.summary}>

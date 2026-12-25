@@ -21,6 +21,8 @@ import {
   Undo2,
 } from "lucide-react";
 import { PartIcon, Connections, type Follow } from "./Connections";
+import { api } from "@/lib/client/api";
+import { readPrivateKit } from "../records/privateKit";
 import { PhotoViews } from "./PhotoViews";
 import type { PhotoBook } from "../records/photos";
 import { Records } from "../records/Records";
@@ -93,7 +95,32 @@ export function VehicleMap({
   function compare(data: Profile) {
     setOptions({ scope, data });
   }
-  const [book, load] = useState<FuelBook | undefined>(local?.fuel);
+  const [reference, setReference] = useState<FuelBook | undefined>(local?.fuel);
+  const [kit, setKit] = useState<{ photos: PhotoBook; fuel?: FuelBook }>();
+  const activeKit = kit && kit.photos.vehicle === truck?.id ? kit : undefined;
+  const book = activeKit ? activeKit.fuel : reference;
+  function load(fuel?: FuelBook) {
+    if (activeKit) setKit({ ...activeKit, fuel });
+    else setReference(fuel);
+  }
+  async function importKit(value: unknown) {
+    const graph = (await api.pumpReference()).diagnostics;
+    if (!graph) throw Error("Missing diagnostic graph");
+    const { record, photos, fuel } = readPrivateKit(value, graph);
+    const existing = garage.state.trucks.find((t) => t.id === record.id);
+    if (existing) {
+      if (
+        existing.family !== record.family ||
+        !photos.views.every((v) =>
+          existing.entries.some((e) => e.kind === "photo" && e.id === v.entry),
+        )
+      )
+        throw Error("Mismatched profile");
+      garage.activate(existing.id);
+    } else garage.put(record);
+    setKit({ photos, fuel });
+    setTouring(true);
+  }
   const [selected, select] = useState(initial);
   const [amount, setAmount] = useState(initial ? 85 : 0);
   const [touring, setTouring] = useState(!!local?.photos);
@@ -503,7 +530,7 @@ export function VehicleMap({
                 <PhotoViews
                   key={truck.id}
                   truck={truck}
-                  initial={local?.photos}
+                  initial={activeKit?.photos ?? local?.photos}
                   follow={visitRecord}
                 />
               )}
@@ -574,7 +601,13 @@ export function VehicleMap({
               systems[previous.group].name}
           </button>
         )}
-        <Records garage={garage} target={target} follow={visitRecord} />
+        <Records
+          garage={garage}
+          target={target}
+          follow={visitRecord}
+          importKit={local ? undefined : importKit}
+          kitOpen={!!activeKit?.fuel}
+        />
         {session?.actions
           ?.filter(
             (a) =>

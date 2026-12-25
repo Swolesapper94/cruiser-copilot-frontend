@@ -268,3 +268,26 @@ Open `out/LC80-explorer.html` locally. WebGL 2 is needed to render 3D.
 Vehicle selection, the mechanical graph and the included diagnostic references
 work offline. Session creation, online catalogue lookup and evidence review
 remain in the web app. Never publish this generated file.
+
+### Production hosting and private imports
+
+Deploy this repository as a Next.js project. Set the server build variable
+`CRUISER_API_ORIGIN` to the verified HTTPS production origin of the API,
+without a path or trailing slash. Vercel serves API calls through a
+same-origin rewrite. Only the API project has access to its private store.
+Use a separate API for preview deployments and keep production credentials
+out of preview builds.
+
+On the vehicle map select **My vehicles → Import**. A plain vehicle
+record works as before. A private kit (`cruiser.private.1`) can include
+the record, a validated photo pack, and matching private fuel reference
+tables. The browser requests the public reference schema to check the
+tables. The kit itself stays on the device. Reimport the file after a
+reload to restore photos and values without replacing your saved record.
+The record remains in that browser's storage until removed. Use a trusted
+device and protect local backups. Anyone with the kit can read its contents.
+
+New diagnostic cases send a complaint and selected vehicle information to
+the API. Access to each case depends on a separate token held in this
+browser. Keep private vehicle imports, source documents and photographs
+out of the repository and deployment inputs.
