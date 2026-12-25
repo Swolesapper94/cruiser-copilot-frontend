@@ -37,9 +37,9 @@ cp .env.example .env.local   # points at the backend's default port
 npm run dev                   # http://127.0.0.1:3000
 ```
 
-No account credentials are required in scripted mode. The backend returns an
-opaque per-session access token once; the API client keeps it in local storage
-and automatically sends it as a bearer token. It never appears in the URL.
+Guest cases work without an account. The backend returns an opaque access
+token once per case. The client keeps it in local storage and sends it in
+the Authorization header. Signed-in cases use the private garage instead.
 
 ## Scripts
 
@@ -90,9 +90,8 @@ source passages, vehicle scope, duplicate warnings, review decisions and history
 Enter the backend `INGESTION_ADMIN_TOKEN`; it is held in component memory only.
 No administrator credential is bundled or stored in browser storage.
 
-`/garage` resumes sessions created in this browser. The backend must use persistent
-session storage to retain them across restarts. Cross-device accounts are not yet
-implemented. Sessions can be deleted and a plain-text technician handoff can be
+`/garage` lists the signed-in owner's cases and repair manuals. Guests see
+only the sessions created in this browser. The API needs persistent storage. Sessions can be deleted and a plain-text technician handoff can be
 downloaded from the diagnostic workspace. The download contains diagnostic data
 but never session access tokens.
 
@@ -113,7 +112,7 @@ exploded diagram and back up private records.
 Resume a session and open Vehicle history to record an activity, date, optional
 odometer reading in kilometres and notes. Use New case for this vehicle to
 share vehicle identity while starting another interview. The timeline combines
-cases whose tokens are saved in this browser. Independent intake starts a new
+linked cases available to the current owner or guest browser. Independent intake starts a new
 vehicle, even for identical model codes. Updates to vehicle details affect the
 current case only. Handoff exports include the current case history only.
 
@@ -278,7 +277,20 @@ same-origin rewrite. Only the API project has access to its private store.
 Use a separate API for preview deployments and keep production credentials
 out of preview builds.
 
-On the vehicle map select **My vehicles → Import**. A plain vehicle
+For the single-owner garage, configure a separate private store on the
+production API. Open **Sign in → First time? Use setup code** once and save
+a unique password in your password manager. On another device choose
+**Sign in**. The explorer automatically loads the active vehicle, its
+provisioned photos and manual tables. **Garage · Saved sessions** includes
+the repair manuals, which require a live session on each request.
+Use **Private garage → Sign out on all devices** to revoke sessions.
+
+Vehicle record changes use revision checks to avoid lost updates. Wait for
+**Saved** before closing. If a concurrent edit is rejected, export the
+unsaved record before reloading. Browser-only data created before sign-in
+stays separate. No automatic migration or deletion occurs.
+
+In guest mode select **My vehicles → Import** on the vehicle map. A plain vehicle
 record works as before. A private kit (`cruiser.private.1`) can include
 the record, a validated photo pack, and matching private fuel reference
 tables. The browser requests the public reference schema to check the
@@ -288,6 +300,6 @@ The record remains in that browser's storage until removed. Use a trusted
 device and protect local backups. Anyone with the kit can read its contents.
 
 New diagnostic cases send a complaint and selected vehicle information to
-the API. Access to each case depends on a separate token held in this
-browser. Keep private vehicle imports, source documents and photographs
+the API. Guest case access depends on a separate token held in this
+browser. Signed-in cases are associated with the owner on the server. Keep private vehicle imports, source documents and photographs
 out of the repository and deployment inputs.

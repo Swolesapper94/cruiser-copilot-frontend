@@ -1,5 +1,6 @@
 "use client";
 
+import { usingAccount, leaveGarage } from "./account";
 import { forgetSession, rememberSession } from "./session-history";
 
 import type {
@@ -14,6 +15,7 @@ import type {
 export interface SessionPayload {
   contractVersion: string;
   sessionAccessToken?: string;
+  accountCase?: boolean;
   session: DiagnosticSession;
   update: DiagnosticUpdate;
 }
@@ -67,15 +69,21 @@ async function request<T>(
   const { json, sessionId, ...rest } = init ?? {};
   const headers = new Headers(rest.headers);
   if (json) headers.set("content-type", "application/json");
-  const accessToken = sessionId ? sessionToken(sessionId) : undefined;
+  const signed =
+    (path.startsWith("/api/sessions") || path.startsWith("/api/procedures")) &&
+    (await usingAccount());
+  if (signed) headers.set("X-Cruiser-Garage", "1");
+  const accessToken =
+    !signed && sessionId ? sessionToken(sessionId) : undefined;
   if (accessToken) headers.set("authorization", `Bearer ${accessToken}`);
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${signed ? "" : API_BASE_URL}${path}`, {
     ...rest,
     headers,
     body: json ? JSON.stringify(json) : rest.body,
     cache: "no-store",
   });
 
+  if (signed && response.status === 401) leaveGarage();
   if (!response.ok) {
     let code = `http_${response.status}`;
     try {
@@ -102,11 +110,14 @@ async function request<T>(
 
 export const api = {
   pumpReference: () =>
-    request<import("@/types/pump").PumpReference>("/api/assemblies/1hd-t/injection-pump"),
+    request<import("@/types/pump").PumpReference>(
+      "/api/assemblies/1hd-t/injection-pump",
+    ),
 
   pumpCatalogue: (model: string, month: string) =>
     request<{ candidate: import("@/types/pump").PumpCandidate | null }>(
-      "/api/assemblies/1hd-t/injection-pump/catalogue?" + new URLSearchParams({ model, month }),
+      "/api/assemblies/1hd-t/injection-pump/catalogue?" +
+        new URLSearchParams({ model, month }),
     ),
   createSession: async (complaint?: string, sourceId?: string) => {
     const payload = await request<SessionPayload>(
@@ -117,6 +128,7 @@ export const api = {
         json: { complaint },
       },
     );
+    if (payload.accountCase) return payload;
     if (!payload.sessionAccessToken)
       throw new ApiError("session_token_missing", 502);
     rememberSessionToken(payload.session.id, payload.sessionAccessToken);

@@ -114,7 +114,10 @@ function StartCase({
             onChange={(e) => setConfirmed(e.target.checked)}
           />{" "}
           Confirm 1HD-T and link this case to {truck.name}. The frame family and
-          engine go with the complaint. Your records stay in this browser.
+          engine go with the complaint.{" "}
+          {garage.cloud
+            ? "This case will be saved in your private garage."
+            : "Your records stay in this browser."}
         </label>
       )}
       <label>
@@ -149,7 +152,7 @@ function StartCase({
           : "This symptom can be recorded for handoff. Guided tests cover starting and smoke only."}
       </p>
       <button
-        disabled={busy || (!!truck && !confirmed)}
+        disabled={garage.blocked || busy || (!!truck && !confirmed)}
         className={styles.primary}
       >
         {busy ? "Opening…" : "Diagnose " + (model || "80 Series") + " · 1HD-T"}

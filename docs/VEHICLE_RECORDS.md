@@ -49,16 +49,22 @@ the quick 1HD-T interview and hides 1HD-T numerical reference values. The
 schematic remains available for navigation. The family list does not establish
 complete parts coverage across years, markets or engines.
 
-Profile contents, links and case associations stay in the current browser.
+After sign-in, profile contents, source links and case associations are
+saved to the owner's private garage. Existing browser data remains separate.
+Open the garage on another device or return to its tab to refresh. Changes
+also refresh periodically. The owner can revoke access from the account menu.
+A manual or export already downloaded to a device remains on that device.
+
+Guest profiles, links and case associations stay in the current browser.
 A new case requires explicit confirmation of the 1HD-T for a selected truck.
 The API receives the family, engine, basic vehicle type, complaint, selected
-area and observations. It does not receive the private profile. Workshop
+area and observations. Guest profiles stay local. Workshop
 actions entered in a case are saved by the API. Separately opened cases can
-share a local timeline when explicitly linked to the same profile. Linking
+share a timeline when explicitly linked to the same profile. Linking
 never transfers a session token or alters the underlying vehicle identities.
 
-Use **Export** to save an updated profile before clearing local storage or
-switching devices. The file contains plain text and may include sensitive
+Use **Export** to save an updated profile before clearing guest data or
+switching devices in guest mode. The file contains plain text and may include sensitive
 source links. Protect it like any other personal record. Exporting does not
 copy attachments, manual tables, case data or credentials. An existing
 profile ID cannot be imported over local edits. Keep a backup before replacing

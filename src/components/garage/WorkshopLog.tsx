@@ -254,7 +254,8 @@ export function WorkshopLog({
           <h2 className="text-lg">Workshop timeline</h2>
         </div>
         <p className="mt-1 text-xs text-shop-muted">
-          Linked cases in this browser · Latest first
+          Linked cases {garage.cloud ? "in your garage" : "in this browser"} ·
+          Latest first
         </p>
         {missing && (
           <p className="text-caution">Some saved cases could not be loaded.</p>

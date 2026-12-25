@@ -13,7 +13,12 @@ const photo = z
     image: z
       .string()
       .max(9500000)
-      .refine((s) => s.startsWith("data:image/jpeg;base64,/9j/")),
+      .refine(
+        (s) =>
+          s.startsWith("data:image/jpeg;base64,/9j/") ||
+          s === "/api/garage/files/side" ||
+          s === "/api/garage/files/front",
+      ),
     points: z
       .array(
         z.strictObject({
@@ -41,14 +46,31 @@ const schema = z
   })
   .refine((p) => new Set(p.views.map((v) => v.entry)).size === p.views.length);
 export type PhotoBook = z.infer<typeof schema>;
-export function readPhotos(value: unknown, truck: TruckRecord): PhotoBook {
+export function readPhotos(
+  value: unknown,
+  truck: TruckRecord,
+  cloud = false,
+): PhotoBook {
   const book = schema.parse(value);
   if (
     book.vehicle !== truck.id ||
-    !book.views.every((p) =>
-      truck.entries.some((e) => e.kind === "photo" && e.id === p.entry),
-    )
+    !book.views.every((v) =>
+      v.image.startsWith(cloud ? "/api/garage/files/" : "data:"),
+    ) ||
+    (!cloud &&
+      !book.views.every((p) =>
+        truck.entries.some((e) => e.kind === "photo" && e.id === p.entry),
+      ))
   )
     throw Error("Profile mismatch");
+  // A removed history entry hides just that photo. Keep the other
+  // provisioned views and the truck's manual tables available.
+  if (cloud)
+    return {
+      ...book,
+      views: book.views.filter((p) =>
+        truck.entries.some((e) => e.kind === "photo" && e.id === p.entry),
+      ),
+    };
   return book;
 }

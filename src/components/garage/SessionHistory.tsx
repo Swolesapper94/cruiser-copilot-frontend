@@ -1,4 +1,5 @@
 "use client";
+import { Manuals } from "../records/Owner";
 import { Records } from "../records/Records";
 import { useGarage } from "../records/useGarage";
 import Link from "next/link";
@@ -34,11 +35,13 @@ export function SessionHistory() {
         <h1 className="mt-2 text-3xl">Garage</h1>
         <p className="mt-3 text-sm leading-6 text-shop-muted">
           Resume a case to add work or open a new case for that vehicle.
-          Accounts are not connected yet; keep this browser’s data to retain
-          access.
+          {garage.cloud
+            ? "Your truck and cases are available on your signed-in devices."
+            : "Sign in for your private garage. Guest cases are available only in this browser."}
         </p>
       </div>
       <Records garage={garage} standalone />
+      {garage.cloud && <Manuals />}
       <Link className="btn-primary" href="/">
         Start a new diagnosis
       </Link>
@@ -110,8 +113,9 @@ export function SessionHistory() {
       ))}
       {!sessions.length && (
         <p className="panel p-8 text-sm text-shop-muted">
-          No saved sessions in this browser yet. Your next diagnosis will appear
-          here.
+          No saved sessions{" "}
+          {garage.cloud ? "in this garage" : "in this browser"} yet. Your next
+          diagnosis will appear here.
         </p>
       )}
     </section>

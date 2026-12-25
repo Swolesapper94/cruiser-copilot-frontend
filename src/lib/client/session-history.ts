@@ -1,4 +1,5 @@
 "use client";
+import { accountSnapshot, subscribeAccount, updateHistory } from "./account";
 import type { DiagnosticSession } from "@/types";
 
 const KEY = "cruiser-copilot:history";
@@ -11,6 +12,8 @@ export interface SessionSummary {
   stage: string;
 }
 export function historySnapshot(): string {
+  const account = accountSnapshot();
+  if (account.phase !== "guest") return account.history;
   try {
     return typeof window === "undefined"
       ? "[]"
@@ -20,9 +23,11 @@ export function historySnapshot(): string {
   }
 }
 export function subscribeHistory(listener: () => void) {
+  const unsubscribe = subscribeAccount(listener);
   window.addEventListener("storage", listener);
   window.addEventListener("cruiser-history", listener);
   return () => {
+    unsubscribe();
     window.removeEventListener("storage", listener);
     window.removeEventListener("cruiser-history", listener);
   };
@@ -64,6 +69,8 @@ export function rememberSession(session: DiagnosticSession) {
       summary,
       ...sessionHistory().filter((entry) => entry.id !== session.id),
     ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    if (accountSnapshot().phase !== "guest")
+      return updateHistory(JSON.stringify(entries));
     window.localStorage.setItem(KEY, JSON.stringify(entries));
     window.dispatchEvent(new Event("cruiser-history"));
   } catch {
@@ -71,6 +78,10 @@ export function rememberSession(session: DiagnosticSession) {
   }
 }
 export function forgetSession(id: string) {
+  if (accountSnapshot().phase !== "guest")
+    return updateHistory(
+      JSON.stringify(sessionHistory().filter((e) => e.id !== id)),
+    );
   window.localStorage.removeItem(`cruiser-copilot:session:${id}`);
   window.localStorage.setItem(
     KEY,

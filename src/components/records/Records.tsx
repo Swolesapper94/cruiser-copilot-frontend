@@ -438,18 +438,23 @@ export function Records({
     dialog.current?.close();
     if (follow) follow(t);
     else {
-      if (r) garage.activate(r.id);
+      if (r && garage.state.active !== r.id) garage.activate(r.id);
       window.location.assign(mapHref(t));
     }
   }
   const warning = garage.error
-    ? "Local data could not be read. Writes are blocked."
-    : garage.temporary
-      ? "Storage unavailable. Export before closing."
-      : "";
+    ? "Garage data could not be read. Writes are blocked."
+    : garage.cloud && garage.sync === "failed"
+      ? "Unsaved changes. Keep this tab open and retry from the main menu."
+      : garage.cloud && garage.sync === "conflict"
+        ? "Another device saved changes first. Export this record before reloading."
+        : garage.temporary
+          ? "Storage unavailable. Export before closing."
+          : "";
   return (
     <div className={s.hub} data-full={!!standalone}>
       <button
+        disabled={garage.blocked}
         className={s.trigger}
         onClick={() => open(target)}
         aria-label={r ? "Open vehicle records" : "My vehicles"}
@@ -504,7 +509,16 @@ export function Records({
       <dialog ref={dialog} className={s.dialog} aria-label="Vehicle records">
         <header>
           <div>
-            <small>PRIVATE GARAGE &nbsp; / &nbsp; THIS BROWSER</small>
+            <small>
+              PRIVATE GARAGE &nbsp; / &nbsp;{" "}
+              {garage.cloud
+                ? garage.sync === "saved"
+                  ? "SAVED"
+                  : garage.sync === "saving"
+                    ? "SAVING…"
+                    : "UNSAVED"
+                : "THIS BROWSER"}
+            </small>
             <h2>{r?.name ?? "My vehicles"}</h2>
           </div>
           <button
@@ -631,7 +645,9 @@ export function Records({
                       onClick={() => {
                         if (
                           confirm(
-                            "Delete this local profile and all its entries? Saved cases remain.",
+                            garage.cloud
+                              ? "Delete this profile and its entries on all signed-in devices? Saved cases remain."
+                              : "Delete this local profile and all its entries? Saved cases remain.",
                           )
                         )
                           write(() => garage.remove(r.id));
@@ -643,9 +659,11 @@ export function Records({
                 )}
               </div>
               <p>
-                {vehicle
-                  ? "Choosing a profile links it to this case vehicle on this device. Profiles with a different chassis or engine are disabled."
-                  : "Records stay in this browser. Export a backup before changing devices or clearing storage."}
+                {garage.cloud
+                  ? "Changes to vehicle records sync across your signed-in devices. Export saves a separate file on this device."
+                  : vehicle
+                    ? "Choosing a profile links it to this case vehicle on this device. Profiles with a different chassis or engine are disabled."
+                    : "Records stay in this browser. Export a backup before changing devices or clearing storage."}
               </p>
               {importKit && (
                 <p role="status">

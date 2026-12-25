@@ -92,7 +92,7 @@ export function PhotoViews({
                       "min(100%, " + (60 * current.aspect * w) / h + "dvh)",
                   }}
                 >
-                  {/* This local image stays on the device and bypasses image optimization services. */}
+                  {/* Load private images directly, without an image optimization proxy. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={current.image}

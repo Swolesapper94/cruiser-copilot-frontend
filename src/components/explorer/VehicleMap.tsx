@@ -97,7 +97,8 @@ export function VehicleMap({
   }
   const [reference, setReference] = useState<FuelBook | undefined>(local?.fuel);
   const [kit, setKit] = useState<{ photos: PhotoBook; fuel?: FuelBook }>();
-  const activeKit = kit && kit.photos.vehicle === truck?.id ? kit : undefined;
+  const activeKit =
+    kit && kit.photos.vehicle === truck?.id ? kit : garage.library;
   const book = activeKit ? activeKit.fuel : reference;
   function load(fuel?: FuelBook) {
     if (activeKit) setKit({ ...activeKit, fuel });
@@ -123,7 +124,8 @@ export function VehicleMap({
   }
   const [selected, select] = useState(initial);
   const [amount, setAmount] = useState(initial ? 85 : 0);
-  const [touring, setTouring] = useState(!!local?.photos);
+  const [appearance, setTouring] = useState<boolean>();
+  const touring = appearance ?? !!(local?.photos || garage.library);
   const [solo, isolate] = useState(openAssembly);
   const [detail, setDetail] = useState(100);
   const [component, setComponent] = useState<string | null>(initialComponent);
@@ -605,7 +607,7 @@ export function VehicleMap({
           garage={garage}
           target={target}
           follow={visitRecord}
-          importKit={local ? undefined : importKit}
+          importKit={local || garage.cloud ? undefined : importKit}
           kitOpen={!!activeKit?.fuel}
         />
         {session?.actions

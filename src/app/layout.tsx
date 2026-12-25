@@ -2,6 +2,7 @@ import { Box, History, BookOpenCheck } from "lucide-react";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { Owner } from "@/components/records/Owner";
 import { Disclaimer } from "@/components/Disclaimer";
 
 export const metadata: Metadata = {
@@ -63,6 +64,7 @@ export default function RootLayout({
                 <BookOpenCheck size={15} aria-hidden="true" />
                 Evidence review
               </Link>
+              <Owner />
             </nav>
           </header>
 

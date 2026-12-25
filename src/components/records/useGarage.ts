@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useSyncExternalStore } from "react";
+import { useAccount, saveFleet } from "../../lib/client/account";
 import { z } from "zod";
 import { plateCode, recordSchema, type TruckRecord } from "./record";
 import type { Vehicle } from "../../types";
@@ -62,11 +63,19 @@ function decode(s: string): unknown {
 }
 export function useGarage(seed?: TruckRecord, vehicle?: Vehicle) {
   const key = "cruiser-copilot:garage:v1" + (seed ? ":" + seed.id : "");
-  const snap = useSyncExternalStore(
+  const account = useAccount();
+  const cloud = !seed && account.phase === "signed";
+  const blocked =
+    !seed &&
+    typeof window !== "undefined" &&
+    window.location.protocol !== "file:" &&
+    ["loading", "error"].includes(account.phase);
+  const local = useSyncExternalStore(
     subscribe,
-    () => read(key),
+    () => (cloud || blocked ? "" : read(key)),
     () => "",
   );
+  const snap = cloud ? account.fleet : local;
   const initial = useMemo<Fleet>(
     () => ({ active: seed?.id ?? "", trucks: seed ? [seed] : [], cases: {} }),
     [seed],
@@ -82,7 +91,9 @@ export function useGarage(seed?: TruckRecord, vehicle?: Vehicle) {
     (r) => r.id === activeId && (!vehicle || compatible(r, vehicle)),
   );
   function save(next: Fleet) {
-    if (error) throw Error("Unreadable local records. No data replaced.");
+    if (error) throw Error("Unreadable vehicle records. No data replaced.");
+    if (blocked) throw Error("Wait for garage access and try again.");
+    if (cloud) return saveFleet(JSON.stringify(storage.parse(next)), snap);
     if (read(key) !== snap)
       throw Error("The garage changed in another tab. Reopen and retry.");
     const data = JSON.stringify(storage.parse(next));
@@ -137,7 +148,14 @@ export function useGarage(seed?: TruckRecord, vehicle?: Vehicle) {
     link,
     vehicle,
     error,
-    temporary: memory.has(key),
+    cloud,
+    blocked,
+    library:
+      cloud && record && account.library?.photos.vehicle === record.id
+        ? account.library
+        : undefined,
+    sync: account.sync,
+    temporary: !cloud && memory.has(key),
   };
 }
 export type Garage = ReturnType<typeof useGarage>;
