@@ -16,6 +16,14 @@ if (
   source.vehicleMatched !== false
 )
   throw new Error("Expected an unmatched private pump reference.");
+const recordIndex = process.argv.indexOf("--record");
+if (recordIndex !== -1) {
+  if (!truck || !process.argv[recordIndex + 1])
+    throw Error("Use --truck --record <private profile>");
+  source.privateRecord = JSON.parse(
+    await readFile(process.argv[recordIndex + 1], "utf8"),
+  );
+} else delete source.privateRecord;
 const { outputFiles } = await build({
   entryPoints: [
     truck ? "scripts/offline-truck.tsx" : "scripts/offline-pump.tsx",
@@ -61,6 +69,11 @@ body{margin:0}#app{height:100dvh}
 <script id="reference" type="application/json">${JSON.stringify(source).replaceAll("<", "\\u003c")}</script>
 <script>${asset(".js").replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
 await mkdir("out", { recursive: true });
-const output = truck ? "out/LC80-explorer.html" : "out/1HD-T-pump.html";
+const output =
+  recordIndex !== -1
+    ? "out/vehicle.cruiser.html"
+    : truck
+      ? "out/LC80-explorer.html"
+      : "out/1HD-T-pump.html";
 await writeFile(output, html, { mode: 0o600 });
 console.log("Created private offline reference in " + output);

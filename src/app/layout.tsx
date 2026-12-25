@@ -54,7 +54,7 @@ export default function RootLayout({
                 className="inline-flex items-center gap-1.5 hover:text-shop-text"
               >
                 <History size={15} aria-hidden="true" />
-                Saved sessions
+                Garage · Saved sessions
               </Link>
               <Link
                 href="/review"

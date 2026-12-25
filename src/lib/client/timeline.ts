@@ -6,6 +6,7 @@ export function timeline(session: DiagnosticSession) {
     { at: session.createdAt, kind: "Case opened", text: session.complaint },
     ...(session.actions ?? []).map((action) => ({
       at: action.occurredAt,
+      target: action.target,
       kind: action.kind,
       text: [
         action.odometerKm != null

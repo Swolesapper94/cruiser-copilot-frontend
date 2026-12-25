@@ -1,0 +1,84 @@
+# Private vehicle records
+
+Open **Garage · Saved sessions → My vehicles** or choose **My vehicles** in the
+explorer. Select **New** for a separate truck or **Import** to load an exported
+`.cruiser.json` file. Save one profile per physical truck, even when the same
+model code appears on both plates. Choose **Reference only** to hide the
+private layer.
+
+## Follow a record
+
+1. Search for a part number, component, repair or source. Select a component
+   on the record to open the exploded diagram. An entry can point to several
+   parts and appears once in the vehicle timeline.
+2. On the map, choose **Part history** to see the underlying evidence and
+   sources. Assembly history includes the child components. A child never
+   inherits the assembly's part number or fitment.
+3. Open **Fuel tests & specs** on supported fuel components. The diagrams and
+   manual tables are reference material. Unknown variants stay unconfirmed.
+   A filter changes the comparison view without writing a truck or a case.
+4. In a supported case, choose **Vehicle history → Log work → Link to a part**.
+   A saved workshop action appears in the case and links back to the map.
+   Use **Add evidence** in the private record to document a verified change
+   of hardware.
+
+## Reconcile the build with the physical truck
+
+| Question | What to enter |
+| --- | --- |
+| Which truck is it? | Under **Details**, enter the plate model, build month and original market if documented. Record the installed engine separately. A year or registration date cannot supply the production month. |
+| What did Toyota build? | Use **Part history → Add evidence → Factory build** for a build record or confirmed frame-specific parts listing. Include the exact identifier, source and verification date. A generic catalogue candidate stays unverified. |
+| What is installed? | Use **Verified fitted** after reading an installed tag, inspecting the part or obtaining a completed work order. Add the identifier, date and source. Record any documented setup, calibration and conditions separately from the identifier. |
+| What has changed? | Record **Removed** on the old part with the date and source. A later verified installation establishes the new identifier. Incompatible reports on the same day leave fitment unresolved. |
+| What was proposed or bought? | Use the relevant relationship for an order, cancellation, shipment, delivery or approved work. A work log, photo or report is useful history without independently establishing current fitment. |
+
+Verification is an assertion by the person entering the record. This software
+does not authenticate a document or infer a calibration from a part number.
+The factory and installed columns compare records for the exact selected part.
+Conflicting build evidence stays unresolved. Review the underlying sources
+before removing an erroneous entry. Diagnostic scores and locked service
+values remain independent.
+
+## Coverage and storage
+
+The supported families are HDJ80 and HDJ81, including suffixes such as HDJ80R
+and HDJ81V. The record retains the plate code, including an optional leading
+type prefix. The client can compare the covered 1HD-T references and a
+limited set of Japanese model codes. A different installed engine disables
+the quick 1HD-T interview and hides 1HD-T numerical reference values. The
+schematic remains available for navigation. The family list does not establish
+complete parts coverage across years, markets or engines.
+
+Profile contents, links and case associations stay in the current browser.
+A new case requires explicit confirmation of the 1HD-T for a selected truck.
+The API receives the family, engine, basic vehicle type, complaint, selected
+area and observations. It does not receive the private profile. Workshop
+actions entered in a case are saved by the API. Separately opened cases can
+share a local timeline when explicitly linked to the same profile. Linking
+never transfers a session token or alters the underlying vehicle identities.
+
+Use **Export** to save an updated profile before clearing local storage or
+switching devices. The file contains plain text and may include sensitive
+source links. Protect it like any other personal record. Exporting does not
+copy attachments, manual tables, case data or credentials. An existing
+profile ID cannot be imported over local edits. Keep a backup before replacing
+a profile. The standalone file and web app have independent storage.
+
+## Developer checks
+
+The backend graph supplies the part IDs and relationship vocabulary.
+`src/components/records/record.ts` validates imports and implements the
+comparison rules. `npm run check:records` exercises the rules with synthetic
+fixtures. `npm run check:model` checks the graph against the selectable meshes.
+The browser workflows live in `tests/e2e/records.spec.ts`.
+
+To build a private, self-contained offline copy from trusted local files, run
+
+```sh
+npm run build:pump-book -- /private/LC80-fuel.json --truck --record /private/vehicle.cruiser.json
+```
+
+Keep the resulting `out/vehicle.cruiser.html` out of version control and
+public hosting. The file embeds the supplied manual data and initial profile.
+Deleting browser data leaves the original file intact. Opening a source link
+leaves the offline viewer and may require the owner's account.

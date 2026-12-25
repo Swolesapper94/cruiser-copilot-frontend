@@ -19,7 +19,8 @@ export default async function HomePage({
           <span className="text-shop-muted"> / 80 Series</span>
         </h1>
         <span className="text-xs text-shop-muted">
-          1HD-T diesel · Illustrative geometry · {ids.length} assemblies ·{" "}
+          HDJ80 / HDJ81 · 1HD-T reference · Illustrative geometry · {ids.length}{" "}
+          assemblies ·{" "}
           {Object.values(systems).reduce((sum, a) => sum + a.parts.length, 0)}{" "}
           component groups
         </span>

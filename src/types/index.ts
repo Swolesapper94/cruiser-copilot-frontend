@@ -3,9 +3,8 @@
  *
  * These are hand-written TypeScript mirrors of the zod schemas that live in
  * the backend (`cruiser-copilot-backend/src/lib/validation/schemas.ts`), the
- * single source of truth for validation. The frontend only ever receives
- * already-validated JSON from the backend, so it does not need zod itself —
- * these types exist purely to keep component code type-safe.
+ * single source of truth for validation. Local vehicle imports are validated
+ * separately and never serialized as part of a session.
  *
  * If the backend contract changes, update this file to match.
  */
@@ -23,6 +22,7 @@ export interface Vehicle {
   submodel?: string;
   vin?: string;
   series: Series;
+  frameFamily?: "HDJ80" | "HDJ81";
   modelCode?: string;
   chassisCode?: string;
   productionYear?: number;
@@ -263,6 +263,7 @@ export const actionKinds = [
   "Note",
 ] as const;
 export interface WorkshopAction {
+  target?: string;
   id: string;
   kind: (typeof actionKinds)[number];
   note: string;

@@ -33,3 +33,7 @@ service-account*.json
 1HD-T-pump.html
 pump-specs.json
 LC80-explorer.html
+
+# Private vehicle profiles and standalone exports
+*.cruiser.json
+*.cruiser.html

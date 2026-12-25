@@ -105,6 +105,11 @@ procedure.
 
 ## Vehicle history
 
+Open **My vehicles** on the map or in the garage to manage HDJ80 and HDJ81
+profiles. Use the [vehicle records guide](docs/VEHICLE_RECORDS.md) to compare
+documented factory parts with installed equipment, link history to the
+exploded diagram and back up private records.
+
 Resume a session and open Vehicle history to record an activity, date, optional
 odometer reading in kilometres and notes. Use New case for this vehicle to
 share vehicle identity while starting another interview. The timeline combines

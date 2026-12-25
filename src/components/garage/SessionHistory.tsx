@@ -1,4 +1,6 @@
 "use client";
+import { Records } from "../records/Records";
+import { useGarage } from "../records/useGarage";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { api } from "@/lib/client/api";
@@ -9,6 +11,7 @@ import {
 } from "@/lib/client/session-history";
 
 export function SessionHistory() {
+  const garage = useGarage();
   const snapshot = useSyncExternalStore(
     subscribeHistory,
     historySnapshot,
@@ -35,6 +38,7 @@ export function SessionHistory() {
           access.
         </p>
       </div>
+      <Records garage={garage} standalone />
       <Link className="btn-primary" href="/">
         Start a new diagnosis
       </Link>

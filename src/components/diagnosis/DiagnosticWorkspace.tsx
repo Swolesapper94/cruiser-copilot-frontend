@@ -12,6 +12,7 @@ import { RecommendedTestCard } from "@/components/diagnosis/RecommendedTestCard"
 import { SafetyGateBanner } from "@/components/diagnosis/SafetyGateBanner";
 import { EvidenceUploader } from "@/components/evidence/EvidenceUploader";
 import { MissingDetailsForm } from "@/components/vehicle/MissingDetailsForm";
+import { destination } from "../explorer/graph";
 import { ids } from "@/components/explorer/parts";
 import { useSearchParams } from "next/navigation";
 import { Explorer } from "@/components/explorer/Explorer";
@@ -24,6 +25,8 @@ import type { VisualFocus } from "@/types";
 export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
   const assembly = useSearchParams().get("assembly");
   const [payload, setPayload] = useState<SessionPayload | null>(null);
+  const [selection, setSelection] = useState({ target: "", revision: 0 });
+  const focusPart = selection.target ? destination(selection.target) : null;
   const [history, setHistory] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -103,7 +106,7 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
         <div className="min-w-0">
           <p className="label-caps text-practical">
             {session.vehicle.series} Series · {session.vehicle.engineCode}{" "}
-            {session.vehicle.modelCode}
+            {session.vehicle.modelCode ?? session.vehicle.frameFamily}
           </p>
           <h1 className="mt-2 text-2xl [overflow-wrap:anywhere]">
             {session.complaint || "Diagnostic session"}
@@ -138,7 +141,15 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
       </nav>
       <div hidden={!history}>
         {history && (
-          <WorkshopLog key={session.id} session={session} onSave={setPayload} />
+          <WorkshopLog
+            openPart={(target) => {
+              setSelection((s) => ({ target, revision: s.revision + 1 }));
+              setHistory(false);
+            }}
+            key={session.id}
+            session={session}
+            onSave={setPayload}
+          />
         )}
       </div>
       <div hidden={history} className="space-y-5">
@@ -146,7 +157,15 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
 
         {session.vehicle.series === "80" &&
         session.vehicle.engineCode === "1HD-T" ? (
-          <Explorer initial={ids.find((id) => id === assembly) ?? null}>
+          <Explorer
+            key={selection.revision}
+            session={session}
+            initial={
+              focusPart?.assembly ?? ids.find((id) => id === assembly) ?? null
+            }
+            openAssembly={!!focusPart}
+            initialComponent={focusPart?.id}
+          >
             {interview}
           </Explorer>
         ) : (

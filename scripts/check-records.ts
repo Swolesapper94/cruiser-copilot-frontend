@@ -1,0 +1,135 @@
+import assert from "node:assert/strict";
+import {
+  comparison,
+  eventSchema,
+  recordSchema,
+  referenceProfile,
+  relations,
+  version,
+  within,
+  type RecordEntry,
+  type TruckRecord,
+  type Relation,
+} from "../src/components/records/record";
+import { showValues } from "../src/components/explorer/fuelBook";
+import { compatible } from "../src/components/records/useGarage";
+import type { Vehicle } from "../src/types";
+
+const seat = "injectors.seat";
+const base: TruckRecord = {
+  version,
+  id: "fixture",
+  name: "Sample truck",
+  family: "HDJ81",
+  year: 1992,
+  entries: [],
+};
+function entry(kind: Relation, part = "A", date = "2020-06-30"): RecordEntry {
+  return {
+    id: [kind, part, date].join("-"),
+    kind,
+    targets: [seat],
+    title: "Part record",
+    source: "Synthetic test fixture",
+    date,
+    part,
+  };
+}
+function compare(...entries: RecordEntry[]) {
+  return comparison(recordSchema.parse({ ...base, entries }), seat);
+}
+const factory = entry("factory");
+const fitted = entry("fitted");
+assert.equal(
+  compare({ ...factory, setup: "Original" }, { ...fitted, setup: "Rebuilt" })
+    .actual?.setup,
+  "Rebuilt",
+);
+assert.equal(
+  compare(
+    { ...fitted, setup: "Rebuilt" },
+    { ...fitted, id: "different", setup: "Stock" },
+  ).status,
+  "Conflicting evidence",
+);
+for (const kind of Object.keys(relations) as Relation[]) {
+  if (["factory", "fitted", "removed"].includes(kind)) continue;
+  const row = entry(kind, "B", "2022-01-01");
+  assert.equal(compare(row).actual, undefined);
+  assert.equal(compare(row).built, undefined);
+  assert.equal(compare(factory, fitted, row).status, "Same identifier");
+}
+assert.equal(compare(factory).status, "Fitment unverified");
+assert.equal(compare(fitted).status, "Build unknown");
+assert.equal(
+  compare(fitted, factory, entry("fitted", "B", "2021-01-02")).status,
+  "Different identifiers",
+);
+assert.equal(
+  compare(fitted, entry("removed", "A", "2021-01-02")).status,
+  "Removal recorded",
+);
+assert.equal(compare(entry("fitted", "B"), fitted).actual, undefined);
+assert.equal(compare(entry("removed"), fitted).status, "Conflicting evidence");
+assert.equal(compare(entry("factory", "B"), factory).built, undefined);
+assert.equal(compare({ ...fitted, targets: ["injectors"] }).actual, undefined);
+assert(within(fitted, "injectors"));
+assert(!within(fitted, "injectors.nozzle"));
+assert.equal(
+  comparison({ ...base, entries: [fitted] }, "injectors").actual,
+  undefined,
+);
+for (const patch of [
+  { date: "2021-02-29" },
+  { date: undefined },
+  { source: " " },
+  { part: undefined },
+  { targets: [seat, "injectors"] },
+  { targets: ["__proto__"] },
+  { targets: ["constructor"] },
+  { links: [{ label: "bad", url: "https://docs.google.com.example.test" }] },
+  { links: [{ label: "bad", url: "javascript:alert(1)" }] },
+])
+  assert(!eventSchema.safeParse({ ...fitted, ...patch }).success);
+for (const patch of [
+  { entries: [fitted, fitted] },
+  { family: "HDJ100" },
+  { model: "HDJ80R" },
+  { month: "2020-13" },
+  { version: "future" },
+])
+  assert(!recordSchema.safeParse({ ...base, ...patch }).success);
+assert.deepEqual(referenceProfile(base), {});
+const other = referenceProfile({ ...base, engine: "1HD-FT" });
+assert.equal(showValues(other, "auxiliary"), false);
+const full = {
+  ...base,
+  model: "HDJ81V-RNPEX",
+  month: "1992-08",
+  engine: "1HD-T",
+};
+assert.deepEqual(referenceProfile(full), {
+  month: "1992-08",
+  engine: "0",
+  model: "1",
+  chassis: "1",
+});
+const v: Vehicle = {
+  id: "example",
+  series: "80",
+  engineCode: "1HD-T",
+  frameFamily: "HDJ81",
+  modifications: [],
+  identificationConfidence: "unknown",
+};
+assert(compatible(full, v));
+const prefixed = recordSchema.parse({ ...full, model: "U-HDJ81V-RNPEX" });
+assert.deepEqual(referenceProfile(prefixed), referenceProfile(full));
+assert(compatible(prefixed, { ...v, modelCode: "HDJ81V-RNPEX" }));
+assert(!compatible(full, { ...v, frameFamily: "HDJ80" }));
+assert(!compatible(full, { ...v, modelCode: "HDJ81V-RNMEX" }));
+assert(!compatible(full, { ...v, engineCode: "1HZ" }));
+assert(compatible(full, { ...v, chassisCode: "HDJ81V" }));
+console.log(
+  "Verified record validation, fitment, variant filters and case compatibility.",
+);

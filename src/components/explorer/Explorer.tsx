@@ -6,6 +6,8 @@ import { partDetail } from "./graph";
 import { VehicleMap } from "./VehicleMap";
 import styles from "./explorer.module.css";
 import { useRouter } from "next/navigation";
+import type { Garage } from "../records/useGarage";
+import type { DiagnosticSession } from "../../types";
 import { api } from "@/lib/client/api";
 
 const symptoms: Record<string, string> = {
@@ -20,18 +22,29 @@ const symptoms: Record<string, string> = {
   Other: "other",
 };
 function StartCase({
+  garage,
   part,
   component,
 }: {
+  garage: Garage;
   part: Part | null;
   component: string | null;
 }) {
-  const [model, setModel] = useState("");
+  const truck = garage.record;
+  const [model, setModel] = useState(truck?.family ?? "");
+  const [confirmed, setConfirmed] = useState(false);
   const router = useRouter();
   const [symptom, setSymptom] = useState("");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  if (truck?.engine && truck.engine.toUpperCase() !== "1HD-T")
+    return (
+      <p className={styles.prompt}>
+        Fuel diagnosis requires a 1HD-T. This truck is saved for history and
+        schematic browsing.
+      </p>
+    );
   return (
     <form
       className={styles.start}
@@ -57,9 +70,14 @@ function StartCase({
             modelName: "Land Cruiser",
             series: "80",
             engineCode: "1HD-T",
-            ...(model ? { modelCode: model } : {}),
+            ...(model === "HDJ80" || model === "HDJ81"
+              ? { frameFamily: model }
+              : model
+                ? { modelCode: model }
+                : {}),
             modifications: [],
           });
+          if (truck) garage.link(session.vehicle.id);
           await api.answer(session.id, "complaint-category", symptoms[symptom]);
           router.push(
             "/diagnose/" + session.id + (part ? "?assembly=" + part : ""),
@@ -76,12 +94,29 @@ function StartCase({
       </h3>
       <label>
         Vehicle model
-        <select value={model} onChange={(e) => setModel(e.target.value)}>
+        <select
+          disabled={!!truck}
+          value={model}
+          onChange={(e) => setModel(e.target.value)}
+        >
           <option value="">80 Series · unconfirmed</option>
           <option>HDJ80</option>
+          <option>HDJ81</option>
           <option>HDJ81V</option>
         </select>
       </label>
+      {truck && (
+        <label>
+          <input
+            type="checkbox"
+            required
+            checked={confirmed}
+            onChange={(e) => setConfirmed(e.target.checked)}
+          />{" "}
+          Confirm 1HD-T and link this case to {truck.name}. The frame family and
+          engine go with the complaint. Your records stay in this browser.
+        </label>
+      )}
       <label>
         Observed symptom
         <select
@@ -113,7 +148,10 @@ function StartCase({
           ? "The interview checks starting and smoke symptoms."
           : "This symptom can be recorded for handoff. Guided tests cover starting and smoke only."}
       </p>
-      <button disabled={busy} className={styles.primary}>
+      <button
+        disabled={busy || (!!truck && !confirmed)}
+        className={styles.primary}
+      >
         {busy ? "Opening…" : "Diagnose " + (model || "80 Series") + " · 1HD-T"}
         <ArrowRight size={16} />
       </button>
@@ -123,6 +161,7 @@ function StartCase({
   );
 }
 export function Explorer(props: {
+  session?: DiagnosticSession;
   children?: ReactNode;
   initial?: Part | null;
   openAssembly?: boolean;
@@ -131,8 +170,13 @@ export function Explorer(props: {
   return (
     <VehicleMap
       {...props}
-      renderCase={(part, component) => (
-        <StartCase part={part} component={component} />
+      renderCase={(part, component, garage) => (
+        <StartCase
+          key={garage.record?.id ?? "generic"}
+          garage={garage}
+          part={part}
+          component={component}
+        />
       )}
     />
   );

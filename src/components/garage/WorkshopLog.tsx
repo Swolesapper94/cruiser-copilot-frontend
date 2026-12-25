@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { Plus, History } from "lucide-react";
 import { api, type SessionPayload } from "@/lib/client/api";
 import { sessionHistory } from "@/lib/client/session-history";
+import { Records, Entry, TargetOptions } from "../records/Records";
+import { compatible, useGarage } from "../records/useGarage";
+import type { RecordEntry } from "../records/record";
+import { destination } from "../explorer/graph";
 import { timeline } from "@/lib/client/timeline";
 import {
   actionKinds,
@@ -13,9 +17,11 @@ import {
 } from "@/types";
 
 export function WorkshopLog({
+  openPart,
   session,
   onSave,
 }: {
+  openPart: (target: string) => void;
   session: DiagnosticSession;
   onSave: (result: SessionPayload) => void;
 }) {
@@ -25,10 +31,18 @@ export function WorkshopLog({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const pending = useRef<WorkshopAction | null>(null);
+  const garage = useGarage(undefined, session.vehicle);
+  const {
+    record,
+    state: { cases },
+  } = garage;
   useEffect(() => {
     let ignore = false;
     const related = sessionHistory().filter(
-      (s) => s.vehicleId === session.vehicle.id && s.id !== session.id,
+      (s) =>
+        s.id !== session.id &&
+        (s.vehicleId === session.vehicle.id ||
+          (record && s.vehicleId && cases[s.vehicleId] === record.id)),
     );
     Promise.allSettled(related.map((s) => api.getSession(s.id))).then(
       (results) => {
@@ -37,7 +51,10 @@ export function WorkshopLog({
         setOthers(
           results.flatMap((r) =>
             r.status === "fulfilled" &&
-            r.value.session.vehicle.id === session.vehicle.id
+            (r.value.session.vehicle.id === session.vehicle.id ||
+              (record &&
+                cases[r.value.session.vehicle.id] === record.id &&
+                compatible(record, r.value.session.vehicle)))
               ? [r.value.session]
               : [],
           ),
@@ -47,19 +64,46 @@ export function WorkshopLog({
     return () => {
       ignore = true;
     };
-  }, [session.id, session.vehicle.id]);
-  const entries = [session, ...others]
-    .flatMap((s) =>
-      timeline(s).map((row) => ({
-        ...row,
-        caseId: s.id,
-        complaint: s.complaint,
-      })),
-    )
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  }, [session.id, session.vehicle.id, cases, record]);
+  const canMap =
+    session.vehicle.series === "80" && session.vehicle.engineCode === "1HD-T";
+  const entries: Array<
+    | { at: string; local: RecordEntry }
+    | {
+        at: string;
+        kind: string;
+        text: string;
+        target?: string;
+        caseId: string;
+        complaint: string;
+      }
+  > = [
+    session,
+    ...others.filter(
+      (s) =>
+        s.vehicle.id === session.vehicle.id ||
+        (record &&
+          cases[s.vehicle.id] === record.id &&
+          compatible(record, s.vehicle)),
+    ),
+  ].flatMap((s) =>
+    timeline(s).map((row) => ({
+      ...row,
+      caseId: s.id,
+      complaint: s.complaint,
+    })),
+  );
+  if (canMap && garage.record) {
+    for (const local of garage.record.entries)
+      entries.push({ at: local.date ?? "", local });
+  }
+  // Date-only sources do not claim a time of day. Undated entries come last.
+  const timestamp = (at: string) => (at ? Date.parse(at) : -Infinity);
+  entries.sort((a, b) => timestamp(b.at) - timestamp(a.at));
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="space-y-4">
+        {canMap && <Records standalone garage={garage} follow={openPart} />}
         <form
           className="panel space-y-4 p-5"
           onChange={() => {
@@ -84,6 +128,7 @@ export function WorkshopLog({
               id: crypto.randomUUID(),
               kind: data.get("kind") as WorkshopAction["kind"],
               note,
+              target: String(data.get("target") ?? "") || undefined,
               occurredAt: (when ? new Date(when) : new Date()).toISOString(),
               odometerKm: data.get("km") ? Number(data.get("km")) : undefined,
             };
@@ -115,6 +160,15 @@ export function WorkshopLog({
                 ))}
               </select>
             </label>
+            {canMap && (
+              <label className="block">
+                Link to a part
+                <select className="field mt-1" name="target">
+                  <option value="">No link</option>
+                  <TargetOptions />
+                </select>
+              </label>
+            )}
             <label className="block">
               What happened?
               <textarea
@@ -206,31 +260,47 @@ export function WorkshopLog({
           <p className="text-caution">Some saved cases could not be loaded.</p>
         )}
         <ol className="ml-1 mt-6 border-l border-shop-line">
-          {entries.map((entry, i) => (
-            <li
-              className="relative pb-6 pl-5 last:pb-0 [overflow-wrap:anywhere]"
-              key={i}
-            >
-              <span className="absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full bg-practical" />
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="label-caps text-practical">{entry.kind}</span>
-                <time dateTime={entry.at} className="text-xs text-shop-muted">
-                  {new Date(entry.at).toLocaleString()}
-                </time>
-              </div>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-6">
-                {entry.text}
-              </p>
-              {entry.caseId !== session.id && (
-                <Link
-                  className="text-xs text-shop-muted underline"
-                  href={"/diagnose/" + entry.caseId}
-                >
-                  Open case · {entry.complaint}
-                </Link>
-              )}
-            </li>
-          ))}
+          {entries.map((entry, i) =>
+            "local" in entry ? (
+              <li className="pl-5" key={"local-" + entry.local.id}>
+                <Entry entry={entry.local} open={openPart} />
+              </li>
+            ) : (
+              <li
+                className="relative pb-6 pl-5 last:pb-0 [overflow-wrap:anywhere]"
+                key={i}
+              >
+                <span className="absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full bg-practical" />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="label-caps text-practical">
+                    {entry.kind}
+                  </span>
+                  <time dateTime={entry.at} className="text-xs text-shop-muted">
+                    {new Date(entry.at).toLocaleString()}
+                  </time>
+                </div>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-6">
+                  {entry.text}
+                </p>
+                {canMap && entry.target && (
+                  <button
+                    className="text-xs text-practical underline"
+                    onClick={() => openPart(entry.target!)}
+                  >
+                    View {destination(entry.target).name} on map
+                  </button>
+                )}
+                {entry.caseId !== session.id && (
+                  <Link
+                    className="text-xs text-shop-muted underline"
+                    href={"/diagnose/" + entry.caseId}
+                  >
+                    Open case · {entry.complaint}
+                  </Link>
+                )}
+              </li>
+            ),
+          )}
         </ol>
       </section>
     </div>

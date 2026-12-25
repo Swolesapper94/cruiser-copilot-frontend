@@ -232,7 +232,9 @@ export function PumpPanel({
         </>
       )}
       {children}
-      {data && !local && <Catalogue catalogue={data.catalogue} />}
+      {data && !local && profile.engine !== "1" && (
+        <Catalogue catalogue={data.catalogue} />
+      )}
       <p className={styles.limit}>
         Reference only. Verify fitment before service. Use a diesel specialist
         for calibration.

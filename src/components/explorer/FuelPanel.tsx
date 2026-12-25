@@ -45,6 +45,7 @@ const labels: Record<Option, string> = {
   volts: "Stop solenoid",
 };
 type Props = {
+  engineLocked?: boolean;
   target: string;
   follow: Follow;
   profile: Profile;
@@ -54,6 +55,7 @@ type Props = {
   offline?: PumpDiagnostics;
 };
 export function FuelPanel({
+  engineLocked,
   target,
   follow,
   profile,
@@ -313,7 +315,7 @@ export function FuelPanel({
               {tab === "options" ? (
                 <article className={s.article}>
                   <h4>Comparison only · Current tab</h4>
-                  <h2>Which equipment is fitted?</h2>
+                  <h2>Compare equipment variants</h2>
                   <p>
                     Leave unknowns open to compare labelled alternatives.
                     Choices filter the drawing and manual tables. They never
@@ -340,6 +342,7 @@ export function FuelPanel({
                       <label key={k}>
                         {labels[k]}
                         <select
+                          disabled={k === "engine" && engineLocked}
                           value={profile[k] ?? ""}
                           onChange={(e) =>
                             configure({ ...profile, [k]: e.target.value })

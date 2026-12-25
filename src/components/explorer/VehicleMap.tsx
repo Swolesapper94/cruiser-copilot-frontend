@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import { useState, useRef, useEffect, useMemo, type ReactNode } from "react";
 import {
   Box,
   Layers,
@@ -21,7 +21,15 @@ import {
   Undo2,
 } from "lucide-react";
 import { PartIcon, Connections, type Follow } from "./Connections";
-import { systems, partDetail } from "./graph";
+import { Records } from "../records/Records";
+import { useGarage, type Garage } from "../records/useGarage";
+import {
+  referenceProfile,
+  searchable,
+  type TruckRecord,
+} from "../records/record";
+import type { DiagnosticSession } from "../../types";
+import { systems, partDetail, destination } from "./graph";
 import { FuelPanel } from "./FuelPanel";
 import {
   available,
@@ -38,6 +46,7 @@ import type { PumpReference, PumpFact } from "../../types/pump";
 type Place = { group: Part; id: string | null };
 export function VehicleMap({
   renderCase,
+  session,
   local,
   children,
   initial = null,
@@ -45,13 +54,42 @@ export function VehicleMap({
   initialComponent = null,
 }: {
   children?: ReactNode;
-  renderCase?: (part: Part | null, component: string | null) => ReactNode;
-  local?: { pump: PumpReference; facts: PumpFact[]; fuel?: FuelBook };
+  session?: DiagnosticSession;
+  renderCase?: (
+    part: Part | null,
+    component: string | null,
+    garage: Garage,
+  ) => ReactNode;
+  local?: {
+    pump: PumpReference;
+    facts: PumpFact[];
+    fuel?: FuelBook;
+    truck?: TruckRecord;
+  };
   initial?: Part | null;
   openAssembly?: boolean;
   initialComponent?: string | null;
 }) {
-  const [profile, compare] = useState<Profile>({});
+  const garage = useGarage(local?.truck, session?.vehicle);
+  const truck = garage.record;
+  const scope = [
+    truck?.id,
+    truck?.model,
+    truck?.engine,
+    truck?.month,
+    truck?.market,
+  ].join("/");
+  const [options, setOptions] = useState<{ scope: string; data: Profile }>();
+  const engineMismatch =
+    !!truck?.engine && truck.engine.toUpperCase() !== "1HD-T";
+  const profile = useMemo(() => {
+    const view =
+      options?.scope === scope ? options.data : referenceProfile(truck);
+    return engineMismatch ? { ...view, engine: "1" } : view;
+  }, [scope, options, engineMismatch, truck]);
+  function compare(data: Profile) {
+    setOptions({ scope, data });
+  }
   const [book, load] = useState<FuelBook | undefined>(local?.fuel);
   const [selected, select] = useState(initial);
   const [amount, setAmount] = useState(initial ? 85 : 72);
@@ -172,6 +210,28 @@ export function VehicleMap({
     return () => window.removeEventListener("keydown", escape);
   }, [large]);
   const term = query.trim().toLowerCase();
+  const target = selected ? selected + (active ? "." + active : "") : "";
+  const hits =
+    truck && term
+      ? truck.entries.filter((e) => searchable(e).includes(term))
+      : [];
+  const linked = [...new Set(hits.flatMap((e) => e.targets))];
+  function visitRecord(t: string) {
+    const d = destination(t);
+    if (!available(profile, t)) {
+      compare(referenceProfile(truck));
+      select(d.assembly);
+      setComponent(d.id);
+      isolate(true);
+      setCloseup(false);
+      search("");
+      setTrail([]);
+      setDetail(100);
+      scrollInfo();
+      return;
+    }
+    follow(d.assembly, d.id);
+  }
   const visible = ids.filter((id) =>
     [
       ...parts[id].slice(0, 3),
@@ -198,6 +258,7 @@ export function VehicleMap({
         <FuelPanel
           target={selected + (active ? "." + active : "")}
           profile={profile}
+          engineLocked={engineMismatch}
           configure={(p) => {
             compare(p);
             if (active && !available(p, selected + "." + active)) reveal(null);
@@ -287,6 +348,17 @@ export function VehicleMap({
                 <Truck size={16} />
                 Whole truck
               </button>
+              {linked.length > 0 && (
+                <>
+                  <h4>Vehicle records</h4>
+                  {linked.map((t) => (
+                    <button key={t} onClick={() => visitRecord(t)}>
+                      <Focus size={14} />
+                      {destination(t).name}
+                    </button>
+                  ))}
+                </>
+              )}
               {visible.map((id, i) => (
                 <div key={id}>
                   {(!i || parts[id][0] !== parts[visible[i - 1]][0]) && (
@@ -319,7 +391,7 @@ export function VehicleMap({
                       ))}
                 </div>
               ))}
-              {!visible.length && <p>No matching parts</p>}
+              {!visible.length && !linked.length && <p>No matching parts</p>}
             </div>
           </>
         )}
@@ -453,6 +525,22 @@ export function VehicleMap({
               systems[previous.group].name}
           </button>
         )}
+        <Records garage={garage} target={target} follow={visitRecord} />
+        {session?.actions
+          ?.filter(
+            (a) =>
+              target &&
+              (a.target === target || a.target?.startsWith(target + ".")),
+          )
+          .map((a) => (
+            <button
+              key={a.id}
+              className={styles.trail}
+              onClick={() => visitRecord(a.target!)}
+            >
+              <BookOpen size={14} /> {a.kind} · {a.note}
+            </button>
+          ))}
         {pumpView ? (
           <PumpPanel
             local={local}
@@ -549,7 +637,7 @@ export function VehicleMap({
             )}
           </div>
         )}
-        {children ?? renderCase?.(selected, active)}
+        {children ?? renderCase?.(selected, active, garage)}
       </aside>
     </section>
   );
