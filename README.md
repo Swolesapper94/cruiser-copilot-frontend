@@ -114,3 +114,16 @@ current case only. Handoff exports include the current case history only.
 
 For a same-origin setup with the API on the same machine at 127.0.0.1:4000,
 set NEXT_PUBLIC_API_BASE_URL to the empty string at build and startup.
+
+## Interactive vehicle explorer
+
+The home page shows a procedural 80 Series schematic. Select an assembly by
+search or by clicking the model. Drag to orbit and scroll or pinch to zoom.
+The separation control moves assemblies apart. In isolation it separates the
+illustrative pieces within the current assembly. These positions do not
+describe fitment, removal order or an exact vehicle configuration.
+
+Starting an HDJ80 case records the selected area in the complaint and submits
+the explicit symptom through the ordinary interview API. The visual selection
+has no scoring weight. Use /identify for other configurations. Browsers without
+WebGL 2 can still use the searchable list and diagnostic workflow.

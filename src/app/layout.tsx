@@ -19,8 +19,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <div className="mx-auto flex min-h-dvh w-full max-w-[1380px] flex-col px-4 pb-16 pt-5 sm:px-7">
-          <header className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[#292b29] pb-5">
+        <div className="mx-auto flex min-h-dvh w-full max-w-[1680px] flex-col px-4 pb-16 pt-5 sm:px-7">
+          <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#292b29] pb-5">
             <div className="flex items-center gap-3">
               <span
                 className="grid h-9 w-9 place-items-center rounded-lg border border-[#5b4a33] bg-[#191712] font-mono text-xs font-bold text-practical"
@@ -33,7 +33,7 @@ export default function RootLayout({
                   Cruiser Copilot
                 </p>
                 <p className="font-mono text-[10px] uppercase tracking-[.12em] text-shop-muted">
-                  Workshop journal
+                  Vehicle diagnostics
                 </p>
               </div>
             </div>
@@ -42,7 +42,7 @@ export default function RootLayout({
               aria-label="Main navigation"
             >
               <Link href="/" className="hover:text-shop-text">
-                New diagnosis
+                3D explorer
               </Link>
               <Link href="/garage" className="hover:text-shop-text">
                 Saved sessions

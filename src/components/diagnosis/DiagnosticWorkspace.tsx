@@ -12,6 +12,9 @@ import { RecommendedTestCard } from "@/components/diagnosis/RecommendedTestCard"
 import { SafetyGateBanner } from "@/components/diagnosis/SafetyGateBanner";
 import { EvidenceUploader } from "@/components/evidence/EvidenceUploader";
 import { MissingDetailsForm } from "@/components/vehicle/MissingDetailsForm";
+import { ids } from "@/components/explorer/parts";
+import { useSearchParams } from "next/navigation";
+import { Explorer } from "@/components/explorer/Explorer";
 import { VehicleStage } from "@/components/vehicle/VehicleStage";
 import { api, type SessionPayload } from "@/lib/client/api";
 import { downloadSessionReport } from "@/lib/client/session-report";
@@ -19,6 +22,7 @@ import { OutcomeRecorder } from "@/components/repair/OutcomeRecorder";
 import type { VisualFocus } from "@/types";
 
 export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
+  const assembly = useSearchParams().get("assembly");
   const [payload, setPayload] = useState<SessionPayload | null>(null);
   const [history, setHistory] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -71,6 +75,28 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
   const { session, update } = payload;
   const focus: VisualFocus = update.nextQuestion?.visualFocus ?? "engine-bay";
 
+  const interview = update.nextQuestion ? (
+    <QuestionCard
+      question={update.nextQuestion}
+      answeredCount={session.answers.length}
+      busy={busy}
+      onAnswer={(value, freeText) =>
+        void run(() =>
+          api.answer(sessionId, update.nextQuestion!.id, value, freeText),
+        )
+      }
+    />
+  ) : (
+    <section className="panel p-5">
+      <h2 className="text-base font-semibold">
+        No further interview questions
+      </h2>
+      <p className="mt-1 text-sm text-shop-muted">
+        Review the current assessment and any blocking conditions before
+        continuing. You can add evidence or download a handoff report.
+      </p>
+    </section>
+  );
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -118,44 +144,24 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
       <div hidden={history} className="space-y-5">
         <ProgressRail progress={update.progress} />
 
-        <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr]">
-          <div className="space-y-6">
-            {update.nextQuestion ? (
-              <QuestionCard
-                question={update.nextQuestion}
-                answeredCount={session.answers.length}
-                busy={busy}
-                onAnswer={(value, freeText) =>
-                  void run(() =>
-                    api.answer(
-                      sessionId,
-                      update.nextQuestion!.id,
-                      value,
-                      freeText,
-                    ),
-                  )
-                }
-              />
-            ) : (
-              <section className="panel p-5">
-                <h2 className="text-base font-semibold">
-                  No further interview questions
-                </h2>
-                <p className="mt-1 text-sm text-shop-muted">
-                  Review the current assessment and any blocking conditions
-                  before continuing. You can add evidence or download a handoff
-                  report.
-                </p>
-              </section>
-            )}
+        {session.vehicle.series === "80" &&
+        session.vehicle.engineCode === "1HD-T" ? (
+          <Explorer initial={ids.find((id) => id === assembly) ?? null}>
+            {interview}
+          </Explorer>
+        ) : (
+          <div className="grid gap-5 lg:grid-cols-2">
+            {" "}
+            {interview}
             <VehicleStage
               focus={focus}
               caption={session.complaint || undefined}
             />
           </div>
-
-          <div className="space-y-6">
-            <SafetyGateBanner gates={update.safetyGates} />
+        )}
+        <SafetyGateBanner gates={update.safetyGates} />
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+          <div>
             {update.recommendedTest ? (
               <RecommendedTestCard
                 test={update.recommendedTest}
@@ -170,9 +176,8 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
                 </p>
               </section>
             )}
-
-            <HypothesisList hypotheses={update.hypotheses} />
           </div>
+          <HypothesisList hypotheses={update.hypotheses} />
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[.95fr_1.05fr] lg:items-start">

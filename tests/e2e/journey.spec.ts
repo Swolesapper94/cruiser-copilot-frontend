@@ -14,7 +14,7 @@ import { readFile } from "node:fs/promises";
  */
 
 async function identifyVehicle(page: Page) {
-  await page.goto("/");
+  await page.goto("/identify");
 
   await expect(
     page.getByRole("heading", { name: "What are we working on?" }),
