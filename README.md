@@ -123,7 +123,24 @@ The separation control moves assemblies apart. In isolation it separates the
 illustrative pieces within the current assembly. These positions do not
 describe fitment, removal order or an exact vehicle configuration.
 
-Starting an HDJ80 case records the selected area in the complaint and submits
-the explicit symptom through the ordinary interview API. The visual selection
-has no scoring weight. Use /identify for other configurations. Browsers without
-WebGL 2 can still use the searchable list and diagnostic workflow.
+The quick diagnosis form records the selected area and any viewed component
+in the complaint. Only the observed symptom starts the interview. The default
+leaves the model code unset. Choose HDJ80 or HDJ81V only if identified, or use
+`/identify` for another configuration. WebGL 2 is optional for list navigation.
+
+### 1HD-T rotary distributor pump
+
+Open `/?assembly=pump` or select Injection pump and Isolate assembly.
+The truck and isolated view share one model. Pick any of the twelve groups
+in the model or list. Follow the relation buttons, expand the manual citation
+for printed and PDF pages, or use Inspect for an individual close-up. The
+head and delivery views start facing the six outlets marked A–F in FU-41.
+These are position labels. The schematic omits line routing and options
+and has no dimensional, assembly-order or calibration authority.
+
+The backend supplies the reference graph and optional HDJ81V catalogue
+lookup. The latter uses the full Japanese model code and production month.
+A candidate does not establish fitment. The catalogue and session are
+independent. Without an API the 3D model and indexed part list still work.
+
+See the [source and applicability notes](https://github.com/Swolesapper94/cruiser-copilot-backend/blob/main/docs/WORKSHOP_ONTOLOGY.md#1hd-t-injection-pump-reference).

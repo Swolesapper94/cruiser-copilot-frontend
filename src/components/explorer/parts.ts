@@ -9,7 +9,7 @@ export const parts = {
   pump: [
     "Engine & fuel",
     "Injection pump",
-    "Pump housing, drive and delivery lines",
+    "1HD-T rotary distributor pump with 12 selectable component groups",
     "Hard to start",
     "Did the symptoms appear after fuel system work?",
   ],

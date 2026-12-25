@@ -101,6 +101,13 @@ async function request<T>(
 }
 
 export const api = {
+  pumpReference: () =>
+    request<import("@/types/pump").PumpReference>("/api/assemblies/1hd-t/injection-pump"),
+
+  pumpCatalogue: (model: string, month: string) =>
+    request<{ candidate: import("@/types/pump").PumpCandidate | null }>(
+      "/api/assemblies/1hd-t/injection-pump/catalogue?" + new URLSearchParams({ model, month }),
+    ),
   createSession: async (complaint?: string, sourceId?: string) => {
     const payload = await request<SessionPayload>(
       sourceId ? `/api/sessions/${sourceId}/cases` : "/api/sessions",
