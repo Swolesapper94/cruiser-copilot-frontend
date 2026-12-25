@@ -15,16 +15,24 @@ export function SessionHistory() {
     () => "[]",
   );
   const sessions = useMemo(() => sessionHistory(snapshot), [snapshot]);
+  const vehicles = new Map<string, typeof sessions>();
+  for (const session of sessions) {
+    const key = session.vehicleId || session.id;
+    const group = vehicles.get(key) ?? [];
+    group.push(session);
+    vehicles.set(key, group);
+  }
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   return (
     <section className="space-y-6">
       <div>
-        <p className="label-caps text-practical">Your workspace</p>
-        <h1 className="mt-2 text-3xl">Saved sessions</h1>
+        <p className="label-caps text-practical">Vehicle history</p>
+        <h1 className="mt-2 text-3xl">Garage</h1>
         <p className="mt-3 text-sm leading-6 text-shop-muted">
-          Resume the sessions you started in this browser. Cross-device accounts
-          are not connected yet; keep this browser’s data to retain access.
+          Resume a case to add work or open a new case for that vehicle.
+          Accounts are not connected yet; keep this browser’s data to retain
+          access.
         </p>
       </div>
       <Link className="btn-primary" href="/">
@@ -35,59 +43,67 @@ export function SessionHistory() {
           {error}
         </p>
       )}
-      <ul className="space-y-3">
-        {sessions.map((session) => (
-          <li
-            key={session.id}
-            className="panel flex flex-wrap items-center justify-between gap-4 p-5"
-          >
-            <div className="min-w-0">
-              <p className="label-caps">
-                {session.vehicle} · {session.stage}
-              </p>
-              <h2 className="mt-2 text-lg">
-                {session.complaint || "New diagnostic session"}
-              </h2>
-              <p className="mt-2 text-xs text-shop-muted">
-                Updated {new Date(session.updatedAt).toLocaleString()}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Link
-                className="btn-secondary"
-                href={`/diagnose/${encodeURIComponent(session.id)}`}
+      {Array.from(vehicles, ([id, cases]) => (
+        <section key={id} className="panel overflow-hidden">
+          <div className="flex items-center justify-between gap-3 border-b border-shop-line bg-shop-raised p-5">
+            <h2 className="text-lg">{cases[0].vehicle}</h2>
+            <span className="label-caps text-practical">
+              {cases.length} {cases.length === 1 ? "case" : "cases"}
+            </span>
+          </div>
+          <ul className="divide-y divide-shop-line">
+            {cases.map((session) => (
+              <li
+                key={session.id}
+                className="flex flex-wrap items-center justify-between gap-4 p-5"
               >
-                Resume
-              </Link>
-              <button
-                className="btn-ghost"
-                disabled={busy !== null}
-                onClick={async () => {
-                  if (
-                    !window.confirm(
-                      "Delete this diagnostic session and its saved evidence notes? This cannot be undone.",
-                    )
-                  )
-                    return;
-                  setBusy(session.id);
-                  setError("");
-                  try {
-                    await api.deleteSession(session.id);
-                  } catch {
-                    setError(
-                      "Could not delete this session. Check that the backend is running.",
-                    );
-                  } finally {
-                    setBusy(null);
-                  }
-                }}
-              >
-                {busy === session.id ? "Deleting…" : "Delete"}
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+                <div className="min-w-0">
+                  <p className="label-caps">{session.stage}</p>
+                  <h3 className="mt-2 text-base [overflow-wrap:anywhere]">
+                    {session.complaint || "New diagnostic session"}
+                  </h3>
+                  <p className="mt-2 text-xs text-shop-muted">
+                    Updated {new Date(session.updatedAt).toLocaleString()}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Link
+                    className="btn-secondary"
+                    href={`/diagnose/${encodeURIComponent(session.id)}`}
+                  >
+                    Resume
+                  </Link>
+                  <button
+                    className="btn-ghost"
+                    disabled={busy !== null}
+                    onClick={async () => {
+                      if (
+                        !window.confirm(
+                          "Delete this case including all workshop entries and evidence notes? This cannot be undone.",
+                        )
+                      )
+                        return;
+                      setBusy(session.id);
+                      setError("");
+                      try {
+                        await api.deleteSession(session.id);
+                      } catch {
+                        setError(
+                          "Could not delete this session. Check that the backend is running.",
+                        );
+                      } finally {
+                        setBusy(null);
+                      }
+                    }}
+                  >
+                    {busy === session.id ? "Deleting…" : "Delete"}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       {!sessions.length && (
         <p className="panel p-8 text-sm text-shop-muted">
           No saved sessions in this browser yet. Your next diagnosis will appear

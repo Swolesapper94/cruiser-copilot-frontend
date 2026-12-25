@@ -13,7 +13,8 @@
 export type Series = "70" | "80" | "unknown";
 export type EngineCode = "1HZ" | "1HD-T" | "unknown";
 export type AcsdConfiguration = "present" | "absent" | "unknown";
-export type IdentificationConfidence = "user-confirmed" | "inferred" | "unknown";
+export type IdentificationConfidence =
+  "user-confirmed" | "inferred" | "unknown";
 
 export interface Vehicle {
   id: string;
@@ -63,7 +64,8 @@ export type SourceType =
   | "forum"
   | "general";
 
-export type LicenseStatus = "owned" | "licensed" | "permission_granted" | "unknown";
+export type LicenseStatus =
+  "owned" | "licensed" | "permission_granted" | "unknown";
 
 export interface SourceDocument {
   id: string;
@@ -128,7 +130,8 @@ export interface SourceConflict {
   explanation: string;
 }
 
-export type EvidenceType = "photo" | "video" | "audio" | "measurement" | "code" | "observation";
+export type EvidenceType =
+  "photo" | "video" | "audio" | "measurement" | "code" | "observation";
 
 export interface CaptureConditions {
   engineTemperature: "cold" | "warm" | "unknown";
@@ -178,11 +181,7 @@ export interface Question {
 }
 
 export type HypothesisStatus =
-  | "untested"
-  | "partially-tested"
-  | "supported"
-  | "contradicted"
-  | "confirmed";
+  "untested" | "partially-tested" | "supported" | "contradicted" | "confirmed";
 
 export interface EvidenceLink {
   ref: string;
@@ -245,7 +244,8 @@ export interface Procedure {
   visualFocus: VisualFocus;
 }
 
-export type SessionStage = "vehicle" | "symptoms" | "evidence" | "testing" | "repair" | "complete";
+export type SessionStage =
+  "vehicle" | "symptoms" | "evidence" | "testing" | "repair" | "complete";
 
 export interface Outcome {
   resolved: "yes" | "no" | "partially" | "unknown";
@@ -254,7 +254,28 @@ export interface Outcome {
   recordedAt: string;
 }
 
+export const actionKinds = [
+  "Inspection",
+  "Test",
+  "Repair",
+  "Skipped",
+  "Follow-up",
+  "Note",
+] as const;
+export interface WorkshopAction {
+  id: string;
+  kind: (typeof actionKinds)[number];
+  note: string;
+  occurredAt: string;
+  odometerKm?: number;
+}
 export interface DiagnosticSession {
+  previousOutcomes?: Outcome[];
+  actions?: (Omit<WorkshopAction, "kind"> & {
+    kind: WorkshopAction["kind"] | "Step completed" | "Step reopened";
+    recordedAt: string;
+    stepId?: string;
+  })[];
   id: string;
   createdAt: string;
   updatedAt: string;

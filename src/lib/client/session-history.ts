@@ -6,6 +6,7 @@ export interface SessionSummary {
   id: string;
   complaint: string;
   vehicle: string;
+  vehicleId?: string;
   updatedAt: string;
   stage: string;
 }
@@ -48,6 +49,7 @@ export function rememberSession(session: DiagnosticSession) {
   try {
     const summary: SessionSummary = {
       id: session.id,
+      vehicleId: session.vehicle.id,
       complaint: session.complaint,
       vehicle: [
         session.vehicle.series === "unknown"
@@ -61,7 +63,7 @@ export function rememberSession(session: DiagnosticSession) {
     const entries = [
       summary,
       ...sessionHistory().filter((entry) => entry.id !== session.id),
-    ];
+    ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     window.localStorage.setItem(KEY, JSON.stringify(entries));
     window.dispatchEvent(new Event("cruiser-history"));
   } catch {

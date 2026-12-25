@@ -1,3 +1,4 @@
+import { timeline } from "./timeline";
 import type { SessionPayload } from "./api";
 
 export function sessionReport({ session, update }: SessionPayload): string {
@@ -60,6 +61,9 @@ export function sessionReport({ session, update }: SessionPayload): string {
       (citation) =>
         `${citation.authorityLevel <= 3 ? "OEM" : "Community"} · ${citation.label} · ${citation.locator}${citation.isPlaceholder ? " · PLACEHOLDER" : ""}${citation.url ? "\n" + citation.url : ""}`,
     ),
+    "",
+    "CASE HISTORY",
+    ...timeline(session).map((row) => [row.at, row.kind, row.text].join(" · ")),
     "",
     "RECORDED OUTCOME",
     session.outcome

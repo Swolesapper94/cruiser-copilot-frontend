@@ -8,6 +8,7 @@ import type {
   DiagnosticUpdate,
   Procedure,
   SafetyGate,
+  WorkshopAction,
 } from "@/types";
 
 export interface SessionPayload {
@@ -33,7 +34,7 @@ export interface ProcedurePayload {
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000"
 ).replace(/\/$/, "");
-export const API_CONTRACT_VERSION = "2026-09-01";
+export const API_CONTRACT_VERSION = "2026-09-06";
 
 function tokenKey(sessionId: string): string {
   return `cruiser-copilot:session:${sessionId}`;
@@ -100,11 +101,15 @@ async function request<T>(
 }
 
 export const api = {
-  createSession: async (complaint?: string) => {
-    const payload = await request<SessionPayload>("/api/sessions", {
-      method: "POST",
-      json: { complaint },
-    });
+  createSession: async (complaint?: string, sourceId?: string) => {
+    const payload = await request<SessionPayload>(
+      sourceId ? `/api/sessions/${sourceId}/cases` : "/api/sessions",
+      {
+        sessionId: sourceId,
+        method: "POST",
+        json: { complaint },
+      },
+    );
     if (!payload.sessionAccessToken)
       throw new ApiError("session_token_missing", 502);
     rememberSessionToken(payload.session.id, payload.sessionAccessToken);
@@ -157,6 +162,13 @@ export const api = {
     request<SessionPayload>(`/api/sessions/${id}/steps`, {
       method: "POST",
       json: { stepId, completed },
+      sessionId: id,
+    }),
+
+  addAction: (id: string, action: WorkshopAction) =>
+    request<SessionPayload>(`/api/sessions/${id}/actions`, {
+      method: "POST",
+      json: action,
       sessionId: id,
     }),
 

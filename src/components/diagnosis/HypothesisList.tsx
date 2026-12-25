@@ -12,7 +12,11 @@ const STATUS_META = {
     className: "text-caution",
   },
   supported: { label: "Supported", Icon: Check, className: "text-practical" },
-  contradicted: { label: "Contradicted", Icon: X, className: "text-shop-muted" },
+  contradicted: {
+    label: "Contradicted",
+    Icon: X,
+    className: "text-shop-muted",
+  },
   confirmed: { label: "Confirmed", Icon: Check, className: "text-confirm" },
 } as const;
 
@@ -34,18 +38,17 @@ export function HypothesisList({ hypotheses }: { hypotheses: Hypothesis[] }) {
     <section className="panel p-5" aria-label="Ranked possibilities">
       <div className="mb-1 flex items-baseline justify-between gap-3">
         <h2 className="text-base font-semibold">What this could be</h2>
-        <p className="text-[11px] text-shop-muted">Relative ranking</p>
+        <p className="text-[11px] text-shop-muted">Interview rules</p>
       </div>
       <p className="mb-4 text-xs text-shop-muted">
-        These are ranked possibilities based on your answers, not probabilities,
-        and nothing here is confirmed until it is measured.
+        These are leads from your answers, not probabilities. Readings are saved
+        for review and do not change the order.
       </p>
 
       <ol className="space-y-3">
         {visibleHypotheses.map((hypothesis, index) => {
           const meta = STATUS_META[hypothesis.status];
           const StatusIcon = meta.Icon;
-          const percent = Math.round(hypothesis.relativeScore * 100);
 
           return (
             <li key={hypothesis.id} className="panel-raised p-4">
@@ -69,25 +72,6 @@ export function HypothesisList({ hypotheses }: { hypotheses: Hypothesis[] }) {
                 </span>
               </div>
 
-              <div className="mt-3">
-                <div
-                  className="h-1.5 w-full overflow-hidden rounded-full bg-shop-line"
-                  role="meter"
-                  aria-valuenow={percent}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label={`${hypothesis.name} relative ranking`}
-                >
-                  <div
-                    className="h-full rounded-full bg-practical"
-                    style={{ width: `${Math.max(percent, 2)}%` }}
-                  />
-                </div>
-                <p className="mt-1 text-[11px] text-shop-muted">
-                  Relative weight {percent}% of the current ranking
-                </p>
-              </div>
-
               {hypothesis.rationale.length > 0 ||
               hypothesis.missingEvidence.length > 0 ? (
                 <details className="group mt-3 border-t border-shop-line pt-3">
@@ -104,7 +88,10 @@ export function HypothesisList({ hypotheses }: { hypotheses: Hypothesis[] }) {
                       {hypothesis.rationale.map((link) => {
                         const direction = DIRECTION_META[link.direction];
                         return (
-                          <li key={`${hypothesis.id}-${link.ref}`} className="text-xs">
+                          <li
+                            key={`${hypothesis.id}-${link.ref}`}
+                            className="text-xs"
+                          >
                             <span
                               className={`mr-2 font-semibold uppercase tracking-[0.1em] ${direction.className}`}
                             >

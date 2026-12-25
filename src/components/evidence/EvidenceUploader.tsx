@@ -38,7 +38,7 @@ export function EvidenceUploader({
 
     if (mode === "measurement") {
       const numeric = Number(measurementValue);
-      if (!Number.isFinite(numeric)) return;
+      if (!measurementValue.trim() || !Number.isFinite(numeric)) return;
       onSubmit({
         type: "measurement",
         userDescription: description || undefined,

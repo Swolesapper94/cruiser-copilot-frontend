@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { WorkshopLog } from "../garage/WorkshopLog";
 import { Sparkles } from "lucide-react";
 import { CitationList } from "@/components/diagnosis/CitationList";
 import { ConflictWarning } from "@/components/diagnosis/ConflictWarning";
@@ -19,6 +20,7 @@ import type { VisualFocus } from "@/types";
 
 export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
   const [payload, setPayload] = useState<SessionPayload | null>(null);
+  const [history, setHistory] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -72,7 +74,15 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="label-caps">Diagnostic workspace</p>
+        <div className="min-w-0">
+          <p className="label-caps text-practical">
+            {session.vehicle.series} Series · {session.vehicle.engineCode}{" "}
+            {session.vehicle.modelCode}
+          </p>
+          <h1 className="mt-2 text-2xl [overflow-wrap:anywhere]">
+            {session.complaint || "Diagnostic session"}
+          </h1>
+        </div>
         <button
           className="btn-secondary"
           onClick={() => downloadSessionReport(payload)}
@@ -80,122 +90,147 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
           Download handoff report
         </button>
       </div>
-      <ProgressRail progress={update.progress} />
+      <nav
+        className="flex gap-2 border-b border-shop-line"
+        aria-label="Case views"
+      >
+        {["Diagnosis", "Vehicle history"].map((label, i) => (
+          <button
+            key={label}
+            aria-pressed={history === Boolean(i)}
+            className={
+              "border-b-2 px-3 pb-3 text-sm font-semibold " +
+              (history === Boolean(i)
+                ? "border-practical text-practical"
+                : "border-transparent text-shop-muted")
+            }
+            onClick={() => setHistory(Boolean(i))}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+      <div hidden={!history}>
+        {history && (
+          <WorkshopLog key={session.id} session={session} onSave={setPayload} />
+        )}
+      </div>
+      <div hidden={history} className="space-y-5">
+        <ProgressRail progress={update.progress} />
 
-      <SafetyGateBanner gates={update.safetyGates} />
+        <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr]">
+          <div className="space-y-6">
+            {update.nextQuestion ? (
+              <QuestionCard
+                question={update.nextQuestion}
+                answeredCount={session.answers.length}
+                busy={busy}
+                onAnswer={(value, freeText) =>
+                  void run(() =>
+                    api.answer(
+                      sessionId,
+                      update.nextQuestion!.id,
+                      value,
+                      freeText,
+                    ),
+                  )
+                }
+              />
+            ) : (
+              <section className="panel p-5">
+                <h2 className="text-base font-semibold">
+                  No further interview questions
+                </h2>
+                <p className="mt-1 text-sm text-shop-muted">
+                  Review the current assessment and any blocking conditions
+                  before continuing. You can add evidence or download a handoff
+                  report.
+                </p>
+              </section>
+            )}
+            <VehicleStage
+              focus={focus}
+              caption={session.complaint || undefined}
+            />
+          </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr]">
-        <div className="space-y-6">
-          <VehicleStage
-            focus={focus}
-            caption={session.complaint || undefined}
-          />
+          <div className="space-y-6">
+            <SafetyGateBanner gates={update.safetyGates} />
+            {update.recommendedTest ? (
+              <RecommendedTestCard
+                test={update.recommendedTest}
+                sessionId={sessionId}
+                blocked={update.specificationLocked}
+              />
+            ) : (
+              <section className="panel p-5">
+                <p className="mt-2 text-sm text-shop-muted">
+                  Not enough is known yet to recommend a test that would be
+                  worth your time. Answer a few more questions first.
+                </p>
+              </section>
+            )}
 
-          {update.nextQuestion ? (
-            <QuestionCard
-              question={update.nextQuestion}
-              answeredCount={session.answers.length}
+            <HypothesisList hypotheses={update.hypotheses} />
+          </div>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-[.95fr_1.05fr] lg:items-start">
+          <div className="space-y-6">
+            <section className="panel p-5" aria-label="Summary">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <h2 className="text-base font-semibold">Where this stands</h2>
+                <span className="label-caps">
+                  {update.explanationSource === "model"
+                    ? "AI-explained"
+                    : "Scripted"}
+                </span>
+              </div>
+              <p className="mt-2 text-sm text-shop-muted">{update.summary}</p>
+              {update.explanation ? (
+                <p className="mt-3 rounded-lg border border-shop-line bg-shop-deep p-3 text-sm text-shop-muted">
+                  {update.explanation}
+                </p>
+              ) : null}
+              <button
+                type="button"
+                className="btn-secondary mt-4"
+                disabled={busy}
+                onClick={() => void run(() => api.analyze(sessionId))}
+              >
+                <Sparkles className="h-4 w-4" aria-hidden />
+                Explain in plain language
+              </button>
+            </section>
+
+            <EvidenceUploader
+              evidence={session.evidence}
               busy={busy}
-              onAnswer={(value, freeText) =>
-                void run(() =>
-                  api.answer(
-                    sessionId,
-                    update.nextQuestion!.id,
-                    value,
-                    freeText,
-                  ),
-                )
+              onSubmit={(item) =>
+                void run(() => api.addEvidence(sessionId, item))
               }
             />
-          ) : (
-            <section className="panel p-5">
-              <h2 className="text-base font-semibold">
-                No further interview questions
-              </h2>
-              <p className="mt-1 text-sm text-shop-muted">
-                Review the current assessment and any blocking conditions before
-                continuing. You can add evidence or download a handoff report.
-              </p>
-            </section>
-          )}
-        </div>
+          </div>
 
-        <div className="space-y-6">
-          {update.recommendedTest ? (
-            <RecommendedTestCard
-              test={update.recommendedTest}
-              sessionId={sessionId}
-              blocked={update.specificationLocked}
+          <div className="space-y-6">
+            <MissingDetailsForm
+              vehicle={session.vehicle}
+              missingFields={update.vehicleStatus.missingFields}
+              busy={busy}
+              onSubmit={(patch) =>
+                void run(() => api.patchVehicle(sessionId, patch))
+              }
             />
-          ) : (
-            <section className="panel p-5">
-              <p className="label-caps">Next best test</p>
-              <p className="mt-2 text-sm text-shop-muted">
-                Not enough is known yet to recommend a test that would be worth
-                your time. Answer a few more questions first.
-              </p>
-            </section>
-          )}
 
-          <HypothesisList hypotheses={update.hypotheses} />
+            <ConflictWarning
+              conflicts={update.sourceConflicts}
+              citations={update.citations}
+            />
+          </div>
         </div>
+
+        <CitationList citations={update.citations} />
       </div>
-
-      <div className="grid gap-6 lg:grid-cols-[.95fr_1.05fr] lg:items-start">
-        <div className="space-y-6">
-          <section className="panel p-5" aria-label="Summary">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <h2 className="text-base font-semibold">Where this stands</h2>
-              <span className="label-caps">
-                {update.explanationSource === "model"
-                  ? "AI-explained"
-                  : "Scripted"}
-              </span>
-            </div>
-            <p className="mt-2 text-sm text-shop-muted">{update.summary}</p>
-            {update.explanation ? (
-              <p className="mt-3 rounded-lg border border-shop-line bg-shop-deep p-3 text-sm text-shop-muted">
-                {update.explanation}
-              </p>
-            ) : null}
-            <button
-              type="button"
-              className="btn-secondary mt-4"
-              disabled={busy}
-              onClick={() => void run(() => api.analyze(sessionId))}
-            >
-              <Sparkles className="h-4 w-4" aria-hidden />
-              Explain in plain language
-            </button>
-          </section>
-
-          <EvidenceUploader
-            evidence={session.evidence}
-            busy={busy}
-            onSubmit={(item) =>
-              void run(() => api.addEvidence(sessionId, item))
-            }
-          />
-        </div>
-
-        <div className="space-y-6">
-          <MissingDetailsForm
-            vehicle={session.vehicle}
-            missingFields={update.vehicleStatus.missingFields}
-            busy={busy}
-            onSubmit={(patch) =>
-              void run(() => api.patchVehicle(sessionId, patch))
-            }
-          />
-
-          <ConflictWarning
-            conflicts={update.sourceConflicts}
-            citations={update.citations}
-          />
-        </div>
-      </div>
-
-      <CitationList citations={update.citations} />
 
       <details className="panel p-5">
         <summary className="cursor-pointer text-sm font-semibold">

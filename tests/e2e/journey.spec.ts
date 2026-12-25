@@ -60,7 +60,11 @@ async function identifyVehicle(page: Page) {
 }
 
 async function answer(page: Page, prompt: RegExp, option: string) {
-  await expect(page.getByRole("heading", { name: prompt })).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Current question" })
+      .getByRole("heading", { name: prompt }),
+  ).toBeVisible();
   await page.getByRole("button", { name: option, exact: true }).click();
 }
 
@@ -93,7 +97,7 @@ test.describe("Cruiser Copilot MVP journey", () => {
     });
     await expect(hypotheses).toBeVisible();
     await expect(hypotheses.getByText(/not probabilities/i)).toBeVisible();
-    await expect(hypotheses.getByRole("meter").first()).toBeVisible();
+    await expect(hypotheses.getByRole("meter")).toHaveCount(0);
 
     // 4. Exactly one recommended next test.
     const nextTest = page.getByRole("region", {

@@ -20,7 +20,7 @@ export function RecommendedTestCard({
       className="panel border-practical/40 p-5"
       aria-label="Recommended next test"
     >
-      <p className="label-caps text-practical">Next best test</p>
+      <p className="label-caps text-practical">Suggested check</p>
       <h2 className="mt-1 text-lg font-semibold">{test.name}</h2>
       <p className="mt-2 text-sm text-shop-muted">{test.reason}</p>
 

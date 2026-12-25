@@ -102,3 +102,15 @@ This tool assists a competent person; it does not replace one. Diesel
 injection systems operate at pressures that cause serious injury. Work cold,
 support the vehicle properly, and stop when reality stops matching the
 procedure.
+
+## Vehicle history
+
+Resume a session and open Vehicle history to record an activity, date, optional
+odometer reading in kilometres and notes. Use New case for this vehicle to
+share vehicle identity while starting another interview. The timeline combines
+cases whose tokens are saved in this browser. Independent intake starts a new
+vehicle, even for identical model codes. Updates to vehicle details affect the
+current case only. Handoff exports include the current case history only.
+
+For a same-origin setup with the API on the same machine at 127.0.0.1:4000,
+set NEXT_PUBLIC_API_BASE_URL to the empty string at build and startup.

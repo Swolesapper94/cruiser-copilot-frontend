@@ -33,7 +33,7 @@ export default function RootLayout({
                   Cruiser Copilot
                 </p>
                 <p className="font-mono text-[10px] uppercase tracking-[.12em] text-shop-muted">
-                  Field diagnostic system
+                  Workshop journal
                 </p>
               </div>
             </div>
