@@ -702,3 +702,64 @@ body:has(.expanded) {
 .group button[aria-pressed="true"] svg:first-child:last-child {
   color: #a7dec6;
 }
+.look {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+.paintOptions {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  border: 1px solid #c9d3ce;
+  background: #ffffffa6;
+  border-radius: 8px;
+  padding: 2px;
+}
+.paintOptions button,
+.slider .explode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 600 12px/1 system-ui;
+  cursor: pointer;
+}
+.paintOptions button {
+  padding: 7px 11px;
+  border-radius: 6px;
+}
+.paintOptions button[aria-pressed="true"] {
+  background: #dae3df;
+  color: #163832;
+}
+.slider .explode {
+  width: auto;
+  padding: 0 9px;
+  background: #1a403a;
+  color: white;
+}
+.slider .explode:hover {
+  background: #235e53;
+}
+.stage {
+  background: radial-gradient(
+    ellipse at 43% 35%,
+    #ffffff,
+    #eaecea 65%,
+    #d9deda
+  );
+}
+.stage .canvas {
+  inset: 5% 0 14%;
+}
+@media (max-width: 850px) {
+  .stage .canvas {
+    inset: 7% 32px 23% 0;
+  }
+  .paintOptions button {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+}

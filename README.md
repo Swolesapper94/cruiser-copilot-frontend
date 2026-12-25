@@ -198,6 +198,12 @@ requires a workspace or host running both services.
 
 ### Truck, subsystem and component views
 
+The perspective view opens with the truck assembled. Switch between **Classic**
+and **Touring** to compare illustrative exterior details. These controls leave
+the factory and installed equipment records alone. Select **Explode** to open
+the assembly layout. The private edition supports
+[photographs with clickable parts](docs/MODEL_FIDELITY.md#private-photo-navigation).
+
 The explorer covers 23 assemblies and 162 selectable component groups. These
 counts describe the model, not the part count of a complete Land Cruiser.
 A group can represent several matching pieces, such as the six piston and

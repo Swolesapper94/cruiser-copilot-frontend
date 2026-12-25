@@ -17,6 +17,47 @@ points. Never take measurements from the model.
 | Injectors | RM172E FU-18 two-stage stack and FU-19 through FU-26 inspection references | Holder and nozzle identifiers, a known-scale view of an already removed sample, section drawing or licensed CAD for internal shapes |
 | Wheel and brake | Representative wheel end and one front disc brake | Wheel offset, tyre markings, rotor and caliper identification, wheel-end configuration |
 
+### Exploring the exterior
+
+The whole truck opens assembled in perspective. Drag to orbit, use **Classic**
+or **Touring** to change the trim and wheels, then select **Explode** to see
+the assemblies in orthographic projection. Selecting an internal assembly
+in the list also separates a closed truck. Both looks use the same component
+IDs. The roof basket, front bar, decals and wheels are illustrations. Changing
+the appearance has no effect on the selected variant, diagnostic engine or
+factory and fitted records.
+
+### Private photo navigation
+
+A photo pack links a vehicle's existing photo records to visible component
+IDs. With a profile containing photo entries open, select **Link photos**
+and choose the matching pack. **Full photo** shows the uncropped view.
+Select a numbered point or its entry in the list to inspect that component.
+The browser keeps a chosen pack in memory for the current vehicle view.
+The ordinary record export contains the history and its source links only.
+
+To include a pack in a private offline copy, use
+
+```sh
+npm run build:pump-book -- path/to/reference.json --truck \
+  --record path/to/vehicle.cruiser.json --photos path/to/photos.cruiser.json
+```
+
+The generated `out/vehicle.cruiser.html` contains the private reference,
+history and photographs in plain text. Keep it and the inputs private.
+Keep sources outside the repository and strip location metadata from JPEGs
+before packaging them.
+
+The pack's `version` is `cruiser.photos.1` and `vehicle` matches the record ID.
+Each of the 1–12 objects in `views` uses a distinct `entry` ID for a photo
+on this vehicle, a short `label`, an upright JPEG data URL in `image` and
+its width divided by height in `aspect`. Each `bounds` array holds the left,
+top, width and height of the vehicle crop. Each item in `points` has a graph
+`target` such as `wheels.rim` and an `x` and `y` inside the crop. All coordinates
+are fractions of the full image measured from its top left. Add the same
+targets to the photo entry to see the photo in part history. An image link
+does not verify a part number or a factory specification.
+
 ### Useful first photos
 
 1. Photograph the vehicle identification plate and pump tag square-on in diffuse light. Keep these files private. The model, engine, transmission and axle codes matter most. Cover the frame serial if you prefer.

@@ -133,3 +133,29 @@ assert(compatible(full, { ...v, chassisCode: "HDJ81V" }));
 console.log(
   "Verified record validation, fitment, variant filters and case compatibility.",
 );
+
+import { readPhotos } from "../src/components/records/photos";
+const photoEntry = entry("photo");
+const photographed = { ...base, entries: [photoEntry] };
+const view = {
+  entry: photoEntry.id,
+  label: "Sample",
+  bounds: [0.1, 0.2, 0.8, 0.6],
+  aspect: 1,
+  image: "data:image/jpeg;base64,/9j/2Q==",
+  points: [{ target: seat, x: 0.4, y: 0.35 }],
+};
+const pack = { version: "cruiser.photos.1", vehicle: base.id, views: [view] };
+assert.deepEqual(readPhotos(pack, photographed), pack);
+assert.throws(() => readPhotos(pack, base));
+assert.throws(() => readPhotos(pack, { ...photographed, id: "different" }));
+assert.throws(() => readPhotos({ ...pack, views: [view, view] }, photographed));
+for (const update of [
+  { image: "https://example.com/photo.jpg" },
+  { points: [{ target: seat, x: 0.4, y: 0.1 }] },
+  { points: [{ target: "missing.unknown", x: 0.4, y: 0.35 }] },
+  { bounds: [0.2, 0, 1, 1] },
+])
+  assert.throws(() =>
+    readPhotos({ ...pack, views: [{ ...view, ...update }] }, photographed),
+  );

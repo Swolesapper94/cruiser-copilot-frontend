@@ -1,0 +1,1141 @@
+import * as T from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import type { Part } from "./parts";
+import type { Track } from "./model";
+
+// Exterior styling only. Origins share the chassis' wheel centres. Curves,
+// feet, clearances and accessories are illustrative, never service dimensions.
+type V = [number, number, number];
+const { PI, cos, sin, sqrt, abs } = Math;
+const TAU = PI * 2;
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const sat = (v: number) => Math.max(0, Math.min(1, v));
+const finishes = {
+  enamel: [0x591923, 0.318, 0.36],
+  edge: [0x23080c, 0.498, 0.24],
+  black: [0x101315, 0.49, 0.13],
+  rubber: [0x181a1c, 0.82, 0],
+  tread: [0x212326, 0.72, 0],
+  seal: [0x07090a, 0.58, 0.07],
+  charcoal: [0x303438, 0.37, 0.47],
+  powder: [0x1e2225, 0.3, 0.54],
+  glass: [0x121b23, 0.17, 0.37],
+  tint: [0x19242b, 0.152, 0.23],
+  silver: [0xc4c9c9, 0.26, 0.86],
+  chrome: [0xeeeeec, 0.15, 0.91],
+  alloy: [0x8b8e8d, 0.37, 0.72],
+  amber: [0xf57d15, 0.25, 0.16],
+  lamp: [0xa9b3b6, 0.291, 0.66],
+  ruby: [0xad0a11, 0.19, 0.31],
+  gold: [0xb49867, 0.37, 0.5],
+} as const;
+type Finish = keyof typeof finishes;
+type Kit = "standard" | "touring";
+type Batch = {
+  finish: Finish;
+  name: string;
+  move: V;
+  kit?: Kit;
+  view: Track["view"];
+  pieces: T.BufferGeometry[];
+};
+
+export function coachwork(
+  assemblies: Map<Part, { tracks: Track[]; offset: T.Vector3 }>,
+) {
+  const batches = new Map<string, Batch>();
+  let name = "",
+    move: V = [0, 0, 0],
+    kit: Kit | undefined,
+    view: Track["view"] = "both";
+  function mark(
+    part: string,
+    travel: V = [0, 0, 0],
+    style?: Kit,
+    visibility: Track["view"] = "both",
+  ) {
+    name = part;
+    move = travel;
+    kit = style;
+    view = visibility;
+  }
+  function add(finish: Finish, geo: T.BufferGeometry) {
+    const key = [name, ...move, finish, kit, view].join("/");
+    let b = batches.get(key);
+    if (!b) {
+      b = { finish, name, move, kit, view, pieces: [] };
+      batches.set(key, b);
+    }
+    const g = geo.index ? geo.toNonIndexed() : geo;
+    g.deleteAttribute("uv");
+    b.pieces.push(g);
+    if (geo !== g) geo.dispose();
+  }
+  function finish(id: Part, offset: V) {
+    const tracks: Track[] = [];
+    for (const b of batches.values()) {
+      const [color, roughness, metalness] = finishes[b.finish];
+      const mat = new T.MeshStandardMaterial({
+        color,
+        roughness,
+        metalness,
+        side: T.DoubleSide,
+      });
+      if (b.finish === "glass") {
+        mat.transparent = true;
+        mat.opacity = 0.799;
+        mat.forceSinglePass = true;
+      }
+      mat.name = b.finish;
+      const mesh = new T.Mesh(mergeGeometries(b.pieces), mat);
+      for (const g of b.pieces) g.dispose();
+      mesh.name = b.name;
+      mesh.userData.assembly = id;
+      tracks.push({
+        mesh,
+        travel: new T.Vector3(...b.move),
+        kit: b.kit,
+        view: b.view,
+      });
+    }
+    assemblies.set(id, { tracks, offset: new T.Vector3(...offset) });
+    batches.clear();
+  }
+  function box(c: Finish, p: V, size: V, r = 0, rot: V = [0, 0, 0]) {
+    const g = r
+      ? new RoundedBoxGeometry(...size, 2, r)
+      : new T.BoxGeometry(...size);
+    add(
+      c,
+      g
+        .rotateX(rot[0])
+        .rotateY(rot[1])
+        .rotateZ(rot[2])
+        .translate(...p),
+    );
+  }
+  function tube(c: Finish, r: number, ...path: V[]) {
+    const curve =
+      path.length === 2
+        ? new T.LineCurve3(new T.Vector3(...path[0]), new T.Vector3(...path[1]))
+        : new T.CatmullRomCurve3(path.map((p) => new T.Vector3(...p)));
+    add(
+      c,
+      new T.TubeGeometry(
+        curve,
+        path.length === 2 ? 1 : path.length * 3,
+        r,
+        8,
+        false,
+      ),
+    );
+  }
+  function disc(
+    c: Finish,
+    p: V,
+    r: number,
+    len: number,
+    axis: "x" | "z" = "z",
+    n = 32,
+  ) {
+    const g = new T.CylinderGeometry(r, r, len, n);
+    if (axis === "x") g.rotateZ(PI / 2);
+    else g.rotateX(PI / 2);
+    add(c, g.translate(...p));
+  }
+  function hoop(c: Finish, p: V, r: number, t: number, axis: "x" | "z" = "z") {
+    const g = new T.TorusGeometry(r, t, 8, 64);
+    if (axis === "x") g.rotateY(PI / 2);
+    add(c, g.translate(...p));
+  }
+  // A surface is sampled in two directions, with vertex normals shared
+  // across the loft. Round panels catch reflections as the camera moves.
+  function skin(
+    c: Finish,
+    n: number,
+    m: number,
+    fn: (u: number, v: number, i: number, j: number) => V,
+  ) {
+    const positions: number[] = [],
+      index: number[] = [];
+    for (let j = 0; j <= m; j++)
+      for (let i = 0; i <= n; i++) {
+        positions.push(...fn(i / n, j / m, i, j));
+        if (i < n && j < m) {
+          const k = i + j * (n + 1);
+          index.push(k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1);
+        }
+      }
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+    g.setIndex(index);
+    g.computeVertexNormals();
+    add(c, g);
+  }
+  // Stamped lettering on the front grille and rear garnish. The small
+  // outlines use the same physical geometry in PNG exports and WebGL.
+  const letters: Record<string, number[][][]> = {
+    T: [
+      [
+        [0, 0],
+        [1, 0],
+      ],
+      [
+        [0.5, 0],
+        [0.5, 1],
+      ],
+    ],
+    O: [
+      [
+        [0.25, 0],
+        [0.75, 0],
+        [1, 0.2],
+        [1, 0.8],
+        [0.75, 1],
+        [0.25, 1],
+        [0, 0.8],
+        [0, 0.2],
+        [0.25, 0],
+      ],
+    ],
+    Y: [
+      [
+        [0, 0],
+        [0.5, 0.5],
+        [1, 0],
+      ],
+      [
+        [0.5, 0.5],
+        [0.5, 1],
+      ],
+    ],
+    A: [
+      [
+        [0, 1],
+        [0.5, 0],
+        [1, 1],
+      ],
+      [
+        [0.19, 0.65],
+        [0.81, 0.65],
+      ],
+    ],
+    L: [
+      [
+        [0, 0],
+        [0, 1],
+        [1, 1],
+      ],
+    ],
+    N: [
+      [
+        [0, 1],
+        [0, 0],
+        [1, 1],
+        [1, 0],
+      ],
+    ],
+    D: [
+      [
+        [0, 0],
+        [0.64, 0],
+        [1, 0.26],
+        [1, 0.74],
+        [0.64, 1],
+        [0, 1],
+        [0, 0],
+      ],
+    ],
+    C: [
+      [
+        [1, 0.08],
+        [0.75, 0],
+        [0.23, 0],
+        [0, 0.23],
+        [0, 0.77],
+        [0.23, 1],
+        [0.75, 1],
+        [1, 0.91],
+      ],
+    ],
+    R: [
+      [
+        [0, 1],
+        [0, 0],
+        [0.8, 0],
+        [1, 0.14],
+        [1, 0.4],
+        [0.8, 0.54],
+        [0, 0.54],
+      ],
+      [
+        [0.49, 0.54],
+        [1, 1],
+      ],
+    ],
+    U: [
+      [
+        [0, 0],
+        [0, 0.8],
+        [0.22, 1],
+        [0.78, 1],
+        [1, 0.8],
+        [1, 0],
+      ],
+    ],
+    I: [
+      [
+        [0.5, 0],
+        [0.5, 1],
+      ],
+    ],
+    S: [
+      [
+        [1, 0.05],
+        [0.2, 0],
+        [0, 0.19],
+        [0.15, 0.45],
+        [0.85, 0.55],
+        [1, 0.81],
+        [0.8, 1],
+        [0, 0.95],
+      ],
+    ],
+    E: [
+      [
+        [1, 0],
+        [0, 0],
+        [0, 1],
+        [1, 1],
+      ],
+      [
+        [0, 0.5],
+        [0.8, 0.5],
+      ],
+    ],
+    B: [
+      [
+        [0, 0],
+        [0.8, 0],
+        [1, 0.24],
+        [0.8, 0.5],
+        [0, 0.5],
+        [0.8, 0.5],
+        [1, 0.8],
+        [0.8, 1],
+        [0, 1],
+        [0, 0],
+      ],
+    ],
+    "4": [
+      [
+        [0.85, 1],
+        [0.85, 0],
+        [0, 0.67],
+        [1, 0.67],
+      ],
+    ],
+    "2": [
+      [
+        [0, 0.15],
+        [0.2, 0],
+        [0.78, 0],
+        [1, 0.19],
+        [0.95, 0.38],
+        [0, 1],
+        [1, 1],
+      ],
+    ],
+  };
+  function badge(
+    text: string,
+    c: Finish,
+    pt: V,
+    step: number,
+    h: number,
+    dir: V,
+  ) {
+    text.split("").forEach((char, i) => {
+      for (const path of letters[char === "0" ? "O" : char] ?? []) {
+        const point = ([u, v]: number[]): V => {
+          const a = (i - (text.length - 1) / 2 + (u - 0.5) * 0.69) * step;
+          return [
+            pt[0] + a * dir[0],
+            pt[1] + (0.5 - v) * h,
+            pt[2] + a * dir[2],
+          ];
+        };
+        for (let j = 1; j < path.length; j++)
+          tube(c, h * 0.081, point(path[j - 1]), point(path[j]));
+      }
+    });
+  }
+  const axles = [-1.43, 1.43];
+  const sides = [-1, 1];
+  const arch = (x: number) =>
+    sqrt(Math.max(0, 1 - ((abs(x) - 1.43) / 0.537) ** 2));
+  const sill = (x: number) => 0.602 + 0.434 * arch(x);
+  const belt = (x: number) =>
+    1.326 - 0.076 * sat((-0.87 - x) / 1.47) + 0.014 * sat((x - 0.3) / 2);
+  const width = (x: number, y: number) =>
+    0.946 -
+    0.057 * sat((0.79 - y) / 0.2) ** 2 -
+    0.051 * sat((y - 1.159) / 0.19) ** 2 -
+    0.065 * sat((abs(x) - 2.12) / 0.25) ** 2 -
+    0.009 * sat((1.005 - y) / 0.19);
+  const hoodY = (x: number, z: number) => {
+    const t = sat((x + 2.36) / 1.45),
+      a = abs(z);
+    return (
+      1.314 +
+      0.079 * t -
+      0.029 * a * a -
+      0.038 * sat((a - 0.733) / 0.16) ** 2 -
+      0.049 * sat((0.096 - t) / 0.096) ** 2 +
+      0.013 * sat((a - 0.523) / 0.045)
+    );
+  };
+  mark("shell");
+  box("black", [0.608, 0.668, 0], [3.305, 0.09, 1.61], 0.032);
+  box("black", [0.725, 1.009, 0], [3.04, 0.598, 1.286], 0.07);
+  box("black", [2.222, 0.904, 0], [0.215, 0.56, 1.631], 0.048);
+  box("enamel", [2.286, 0.979, 0], [0.13, 0.745, 1.757], 0.055);
+  box("black", [2.355, 0.83, 0], [0.024, 0.019, 1.66], 0.007);
+  box("charcoal", [2.324, 0.648, 0], [0.264, 0.192, 1.85], 0.043);
+  box("black", [2.467, 0.684, 0], [0.012, 0.102, 0.402], 0.006);
+  box("black", [2.357, 1.212, 0], [0.036, 0.089, 1.487], 0.012);
+  badge("LAND CRUISER", "silver", [2.38, 1.211, 0], 0.069, 0.044, [0, 0, -1]);
+  box("charcoal", [2.369, 1.029, 0], [0.03, 0.219, 0.568], 0.014);
+  box("seal", [2.385, 1.029, 0], [0.018, 0.166, 0.366], 0.008);
+  box("enamel", [-0.867, 1.309, 0], [0.206, 0.094, 1.782], 0.034);
+  for (const s of sides) {
+    const face = (x: number, y: number, depth = 0): V => [
+      x,
+      y,
+      s * (width(x, y) + depth),
+    ];
+    const xs = [-2.322, -2.276, -2.225, -2.175, -2.077];
+    for (const x of axles) {
+      for (let i = 0; i <= 42; i++) xs.push(x - 0.537 * cos((i / 42) * PI));
+      if (x < 0) xs.push(-0.78, -0.47, -0.12, 0.19, 0.43, 0.68, 0.8);
+    }
+    xs.push(2.06, 2.12, 2.18, 2.25, 2.3, 2.328);
+    mark("shell");
+    skin("enamel", xs.length - 1, 28, (_, v, i) => {
+      const x = xs[i],
+        y = mix(sill(x), belt(x), v);
+      return face(x, y);
+    });
+    skin("enamel", 26, 6, (u, v) => {
+      const x = mix(-2.321, -0.888, u),
+        z = mix(width(x, belt(x)), 0.816, v);
+      return [
+        x,
+        mix(belt(x), hoodY(x, z) - 0.006, v) + 0.008 * sin(PI * v),
+        s * z,
+      ];
+    });
+    for (const x of axles) {
+      // A dark inner return closes the wheel well without covering the tyre.
+      skin("seal", 34, 1, (u, v) => [
+        x + 0.537 * cos(PI * u),
+        0.556 + v * (0.06 + 0.475 * sin(PI * u)),
+        s * 0.727,
+      ]);
+      skin("seal", 28, 1, (u, v) => [
+        x + 0.517 * cos(PI * u),
+        0.49 + v * (0.11 + 0.448 * sin(PI * u)),
+        s * 0.706,
+      ]);
+      // Continuous flared arch, rolled lip and dark wheel well.
+      const cross = [
+        [0.53, 0.43, 0.738],
+        [0.53, 0.43, 0.986],
+        [0.531, 0.435, 1.028],
+        [0.535, 0.447, 1.033],
+        [0.574, 0.511, 1.012],
+        [0.588, 0.527, 0.991],
+        [0.595, 0.531, 0.949],
+        [0.596, 0.533, 0.927],
+      ];
+      skin("enamel", 46, cross.length - 1, (u, _, i, j) => {
+        const [rx, ry, z] = cross[j],
+          a = u * PI;
+        return [
+          x + rx * cos(a),
+          0.59 + ry * sin(a),
+          s * (z - 0.035 * abs(cos(a)) ** 6),
+        ];
+      });
+      skin("black", 42, 2, (u, v) => [
+        x + 0.53 * cos(PI * u),
+        0.588 + 0.432 * sin(PI * u),
+        s * mix(0.52, 1.005, v),
+      ]);
+      const lip: V[] = [];
+      for (let i = 0; i <= 32; i++)
+        lip.push([
+          x + 0.595 * cos((i * PI) / 32),
+          0.593 + 0.534 * sin((i * PI) / 32),
+          s * 0.952,
+        ]);
+      tube("edge", 0.006, ...lip);
+      box(
+        "rubber",
+        [x + 0.532, 0.474, s * 0.881],
+        [0.026, 0.279, 0.23],
+        0.011,
+        [0, 0, 0.09],
+      );
+    }
+    // Upper cabin curves in towards the roof. Keep the D pillar wider.
+    const cabinPoint = (u: number, v: number, d = 0): V => {
+      const x = mix(-0.895 + 0.503 * v, 2.336 - 0.172 * v, u);
+      return [
+        x,
+        mix(1.318 + 0.02 * u, 1.927, v),
+        s *
+          (0.904 -
+            0.104 * v +
+            0.018 * sin(v * PI) +
+            d -
+            0.048 * (2 * u - 1) ** 16),
+      ];
+    };
+    skin("enamel", 42, 14, (u, v) => cabinPoint(u, v));
+    skin("black", 30, 10, (u, v) => cabinPoint(u, v, -0.009));
+    // Rubber reveals, radius corners and independent panes.
+    mark("glass", [0, 0.07, 0.49 * s]);
+    for (const [left, right] of [
+      [0.019, 0.354],
+      [0.359, 0.656],
+      [0.671, 0.961],
+    ]) {
+      for (const [c, d, pad] of [
+        ["seal", 0.008, 0],
+        ["black", 0.012, 0.006],
+        ["tint", 0.015, 0.012],
+      ] as const) {
+        skin(c, 20, 32, (u, v) => {
+          const y = mix(0.043 + pad * 4, 0.928 - pad * 4, v);
+          const round = sat((abs(v - 0.5) - 0.35) / 0.15);
+          const inset = pad + 0.029 * (1 - sqrt(1 - round * round));
+          const a = mix(left + inset, right - inset, u);
+          const p = cabinPoint(a, y, d + 0.005 * sin(u * PI) * sin(v * PI));
+          // B and C pillars are close to vertical in side elevation.
+          p[0] +=
+            (left < 0.025 ? u : 1) *
+            (right > 0.94 ? 1 - u : 1) *
+            (-0.503 + 0.675 * a) *
+            y;
+          return p;
+        });
+      }
+    }
+    mark("shell");
+    tube(
+      "black",
+      0.011,
+      ...[0, 0.1, 0.33, 0.55, 0.73, 0.91, 0.975].map((u) =>
+        cabinPoint(u, 0.027, 0.008),
+      ),
+    );
+    // Shut lines continue round the rear wheel arch.
+    for (const x of [-0.877, 0.25, 1.218]) {
+      const y0 = x > 1 ? 1.113 : 0.616;
+      tube(
+        "edge",
+        0.006,
+        ...Array.from({ length: 15 }, (_, i) =>
+          face(x, mix(y0, belt(x), i / 14), 0.002),
+        ),
+      );
+    }
+    mark("trim", [0, -0.33, 0.32 * s]);
+    for (const x of [0.116, 1.014]) {
+      box("seal", face(x, 1.236, 0.01), [0.174, 0.058, 0.022], 0.011);
+      box("enamel", face(x, 1.244, 0.028), [0.16, 0.036, 0.029], 0.014);
+      box("chrome", face(x, 1.229, 0.044), [0.131, 0.005, 0.003]);
+    }
+    for (const [a, b] of [
+      [-2.314, -2.01],
+      [-0.87, 0.244],
+      [0.26, 0.862],
+      [1.995, 2.315],
+    ]) {
+      for (const [c, y, h, d] of [
+        ["seal", 0.838, 0.101, 0.014],
+        ["charcoal", 0.837, 0.079, 0.02],
+        ["gold", 0.861, 0.008, 0.025],
+        ["gold", 0.816, 0.006, 0.025],
+      ] as const) {
+        skin(c, 12, 3, (u, v) =>
+          face(mix(a, b, u), y + h * (v - 0.5), d + 0.006 * sin(PI * v)),
+        );
+      }
+    }
+    box("amber", face(-0.983, 1.188, 0.021), [0.066, 0.037, 0.026], 0.01);
+    box("black", [0.001, 0.566, s * 0.925], [1.76, 0.067, 0.18], 0.02);
+    for (let i = 0; i < 4; i++)
+      box(
+        "charcoal",
+        [0, 0.602, s * (0.944 + 0.019 * i)],
+        [1.699, 0.007, 0.01],
+      );
+    tube(
+      "powder",
+      0.033,
+      [-0.883, 0.562, s * 0.914],
+      [-0.81, 0.545, s * 1.01],
+      [0.805, 0.545, s * 1.01],
+      [0.88, 0.562, s * 0.914],
+    );
+    box("seal", [-0.737, 1.406, s * 0.926], [0.11, 0.108, 0.073], 0.02);
+    tube(
+      "black",
+      0.029,
+      [-0.748, 1.396, 0.91 * s],
+      [-0.693, 1.414, 1.054 * s],
+      [-0.674, 1.476, 1.082 * s],
+    );
+    box("enamel", [-0.702, 1.478, s * 1.092], [0.112, 0.139, 0.218], 0.044, [
+      0,
+      -s * 0.16,
+      0,
+    ]);
+    box("black", [-0.649, 1.474, s * 1.083], [0.029, 0.129, 0.205], 0.013, [
+      0,
+      -s * 0.16,
+      0,
+    ]);
+    box("silver", [-0.634, 1.475, s * 1.081], [0.009, 0.106, 0.18], 0.004, [
+      0,
+      -s * 0.16,
+      0,
+    ]);
+    mark("trim", [0, -0.33, 0.32 * s], "touring");
+    badge("42OO", "gold", [2.119, 1.215, s * 0.944], 0.047, 0.047, [s, 0, 0]);
+    badge("TURBO", "gold", [2.119, 1.151, s * 0.95], 0.044, 0.039, [s, 0, 0]);
+    mark("lights", [0.56, 0, s * 0.22]);
+    box("seal", [2.298, 1.003, s * 0.857], [0.172, 0.403, 0.158], 0.03);
+    for (const [y, h, c] of [
+      [1.135, 0.095, "amber"],
+      [1.032, 0.081, "lamp"],
+      [0.894, 0.164, "ruby"],
+    ] as const) {
+      box(c, [2.31, y, s * 0.871], [0.161, h, 0.163], 0.023);
+      for (let i = 1; i < 6; i++)
+        box(
+          c,
+          [2.393, y + h * (i / 6 - 0.5), s * 0.861],
+          [0.005, 0.005, 0.112],
+          0.002,
+        );
+    }
+  }
+
+  // Visible through the windscreen. Interior silhouettes stay with the shell
+  // and make no assumptions about steering side or trim specification.
+  mark("shell");
+  box("black", [-0.654, 1.311, 0], [0.576, 0.19, 1.638], 0.064);
+  box("seal", [0.846, 1.302, 0], [2.838, 0.073, 1.774], 0.034);
+  for (const s of sides) {
+    box(
+      "rubber",
+      [0.132, 1.399, s * 0.428],
+      [0.182, 0.315, 0.49],
+      0.075,
+      [0, 0, -0.18],
+    );
+    box(
+      "charcoal",
+      [0.192, 1.672, s * 0.428],
+      [0.161, 0.192, 0.282],
+      0.059,
+      [0, 0, -0.11],
+    );
+    for (const z of [0.362, 0.494])
+      tube("alloy", 0.009, [0.163, 1.535, z * s], [0.182, 1.605, z * s]);
+    box("black", [0.939, 1.407, s * 0.421], [0.185, 0.23, 0.713], 0.056);
+  }
+  mark("trim", [-0.31, 0.15, 0]);
+  tube(
+    "black",
+    0.012,
+    [-0.501, 1.87, 0],
+    [-0.459, 1.822, 0],
+    [-0.46, 1.796, 0],
+  );
+  box("rubber", [-0.478, 1.797, 0], [0.049, 0.085, 0.266], 0.02, [0, 0, -0.08]);
+  // Wrap the glass around the ends instead of laying flat window rectangles
+  // on a block. Windshield and rear hatch each have their own separation.
+  for (const front of [true, false]) {
+    const face = (u: number, v: number, d: number): V => {
+      const a = 2 * u - 1;
+      return front
+        ? [
+            -0.895 + 0.503 * v - (0.089 * (1 - a * a) + d),
+            1.327 + 0.6 * v,
+            a * (0.857 - 0.105 * v + 0.018 * sin(PI * v)),
+          ]
+        : [
+            2.336 - 0.172 * v + 0.032 * (1 - a * a) + d,
+            1.338 + 0.589 * v,
+            a * (0.857 - 0.105 * v + 0.018 * sin(PI * v)),
+          ];
+    };
+    mark("shell");
+    // A continuous opening with curved corners leaves a real view into
+    // the cabin. Each successive reveal follows the same glass surface.
+    const margin = (v: number, pad: number) => {
+      const t = sat((abs(v - 0.5) - 0.35) / 0.15);
+      return 0.023 + pad + 0.056 * (1 - sqrt(1 - t * t));
+    };
+    function surround(
+      c: Finish,
+      d: number,
+      outer: number,
+      inner: number,
+      top: number,
+      bottom: number,
+    ) {
+      const lo = 0.081 + inner * 1.74,
+        hi = 0.933 - inner * 1.74;
+      for (const s of sides) {
+        skin(c, 4, 25, (u, v) => {
+          const a = mix(outer, margin(v, inner), u);
+          return face(s < 0 ? a : 1 - a, mix(lo, hi, v), d);
+        });
+      }
+      skin(c, 32, 4, (u, v) =>
+        face(mix(outer, 1 - outer, u), mix(top, hi, v), d),
+      );
+      skin(c, 32, 4, (u, v) =>
+        face(mix(outer, 1 - outer, u), mix(bottom, lo, v), d),
+      );
+    }
+    if (front) surround("enamel", 0, 0, 0, 1, 0);
+    else {
+      skin("enamel", 32, 12, (u, v) => face(u, v, 0));
+      skin("black", 32, 12, (u, v) => face(u, v, -0.008));
+    }
+    mark("glass", front ? [0, 0.292, 0] : [0.43, 0.1, 0]);
+    surround("black", 0.005, 0.019, 0.013, 0.938, 0.076);
+    skin(front ? "glass" : "tint", 32, 25, (u, v) => {
+      const inset = margin(v, 0.011);
+      return face(mix(inset, 1 - inset, u), mix(0.101, 0.913, v), 0.012);
+    });
+    mark("trim", front ? [-0.31, 0.15, 0] : [0.45, -0.15, 0]);
+    for (const start of front ? [0.072, 0.527] : [0.54]) {
+      tube(
+        "black",
+        0.008,
+        face(start, 0.059, 0.023),
+        face(start + 0.195, 0.122, 0.024),
+        face(start + 0.266, 0.134, 0.025),
+      );
+      tube(
+        "seal",
+        0.009,
+        face(start + 0.053, 0.12, 0.025),
+        face(start + 0.242, 0.14, 0.026),
+        face(start + 0.398, 0.15, 0.026),
+      );
+      tube(
+        "black",
+        0.005,
+        face(start + 0.12, 0.13, 0.026),
+        face(start + 0.248, 0.167, 0.03),
+        face(start + 0.35, 0.148, 0.026),
+      );
+    }
+  }
+  mark("roof", [0, 0.678, 0]);
+  box("enamel", [0.873, 1.915, 0], [2.604, 0.108, 1.599], 0.053);
+  skin("enamel", 40, 32, (u, v) => {
+    const a = v * 2 - 1,
+      b = u * 2 - 1;
+    return [
+      0.873 + 1.303 * b,
+      2.003 - 0.035 * a * a - 0.033 * b ** 8 - 0.029 * a ** 12,
+      0.796 * a * (1 - 0.044 * b ** 10),
+    ];
+  });
+  for (const s of sides) {
+    box("edge", [0.869, 1.921, s * 0.798], [2.544, 0.025, 0.027], 0.012);
+    box("enamel", [0.869, 1.935, s * 0.798], [2.55, 0.012, 0.032], 0.006);
+    for (const z of [0.214, 0.39, 0.569])
+      box(
+        "enamel",
+        [1.177, 2.002 - 0.035 * (z / 0.796) ** 2, s * z],
+        [1.555, 0.016, 0.041],
+        0.008,
+      );
+  }
+  mark("roof", [0, 0.678, 0], "touring");
+  for (const s of sides) {
+    for (const x of [-0.154, 0.884, 1.928]) {
+      box("powder", [x, 1.955, s * 0.797], [0.1, 0.092, 0.046], 0.009);
+      box("black", [x, 2.018, s * 0.747], [0.071, 0.128, 0.039], 0.009, [
+        s * 0.741,
+        0,
+        0,
+      ]);
+      disc("alloy", [x, 1.969, s * 0.823], 0.008, 0.01, "z", 6);
+    }
+    for (const y of [2.088, 2.23]) {
+      tube(
+        "powder",
+        0.017,
+        [-0.397, y, 0],
+        [-0.397, y, s * 0.46],
+        [-0.397, y, s * 0.599],
+        [-0.361, y, s * 0.704],
+        [-0.264, y, s * 0.727],
+        [0.12, y, s * 0.727],
+        [1.59, y, s * 0.727],
+        [1.946, y, s * 0.727],
+        [2.048, y, s * 0.699],
+        [2.082, y, s * 0.605],
+        [2.082, y, s * 0.46],
+        [2.082, y, 0],
+      );
+    }
+    for (const x of [-0.296, 0.188, 0.861, 1.499, 1.998]) {
+      box(
+        "charcoal",
+        [x, 2.158, s * 0.724],
+        [0.067, 0.145, 0.024],
+        0.009,
+        [0, 0, -0.252],
+      );
+    }
+    for (const z of [0.14, 0.462])
+      box(
+        "powder",
+        [-0.392, 2.158, s * z],
+        [0.023, 0.146, 0.076],
+        0.008,
+        [0, 0, -0.12],
+      );
+  }
+  for (let i = 0; i < 20; i++)
+    box("powder", [-0.338 + i * 0.122, 2.089, 0], [0.039, 0.025, 1.425], 0.007);
+  for (const x of [-0.154, 0.884, 1.928])
+    box("black", [x, 2.054, 0], [0.082, 0.036, 1.427], 0.01);
+  finish("cabin", [0.26, 1.78, 0]);
+
+  mark("panel");
+  skin("enamel", 36, 64, (u, v) => {
+    const z = 0.826 * (2 * v - 1),
+      x = mix(-2.369 + 0.044 * z * z, -0.924 + 0.057 * z * z, u);
+    return [x, hoodY(x, z), z];
+  });
+  skin("enamel", 50, 5, (u, v) => {
+    const z = 0.826 * (2 * u - 1),
+      x = -2.369 + 0.044 * z * z;
+    return [x + 0.006 * (1 - v) ** 2, mix(1.224, hoodY(x, z), v), z];
+  });
+  mark("ribs", [0, -0.31, 0]);
+  for (const s of sides) {
+    box(
+      "edge",
+      [-1.622, 1.29, s * 0.644],
+      [1.215, 0.038, 0.069],
+      0.014,
+      [0, 0, 0.052],
+    );
+    box("edge", [-1.621, 1.293, s * 0.265], [1.127, 0.031, 0.06], 0.013, [
+      0,
+      s * 0.305,
+      0.04,
+    ]);
+  }
+  box("edge", [-1.02, 1.314, 0], [0.068, 0.038, 1.39], 0.012);
+  mark("hinges", [0.38, -0.16, 0]);
+  for (const s of sides) {
+    box("charcoal", [-0.948, 1.273, s * 0.655], [0.17, 0.045, 0.052], 0.009);
+    disc("alloy", [-0.912, 1.271, s * 0.655], 0.037, 0.093);
+  }
+  mark("latch", [-0.35, -0.16, 0]);
+  box("charcoal", [-2.241, 1.198, 0], [0.094, 0.071, 0.118], 0.013);
+  hoop("silver", [-2.25, 1.16, 0], 0.045, 0.012);
+  finish("bonnet", [-0.65, 2.44, 0]);
+
+  mark("frame");
+  box("enamel", [-2.296, 0.957, 0], [0.144, 0.521, 1.826], 0.056);
+  box("seal", [-2.37, 1.006, 0], [0.068, 0.44, 1.81], 0.028);
+  box("charcoal", [-2.41, 1.049, 0], [0.063, 0.337, 0.988], 0.022);
+  box("silver", [-2.442, 1.047, 0], [0.022, 0.324, 0.961], 0.011);
+  box("seal", [-2.455, 1.045, 0], [0.023, 0.266, 0.914], 0.01);
+  box("black", [-2.324, 0.784, 0], [0.166, 0.25, 1.791], 0.028);
+  box("powder", [-2.155, 0.548, 0], [0.41, 0.188, 1.34], 0.032, [0, 0, -0.18]);
+  mark("slats", [-0.27, 0, 0]);
+  for (let i = 0; i < 19; i++)
+    box("black", [-2.467, 1.045, (i - 9) * 0.047], [0.019, 0.261, 0.008]);
+  for (let i = 0; i < 6; i++) {
+    box(
+      "charcoal",
+      [-2.479, 0.934 + i * 0.044, 0],
+      [0.04, 0.015, 0.912],
+      0.006,
+    );
+    box("alloy", [-2.5, 0.938 + i * 0.044, 0], [0.003, 0.004, 0.908]);
+  }
+  box("black", [-2.499, 1.046, 0], [0.023, 0.091, 0.636], 0.011);
+  badge("TOYOTA", "chrome", [-2.517, 1.046, 0], 0.091, 0.054, [0, 0, 1]);
+  for (const s of sides) {
+    mark("lights", [-0.23, 0.11, s * 0.32]);
+    box("silver", [-2.38, 1.064, s * 0.657], [0.099, 0.269, 0.368], 0.023);
+    box("charcoal", [-2.422, 1.063, s * 0.661], [0.036, 0.226, 0.336], 0.016);
+    for (const z of [0.576, 0.735]) {
+      box("alloy", [-2.443, 1.064, z * s], [0.01, 0.185, 0.144], 0.005);
+      disc("alloy", [-2.452, 1.064, z * s], 0.076, 0.018, "x");
+      hoop("chrome", [-2.462, 1.064, z * s], 0.074, 0.007, "x");
+      hoop("charcoal", [-2.462, 1.064, z * s], 0.046, 0.006, "x");
+      disc("charcoal", [-2.463, 1.064, z * s], 0.024, 0.014, "x");
+    }
+    for (let j = 0; j < 21; j++) {
+      box(
+        "lamp",
+        [-2.471, 1.065, s * (0.5 + j * 0.0156)],
+        [0.006, 0.176, 0.004],
+      );
+    }
+    for (let j = 0; j < 5; j++)
+      box(
+        "lamp",
+        [-2.473, 1.014 + j * 0.026, s * 0.655],
+        [0.005, 0.002, 0.315],
+      );
+    box("lamp", [-2.349, 1.066, s * 0.87], [0.159, 0.222, 0.117], 0.036);
+    for (let i = 0; i < 5; i++)
+      box(
+        "silver",
+        [-2.402, 1.004 + i * 0.029, s * 0.891],
+        [0.052, 0.006, 0.073],
+        0.003,
+      );
+    box("seal", [-2.408, 0.883, s * 0.663], [0.045, 0.071, 0.349], 0.012);
+    box("amber", [-2.433, 0.885, s * 0.662], [0.016, 0.052, 0.302], 0.008);
+    for (let i = 0; i < 16; i++)
+      box(
+        "amber",
+        [-2.442, 0.884, s * (0.523 + i * 0.0184)],
+        [0.004, 0.043, 0.005],
+      );
+  }
+  mark("bumper", [0, -0.41, 0], "standard");
+  box("charcoal", [-2.354, 0.724, 0], [0.292, 0.199, 1.911], 0.054);
+  box("black", [-2.494, 0.754, 0], [0.037, 0.052, 1.738], 0.014);
+  box("powder", [-2.529, 0.713, 0], [0.041, 0.155, 0.399], 0.012);
+  for (const s of sides)
+    box("lamp", [-2.498, 0.685, s * 0.67], [0.029, 0.05, 0.201], 0.012);
+  mark("bumper", [0, -0.41, 0], "touring");
+  box("powder", [-2.442, 0.673, 0], [0.28, 0.243, 0.879], 0.023);
+  box("charcoal", [-2.575, 0.706, 0], [0.058, 0.131, 0.39], 0.02);
+  box("black", [-2.606, 0.707, 0], [0.013, 0.065, 0.319], 0.006);
+  for (const s of sides) {
+    box("powder", [-2.38, 0.722, s * 0.711], [0.274, 0.177, 0.596], 0.028, [
+      0,
+      s * 0.221,
+      0,
+    ]);
+    box("charcoal", [-2.41, 0.792, s * 0.67], [0.168, 0.056, 0.49], 0.013);
+    box("powder", [-2.218, 0.716, s * 0.966], [0.491, 0.142, 0.109], 0.017);
+    box("seal", [-2.542, 0.72, s * 0.761], [0.026, 0.072, 0.187], 0.011, [
+      0,
+      s * 0.221,
+      0,
+    ]);
+    box("amber", [-2.56, 0.72, s * 0.757], [0.015, 0.053, 0.14], 0.006, [
+      0,
+      s * 0.221,
+      0,
+    ]);
+    box(
+      "powder",
+      [-2.561, 0.931, s * 0.44],
+      [0.144, 0.704, 0.042],
+      0.018,
+      [0, 0, -0.106],
+    );
+    tube(
+      "powder",
+      0.023,
+      [-2.58, 1.255, s * 0.426],
+      [-2.554, 1.255, s * 0.814],
+      [-2.513, 1.245, s * 0.953],
+      [-2.494, 1.206, s * 0.997],
+      [-2.496, 0.952, s * 0.997],
+      [-2.474, 0.831, s * 0.994],
+      [-2.388, 0.772, s * 0.951],
+    );
+    tube(
+      "powder",
+      0.019,
+      [-2.568, 0.924, s * 0.441],
+      [-2.505, 0.924, s * 0.99],
+    );
+    tube(
+      "powder",
+      0.021,
+      [-2.567, 0.786, s * 0.422],
+      [-2.56, 0.815, s * 0.214],
+      [-2.554, 0.817, 0],
+    );
+    for (const y of [0.639, 0.774])
+      disc("alloy", [-2.618, y, s * 0.437], 0.013, 0.025, "x", 6);
+  }
+  tube("powder", 0.026, [-2.58, 1.256, -0.445], [-2.58, 1.256, 0.445]);
+  finish("grille", [-1.25, 0.29, 0]);
+
+  // Revolved sidewalls, staggered shoulder blocks, dished rims and true
+  // ventilation holes. The isolated wheel is the front positive-Z example.
+  for (const x of axles)
+    for (const s of sides) {
+      const wheelView = x < 0 && s === 1 ? "both" : "truck",
+        y = 0.433,
+        z = 0.881 * s;
+      const revolve = (c: Finish, points: number[][]) => {
+        const profile = points.map(([r, d]) => new T.Vector2(r, d * s));
+        add(
+          c,
+          new T.LatheGeometry(profile, 80).rotateX(PI / 2).translate(x, y, z),
+        );
+      };
+      mark("tyre", [0, 0, 0.409], undefined, wheelView);
+      const half = [
+        [0.206, 0.121],
+        [0.222, 0.135],
+        [0.253, 0.14],
+        [0.294, 0.157],
+        [0.326, 0.16],
+        [0.361, 0.155],
+        [0.392, 0.142],
+        [0.409, 0.121],
+        [0.417, 0.098],
+        [0.417, 0.01],
+      ];
+      revolve("rubber", [
+        ...half,
+        ...half.map(([r, d]) => [r, -d]).reverse(),
+        half[0],
+      ]);
+      for (const [r, d, t] of [
+        [0.247, 0.14, 0.004],
+        [0.283, 0.153, 0.003],
+        [0.347, 0.156, 0.004],
+        [0.361, 0.155, 0.003],
+        [0.374, 0.152, 0.003],
+      ])
+        hoop("tread", [x, y, z + s * d], r, t);
+      const lugs = new T.BoxGeometry(1, 1, 1);
+      for (let i = 0; i < 54; i++) {
+        for (const j of [-2, -1, 0, 1, 2]) {
+          const a = (TAU * (i + 0.24 * (j % 2) + 0.14 * abs(j))) / 54;
+          const side = abs(j) === 2,
+            r = side ? 0.404 : 0.419;
+          const size: V = side ? [0.033, 0.038, 0.071] : [0.026, 0.036, 0.05];
+          const g = lugs
+            .clone()
+            .scale(...size)
+            .rotateX(
+              (j === 0 ? 1 : Math.sign(j)) * (i % 2 === 0 ? 0.36 : 0.14),
+            );
+          g.rotateY(side ? Math.sign(j) * -0.457 : 0).rotateZ(a);
+          add(
+            "tread",
+            g.translate(x + r * cos(a), y + r * sin(a), z + j * 0.055),
+          );
+          if (side && i % 2 === 0) {
+            add(
+              "rubber",
+              lugs
+                .clone()
+                .scale(0.045, 0.033, 0.014)
+                .rotateY(-Math.sign(j) * 0.33)
+                .rotateZ(a + 0.015)
+                .translate(
+                  x + 0.374 * cos(a + 0.015),
+                  y + 0.374 * sin(a + 0.015),
+                  z + Math.sign(j) * 0.148,
+                ),
+            );
+          }
+        }
+      }
+      lugs.dispose();
+      for (const style of ["standard", "touring"] as const) {
+        mark("rim", [0, 0, -0.18], style, wheelView);
+        const c = style === "touring" ? "powder" : "silver";
+        revolve(c, [
+          [0.211, -0.143],
+          [0.218, -0.143],
+          [0.22, -0.108],
+          [0.216, 0.134],
+          [0.225, 0.138],
+          [0.223, 0.15],
+          [0.205, 0.147],
+          [0.19, 0.112],
+          [0.185, 0.103],
+          [0.185, 0.07],
+          [0.199, 0.047],
+          [0.203, -0.125],
+          [0.211, -0.143],
+        ]);
+        hoop(c, [x, y, z + s * 0.145], 0.217, 0.007);
+        hoop(c, [x, y, z + s * 0.115], 0.193, 0.006);
+        const plate = new T.Shape();
+        plate.absarc(0, 0, 0.199, 0, TAU, false);
+        const hub = new T.Path();
+        hub.absarc(0, 0, 0.061, 0, TAU, true);
+        plate.holes.push(hub);
+        const count = style === "touring" ? 8 : 6;
+        for (let i = 0; i < count; i++) {
+          const a = ((i + 0.5) * TAU) / count,
+            cut = new T.Path();
+          cut.absarc(
+            0.149 * cos(a),
+            0.149 * sin(a),
+            count === 8 ? 0.032 : 0.037,
+            0,
+            TAU,
+            true,
+          );
+          plate.holes.push(cut);
+        }
+        const face = new T.ExtrudeGeometry(plate, {
+          depth: 0.009,
+          curveSegments: 14,
+          bevelSegments: 2,
+          bevelSize: 0.004,
+          bevelThickness: 0.006,
+        });
+        const p = face.getAttribute("position");
+        for (let i = 0; i < p.count; i++) {
+          const r = Math.hypot(p.getX(i), p.getY(i));
+          p.setZ(i, s * (p.getZ(i) + 0.102 - 0.038 * sat((r - 0.105) / 0.063)));
+        }
+        face.computeVertexNormals();
+        add(c, face.translate(x, y, z));
+        hoop(c, [x, y, z + 0.115 * s], 0.105, 0.007);
+      }
+      mark("hub", [0, 0, -0.835], undefined, wheelView);
+      disc("black", [x, y, z + 0.112 * s], 0.067, 0.08);
+      disc("powder", [x, y, z + 0.155 * s], 0.055, 0.042);
+      hoop("alloy", [x, y, z + 0.175 * s], 0.044, 0.0035);
+      disc("black", [x, y, z + 0.175 * s], 0.033, 0.01);
+      mark("nuts", [0, 0, 0.84], undefined, wheelView);
+      for (let i = 0; i < 6; i++) {
+        const a = (i * TAU) / 6,
+          b = x + 0.084 * cos(a),
+          c = y + 0.084 * sin(a);
+        disc("seal", [b, c, z + 0.119 * s], 0.019, 0.016);
+        disc("alloy", [b, c, z + 0.13 * s], 0.013, 0.032, "z", 6);
+        disc("silver", [b, c, z + 0.146 * s], 0.008, 0.004);
+      }
+    }
+  finish("wheels", [0, -0.44, 0]);
+}

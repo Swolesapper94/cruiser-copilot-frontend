@@ -16,6 +16,8 @@ if (
   source.vehicleMatched !== false
 )
   throw new Error("Expected an unmatched private pump reference.");
+delete source.privatePhotos;
+const photoIndex = process.argv.indexOf("--photos");
 const recordIndex = process.argv.indexOf("--record");
 if (recordIndex !== -1) {
   if (!truck || !process.argv[recordIndex + 1])
@@ -24,6 +26,21 @@ if (recordIndex !== -1) {
     await readFile(process.argv[recordIndex + 1], "utf8"),
   );
 } else delete source.privateRecord;
+if (photoIndex !== -1) {
+  if (!source.privateRecord || !process.argv[photoIndex + 1])
+    throw Error(
+      "Provide --truck --record <private profile> before attaching photos",
+    );
+  const photos = JSON.parse(
+    await readFile(process.argv[photoIndex + 1], "utf8"),
+  );
+  if (
+    photos.vehicle !== source.privateRecord.id ||
+    photos.version !== "cruiser.photos.1"
+  )
+    throw Error("Mismatched vehicle photographs");
+  source.privatePhotos = photos;
+}
 const { outputFiles } = await build({
   entryPoints: [
     truck ? "scripts/offline-truck.tsx" : "scripts/offline-pump.tsx",

@@ -140,3 +140,78 @@ test("links local history and a workshop action to the map without uploading the
     page.getByRole("heading", { name: "Nozzle seat", exact: true }),
   ).toBeVisible();
 });
+
+test("links private photo pins to components without persisting images or asserting fitment", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const json = (value: unknown) => ({
+    name: "test.cruiser.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(value)),
+  });
+  await page.goto("/");
+  await expect(button("Classic")).toHaveAttribute("aria-pressed", "true");
+  await button("Touring").click();
+  await expect(button("Touring")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Assembly separation")).toHaveValue("0");
+  await button("My vehicles").click();
+  const dialog = page.getByRole("dialog", { name: "Vehicle records" });
+  const image = await page.evaluate(() =>
+    document.createElement("canvas").toDataURL("image/jpeg"),
+  );
+  await dialog
+    .getByLabel("Vehicle JSON")
+    .setInputFiles(
+      json({
+        ...sample,
+        entries: [
+          {
+            id: "example",
+            kind: "photo",
+            targets: ["wheels.rim"],
+            source: "Test photo",
+            title: "Wheel photo",
+          },
+        ],
+      }),
+    );
+  await expect(dialog.getByText("Wheel photo", { exact: true })).toBeVisible();
+  await button("Close vehicle records").click();
+  await button("Link photos").click();
+  const pack = {
+    version: "cruiser.photos.1",
+    vehicle: sample.id,
+    views: [
+      {
+        entry: "example",
+        aspect: 2,
+        label: "Sample",
+        bounds: [0, 0, 1, 1],
+        image,
+        points: [{ target: "wheels.rim", x: 0.5, y: 0.5 }],
+      },
+    ],
+  };
+  const photos = page.getByRole("dialog", { name: "Vehicle photographs" });
+  await photos
+    .getByLabel("Photo pack", { exact: true })
+    .setInputFiles(json({ ...pack, vehicle: "other" }));
+  await expect(photos.getByRole("alert")).toBeVisible();
+  await photos
+    .getByLabel("Photo pack", { exact: true })
+    .setInputFiles(json(pack));
+  await expect(photos.locator("img")).toBeVisible();
+  await button("Locate Wheel rim in 3D").click();
+  await expect(
+    page.getByRole("heading", { name: "Wheel rim", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Unverified", { exact: true })).toHaveCount(2);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
+    "data:image/jpeg",
+  );
+  await page.reload();
+  await expect(button("Link photos")).toBeVisible();
+});

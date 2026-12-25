@@ -1,3 +1,4 @@
+import { readPhotos } from "../src/components/records/photos";
 import { recordSchema } from "../src/components/records/record";
 import { createRoot } from "react-dom/client";
 import { VehicleMap } from "../src/components/explorer/VehicleMap";
@@ -5,14 +6,24 @@ import { readFuelBook } from "../src/components/explorer/fuelBook";
 import { readPumpBook } from "../src/components/explorer/pumpBook";
 import type { PumpReference } from "../src/types/pump";
 const raw = document.getElementById("reference")!.textContent!;
-const pump: PumpReference = JSON.parse(raw).assembly;
+const {
+  assembly: pump,
+  fuel: data,
+  privateRecord: profile,
+  privatePhotos,
+} = JSON.parse(raw) as {
+  assembly: PumpReference;
+  fuel?: unknown;
+  privateRecord?: unknown;
+  privatePhotos?: unknown;
+};
 if (!pump.diagnostics) throw Error("Missing pump reference");
-const fuel = JSON.parse(raw).fuel
-  ? readFuelBook(raw, pump.diagnostics)
-  : undefined;
-const profile = JSON.parse(raw).privateRecord;
+const fuel = data ? readFuelBook(raw, pump.diagnostics) : undefined;
+
 const truck = profile ? recordSchema.parse(profile) : undefined;
-const facts = readPumpBook(raw, pump.diagnostics);
+const photos =
+  truck && privatePhotos ? readPhotos(privatePhotos, truck) : undefined;
+const facts = fuel?.pumpFacts ?? readPumpBook(raw, pump.diagnostics);
 createRoot(document.getElementById("app")!).render(
   <main id="truck">
     <div id="caption">
@@ -21,6 +32,6 @@ createRoot(document.getElementById("app")!).render(
         Offline · Schematic · Factory reference · Fitment requires evidence
       </span>
     </div>
-    <VehicleMap local={{ pump, facts, fuel, truck }} />
+    <VehicleMap local={{ pump, facts, fuel, truck, photos }} />
   </main>,
 );

@@ -1,18 +1,18 @@
 import * as T from "three";
+import { coachwork } from "./coachwork";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Part } from "./parts";
 type V = [number, number, number];
-const paint = 0x698780,
-  trim = 0x263438,
+const trim = 0x263438,
   rubber = 0x182024,
-  glass = 0x20383f,
   metal = 0xa5afb0,
   dark = 0x536068,
   bright = 0xe3e5da,
   orange = 0xe27c29,
   red = 0xae3926;
-type Track = {
+export type Track = {
+  kit?: "standard" | "touring";
   mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
   travel: T.Vector3;
   view: "both" | "truck" | "detail";
@@ -107,16 +107,6 @@ export function makeTruck() {
       0,
       0,
       0,
-    );
-  }
-  function panel(c: number, z: number, d: number, pts: number[][]) {
-    const s = new T.Shape(pts.map(([x, y]) => new T.Vector2(x, y)));
-    add(
-      new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }),
-      c,
-      0,
-      0,
-      z - d / 2,
     );
   }
   function finish(id: Part, ...offset: V) {
@@ -227,145 +217,7 @@ export function makeTruck() {
   const sides = [-1, 1],
     wheels = [-1.43, 1.43];
   const alpha = (i: number, n: number) => (i * Math.PI * 2) / n;
-  // Body panels with open wheel arches and a raked windscreen.
-  mark("shell");
-  box(paint, 0.72, 1.02, 0, 3.16, 0.53, 1.79, 0.09);
-  mark("roof", 0, 0.68);
-  box(paint, 0.95, 1.895, 0, 2.86, 0.115, 1.71, 0.055);
-  mark("glass", 0, 0.28);
-  box(glass, -0.651, 1.568, 0, 0.055, 0.69, 1.65, 0.025, -0.59);
-  mark("shell");
-  box(paint, 2.265, 1.56, 0, 0.16, 0.64, 1.78, 0.06);
-  mark("glass", 0.38, 0);
-  box(glass, 2.352, 1.57, 0, 0.018, 0.49, 1.53);
-  mark("shell");
-  box(trim, 2.37, 1.22, 0, 0.04, 0.052, 1.55);
-  box(trim, 2.394, 0.615, 0, 0.18, 0.18, 1.94, 0.04);
-  for (const s of sides) {
-    const pts: number[][] = [
-      [-2.32, 1.21],
-      [-0.9, 1.3],
-      [2.32, 1.3],
-      [2.32, 0.56],
-    ];
-    for (const axle of [1.43, -1.43])
-      for (let i = 0; i <= 18; i++) {
-        const t = 0.25 + (i * (Math.PI - 0.5)) / 18;
-        pts.push([axle + 0.49 * Math.cos(t), 0.42 + 0.51 * Math.sin(t)]);
-      }
-    pts.push([-2.32, 0.55]);
-    mark("shell");
-    panel(paint, s * 0.909, 0.065, pts);
-    for (const a of wheels) {
-      const arc: V[] = [];
-      for (let i = 0; i <= 14; i++) {
-        const t = 0.22 + (i * (Math.PI - 0.44)) / 14;
-        arc.push([
-          a + 0.498 * Math.cos(t),
-          0.42 + 0.524 * Math.sin(t),
-          s * 0.952,
-        ]);
-      }
-      pipe(trim, 0.047, ...arc);
-    }
-    mark("glass", 0, 0.05, s * 0.55);
-    panel(trim, s * 0.867, 0.061, [
-      [-0.917, 1.27],
-      [-0.45, 1.88],
-      [2.25, 1.88],
-      [2.29, 1.27],
-    ]);
-    for (const points of [
-      [
-        [-0.83, 1.31],
-        [-0.427, 1.821],
-        [0.23, 1.821],
-        [0.23, 1.31],
-      ],
-      [
-        [0.322, 1.31],
-        [0.322, 1.821],
-        [1.19, 1.821],
-        [1.14, 1.31],
-      ],
-      [
-        [1.23, 1.31],
-        [1.282, 1.821],
-        [2.137, 1.821],
-        [2.166, 1.31],
-      ],
-    ])
-      panel(glass, s * 0.903, 0.012, points);
-    mark("shell");
-    for (const x of [0.277, 1.21])
-      box(paint, x, 1.565, s * 0.91, 0.061, 0.577, 0.025, 0, x > 1 ? -0.09 : 0);
-    box(paint, -0.68, 1.571, s * 0.876, 0.078, 0.747, 0.079, 0.019, -0.62);
-    box(paint, 2.23, 1.57, s * 0.89, 0.139, 0.628, 0.056, 0.02);
-    box(trim, 0.944, 1.936, s * 0.808, 2.62, 0.023, 0.035);
-    for (const x of [-0.865, 0.275, 1.17])
-      box(
-        trim,
-        x,
-        x > 1 ? 1.125 : 0.945,
-        s * 0.945,
-        0.011,
-        x > 1 ? 0.33 : 0.68,
-        0.008,
-      );
-    mark("trim", 0, -0.32, s * 0.32);
-    for (const x of [0.12, 1.02])
-      box(trim, x, 1.16, s * 0.96, 0.177, 0.044, 0.034, 0.015);
-    for (const x of [-2.115, 0, 2.083])
-      box(trim, x, 0.719, s * 0.96, x === 0 ? 1.935 : 0.42, 0.106, 0.045, 0.01);
-    box(bright, 0, 0.76, s * 0.984, 1.913, 0.012, 0.012);
-    box(metal, 0.007, 0.489, s * 0.986, 1.825, 0.056, 0.18, 0.019);
-    box(trim, -0.742, 1.347, s * 0.982, 0.079, 0.069, 0.216);
-    box(trim, -0.729, 1.41, s * 1.101, 0.132, 0.162, 0.222, 0.038);
-    box(metal, -0.661, 1.41, s * 1.101, 0.009, 0.12, 0.17);
-    mark("lights", 0.56, 0, s * 0.22);
-    box(red, 2.302, 1.025, s * 0.842, 0.135, 0.403, 0.185, 0.027);
-    box(orange, 2.305, 1.142, s * 0.842, 0.14, 0.098, 0.191);
-    box(bright, 2.305, 1.045, s * 0.842, 0.14, 0.058, 0.191);
-  }
-  finish("cabin", 0.26, 1.78, 0);
-  mark("panel");
-  box(paint, -1.617, 1.266, 0, 1.445, 0.115, 1.75, 0.052, 0.054);
-  mark("ribs", 0, -0.31);
-  for (const s of sides)
-    box(paint, -1.616, 1.32, s * 0.665, 1.237, 0.02, 0.054, 0.01, 0.054);
-  mark("hinges", 0.38, -0.16);
-  for (const side of sides) {
-    box(dark, -0.948, 1.236, side * 0.655, 0.17, 0.045, 0.052, 0.009);
-    cyl(metal, -0.912, 1.239, side * 0.655, 0.037, 0.093, "z");
-  }
-  mark("latch", -0.35, -0.16);
-  box(dark, -2.241, 1.198, 0, 0.094, 0.071, 0.118, 0.013);
-  ring(metal, -2.25, 1.16, 0, 0.045, 0.012, "z");
-  finish("bonnet", -0.65, 2.44, 0);
-  mark("frame");
-  box(trim, -2.304, 0.964, 0, 0.146, 0.49, 1.84, 0.049);
-  mark("slats", -0.27);
-  for (let i = 0; i < 6; i++)
-    box(metal, -2.388, 0.84 + i * 0.061, 0, 0.04, 0.02, 0.959);
-  for (const s of sides) {
-    mark("lights", -0.23, 0.11, s * 0.32);
-    box(bright, -2.39, 1.004, s * 0.663, 0.065, 0.261, 0.336, 0.024);
-    for (let i = 0; i < 6; i++)
-      box(metal, -2.425, 1.002, s * (0.546 + i * 0.046), 0.005, 0.22, 0.009);
-    box(orange, -2.361, 1.003, s * 0.883, 0.128, 0.26, 0.088, 0.018);
-    box(bright, -2.421, 0.65, s * 0.635, 0.027, 0.091, 0.232, 0.01);
-  }
-  mark("bumper", 0, -0.41);
-  box(trim, -2.387, 0.658, 0, 0.242, 0.227, 1.966, 0.051);
-  box(metal, -2.511, 0.649, 0, 0.024, 0.137, 0.421);
-  mark("slats", -0.27);
-  box(trim, -2.42, 1.003, 0, 0.083, 0.126, 0.353, 0.026);
-  add(new T.TorusGeometry(0.056, 0.01, 6, 26), bright, -2.466, 1, 0, [
-    0,
-    Math.PI / 2,
-    0,
-  ]);
-  finish("grille", -1.25, 0.29, 0);
+  coachwork(assemblies);
   mark("rails");
   for (const s of sides)
     box(dark, 0, 0.525, s * 0.514, 4.53, 0.158, 0.11, 0.021);
@@ -406,71 +258,7 @@ export function makeTruck() {
     cyl(metal, x + (rear ? -0.2 : 0.2), 0.43, 0.08, 0.069, 0.11, "x");
   }
   finish("axles", 0, -0.58, 0);
-  // The wheel end and front brake each focus on one example in isolation.
-  for (const x of wheels)
-    for (const s of sides) {
-      const v = x < 0 && s === 1 ? "both" : "truck";
-      const y = 0.423;
-      mark("tyre", 0, 0, 0.409, v);
-      sleeve(rubber, x, y, s * 0.897, 0.412, 0.241, 0.282, "z", 72);
-      for (const side of sides) {
-        ring(trim, x, y, s * 0.897 + side * 0.134, 0.371, 0.013, "z");
-        ring(trim, x, y, s * 0.897 + side * 0.135, 0.282, 0.009, "z");
-      }
-      for (let i = 0; i < 48; i++) {
-        const t = alpha(i, 48);
-        for (const j of [-1, 0, 1]) {
-          const a = t + 0.024 * j;
-          box(
-            trim,
-            x + 0.412 * Math.cos(a),
-            y + 0.412 * Math.sin(a),
-            s * 0.897 + j * 0.098,
-            0.029,
-            0.04,
-            0.093,
-            0,
-            a,
-          );
-        }
-      }
-      mark("rim", 0, 0, -0.18, v);
-      sleeve(dark, x, y, s * 0.897, 0.251, 0.222, 0.284, "z");
-      ring(metal, x, y, s * 1.041, 0.235, 0.017, "z");
-      for (let i = 0; i < 6; i++) {
-        const t = alpha(i, 6);
-        box(
-          metal,
-          x + 0.145 * Math.cos(t),
-          y + 0.145 * Math.sin(t),
-          s * 1.04,
-          0.184,
-          0.07,
-          0.028,
-          0.008,
-          t,
-        );
-      }
-      mark("hub", 0, 0, -0.835, v);
-      cyl(dark, x, y, s * 1.045, 0.106, 0.062, "z");
-      cyl(metal, x, y, s * 1.085, 0.052, 0.04, "z");
-      ring(bright, x, y, s * 1.102, 0.043, 0.004, "z");
-      mark("nuts", 0, 0, 0.84, v);
-      for (let i = 0; i < 6; i++) {
-        const t = alpha(i, 6);
-        cyl(
-          bright,
-          x + 0.077 * Math.cos(t),
-          y + 0.077 * Math.sin(t),
-          s * 1.093,
-          0.015,
-          0.037,
-          "z",
-          6,
-        );
-      }
-    }
-  finish("wheels", 0, -0.44, 0);
+  // The isolated brake shows a single front disc assembly.
   for (const s of sides) {
     const x = -1.43,
       y = 0.423,
@@ -1030,12 +818,12 @@ export function makeTruck() {
       0.012,
       [-1.301, py, pz],
       [-1.172 + 0.046 * j, py + 0.072, pz],
-      [x + 0.121, 1.359 + j * 0.025, 0.249],
-      [x, 1.448 + j * 0.025, -0.156],
+      [Math.min(x + 0.121, -1.065), 1.271 + j * 0.009, 0.249],
+      [x, 1.306 + j * 0.009, -0.156],
       [x, 1.302, -0.214],
     );
     mark("unions", 0.07, 0.43, -0.058);
-    sleeve(brass, x, 1.304, -0.214, 0.027, 0.013, 0.056, "y", 6);
+    sleeve(brass, x, 1.297, -0.214, 0.027, 0.013, 0.056, "y", 6);
     sleeve(brass, -1.3, py, pz, 0.014, 0.009, 0.039, "x", 6);
     mark("leakage", 0, -0.172, -0.31);
     sleeve(spill, x, 1.249, -0.15, 0.031, 0.016, 0.029, "z");
@@ -1114,8 +902,8 @@ export function makeTruck() {
     dark,
     0.052,
     [-1.513, 1.137, -0.358],
-    [-1.57, 1.264, -0.317],
-    [-1.826, 1.284, -0.285],
+    [-1.57, 1.245, -0.317],
+    [-1.826, 1.248, -0.285],
     [-1.852, 1.202, -0.19],
   );
   mark("water", 0, 0.322, -0.236);
@@ -1154,9 +942,9 @@ export function makeTruck() {
     [0.784, 0.381, -0.398],
     [1.41, 0.696, -0.41],
     [1.976, 0.387, -0.644],
-    [2.51, 0.362, -0.65],
+    [2.412, 0.392, -0.65],
   );
-  sleeve(metal, 2.55, 0.362, -0.65, 0.052, 0.044, 0.096);
+  sleeve(dark, 2.443, 0.392, -0.65, 0.052, 0.044, 0.096);
   finish("exhaust", 0.15, -0.224, -1.29);
   mark("case");
   box(trim, -1.824, 0.91, 0.663, 0.372, 0.282, 0.276, 0.017);

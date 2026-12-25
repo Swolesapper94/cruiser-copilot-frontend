@@ -21,6 +21,8 @@ import {
   Undo2,
 } from "lucide-react";
 import { PartIcon, Connections, type Follow } from "./Connections";
+import { PhotoViews } from "./PhotoViews";
+import type { PhotoBook } from "../records/photos";
 import { Records } from "../records/Records";
 import { useGarage, type Garage } from "../records/useGarage";
 import {
@@ -65,6 +67,7 @@ export function VehicleMap({
     facts: PumpFact[];
     fuel?: FuelBook;
     truck?: TruckRecord;
+    photos?: PhotoBook;
   };
   initial?: Part | null;
   openAssembly?: boolean;
@@ -92,7 +95,8 @@ export function VehicleMap({
   }
   const [book, load] = useState<FuelBook | undefined>(local?.fuel);
   const [selected, select] = useState(initial);
-  const [amount, setAmount] = useState(initial ? 85 : 72);
+  const [amount, setAmount] = useState(initial ? 85 : 0);
+  const [touring, setTouring] = useState(!!local?.photos);
   const [solo, isolate] = useState(openAssembly);
   const [detail, setDetail] = useState(100);
   const [component, setComponent] = useState<string | null>(initialComponent);
@@ -121,6 +125,8 @@ export function VehicleMap({
     inspector.current?.scrollTo({ top: 0 });
   }
   function pick(id: Part) {
+    if (!amount && !["grille", "bonnet", "cabin", "wheels"].includes(id))
+      setAmount(78);
     select(id);
     setComponent(null);
     setCloseup(false);
@@ -186,8 +192,16 @@ export function VehicleMap({
     };
   }, []);
   useEffect(() => {
-    engine.current?.update(selected, position, solo, active, closeup, profile);
-  }, [selected, position, solo, state, active, closeup, profile]);
+    engine.current?.update(
+      selected,
+      position,
+      solo,
+      active,
+      closeup,
+      profile,
+      touring,
+    );
+  }, [selected, position, solo, state, active, closeup, profile, touring]);
   useEffect(() => {
     engine.current?.labels(labels);
   }, [labels, state]);
@@ -404,7 +418,7 @@ export function VehicleMap({
               ? "RM172E · Not to scale"
               : solo
                 ? "Schematic"
-                : "80 Series"}
+                : "Illustrative exterior"}
           </span>
         </div>
         <div ref={host} className={styles.canvas} />
@@ -483,6 +497,39 @@ export function VehicleMap({
                 ? "Drag to rotate · Scroll to zoom"
                 : "Drag to rotate · Select a part · Scroll to zoom"}
           </span>
+          {(!solo || truck?.entries.some((e) => e.kind === "photo")) && (
+            <div className={styles.look}>
+              {truck && (
+                <PhotoViews
+                  key={truck.id}
+                  truck={truck}
+                  initial={local?.photos}
+                  follow={visitRecord}
+                />
+              )}
+              {!solo && (
+                <div
+                  className={styles.paintOptions}
+                  role="group"
+                  aria-label="Illustrative exterior styles"
+                  title="Appearance only. Does not set installed equipment."
+                >
+                  <button
+                    aria-pressed={!touring}
+                    onClick={() => setTouring(false)}
+                  >
+                    Classic
+                  </button>
+                  <button
+                    aria-pressed={touring}
+                    onClick={() => setTouring(true)}
+                  >
+                    Touring
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
           {showSlider && (
             <div className={styles.slider}>
               <button
@@ -499,11 +546,13 @@ export function VehicleMap({
                 onChange={(e) => change(+e.target.value)}
               />
               <button
+                className={solo ? undefined : styles.explode}
                 title="Explode"
                 aria-label={solo ? "Explode components" : "Explode truck"}
                 onClick={() => change(100)}
               >
                 <Layers />
+                {!solo && "Explode"}
               </button>
               <output>{position}%</output>
             </div>

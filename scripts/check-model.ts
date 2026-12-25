@@ -1,5 +1,6 @@
 // Geometry and graph parity without a GPU. Run through npm run check:model.
 import assert from "node:assert/strict";
+import { Raycaster, Vector3 } from "three";
 import { makeTruck } from "../src/components/explorer/model";
 import { makePump } from "../src/components/explorer/pumpModel";
 import { ids } from "../src/components/explorer/parts";
@@ -50,6 +51,38 @@ for (const group of ids) {
       assert(systems[d.assembly].parts.some((p) => p.id === d.id));
     }
   }
+}
+// Cosmetic variants must preserve the same selectable components.
+for (const id of ["cabin", "grille", "wheels", "bonnet"] as const) {
+  const expected = systems[id].parts.map((p) => p.id).sort();
+  for (const kit of ["standard", "touring"]) {
+    const visible = truck
+      .get(id)!
+      .tracks.filter((t) => t.view !== "truck" && (!t.kit || t.kit === kit));
+    const names = new Set(visible.map((t) => t.mesh.name));
+    assert.deepEqual([...names].sort(), expected, id + " " + kit);
+    assert(
+      visible.every((t) => t.mesh.material.name),
+      id + " has an unassigned finish",
+    );
+  }
+}
+// Detect a rigid injection line protruding through the closed bonnet.
+const panel = truck
+  .get("bonnet")!
+  .tracks.find((t) => t.mesh.name === "panel")!.mesh;
+const up = new Vector3(0, 1, 0);
+for (const { mesh } of truck.get("pipes")!.tracks) {
+  if (!mesh.name.startsWith("line")) continue;
+  const points = mesh.geometry.getAttribute("position");
+  let highest = 0;
+  for (let i = 1; i < points.count; i++)
+    if (points.getY(i) > points.getY(highest)) highest = i;
+  const top = new Vector3().fromBufferAttribute(points, highest);
+  assert(
+    new Raycaster(top, up).intersectObject(panel).length,
+    mesh.name + " must sit beneath the bonnet",
+  );
 }
 console.log(
   ids.length,
