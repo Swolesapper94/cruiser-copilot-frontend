@@ -8,10 +8,13 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
+    "build:preview": "NEXT_PUBLIC_API_BASE_URL= npm run build",
+    "preview": "node scripts/preview.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:pump-book": "node scripts/build-pump-book.mjs"
   },
   "dependencies": {
     "animejs": "^4.5.0",
@@ -28,6 +31,7 @@
     "@types/react-dom": "^19.2.5",
     "@types/three": "^0.188.0",
     "autoprefixer": "^10.4.20",
+    "esbuild": "^0.28.1",
     "eslint": "^9.14.0",
     "eslint-config-next": "^16.3.4",
     "postcss": "^8.4.49",

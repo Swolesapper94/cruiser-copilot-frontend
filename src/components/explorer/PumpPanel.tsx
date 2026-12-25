@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
+import { PumpAtlas } from "./PumpAtlas";
+import atlas from "./atlas.module.css";
+import { useState, useEffect, useRef } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -126,6 +129,8 @@ function Catalogue({ catalogue }: { catalogue: PumpReference["catalogue"] }) {
 }
 
 export function PumpPanel({ active, pick }: Selection) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [opened, setOpened] = useState(false);
   const [data, setData] = useState<PumpReference | null>(null);
   const [failed, fail] = useState(false);
   useEffect(() => {
@@ -217,6 +222,40 @@ export function PumpPanel({ active, pick }: Selection) {
           </p>
         )}
       </div>
+      {data?.diagnostics && (
+        <>
+          <button
+            className={atlas.open}
+            onClick={() => {
+              setOpened(true);
+              dialog.current?.showModal();
+            }}
+          >
+            Failure modes &amp; specs <ArrowRight size={16} />
+          </button>
+          {createPortal(
+            <dialog
+              className={atlas.modal}
+              aria-label="Pump diagnostics"
+              ref={dialog}
+              onClose={() => setOpened(false)}
+            >
+              {opened && (
+                <PumpAtlas
+                  graph={data.diagnostics}
+                  initial={active}
+                  onClose={() => dialog.current?.close()}
+                  onPick={(id) => {
+                    pick(id);
+                    dialog.current?.close();
+                  }}
+                />
+              )}
+            </dialog>,
+            document.body,
+          )}
+        </>
+      )}
       {data && <Catalogue catalogue={data.catalogue} />}
       <p className={styles.limit}>
         Reference only. Verify fitment before service. Use a diesel specialist

@@ -27,3 +27,8 @@ service-account*.json
 .DS_Store
 .vscode/
 .idea/
+
+# Owner's private pump reference and standalone copies
+1HD-T-ontology.json
+1HD-T-pump.html
+pump-specs.json

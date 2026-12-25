@@ -144,3 +144,49 @@ A candidate does not establish fitment. The catalogue and session are
 independent. Without an API the 3D model and indexed part list still work.
 
 See the [source and applicability notes](https://github.com/Swolesapper94/cruiser-copilot-backend/blob/main/docs/WORKSHOP_ONTOLOGY.md#1hd-t-injection-pump-reference).
+
+### Failure modes and specs
+
+Open `/?assembly=pump`, choose a group or leave the whole pump selected,
+then choose **Failure modes & specs**. Filter by symptom or search by part,
+test, unit or printed manual page. **Tests & specs** reverses the path from
+a check to the modes it can inform. **Show in 3D** highlights the parent
+group. Some internal features share a mesh. The model is schematic.
+
+The web application gets check descriptions and locators from the assembly
+API. **Load local JSON** accepts an owner's private RM172E reference. It reads
+only compatible rows in memory, ignores any supplied replacement graph, and
+discards the rows when the dialog closes. The file stays on your device.
+Only open files from a trusted source. Format checks cannot certify the
+numbers or identify the pump. There is no write to the diagnostic session.
+
+To build an offline HTML file with the same controls and a 3D viewer,
+use a trusted, private export that includes the assembly graph snapshot.
+With dependencies installed, run the following from this repository.
+
+```sh
+npm run build:pump-book -- ../cruiser-copilot-backend/data/manuals/pump-specs.json
+```
+
+Open `out/1HD-T-pump.html` in a browser with JavaScript enabled. WebGL 2
+enables the optional model. No API or internet connection is required. Both
+the JSON and this generated HTML contain private reference data. Keep them
+out of Git, web roots and deployments.
+
+### Cloud preview
+
+Install dependencies with `npm ci` in each checkout. Keep both repositories
+side by side or set `CRUISER_BACKEND_DIR` to the backend root. From this
+checkout run the following.
+
+```sh
+npm run build:preview
+npm run preview
+```
+
+The production build uses a same-origin `/api` rewrite. Only expose port 3000
+through an owner-only preview. The launcher binds the API to loopback on 4000
+and stops both processes together. Register `npm run preview` as the workspace
+wake command. Run the preview build again after frontend or rewrite changes.
+The public GitHub repositories contain the source code. A running preview
+requires a workspace or host running both services.

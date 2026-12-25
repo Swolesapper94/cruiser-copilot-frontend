@@ -92,3 +92,79 @@ test("keeps the pump explorable without metadata", async ({ page }) => {
   await page.getByRole("button", { name: "Show whole truck" }).click();
   await expect(page.getByLabel("Search assemblies")).toBeVisible();
 });
+
+test("navigates from part to check and back, keeping reference data local", async ({
+  page,
+}) => {
+  test.setTimeout(75000);
+  await page.goto("/?assembly=pump");
+  await page.getByRole("button", { name: /09 Hydraulic timer/ }).click();
+  await page.getByRole("button", { name: "Failure modes & specs" }).click();
+  const d = page.getByRole("dialog", { name: "Pump diagnostics" });
+  await expect(d.getByLabel("Pump group")).toHaveValue("timer");
+  await d.getByRole("button", { name: "Tests & specs" }).click();
+  await d.getByLabel("Search pump diagnostics").fill("FU-78");
+  await expect(
+    d.getByRole("heading", { name: "Automatic advance curve" }),
+  ).toBeVisible();
+  await expect(d.getByText(/procedure and appendix disagree/)).toBeVisible();
+  await expect(d.getByText("FU-78 · PDF 217").first()).toBeVisible();
+  await d
+    .getByText("Validate the stand configuration", { exact: true })
+    .click();
+  await expect(d.getByText(/Record test nozzle/)).toBeVisible();
+  const local = d.getByLabel("Local reference JSON");
+  const file = {
+    name: "fixture.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{}"),
+  };
+  await local.setInputFiles(file);
+  await expect(d.getByRole("status")).toContainText("File rejected");
+  const fixture = {
+    status: "reference-only",
+    version: "rm172e.pump.1",
+    vehicleMatched: false,
+    source: { publication: "RM172E", engine: "1HD-T" },
+    facts: [
+      {
+        id: "fixture",
+        check: "advance",
+        quantity: "Synthetic row",
+        unit: "mm",
+        kind: "nominal",
+        values: [98765],
+        scope: "Fixture",
+        condition: "",
+        sources: ["FU-78"],
+      },
+    ],
+  };
+  const sent: string[] = [];
+  page.on("request", (r) => {
+    if (r.postData()?.includes("Synthetic row")) sent.push(r.url());
+  });
+  await local.setInputFiles({
+    ...file,
+    buffer: Buffer.from(JSON.stringify(fixture)),
+  });
+  await expect(d.getByText("98765 mm")).toBeVisible();
+  await d.getByRole("button", { name: "Clear local data" }).click();
+  await expect(d.getByText("98765 mm")).toHaveCount(0);
+  await d
+    .getByRole("button", { name: /Hydraulic timer ·/ })
+    .first()
+    .click();
+  await expect(d.getByText("Direct check").first()).toBeVisible();
+  await d.getByRole("button", { name: /Show in 3D/ }).click();
+  await expect(d).toBeHidden();
+  expect(sent).toEqual([]);
+  await page.getByRole("button", { name: "Failure modes & specs" }).click();
+  await d.getByRole("button", { name: "Reset filters" }).click();
+  await d.getByLabel("Pump symptom").selectOption("stop");
+  await expect(
+    d.getByRole("heading", { name: /Fuel delivery persists/ }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(d).toBeHidden();
+});
