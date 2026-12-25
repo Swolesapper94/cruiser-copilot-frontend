@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
-    "build:pump-book": "node scripts/build-pump-book.mjs"
+    "build:pump-book": "node scripts/build-pump-book.mjs",
+    "check:model": "esbuild scripts/check-model.ts --bundle --platform=node --outfile=out/check-model.cjs && node out/check-model.cjs"
   },
   "dependencies": {
     "animejs": "^4.5.0",

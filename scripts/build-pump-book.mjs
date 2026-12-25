@@ -3,6 +3,7 @@ import { build } from "esbuild";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 
 const path = process.argv[2];
+const truck = process.argv.includes("--truck");
 if (!path)
   throw new Error(
     "Pass a path to a private reference JSON with its assembly snapshot.",
@@ -16,12 +17,17 @@ if (
 )
   throw new Error("Expected an unmatched private pump reference.");
 const { outputFiles } = await build({
-  entryPoints: ["scripts/offline-pump.tsx"],
+  entryPoints: [
+    truck ? "scripts/offline-truck.tsx" : "scripts/offline-pump.tsx",
+  ],
   bundle: true,
   write: false,
   outfile: "book.js",
   jsx: "automatic",
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: {
+    "process.env.NEXT_PUBLIC_API_BASE_URL": '""',
+    "process.env.NODE_ENV": '"production"',
+  },
   minify: true,
   loader: { ".module.css": "local-css" },
 });
@@ -29,8 +35,19 @@ const asset = (ext) => outputFiles.find((f) => f.path.endsWith(ext)).text;
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1HD-T · Injection pump | Cruiser Copilot</title>
-<style>${asset(".css")}
+<title>1HD-T | Cruiser Copilot</title>
+<style>
+#truck{font:14px/1.5 system-ui,sans-serif;padding:16px;min-height:100dvh;background:#121c1c;color:white;--font-mono:ui-monospace,monospace;--font-sans:system-ui}
+#truck *,#truck,dialog *{box-sizing:border-box}
+:where(#truck *){margin:0}
+:where(#truck button,#truck input,#truck select){color:inherit;background:none;border:none;cursor:pointer;font:inherit;padding:0}
+#truck svg{vertical-align:middle}
+#truck #caption{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:0 3px 14px}
+#caption b{font-size:19px}
+#caption span{color:#bfd0c8;font-size:13px}
+#truck>section{height:calc(100dvh - 77px)}
+@media(max-width:850px){#truck{padding:9px}#truck>section{height:auto}}
+${asset(".css")}
 body{margin:0}#app{height:100dvh}
 #model{border:0;border-radius:14px;background:#edf2ef;width:min(90vw,1060px);color:#193e36;font:14px system-ui;padding:18px}
 #model::backdrop{background:#0a2628aa}
@@ -40,9 +57,10 @@ body{margin:0}#app{height:100dvh}
 #model button,#model select{padding:10px 15px;border-radius:6px;border:1px solid #93aba5;cursor:pointer;font-weight:600}
 #model button{background:#184d44;color:white}#model input{accent-color:#184d44;vertical-align:middle}
 </style></head>
-<body><div id="app">Open this file in a browser with JavaScript enabled to browse the pump.</div>
+<body><div id="app">Open this file in a browser with JavaScript enabled to browse this reference.</div>
 <script id="reference" type="application/json">${JSON.stringify(source).replaceAll("<", "\\u003c")}</script>
 <script>${asset(".js").replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
 await mkdir("out", { recursive: true });
-await writeFile("out/1HD-T-pump.html", html, { mode: 0o600 });
-console.log("Created a private offline reference in out/1HD-T-pump.html");
+const output = truck ? "out/LC80-explorer.html" : "out/1HD-T-pump.html";
+await writeFile(output, html, { mode: 0o600 });
+console.log("Created private offline reference in " + output);

@@ -1,3 +1,4 @@
+import { Box, History, BookOpenCheck } from "lucide-react";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
@@ -41,13 +42,25 @@ export default function RootLayout({
               className="flex flex-wrap items-center gap-4 text-xs text-shop-muted"
               aria-label="Main navigation"
             >
-              <Link href="/" className="hover:text-shop-text">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 hover:text-shop-text"
+              >
+                <Box size={15} aria-hidden="true" />
                 3D explorer
               </Link>
-              <Link href="/garage" className="hover:text-shop-text">
+              <Link
+                href="/garage"
+                className="inline-flex items-center gap-1.5 hover:text-shop-text"
+              >
+                <History size={15} aria-hidden="true" />
                 Saved sessions
               </Link>
-              <Link href="/review" className="hover:text-shop-text">
+              <Link
+                href="/review"
+                className="inline-flex items-center gap-1.5 hover:text-shop-text"
+              >
+                <BookOpenCheck size={15} aria-hidden="true" />
                 Evidence review
               </Link>
             </nav>

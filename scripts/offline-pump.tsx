@@ -45,7 +45,11 @@ function Viewer() {
   function show(id: PumpId) {
     popup.current?.showModal();
     try {
-      view.current = scene(host.current!, () => {}, focus);
+      view.current = scene(
+        host.current!,
+        () => {},
+        (id) => focus(id as PumpId),
+      );
     } catch {
       fail(true);
     }

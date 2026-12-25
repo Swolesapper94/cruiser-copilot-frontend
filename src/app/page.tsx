@@ -1,11 +1,16 @@
 import { Explorer } from "@/components/explorer/Explorer";
-
+import { ids } from "@/components/explorer/parts";
+import { systems, partDetail } from "@/components/explorer/graph";
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ assembly?: string }>;
+  searchParams: Promise<{ assembly?: string; component?: string }>;
 }) {
-  const pump = (await searchParams).assembly === "pump";
+  const query = await searchParams;
+  const assembly = ids.find((id) => id === query.assembly) ?? null;
+  const component = assembly
+    ? (partDetail(assembly, query.component ?? null)?.id ?? null)
+    : null;
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -14,10 +19,16 @@ export default async function HomePage({
           <span className="text-shop-muted"> / 80 Series</span>
         </h1>
         <span className="text-xs text-shop-muted">
-          1HD-T diesel · Illustrative geometry · 17 assemblies
+          1HD-T diesel · Illustrative geometry · {ids.length} assemblies ·{" "}
+          {Object.values(systems).reduce((sum, a) => sum + a.parts.length, 0)}{" "}
+          component groups
         </span>
       </div>
-      <Explorer initial={pump ? "pump" : null} openPump={pump} />
+      <Explorer
+        initial={assembly}
+        openAssembly={!!assembly}
+        initialComponent={component}
+      />
     </>
   );
 }

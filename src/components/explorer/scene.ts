@@ -4,31 +4,49 @@ import { makeTruck } from "./model";
 import styles from "./explorer.module.css";
 import { makePump } from "./pumpModel";
 import { outlets, type PumpId } from "./pumpParts";
+import { systems, partDetail } from "./graph";
 import type { Part } from "./parts";
 export function scene(
   host: HTMLDivElement,
   choose: (p: Part) => void,
-  pickPump: (id: PumpId) => void,
+  pickComponent: (id: string) => void,
 ) {
   const items = makeTruck();
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+
   const canvas = renderer.domElement;
   host.append(canvas);
   const world = new T.Scene(),
     camera = new T.OrthographicCamera(-4, 4, 4, -4, 0.01, 100);
   const controls = new OrbitControls(camera, canvas);
   controls.minZoom = 0.56;
-  controls.maxZoom = 7;
-  controls.enablePan = false;
+  controls.maxZoom = 12;
+  controls.enablePan = true;
+  controls.zoomToCursor = true;
   const light = new T.DirectionalLight(0xfff4df, 2.12);
   light.position.set(-4, 8, 3);
   const rim = new T.DirectionalLight(0xe1f5ff, 1.6);
   rim.position.set(4, 2, -4);
   world.add(light, rim, new T.HemisphereLight(0xffffff, 0xa5acba, 1.65));
-  items.forEach(({ mesh }) => world.add(mesh));
+  const truckTracks = [...items.values()].flatMap((a) => a.tracks);
+  for (const t of truckTracks) world.add(t.mesh);
   const pump = makePump();
   world.add(pump.root);
+  const guide = new T.Line(
+    new T.BufferGeometry().setFromPoints([
+      new T.Vector3(-5.8, 0, 0),
+      new T.Vector3(4.2, 0, 0),
+    ]),
+    new T.LineDashedMaterial({
+      color: 0x72918b,
+      dashSize: 0.068,
+      gapSize: 0.048,
+      transparent: true,
+      opacity: 0.64,
+    }),
+  );
+  guide.computeLineDistances();
+  world.add(guide);
   const grid = new T.GridHelper(15, 30, 0x939f9b, 0xbec9c6);
   grid.material.transparent = true;
   grid.material.opacity = 0.43;
@@ -52,8 +70,64 @@ export function scene(
   let selected: Part | null = null,
     amount = 0,
     solo = false;
-  let focus: PumpId | null = null;
-  const bounds = new T.Box3();
+  let focus: string | null = null,
+    active: string | null = null;
+  let showLabels = false;
+  const tooltip = document.createElement("span");
+  tooltip.className = styles.tip;
+  tooltip.hidden = true;
+  host.append(tooltip);
+  const labels: HTMLButtonElement[] = [];
+  let markers: { point: T.Vector3; id: string; title: string }[] = [];
+  function buildLabels() {
+    const groups = new Map<string, T.Box3>();
+    const include = (id: string, mesh: T.Mesh) => {
+      if (!mesh.visible) return;
+      if (!groups.has(id)) groups.set(id, new T.Box3());
+      groups.get(id)!.expandByObject(mesh);
+    };
+    if (showLabels && !focus) {
+      for (const { mesh } of truckTracks)
+        include(solo ? mesh.name : mesh.userData.assembly, mesh);
+      if (pump.root.visible)
+        for (const { mesh, id } of pump.tracks)
+          include(solo ? id : "pump", mesh);
+    }
+    const order =
+      solo && selected
+        ? systems[selected].parts.map((p) => p.id)
+        : Object.keys(systems);
+    markers = Array.from(groups, ([id, box]) => ({
+      id,
+      point: box.getCenter(new T.Vector3()),
+      title:
+        solo && selected
+          ? partDetail(selected, id)!.name
+          : systems[id as Part].name,
+    })).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    while (labels.length < markers.length) {
+      const tag = document.createElement("button");
+      tag.className = styles.pin;
+      tag.type = "button";
+      tag.onpointerdown = (e) => e.stopPropagation();
+      labels.push(tag);
+      host.append(tag);
+    }
+    labels.forEach((tag, i) => {
+      const m = markers[i];
+      tag.hidden = !m;
+      if (!m) return;
+      tag.title = m.title;
+      tag.setAttribute("aria-label", "Locate " + m.title);
+      tag.setAttribute(
+        "aria-pressed",
+        String((solo ? active : selected) === m.id),
+      );
+      tag.textContent = String(order.indexOf(m.id) + 1).padStart(2, "0");
+      tag.onclick = () => (solo ? pickComponent(m.id) : choose(m.id as Part));
+    });
+  }
+
   const tags = outlets.map(({ label }) => {
     const tag = document.createElement("span");
     tag.className = styles.port;
@@ -62,10 +136,33 @@ export function scene(
     host.append(tag);
     return tag;
   });
-  const outletFace = () => focus === "head" || focus === "delivery";
+  const outletFace = () =>
+    pumpView() && (focus === "head" || focus === "delivery");
   const pumpView = () => solo && selected === "pump";
   function draw() {
     renderer.render(world, camera);
+    const placed: { x: number; y: number }[] = [];
+    markers.forEach((m, i) => {
+      const tag = labels[i],
+        p = m.point.clone().project(camera);
+      const x = ((p.x + 1) * host.clientWidth) / 2;
+      const anchor = ((1 - p.y) * host.clientHeight) / 2;
+      let y =
+        anchor + (i % 2 === 0 ? -1 : 1) * (host.clientHeight < 330 ? 27 : 42);
+      for (
+        let j = 0;
+        j < 12 &&
+        placed.some((a) => Math.abs(a.x - x) < 27 && Math.abs(a.y - y) < 26);
+        j++
+      )
+        y += (j % 2 === 0 ? -1 : 1) * (j + 1) * 27;
+      y = Math.max(14, Math.min(host.clientHeight - 14, y));
+      tag.style.setProperty("--length", Math.abs(y - anchor) + "px");
+      tag.style.setProperty("--bearing", y < anchor ? "0deg" : "180deg");
+      placed.push({ x, y });
+      tag.style.left = x + "px";
+      tag.style.top = y + "px";
+    });
     // Position letters outside the port circle. Hide on edge/reverse views
     // to avoid ambiguous or mirrored site identification.
     const readable =
@@ -81,82 +178,107 @@ export function scene(
       tag.style.top = (1 - p.y) * 50 + "%";
     });
   }
+  const shown: T.Mesh[] = [];
+  // Fit the transformed corners of each visible rigid part, not the outer
+  // world box. Long thin stacks otherwise shrink to a fraction of the stage.
   function fit() {
-    const aspect =
-      Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight);
-    const current = solo && selected ? items.get(selected) : null;
-    const extent = current
-      ? current.size * (1.75 + amount * 0.92)
-      : 6.65 + amount * 2.75;
-    const height = focus
-      ? (bounds.getSize(new T.Vector3()).length() * 1.23) / Math.min(1, aspect)
-      : pumpView()
-        ? Math.max(4.65 + 3.93 * amount, (4.92 + 8.59 * amount) / aspect)
-        : Math.max(
-            current ? extent * 0.83 : 4.48 + amount * 2.12,
-            extent / aspect,
-          );
+    if (!shown.length) return;
+    const w = Math.max(1, host.clientWidth),
+      h = Math.max(1, host.clientHeight);
+    const aspect = w / h;
+    camera.updateMatrixWorld();
+    const projection = new T.Box3();
+    const matrix = new T.Matrix4();
+    const box = new T.Box3();
+    for (const mesh of shown) {
+      mesh.updateWorldMatrix(true, false);
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      matrix.multiplyMatrices(camera.matrixWorldInverse, mesh.matrixWorld);
+      projection.union(
+        box.copy(mesh.geometry.boundingBox!).applyMatrix4(matrix),
+      );
+    }
+    const size = projection.getSize(new T.Vector3());
+    const center = projection.getCenter(new T.Vector3());
+    center.applyMatrix4(camera.matrixWorld);
+    const height = Math.max(size.y, size.x / aspect) * (solo ? 1.23 : 1.14);
     camera.left = (-height * aspect) / 2;
     camera.right = -camera.left;
     camera.top = height / 2;
-    camera.bottom = -height / 2;
+    camera.bottom = -camera.top;
     camera.updateProjectionMatrix();
-    const next = focus
-      ? bounds.getCenter(new T.Vector3())
-      : pumpView()
-        ? new T.Vector3(-0.13 - 0.205 * amount, 0.548 + 0.38 * amount, 0)
-        : current
-          ? current.center
-          : new T.Vector3(-0.22 * amount, 0.98 + 0.568 * amount, 0);
-    camera.position.add(next).sub(controls.target);
-    controls.target.copy(next);
+    const direction = camera.getWorldDirection(new T.Vector3());
+    camera.position.copy(center).addScaledVector(direction, -14);
+    controls.target.copy(center);
     controls.update();
     draw();
   }
   function reset() {
     camera.zoom = 1;
-    camera.position
-      .copy(controls.target)
-      .add(
-        outletFace()
-          ? new T.Vector3(12, 0, 0)
-          : pumpView()
-            ? new T.Vector3(6.55, 4.8, 10)
-            : new T.Vector3(-6.7, 4.26, 9),
-      );
+    const direction = outletFace()
+      ? new T.Vector3(12, 0, 0)
+      : pumpView()
+        ? new T.Vector3(6.55, 4.8, 10)
+        : solo && selected === "injectors"
+          ? new T.Vector3(-9, 8, 10)
+          : solo && (selected === "wheels" || selected === "brakes")
+            ? new T.Vector3(-12, 4, 4.3)
+            : solo && selected === "radiator"
+              ? new T.Vector3(5.4, 3, 11)
+              : solo && (selected === "starter" || selected === "alternator")
+                ? new T.Vector3(4.9, 4, 10)
+                : solo && selected === "turbo"
+                  ? new T.Vector3(-5.4, 5, 10)
+                  : new T.Vector3(-6.7, 4.26, 9);
+    camera.position.copy(controls.target).add(direction);
+    camera.lookAt(controls.target);
     fit();
   }
   function update(
     id: Part | null,
     percent: number,
     isolate: boolean,
-    component: PumpId | null,
+    component: string | null,
     closeup: boolean,
   ) {
+    const changed = solo !== isolate || (isolate && selected !== id);
     const wasFocus = focus;
-    const wasPump = pumpView();
-    if (solo !== isolate || (isolate && selected !== id)) camera.zoom = 1;
     selected = id;
-    amount = percent / 100;
     solo = isolate && !!id;
-    for (const [key, { mesh, offset }] of items) {
-      mesh.visible = !solo || id === key;
-      mesh.morphTargetInfluences![0] = solo ? amount : 0;
-      mesh.position.copy(offset).multiplyScalar(solo ? 0 : amount);
-      mesh.material.emissive.setHex(id === key && !solo ? 0xdb590e : 0);
+    active = solo ? component : null;
+    focus = closeup ? active : null;
+    amount = percent / 100;
+    tooltip.hidden = true;
+    shown.length = 0;
+    for (const [key, { tracks, offset }] of items) {
+      for (const { mesh, travel, view } of tracks) {
+        mesh.visible = solo
+          ? key === id && view !== "truck" && (!focus || mesh.name === focus)
+          : view !== "detail";
+        if (!mesh.visible) continue;
+        shown.push(mesh);
+        mesh.position.copy(solo ? travel : offset).multiplyScalar(amount);
+        const highlight = solo ? mesh.name === active && !focus : key === id;
+        mesh.material.emissive.setHex(highlight ? 0xb74806 : 0);
+      }
     }
     pump.root.visible = !solo || id === "pump";
-    focus = closeup && pumpView() ? component : null;
-    pump.update(pumpView(), amount, id === "pump", component, focus);
-    if (focus) {
-      bounds.makeEmpty();
-      for (const { mesh } of pump.tracks)
-        if (mesh.visible) bounds.expandByObject(mesh);
-    }
+    pump.update(
+      pumpView(),
+      amount,
+      id === "pump",
+      pumpView() ? (active as PumpId) : null,
+      pumpView() ? (focus as PumpId) : null,
+    );
+    if (pump.root.visible)
+      for (const t of pump.tracks) if (t.mesh.visible) shown.push(t.mesh);
+    guide.visible = solo && selected === "injectors" && !focus && amount > 0.1;
+    guide.scale.x = 0.32 + 0.68 * amount;
     grid.visible = shadow.visible = !solo;
     grid.position.y = -0.59 * amount - 0.017;
     shadow.position.y = grid.position.y + 0.012;
-    if (wasPump !== pumpView() || wasFocus !== focus) reset();
+    buildLabels();
+    if (changed || wasFocus !== focus) reset();
     else fit();
   }
   const ray = new T.Raycaster();
@@ -171,52 +293,116 @@ export function scene(
       ),
       camera,
     );
-    const visible = Array.from(items.values())
-      .map((i) => i.mesh)
-      .filter((m) => m.visible);
-    if (pump.root.visible)
-      visible.push(...pump.tracks.map((t) => t.mesh).filter((m) => m.visible));
-    return ray.intersectObjects(visible, false)[0]?.object;
+    return ray.intersectObjects(shown, false)[0]?.object;
   }
+  const assemblyOf = (p: T.Object3D): Part =>
+    p.parent === pump.root ? "pump" : p.userData.assembly;
   canvas.onpointerdown = (e) => {
     x = e.clientX;
     y = e.clientY;
+    tooltip.hidden = true;
   };
   canvas.onpointerup = (e) => {
-    if (Math.hypot(e.clientX - x, e.clientY - y) < 5) {
-      const p = hit(e);
-      if (!p) return;
-      if (p.parent === pump.root) {
-        if (pumpView()) pickPump(p.name as PumpId);
-        else choose("pump");
-      } else choose(p.name as Part);
+    if (Math.hypot(e.clientX - x, e.clientY - y) >= 5 || e.button !== 0) return;
+    const p = hit(e);
+    if (p) {
+      if (solo) pickComponent(p.name);
+      else choose(assemblyOf(p));
     }
   };
-  canvas.onpointermove = (e) => {
-    canvas.style.cursor = e.buttons ? "grabbing" : hit(e) ? "pointer" : "grab";
+  canvas.onpointerleave = () => {
+    tooltip.hidden = true;
   };
-  const observer = new ResizeObserver(() => {
-    renderer.setSize(host.clientWidth, host.clientHeight);
+  canvas.onpointermove = (e) => {
+    if (e.buttons || e.pointerType === "touch") {
+      tooltip.hidden = true;
+      return;
+    }
+    const p = hit(e);
+    canvas.style.cursor = p ? "pointer" : "grab";
+    tooltip.hidden = !p;
+    if (!p) return;
+    const id = assemblyOf(p);
+    tooltip.textContent = solo
+      ? (partDetail(id, p.name)?.name ?? p.name)
+      : systems[id].name;
+    tooltip.style.left =
+      Math.max(
+        2,
+        Math.min(e.offsetX + 14, host.clientWidth - tooltip.offsetWidth - 5),
+      ) + "px";
+    tooltip.style.top = Math.max(4, e.offsetY - 38) + "px";
+  };
+  function resize() {
+    const w = Math.max(1, host.clientWidth),
+      h = Math.max(1, host.clientHeight);
+    const density = Math.min(
+      Math.max(devicePixelRatio, 1.55),
+      2.5,
+      Math.sqrt(2400000 / (w * h)),
+    );
+    renderer.setDrawingBufferSize(w, h, density);
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
     fit();
-  });
+  }
+  function save() {
+    // Temporarily supersample the current camera, without changing the
+    // interactive canvas's CSS dimensions or requiring a second GL context.
+    const w = Math.max(1, host.clientWidth),
+      h = Math.max(1, host.clientHeight);
+    const ratio = Math.min(3200 / Math.max(w, h), Math.sqrt(7500000 / (w * h)));
+    const previousDensity = renderer.getPixelRatio();
+    const name = ["lc80", selected, active].filter(Boolean).join("-") + ".png";
+    try {
+      renderer.setDrawingBufferSize(w, h, ratio);
+      renderer.setClearColor(0xedf2ef, 1);
+      draw();
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      });
+    } finally {
+      renderer.setClearColor(0, 0);
+      renderer.setDrawingBufferSize(w, h, previousDensity);
+      draw();
+    }
+  }
+  const observer = new ResizeObserver(resize);
   controls.addEventListener("change", draw);
   observer.observe(host);
+  resize();
   reset();
   return {
+    save,
+    labels(value: boolean) {
+      showLabels = value;
+      buildLabels();
+      draw();
+    },
     update,
     reset,
     zoom: (factor: number) => {
-      camera.zoom = T.MathUtils.clamp(camera.zoom * factor, 0.56, 7);
-      fit();
+      camera.zoom = T.MathUtils.clamp(camera.zoom * factor, 0.56, 12);
+      camera.updateProjectionMatrix();
+      draw();
     },
     dispose: () => {
       observer.disconnect();
       controls.dispose();
-      items.forEach(({ mesh }) => {
+      tooltip.remove();
+      labels.forEach((t) => t.remove());
+      truckTracks.forEach(({ mesh }) => {
         mesh.geometry.dispose();
         mesh.material.dispose();
       });
       pump.dispose();
+      guide.geometry.dispose();
+      guide.material.dispose();
       grid.dispose();
       map.dispose();
       shadow.material.dispose();

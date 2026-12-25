@@ -2,7 +2,7 @@ export const parts = {
   engine: [
     "Engine & fuel",
     "Diesel engine",
-    "Block, head, rocker cover and oil pan",
+    "Block, head, piston set, crankshaft and sump",
     "Hard to start",
     "Does the engine turn at normal speed?",
   ],
@@ -12,6 +12,13 @@ export const parts = {
     "1HD-T rotary distributor pump with 12 selectable component groups",
     "Hard to start",
     "Did the symptoms appear after fuel system work?",
+  ],
+  injectors: [
+    "Engine & fuel",
+    "Injection nozzles",
+    "Six two-stage injectors and an enlarged nozzle stack",
+    "Smoke",
+    "Does the smoke change as the engine warms?",
   ],
   filter: [
     "Engine & fuel",
@@ -48,6 +55,13 @@ export const parts = {
     "Will not start",
     "Do the dash lights dim during cranking?",
   ],
+  alternator: [
+    "Electrical",
+    "Alternator",
+    "Drive pulley, rotor, stator, rectifier and regulator",
+    "Warning light",
+    "When does the charge warning appear?",
+  ],
   starter: [
     "Electrical",
     "Starter motor",
@@ -64,8 +78,8 @@ export const parts = {
   ],
   radiator: [
     "Cooling",
-    "Radiator",
-    "Core, tanks and cooling fan",
+    "Radiator & cooling",
+    "Core, tanks, fan, pump and thermostat",
     "Overheating",
     "When does the gauge begin to rise?",
   ],
@@ -96,6 +110,20 @@ export const parts = {
     "Tyres, rims, hubs and lug nuts",
     "Noise or vibration",
     "Do you feel it through the steering wheel?",
+  ],
+  brakes: [
+    "Running gear",
+    "Front disc brakes",
+    "Rotors, pads, caliper and retaining pins",
+    "Noise or vibration",
+    "Was the noise associated with braking? Avoid driving with suspect brakes.",
+  ],
+  steering: [
+    "Running gear",
+    "Steering",
+    "Column, steering gear, pitman arm and steering linkage",
+    "Noise or vibration",
+    "Was the movement felt through the wheel?",
   ],
   cabin: [
     "Body",

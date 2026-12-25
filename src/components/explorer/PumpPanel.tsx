@@ -1,51 +1,20 @@
 import { createPortal } from "react-dom";
 import { PumpAtlas } from "./PumpAtlas";
 import atlas from "./atlas.module.css";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
-  ChevronRight,
   ExternalLink,
+  ScanSearch,
+  ClipboardList,
 } from "lucide-react";
 import { api } from "@/lib/client/api";
-import type { PumpReference, PumpCandidate } from "@/types/pump";
+import type { PumpReference, PumpCandidate, PumpFact } from "@/types/pump";
 import { pumpIds, pumpParts, partNumber, type PumpId } from "./pumpParts";
 import styles from "./explorer.module.css";
 
 type Selection = { active: PumpId | null; pick: (id: PumpId | null) => void };
-
-export function PumpList({
-  active,
-  pick,
-  back,
-}: Selection & { back: () => void }) {
-  return (
-    <>
-      <button className={styles.back} onClick={back}>
-        <ArrowLeft size={15} />
-        Show whole truck
-      </button>
-      <div className={styles.group}>
-        <button aria-pressed={!active} onClick={() => pick(null)}>
-          Injection pump
-          <ChevronRight size={14} />
-        </button>
-        {pumpIds.map((id) => (
-          <div key={id}>
-            {id === "body" && <h4>Drive &amp; delivery</h4>}
-            {id === "timer" && <h4>Control &amp; timing</h4>}
-            <button aria-pressed={active === id} onClick={() => pick(id)}>
-              <span className={styles.number}>{partNumber(id)}</span>
-              {pumpParts[id]}
-            </button>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
 
 function Candidate({ code, month }: { code: string; month: string }) {
   const [candidate, setCandidate] = useState<PumpCandidate | null>();
@@ -93,7 +62,9 @@ function Catalogue({ catalogue }: { catalogue: PumpReference["catalogue"] }) {
   const [month, setMonth] = useState("");
   return (
     <details className={styles.lookup}>
-      <summary>HDJ81V pump lookup</summary>
+      <summary>
+        <ClipboardList size={14} /> HDJ81V pump lookup
+      </summary>
       <p>
         ToyoDIY · Japan · 1HD-T only. Use the model plate and production month.
         Registration dates can differ.
@@ -128,12 +99,21 @@ function Catalogue({ catalogue }: { catalogue: PumpReference["catalogue"] }) {
   );
 }
 
-export function PumpPanel({ active, pick }: Selection) {
+export function PumpPanel({
+  active,
+  pick,
+  children,
+  local,
+}: Selection & {
+  children: ReactNode;
+  local?: { pump: PumpReference; facts: PumpFact[] };
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [opened, setOpened] = useState(false);
-  const [data, setData] = useState<PumpReference | null>(null);
+  const [data, setData] = useState<PumpReference | null>(local?.pump ?? null);
   const [failed, fail] = useState(false);
   useEffect(() => {
+    if (local) return;
     let alive = true;
     api
       .pumpReference()
@@ -153,7 +133,7 @@ export function PumpPanel({ active, pick }: Selection) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [local]);
   const node = data?.components.find((n) => n.id === active);
   return (
     <div className={styles.info}>
@@ -180,19 +160,6 @@ export function PumpPanel({ active, pick }: Selection) {
         ) : node ? (
           <>
             <p>{node.role}</p>
-            <div className={styles.relations}>
-              {node.links.map(({ relation, target }) => {
-                const id = pumpIds.find((i) => i === target);
-                return (
-                  id && (
-                    <button key={id} onClick={() => pick(id)}>
-                      <span>{relation}</span>
-                      {pumpParts[id]} <ArrowRight size={13} />
-                    </button>
-                  )
-                );
-              })}
-            </div>
             <details className={styles.sources} key={node.id}>
               <summary>
                 <BookOpen size={14} /> {data.manual} ·{" "}
@@ -231,7 +198,8 @@ export function PumpPanel({ active, pick }: Selection) {
               dialog.current?.showModal();
             }}
           >
-            Failure modes &amp; specs <ArrowRight size={16} />
+            <ScanSearch size={16} /> Failure modes &amp; specs{" "}
+            <ArrowRight size={16} />
           </button>
           {createPortal(
             <dialog
@@ -243,6 +211,7 @@ export function PumpPanel({ active, pick }: Selection) {
               {opened && (
                 <PumpAtlas
                   graph={data.diagnostics}
+                  initialFacts={local?.facts}
                   initial={active}
                   onClose={() => dialog.current?.close()}
                   onPick={(id) => {
@@ -256,7 +225,8 @@ export function PumpPanel({ active, pick }: Selection) {
           )}
         </>
       )}
-      {data && <Catalogue catalogue={data.catalogue} />}
+      {children}
+      {data && !local && <Catalogue catalogue={data.catalogue} />}
       <p className={styles.limit}>
         Reference only. Verify fitment before service. Use a diesel specialist
         for calibration.

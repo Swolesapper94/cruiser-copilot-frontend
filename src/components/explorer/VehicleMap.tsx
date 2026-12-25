@@ -1,0 +1,493 @@
+"use client";
+import { useState, useRef, useEffect, type ReactNode } from "react";
+import {
+  Box,
+  Layers,
+  RotateCcw,
+  Minus,
+  Plus,
+  Search,
+  Focus,
+  ChevronRight,
+  Scan,
+  ArrowLeft,
+  BookOpen,
+  Route,
+  Tags,
+  Truck,
+  ImageDown,
+  Maximize2,
+  Minimize2,
+  Undo2,
+} from "lucide-react";
+import { PartIcon, Connections, type Follow } from "./Connections";
+import { systems, partDetail } from "./graph";
+import { PumpPanel } from "./PumpPanel";
+import type { PumpId } from "./pumpParts";
+import { ids, parts, type Part } from "./parts";
+import styles from "./explorer.module.css";
+import type { scene } from "./scene";
+import type { PumpReference, PumpFact } from "../../types/pump";
+type Place = { group: Part; id: string | null };
+export function VehicleMap({
+  renderCase,
+  local,
+  children,
+  initial = null,
+  openAssembly = false,
+  initialComponent = null,
+}: {
+  children?: ReactNode;
+  renderCase?: (part: Part | null, component: string | null) => ReactNode;
+  local?: { pump: PumpReference; facts: PumpFact[] };
+  initial?: Part | null;
+  openAssembly?: boolean;
+  initialComponent?: string | null;
+}) {
+  const [selected, select] = useState(initial);
+  const [amount, setAmount] = useState(initial ? 85 : 72);
+  const [solo, isolate] = useState(openAssembly);
+  const [detail, setDetail] = useState(100);
+  const [component, setComponent] = useState<string | null>(initialComponent);
+  const [closeup, setCloseup] = useState(false);
+  const [query, search] = useState("");
+  const [trail, setTrail] = useState<Place[]>([]);
+  const [labels, setLabels] = useState(false);
+  const [large, enlarge] = useState(false);
+  const [state, setState] = useState("Building the model…");
+  const inspector = useRef<HTMLElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const engine = useRef<ReturnType<typeof scene> | null>(null);
+  const active = solo ? component : null;
+  const pumpView = solo && selected === "pump";
+  const position = solo ? detail : amount;
+  const change = solo ? setDetail : setAmount;
+  const current = selected && parts[selected];
+  const node = selected && partDetail(selected, active);
+  const group = selected && systems[selected];
+  const showSlider =
+    !closeup ||
+    (pumpView &&
+      ["delivery", "feed", "boost", "solenoid"].includes(component ?? ""));
+  const previous = trail.at(-1);
+  function scrollInfo() {
+    inspector.current?.scrollTo({ top: 0 });
+  }
+  function pick(id: Part) {
+    select(id);
+    setComponent(null);
+    setCloseup(false);
+    setTrail([]);
+    scrollInfo();
+  }
+  function reveal(id: string | null) {
+    setComponent(id);
+    if (!id) setCloseup(false);
+    if (id && detail < 48 && !closeup) setDetail(100);
+    scrollInfo();
+  }
+  function jump(group: Part, id: string | null) {
+    select(group);
+    setComponent(id);
+    setDetail(100);
+    setCloseup(false);
+    isolate(true);
+    search("");
+    scrollInfo();
+  }
+  const follow: Follow = (group, id) => {
+    if (selected)
+      setTrail((t) => [...t.slice(-24), { group: selected, id: active }]);
+    jump(group, id);
+  };
+  function whole() {
+    setComponent(null);
+    setCloseup(false);
+    setTrail([]);
+    isolate(false);
+    search("");
+    scrollInfo();
+  }
+  useEffect(() => {
+    let mounted = true;
+    import("./scene")
+      .then(({ scene }) => {
+        if (!mounted || !host.current) return;
+        engine.current = scene(
+          host.current,
+          (id) => {
+            select(id);
+            setTrail([]);
+            search("");
+            scrollInfo();
+          },
+          (id) => {
+            setComponent(id);
+            scrollInfo();
+          },
+        );
+        setState("");
+      })
+      .catch(() => {
+        if (mounted)
+          setState("3D needs WebGL 2. Use the assembly list to continue.");
+      });
+    return () => {
+      mounted = false;
+      engine.current?.dispose();
+      engine.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    engine.current?.update(selected, position, solo, active, closeup);
+  }, [selected, position, solo, state, active, closeup]);
+  useEffect(() => {
+    engine.current?.labels(labels);
+  }, [labels, state]);
+  useEffect(() => {
+    if (children || local) return;
+    const url = new URL(window.location.href);
+    if (solo && selected) url.searchParams.set("assembly", selected);
+    else url.searchParams.delete("assembly");
+    if (active) url.searchParams.set("component", active);
+    else url.searchParams.delete("component");
+    if (url.href !== window.location.href)
+      window.history.replaceState(null, "", url);
+  }, [children, local, selected, solo, active]);
+  useEffect(() => {
+    if (!large) return;
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") enlarge(false);
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [large]);
+  const term = query.trim().toLowerCase();
+  const visible = ids.filter((id) =>
+    [...parts[id].slice(0, 3), ...systems[id].parts.map((p) => p.name)]
+      .join(" ")
+      .toLowerCase()
+      .includes(term),
+  );
+  const title = node?.name ?? group?.name;
+  const relations = selected && (
+    <Connections group={selected} active={active} follow={follow} />
+  );
+  return (
+    <section aria-label="Live vehicle map" className={styles.explorer}>
+      <aside className={styles.list}>
+        {solo && group && selected ? (
+          <>
+            <button className={styles.back} onClick={whole}>
+              <ArrowLeft size={15} />
+              Show whole truck
+            </button>
+            <div className={styles.group} key={selected}>
+              <button aria-pressed={!active} onClick={() => reveal(null)}>
+                <PartIcon group={selected} />
+                {group.name}
+                <ChevronRight size={14} />
+              </button>
+              {group.parts.map(({ id, name }, i) => (
+                <div key={id}>
+                  {i === 0 && (
+                    <h4>{pumpView ? "Drive & delivery" : "Components"}</h4>
+                  )}
+                  {pumpView && id === "timer" && <h4>Control &amp; timing</h4>}
+                  <button
+                    aria-pressed={active === id}
+                    onClick={() => reveal(id)}
+                  >
+                    <PartIcon group={selected} id={id} />
+                    <span className={styles.number}>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    {name}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <label>
+              <Search size={16} />
+              <input
+                type="search"
+                placeholder="Find a part"
+                aria-label="Search assemblies"
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+            </label>
+            <div className={styles.group}>
+              <button
+                aria-pressed={!selected}
+                onClick={() => {
+                  whole();
+                  select(null);
+                  setAmount(0);
+                  engine.current?.reset();
+                }}
+              >
+                <Truck size={16} />
+                Whole truck
+              </button>
+              {visible.map((id, i) => (
+                <div key={id}>
+                  {(!i || parts[id][0] !== parts[visible[i - 1]][0]) && (
+                    <h4>{parts[id][0]}</h4>
+                  )}
+                  <button
+                    aria-pressed={id === selected}
+                    onClick={() => pick(id)}
+                  >
+                    <PartIcon group={id} />
+                    {systems[id].name}
+                    <ChevronRight size={14} />
+                  </button>
+                  {term &&
+                    systems[id].parts
+                      .filter((p) => p.name.toLowerCase().includes(term))
+                      .map((p) => (
+                        <button
+                          className={styles.found}
+                          key={p.id}
+                          onClick={() => jump(id, p.id)}
+                        >
+                          <Focus size={14} />
+                          {p.name}
+                        </button>
+                      ))}
+                </div>
+              ))}
+              {!visible.length && <p>No matching parts</p>}
+            </div>
+          </>
+        )}
+      </aside>
+      <div className={styles.stage + " " + (large ? styles.expanded : "")}>
+        <div className={styles.top}>
+          <span>{solo ? title : "Live vehicle map"}</span>
+          <span>
+            {pumpView
+              ? "RM172E · Not to scale"
+              : solo
+                ? "Schematic"
+                : "80 Series"}
+          </span>
+        </div>
+        <div ref={host} className={styles.canvas} />
+        {state && <span className={styles.canvas}>{state}</span>}
+        {active && node && !state && (
+          <button
+            className={styles.closeup}
+            aria-pressed={closeup}
+            onClick={() => {
+              if (closeup && detail < 65) setDetail(100);
+              setCloseup(!closeup);
+            }}
+          >
+            {closeup ? <Scan size={15} /> : <Focus size={15} />}
+            {closeup
+              ? pumpView
+                ? "Back to pump"
+                : "Back to assembly"
+              : "Inspect " + node.name}
+          </button>
+        )}
+        <div className={styles.tools}>
+          <button
+            title={large ? "Exit expanded view" : "Expand view"}
+            aria-label={large ? "Exit expanded view" : "Expand view"}
+            onClick={() => enlarge(!large)}
+          >
+            {large ? <Minimize2 /> : <Maximize2 />}
+          </button>
+          <button
+            title="Show component markers"
+            aria-label="Toggle part markers"
+            aria-pressed={labels}
+            disabled={closeup}
+            onClick={() => setLabels(!labels)}
+          >
+            <Tags />
+          </button>
+          <button
+            title="Save high-resolution PNG"
+            disabled={!!state}
+            aria-label="Save high-resolution PNG"
+            onClick={() => engine.current?.save()}
+          >
+            <ImageDown />
+          </button>
+          <button
+            title="Zoom in"
+            aria-label="Zoom in"
+            onClick={() => engine.current?.zoom(1.22)}
+          >
+            <Plus />
+          </button>
+          <button
+            title="Zoom out"
+            aria-label="Zoom out"
+            onClick={() => engine.current?.zoom(1 / 1.22)}
+          >
+            <Minus />
+          </button>
+          <button
+            title="Reset view"
+            aria-label="Reset view"
+            onClick={() => engine.current?.reset()}
+          >
+            <RotateCcw />
+          </button>
+        </div>
+        <div className={styles.bottom}>
+          <span>
+            {pumpView &&
+            closeup &&
+            (component === "head" || component === "delivery")
+              ? "FU-41 · Outlet positions A–F · Drag to rotate"
+              : closeup
+                ? "Drag to rotate · Scroll to zoom"
+                : "Drag to rotate · Select a part · Scroll to zoom"}
+          </span>
+          {showSlider && (
+            <div className={styles.slider}>
+              <button
+                title="Assemble"
+                aria-label={solo ? "Assemble components" : "Assemble truck"}
+                onClick={() => change(0)}
+              >
+                <Box />
+              </button>
+              <input
+                type="range"
+                aria-label="Assembly separation"
+                value={position}
+                onChange={(e) => change(+e.target.value)}
+              />
+              <button
+                title="Explode"
+                aria-label={solo ? "Explode components" : "Explode truck"}
+                onClick={() => change(100)}
+              >
+                <Layers />
+              </button>
+              <output>{position}%</output>
+            </div>
+          )}
+        </div>
+      </div>
+      <aside className={styles.inspector} ref={inspector}>
+        {previous && (
+          <button
+            className={styles.trail}
+            onClick={() => {
+              setTrail((t) => t.slice(0, -1));
+              jump(previous.group, previous.id);
+            }}
+          >
+            <Undo2 size={14} />
+            Back to{" "}
+            {partDetail(previous.group, previous.id)?.name ??
+              systems[previous.group].name}
+          </button>
+        )}
+        {pumpView ? (
+          <PumpPanel
+            local={local}
+            active={active as PumpId | null}
+            pick={reveal}
+          >
+            {relations}
+          </PumpPanel>
+        ) : (
+          <div className={styles.info}>
+            {current && group && selected ? (
+              <>
+                <h4>{node ? group.name : current[0]}</h4>
+                <h2>{title}</h2>
+                <p>{node?.role ?? group.scope}</p>
+                {selected === "injectors" && node && (
+                  <p className={styles.prompt}>
+                    One of six · Use a guarded specialist bench for pressure and
+                    spray checks.
+                  </p>
+                )}
+                {!solo && (
+                  <button
+                    className={styles.inspect}
+                    onClick={() => jump(selected, null)}
+                  >
+                    <Focus size={16} />
+                    Isolate assembly
+                  </button>
+                )}
+                {group.sources.length > 0 && (
+                  <details className={styles.sources} key={selected}>
+                    <summary>
+                      <BookOpen size={14} />
+                      {group.sources[0].manual} · {group.sources[0].printedPage}
+                      {group.sources.length > 1 && (
+                        <span>+{group.sources.length - 1}</span>
+                      )}
+                    </summary>
+                    <p>Assembly references · Illustrative geometry</p>
+                    {group.sources.map((p) => (
+                      <p key={p.printedPage}>
+                        {p.printedPage} · PDF page {p.pdfPage}
+                      </p>
+                    ))}
+                  </details>
+                )}
+                {relations}
+                <p className={styles.prompt}>{current[4]}</p>
+              </>
+            ) : (
+              <>
+                <h4>Vehicle overview</h4>
+                <h2>Land Cruiser 80</h2>
+                <p>
+                  Select a part on the truck or open a system below. Follow the
+                  arrows to see what drives, feeds or supports it.
+                </p>
+                <div className={styles.relations}>
+                  <h4>
+                    <Route size={14} />
+                    Explore a system
+                  </h4>
+                  {(
+                    [
+                      "engine",
+                      "pump",
+                      "injectors",
+                      "turbo",
+                      "starter",
+                      "brakes",
+                    ] as const
+                  ).map((id) => (
+                    <button
+                      key={id}
+                      onClick={() => jump(id, null)}
+                      aria-label={"Explore " + systems[id].name}
+                    >
+                      <PartIcon group={id} />
+                      <span className={styles.verb}>
+                        <b>{systems[id].name}</b>
+                        {systems[id].parts.length} component groups
+                      </span>
+                      <ChevronRight size={15} />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+        {children ?? renderCase?.(selected, active)}
+      </aside>
+    </section>
+  );
+}

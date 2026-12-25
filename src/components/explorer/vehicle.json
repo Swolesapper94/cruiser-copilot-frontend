@@ -1,0 +1,2639 @@
+{
+  "version": "lc80.components.1",
+  "status": "reference-only",
+  "links": {
+    "pump.body": [
+      {
+        "relation": "Houses",
+        "target": "pump.feed"
+      },
+      {
+        "relation": "Supports",
+        "target": "pump.timer"
+      },
+      {
+        "relation": "Supports",
+        "target": "pump.shaft"
+      },
+      {
+        "relation": "Supplies",
+        "target": "pump.plunger"
+      },
+      {
+        "relation": "Returns fuel to",
+        "target": "tank.pickup"
+      }
+    ],
+    "pump.shaft": [
+      {
+        "relation": "Drives",
+        "target": "pump.feed"
+      },
+      {
+        "relation": "Turns",
+        "target": "pump.cam"
+      },
+      {
+        "relation": "Drives",
+        "target": "pump.governor"
+      },
+      {
+        "relation": "Runs in",
+        "target": "pump.body"
+      },
+      {
+        "relation": "Timed to",
+        "target": "engine.crank"
+      }
+    ],
+    "pump.feed": [
+      {
+        "relation": "Pressurises",
+        "target": "pump.body"
+      },
+      {
+        "relation": "Supplies",
+        "target": "pump.timer"
+      },
+      {
+        "relation": "Draws through",
+        "target": "filter.head"
+      }
+    ],
+    "pump.rollers": [
+      {
+        "relation": "Supports",
+        "target": "pump.cam"
+      },
+      {
+        "relation": "Positioned by",
+        "target": "pump.timer"
+      }
+    ],
+    "pump.cam": [
+      {
+        "relation": "Runs on",
+        "target": "pump.rollers"
+      },
+      {
+        "relation": "Drives",
+        "target": "pump.plunger"
+      }
+    ],
+    "pump.plunger": [
+      {
+        "relation": "Runs in",
+        "target": "pump.head"
+      },
+      {
+        "relation": "Metered by",
+        "target": "pump.governor"
+      },
+      {
+        "relation": "Driven by",
+        "target": "pump.cam"
+      },
+      {
+        "relation": "Filled from",
+        "target": "pump.body"
+      }
+    ],
+    "pump.head": [
+      {
+        "relation": "Guides",
+        "target": "pump.plunger"
+      },
+      {
+        "relation": "Feeds",
+        "target": "pump.delivery"
+      },
+      {
+        "relation": "Admitted by",
+        "target": "pump.solenoid"
+      }
+    ],
+    "pump.delivery": [
+      {
+        "relation": "Mounted on",
+        "target": "pump.head"
+      },
+      {
+        "relation": "Feeds",
+        "target": "injectors.holder"
+      }
+    ],
+    "pump.timer": [
+      {
+        "relation": "Moves",
+        "target": "pump.rollers"
+      },
+      {
+        "relation": "Supplied by",
+        "target": "pump.feed"
+      }
+    ],
+    "pump.governor": [
+      {
+        "relation": "Controls",
+        "target": "pump.plunger"
+      },
+      {
+        "relation": "Driven by",
+        "target": "pump.shaft"
+      },
+      {
+        "relation": "Influenced by",
+        "target": "pump.boost"
+      }
+    ],
+    "pump.boost": [
+      {
+        "relation": "Acts through",
+        "target": "pump.governor"
+      },
+      {
+        "relation": "Receives pressure from",
+        "target": "turbo.intake"
+      }
+    ],
+    "pump.solenoid": [
+      {
+        "relation": "Controls flow into",
+        "target": "pump.head"
+      },
+      {
+        "relation": "Powered via switch by",
+        "target": "battery.posts"
+      }
+    ],
+    "injectors.holder": [
+      {
+        "relation": "Supplied by",
+        "target": "pump.delivery"
+      },
+      {
+        "relation": "Returns excess to",
+        "target": "tank.pickup"
+      },
+      {
+        "relation": "Accepts",
+        "target": "injectors.nut"
+      },
+      {
+        "relation": "Indexed by",
+        "target": "injectors.dowels"
+      },
+      {
+        "relation": "Houses",
+        "target": "injectors.capsule"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "injectors.seal"
+      }
+    ],
+    "filter.head": [
+      {
+        "relation": "Supplies",
+        "target": "pump.feed"
+      },
+      {
+        "relation": "Draws from",
+        "target": "tank.pickup"
+      },
+      {
+        "relation": "Carries",
+        "target": "filter.primer"
+      },
+      {
+        "relation": "Supports",
+        "target": "filter.can"
+      }
+    ],
+    "turbo.intake": [
+      {
+        "relation": "Signals",
+        "target": "pump.boost"
+      },
+      {
+        "relation": "Supplies air to",
+        "target": "engine.head"
+      },
+      {
+        "relation": "Supplied by",
+        "target": "turbo.compressor"
+      }
+    ],
+    "engine.crank": [
+      {
+        "relation": "Synchronises",
+        "target": "pump.shaft"
+      },
+      {
+        "relation": "Cranked by",
+        "target": "starter.pinion"
+      },
+      {
+        "relation": "Transmits torque to",
+        "target": "gearbox.bell"
+      },
+      {
+        "relation": "Driven by",
+        "target": "engine.pistons"
+      },
+      {
+        "relation": "Turns",
+        "target": "engine.pulley"
+      }
+    ],
+    "tank.pickup": [
+      {
+        "relation": "Receives overflow from",
+        "target": "pump.body"
+      },
+      {
+        "relation": "Receives leak-off from",
+        "target": "injectors.holder"
+      },
+      {
+        "relation": "Feeds",
+        "target": "filter.head"
+      },
+      {
+        "relation": "Draws from",
+        "target": "tank.shell"
+      }
+    ],
+    "battery.posts": [
+      {
+        "relation": "Powers via switch",
+        "target": "pump.solenoid"
+      },
+      {
+        "relation": "Supplies",
+        "target": "starter.switch"
+      },
+      {
+        "relation": "Charged by",
+        "target": "alternator.rectifier"
+      },
+      {
+        "relation": "Supplies via relay",
+        "target": "glow.rail"
+      },
+      {
+        "relation": "Located by",
+        "target": "battery.lid"
+      }
+    ],
+    "injectors.nozzle": [
+      {
+        "relation": "Sprays into",
+        "target": "engine.head"
+      },
+      {
+        "relation": "Retained by",
+        "target": "injectors.nut"
+      },
+      {
+        "relation": "Guides",
+        "target": "injectors.needle"
+      },
+      {
+        "relation": "Seats against",
+        "target": "injectors.distance"
+      }
+    ],
+    "engine.head": [
+      {
+        "relation": "Locates",
+        "target": "injectors.nozzle"
+      },
+      {
+        "relation": "Grounds",
+        "target": "glow.bodies"
+      },
+      {
+        "relation": "Receives air from",
+        "target": "turbo.intake"
+      },
+      {
+        "relation": "Closed by",
+        "target": "engine.cover"
+      },
+      {
+        "relation": "Bolts to",
+        "target": "engine.block"
+      }
+    ],
+    "starter.pinion": [
+      {
+        "relation": "Cranks via ring gear",
+        "target": "engine.crank"
+      },
+      {
+        "relation": "Driven by",
+        "target": "starter.clutch"
+      }
+    ],
+    "starter.switch": [
+      {
+        "relation": "Draws from",
+        "target": "battery.posts"
+      },
+      {
+        "relation": "Engages",
+        "target": "starter.clutch"
+      },
+      {
+        "relation": "Energises",
+        "target": "starter.field"
+      }
+    ],
+    "alternator.rectifier": [
+      {
+        "relation": "Charges",
+        "target": "battery.posts"
+      },
+      {
+        "relation": "Takes AC from",
+        "target": "alternator.frame"
+      }
+    ],
+    "alternator.pulley": [
+      {
+        "relation": "Belt driven by",
+        "target": "engine.pulley"
+      },
+      {
+        "relation": "Drives",
+        "target": "alternator.rotor"
+      }
+    ],
+    "engine.pulley": [
+      {
+        "relation": "Drives by belt",
+        "target": "alternator.pulley"
+      },
+      {
+        "relation": "Drives via belt",
+        "target": "radiator.hub"
+      },
+      {
+        "relation": "Driven by",
+        "target": "engine.crank"
+      }
+    ],
+    "glow.rail": [
+      {
+        "relation": "Fed via relay by",
+        "target": "battery.posts"
+      },
+      {
+        "relation": "Powers",
+        "target": "glow.tips"
+      }
+    ],
+    "glow.bodies": [
+      {
+        "relation": "Seated in",
+        "target": "engine.head"
+      },
+      {
+        "relation": "Support",
+        "target": "glow.tips"
+      }
+    ],
+    "turbo.turbine": [
+      {
+        "relation": "Discharges to",
+        "target": "exhaust.down"
+      },
+      {
+        "relation": "Routes gas to",
+        "target": "turbo.rotor"
+      }
+    ],
+    "exhaust.down": [
+      {
+        "relation": "Receives gas from",
+        "target": "turbo.turbine"
+      },
+      {
+        "relation": "Feeds",
+        "target": "exhaust.silencer"
+      }
+    ],
+    "turbo.oil": [
+      {
+        "relation": "Returns oil to",
+        "target": "engine.sump"
+      },
+      {
+        "relation": "Lubricates",
+        "target": "turbo.centre"
+      }
+    ],
+    "engine.sump": [
+      {
+        "relation": "Receives oil from",
+        "target": "turbo.oil"
+      },
+      {
+        "relation": "Bolts to",
+        "target": "engine.block"
+      }
+    ],
+    "turbo.water": [
+      {
+        "relation": "Shares coolant with",
+        "target": "radiator.water"
+      },
+      {
+        "relation": "Cools",
+        "target": "turbo.centre"
+      }
+    ],
+    "radiator.water": [
+      {
+        "relation": "Circulates through",
+        "target": "turbo.water"
+      },
+      {
+        "relation": "Circulates through",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Circulates through",
+        "target": "radiator.core"
+      }
+    ],
+    "engine.block": [
+      {
+        "relation": "Cooled by",
+        "target": "radiator.water"
+      },
+      {
+        "relation": "Supports",
+        "target": "engine.head"
+      },
+      {
+        "relation": "Guides",
+        "target": "engine.pistons"
+      },
+      {
+        "relation": "Sealed below by",
+        "target": "engine.sump"
+      }
+    ],
+    "radiator.hub": [
+      {
+        "relation": "Belt driven by",
+        "target": "engine.pulley"
+      },
+      {
+        "relation": "Drives",
+        "target": "radiator.fan"
+      }
+    ],
+    "radiator.core": [
+      {
+        "relation": "Receives air via",
+        "target": "grille.slats"
+      },
+      {
+        "relation": "Connected to",
+        "target": "radiator.tanks"
+      },
+      {
+        "relation": "Air drawn by",
+        "target": "radiator.fan"
+      },
+      {
+        "relation": "Supplied via",
+        "target": "radiator.water"
+      },
+      {
+        "relation": "Regulated by",
+        "target": "radiator.thermostat"
+      }
+    ],
+    "grille.slats": [
+      {
+        "relation": "Admits air to",
+        "target": "radiator.core"
+      },
+      {
+        "relation": "Held by",
+        "target": "grille.frame"
+      }
+    ],
+    "gearbox.bell": [
+      {
+        "relation": "Receives torque from",
+        "target": "engine.crank"
+      },
+      {
+        "relation": "Joins to",
+        "target": "gearbox.case"
+      }
+    ],
+    "gearbox.transfer": [
+      {
+        "relation": "Drives",
+        "target": "axles.prop"
+      },
+      {
+        "relation": "Driven from",
+        "target": "gearbox.case"
+      }
+    ],
+    "axles.prop": [
+      {
+        "relation": "Driven by",
+        "target": "gearbox.transfer"
+      },
+      {
+        "relation": "Drives",
+        "target": "axles.diff"
+      }
+    ],
+    "axles.front": [
+      {
+        "relation": "Locates",
+        "target": "wheels.hub"
+      },
+      {
+        "relation": "Carries",
+        "target": "steering.rods"
+      },
+      {
+        "relation": "Damped by",
+        "target": "chassis.dampers"
+      },
+      {
+        "relation": "Supports",
+        "target": "brakes.caliper"
+      },
+      {
+        "relation": "Locates front",
+        "target": "axles.diff"
+      }
+    ],
+    "wheels.hub": [
+      {
+        "relation": "Supported by",
+        "target": "axles.front"
+      },
+      {
+        "relation": "Carries",
+        "target": "brakes.disc"
+      },
+      {
+        "relation": "Supports",
+        "target": "wheels.rim"
+      }
+    ],
+    "steering.rods": [
+      {
+        "relation": "Moves knuckles on",
+        "target": "axles.front"
+      },
+      {
+        "relation": "Moved by",
+        "target": "steering.arm"
+      }
+    ],
+    "axles.rear": [
+      {
+        "relation": "Supports",
+        "target": "chassis.springs"
+      },
+      {
+        "relation": "Locates rear",
+        "target": "axles.diff"
+      }
+    ],
+    "chassis.springs": [
+      {
+        "relation": "Seat on",
+        "target": "axles.rear"
+      },
+      {
+        "relation": "Support",
+        "target": "chassis.rails"
+      },
+      {
+        "relation": "Damped by",
+        "target": "chassis.dampers"
+      }
+    ],
+    "chassis.dampers": [
+      {
+        "relation": "Act on",
+        "target": "axles.front"
+      },
+      {
+        "relation": "Control motion of",
+        "target": "chassis.springs"
+      }
+    ],
+    "brakes.disc": [
+      {
+        "relation": "Turns with",
+        "target": "wheels.hub"
+      },
+      {
+        "relation": "Slowed by",
+        "target": "brakes.pads"
+      }
+    ],
+    "brakes.caliper": [
+      {
+        "relation": "Mounts at",
+        "target": "axles.front"
+      },
+      {
+        "relation": "Applies",
+        "target": "brakes.pads"
+      }
+    ],
+    "chassis.rails": [
+      {
+        "relation": "Support",
+        "target": "cabin.shell"
+      },
+      {
+        "relation": "Carry",
+        "target": "tank.straps"
+      },
+      {
+        "relation": "Support",
+        "target": "grille.bumper"
+      },
+      {
+        "relation": "Tied by",
+        "target": "chassis.members"
+      },
+      {
+        "relation": "Supported by",
+        "target": "chassis.springs"
+      }
+    ],
+    "cabin.shell": [
+      {
+        "relation": "Mounted on",
+        "target": "chassis.rails"
+      },
+      {
+        "relation": "Accommodates",
+        "target": "steering.column"
+      },
+      {
+        "relation": "Carries",
+        "target": "bonnet.hinges"
+      },
+      {
+        "relation": "Supports",
+        "target": "cabin.roof"
+      },
+      {
+        "relation": "Locates",
+        "target": "cabin.glass"
+      },
+      {
+        "relation": "Carries",
+        "target": "cabin.trim"
+      },
+      {
+        "relation": "Carries",
+        "target": "cabin.lights"
+      }
+    ],
+    "chassis.members": [
+      {
+        "relation": "Support",
+        "target": "gearbox.case"
+      },
+      {
+        "relation": "Join",
+        "target": "chassis.rails"
+      }
+    ],
+    "gearbox.case": [
+      {
+        "relation": "Supported by",
+        "target": "chassis.members"
+      },
+      {
+        "relation": "Bolts to",
+        "target": "gearbox.bell"
+      },
+      {
+        "relation": "Outputs to",
+        "target": "gearbox.transfer"
+      }
+    ],
+    "tank.straps": [
+      {
+        "relation": "Anchor to",
+        "target": "chassis.rails"
+      },
+      {
+        "relation": "Secure",
+        "target": "tank.shell"
+      }
+    ],
+    "steering.column": [
+      {
+        "relation": "Passes through",
+        "target": "cabin.shell"
+      },
+      {
+        "relation": "Turned by",
+        "target": "steering.wheel"
+      },
+      {
+        "relation": "Drives",
+        "target": "steering.gear"
+      }
+    ],
+    "bonnet.hinges": [
+      {
+        "relation": "Attach to",
+        "target": "cabin.shell"
+      },
+      {
+        "relation": "Support",
+        "target": "bonnet.panel"
+      }
+    ],
+    "bonnet.latch": [
+      {
+        "relation": "Behind",
+        "target": "grille.frame"
+      },
+      {
+        "relation": "Secures",
+        "target": "bonnet.panel"
+      }
+    ],
+    "grille.frame": [
+      {
+        "relation": "In front of",
+        "target": "bonnet.latch"
+      },
+      {
+        "relation": "Holds",
+        "target": "grille.slats"
+      },
+      {
+        "relation": "Surrounded by",
+        "target": "grille.lights"
+      },
+      {
+        "relation": "Above",
+        "target": "grille.bumper"
+      }
+    ],
+    "grille.bumper": [
+      {
+        "relation": "Mounts to",
+        "target": "chassis.rails"
+      },
+      {
+        "relation": "Sits below",
+        "target": "grille.frame"
+      }
+    ],
+    "engine.cover": [
+      {
+        "relation": "Seals",
+        "target": "engine.head"
+      }
+    ],
+    "engine.pistons": [
+      {
+        "relation": "Run in",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Drive",
+        "target": "engine.crank"
+      }
+    ],
+    "injectors.nut": [
+      {
+        "relation": "Clamps",
+        "target": "injectors.nozzle"
+      },
+      {
+        "relation": "Threads onto",
+        "target": "injectors.holder"
+      }
+    ],
+    "injectors.needle": [
+      {
+        "relation": "Slides in",
+        "target": "injectors.nozzle"
+      },
+      {
+        "relation": "Loaded by",
+        "target": "injectors.pin"
+      }
+    ],
+    "injectors.distance": [
+      {
+        "relation": "Locates",
+        "target": "injectors.nozzle"
+      },
+      {
+        "relation": "Located by",
+        "target": "injectors.dowels"
+      }
+    ],
+    "injectors.dowels": [
+      {
+        "relation": "Align",
+        "target": "injectors.distance"
+      },
+      {
+        "relation": "Index",
+        "target": "injectors.holder"
+      }
+    ],
+    "injectors.pin": [
+      {
+        "relation": "Loads",
+        "target": "injectors.needle"
+      },
+      {
+        "relation": "Loaded by",
+        "target": "injectors.spring"
+      }
+    ],
+    "injectors.spring": [
+      {
+        "relation": "Acts through",
+        "target": "injectors.pin"
+      },
+      {
+        "relation": "Preloaded by",
+        "target": "injectors.shim"
+      }
+    ],
+    "injectors.shim": [
+      {
+        "relation": "Preloads",
+        "target": "injectors.spring"
+      },
+      {
+        "relation": "Seats against",
+        "target": "injectors.capsule"
+      }
+    ],
+    "injectors.capsule": [
+      {
+        "relation": "Acts through",
+        "target": "injectors.shim"
+      },
+      {
+        "relation": "Positioned by",
+        "target": "injectors.adjust"
+      },
+      {
+        "relation": "Housed in",
+        "target": "injectors.holder"
+      }
+    ],
+    "injectors.adjust": [
+      {
+        "relation": "Positions",
+        "target": "injectors.capsule"
+      }
+    ],
+    "injectors.seal": [
+      {
+        "relation": "Seals",
+        "target": "injectors.holder"
+      }
+    ],
+    "filter.primer": [
+      {
+        "relation": "Mounted on",
+        "target": "filter.head"
+      }
+    ],
+    "filter.can": [
+      {
+        "relation": "Seals against",
+        "target": "filter.head"
+      },
+      {
+        "relation": "Houses",
+        "target": "filter.switch"
+      },
+      {
+        "relation": "Drained by",
+        "target": "filter.drain"
+      }
+    ],
+    "filter.ring": [
+      {
+        "relation": "Seals",
+        "target": "filter.switch"
+      }
+    ],
+    "filter.switch": [
+      {
+        "relation": "Sealed by",
+        "target": "filter.ring"
+      },
+      {
+        "relation": "Threads into",
+        "target": "filter.can"
+      }
+    ],
+    "filter.drain": [
+      {
+        "relation": "Drains",
+        "target": "filter.can"
+      }
+    ],
+    "tank.filler": [
+      {
+        "relation": "Fills",
+        "target": "tank.shell"
+      }
+    ],
+    "tank.shell": [
+      {
+        "relation": "Filled via",
+        "target": "tank.filler"
+      },
+      {
+        "relation": "Held by",
+        "target": "tank.straps"
+      },
+      {
+        "relation": "Supplies",
+        "target": "tank.pickup"
+      }
+    ],
+    "turbo.rotor": [
+      {
+        "relation": "Runs in",
+        "target": "turbo.centre"
+      },
+      {
+        "relation": "Driven via",
+        "target": "turbo.turbine"
+      },
+      {
+        "relation": "Compresses air in",
+        "target": "turbo.compressor"
+      }
+    ],
+    "turbo.centre": [
+      {
+        "relation": "Supports",
+        "target": "turbo.rotor"
+      },
+      {
+        "relation": "Lubricated via",
+        "target": "turbo.oil"
+      },
+      {
+        "relation": "Cooled by",
+        "target": "turbo.water"
+      }
+    ],
+    "turbo.compressor": [
+      {
+        "relation": "Houses cold end of",
+        "target": "turbo.rotor"
+      },
+      {
+        "relation": "Feeds",
+        "target": "turbo.intake"
+      }
+    ],
+    "exhaust.silencer": [
+      {
+        "relation": "Supplied by",
+        "target": "exhaust.down"
+      },
+      {
+        "relation": "Discharges to",
+        "target": "exhaust.tail"
+      }
+    ],
+    "exhaust.tail": [
+      {
+        "relation": "Receives from",
+        "target": "exhaust.silencer"
+      }
+    ],
+    "battery.case": [
+      {
+        "relation": "Closed by",
+        "target": "battery.lid"
+      },
+      {
+        "relation": "Held by",
+        "target": "battery.clamp"
+      }
+    ],
+    "battery.lid": [
+      {
+        "relation": "Seals",
+        "target": "battery.case"
+      },
+      {
+        "relation": "Locates",
+        "target": "battery.posts"
+      }
+    ],
+    "battery.clamp": [
+      {
+        "relation": "Secures",
+        "target": "battery.case"
+      }
+    ],
+    "starter.field": [
+      {
+        "relation": "Surrounds",
+        "target": "starter.armature"
+      },
+      {
+        "relation": "Switched by",
+        "target": "starter.switch"
+      }
+    ],
+    "starter.armature": [
+      {
+        "relation": "Runs within",
+        "target": "starter.field"
+      },
+      {
+        "relation": "Fed via",
+        "target": "starter.brushes"
+      },
+      {
+        "relation": "Drives",
+        "target": "starter.idler"
+      }
+    ],
+    "starter.brushes": [
+      {
+        "relation": "Supply",
+        "target": "starter.armature"
+      }
+    ],
+    "starter.idler": [
+      {
+        "relation": "Driven by",
+        "target": "starter.armature"
+      },
+      {
+        "relation": "Drives",
+        "target": "starter.clutch"
+      }
+    ],
+    "starter.clutch": [
+      {
+        "relation": "Driven by",
+        "target": "starter.idler"
+      },
+      {
+        "relation": "Drives",
+        "target": "starter.pinion"
+      },
+      {
+        "relation": "Engaged by",
+        "target": "starter.switch"
+      }
+    ],
+    "alternator.rotor": [
+      {
+        "relation": "Driven by",
+        "target": "alternator.pulley"
+      },
+      {
+        "relation": "Runs in",
+        "target": "alternator.frame"
+      },
+      {
+        "relation": "Controlled by",
+        "target": "alternator.regulator"
+      }
+    ],
+    "alternator.frame": [
+      {
+        "relation": "Surrounds",
+        "target": "alternator.rotor"
+      },
+      {
+        "relation": "Feeds",
+        "target": "alternator.rectifier"
+      }
+    ],
+    "alternator.regulator": [
+      {
+        "relation": "Excites",
+        "target": "alternator.rotor"
+      },
+      {
+        "relation": "Protected by",
+        "target": "alternator.cover"
+      }
+    ],
+    "alternator.cover": [
+      {
+        "relation": "Protects",
+        "target": "alternator.regulator"
+      }
+    ],
+    "glow.tips": [
+      {
+        "relation": "Supplied by",
+        "target": "glow.rail"
+      },
+      {
+        "relation": "Mounted in",
+        "target": "glow.bodies"
+      }
+    ],
+    "radiator.tanks": [
+      {
+        "relation": "Distribute to",
+        "target": "radiator.core"
+      }
+    ],
+    "radiator.fan": [
+      {
+        "relation": "Pulls air through",
+        "target": "radiator.core"
+      },
+      {
+        "relation": "Driven by",
+        "target": "radiator.hub"
+      }
+    ],
+    "radiator.thermostat": [
+      {
+        "relation": "Controls flow to",
+        "target": "radiator.core"
+      }
+    ],
+    "axles.diff": [
+      {
+        "relation": "Driven by",
+        "target": "axles.prop"
+      },
+      {
+        "relation": "Mounted in",
+        "target": "axles.front"
+      },
+      {
+        "relation": "Mounted in",
+        "target": "axles.rear"
+      }
+    ],
+    "wheels.tyre": [
+      {
+        "relation": "Seats on",
+        "target": "wheels.rim"
+      }
+    ],
+    "wheels.rim": [
+      {
+        "relation": "Carries",
+        "target": "wheels.tyre"
+      },
+      {
+        "relation": "Locates on",
+        "target": "wheels.hub"
+      },
+      {
+        "relation": "Clamped by",
+        "target": "wheels.nuts"
+      }
+    ],
+    "wheels.nuts": [
+      {
+        "relation": "Clamp",
+        "target": "wheels.rim"
+      }
+    ],
+    "brakes.pads": [
+      {
+        "relation": "Clamp",
+        "target": "brakes.disc"
+      },
+      {
+        "relation": "Actuated by",
+        "target": "brakes.caliper"
+      },
+      {
+        "relation": "Retained by",
+        "target": "brakes.pins"
+      }
+    ],
+    "brakes.pins": [
+      {
+        "relation": "Locate",
+        "target": "brakes.pads"
+      }
+    ],
+    "steering.wheel": [
+      {
+        "relation": "Turns",
+        "target": "steering.column"
+      }
+    ],
+    "steering.gear": [
+      {
+        "relation": "Driven by",
+        "target": "steering.column"
+      },
+      {
+        "relation": "Moves",
+        "target": "steering.arm"
+      }
+    ],
+    "steering.arm": [
+      {
+        "relation": "Moved by",
+        "target": "steering.gear"
+      },
+      {
+        "relation": "Moves",
+        "target": "steering.rods"
+      }
+    ],
+    "cabin.roof": [
+      {
+        "relation": "Supported by",
+        "target": "cabin.shell"
+      }
+    ],
+    "cabin.glass": [
+      {
+        "relation": "Located by",
+        "target": "cabin.shell"
+      }
+    ],
+    "cabin.trim": [
+      {
+        "relation": "Attached to",
+        "target": "cabin.shell"
+      }
+    ],
+    "cabin.lights": [
+      {
+        "relation": "Fitted to",
+        "target": "cabin.shell"
+      }
+    ],
+    "bonnet.panel": [
+      {
+        "relation": "Stiffened by",
+        "target": "bonnet.ribs"
+      },
+      {
+        "relation": "Pivots on",
+        "target": "bonnet.hinges"
+      },
+      {
+        "relation": "Secured by",
+        "target": "bonnet.latch"
+      }
+    ],
+    "bonnet.ribs": [
+      {
+        "relation": "Reinforce",
+        "target": "bonnet.panel"
+      }
+    ],
+    "grille.lights": [
+      {
+        "relation": "Flank",
+        "target": "grille.frame"
+      }
+    ],
+    "pump": [
+      {
+        "relation": "Returns fuel to",
+        "target": "tank"
+      },
+      {
+        "relation": "Timed to",
+        "target": "engine"
+      },
+      {
+        "relation": "Draws through",
+        "target": "filter"
+      },
+      {
+        "relation": "Feeds",
+        "target": "injectors"
+      },
+      {
+        "relation": "Receives pressure from",
+        "target": "turbo"
+      },
+      {
+        "relation": "Powered via switch by",
+        "target": "battery"
+      }
+    ],
+    "injectors": [
+      {
+        "relation": "Supplied by",
+        "target": "pump"
+      },
+      {
+        "relation": "Returns excess to",
+        "target": "tank"
+      },
+      {
+        "relation": "Sprays into",
+        "target": "engine"
+      }
+    ],
+    "filter": [
+      {
+        "relation": "Supplies",
+        "target": "pump"
+      },
+      {
+        "relation": "Draws from",
+        "target": "tank"
+      }
+    ],
+    "turbo": [
+      {
+        "relation": "Signals",
+        "target": "pump"
+      },
+      {
+        "relation": "Supplies air to",
+        "target": "engine"
+      },
+      {
+        "relation": "Discharges to",
+        "target": "exhaust"
+      },
+      {
+        "relation": "Shares coolant with",
+        "target": "radiator"
+      }
+    ],
+    "engine": [
+      {
+        "relation": "Synchronises",
+        "target": "pump"
+      },
+      {
+        "relation": "Cranked by",
+        "target": "starter"
+      },
+      {
+        "relation": "Transmits torque to",
+        "target": "gearbox"
+      },
+      {
+        "relation": "Locates",
+        "target": "injectors"
+      },
+      {
+        "relation": "Grounds",
+        "target": "glow"
+      },
+      {
+        "relation": "Receives air from",
+        "target": "turbo"
+      },
+      {
+        "relation": "Drives by belt",
+        "target": "alternator"
+      },
+      {
+        "relation": "Drives via belt",
+        "target": "radiator"
+      }
+    ],
+    "tank": [
+      {
+        "relation": "Receives overflow from",
+        "target": "pump"
+      },
+      {
+        "relation": "Receives leak-off from",
+        "target": "injectors"
+      },
+      {
+        "relation": "Feeds",
+        "target": "filter"
+      },
+      {
+        "relation": "Anchor to",
+        "target": "chassis"
+      }
+    ],
+    "battery": [
+      {
+        "relation": "Powers via switch",
+        "target": "pump"
+      },
+      {
+        "relation": "Supplies",
+        "target": "starter"
+      },
+      {
+        "relation": "Charged by",
+        "target": "alternator"
+      },
+      {
+        "relation": "Supplies via relay",
+        "target": "glow"
+      }
+    ],
+    "starter": [
+      {
+        "relation": "Cranks via ring gear",
+        "target": "engine"
+      },
+      {
+        "relation": "Draws from",
+        "target": "battery"
+      }
+    ],
+    "alternator": [
+      {
+        "relation": "Charges",
+        "target": "battery"
+      },
+      {
+        "relation": "Belt driven by",
+        "target": "engine"
+      }
+    ],
+    "glow": [
+      {
+        "relation": "Fed via relay by",
+        "target": "battery"
+      },
+      {
+        "relation": "Seated in",
+        "target": "engine"
+      }
+    ],
+    "exhaust": [
+      {
+        "relation": "Receives gas from",
+        "target": "turbo"
+      }
+    ],
+    "radiator": [
+      {
+        "relation": "Circulates through",
+        "target": "turbo"
+      },
+      {
+        "relation": "Circulates through",
+        "target": "engine"
+      },
+      {
+        "relation": "Receives air via",
+        "target": "grille"
+      }
+    ],
+    "grille": [
+      {
+        "relation": "Admits air to",
+        "target": "radiator"
+      },
+      {
+        "relation": "In front of",
+        "target": "bonnet"
+      },
+      {
+        "relation": "Mounts to",
+        "target": "chassis"
+      }
+    ],
+    "gearbox": [
+      {
+        "relation": "Receives torque from",
+        "target": "engine"
+      },
+      {
+        "relation": "Drives",
+        "target": "axles"
+      },
+      {
+        "relation": "Supported by",
+        "target": "chassis"
+      }
+    ],
+    "axles": [
+      {
+        "relation": "Driven by",
+        "target": "gearbox"
+      },
+      {
+        "relation": "Locates",
+        "target": "wheels"
+      },
+      {
+        "relation": "Carries",
+        "target": "steering"
+      },
+      {
+        "relation": "Damped by",
+        "target": "chassis"
+      },
+      {
+        "relation": "Supports",
+        "target": "brakes"
+      }
+    ],
+    "wheels": [
+      {
+        "relation": "Supported by",
+        "target": "axles"
+      },
+      {
+        "relation": "Carries",
+        "target": "brakes"
+      }
+    ],
+    "steering": [
+      {
+        "relation": "Moves knuckles on",
+        "target": "axles"
+      },
+      {
+        "relation": "Passes through",
+        "target": "cabin"
+      }
+    ],
+    "chassis": [
+      {
+        "relation": "Seat on",
+        "target": "axles"
+      },
+      {
+        "relation": "Support",
+        "target": "cabin"
+      },
+      {
+        "relation": "Carry",
+        "target": "tank"
+      },
+      {
+        "relation": "Support",
+        "target": "grille"
+      },
+      {
+        "relation": "Support",
+        "target": "gearbox"
+      }
+    ],
+    "brakes": [
+      {
+        "relation": "Turns with",
+        "target": "wheels"
+      },
+      {
+        "relation": "Mounts at",
+        "target": "axles"
+      }
+    ],
+    "cabin": [
+      {
+        "relation": "Mounted on",
+        "target": "chassis"
+      },
+      {
+        "relation": "Accommodates",
+        "target": "steering"
+      },
+      {
+        "relation": "Carries",
+        "target": "bonnet"
+      }
+    ],
+    "bonnet": [
+      {
+        "relation": "Attach to",
+        "target": "cabin"
+      },
+      {
+        "relation": "Behind",
+        "target": "grille"
+      }
+    ]
+  },
+  "systems": {
+    "engine": {
+      "name": "Diesel engine",
+      "scope": "Inline six. The view groups the long block, valve gear and crank train.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-54",
+          "pdfPage": 65
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-84",
+          "pdfPage": 95
+        }
+      ],
+      "parts": [
+        {
+          "id": "cover",
+          "name": "Rocker cover",
+          "role": "Closes the top of the cylinder head and contains oil splash."
+        },
+        {
+          "id": "head",
+          "name": "Cylinder head",
+          "role": "Carries the valves and locates the nozzles above the cylinders."
+        },
+        {
+          "id": "block",
+          "name": "Cylinder block",
+          "role": "Locates the six bores and supports the crankshaft."
+        },
+        {
+          "id": "pistons",
+          "name": "Pistons & rods",
+          "role": "Transmit combustion loads to the crankshaft. All six are shown at one illustrative position."
+        },
+        {
+          "id": "crank",
+          "name": "Crankshaft",
+          "role": "Converts rod motion to rotation. Throw phasing is schematic."
+        },
+        {
+          "id": "pulley",
+          "name": "Crank pulley",
+          "role": "Drives the accessory belts at the front of the engine."
+        },
+        {
+          "id": "sump",
+          "name": "Oil pan",
+          "role": "Collects returning oil below the crankcase."
+        }
+      ]
+    },
+    "pump": {
+      "name": "Injection pump",
+      "scope": "VE distributor pump. The fitted pump tag and calibration plan remain unconfirmed.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-3",
+          "pdfPage": 142
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-30",
+          "pdfPage": 169
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-31",
+          "pdfPage": 170
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-32",
+          "pdfPage": 171
+        }
+      ],
+      "parts": [
+        {
+          "id": "body",
+          "name": "Pump body",
+          "role": "The housing carries the shaft seal, inlet and pressure regulator. Internal fuel pressure also operates the timing mechanism."
+        },
+        {
+          "id": "shaft",
+          "name": "Drive shaft",
+          "role": "The keyed shaft drives the feed rotor and transmits rotation through the coupling. A gear on the shaft drives the governor."
+        },
+        {
+          "id": "feed",
+          "name": "Feed pump",
+          "role": "Four sliding blades sweep fuel through an eccentric liner. The regulator limits delivery pressure into the housing."
+        },
+        {
+          "id": "rollers",
+          "name": "Roller ring",
+          "role": "Four rollers support the face cam on the 1HD-T. A slide pin connects the ring to the timer sub-piston. Moving the ring shifts when the plunger rises."
+        },
+        {
+          "id": "cam",
+          "name": "Face camplate",
+          "role": "The coupling turns the face camplate against the rollers. Its changing face height produces the plunger stroke."
+        },
+        {
+          "id": "plunger",
+          "name": "Plunger & spill ring",
+          "role": "One plunger rotates and strokes to distribute fuel to six outlets. Two springs load its seat against the camplate. The spill ring controls effective delivery."
+        },
+        {
+          "id": "head",
+          "name": "Distributive head",
+          "role": "The distributive head guides the plunger. Six delivery ports surround a central plug. The plug is separate from the fuel outlets."
+        },
+        {
+          "id": "delivery",
+          "name": "Delivery valves",
+          "role": "Each of the six ports has a valve, spring, seat and holder. A–F identify positions in the manual. They do not specify cylinder firing order."
+        },
+        {
+          "id": "timer",
+          "name": "Hydraulic timer",
+          "role": "Fuel pressure moves a transverse piston below the shaft. Its slide pin turns the roller ring to change injection timing. Cold-start hardware varies by pump."
+        },
+        {
+          "id": "governor",
+          "name": "Governor",
+          "role": "Four flyweights act through a sleeve and link to position the spill ring on the plunger. This regulates the quantity delivered as speed changes."
+        },
+        {
+          "id": "boost",
+          "name": "Boost compensator",
+          "role": "Boost pressure deflects the diaphragm above the governor cover. A push rod and lever transmit the movement to the fuel control linkage."
+        },
+        {
+          "id": "solenoid",
+          "name": "Fuel cut solenoid",
+          "role": "The ignition circuit energises this valve on the head. Switching the circuit off closes the fuel passage. Confirm the voltage variant on the actual pump."
+        }
+      ]
+    },
+    "injectors": {
+      "name": "Injection nozzles",
+      "scope": "One enlarged two-stage 1HD-T injector represents the six on the truck. Keep matched needle and body pairs together. All spray and opening checks require a guarded diesel test bench.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-18",
+          "pdfPage": 157
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-19",
+          "pdfPage": 158
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-20",
+          "pdfPage": 159
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-22",
+          "pdfPage": 161
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-24",
+          "pdfPage": 163
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-25",
+          "pdfPage": 164
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-26",
+          "pdfPage": 165
+        }
+      ],
+      "parts": [
+        {
+          "id": "nut",
+          "name": "Retaining nut",
+          "role": "Clamps the nozzle stack to the holder, leaving the spray tip exposed."
+        },
+        {
+          "id": "nozzle",
+          "name": "Nozzle body",
+          "role": "Guides its matched needle. A poor spray pattern can also follow incorrect opening pressure."
+        },
+        {
+          "id": "needle",
+          "name": "Needle",
+          "role": "Lifts from the seat under fuel pressure. Binding and seat leakage are distinct checks."
+        },
+        {
+          "id": "distance",
+          "name": "Distance piece",
+          "role": "Locates the nozzle relative to the holder and provides the pre-lift reference."
+        },
+        {
+          "id": "dowels",
+          "name": "Straight pins",
+          "role": "Align the nozzle, distance piece and holder. Preserve original orientation."
+        },
+        {
+          "id": "pin",
+          "name": "No. 1 pressure pin",
+          "role": "Transfers the first spring load to the needle."
+        },
+        {
+          "id": "spring",
+          "name": "No. 1 pressure spring",
+          "role": "Opposes initial needle lift. Check first opening separately from the second stage."
+        },
+        {
+          "id": "shim",
+          "name": "Spring shim",
+          "role": "Sets the first spring preload. This shim and the capsule shim serve different functions."
+        },
+        {
+          "id": "capsule",
+          "name": "Capsule subassembly",
+          "role": "Provides second-stage loading. Distinguish opening pressure from needle pre-lift."
+        },
+        {
+          "id": "adjust",
+          "name": "Capsule shim",
+          "role": "Locates the capsule in the holder. Its selection depends on the measured pre-lift."
+        },
+        {
+          "id": "seal",
+          "name": "Holder O-ring",
+          "role": "Seals the outside of the holder. It is separate from the internal needle seat."
+        },
+        {
+          "id": "holder",
+          "name": "Nozzle holder",
+          "role": "Receives the high-pressure supply and houses the capsule and spring stack."
+        }
+      ]
+    },
+    "filter": {
+      "name": "Fuel filter",
+      "scope": "Fuel filter and sedimenter. Primer response alone cannot distinguish inlet drain-back from a leaking filter seal.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-2",
+          "pdfPage": 141
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-4",
+          "pdfPage": 143
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-5",
+          "pdfPage": 144
+        }
+      ],
+      "parts": [
+        {
+          "id": "primer",
+          "name": "Hand primer",
+          "role": "Draws fuel through the inlet to restore prime."
+        },
+        {
+          "id": "head",
+          "name": "Filter head",
+          "role": "Routes incoming and filtered fuel through separate galleries."
+        },
+        {
+          "id": "can",
+          "name": "Filter canister",
+          "role": "Traps contamination and separates water before fuel reaches the pump."
+        },
+        {
+          "id": "ring",
+          "name": "Switch O-ring",
+          "role": "Seals the switch at the bottom of the filter."
+        },
+        {
+          "id": "switch",
+          "name": "Water warning switch",
+          "role": "Signals collected water. Inspect the connector separately from the float."
+        },
+        {
+          "id": "drain",
+          "name": "Drain cock",
+          "role": "Provides the drain path at the bottom of the sedimenter."
+        }
+      ]
+    },
+    "tank": {
+      "name": "Fuel tank",
+      "scope": "Single tank shown. Auxiliary tanks and changeover hardware depend on fitment.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-2",
+          "pdfPage": 141
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-96",
+          "pdfPage": 811
+        }
+      ],
+      "parts": [
+        {
+          "id": "shell",
+          "name": "Tank shell",
+          "role": "Stores fuel and receives the return flow."
+        },
+        {
+          "id": "straps",
+          "name": "Support straps",
+          "role": "Locate the tank against its mounting points."
+        },
+        {
+          "id": "filler",
+          "name": "Filler neck",
+          "role": "Routes fuel from the body opening to the tank."
+        },
+        {
+          "id": "pickup",
+          "name": "Pickup & return",
+          "role": "Connects the supply and overflow circuits to the tank."
+        }
+      ]
+    },
+    "turbo": {
+      "name": "Turbocharger",
+      "scope": "Air and exhaust sides of one turbo, shown with a common shaft. Internal shapes illustrate function only.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-9",
+          "pdfPage": 133
+        }
+      ],
+      "parts": [
+        {
+          "id": "compressor",
+          "name": "Compressor housing",
+          "role": "Collects charge air around the compressor wheel."
+        },
+        {
+          "id": "rotor",
+          "name": "Rotor & shaft",
+          "role": "The exhaust turbine and air compressor share a shaft."
+        },
+        {
+          "id": "centre",
+          "name": "Bearing housing",
+          "role": "Supports the rotating shaft between compressor and turbine."
+        },
+        {
+          "id": "turbine",
+          "name": "Turbine housing",
+          "role": "Routes hot exhaust across the turbine wheel."
+        },
+        {
+          "id": "intake",
+          "name": "Intake pipe",
+          "role": "Carries charge air to the engine."
+        },
+        {
+          "id": "oil",
+          "name": "Oil pipe",
+          "role": "Provides the lubrication path to the bearing housing."
+        },
+        {
+          "id": "water",
+          "name": "Water pipe",
+          "role": "Connects the turbo housing to the engine cooling circuit."
+        }
+      ]
+    },
+    "exhaust": {
+      "name": "Exhaust",
+      "scope": "Functional route. Silencer position and pipe bends are illustrative.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-9",
+          "pdfPage": 133
+        }
+      ],
+      "parts": [
+        {
+          "id": "down",
+          "name": "Downpipe",
+          "role": "Takes exhaust from the turbine outlet."
+        },
+        {
+          "id": "silencer",
+          "name": "Silencer",
+          "role": "Attenuates exhaust pulses."
+        },
+        {
+          "id": "tail",
+          "name": "Tailpipe",
+          "role": "Routes gas past the rear axle."
+        }
+      ]
+    },
+    "battery": {
+      "name": "Battery",
+      "scope": "One battery shown. Verify battery count and starting voltage on the truck.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-13",
+          "pdfPage": 281
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-14",
+          "pdfPage": 282
+        }
+      ],
+      "parts": [
+        {
+          "id": "case",
+          "name": "Battery case",
+          "role": "Contains the cell pack."
+        },
+        {
+          "id": "lid",
+          "name": "Top cover",
+          "role": "Locates the terminal posts."
+        },
+        {
+          "id": "posts",
+          "name": "Terminal posts",
+          "role": "Connect the battery to the starting and charging circuits."
+        },
+        {
+          "id": "clamp",
+          "name": "Hold-down",
+          "role": "Restrains the battery in its tray."
+        }
+      ]
+    },
+    "starter": {
+      "name": "Starter motor",
+      "scope": "Reduction starter. A click can occur with insufficient current at the motor.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-13",
+          "pdfPage": 281
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-15",
+          "pdfPage": 283
+        }
+      ],
+      "parts": [
+        {
+          "id": "switch",
+          "name": "Magnetic switch",
+          "role": "Operates the drive mechanism and motor contacts."
+        },
+        {
+          "id": "field",
+          "name": "Field frame",
+          "role": "Carries the windings around the armature."
+        },
+        {
+          "id": "armature",
+          "name": "Armature",
+          "role": "Produces rotation inside the field frame."
+        },
+        {
+          "id": "brushes",
+          "name": "Brush holder",
+          "role": "Maintains electrical contact with the commutator."
+        },
+        {
+          "id": "idler",
+          "name": "Idler gear",
+          "role": "Transfers armature rotation to the clutch drive."
+        },
+        {
+          "id": "clutch",
+          "name": "Starter clutch",
+          "role": "Transmits cranking torque and allows the running engine to overrun the drive."
+        },
+        {
+          "id": "pinion",
+          "name": "Pinion & housing",
+          "role": "Engages the engine ring gear during starting."
+        }
+      ]
+    },
+    "alternator": {
+      "name": "Alternator",
+      "scope": "Common elements of the two charging-system variants. Confirm the fitted regulator and brush holder.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-8",
+          "pdfPage": 306
+        }
+      ],
+      "parts": [
+        {
+          "id": "pulley",
+          "name": "Drive pulley",
+          "role": "Receives rotation from the engine belt."
+        },
+        {
+          "id": "frame",
+          "name": "Drive frame & stator",
+          "role": "Holds the stationary windings and front bearing."
+        },
+        {
+          "id": "rotor",
+          "name": "Field rotor",
+          "role": "Produces a rotating magnetic field within the stator."
+        },
+        {
+          "id": "rectifier",
+          "name": "Rectifier & rear frame",
+          "role": "Converts the stator output to DC."
+        },
+        {
+          "id": "regulator",
+          "name": "Regulator & brushes",
+          "role": "Controls rotor field current through the slip rings."
+        },
+        {
+          "id": "cover",
+          "name": "Rear cover",
+          "role": "Protects the rectifier and regulator."
+        }
+      ]
+    },
+    "glow": {
+      "name": "Glow plugs",
+      "scope": "Six plugs shown. Relay and timer configuration vary with market.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-2",
+          "pdfPage": 270
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-9",
+          "pdfPage": 277
+        }
+      ],
+      "parts": [
+        {
+          "id": "tips",
+          "name": "Heater tips",
+          "role": "Provide local heat for a cold start."
+        },
+        {
+          "id": "bodies",
+          "name": "Plug bodies",
+          "role": "Thread into the head and provide an electrical return."
+        },
+        {
+          "id": "rail",
+          "name": "Connecting bar",
+          "role": "Distributes the preheat supply to the plug terminals."
+        }
+      ]
+    },
+    "radiator": {
+      "name": "Radiator & cooling",
+      "scope": "Airflow and coolant circulation share the same heat rejection path. Check only when cold and depressurised.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-2",
+          "pdfPage": 237
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-6",
+          "pdfPage": 241
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-10",
+          "pdfPage": 245
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-12",
+          "pdfPage": 247
+        }
+      ],
+      "parts": [
+        {
+          "id": "core",
+          "name": "Radiator core",
+          "role": "Transfers coolant heat to air through tubes and fins."
+        },
+        {
+          "id": "tanks",
+          "name": "Tanks & cap",
+          "role": "Distribute coolant through the core. The cap controls system pressure."
+        },
+        {
+          "id": "fan",
+          "name": "Cooling fan",
+          "role": "Draws air through the core at low road speed."
+        },
+        {
+          "id": "hub",
+          "name": "Fan coupling",
+          "role": "Transfers torque to the fan. Its behaviour varies with temperature."
+        },
+        {
+          "id": "water",
+          "name": "Water pump",
+          "role": "Circulates coolant through the block and radiator circuit."
+        },
+        {
+          "id": "thermostat",
+          "name": "Thermostat",
+          "role": "Controls flow to the radiator as temperature changes."
+        }
+      ]
+    },
+    "gearbox": {
+      "name": "Transmission",
+      "scope": "Generic housing layout only. Manual, automatic, part-time and full-time mechanisms differ.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-2",
+          "pdfPage": 46
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-2",
+          "pdfPage": 102
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-4",
+          "pdfPage": 153
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-49",
+          "pdfPage": 198
+        }
+      ],
+      "parts": [
+        {
+          "id": "bell",
+          "name": "Bell housing",
+          "role": "Connects the transmission to the engine."
+        },
+        {
+          "id": "case",
+          "name": "Transmission case",
+          "role": "Houses the gear train and supports the input and output shafts."
+        },
+        {
+          "id": "transfer",
+          "name": "Transfer case",
+          "role": "Routes torque to the front and rear propeller shafts according to drive configuration."
+        }
+      ]
+    },
+    "axles": {
+      "name": "Axles & shafts",
+      "scope": "Live axle housings and propeller shafts. Differential offsets and lock options are schematic.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "PR-2",
+          "pdfPage": 243
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-23",
+          "pdfPage": 273
+        }
+      ],
+      "parts": [
+        {
+          "id": "front",
+          "name": "Front housing",
+          "role": "Supports the front axle shafts and steering knuckles."
+        },
+        {
+          "id": "rear",
+          "name": "Rear housing",
+          "role": "Supports the rear axle shafts and wheel ends."
+        },
+        {
+          "id": "diff",
+          "name": "Differential carriers",
+          "role": "Turn propeller shaft rotation into axle drive."
+        },
+        {
+          "id": "prop",
+          "name": "Propeller shafts",
+          "role": "Connect the transfer case to the axle inputs through articulated joints."
+        }
+      ]
+    },
+    "chassis": {
+      "name": "Frame & suspension",
+      "scope": "Ladder frame and live-axle suspension. Datum drawings alone cannot establish surface geometry.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-100",
+          "pdfPage": 815
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-67",
+          "pdfPage": 317
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-145",
+          "pdfPage": 395
+        }
+      ],
+      "parts": [
+        {
+          "id": "rails",
+          "name": "Frame rails",
+          "role": "Carry suspension and body loads along the vehicle."
+        },
+        {
+          "id": "members",
+          "name": "Crossmembers",
+          "role": "Tie the longitudinal rails together."
+        },
+        {
+          "id": "springs",
+          "name": "Coil springs",
+          "role": "Carry sprung weight above the axle seats."
+        },
+        {
+          "id": "dampers",
+          "name": "Shock absorbers",
+          "role": "Damp suspension movement between axle and frame."
+        }
+      ]
+    },
+    "wheels": {
+      "name": "Wheels & tyres",
+      "scope": "A representative wheel end is enlarged here. Wheel style, offset and tyre dimensions are unverified.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-15",
+          "pdfPage": 265
+        }
+      ],
+      "parts": [
+        {
+          "id": "tyre",
+          "name": "Tyre",
+          "role": "Carries load through the tread and sidewalls."
+        },
+        {
+          "id": "rim",
+          "name": "Wheel rim",
+          "role": "Seats the tyre beads and connects the wheel centre to the tyre."
+        },
+        {
+          "id": "hub",
+          "name": "Hub",
+          "role": "Supports the wheel on its bearings."
+        },
+        {
+          "id": "nuts",
+          "name": "Wheel nuts",
+          "role": "Clamp the rim to the studs."
+        }
+      ]
+    },
+    "brakes": {
+      "name": "Front disc brakes",
+      "scope": "One front brake shown in isolation. Confirm the installed caliper and disc before ordering parts.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BR-34",
+          "pdfPage": 442
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BR-35",
+          "pdfPage": 443
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-15",
+          "pdfPage": 265
+        }
+      ],
+      "parts": [
+        {
+          "id": "disc",
+          "name": "Brake disc",
+          "role": "Rotates with the hub and provides two friction surfaces."
+        },
+        {
+          "id": "pads",
+          "name": "Pad pair",
+          "role": "Clamps opposing faces of the disc."
+        },
+        {
+          "id": "caliper",
+          "name": "Caliper",
+          "role": "Converts hydraulic pressure into clamping force."
+        },
+        {
+          "id": "pins",
+          "name": "Retaining pins",
+          "role": "Locate the pad pair in the caliper."
+        }
+      ]
+    },
+    "steering": {
+      "name": "Steering",
+      "scope": "Steering wheel to linkage. Handedness and shaft bends are illustrative.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SR-4",
+          "pdfPage": 484
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SR-56",
+          "pdfPage": 536
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SR-71",
+          "pdfPage": 551
+        }
+      ],
+      "parts": [
+        {
+          "id": "wheel",
+          "name": "Steering wheel",
+          "role": "Provides driver input to the column."
+        },
+        {
+          "id": "column",
+          "name": "Column & shaft",
+          "role": "Transmits rotation to the steering gear."
+        },
+        {
+          "id": "gear",
+          "name": "Steering gear",
+          "role": "Converts shaft rotation to pitman arm motion."
+        },
+        {
+          "id": "arm",
+          "name": "Pitman arm",
+          "role": "Transfers sector shaft movement to the linkage."
+        },
+        {
+          "id": "rods",
+          "name": "Steering linkage",
+          "role": "Transfers steering force to the knuckles."
+        }
+      ]
+    },
+    "cabin": {
+      "name": "Body shell",
+      "scope": "Exterior envelope and closures. This view omits the interior and crash structure.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-7",
+          "pdfPage": 722
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-18",
+          "pdfPage": 733
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-60",
+          "pdfPage": 775
+        }
+      ],
+      "parts": [
+        {
+          "id": "shell",
+          "name": "Main shell",
+          "role": "Locates roof, pillars and doors."
+        },
+        {
+          "id": "roof",
+          "name": "Roof panel",
+          "role": "Spans the body above the side openings."
+        },
+        {
+          "id": "glass",
+          "name": "Glazing",
+          "role": "Includes windscreen, side and rear glass."
+        },
+        {
+          "id": "trim",
+          "name": "Trim & mirrors",
+          "role": "Exterior fittings on the side panels."
+        },
+        {
+          "id": "lights",
+          "name": "Rear lamps",
+          "role": "Provide rear lighting and signalling."
+        }
+      ]
+    },
+    "bonnet": {
+      "name": "Bonnet",
+      "scope": "Panel and mounting points. Hinge and latch positions are approximate.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-5",
+          "pdfPage": 720
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-6",
+          "pdfPage": 721
+        }
+      ],
+      "parts": [
+        {
+          "id": "panel",
+          "name": "Bonnet panel",
+          "role": "Covers the engine compartment."
+        },
+        {
+          "id": "ribs",
+          "name": "Panel reinforcements",
+          "role": "Stiffen the bonnet skin."
+        },
+        {
+          "id": "hinges",
+          "name": "Hinges",
+          "role": "Locate the bonnet at the cowl."
+        },
+        {
+          "id": "latch",
+          "name": "Latch",
+          "role": "Secures the front edge when closed."
+        }
+      ]
+    },
+    "grille": {
+      "name": "Front fascia",
+      "scope": "Representative exterior styling. Lens patterns and grille vary by model and year.",
+      "sources": [],
+      "parts": [
+        {
+          "id": "frame",
+          "name": "Grille surround",
+          "role": "Carries trim around the front air opening."
+        },
+        {
+          "id": "slats",
+          "name": "Grille slats",
+          "role": "Protect the opening while admitting cooling air."
+        },
+        {
+          "id": "lights",
+          "name": "Front lamps",
+          "role": "Headlights and turn signals define the outboard corners."
+        },
+        {
+          "id": "bumper",
+          "name": "Bumper",
+          "role": "Spans the front frame ends."
+        }
+      ]
+    }
+  }
+}

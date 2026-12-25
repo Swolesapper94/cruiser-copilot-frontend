@@ -190,3 +190,49 @@ and stops both processes together. Register `npm run preview` as the workspace
 wake command. Run the preview build again after frontend or rewrite changes.
 The public GitHub repositories contain the source code. A running preview
 requires a workspace or host running both services.
+
+### Truck, subsystem and component views
+
+The explorer covers 21 assemblies and 114 selectable component groups. These
+counts describe the model, not the part count of a complete Land Cruiser.
+A group can represent several matching pieces, such as the six piston and
+rod assemblies. Select **Isolate assembly**, choose a group and use **Inspect**
+for a close-up. The assembly slider moves rigid groups along authored paths.
+Movement is for visibility and implies no service sequence.
+
+Open a deep link such as `/?assembly=injectors&component=capsule`.
+Search also finds interior components. Mechanical links cross assembly
+boundaries and the back link retraces a route. Numbered markers identify
+groups in the list, independently of any Toyota reference numbers. Use
+the expand control for a larger workspace, drag to rotate and right-drag
+to pan. The image control renders the current camera to a PNG with a
+target long edge of 3200 pixels and a 7.5 megapixel cap. Markers and the
+application UI stay out of the export.
+
+The pump and the component browser use the same mechanical identities.
+The frontend includes a local snapshot from the backend so disconnected
+viewing works. To refresh after backend graph changes, start the matching
+backend and run the following from the frontend root.
+
+```sh
+mkdir -p out
+curl -fsS http://127.0.0.1:4000/api/assemblies/1hd-t -o out/vehicle.json
+node -e 'const fs=require("node:fs"),g=require("./out/vehicle.json"); if(g.version!=="lc80.components.1"||g.status!=="reference-only")throw Error("Unexpected graph"); fs.writeFileSync("src/components/explorer/vehicle.json",JSON.stringify(g,null,2)+"\n")'
+npm run check:model
+```
+
+The model check verifies mesh coverage, finite geometry, independent
+separation tracks, pump names and link destinations. It cannot certify
+measurements. See [model fidelity and reference capture](docs/MODEL_FIDELITY.md).
+
+The private truck edition also includes the owner's pump book. Generate
+it with the same trusted source as the pump-only book.
+
+```sh
+npm run build:pump-book -- ../cruiser-copilot-backend/data/manuals/pump-specs.json --truck
+```
+
+Open `out/LC80-explorer.html` locally. WebGL 2 is needed to render 3D.
+Vehicle selection, the mechanical graph and the pump diagnostic reference
+work offline. Session creation, online catalogue lookup and evidence review
+remain in the web app. Never publish this generated file.

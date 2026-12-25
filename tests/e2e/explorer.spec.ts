@@ -168,3 +168,54 @@ test("navigates from part to check and back, keeping reference data local", asyn
   await page.keyboard.press("Escape");
   await expect(d).toBeHidden();
 });
+
+test("follows the fuel path between assemblies, focuses a shim and returns to the previous node", async ({
+  page,
+}) => {
+  test.setTimeout(85000);
+  await page.goto("/?assembly=pump&component=delivery");
+  const view = page.getByRole("region", { name: "Live vehicle map" });
+  await expect(
+    view.getByRole("heading", { name: "Delivery valves" }),
+  ).toBeVisible();
+  await view.getByRole("button", { name: /Feeds.*Nozzle holder/ }).click();
+  await expect(
+    view.getByRole("heading", { name: "Nozzle holder" }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/assembly=injectors&component=holder/);
+  await view.getByRole("button", { name: "Back to Delivery valves" }).click();
+  await expect(
+    view.getByRole("heading", { name: "Delivery valves" }),
+  ).toBeVisible();
+  await view.getByRole("button", { name: "Show whole truck" }).click();
+  await view.getByLabel("Search assemblies").fill("capsule shim");
+  await view.getByRole("button", { name: "Capsule shim", exact: true }).click();
+  await view.getByText(/RM172E · FU-18/).click();
+  await expect(view.getByText("FU-18 · PDF page 157")).toBeVisible();
+  await view.getByRole("button", { name: "Inspect Capsule shim" }).click();
+  await view.getByRole("button", { name: "Back to assembly" }).click();
+  await view.getByRole("button", { name: "Toggle part markers" }).click();
+  await expect(view.getByRole("button", { name: /^Locate / })).toHaveCount(12);
+  await view
+    .getByRole("button", { name: "Locate Needle", exact: true })
+    .click();
+  await expect(
+    view.getByRole("heading", { name: "Needle", exact: true }),
+  ).toBeVisible();
+  await view.getByRole("button", { name: "Expand view" }).click();
+  await page.keyboard.press("Escape");
+  await expect(view.getByRole("button", { name: "Expand view" })).toBeVisible();
+  if (test.info().project.name === "chromium") {
+    const download = page.waitForEvent("download");
+    await view
+      .getByRole("button", { name: "Save high-resolution PNG" })
+      .click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe("lc80-injectors-needle.png");
+    const { readFile } = await import("node:fs/promises");
+    const png = await readFile(await file.path());
+    expect(
+      Math.max(png.readUInt32BE(16), png.readUInt32BE(20)),
+    ).toBeGreaterThan(3000);
+  }
+});
