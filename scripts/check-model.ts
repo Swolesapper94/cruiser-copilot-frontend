@@ -2,6 +2,11 @@
 import assert from "node:assert/strict";
 import { MeshPhysicalMaterial, Raycaster, Vector3 } from "three";
 import { makeTruck } from "../src/components/explorer/model";
+import { makeInjector } from "../src/components/explorer/injectorModel";
+import {
+  injectorCandidates,
+  catalogueReference,
+} from "../src/components/explorer/catalogue";
 import { makePump } from "../src/components/explorer/pumpModel";
 import { ids } from "../src/components/explorer/parts";
 import {
@@ -51,6 +56,60 @@ for (const group of ids) {
       assert(systems[d.assembly].parts.some((p) => p.id === d.id));
     }
   }
+}
+// Section selection should reach the internal parts without selecting
+// through intact walls when the same camera views the closed injector.
+for (const section of [false, true]) {
+  const tracks = makeInjector(section);
+  const meshes = tracks.map((t) => t.mesh);
+  assert.deepEqual(
+    meshes.map((m) => m.name).sort(),
+    systems.injectors.parts.map((p) => p.id).sort(),
+  );
+  const front = (x: number) =>
+    new Raycaster(
+      new Vector3(x, 0.003, 1),
+      new Vector3(0, 0, -1),
+    ).intersectObjects(meshes)[0]?.object.name;
+  assert.equal(front(-1.346), section ? "needle" : "nozzle");
+  assert.equal(
+    front(-0.585 + 0.546 * (5.25 / 11)),
+    section ? "spring" : "holder",
+  );
+  let end = -Infinity;
+  for (const id of [
+    "seat",
+    "nut",
+    "nozzle",
+    "needle",
+    "distance",
+    "dowels",
+    "pin",
+    "spring",
+    "shim",
+    "capsule",
+    "adjust",
+    "seal",
+    "holder",
+  ]) {
+    const t = tracks.find((t) => t.mesh.name === id)!;
+    const box = t.mesh.geometry.boundingBox!;
+    assert(
+      box.min.x + t.travel.x > end,
+      "Overlapping injector component in exploded view: " + id,
+    );
+    end = box.max.x + t.travel.x;
+  }
+  for (const mesh of meshes) {
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+  }
+}
+for (const group of ids) {
+  assert.match(
+    catalogueReference(group, null).url,
+    /HDJ81V-RNPEX_\d{4}\.html$/,
+  );
 }
 // Preserve the same six physical outlet axes at both levels of detail.
 // The front of a socket must be an opening with an annular seat, not a disc.
@@ -148,6 +207,17 @@ import {
 } from "../src/components/explorer/fuelBook";
 import type { PumpFact } from "../src/types/pump";
 const hdj: Profile = { chassis: "1", model: "1", month: "1992-07" };
+assert.equal(injectorCandidates(hdj)?.holder, "23600-17010");
+assert.equal(
+  injectorCandidates({ ...hdj, month: "1992-08" })?.seat,
+  "11176-17020",
+);
+assert.equal(
+  injectorCandidates({ ...hdj, month: "1992-10" })?.holder,
+  "23600-17031",
+);
+assert.equal(injectorCandidates({ ...hdj, nozzle: "2" }), undefined);
+assert.equal(injectorCandidates({}), undefined);
 for (const [month, from] of [
   ["1992-07", "1990-01"],
   ["1992-08", "1992-08"],

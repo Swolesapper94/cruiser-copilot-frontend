@@ -170,6 +170,7 @@ export function Explorer(props: {
   openAssembly?: boolean;
   initialComponent?: string | null;
   startAssembled?: boolean;
+  startSection?: boolean;
 }) {
   return (
     <VehicleMap

@@ -371,16 +371,35 @@ export function coachwork(
   };
   mark("shell");
   box("black", [0.608, 0.668, 0], [3.305, 0.09, 1.61], 0.032);
-  box("black", [0.725, 1.009, 0], [3.04, 0.598, 1.286], 0.07);
+  for (const s of sides) {
+    box("black", [0.738, 0.709, 0.754 * s], [3.08, 0.113, 0.088], 0.018);
+    box("charcoal", [1.482, 0.943, 0.715 * s], [0.932, 0.443, 0.189], 0.06);
+    box("seal", [0.259, 1.036, 0.8 * s], [0.087, 0.628, 0.061], 0.018);
+  }
+  mark("backDoor", [0.78, 0.04, 0]);
   box("black", [2.222, 0.904, 0], [0.215, 0.56, 1.631], 0.048);
   box("enamel", [2.286, 0.979, 0], [0.13, 0.745, 1.757], 0.055);
   box("black", [2.355, 0.83, 0], [0.024, 0.019, 1.66], 0.007);
+  mark("rearBumper", [0.53, -0.37, 0]);
+  for (let i = -12; i <= 12; i++)
+    box("black", [2.4, 0.747, i * 0.057], [0.105, 0.012, 0.027], 0.005);
+  for (const side of sides) {
+    box("powder", [2.26, 0.588, 0.508 * side], [0.315, 0.107, 0.094], 0.013);
+    for (const dx of [2.171, 2.213])
+      disc("silver", [dx, 0.586, 0.559 * side], 0.018, 0.01, "z", 6);
+  }
   box("charcoal", [2.324, 0.648, 0], [0.264, 0.192, 1.85], 0.043);
   box("black", [2.467, 0.684, 0], [0.012, 0.102, 0.402], 0.006);
+  mark("backDoor", [0.78, 0.04, 0]);
   box("black", [2.357, 1.212, 0], [0.036, 0.089, 1.487], 0.012);
   badge("LAND CRUISER", "silver", [2.38, 1.211, 0], 0.069, 0.044, [0, 0, -1]);
   box("charcoal", [2.369, 1.029, 0], [0.03, 0.219, 0.568], 0.014);
   box("seal", [2.385, 1.029, 0], [0.018, 0.166, 0.366], 0.008);
+  for (const z of [-0.399, 0.399]) {
+    disc("silver", [2.365, 1.204, z], 0.009, 0.01, "x", 6);
+    box("seal", [2.36, 0.84, z], [0.02, 0.026, 0.126], 0.004);
+  }
+  mark("shell");
   box("enamel", [-0.867, 1.309, 0], [0.206, 0.094, 1.782], 0.034);
   for (const s of sides) {
     const face = (x: number, y: number, depth = 0): V => [
@@ -394,12 +413,47 @@ export function coachwork(
       if (x < 0) xs.push(-0.78, -0.47, -0.12, 0.19, 0.43, 0.68, 0.8);
     }
     xs.push(2.06, 2.12, 2.18, 2.25, 2.3, 2.328);
-    mark("shell");
-    skin("enamel", xs.length - 1, 60, (_, v, i) => {
-      const x = xs[i],
-        y = mix(sill(x), belt(x), v);
-      return face(x, y);
-    });
+    // Share seam coordinates so adjacent panels close without duplicate
+    // skins. Fold each door edge inwards, keeping the existing arch cutout.
+    for (const [name, a, b, dx, dz] of [
+      ["fenders", xs[0], -0.877, -0.35, 0.58],
+      ["frontDoors", -0.877, 0.25, -0.12, 0.94],
+      ["rearDoors", 0.25, 1.218, 0.08, 0.91],
+      ["shell", 1.218, xs.at(-1)!, 0, 0],
+    ] as const) {
+      mark(name, [dx, 0, dz * s]);
+      const samples = [a, ...xs.filter((x) => x > a && x < b), b];
+      skin("enamel", samples.length - 1, 60, (_, v, i) => {
+        const x = samples[i];
+        return face(x, mix(sill(x), belt(x), v));
+      });
+      if (name !== "frontDoors" && name !== "rearDoors") continue;
+      for (const x of [a, b])
+        skin("edge", 3, 16, (u, v) =>
+          face(x, mix(sill(x), belt(x), v), -0.053 * u),
+        );
+      skin("seal", samples.length - 1, 12, (_, v, i) => {
+        const x = samples[i];
+        return face(x, mix(sill(x), belt(x), v), -0.052);
+      });
+      for (const bound of [sill, belt])
+        skin("enamel", samples.length - 1, 2, (_, v, i) =>
+          face(samples[i], bound(samples[i]), -0.054 * v),
+        );
+      const center = (a + b) / 2;
+      box("charcoal", face(center, 1.144, -0.073), [0.61, 0.093, 0.045], 0.018);
+      box("black", face(center, 1.179, -0.099), [0.273, 0.029, 0.043], 0.01);
+      for (const y of [0.817, 1.183]) {
+        box("alloy", face(a + 0.025, y, -0.035), [0.069, 0.065, 0.03], 0.008);
+        tube(
+          "silver",
+          0.011,
+          face(a, y - 0.042, -0.027),
+          face(a, y + 0.042, -0.027),
+        );
+      }
+    }
+    mark("fenders", [-0.35, 0, 0.58 * s]);
     skin("enamel", 26, 6, (u, v) => {
       const x = mix(-2.321, -0.888, u),
         z = mix(width(x, belt(x)), 0.816, v);
@@ -410,6 +464,7 @@ export function coachwork(
       ];
     });
     for (const x of axles) {
+      mark("shell");
       // A dark inner return closes the wheel well without covering the tyre.
       skin("seal", 34, 1, (u, v) => [
         x + 0.537 * cos(PI * u),
@@ -421,6 +476,7 @@ export function coachwork(
         0.49 + v * (0.11 + 0.448 * sin(PI * u)),
         s * 0.706,
       ]);
+      mark("arches", [0, -0.23, s * 1.46]);
       // Continuous flared arch, rolled lip and dark wheel well.
       const cross = [
         [0.53, 0.43, 0.738],
@@ -462,6 +518,7 @@ export function coachwork(
         [0, 0, 0.09],
       );
     }
+    mark("shell");
     // Upper cabin curves in towards the roof. Keep the D pillar wider.
     const cabinPoint = (u: number, v: number, d = 0): V => {
       const x = mix(-0.895 + 0.503 * v, 2.336 - 0.172 * v, u);
@@ -517,11 +574,19 @@ export function coachwork(
       [0.935, 1],
     ])
       skin("enamel", 42, 4, (u, v) => cabinPoint(u, mix(lo, hi, v)));
-    mark("glass", [0, 0.07, 0.49 * s]);
     for (let i = 0; i < 3; i++) {
+      mark("glass", [0, 0.12, 1.37 * s]);
       const pane = (u: number, v: number) =>
         glassPoint(i, u, v, 0.005 + 0.006 * sin(u * PI) * sin(v * PI));
       skin(i === 0 ? "glass" : "tint", 26, 32, pane);
+      if (i < 2) {
+        if (i === 0) mark("frontDoors", [-0.12, 0, 0.94 * s]);
+        else mark("rearDoors", [0.08, 0, 0.91 * s]);
+        for (const side of [0, 1]) {
+          const p = pane(side, 0);
+          tube("seal", 0.018, p, [p[0], p[1] - 0.087, p[2]]);
+        }
+      }
       for (const t of [0, 1]) {
         tube(
           "seal",
@@ -600,12 +665,13 @@ export function coachwork(
         ),
       );
     }
-    mark("trim", [0, -0.33, 0.32 * s]);
+    mark("handles", [0, 0.19, s * 1.33]);
     for (const x of [0.116, 1.014]) {
       box("seal", face(x, 1.236, 0.01), [0.174, 0.058, 0.022], 0.011);
       box("enamel", face(x, 1.244, 0.028), [0.16, 0.036, 0.029], 0.014);
       box("chrome", face(x, 1.229, 0.044), [0.131, 0.005, 0.003]);
     }
+    mark("trim", [0, -0.33, 0.32 * s]);
     for (const [a, b] of [
       [-2.314, -2.01],
       [-0.87, 0.244],
@@ -628,11 +694,18 @@ export function coachwork(
         face(mix(-0.861, 0.854, u), y + 0.004 * v, 0.009),
       );
     }
+    mark("handles", [0, 0.19, s * 1.33]);
     for (const x of [0.196, 1.096]) {
       disc("silver", face(x, 1.238, 0.041), 0.011, 0.008);
       box("seal", face(x, 1.238, 0.046), [0.002, 0.012, 0.002]);
     }
+    mark("fenders", [-0.35, 0, 0.58 * s]);
     box("amber", face(-0.983, 1.188, 0.021), [0.066, 0.037, 0.026], 0.01);
+    mark("steps", [0, -0.55, 0.651 * s]);
+    for (const x of [-0.68, 0, 0.68]) {
+      box("powder", [x, 0.539, 0.759 * s], [0.071, 0.043, 0.351], 0.007);
+      disc("silver", [x, 0.538, 0.95 * s], 0.014, 0.027, "z", 6);
+    }
     box("seal", [0.003, 0.629, 0.909 * s], [1.76, 0.072, 0.096], 0.024);
     box("black", [0.001, 0.566, s * 0.925], [1.76, 0.067, 0.18], 0.02);
     for (let i = 0; i < 4; i++)
@@ -649,6 +722,7 @@ export function coachwork(
       [0.805, 0.545, s * 1.01],
       [0.88, 0.562, s * 0.914],
     );
+    mark("mirrors", [-0.43, 0.48, 0.94 * s]);
     box("seal", [-0.737, 1.406, s * 0.926], [0.11, 0.108, 0.073], 0.02);
     tube(
       "black",
@@ -699,17 +773,61 @@ export function coachwork(
     }
   }
 
-  // Visible through the windscreen. Interior silhouettes stay with the shell
-  // and make no assumptions about steering side or trim specification.
-  mark("shell");
+  // Representative cabin. Do not infer steering or seating configuration.
+  mark("dashboard", [-0.79, 0.46, 0]);
   box("black", [-0.654, 1.311, 0], [0.576, 0.19, 1.638], 0.064);
-  box("seal", [0.744, 1.302, 0], [3.107, 0.109, 1.795], 0.016);
+  mark("shell");
+  mark("roof", [0, 0.678, 0]);
   box("black", [0.874, 1.882, 0], [2.55, 0.037, 1.55], 0.018);
+  mark("dashboard", [-0.79, 0.46, 0]);
   box("rubber", [-0.64, 1.404, 0], [0.336, 0.078, 1.638], 0.038);
   for (const z of [-0.64, -0.22, 0.22, 0.64])
     box("seal", [-0.717, 1.443, z], [0.088, 0.011, 0.23], 0.005);
 
+  for (const z of [-0.66, -0.2, 0.2, 0.66]) {
+    box("charcoal", [-0.36, 1.337, z], [0.033, 0.083, 0.17], 0.014);
+    for (let i = -2; i <= 2; i++)
+      box("black", [-0.338, 1.337 + i * 0.013, z], [0.012, 0.005, 0.14]);
+  }
   for (const s of sides) {
+    mark("seats", [0, 0.318, 0.057 * s]);
+    box("fabric", [-0.061, 1.072, s * 0.428], [0.546, 0.17, 0.506], 0.069);
+    box(
+      "fabric",
+      [0.127, 1.245, s * 0.428],
+      [0.177, 0.345, 0.488],
+      0.051,
+      [0, 0, -0.18],
+    );
+    box("fabric", [0.747, 1.056, s * 0.416], [0.488, 0.151, 0.737], 0.064);
+    box("fabric", [0.916, 1.191, s * 0.421], [0.183, 0.247, 0.712], 0.05);
+    for (const dz of [-0.18, 0.18]) {
+      box(
+        "charcoal",
+        [-0.061, 0.881, s * 0.428 + dz],
+        [0.462, 0.203, 0.052],
+        0.015,
+      );
+      box(
+        "powder",
+        [-0.061, 0.754, s * 0.428 + dz],
+        [0.57, 0.046, 0.061],
+        0.01,
+      );
+      box(
+        "charcoal",
+        [0.73, 0.845, s * 0.416 + dz],
+        [0.332, 0.243, 0.075],
+        0.018,
+      );
+    }
+    for (let j = 0; j < 4; j++)
+      box(
+        "charcoal",
+        [-0.211 + 0.09 * j, 1.155, s * 0.428],
+        [0.004, 0.006, 0.336],
+        0.002,
+      );
     box(
       "fabric",
       [0.132, 1.399, s * 0.428],
@@ -736,10 +854,11 @@ export function coachwork(
         0.052,
         [0, 0, -0.18],
       );
+    mark("shell");
     box("black", [0.245, 1.595, s * 0.8], [0.081, 0.55, 0.058], 0.014);
     box("black", [1.225, 1.595, s * 0.8], [0.093, 0.55, 0.061], 0.017);
   }
-  mark("trim", [-0.31, 0.15, 0]);
+  mark("mirrors", [-0.31, 0.15, 0]);
   tube(
     "black",
     0.012,
@@ -765,7 +884,7 @@ export function coachwork(
             a * (0.857 - 0.105 * v + 0.018 * sin(PI * v)),
           ];
     };
-    mark("shell");
+    mark(front ? "shell" : "backDoor", front ? [0, 0, 0] : [0.78, 0.04, 0]);
     // A continuous opening with curved corners leaves a real view into
     // the cabin. Each successive reveal follows the same glass surface.
     const margin = (v: number, pad: number) => {
@@ -796,13 +915,13 @@ export function coachwork(
       );
     }
     surround("enamel", 0, 0, 0, 1, 0);
-    mark("glass", front ? [0, 0.292, 0] : [0.43, 0.1, 0]);
+    mark("glass", front ? [-0.27, 0.292, 0] : [1.03, 0.1, 0]);
     surround("black", 0.005, 0.019, 0.013, 0.938, 0.076);
     skin(front ? "glass" : "tint", 32, 25, (u, v) => {
       const inset = margin(v, 0.011);
       return face(mix(inset, 1 - inset, u), mix(0.101, 0.913, v), 0.012);
     });
-    mark("trim", front ? [-0.31, 0.15, 0] : [0.45, -0.15, 0]);
+    mark("wipers", front ? [-0.57, 0.12, 0] : [1.21, -0.05, 0]);
     for (const start of front ? [0.072, 0.527] : [0.54]) {
       tube(
         "black",
@@ -943,9 +1062,24 @@ export function coachwork(
     box("charcoal", [-0.948, 1.273, s * 0.655], [0.17, 0.045, 0.052], 0.009);
     disc("alloy", [-0.912, 1.271, s * 0.655], 0.037, 0.093);
   }
+  for (const s of sides) {
+    box(
+      "powder",
+      [-1.023, 1.284, s * 0.655],
+      [0.19, 0.033, 0.073],
+      0.008,
+      [0, 0, 0.29],
+    );
+    for (const x of [-1.087, -1.036])
+      disc("silver", [x, 1.276, s * 0.697], 0.014, 0.012, "z", 6);
+  }
   mark("latch", [-0.35, -0.16, 0]);
   box("charcoal", [-2.241, 1.198, 0], [0.094, 0.071, 0.118], 0.013);
   hoop("silver", [-2.25, 1.16, 0], 0.045, 0.012);
+  for (const z of [-0.082, 0.082]) {
+    box("powder", [-2.236, 1.204, z], [0.073, 0.022, 0.058], 0.004);
+    disc("alloy", [-2.276, 1.205, z], 0.014, 0.018, "x", 6);
+  }
   finish("bonnet", [-0.65, 2.44, 0]);
 
   mark("frame");
@@ -1014,6 +1148,7 @@ export function coachwork(
         [0.01, 0.182, 0.011],
         0.004,
       );
+    mark("indicators", [-0.421, -0.051, s * 0.59]);
     box("seal", [-2.408, 0.883, s * 0.663], [0.045, 0.071, 0.349], 0.012);
     box("amber", [-2.433, 0.885, s * 0.662], [0.016, 0.052, 0.302], 0.008);
     for (let i = 0; i < 16; i++)
@@ -1239,6 +1374,17 @@ export function coachwork(
       disc("powder", [x, y, z + 0.155 * s], 0.055, 0.042);
       hoop("alloy", [x, y, z + 0.175 * s], 0.044, 0.0035);
       disc("black", [x, y, z + 0.175 * s], 0.033, 0.01);
+      for (let j = 0; j < 6; j++) {
+        const t = (j * TAU) / 6;
+        disc(
+          "silver",
+          [x + 0.084 * cos(t), y + 0.084 * sin(t), z + 0.103 * s],
+          0.008,
+          0.073,
+          "z",
+          24,
+        );
+      }
       mark("nuts", [0, 0, 0.84], undefined, wheelView);
       for (let i = 0; i < 6; i++) {
         const a = (i * TAU) / 6,

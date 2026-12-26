@@ -42,6 +42,56 @@ The casting, threads, linkage travel, clearances, seals and finishes are
 illustrative. Check the fitted pump tag against the applicable parts list
 and test plan before selecting a replacement or using calibration data.
 
+### Inspecting the two-stage injector
+
+Open the [cutaway](/?assembly=injectors&view=cutaway), [closed holder](/?assembly=injectors&view=assembled)
+or [exploded injector](/?assembly=injectors). The six installed holders share
+one enlarged example. The cutaway opens the holder, O-ring, nut and nozzle
+on the camera side. Turn it around to see the remaining walls. **Inspect**
+shows the complete individual part.
+
+Follow **No. 1 pressure spring → Preloaded by → Spring shim** to see the
+first opening pressure check. Follow **Capsule subassembly → Positioned by →
+Capsule shim** to see needle pre-lift. The two shims have distinct functions.
+RM172E FU-16 and FU-18–26 guide the interfaces and checks. The internal
+passages, spray tip, spring, finishes and relative travel are illustrative.
+Use a diesel specialist for high-pressure testing.
+
+The [Japan 22-01 catalogue](https://www.toyodiy.com/parts/p_J_1992_TOYOTA_LAND+CRUISER_HDJ81V-RNPEX_2201.html)
+gives these lookup candidates for selected HDJ81V model codes. RNMEX and
+RNPEX are covered from January 1990. RNPGX starts in August 1992. Coverage
+here stops in June 1993. The model, build month and conflicting equipment
+choices govern which rows are offered. Confirm the installed hardware
+independently, especially after nozzle work.
+
+| Build month | Holder assembly | Capsule | Seat |
+| --- | --- | --- | --- |
+| Jan 1990 – Jul 1992 | 23600-17010 | 23661-17010 | 11176-17010 |
+| Aug – Sep 1992 | 23600-17030 | 23661-17030 | 11176-17020 |
+| Oct 1992 – Jun 1993 | 23600-17031 | 23661-17031 | 11176-17020 |
+
+### Fuel routing, body and subsystem coverage
+
+The six pressure lines share supports. Follow the separate leak-off path
+through its six hollow bolts and twelve washers. Filter media can be
+inspected alongside the shell. The bracket positions, filter internals,
+tank contours, hose routes and options require confirmation on the vehicle.
+The [body shell](/?assembly=cabin) divides the closures, exterior fittings,
+glazing and interior into 17 selectable groups. Left and right pairs can
+share one group. Several assemblies such as the transmission and exhaust
+remain at housing or functional-route level.
+
+**Parts catalogue** opens a fixed Japanese HDJ81V-RNPEX reference for each
+assembly. Diagram codes identify part families. The links carry no garage
+information. Public photographs used to compare exterior forms include the
+[early holder](https://partsouq.com/en/search/all?q=2360017010),
+[clamp](https://partsouq.com/en/search/all?q=2369517010),
+[nozzle](https://partsouq.com/en/search/all?q=2362017010),
+[leak-off pipe](https://partsouq.com/en/search/all?q=2376117020),
+[filter](https://partsouq.com/en/search/all?q=2330364010)
+and [Toyota station wagon history](https://global.toyota/en/mobility/toyota-brand/features/landcruiser/history/evolution/station-wagon.html).
+The app links to the originals and renders its own geometry.
+
 ### Lighting and detail
 
 The exterior uses clearcoat, a fine paint texture, transparent glazing

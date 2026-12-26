@@ -34,6 +34,7 @@ import {
 } from "../records/record";
 import type { DiagnosticSession } from "../../types";
 import { systems, partDetail, destination } from "./graph";
+import { catalogueReference } from "./catalogue";
 import { FuelPanel } from "./FuelPanel";
 import {
   available,
@@ -57,6 +58,7 @@ export function VehicleMap({
   openAssembly = false,
   initialComponent = null,
   startAssembled = false,
+  startSection = false,
 }: {
   children?: ReactNode;
   session?: DiagnosticSession;
@@ -76,6 +78,7 @@ export function VehicleMap({
   openAssembly?: boolean;
   initialComponent?: string | null;
   startAssembled?: boolean;
+  startSection?: boolean;
 }) {
   const garage = useGarage(local?.truck, session?.vehicle);
   const truck = garage.record;
@@ -129,7 +132,10 @@ export function VehicleMap({
   const [appearance, setTouring] = useState<boolean>();
   const touring = appearance ?? !!(local?.photos || garage.library);
   const [solo, isolate] = useState(openAssembly);
-  const [detail, setDetail] = useState(startAssembled ? 0 : 100);
+  const [detail, setDetail] = useState(
+    startAssembled || startSection ? 0 : 100,
+  );
+  const [section, setSection] = useState(startSection);
   const [component, setComponent] = useState<string | null>(initialComponent);
   const [closeup, setCloseup] = useState(false);
   const [query, search] = useState("");
@@ -142,8 +148,14 @@ export function VehicleMap({
   const engine = useRef<ReturnType<typeof scene> | null>(null);
   const active = solo ? component : null;
   const pumpView = solo && selected === "pump";
+  const injectorView = solo && selected === "injectors";
+  const cut = injectorView && section && detail === 0;
   const position = solo ? detail : amount;
-  const change = solo ? setDetail : setAmount;
+  function change(value: number) {
+    setSection(false);
+    if (solo) setDetail(value);
+    else setAmount(value);
+  }
   const current = selected && parts[selected];
   const node = selected && partDetail(selected, active);
   const group = selected && systems[selected];
@@ -167,13 +179,15 @@ export function VehicleMap({
   function reveal(id: string | null) {
     setComponent(id);
     if (!id) setCloseup(false);
-    if (id && detail < 48 && !closeup) setDetail(100);
+    if (id && !cut && detail < 48 && !closeup) setDetail(100);
     scrollInfo();
   }
   function jump(group: Part, id: string | null) {
     select(group);
+    const stayInSection = cut && group === "injectors";
+    setSection(stayInSection);
     setComponent(id && available(profile, group + "." + id) ? id : null);
-    setDetail(100);
+    setDetail(stayInSection ? 0 : 100);
     setCloseup(false);
     isolate(true);
     search("");
@@ -185,6 +199,7 @@ export function VehicleMap({
     jump(group, id);
   };
   function whole() {
+    setSection(false);
     setComponent(null);
     setCloseup(false);
     setTrail([]);
@@ -231,24 +246,25 @@ export function VehicleMap({
       closeup,
       profile,
       touring,
+      cut,
     );
-  }, [selected, position, solo, state, active, closeup, profile, touring]);
+  }, [selected, position, solo, state, active, closeup, profile, touring, cut]);
   useEffect(() => {
     engine.current?.labels(labels);
   }, [labels, state]);
-  const assembledPump = pumpView && detail === 0;
+  const view = cut ? "cutaway" : solo && detail === 0 ? "assembled" : null;
   useEffect(() => {
     if (children || local) return;
     const url = new URL(window.location.href);
     if (solo && selected) url.searchParams.set("assembly", selected);
     else url.searchParams.delete("assembly");
-    if (assembledPump) url.searchParams.set("view", "assembled");
+    if (view) url.searchParams.set("view", view);
     else url.searchParams.delete("view");
     if (active) url.searchParams.set("component", active);
     else url.searchParams.delete("component");
     if (url.href !== window.location.href)
       window.history.replaceState(null, "", url);
-  }, [children, local, selected, solo, active, assembledPump]);
+  }, [children, local, selected, solo, active, view]);
   useEffect(() => {
     if (!large) return;
     const escape = (e: KeyboardEvent) => {
@@ -292,6 +308,7 @@ export function VehicleMap({
       .includes(term),
   );
   const title = node?.name ?? group?.name;
+  const listing = selected && catalogueReference(selected, active);
   const relations = selected && (
     <>
       {[
@@ -319,6 +336,42 @@ export function VehicleMap({
           book={book}
           load={load}
         />
+      )}
+      {listing && (
+        <details className={styles.sources} key={selected + "." + active}>
+          <summary>
+            <BookOpen size={14} /> Parts catalogue · {listing.label}
+            {listing.code && <span>{listing.code}</span>}
+          </summary>
+          <p>
+            Japan reference · 1992 {listing.example}.{" "}
+            {listing.code
+              ? "The diagram callout identifies a part family. "
+              : ""}
+            Verify against the build plate and fitted equipment.
+          </p>
+          <a
+            className={styles.catalogue}
+            target="_blank"
+            rel="noreferrer"
+            href={listing.url}
+          >
+            Open ToyoDIY group {listing.label} ↗
+          </a>
+          {listing.photo && (
+            <>
+              <p>Photo reference · {listing.photo.caption}</p>
+              <a
+                className={styles.catalogue}
+                href={listing.photo.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {listing.photo.label} ↗
+              </a>
+            </>
+          )}
+        </details>
       )}
       <Connections
         group={selected}
@@ -448,7 +501,7 @@ export function VehicleMap({
         <div className={styles.top}>
           <span>{solo ? title : "Live vehicle map"}</span>
           <span>
-            {pumpView
+            {pumpView || injectorView
               ? "RM172E · Not to scale"
               : solo
                 ? "Schematic"
@@ -462,7 +515,7 @@ export function VehicleMap({
             className={styles.closeup}
             aria-pressed={closeup}
             onClick={() => {
-              if (closeup && detail < 65) setDetail(100);
+              if (closeup && detail < 65 && !cut) setDetail(100);
               setCloseup(!closeup);
             }}
           >
@@ -523,13 +576,15 @@ export function VehicleMap({
         </div>
         <div className={styles.bottom}>
           <span>
-            {pumpView &&
-            closeup &&
-            (component === "head" || component === "delivery")
-              ? "FU-41 · Outlet positions A–F · Drag to rotate"
-              : closeup
-                ? "Drag to rotate · Scroll to zoom"
-                : "Drag to rotate · Select a part · Scroll to zoom"}
+            {cut && !closeup
+              ? "FU-18 · Section through the holder and nozzle"
+              : pumpView &&
+                  closeup &&
+                  (component === "head" || component === "delivery")
+                ? "FU-41 · Outlet positions A–F · Drag to rotate"
+                : closeup
+                  ? "Drag to rotate · Scroll to zoom"
+                  : "Drag to rotate · Select a part · Scroll to zoom"}
           </span>
           {(!solo || truck?.entries.some((e) => e.kind === "photo")) && (
             <div className={styles.look}>
@@ -565,17 +620,34 @@ export function VehicleMap({
             </div>
           )}
           {showSlider && (
-            <div className={styles.slider} data-pump={pumpView}>
+            <div
+              className={styles.slider}
+              data-labeled={solo}
+              data-injector={injectorView}
+            >
               <button
                 title="Assemble"
-                className={pumpView ? styles.assemble : undefined}
-                aria-pressed={position === 0}
+                className={solo ? styles.assemble : undefined}
+                aria-pressed={position === 0 && !cut}
                 aria-label={solo ? "Assemble components" : "Assemble truck"}
                 onClick={() => change(0)}
               >
                 <Box />
-                {pumpView && "Assemble"}
+                {solo && "Assemble"}
               </button>
+              {injectorView && (
+                <button
+                  className={styles.assemble}
+                  aria-pressed={cut}
+                  title="Look inside the assembled injector"
+                  onClick={() => {
+                    setDetail(0);
+                    setSection(true);
+                  }}
+                >
+                  Cutaway
+                </button>
+              )}
               <input
                 type="range"
                 aria-label="Assembly separation"
@@ -583,14 +655,14 @@ export function VehicleMap({
                 onChange={(e) => change(+e.target.value)}
               />
               <button
-                className={solo && !pumpView ? undefined : styles.explode}
+                className={styles.explode}
                 aria-pressed={position === 100}
                 title="Explode"
                 aria-label={solo ? "Explode components" : "Explode truck"}
                 onClick={() => change(100)}
               >
                 <Layers />
-                {(!solo || pumpView) && "Explode"}
+                Explode
               </button>
               <output>{position}%</output>
             </div>
@@ -651,6 +723,15 @@ export function VehicleMap({
                 <h4>{node ? group.name : current[0]}</h4>
                 <h2>{title}</h2>
                 <p>{node?.role ?? group.scope}</p>
+                {selected === "injectors" &&
+                  (profile.engine === "1" ||
+                    profile.nozzle === "2" ||
+                    engineMismatch) && (
+                    <p className={styles.prompt}>
+                      RM172E comparison only. This two-stage injector is
+                      unverified for the selected equipment.
+                    </p>
+                  )}
                 {selected === "injectors" && node && (
                   <p className={styles.prompt}>
                     One of six · Use a guarded specialist bench for pressure and

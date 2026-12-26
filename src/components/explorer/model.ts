@@ -1,5 +1,6 @@
 import * as T from "three";
 import { applyFinish, finishes, hardware } from "./surfaces";
+import { makeInjector } from "./injectorModel";
 import { coachwork } from "./coachwork";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -18,8 +19,9 @@ export type Track = {
   travel: T.Vector3;
   view: "both" | "truck" | "detail";
 };
-export function makeTruck() {
-  const brass = 0xc58d48;
+export function makeTruck(includeInjector = true) {
+  const brass = 0xc58d48,
+    copper = 0xc17c49;
   const assemblies = new Map<Part, { tracks: Track[]; offset: T.Vector3 }>();
   // Merge like materials only inside a rigid, selectable movement group.
   const batches = new Map<
@@ -60,19 +62,21 @@ export function makeTruck() {
     geo.setAttribute("color", new T.BufferAttribute(arr, 3));
     applyFinish(
       geo,
-      color === brass
-        ? finishes.brass
-        : color === rubber
-          ? finishes.seal
-          : color === trim
-            ? finishes.plastic
-            : color === bright
-              ? finishes.polished
-              : color === metal
-                ? finishes.casting
-                : color === dark
-                  ? finishes.steel
-                  : finishes.coating,
+      color === copper
+        ? finishes.copper
+        : color === brass
+          ? finishes.brass
+          : color === rubber
+            ? finishes.seal
+            : color === trim
+              ? finishes.plastic
+              : color === bright || color === 0xc4ba9d
+                ? finishes.polished
+                : color === metal
+                  ? finishes.casting
+                  : color === dark
+                    ? finishes.steel
+                    : finishes.coating,
     );
     pieces.push(geo);
   }
@@ -113,19 +117,28 @@ export function makeTruck() {
     ]);
   }
   function pipe(c: number, r: number, ...points: V[]) {
-    add(
-      new T.TubeGeometry(
-        new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p))),
-        points.length * 7,
-        r,
-        12,
-        false,
-      ),
-      c,
-      0,
-      0,
-      0,
+    const path = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)));
+    add(new T.TubeGeometry(path, points.length * 7, r, 12, false), c, 0, 0, 0);
+    return path;
+  }
+  // Crimps follow the centreline even after editing a bend.
+  function crimp(path: T.CatmullRomCurve3, t: number, r: number) {
+    const at = path.getPointAt(t);
+    const axis = path.getTangentAt(t);
+    const orient = new T.Quaternion().setFromUnitVectors(
+      new T.Vector3(0, 0, 1),
+      axis,
     );
+    for (const dx of [-0.006, 0.006]) {
+      const p = at.clone().addScaledVector(axis, dx);
+      add(
+        new T.TorusGeometry(r, 0.004, 7, 20).applyQuaternion(orient),
+        bright,
+        p.x,
+        p.y,
+        p.z,
+      );
+    }
   }
   function finish(id: Part, ...offset: V) {
     const tracks: Track[] = [];
@@ -225,6 +238,27 @@ export function makeTruck() {
       0,
     );
   }
+  // Flange fasteners are part of the joint that carries them. These are
+  // visual references only, not a bolt-count or torque specification.
+  function flange(
+    x: number,
+    y: number,
+    z: number,
+    pitch: number,
+    count: number,
+    rad: number,
+    axis: "x" | "z" = "x",
+  ) {
+    for (let i = 0; i < count; i++) {
+      const a = alpha(i, count),
+        d = pitch * Math.cos(a),
+        h = pitch * Math.sin(a);
+      const ax = x + (axis === "z" ? d : 0),
+        az = z + (axis === "x" ? d : 0);
+      cyl(dark, ax, y + h, az, rad * 1.4, rad * 0.58, axis, 14);
+      cyl(bright, ax, y + h, az, rad, rad * 1.53, axis, 6);
+    }
+  }
   const sides = [-1, 1],
     wheels = [-1.43, 1.43];
   const alpha = (i: number, n: number) => (i * Math.PI * 2) / n;
@@ -232,6 +266,13 @@ export function makeTruck() {
   mark("rails");
   for (const s of sides)
     box(dark, 0, 0.525, s * 0.514, 4.53, 0.158, 0.11, 0.021);
+  for (const sign of sides)
+    for (const x of [-1.99, -1.268, -0.615, 0.292, 0.953, 1.707, 2.101]) {
+      box(trim, x, 0.604, 0.514 * sign, 0.153, 0.024, 0.19, 0.006);
+      cyl(rubber, x, 0.639, 0.514 * sign, 0.05, 0.043, "y", 22);
+      cyl(metal, x, 0.663, 0.514 * sign, 0.046, 0.01, "y", 20);
+      cyl(bright, x, 0.676, 0.514 * sign, 0.019, 0.024, "y", 6);
+    }
   mark("members", 0, -0.4);
   for (const x of [-2.12, -0.69, 0.39, 1.01, 2.126])
     box(trim, x, 0.528, 0, 0.103, 0.112, 1.091);
@@ -248,18 +289,38 @@ export function makeTruck() {
         ]);
       }
       pipe(orange, 0.016, ...coil);
+      for (const y of [0.465, 0.758]) {
+        cyl(dark, x, y, 0.599 * s, 0.114, 0.018, "y", 32);
+        ring(rubber, x, y, 0.599 * s, 0.091, 0.011, "y");
+      }
       mark("dampers", 0, 0.22, s * 0.58);
       cyl(dark, x + 0.173, 0.55, s * 0.652, 0.043, 0.283);
       cyl(bright, x + 0.173, 0.758, s * 0.652, 0.016, 0.185);
-      ring(metal, x + 0.173, 0.867, s * 0.652, 0.027, 0.012, "z");
+      for (const y of [0.391, 0.867]) {
+        sleeve(metal, x + 0.173, y, s * 0.652, 0.033, 0.021, 0.05, "z", 22);
+        sleeve(rubber, x + 0.173, y, s * 0.652, 0.023, 0.011, 0.052, "z", 22);
+      }
+      for (const y of [0.438, 0.676, 0.689])
+        ring(dark, x + 0.173, y, 0.652 * s, 0.043, 0.004, "y");
     }
   finish("chassis", 0, -0.18, 0);
   for (const x of wheels) {
     mark(x < 0 ? "front" : "rear", 0, -0.24);
     cyl(trim, x, 0.409, 0, 0.077, 1.885, "z");
+    for (const sign of sides) {
+      cyl(dark, x, 0.409, 0.758 * sign, 0.115, 0.069, "z", 24);
+      ring(metal, x, 0.409, 0.789 * sign, 0.1, 0.01, "z");
+      flange(x, 0.409, 0.797 * sign, 0.082, 6, 0.009, "z");
+      box(trim, x, 0.474, 0.555 * sign, 0.201, 0.058, 0.119, 0.014);
+    }
     mark("diff", 0, 0.35);
     cyl(dark, x, 0.407, 0.08, 0.18, 0.282, "x");
     cyl(metal, x, 0.407, 0.08, 0.185, 0.052, "x");
+    for (const side of sides) {
+      flange(x + side * 0.145, 0.407, 0.08, 0.155, 10, 0.012);
+      cyl(metal, x + side * 0.154, 0.407, 0.08, 0.121, 0.035, "x", 32);
+      ring(trim, x + side * 0.169, 0.407, 0.08, 0.103, 0.006);
+    }
   }
   mark("prop", 0, 0.01, 0.45);
   for (const x of wheels) {
@@ -286,6 +347,11 @@ export function makeTruck() {
       box(dark, x + 0.132, y, z + m * 0.039, 0.073, 0.152, 0.009, 0.004);
     }
     mark("caliper", 0.185, 0, 0, v);
+    for (const m of sides) {
+      ring(metal, x + 0.14, y + m * 0.041, z + 0.089, 0.028, 0.003, "z");
+      cyl(bright, x + 0.19, y + m * 0.049, z + 0.065, 0.012, 0.023, "z", 6);
+    }
+    cyl(brass, x + 0.18, y + 0.096, z + 0.021, 0.01, 0.041, "y", 6);
     box(0x874738, x + 0.19, y, z, 0.042, 0.17, 0.122, 0.013);
     for (const m of sides) {
       box(0x9b5042, x + 0.14, y, z + m * 0.059, 0.114, 0.177, 0.032, 0.011);
@@ -309,6 +375,16 @@ export function makeTruck() {
   ring(trim, -0.398, 1.35, 0.493, 0.199, 0.02, "x");
   cyl(dark, -0.398, 1.35, 0.493, 0.055, 0.074, "x");
   box(dark, -0.398, 1.35, 0.493, 0.032, 0.04, 0.387, 0.008);
+  for (const sign of sides)
+    pipe(
+      trim,
+      0.018,
+      [-0.398, 1.35, 0.493],
+      [-0.398, 1.263, 0.493 + 0.035 * sign],
+      [-0.398, 1.164, 0.493 + 0.071 * sign],
+    );
+  box(trim, -0.357, 1.351, 0.493, 0.058, 0.112, 0.213, 0.024);
+  box(dark, -0.326, 1.351, 0.493, 0.008, 0.043, 0.078, 0.004);
   mark("column", 0.06, 0.19);
   pipe(
     metal,
@@ -317,9 +393,37 @@ export function makeTruck() {
     [-0.611, 1.24, 0.493],
     [-1.524, 0.639, 0.5],
   );
+  const tube = pipe(
+    trim,
+    0.047,
+    [-0.445, 1.329, 0.493],
+    [-0.561, 1.266, 0.493],
+    [-0.797, 1.125, 0.494],
+  );
+  crimp(tube, 0.94, 0.047);
+  for (const [x, y] of [
+    [-0.849, 1.089],
+    [-1.39, 0.727],
+  ]) {
+    cyl(dark, x, y, 0.499, 0.042, 0.083, "z", 20);
+    cyl(metal, x, y, 0.499, 0.024, 0.098, "z", 20);
+    cyl(bright, x, y, 0.499, 0.016, 0.112, "z", 6);
+    for (let i = 1; i <= 5; i++)
+      add(
+        new T.TorusGeometry(0.033, 0.006, 7, 18)
+          .rotateY(Math.PI / 2)
+          .rotateZ(0.58),
+        rubber,
+        x + i * 0.012,
+        y + i * 0.0078,
+        0.499,
+      );
+  }
   mark("gear", -0.16);
   box(dark, -1.576, 0.614, 0.504, 0.185, 0.145, 0.132, 0.022);
   cyl(metal, -1.6, 0.58, 0.51, 0.076, 0.154);
+  flange(-1.576, 0.614, 0.575, 0.062, 6, 0.009, "z");
+  cyl(metal, -1.6, 0.527, 0.51, 0.072, 0.016);
   mark("arm", -0.17, -0.127);
   box(dark, -1.67, 0.493, 0.515, 0.21, 0.036, 0.054, 0.014);
   mark("rods", 0, -0.31);
@@ -331,7 +435,22 @@ export function makeTruck() {
     [-1.43, 0.424, -0.777],
   );
   cyl(dark, -1.278, 0.403, 0, 0.018, 1.58, "z");
-  for (const s of sides) cyl(metal, -1.278, 0.403, s * 0.786, 0.033, 0.068);
+  for (const [x, y, z] of [
+    [-1.278, 0.403, 0.786],
+    [-1.278, 0.403, -0.786],
+    [-1.43, 0.424, -0.777],
+    [-1.766, 0.493, 0.518],
+  ]) {
+    cyl(dark, x, y, z, 0.037, 0.051, "y", 22);
+    cyl(rubber, x, y + 0.03, z, 0.033, 0.023, "y", 20);
+    cyl(metal, x, y + 0.05, z, 0.018, 0.027, "y", 6);
+    cyl(bright, x, y + 0.069, z, 0.009, 0.014, "y", 12);
+  }
+  for (const s of sides) {
+    cyl(metal, -1.278, 0.403, s * 0.682, 0.024, 0.126, "z", 18);
+    for (const k of [0.624, 0.722])
+      cyl(dark, -1.278, 0.403, s * k, 0.03, 0.022, "z", 6);
+  }
   finish("steering", 0.12, 1.38, 0.712);
   // Cut six actual bores through the block.
   mark("block");
@@ -363,6 +482,29 @@ export function makeTruck() {
       cyl(trim, x, 0.835, s * 0.25, 0.04, 0.02, "z");
       box(0x627077, x - 0.076, 0.816, s * 0.254, 0.013, 0.302, 0.026);
     }
+  // Bosses and machined faces only become visible in the isolated engine.
+  mark("block", 0, 0, 0, "detail");
+  for (const sign of sides) {
+    for (let i = 0; i < 6; i++) {
+      const x = -1.75 + i * 0.16;
+      sleeve(metal, x, 0.835, sign * 0.26, 0.046, 0.037, 0.014, "z", 24);
+      cyl(dark, x, 0.835, sign * 0.263, 0.034, 0.008, "z", 24);
+      cyl(metal, x, 0.731, sign * 0.255, 0.018, 0.022, "z", 20);
+      cyl(bright, x, 0.731, sign * 0.27, 0.01, 0.012, "z", 6);
+      box(dark, x, 0.96, sign * 0.25, 0.104, 0.046, 0.021, 0.009);
+    }
+    for (const y of [0.649, 0.918, 0.997])
+      box(dark, -1.35, y, sign * 0.252, 1.021, 0.021, 0.025, 0.006);
+    for (const x of [-1.605, -1.125]) {
+      box(dark, x, 0.735, sign * 0.269, 0.093, 0.181, 0.039, 0.013);
+      for (const y of [0.681, 0.789])
+        cyl(bright, x, y, sign * 0.29, 0.013, 0.023, "z", 6);
+    }
+  }
+  box(dark, -1.859, 0.873, 0, 0.038, 0.287, 0.277, 0.018);
+  cyl(trim, -1.874, 0.953, 0, 0.133, 0.04, "x");
+  sleeve(dark, -1.895, 0.953, 0, 0.125, 0.113, 0.014);
+  flange(-1.903, 0.953, 0, 0.118, 7, 0.009);
   mark("head", 0, 0.46);
   box(metal, -1.35, 1.066, 0, 1.023, 0.119, 0.553, 0.022);
   for (const s of sides)
@@ -371,11 +513,41 @@ export function makeTruck() {
       cyl(bright, x, 1.136, s * 0.222, 0.022, 0.023, "y", 6);
       cyl(trim, x, 1.06, s * 0.278, 0.041, 0.021, "z");
     }
+  mark("head", 0, 0.46, 0, "detail");
+  for (const sign of sides) {
+    box(trim, -1.35, 1.014, 0.255 * sign, 1.008, 0.008, 0.038, 0.003);
+    for (let i = 0; i < 6; i++) {
+      const x = -1.75 + i * 0.16;
+      sleeve(metal, x, 1.06, sign * 0.284, 0.05, 0.038, 0.02, "z", 28);
+      for (const dx of [-0.061, 0.061])
+        cyl(dark, x + dx, 1.065, 0.284 * sign, 0.006, 0.029, "z", 8);
+    }
+  }
   mark("cover", 0, 0.72);
   box(trim, -1.35, 1.182, 0, 0.992, 0.127, 0.336, 0.042);
   for (let i = 0; i < 6; i++)
     box(metal, -1.75 + i * 0.16, 1.243, 0, 0.03, 0.016, 0.275, 0.004);
   cyl(dark, -1.666, 1.262, 0.059, 0.054, 0.039);
+  for (let j = 0; j < 12; j++) {
+    const t = alpha(j, 12);
+    cyl(
+      trim,
+      -1.666 + 0.053 * Math.cos(t),
+      1.268,
+      0.059 + 0.053 * Math.sin(t),
+      0.006,
+      0.031,
+      "y",
+      8,
+    );
+  }
+  box(metal, -1.278, 1.248, 0, 0.38, 0.012, 0.112, 0.003);
+  for (const sign of sides)
+    for (let j = 0; j < 5; j++) {
+      const x = -1.747 + j * 0.201;
+      cyl(metal, x, 1.238, 0.13 * sign, 0.017, 0.019, "y", 16);
+      cyl(bright, x, 1.248, 0.13 * sign, 0.011, 0.015, "y", 6);
+    }
   mark("pistons", 0, 0.344, 0.443);
   for (let i = 0; i < 6; i++) {
     const x = -1.75 + i * 0.16;
@@ -399,127 +571,34 @@ export function makeTruck() {
   for (const x of [-1.894, -1.942]) cyl(trim, x, 0.689, 0, 0.168, 0.039, "x");
   cyl(metal, -1.975, 0.689, 0, 0.073, 0.054, "x");
   cyl(dark, -2.011, 0.689, 0, 0.028, 0.032, "x", 6);
+  flange(-2.006, 0.689, 0, 0.051, 6, 0.009);
+  for (const x of [-1.917, -1.965]) ring(rubber, x, 0.689, 0, 0.153, 0.008);
   mark("sump", 0, -0.667);
   box(dark, -1.35, 0.556, 0, 0.953, 0.153, 0.45, 0.038);
   box(metal, -1.35, 0.622, 0, 0.999, 0.034, 0.49, 0.014);
   cyl(trim, -1.191, 0.474, 0.092, 0.029, 0.019, "y", 6);
+  for (const sign of sides)
+    for (let j = 0; j < 10; j++)
+      cyl(bright, -1.8 + j * 0.1, 0.619, sign * 0.229, 0.009, 0.039, "y", 6);
+  for (let j = 0; j < 8; j++)
+    box(dark, -1.726 + j * 0.092, 0.482, 0, 0.036, 0.022, 0.395, 0.009);
   finish("engine", -0.12, 0.65, 0);
   // Six installed injectors, then a single enlarged axial stack per RM172E
   // FU-18. Mated parts are spaced independently to expose nested features.
   mark("holder", 0, 0, 0, "truck");
   for (let i = 0; i < 6; i++) {
     const x = -1.75 + i * 0.16;
-    cyl(dark, x, 1.154, -0.214, 0.03, 0.168);
-    cyl(metal, x, 1.225, -0.214, 0.039, 0.051, "y", 6);
-    cyl(orange, x, 1.275, -0.214, 0.018, 0.064);
-    cyl(bright, x, 1.25, -0.185, 0.011, 0.076, "z");
+    cyl(dark, x, 1.154, -0.214, 0.029, 0.165, "y", 20);
+    cyl(metal, x, 1.225, -0.214, 0.032, 0.048, "y", 6);
+    cyl(bright, x, 1.25, -0.214, 0.021, 0.018, "y", 18);
+    cyl(metal, x, 1.218, -0.245, 0.017, 0.049, "z", 6);
+    cyl(bright, x, 1.218, -0.28, 0.012, 0.027, "z", 16);
+    box(dark, x, 1.157, -0.272, 0.063, 0.023, 0.091, 0.005);
+    cyl(bright, x, 1.177, -0.299, 0.015, 0.022, "y", 6);
   }
-  const nozzlePart = (name: string, x: number) => mark(name, x, 0, 0, "detail");
-  nozzlePart("nut", -4.52);
-  sleeve(dark, -0.79, 0, 0, 0.216, 0.163, 0.84);
-  sleeve(metal, -1.257, 0, 0, 0.207, 0.097, 0.11, "x", 6);
-  for (const x of [-1.19, -0.48, -0.425]) ring(metal, x, 0, 0, 0.215, 0.008);
-  nozzlePart("nozzle", -3.3);
-  sleeve(metal, -0.939, 0, 0, 0.152, 0.048, 0.404);
-  sleeve(dark, -1.264, 0, 0, 0.088, 0.034, 0.286);
-  sleeve(metal, -1.457, 0, 0, 0.055, 0.016, 0.102);
-  for (const x of [-1.101, -1.017, -0.81]) ring(brass, x, 0, 0, 0.151, 0.006);
-  for (let i = 0; i < 6; i++) {
-    const a = alpha(i, 6);
-    cyl(
-      trim,
-      -0.737,
-      0.107 * Math.sin(a),
-      0.107 * Math.cos(a),
-      0.015,
-      0.005,
-      "x",
-    );
-  }
-  nozzlePart("needle", -2.27);
-  const needle = [
-    [0, -1.48],
-    [0.022, -1.439],
-    [0.027, -1.06],
-    [0.047, -1.03],
-    [0.047, -0.776],
-    [0.026, -0.751],
-    [0.026, -0.672],
-    [0, -0.67],
-  ].map(([r, h]) => new T.Vector2(r, h));
-  add(new T.LatheGeometry(needle, 48).rotateZ(-Math.PI / 2), bright, 0, 0, 0);
-  ring(brass, -0.954, 0, 0, 0.046, 0.004);
-  nozzlePart("distance", -1.997);
-  sleeve(metal, -0.691, 0, 0, 0.154, 0.041, 0.084);
-  for (let i = 0; i < 4; i++) {
-    const a = alpha(i, 4);
-    cyl(
-      trim,
-      -0.691,
-      0.106 * Math.cos(a),
-      0.106 * Math.sin(a),
-      0.019,
-      0.086,
-      "x",
-    );
-  }
-  nozzlePart("dowels", -1.65);
-  for (const s of sides) cyl(brass, -0.651, s * 0.106, 0, 0.016, 0.17, "x");
-  nozzlePart("pin", -1.29);
-  cyl(dark, -0.59, 0, 0, 0.091, 0.051, "x");
-  cyl(metal, -0.551, 0, 0, 0.049, 0.092, "x");
-  nozzlePart("spring", -0.988);
-  coil(dark, -0.272, 0, 0, 0.073, 0.531, 0.016, 11);
-  for (const x of [-0.535, -0.01]) ring(metal, x, 0, 0, 0.073, 0.015);
-  nozzlePart("shim", -0.694);
-  sleeve(brass, 0.021, 0, 0, 0.105, 0.032, 0.029);
-  nozzlePart("capsule", -0.347);
-  cyl(metal, 0.383, 0, 0, 0.102, 0.619, "x");
-  cyl(brass, 0.084, 0, 0, 0.04, 0.172, "x");
-  for (const x of [0.137, 0.163, 0.596, 0.62])
-    ring(dark, x, 0, 0, 0.101, 0.007);
-  mark("plug", -0.19, 0.54, 0, "detail");
-  cyl(dark, 0.68, 0, 0, 0.103, 0.069, "x", 6);
-  cyl(metal, 0.618, 0, 0, 0.052, 0.095, "x");
-  for (let i = 0; i < 4; i++) ring(dark, 0.58 + 0.016 * i, 0, 0, 0.053, 0.005);
-  nozzlePart("adjust", -0.046);
-  sleeve(brass, 0.727, 0, 0, 0.106, 0.034, 0.024);
-  nozzlePart("seal", 0.746);
-  ring(rubber, 0.316, 0, 0, 0.229, 0.022);
-  nozzlePart("holder", 2.043);
-  sleeve(dark, -0.433, 0, 0, 0.155, 0.109, 0.399);
-  for (let i = 0; i < 11; i++)
-    ring(metal, -0.608 + i * 0.024, 0, 0, 0.155, 0.008);
-  sleeve(metal, -0.022, 0, 0, 0.204, 0.106, 0.438);
-  sleeve(dark, 0.556, 0, 0, 0.228, 0.109, 0.734);
-  for (const x of [0.218, 0.261, 0.357, 0.875])
-    ring(metal, x, 0, 0, 0.227, 0.008);
-  cyl(metal, 1.367, 0, 0, 0.183, 0.92, "x");
-  cyl(dark, 1.837, 0, 0, 0.196, 0.235, "x", 6);
-  sleeve(brass, 2.053, 0, 0, 0.102, 0.042, 0.206);
-  for (let i = 0; i < 7; i++)
-    ring(metal, 1.981 + i * 0.024, 0, 0, 0.102, 0.008);
-  sleeve(metal, 1.811, 0.238, 0, 0.097, 0.046, 0.238, "y", 6);
-  sleeve(brass, 1.811, 0.41, 0, 0.068, 0.028, 0.128, "y");
-  // FU-16 external retention. The fork and bolt lift off the long axis.
-  nozzlePart("seat", -4.95);
-  sleeve(brass, -1.334, 0, 0, 0.19, 0.093, 0.036);
-  mark("clamp", 2.38, 0.67, 0, "detail");
-  for (const z of [-0.228, 0.228]) {
-    box(dark, 1.15, 0, z, 0.48, 0.18, 0.093, 0.022);
-    box(metal, 1.15, 0.34, z, 0.36, 0.71, 0.095, 0.022);
-  }
-  box(dark, 1.15, 0.62, 0, 0.398, 0.23, 0.545, 0.045);
-  sleeve(metal, 1.15, 0.62, 0, 0.141, 0.073, 0.42);
-  mark("washer", 3.13, 0.67, 0, "detail");
-  sleeve(brass, 1.378, 0.62, 0, 0.152, 0.072, 0.033);
-  mark("bolt", 3.98, 0.67, 0, "detail");
-  cyl(metal, 1.466, 0.62, 0, 0.14, 0.14, "x", 6);
-  cyl(dark, 0.979, 0.62, 0, 0.064, 0.835, "x");
-  for (let i = 0; i < 12; i++)
-    ring(metal, 0.58 + 0.023 * i, 0.62, 0, 0.063, 0.008);
   finish("injectors", -0.2, 1.583, -0.327);
-
+  if (includeInjector)
+    assemblies.get("injectors")!.tracks.push(...makeInjector());
   mark("rail", 0, 0.153);
   box(metal, -1.35, 1.161, 0.311, 0.837, 0.012, 0.035);
   for (let i = 0; i < 6; i++) {
@@ -530,6 +609,9 @@ export function makeTruck() {
     mark("bodies");
     cyl(bright, x, 1.102, 0.311, 0.019, 0.123);
     cyl(brass, x, 1.127, 0.311, 0.031, 0.046, "y", 6);
+    for (let j = 0; j < 5; j++)
+      ring(metal, x, 1.047 + 0.009 * j, 0.311, 0.018, 0.0021, "y");
+    cyl(rubber, x, 1.155, 0.311, 0.018, 0.015, "y", 18);
     mark("rail", 0, 0.153);
   }
   finish("glow", -0.1, 1.32, 1.62);
@@ -537,30 +619,118 @@ export function makeTruck() {
   // Sedimenter, primer and drain, FU-2 and FU-4.
   const fx = -0.942,
     fz = 0.65;
+  // Roll-formed can and folded media are one service element. Pull the
+  // media radially clear for inspection, without implying an assembly step.
   mark("can");
-  cyl(0xe3e3d7, fx, 0.964, fz, 0.097, 0.235);
-  for (const y of [0.865, 0.879, 1.07])
-    ring(dark, fx, y, fz, 0.096, 0.005, "y");
-  cyl(0x295849, fx, 0.994, fz, 0.098, 0.03);
-  mark("gasket", 0, 0.056);
-  ring(rubber, fx, 1.082, fz, 0.082, 0.006, "y");
-  mark("head", 0, 0.122);
-  cyl(dark, fx, 1.102, fz, 0.11, 0.063);
-  mark("support", -0.062, 0.144, -0.169);
-  box(metal, fx, 1.111, fz - 0.096, 0.197, 0.089, 0.034, 0.009);
-  for (const s of sides)
-    ring(dark, fx + 0.069 * s, 1.114, fz - 0.117, 0.013, 0.004, "z");
-  mark("head", 0, 0.122);
-  for (const s of sides) {
-    cyl(metal, fx + s * 0.123, 1.106, fz, 0.018, 0.079, "x");
-    cyl(brass, fx + s * 0.15, 1.106, fz, 0.021, 0.01, "x");
+  const plating = 0xc4ba9d;
+  sleeve(plating, fx, 0.961, fz, 0.097, 0.093, 0.213, "y", 72);
+  sleeve(plating, fx, 0.853, fz, 0.094, 0.036, 0.014, "y");
+  sleeve(dark, fx, 0.858, fz, 0.039, 0.032, 0.028, "y");
+  sleeve(metal, fx, 1.067, fz, 0.098, 0.091, 0.014, "y");
+  for (const y of [0.859, 1.061, 1.074])
+    ring(bright, fx, y, fz, 0.096, 0.003, "y");
+  // Spun metal can with a rolled bottom shoulder. The five intake
+  // apertures refer to the 23303-64010 example, not to all filter makes.
+  for (const y of [0.864, 0.873, 1.057])
+    ring(metal, fx, y, fz, 0.096, 0.002, "y");
+  sleeve(plating, fx, 0.844, fz, 0.067, 0.036, 0.014, "y");
+  ring(dark, fx, 0.844, fz, 0.061, 0.002, "y");
+  mark("media", 0.243, 0.075, 0.135);
+  const paper = new T.Shape();
+  for (let i = 0; i < 100; i++) {
+    const t = alpha(i, 100),
+      r = i % 2 ? 0.063 : 0.086;
+    if (i === 0) paper.moveTo(r, 0);
+    else paper.lineTo(r * Math.cos(t), r * Math.sin(t));
   }
-  mark("primer", 0, 0.233);
-  cyl(metal, fx, 1.14, fz, 0.063, 0.029);
-  cyl(trim, fx, 1.166, fz, 0.058, 0.039);
-  for (const y of [1.153, 1.162, 1.171, 1.18])
-    ring(dark, fx, y, fz, 0.057, 0.005, "y");
-  cyl(dark, fx, 1.198, fz, 0.066, 0.025);
+  paper.closePath();
+  const centre = new T.Path();
+  centre.absarc(0, 0, 0.039, 0, Math.PI * 2, true);
+  paper.holes.push(centre);
+  add(
+    new T.ExtrudeGeometry(paper, {
+      depth: 0.16,
+      bevelEnabled: false,
+      curveSegments: 24,
+    }).rotateX(-Math.PI / 2),
+    0xc39553,
+    fx,
+    0.887,
+    fz,
+  );
+  for (const y of [0.885, 1.048])
+    sleeve(dark, fx, y, fz, 0.088, 0.035, 0.009, "y");
+  sleeve(metal, fx, 0.969, fz, 0.04, 0.034, 0.177, "y", 36);
+  const plate = new T.Shape();
+  plate.absarc(0, 0, 0.093, 0, Math.PI * 2, false);
+  for (let i = 0; i <= 5; i++) {
+    const r = i === 5 ? 0 : 0.059;
+    const hole = new T.Path();
+    hole.absarc(
+      r * Math.sin(alpha(i, 5)),
+      r * Math.cos(alpha(i, 5)),
+      i === 5 ? 0.023 : 0.012,
+      0,
+      Math.PI * 2,
+      true,
+    );
+    plate.holes.push(hole);
+  }
+  add(
+    new T.ExtrudeGeometry(plate, {
+      depth: 0.007,
+      bevelSize: 0.0008,
+      bevelThickness: 0.0007,
+      bevelSegments: 1,
+      curveSegments: 14,
+    }).rotateX(-Math.PI / 2),
+    bright,
+    fx,
+    1.063,
+    fz,
+  );
+  sleeve(metal, fx, 1.062, fz, 0.029, 0.023, 0.03, "y");
+  mark("gasket", 0, 0.068);
+  ring(rubber, fx, 1.079, fz, 0.082, 0.006, "y");
+  mark("head", 0, 0.167);
+  sleeve(metal, fx, 1.105, fz, 0.106, 0.024, 0.049, "y");
+  sleeve(bright, fx, 1.087, fz, 0.11, 0.02, 0.012, "y");
+  sleeve(dark, fx, 1.068, fz, 0.022, 0.014, 0.052, "y");
+  for (let i = 0; i < 8; i++) {
+    const t = alpha(i, 8);
+    add(
+      new T.BoxGeometry(0.011, 0.014, 0.051).rotateY(t),
+      metal,
+      fx + 0.08 * Math.sin(t),
+      1.131,
+      fz + 0.08 * Math.cos(t),
+    );
+  }
+  ring(metal, fx, 1.124, fz, 0.102, 0.006, "y");
+  for (const sign of sides) {
+    sleeve(metal, fx + sign * 0.105, 1.106, fz, 0.027, 0.012, 0.048, "x", 6);
+    sleeve(brass, fx + sign * 0.142, 1.106, fz, 0.016, 0.011, 0.046, "x", 32);
+    for (const dx of [0.132, 0.145, 0.157])
+      ring(bright, fx + sign * dx, 1.106, fz, 0.016, 0.002);
+  }
+  mark("support", -0.074, 0.16, -0.205);
+  box(metal, fx, 1.111, fz - 0.121, 0.216, 0.098, 0.017, 0.006);
+  for (const sign of sides) {
+    const x = fx + 0.077 * sign;
+    box(metal, x, 1.111, fz - 0.087, 0.019, 0.075, 0.066, 0.004);
+    sleeve(dark, x, 1.113, fz - 0.145, 0.017, 0.007, 0.022, "z", 6);
+    cyl(bright, x, 1.113, fz - 0.134, 0.007, 0.045, "z", 16);
+  }
+  mark("primer", 0, 0.284);
+  sleeve(metal, fx, 1.141, fz, 0.064, 0.019, 0.025, "y");
+  cyl(trim, fx, 1.166, fz, 0.052, 0.048);
+  for (let j = 0; j < 5; j++)
+    ring(rubber, fx, 1.15 + j * 0.009, fz, 0.053, 0.006, "y");
+  cyl(dark, fx, 1.197, fz, 0.064, 0.016);
+  ring(metal, fx, 1.202, fz, 0.063, 0.003, "y");
+  cyl(trim, fx, 1.208, fz, 0.058, 0.009);
+  for (let j = 1; j < 5; j++)
+    ring(rubber, fx, 1.212, fz, j * 0.011, 0.0017, "y");
   mark("ring", 0, -0.057);
   ring(rubber, fx, 0.841, fz, 0.045, 0.005, "y");
   mark("switch", 0, -0.155);
@@ -573,13 +743,22 @@ export function makeTruck() {
     [fx + 0.126, 0.847, fz],
     [fx + 0.132, 0.906, fz],
   );
+  for (let i = 0; i < 6; i++)
+    ring(metal, fx, 0.836 + i * 0.005, fz, 0.033, 0.0025, "y");
+  sleeve(trim, fx, 0.886, fz, 0.026, 0.011, 0.033, "y");
+  ring(rubber, fx, 0.89, fz, 0.025, 0.004, "y");
   mark("connector", 0.105, -0.123);
+  box(trim, fx + 0.132, 0.916, fz, 0.034, 0.049, 0.03, 0.003);
+  for (const d of [-0.007, 0.007])
+    box(bright, fx + 0.132 + d, 0.945, fz, 0.005, 0.02, 0.006);
   box(brass, fx + 0.132, 0.916, fz, 0.022, 0.04, 0.023, 0.005);
   mark("drainRing", 0, -0.213);
   ring(rubber, fx, 0.796, fz, 0.021, 0.004, "y");
   mark("drain", 0, -0.284);
   cyl(brass, fx, 0.772, fz, 0.018, 0.053);
   box(dark, fx, 0.781, fz, 0.084, 0.015, 0.021, 0.003);
+  sleeve(metal, fx, 0.744, fz, 0.012, 0.007, 0.025, "y");
+  for (const y of [0.739, 0.746]) ring(dark, fx, y, fz, 0.012, 0.002, "y");
   // The electrical pair is shown beside the filter in the isolated view.
   mark("heater", -0.202, 0.12);
   sleeve(brass, fx - 0.105, 1.101, fz + 0.04, 0.034, 0.014, 0.099, "x", 6);
@@ -631,17 +810,67 @@ export function makeTruck() {
   mark("shell");
   box(dark, 1.914, 0.529, 0, 0.643, 0.331, 1.06, 0.074);
   box(trim, 1.914, 0.531, 0, 0.673, 0.019, 1.088, 0.009);
-  mark("straps", 0, -0.371);
-  for (const z of [-0.34, 0.34])
-    pipe(
-      metal,
-      0.024,
-      [1.57, 0.636, z],
-      [1.629, 0.356, z],
-      [1.913, 0.343, z],
-      [2.199, 0.356, z],
-      [2.263, 0.634, z],
+  // Pressed beads, folded seam, two service bosses and drain flange.
+  for (const z of [-0.384, -0.245, -0.151, 0.141, 0.395]) {
+    box(dark, 1.91, 0.694, z, 0.452, 0.022, 0.045, 0.009);
+    box(dark, 1.91, 0.365, z, 0.461, 0.022, 0.045, 0.009);
+  }
+  for (const [x, z, r] of [
+    [1.915, 0, 0.104],
+    [1.835, 0.285, 0.083],
+  ]) {
+    sleeve(metal, x, 0.697, z, r, r - 0.017, 0.01, "y");
+    ring(trim, x, 0.7, z, r, 0.004, "y");
+  }
+  sleeve(dark, 2.079, 0.365, 0.145, 0.048, 0.024, 0.019, "y");
+  for (const side of sides)
+    for (let j = 0; j < 8; j++)
+      cyl(
+        metal,
+        1.914 + 0.324 * side,
+        0.546,
+        (j - 3.5) * 0.124,
+        0.005,
+        0.004,
+        "y",
+        10,
+      );
+  mark("straps", 0, -0.34);
+  function band(a: number, b: number, y: number, z: number, top: number) {
+    const path = new T.CatmullRomCurve3(
+      [
+        [a, top],
+        [a, y + 0.079],
+        [a + 0.059, y],
+        [b - 0.059, y],
+        [b, y + 0.079],
+        [b, top],
+      ].map(([x, h]) => new T.Vector3(x, h, z)),
     );
+    const cross = new T.Shape();
+    cross.moveTo(-0.036, -0.005);
+    cross.lineTo(0.036, -0.005);
+    cross.lineTo(0.036, 0.005);
+    cross.lineTo(-0.036, 0.005);
+    cross.closePath();
+    add(
+      new T.ExtrudeGeometry(cross, {
+        steps: 44,
+        bevelEnabled: false,
+        extrudePath: path,
+      }),
+      metal,
+      0,
+      0,
+      0,
+    );
+    for (const x of [a, b]) {
+      box(dark, x, top, z, 0.098, 0.016, 0.078, 0.007);
+      cyl(metal, x, top + 0.012, z, 0.017, 0.019, "y", 6);
+      cyl(bright, x, top - 0.023, z, 0.009, 0.069, "y", 18);
+    }
+  }
+  for (const z of [-0.34, 0.34]) band(1.575, 2.253, 0.348, z, 0.639);
   mark("pickup", 0, 0.341);
   cyl(metal, 1.915, 0.692, 0, 0.099, 0.029);
   for (const s of sides)
@@ -652,17 +881,48 @@ export function makeTruck() {
       [1.921, 0.726, s * 0.035],
       [1.794, 0.754, s * 0.035],
     );
+  for (let i = 0; i < 6; i++)
+    cyl(
+      dark,
+      1.915 + 0.087 * Math.sin(alpha(i, 6)),
+      0.714,
+      0.087 * Math.cos(alpha(i, 6)),
+      0.009,
+      0.013,
+      "y",
+      6,
+    );
+  for (const s of sides)
+    for (const x of [1.799, 1.817])
+      ring(bright, x, 0.754, s * 0.035, 0.013, 0.0025);
   mark("screen", -0.37, 0.117, 0.257);
   box(brass, 1.885, 0.448, 0.035, 0.177, 0.038, 0.076, 0.015);
   for (let i = -4; i < 5; i++)
     box(trim, 1.885 + 0.016 * i, 0.468, 0.035, 0.006, 0.003, 0.061, 0.001);
   cyl(metal, 1.921, 0.473, 0.035, 0.021, 0.027);
+  for (let j = -3; j <= 3; j++)
+    box(metal, 1.885, 0.47, 0.035 + j * 0.008, 0.143, 0.002, 0.0018);
   mark("filler", 0.278, 0.118, -0.304);
   pipe(trim, 0.04, [2, 0.591, 0], [2, 0.81, -0.592], [2, 1.027, -0.865]);
   cyl(metal, 2, 1.027, -0.884, 0.059, 0.046, "z");
+  sleeve(bright, 2, 1.027, -0.894, 0.061, 0.046, 0.026, "z");
+  for (let i = 0; i < 8; i++)
+    ring(rubber, 2, 0.805 + i * 0.01, -0.578 - i * 0.013, 0.042, 0.006, "z");
   mark("cap", 0.278, 0.118, -0.54);
   cyl(trim, 2, 1.027, -0.927, 0.067, 0.046, "z", 20);
   box(dark, 2, 1.027, -0.954, 0.098, 0.025, 0.026, 0.005);
+  ring(rubber, 2, 1.027, -0.909, 0.058, 0.006, "z");
+  for (let k = 0; k < 24; k++)
+    cyl(
+      dark,
+      2 + 0.066 * Math.sin(alpha(k, 24)),
+      1.027 + 0.066 * Math.cos(alpha(k, 24)),
+      -0.928,
+      0.004,
+      0.036,
+      "z",
+      9,
+    );
   mark("breather", -0.31, 0.53, -0.236);
   pipe(
     metal,
@@ -697,7 +957,12 @@ export function makeTruck() {
       [x + 0.086, y - 0.179 * scale, z],
       [x + 0.186, y - 0.22 * scale, z],
     );
-    cyl(bright, x + 0.187, y - 0.22 * scale, z, 0.036, 0.105, "z");
+    cyl(rubber, x + 0.187, y - 0.22 * scale, z, 0.036, 0.105, "z");
+    for (const s of sides) {
+      ring(trim, x + 0.187, y - 0.22 * scale, z + 0.043 * s, 0.035, 0.003, "z");
+      box(brass, x + s * 0.011, y + 0.049, z, 0.005, 0.023, 0.012);
+    }
+    cyl(brass, x + 0.013, y - 0.123 * scale, z, 0.018, 0.056, "z", 18);
   }
   mark("sender", 0.12, 0.64, 0.254);
   floatUnit(1.835, 0.701, 0.285, 1);
@@ -724,15 +989,7 @@ export function makeTruck() {
   for (let i = -2; i < 3; i++)
     box(trim, 0.77, 0.642, 0.12 * i, 0.325, 0.016, 0.033, 0.006);
   mark("subBands", -1.014, -0.423);
-  for (const z of sides)
-    pipe(
-      metal,
-      0.018,
-      [0.419, 0.621, 0.27 * z],
-      [0.535, 0.43, 0.27 * z],
-      [1.123, 0.43, 0.27 * z],
-      [1.218, 0.621, 0.27 * z],
-    );
+  for (const z of sides) band(0.441, 1.207, 0.43, z * 0.27, 0.621);
   mark("subSender", -1.014, 0.59, 0.195);
   floatUnit(0.853, 0.656, 0.17, 0.67);
   mark("subTube", -1.155, 0.403, -0.13);
@@ -762,7 +1019,7 @@ export function makeTruck() {
   const supply = 0x377d72,
     spill = 0xb5703a;
   mark("main", 0, -0.09, 0.198);
-  pipe(
+  const mainRun = pipe(
     supply,
     0.019,
     [1.794, 0.754, 0.035],
@@ -771,6 +1028,7 @@ export function makeTruck() {
     [-0.37, 0.641, 0.52],
     [-0.583, 0.838, 0.584],
   );
+  for (const t of [0.013, 0.362, 0.706, 0.988]) crimp(mainRun, t, 0.02);
   mark("inlet", 0.108, 0.198, 0.198);
   pipe(
     trim,
@@ -779,10 +1037,16 @@ export function makeTruck() {
     [-0.561, 1.046, 0.621],
     [fx + 0.15, 1.106, fz],
   );
+  sleeve(metal, fx + 0.164, 1.106, fz, 0.025, 0.019, 0.038, "x", 28);
+  sleeve(metal, -0.583, 0.843, 0.584, 0.027, 0.018, 0.036, "y", 28);
   mark("clips", 0, 0.386, 0.198);
   for (const sign of sides)
     for (const dx of [0.154, 0.166])
       ring(metal, fx + sign * dx, 1.106, fz, 0.024, 0.005);
+  for (const sign of sides) {
+    box(metal, fx + sign * 0.16, 1.128, fz, 0.021, 0.015, 0.035, 0.003);
+    cyl(bright, fx + sign * 0.16, 1.128, fz + 0.018, 0.008, 0.012, "z", 6);
+  }
   mark("clean", -0.142, 0.198, 0.198);
   pipe(
     supply,
@@ -792,11 +1056,24 @@ export function makeTruck() {
     [-1.514, 1.091, 0.52],
     [-1.57, 1.024, 0.448],
   );
+  sleeve(metal, fx - 0.158, 1.106, fz, 0.025, 0.016, 0.035, "x", 24);
+  ring(dark, -1.57, 1.045, 0.448, 0.024, 0.006, "y");
   mark("union", -0.38, 0.26, 0.198);
   sleeve(brass, -1.57, 1.023, 0.448, 0.041, 0.019, 0.067, "y", 6);
   mark("overflow", -0.379, -0.128, -0.175);
   sleeve(metal, -1.439, 1.004, 0.39, 0.043, 0.017, 0.069, "y", 6);
   sleeve(brass, -1.439, 1.034, 0.39, 0.026, 0.009, 0.023, "y");
+  for (const [id, x, y, z] of [
+    ["overflow", -1.439, 1.004, 0.39],
+    ["union", -1.57, 1.023, 0.448],
+  ] as const) {
+    if (id === "union") mark(id, -0.38, 0.26, 0.198);
+    for (const dy of [-0.026, 0.026])
+      sleeve(copper, x, y + dy, z, 0.042, 0.022, 0.007, "y", 36);
+    sleeve(dark, x, y - 0.049, z, 0.022, 0.01, 0.043, "y", 32);
+    for (let k = 0; k < 6; k++)
+      ring(bright, x, y - 0.066 + k * 0.006, z, 0.022, 0.002, "y");
+  }
   mark("bypass", -0.19, -0.19, -0.17);
   pipe(
     spill,
@@ -807,7 +1084,7 @@ export function makeTruck() {
     [-0.6, 0.787, 0.282],
   );
   mark("return", 0, -0.356, -0.192);
-  pipe(
+  const returnRun = pipe(
     spill,
     0.018,
     [-0.6, 0.787, 0.282],
@@ -816,45 +1093,108 @@ export function makeTruck() {
     [1.452, 0.576, 0.202],
     [1.794, 0.754, -0.035],
   );
+  for (const t of [0.013, 0.318, 0.584, 0.988]) crimp(returnRun, t, 0.019);
   finish("lines", 0.17, -0.659, 1.06);
-  // Six rigid routes. Endpoint positions are schematic, not a port assignment.
+  // Six indicative steel runs to the side inlets. Do not assign pump
+  // letters to cylinders. FU-16 shows a separate axial leak-off manifold.
   for (let j = 0; j < 6; j++) {
     const x = -1.75 + j * 0.16,
       py = 0.807 + j * 0.022,
-      pz = 0.41 + j * 0.017;
-    mark("line" + (j + 1), (j - 2.5) * 0.181, 0.035 * j, 0.104 * j);
+      pz = 0.41 + j * 0.017,
+      high = 1.29 + j * 0.008;
+    mark("line" + (j + 1), (j - 2.5) * 0.156, 0.033 * j, 0.081 * j);
     pipe(
-      j % 2 ? 0x74929a : 0x4a7378,
-      0.012,
-      [-1.301, py, pz],
-      [-1.172 + 0.046 * j, py + 0.072, pz],
-      [Math.min(x + 0.121, -1.065), 1.271 + j * 0.009, 0.249],
-      [x, 1.306 + j * 0.009, -0.156],
-      [x, 1.302, -0.214],
+      bright,
+      0.009,
+      [-1.3, py, pz],
+      [-1.243, py, pz],
+      [-1.125 + 0.048 * j, py + 0.096, pz],
+      [x + 0.046, high - 0.033, 0.334],
+      [x, high, 0.179],
+      [x, high, -0.194],
+      [x, high - 0.009, -0.345],
+      [x, 1.223, -0.362],
+      [x, 1.218, -0.291],
     );
-    mark("unions", 0.07, 0.43, -0.058);
-    sleeve(brass, x, 1.297, -0.214, 0.027, 0.013, 0.056, "y", 6);
-    sleeve(brass, -1.3, py, pz, 0.014, 0.009, 0.039, "x", 6);
-    mark("leakage", 0, -0.172, -0.31);
-    sleeve(spill, x, 1.249, -0.15, 0.031, 0.016, 0.029, "z");
-    if (j < 5) cyl(spill, x + 0.08, 1.249, -0.15, 0.011, 0.116, "x");
-    mark("bolts", 0, -0.505, -0.475);
-    sleeve(metal, x, 1.249, -0.114, 0.029, 0.009, 0.027, "z", 6);
-    sleeve(dark, x, 1.249, -0.166, 0.014, 0.008, 0.079, "z");
-    for (const side of sides) {
-      mark("washers", 0, side > 0 ? -0.325 : -0.052, side > 0 ? -0.389 : -0.21);
-      sleeve(brass, x, 1.249, -0.15 + side * 0.019, 0.028, 0.016, 0.006, "z");
+    for (const z of [-0.313, -0.305, -0.297])
+      ring(dark, x, 1.218, z, 0.011, 0.002, "z");
+    mark("unions", 0.064, 0.39, -0.095);
+    sleeve(dark, x, 1.218, -0.294, 0.026, 0.012, 0.045, "z", 6);
+    sleeve(bright, x, 1.218, -0.314, 0.021, 0.011, 0.012, "z", 24);
+    sleeve(metal, -1.3, py, pz, 0.014, 0.009, 0.039, "x", 6);
+    sleeve(bright, -1.277, py, pz, 0.012, 0.008, 0.013, "x", 24);
+    mark("leakage", 0, 0.227, -0.212);
+    sleeve(brass, x, 1.278, -0.214, 0.031, 0.014, 0.025, "y", 36);
+    if (j < 5)
+      pipe(
+        copper,
+        0.009,
+        [x + 0.025, 1.278, -0.214],
+        [x + 0.054, 1.278, -0.242],
+        [x + 0.106, 1.278, -0.242],
+        [x + 0.135, 1.278, -0.214],
+      );
+    mark("bolts", 0, 0.499, -0.212);
+    sleeve(metal, x, 1.308, -0.214, 0.028, 0.008, 0.024, "y", 6);
+    sleeve(dark, x, 1.269, -0.214, 0.013, 0.006, 0.058, "y", 28);
+    for (let k = 0; k < 4; k++)
+      ring(bright, x, 1.244 + k * 0.005, -0.214, 0.013, 0.0016, "y");
+    for (const s of sides) {
+      mark("washers", 0, s > 0 ? 0.344 : 0.11, -0.212);
+      sleeve(
+        copper,
+        x,
+        1.278 + s * 0.0155,
+        -0.214,
+        0.028,
+        0.014,
+        0.006,
+        "y",
+        32,
+      );
     }
+  }
+  mark("clamps", 0, 0.28, 0.354);
+  for (const k of [0, 3]) {
+    const x = -1.75 + (k + 1) * 0.16,
+      y = 1.29 + (k + 1) * 0.008;
+    for (const s of sides) {
+      box(metal, x, y + 0.016 * s, 0.142, 0.384, 0.012, 0.041, 0.003, 0.05);
+      cyl(
+        dark,
+        x + 0.081 * s,
+        y + 0.022 + 0.004 * s,
+        0.142,
+        0.013,
+        0.016,
+        "y",
+        6,
+      );
+      cyl(bright, x + 0.081 * s, y + 0.004 * s, 0.142, 0.006, 0.066, "y", 16);
+    }
+    for (let i = -1; i <= 1; i++)
+      sleeve(
+        rubber,
+        x + 0.16 * i,
+        y + 0.008 * i,
+        0.142,
+        0.014,
+        0.009,
+        0.04,
+        "z",
+        22,
+      );
   }
   mark("tail", 0.397, -0.326, -0.16);
   pipe(
     rubber,
     0.016,
-    [-0.928, 1.249, -0.15],
+    [-0.924, 1.278, -0.214],
     [-0.776, 1.21, -0.145],
     [-0.624, 1.047, 0.16],
     [-0.6, 0.787, 0.282],
   );
+  sleeve(metal, -0.92, 1.278, -0.214, 0.019, 0.013, 0.025, "x", 24);
   finish("pipes", 0.36, 1.024, 0.468);
 
   // Common-shaft turbo. Scrolls are stylised, with the two fluids routed separately.
@@ -886,20 +1226,50 @@ export function makeTruck() {
         "x",
         6,
       );
+    ring(metal, x, y + 0.147, z + 0.148, 0.052, 0.005, "z");
+    sleeve(c, x, y + 0.147, z + 0.172, 0.058, 0.039, 0.035, "z", 32);
     mark("rotor");
     cyl(dark, x, y, z, 0.097, 0.014, "x");
     for (let i = 0; i < 11; i++) {
       const t = alpha(i, 11);
-      const blade = new T.BoxGeometry(0.057, 0.082, 0.007)
-        .rotateY(0.39 * s)
-        .rotateX(t);
-      add(
-        blade,
-        bright,
-        x + s * 0.03,
-        y + 0.057 * Math.cos(t),
-        z + 0.057 * Math.sin(t),
-      );
+      // Curved vanes taper along the shaft, away from the backing disc.
+      const pos: number[] = [],
+        indices: number[] = [];
+      for (let step = 0; step <= 9; step++) {
+        const u = step / 9,
+          theta = t + s * 0.56 * u;
+        for (const edge of [0, 1]) {
+          const radius = 0.023 + edge * (0.073 - 0.052 * u * u);
+          pos.push(
+            s * (0.005 + 0.083 * u),
+            radius * Math.cos(theta),
+            radius * Math.sin(theta),
+          );
+        }
+        const k = step * 2;
+        if (step)
+          indices.push(
+            k - 2,
+            k - 1,
+            k,
+            k,
+            k - 1,
+            k + 1,
+            k,
+            k - 1,
+            k - 2,
+            k + 1,
+            k - 1,
+            k,
+          );
+      }
+      const blade = new T.BufferGeometry();
+      blade.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+      blade.setIndex(indices);
+      const faces = blade.toNonIndexed();
+      faces.computeVertexNormals();
+      blade.dispose();
+      add(faces, bright, x, y, z);
     }
   }
   cyl(brass, -1.36, 0.99, -0.527, 0.023, 0.506, "x");
@@ -942,9 +1312,22 @@ export function makeTruck() {
     [-0.792, 0.353, -0.419],
     [0.176, 0.381, -0.398],
   );
+  sleeve(dark, 0.163, 0.381, -0.398, 0.082, 0.043, 0.018, "x", 32);
+  flange(0.159, 0.381, -0.398, 0.064, 3, 0.009);
   mark("silencer");
   cyl(metal, 0.474, 0.381, -0.398, 0.138, 0.638, "x");
   for (const x of [0.175, 0.766]) ring(dark, x, 0.381, -0.398, 0.138, 0.009);
+  for (const x of [0.23, 0.724]) {
+    ring(metal, x, 0.381, -0.398, 0.139, 0.008);
+    pipe(
+      dark,
+      0.009,
+      [x, 0.5, -0.398],
+      [x, 0.539, -0.396],
+      [x + 0.041, 0.555, -0.396],
+    );
+    ring(rubber, x + 0.041, 0.565, -0.396, 0.017, 0.008, "z");
+  }
   mark("tail", 0.59, -0.06);
   pipe(
     dark,
@@ -964,13 +1347,24 @@ export function makeTruck() {
   box(metal, -1.824, 1.06, 0.663, 0.376, 0.036, 0.279, 0.009);
   for (let i = 0; i < 6; i++)
     cyl(trim, -1.975 + i * 0.061, 1.08, 0.68, 0.021, 0.015);
+  for (let i = 0; i < 6; i++)
+    box(trim, -1.975 + i * 0.061, 1.091, 0.68, 0.026, 0.006, 0.004);
   mark("posts", 0, 0.211);
   for (const s of sides)
     cyl(s > 0 ? red : trim, -1.824 + s * 0.123, 1.101, 0.746, 0.029, 0.056);
+  for (const sign of sides) {
+    const x = -1.824 + sign * 0.123;
+    sleeve(metal, x, 1.107, 0.746, 0.033, 0.021, 0.022, "y", 24);
+    box(metal, x, 1.106, 0.696, 0.037, 0.023, 0.05, 0.004);
+    cyl(bright, x, 1.122, 0.694, 0.011, 0.013, "y", 6);
+    cyl(metal, x, 1.129, 0.746, 0.019, 0.008, "y", 24);
+  }
   mark("clamp", 0, 0.358);
   box(dark, -1.824, 1.105, 0.663, 0.036, 0.029, 0.32, 0.006);
   for (const s of sides)
     cyl(metal, -1.824, 0.94, 0.663 + s * 0.16, 0.008, 0.366);
+  for (const sign of sides)
+    cyl(bright, -1.824, 1.125, 0.663 + 0.16 * sign, 0.013, 0.021, "y", 6);
   finish("battery", -1.09, 0.69, 1.042);
 
   // Offset armature and clutch axes, RM172E ST-15.
@@ -979,6 +1373,10 @@ export function makeTruck() {
   mark("field");
   sleeve(metal, -0.933, sy, sz, 0.089, 0.073, 0.252);
   for (const x of [-1.052, -0.819]) ring(dark, x, sy, sz, 0.088, 0.005);
+  for (const sign of sides) {
+    cyl(dark, -0.938, sy + 0.082 * sign, sz, 0.006, 0.288, "x", 12);
+    cyl(bright, -1.079, sy + 0.082 * sign, sz, 0.011, 0.013, "x", 6);
+  }
   mark("armature", -0.316);
   cyl(dark, -0.922, sy, sz, 0.015, 0.382, "x");
   cyl(metal, -0.936, sy, sz, 0.063, 0.166, "x");
@@ -995,6 +1393,17 @@ export function makeTruck() {
     );
   }
   cyl(brass, -1.039, sy, sz, 0.035, 0.042, "x");
+  for (let i = 0; i < 16; i++)
+    cyl(
+      copper,
+      -1.039,
+      sy + 0.034 * Math.sin(alpha(i, 16)),
+      sz + 0.034 * Math.cos(alpha(i, 16)),
+      0.004,
+      0.04,
+      "x",
+      10,
+    );
   mark("brushes", -0.585);
   sleeve(trim, -1.065, sy, sz, 0.086, 0.041, 0.026);
   cyl(dark, -1.087, sy, sz, 0.088, 0.023, "x");
@@ -1060,10 +1469,17 @@ export function makeTruck() {
       "x",
     );
   }
+  for (const sign of sides) {
+    const y = ay + sign * 0.149;
+    sleeve(metal, -1.819, y, az, 0.034, 0.014, 0.081, "x", 24);
+    box(metal, -1.819, y - sign * 0.023, az, 0.076, 0.031, 0.045, 0.005);
+  }
   mark("rotor", 0.088);
   cyl(dark, -1.812, ay, az, 0.019, 0.291, "x");
   cyl(brass, -1.806, ay, az, 0.067, 0.105, "x");
   gear(-1.806, ay, az, 0.071, 12);
+  for (const x of [-1.747, -1.732])
+    sleeve(copper, x, ay, az, 0.033, 0.018, 0.012, "x", 32);
   mark("rectifier", 0.253);
   sleeve(dark, -1.727, ay, az, 0.119, 0.041, 0.065);
   for (let i = 0; i < 6; i++) {
@@ -1111,6 +1527,13 @@ export function makeTruck() {
   mark("tanks", 0, 0.128);
   box(dark, -2.137, 1.191, 0, 0.134, 0.082, 1.146, 0.018);
   cyl(brass, -2.137, 1.241, 0.353, 0.048, 0.028);
+  for (const s of sides)
+    box(bright, -2.137, 1.244, 0.353 + 0.054 * s, 0.035, 0.014, 0.027, 0.004);
+  for (const y of [0.654, 1.164]) {
+    for (let i = 0; i < 18; i++)
+      box(metal, -2.135, y, -0.534 + i * 0.063, 0.148, 0.029, 0.019, 0.004);
+  }
+  sleeve(trim, -2.048, 1.192, -0.399, 0.046, 0.035, 0.129, "x", 32);
   mark("tanks", 0, -0.128);
   box(dark, -2.137, 0.639, 0, 0.134, 0.072, 1.146, 0.018);
   mark("fan", 0.516);
@@ -1142,6 +1565,7 @@ export function makeTruck() {
       "x",
     );
   }
+  flange(-1.984, 0.903, 0, 0.046, 4, 0.008);
   mark("water", 1.18);
   cyl(dark, -1.958, 0.903, 0, 0.089, 0.066, "x");
   cyl(metal, -1.89, 0.903, 0, 0.028, 0.086, "x");
@@ -1152,29 +1576,119 @@ export function makeTruck() {
   cyl(brass, -1.89, 1.05, 0.242, 0.015, 0.101, "x");
   finish("radiator", -0.846, 0.607, -0.52);
   mark("bell", -0.302);
-  const bell = new T.CylinderGeometry(0.169, 0.258, 0.338, 56, 1, true);
-  add(bell.rotateZ(-Math.PI / 2), dark, -0.698, 0.66, 0);
+  // A return lip, inner wall and input aperture keep the bell open from
+  // either direction. Generic housing profile shared by variant previews.
+  const bell = [
+    [0.236, -0.876],
+    [0.27, -0.876],
+    [0.273, -0.87],
+    [0.273, -0.854],
+    [0.254, -0.851],
+    [0.249, -0.801],
+    [0.231, -0.753],
+    [0.184, -0.65],
+    [0.171, -0.583],
+    [0.171, -0.552],
+    [0.187, -0.551],
+    [0.187, -0.526],
+    [0.061, -0.526],
+    [0.061, -0.548],
+    [0.15, -0.548],
+    [0.155, -0.59],
+    [0.167, -0.651],
+    [0.212, -0.758],
+    [0.229, -0.81],
+    [0.236, -0.876],
+  ].map(([r, x]) => new T.Vector2(r, x));
+  add(new T.LatheGeometry(bell, 64).rotateZ(-Math.PI / 2), metal, 0, 0.66, 0);
+  sleeve(dark, -0.554, 0.66, 0, 0.094, 0.058, 0.029);
+  sleeve(bright, -0.874, 0.66, 0, 0.264, 0.236, 0.008);
+  flange(-0.882, 0.66, 0, 0.251, 12, 0.011);
   for (let i = 0; i < 12; i++) {
-    const a = alpha(i, 12);
+    const t = alpha(i, 12);
+    const rib = new T.Shape();
+    rib.moveTo(-0.855, 0.247);
+    rib.lineTo(-0.855, 0.265);
+    rib.lineTo(-0.8, 0.258);
+    rib.lineTo(-0.549, 0.184);
+    rib.lineTo(-0.549, 0.166);
+    rib.lineTo(-0.65, 0.172);
+    rib.lineTo(-0.75, 0.222);
+    rib.closePath();
+    add(
+      new T.ExtrudeGeometry(rib, { depth: 0.013, bevelEnabled: false })
+        .translate(0, 0, -0.0065)
+        .rotateX(t),
+      metal,
+      0,
+      0.66,
+      0,
+    );
+  }
+  mark("case");
+  cyl(metal, -0.535, 0.66, 0, 0.18, 0.053, "x");
+  cyl(dark, -0.602, 0.66, 0, 0.048, 0.14, "x");
+  cyl(bright, -0.707, 0.66, 0, 0.031, 0.168, "x", 32);
+  for (let i = 0; i < 14; i++) {
+    const t = alpha(i, 14);
     cyl(
       metal,
-      -0.868,
-      0.66 + 0.25 * Math.cos(a),
-      0.25 * Math.sin(a),
-      0.012,
-      0.045,
+      -0.705,
+      0.66 + 0.031 * Math.cos(t),
+      0.031 * Math.sin(t),
+      0.0048,
+      0.126,
       "x",
       6,
     );
   }
-  mark("case");
   cyl(metal, -0.122, 0.604, 0, 0.179, 0.843, "x");
   for (let i = 0; i < 9; i++)
     cyl(dark, -0.49 + i * 0.085, 0.605, 0, 0.19, 0.019, "x");
+  for (let j = 0; j < 8; j++) {
+    const t = alpha(j, 8);
+    add(
+      new T.BoxGeometry(0.802, 0.022, 0.036).rotateX(t),
+      metal,
+      -0.122,
+      0.605 + 0.182 * Math.cos(t),
+      0.182 * Math.sin(t),
+    );
+  }
+  for (const x of [-0.526, 0.287]) {
+    cyl(dark, x, 0.605, 0, 0.203, 0.022, "x", 48);
+    flange(x, 0.605, 0, 0.189, 10, 0.01);
+  }
+  box(metal, -0.122, 0.492, 0, 0.627, 0.117, 0.319, 0.025);
+  box(dark, -0.122, 0.438, 0, 0.647, 0.021, 0.334, 0.009);
+  for (const sign of sides) {
+    for (let i = 0; i < 7; i++)
+      cyl(bright, -0.412 + i * 0.097, 0.425, sign * 0.151, 0.009, 0.02, "y", 6);
+    for (const x of [-0.36, 0.124]) {
+      cyl(metal, x, 0.587, 0.177 * sign, 0.032, 0.057, "z", 16);
+      cyl(bright, x, 0.587, 0.212 * sign, 0.02, 0.02, "z", 6);
+    }
+  }
   mark("transfer", 0.416);
   box(trim, 0.412, 0.555, 0.054, 0.331, 0.39, 0.467, 0.04);
   for (const s of sides)
     cyl(metal, 0.412 + s * 0.179, 0.515, 0.08, 0.096, 0.065, "x");
+  for (const sign of sides) {
+    flange(0.412 + sign * 0.215, 0.515, 0.08, 0.077, 6, 0.01);
+    sleeve(
+      bright,
+      0.412 + sign * 0.219,
+      0.515,
+      0.08,
+      0.057,
+      0.032,
+      0.037,
+      "x",
+      36,
+    );
+  }
+  for (let i = -2; i < 3; i++)
+    box(dark, 0.412 + i * 0.048, 0.555, 0.289, 0.013, 0.327, 0.022, 0.005);
   finish("gearbox", 0.352, 0.496, 0.303);
   return assemblies;
 }

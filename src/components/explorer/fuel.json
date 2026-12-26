@@ -1237,6 +1237,7 @@
       "name": "Restricted element",
       "parts": [
         "filter.can",
+        "filter.media",
         "filter.head",
         "filter.primer",
         "lines.inlet"
@@ -1660,6 +1661,34 @@
       "pumpModes": [
         "holder-leak"
       ]
+    },
+    {
+      "id": "pipe-support",
+      "name": "Pipe support loose or rubbing",
+      "parts": [
+        "pipes.line1",
+        "pipes.line2",
+        "pipes.line3",
+        "pipes.line4",
+        "pipes.line5",
+        "pipes.line6",
+        "pipes.clamps"
+      ],
+      "observations": [
+        "noise",
+        "leak",
+        "service"
+      ],
+      "direct": [
+        "pipe"
+      ],
+      "alternatives": [
+        "order",
+        "leakoff"
+      ],
+      "supports": "Wear at a support or a displaced isolator warrants following that pipe to both unions.",
+      "alternative": "Confirm the clamp layout and rule out a leak from the adjacent return pipe. Inspect only with the system depressurised.",
+      "pumpModes": []
     },
     {
       "id": "crossed",

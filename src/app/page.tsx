@@ -33,7 +33,8 @@ export default async function HomePage({
         initial={assembly}
         openAssembly={!!assembly}
         initialComponent={component}
-        startAssembled={assembly === "pump" && query.view === "assembled"}
+        startAssembled={!!assembly && query.view === "assembled"}
+        startSection={assembly === "injectors" && query.view === "cutaway"}
       />
     </>
   );

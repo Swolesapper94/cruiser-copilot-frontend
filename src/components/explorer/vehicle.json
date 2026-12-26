@@ -287,6 +287,14 @@
         "target": "tank.pickup"
       },
       {
+        "relation": "Houses",
+        "target": "injectors.spring"
+      },
+      {
+        "relation": "Locates",
+        "target": "injectors.adjust"
+      },
+      {
         "relation": "Accepts",
         "target": "injectors.nut"
       },
@@ -327,6 +335,10 @@
       {
         "relation": "Draws from",
         "target": "tank.pickup"
+      },
+      {
+        "relation": "Routes fuel through",
+        "target": "filter.media"
       },
       {
         "relation": "Secured by",
@@ -441,6 +453,10 @@
       {
         "relation": "Retained by",
         "target": "injectors.nut"
+      },
+      {
+        "relation": "Indexed by",
+        "target": "injectors.dowels"
       },
       {
         "relation": "Guides",
@@ -657,6 +673,36 @@
       {
         "relation": "Secured by",
         "target": "pipes.unions"
+      },
+      {
+        "relation": "Supported by",
+        "target": "pipes.clamps"
+      }
+    ],
+    "pipes.clamps": [
+      {
+        "relation": "Support",
+        "target": "pipes.line1"
+      },
+      {
+        "relation": "Support",
+        "target": "pipes.line2"
+      },
+      {
+        "relation": "Support",
+        "target": "pipes.line3"
+      },
+      {
+        "relation": "Support",
+        "target": "pipes.line4"
+      },
+      {
+        "relation": "Support",
+        "target": "pipes.line5"
+      },
+      {
+        "relation": "Support",
+        "target": "pipes.line6"
       }
     ],
     "pipes.line2": [
@@ -671,6 +717,10 @@
       {
         "relation": "Secured by",
         "target": "pipes.unions"
+      },
+      {
+        "relation": "Supported by",
+        "target": "pipes.clamps"
       }
     ],
     "pipes.line3": [
@@ -685,6 +735,10 @@
       {
         "relation": "Secured by",
         "target": "pipes.unions"
+      },
+      {
+        "relation": "Supported by",
+        "target": "pipes.clamps"
       }
     ],
     "pipes.line4": [
@@ -699,6 +753,10 @@
       {
         "relation": "Secured by",
         "target": "pipes.unions"
+      },
+      {
+        "relation": "Supported by",
+        "target": "pipes.clamps"
       }
     ],
     "pipes.line5": [
@@ -713,6 +771,10 @@
       {
         "relation": "Secured by",
         "target": "pipes.unions"
+      },
+      {
+        "relation": "Supported by",
+        "target": "pipes.clamps"
       }
     ],
     "pipes.line6": [
@@ -727,6 +789,10 @@
       {
         "relation": "Secured by",
         "target": "pipes.unions"
+      },
+      {
+        "relation": "Supported by",
+        "target": "pipes.clamps"
       }
     ],
     "pipes.washers": [
@@ -845,6 +911,10 @@
       {
         "relation": "Sealed by",
         "target": "filter.gasket"
+      },
+      {
+        "relation": "Contains",
+        "target": "filter.media"
       },
       {
         "relation": "Seals against",
@@ -1428,6 +1498,10 @@
       },
       {
         "relation": "Carry",
+        "target": "cabin.rearBumper"
+      },
+      {
+        "relation": "Carry",
         "target": "tank.straps"
       },
       {
@@ -1462,6 +1536,30 @@
       },
       {
         "relation": "Locates",
+        "target": "cabin.frontDoors"
+      },
+      {
+        "relation": "Locates",
+        "target": "cabin.rearDoors"
+      },
+      {
+        "relation": "Carries",
+        "target": "cabin.backDoor"
+      },
+      {
+        "relation": "Carries",
+        "target": "cabin.fenders"
+      },
+      {
+        "relation": "Locates",
+        "target": "cabin.seats"
+      },
+      {
+        "relation": "Houses",
+        "target": "cabin.dashboard"
+      },
+      {
+        "relation": "Locates",
         "target": "cabin.glass"
       },
       {
@@ -1471,6 +1569,112 @@
       {
         "relation": "Carries",
         "target": "cabin.lights"
+      }
+    ],
+    "cabin.rearBumper": [
+      {
+        "relation": "Secured to",
+        "target": "chassis.rails"
+      },
+      {
+        "relation": "Sits below",
+        "target": "cabin.backDoor"
+      }
+    ],
+    "cabin.fenders": [
+      {
+        "relation": "Flank",
+        "target": "bonnet.panel"
+      },
+      {
+        "relation": "Attached to",
+        "target": "cabin.shell"
+      },
+      {
+        "relation": "Border",
+        "target": "cabin.arches"
+      }
+    ],
+    "bonnet.panel": [
+      {
+        "relation": "Between",
+        "target": "cabin.fenders"
+      },
+      {
+        "relation": "Stiffened by",
+        "target": "bonnet.ribs"
+      },
+      {
+        "relation": "Pivots on",
+        "target": "bonnet.hinges"
+      },
+      {
+        "relation": "Secured by",
+        "target": "bonnet.latch"
+      }
+    ],
+    "cabin.arches": [
+      {
+        "relation": "Surround",
+        "target": "wheels.tyre"
+      },
+      {
+        "relation": "Follow",
+        "target": "cabin.fenders"
+      }
+    ],
+    "wheels.tyre": [
+      {
+        "relation": "Moves within",
+        "target": "cabin.arches"
+      },
+      {
+        "relation": "Seats on",
+        "target": "wheels.rim"
+      }
+    ],
+    "cabin.dashboard": [
+      {
+        "relation": "Surrounds",
+        "target": "steering.column"
+      },
+      {
+        "relation": "Mounted to",
+        "target": "cabin.shell"
+      }
+    ],
+    "steering.column": [
+      {
+        "relation": "Passes through",
+        "target": "cabin.dashboard"
+      },
+      {
+        "relation": "Passes through",
+        "target": "cabin.shell"
+      },
+      {
+        "relation": "Turned by",
+        "target": "steering.wheel"
+      },
+      {
+        "relation": "Drives",
+        "target": "steering.gear"
+      }
+    ],
+    "grille.indicators": [
+      {
+        "relation": "Fitted beside",
+        "target": "grille.lights"
+      }
+    ],
+    "grille.lights": [
+      {
+        "relation": "Flanked by",
+        "target": "grille.indicators"
+      },
+      {
+        "relation": "Flank",
+        "target": "grille.frame"
       }
     ],
     "chassis.members": [
@@ -1505,20 +1709,6 @@
       {
         "relation": "Secure",
         "target": "tank.shell"
-      }
-    ],
-    "steering.column": [
-      {
-        "relation": "Passes through",
-        "target": "cabin.shell"
-      },
-      {
-        "relation": "Turned by",
-        "target": "steering.wheel"
-      },
-      {
-        "relation": "Drives",
-        "target": "steering.gear"
       }
     ],
     "bonnet.hinges": [
@@ -1575,17 +1765,49 @@
         "target": "engine.head"
       }
     ],
-    "injectors.needle": [
+    "injectors.spring": [
       {
-        "relation": "Slides in",
-        "target": "injectors.nozzle"
+        "relation": "Housed in",
+        "target": "injectors.holder"
+      },
+      {
+        "relation": "Acts through",
+        "target": "injectors.pin"
+      },
+      {
+        "relation": "Preloaded by",
+        "target": "injectors.shim"
+      }
+    ],
+    "injectors.adjust": [
+      {
+        "relation": "Seats in",
+        "target": "injectors.holder"
+      },
+      {
+        "relation": "Positions",
+        "target": "injectors.capsule"
+      }
+    ],
+    "injectors.pin": [
+      {
+        "relation": "Passes through",
+        "target": "injectors.distance"
+      },
+      {
+        "relation": "Loads",
+        "target": "injectors.needle"
       },
       {
         "relation": "Loaded by",
-        "target": "injectors.pin"
+        "target": "injectors.spring"
       }
     ],
     "injectors.distance": [
+      {
+        "relation": "Guides",
+        "target": "injectors.pin"
+      },
       {
         "relation": "Locates",
         "target": "injectors.nozzle"
@@ -1598,6 +1820,10 @@
     "injectors.dowels": [
       {
         "relation": "Align",
+        "target": "injectors.nozzle"
+      },
+      {
+        "relation": "Align",
         "target": "injectors.distance"
       },
       {
@@ -1605,24 +1831,14 @@
         "target": "injectors.holder"
       }
     ],
-    "injectors.pin": [
+    "injectors.needle": [
       {
-        "relation": "Loads",
-        "target": "injectors.needle"
+        "relation": "Slides in",
+        "target": "injectors.nozzle"
       },
       {
         "relation": "Loaded by",
-        "target": "injectors.spring"
-      }
-    ],
-    "injectors.spring": [
-      {
-        "relation": "Acts through",
         "target": "injectors.pin"
-      },
-      {
-        "relation": "Preloaded by",
-        "target": "injectors.shim"
       }
     ],
     "injectors.shim": [
@@ -1635,16 +1851,20 @@
         "target": "injectors.capsule"
       }
     ],
-    "injectors.adjust": [
-      {
-        "relation": "Positions",
-        "target": "injectors.capsule"
-      }
-    ],
     "injectors.seal": [
       {
         "relation": "Seals",
         "target": "injectors.holder"
+      }
+    ],
+    "filter.media": [
+      {
+        "relation": "Contained in",
+        "target": "filter.can"
+      },
+      {
+        "relation": "Filters flow through",
+        "target": "filter.head"
       }
     ],
     "filter.support": [
@@ -1911,12 +2131,6 @@
         "target": "axles.rear"
       }
     ],
-    "wheels.tyre": [
-      {
-        "relation": "Seats on",
-        "target": "wheels.rim"
-      }
-    ],
     "wheels.rim": [
       {
         "relation": "Carries",
@@ -1989,10 +2203,118 @@
         "target": "cabin.shell"
       }
     ],
+    "cabin.frontDoors": [
+      {
+        "relation": "Hung on",
+        "target": "cabin.shell"
+      },
+      {
+        "relation": "Carry",
+        "target": "cabin.handles"
+      },
+      {
+        "relation": "Carry",
+        "target": "cabin.mirrors"
+      },
+      {
+        "relation": "Locate",
+        "target": "cabin.glass"
+      },
+      {
+        "relation": "Reached via",
+        "target": "cabin.steps"
+      }
+    ],
+    "cabin.rearDoors": [
+      {
+        "relation": "Hung on",
+        "target": "cabin.shell"
+      },
+      {
+        "relation": "Carry",
+        "target": "cabin.handles"
+      },
+      {
+        "relation": "Locate",
+        "target": "cabin.glass"
+      },
+      {
+        "relation": "Reached via",
+        "target": "cabin.steps"
+      }
+    ],
+    "cabin.backDoor": [
+      {
+        "relation": "Mounted on",
+        "target": "cabin.shell"
+      },
+      {
+        "relation": "Frames",
+        "target": "cabin.glass"
+      },
+      {
+        "relation": "Above",
+        "target": "cabin.rearBumper"
+      }
+    ],
+    "cabin.handles": [
+      {
+        "relation": "Operate",
+        "target": "cabin.frontDoors"
+      },
+      {
+        "relation": "Operate",
+        "target": "cabin.rearDoors"
+      }
+    ],
+    "cabin.mirrors": [
+      {
+        "relation": "Mounted on",
+        "target": "cabin.frontDoors"
+      }
+    ],
     "cabin.glass": [
+      {
+        "relation": "Moves in",
+        "target": "cabin.frontDoors"
+      },
+      {
+        "relation": "Moves in",
+        "target": "cabin.rearDoors"
+      },
+      {
+        "relation": "Mounted in",
+        "target": "cabin.backDoor"
+      },
+      {
+        "relation": "Cleared by",
+        "target": "cabin.wipers"
+      },
       {
         "relation": "Located by",
         "target": "cabin.shell"
+      }
+    ],
+    "cabin.wipers": [
+      {
+        "relation": "Sweep",
+        "target": "cabin.glass"
+      }
+    ],
+    "cabin.seats": [
+      {
+        "relation": "Anchored to",
+        "target": "cabin.shell"
+      }
+    ],
+    "cabin.steps": [
+      {
+        "relation": "Provide access to",
+        "target": "cabin.rearDoors"
+      },
+      {
+        "relation": "Provide access to",
+        "target": "cabin.frontDoors"
       }
     ],
     "cabin.trim": [
@@ -2007,30 +2329,10 @@
         "target": "cabin.shell"
       }
     ],
-    "bonnet.panel": [
-      {
-        "relation": "Stiffened by",
-        "target": "bonnet.ribs"
-      },
-      {
-        "relation": "Pivots on",
-        "target": "bonnet.hinges"
-      },
-      {
-        "relation": "Secured by",
-        "target": "bonnet.latch"
-      }
-    ],
     "bonnet.ribs": [
       {
         "relation": "Reinforce",
         "target": "bonnet.panel"
-      }
-    ],
-    "grille.lights": [
-      {
-        "relation": "Flank",
-        "target": "grille.frame"
       }
     ],
     "pump": [
@@ -2331,6 +2633,10 @@
       {
         "relation": "Carries",
         "target": "brakes"
+      },
+      {
+        "relation": "Moves within",
+        "target": "cabin"
       }
     ],
     "steering": [
@@ -2387,11 +2693,15 @@
       {
         "relation": "Carries",
         "target": "bonnet"
+      },
+      {
+        "relation": "Surround",
+        "target": "wheels"
       }
     ],
     "bonnet": [
       {
-        "relation": "Attach to",
+        "relation": "Between",
         "target": "cabin"
       },
       {
@@ -2850,6 +3160,11 @@
           "role": "Dedicated delivery to cylinder 6. Preserve the actual routing and cylinder identity."
         },
         {
+          "id": "clamps",
+          "name": "Injection pipe clamps",
+          "role": "Support the rigid pipe runs against vibration. Catalogue callouts 23741 and 23742 identify different clamp families. Check the actual routing and locations."
+        },
+        {
           "id": "unions",
           "name": "Pipe union nuts",
           "role": "Seat the high-pressure pipes at the pump and nozzle ends."
@@ -2926,6 +3241,11 @@
           "id": "head",
           "name": "Filter head",
           "role": "Routes incoming and filtered fuel through separate galleries."
+        },
+        {
+          "id": "media",
+          "name": "Filter media",
+          "role": "Pleated medium shown inside the spin-on element for explanation. Service the element as a unit. The internal layout varies by supplier."
         },
         {
           "id": "can",
@@ -3683,7 +4003,7 @@
     },
     "cabin": {
       "name": "Body shell",
-      "scope": "Exterior envelope and closures. This view omits the interior and crash structure.",
+      "scope": "Body panels, closures, glass, fittings and representative cabin trim. Confirm door, seat, mirror and lamp variations on the vehicle.",
       "sources": [
         {
           "manual": "RM184E",
@@ -3719,8 +4039,68 @@
         },
         {
           "id": "trim",
-          "name": "Trim & mirrors",
-          "role": "Exterior fittings on the side panels."
+          "name": "Body trim",
+          "role": "Side strips and exterior finishing pieces."
+        },
+        {
+          "id": "fenders",
+          "name": "Front fenders",
+          "role": "Outer panels surrounding the front wheel openings."
+        },
+        {
+          "id": "arches",
+          "name": "Wheel arch trim",
+          "role": "Protects the wheel openings and carries the rear splash flaps in this view."
+        },
+        {
+          "id": "frontDoors",
+          "name": "Front door panels",
+          "role": "Pair of front outer door panels. Glazing and handles separate for inspection."
+        },
+        {
+          "id": "rearDoors",
+          "name": "Rear door panels",
+          "role": "Second row outer panels shaped around the rear wheel arches."
+        },
+        {
+          "id": "backDoor",
+          "name": "Back door",
+          "role": "Representative rear closure. Verify the fitted split tailgate or door arrangement."
+        },
+        {
+          "id": "handles",
+          "name": "Door handles",
+          "role": "External handles and bezels for the side doors."
+        },
+        {
+          "id": "mirrors",
+          "name": "Mirrors",
+          "role": "Door-mounted exterior mirrors and the cabin mirror. Mounts vary by market."
+        },
+        {
+          "id": "wipers",
+          "name": "Wiper arms & blades",
+          "role": "Front and rear screen wiping assemblies."
+        },
+        {
+          "id": "steps",
+          "name": "Side steps",
+          "role": "Illustrative running boards and their mounting brackets."
+        },
+        {
+          "id": "rearBumper",
+          "name": "Rear bumper",
+          "role": "Protective rear beam and step. Verify accessories before ordering."
+        },
+        {
+          "id": "dashboard",
+          "name": "Dashboard",
+          "role": "Instrument panel and top vents. Instrument layout depends on the market."
+        },
+        {
+          "id": "seats",
+          "name": "Seats & head restraints",
+          "role": "First and second row seating, representative upholstery and seat rails."
         },
         {
           "id": "lights",
@@ -3786,6 +4166,11 @@
           "id": "lights",
           "name": "Front lamps",
           "role": "Headlights and turn signals define the outboard corners."
+        },
+        {
+          "id": "indicators",
+          "name": "Front turn signals",
+          "role": "Amber signal lenses and housings. Fascia arrangements differ by year."
         },
         {
           "id": "bumper",

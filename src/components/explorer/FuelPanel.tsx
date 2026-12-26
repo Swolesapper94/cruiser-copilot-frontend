@@ -10,6 +10,7 @@ import type { PumpDiagnostics } from "../../types/pump";
 import { PumpAtlas } from "./PumpAtlas";
 import { destination, systems } from "./graph";
 import { PartIcon, type Follow } from "./Connections";
+import { injectorCandidates } from "./catalogue";
 import fuel from "./fuel.json";
 import {
   available,
@@ -69,6 +70,7 @@ export function FuelPanel({
   const [tab, view] = useState<"modes" | "tests" | "options" | "flow">("modes");
   const previousTab = useRef<typeof tab>("modes");
   const period = holderWindow(profile);
+  const candidate = injectorCandidates(profile);
   const [scope, focus] = useState(target);
   const [query, search] = useState("");
   const [symptom, narrow] = useState("");
@@ -149,10 +151,19 @@ export function FuelPanel({
     ) ?? [];
   const limited = scope && destination(scope).name;
   const localCount = modes.filter((m) => matches(m, target)).length;
-  function show(next: typeof tab) {
+  // Use the graph's direct checks. Alternatives stay in the diagnostic
+  // panel, where the evidence for competing explanations is visible.
+  const direct = target.includes(".")
+    ? [
+        ...new Set(
+          modes.filter((m) => matches(m, target)).flatMap((m) => m.direct),
+        ),
+      ].filter(valid)
+    : [];
+  function show(next: typeof tab, checkId = "") {
     previousTab.current = "modes";
     view(next);
-    pick("");
+    pick(checkId);
     search("");
     narrow("");
     focus(localCount ? target : "");
@@ -216,6 +227,18 @@ export function FuelPanel({
           <SlidersHorizontal size={14} /> Variants {versions.length || ""}
         </button>
       </div>
+      {direct.length > 0 && (
+        <div className={s.quick}>
+          <h4>Linked checks</h4>
+          {direct.map((id) => (
+            <button key={id} onClick={() => show("tests", id)}>
+              <span>{checks[id].name}</span>
+              <small>{checks[id].sources[0].printedPage}</small>
+              <ArrowRight size={13} />
+            </button>
+          ))}
+        </div>
+      )}
       {requirements(target).length > 0 && (
         <p className={s.conditional}>
           Conditional · {restriction(profile, requirements(target)).label}
@@ -388,6 +411,24 @@ export function FuelPanel({
                       chassis, market, gearbox and build month. Do not
                       extrapolate beyond the listed dates.
                     </p>
+                  )}
+                  {candidate && (
+                    <div className={s.candidates}>
+                      <strong>Japan · Catalogue candidates</strong>
+                      <p>
+                        Holder set <b>{candidate.holder}</b>
+                      </p>
+                      <p>
+                        Capsule <b>{candidate.capsule}</b>
+                      </p>
+                      <p>
+                        Nozzle seat <b>{candidate.seat}</b>
+                      </p>
+                      <small>
+                        Reference only. Fitted parts, supersessions and
+                        calibration require independent confirmation.
+                      </small>
+                    </div>
                   )}
                   {period && (
                     <div className={s.chips}>

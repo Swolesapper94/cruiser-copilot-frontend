@@ -3,6 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { available, requirements, restriction, type Profile } from "./fuelBook";
 import { contactShading } from "./occlusion";
 import { contactMap, studioEnvironment } from "./studio";
+import { makeInjector } from "./injectorModel";
 import { makeTruck } from "./model";
 import styles from "./explorer.module.css";
 import { makePump } from "./pumpModel";
@@ -14,7 +15,7 @@ export function scene(
   choose: (p: Part) => void,
   pickComponent: (id: string) => void,
 ) {
-  const items = makeTruck();
+  const items = makeTruck(false);
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
 
   const canvas = renderer.domElement;
@@ -65,6 +66,22 @@ export function scene(
   }
   const shading = contactShading(renderer, world);
   for (const { mesh } of truckTracks) shading.include(mesh);
+  // Keep both expensive injector sections out of the whole-truck build.
+  const variants = new Map<boolean, ReturnType<typeof makeInjector>>();
+  let section = false;
+  function loadInjector(cut: boolean) {
+    if (variants.has(cut)) return;
+    const parts = makeInjector(cut);
+    variants.set(cut, parts);
+    for (const { mesh } of parts) {
+      mesh.userData.section = cut;
+      mesh.castShadow = true;
+      shading.include(mesh);
+      world.add(mesh);
+    }
+    truckTracks.push(...parts);
+    items.get("injectors")!.tracks.push(...parts);
+  }
   function pumpLevel(detail: boolean) {
     const model = makePump(detail);
     for (const { mesh } of model.tracks) {
@@ -107,8 +124,8 @@ export function scene(
   }
   const guide = new T.Line(
     new T.BufferGeometry().setFromPoints([
-      new T.Vector3(-5.8, 0, 0),
-      new T.Vector3(4.2, 0, 0),
+      new T.Vector3(-6.72, 0, 0),
+      new T.Vector3(3.77, 0, 0),
     ]),
     new T.LineDashedMaterial({
       color: 0x72918b,
@@ -337,7 +354,11 @@ export function scene(
           ? new T.Vector3(8.25, 4.45, 10)
           : new T.Vector3(6.55, 4.8, 10)
         : solo && selected === "injectors"
-          ? new T.Vector3(-9, 8, 10)
+          ? section
+            ? new T.Vector3(-0.65, 1, 10)
+            : focus
+              ? new T.Vector3(-8, 5.4, 10)
+              : new T.Vector3(-5.7, 5.35, 10)
           : solo && (selected === "wheels" || selected === "brakes")
             ? new T.Vector3(-12, 4, 4.3)
             : solo && selected === "radiator"
@@ -361,11 +382,16 @@ export function scene(
     closeup: boolean,
     profile: Profile = {},
     touring = true,
+    cutaway = false,
   ) {
+    const cut = isolate && id === "injectors" && !closeup && cutaway;
     const changed =
+      section !== cut ||
       solo !== isolate ||
       (isolate && selected !== id) ||
       (!isolate && amount < 0.05 !== percent < 5);
+    section = cut;
+    if (isolate && id === "injectors") loadInjector(section);
     const wasFocus = focus;
     selected = id;
     solo = isolate && !!id;
@@ -378,6 +404,8 @@ export function scene(
       for (const { mesh, travel, view, kit } of tracks) {
         const node = key + "." + mesh.name;
         mesh.visible =
+          (mesh.userData.section === undefined ||
+            mesh.userData.section === section) &&
           (!kit || kit === (touring ? "touring" : "standard")) &&
           available(profile, node) &&
           (solo
