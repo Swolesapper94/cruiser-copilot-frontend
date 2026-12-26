@@ -1,5 +1,6 @@
 import * as T from "three";
 import { applyFinish, finishes, hardware } from "./surfaces";
+import { makeHead } from "./headModel";
 import { makeInjector } from "./injectorModel";
 import { coachwork } from "./coachwork";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -19,7 +20,7 @@ export type Track = {
   travel: T.Vector3;
   view: "both" | "truck" | "detail";
 };
-export function makeTruck(includeInjector = true) {
+export function makeTruck(includeDetails = true) {
   const brass = 0xc58d48,
     copper = 0xc17c49;
   const assemblies = new Map<Part, { tracks: Track[]; offset: T.Vector3 }>();
@@ -583,6 +584,16 @@ export function makeTruck(includeInjector = true) {
   for (let j = 0; j < 8; j++)
     box(dark, -1.726 + j * 0.092, 0.482, 0, 0.036, 0.022, 0.395, 0.009);
   finish("engine", -0.12, 0.65, 0);
+  // Lightweight installed cam under the top cover. The enlarged drawing
+  // uses its own units and is created only after opening the head.
+  mark("cam", 0, 0, 0, "truck");
+  cyl(dark, -1.35, 1.129, 0, 0.018, 0.983, "x", 18);
+  for (let j = 0; j < 12; j++)
+    cyl(metal, -1.79 + j * 0.08, 1.135, 0, 0.028, 0.039, "x", 16);
+  for (let j = 0; j < 7; j++)
+    box(metal, -1.83 + j * 0.16, 1.153, 0, 0.036, 0.035, 0.125, 0.009);
+  finish("valvetrain", -0.08, 1.255, 0.135);
+  if (includeDetails) assemblies.get("valvetrain")!.tracks.push(...makeHead());
   // Six installed injectors, then a single enlarged axial stack per RM172E
   // FU-18. Mated parts are spaced independently to expose nested features.
   mark("holder", 0, 0, 0, "truck");
@@ -597,7 +608,7 @@ export function makeTruck(includeInjector = true) {
     cyl(bright, x, 1.177, -0.299, 0.015, 0.022, "y", 6);
   }
   finish("injectors", -0.2, 1.583, -0.327);
-  if (includeInjector)
+  if (includeDetails)
     assemblies.get("injectors")!.tracks.push(...makeInjector());
   mark("rail", 0, 0.153);
   box(metal, -1.35, 1.161, 0.311, 0.837, 0.012, 0.035);
@@ -1277,7 +1288,129 @@ export function makeTruck(includeInjector = true) {
   sleeve(dark, -1.36, 0.99, -0.527, 0.089, 0.028, 0.2);
   for (const s of sides)
     ring(metal, -1.36 + s * 0.089, 0.99, -0.527, 0.094, 0.012);
-  mark("intake", -0.392, 0.308);
+  // Feed flange and the two short tubes on the water side, TC-9.
+  for (const dx of [-0.051, 0.051]) {
+    sleeve(metal, -1.36 + dx, 0.99, -0.526, 0.104, 0.087, 0.024, "x", 32);
+    cyl(bright, -1.36 + dx, 0.99, -0.421, 0.013, 0.038, "z", 6);
+  }
+  mark("manifold", 0, 0.441, 0.248);
+  const hot = 0x835841;
+  pipe(
+    hot,
+    0.046,
+    [-1.76, 1.176, -0.339],
+    [-1.527, 1.195, -0.351],
+    [-1.209, 1.178, -0.349],
+    [-0.948, 1.16, -0.34],
+  );
+  for (let i = 0; i < 6; i++) {
+    const x = -1.75 + i * 0.16;
+    box(hot, x, 1.062, -0.295, 0.141, 0.109, 0.026, 0.012);
+    sleeve(dark, x, 1.061, -0.277, 0.042, 0.031, 0.014, "z", 22);
+    for (const sign of sides)
+      cyl(metal, x + sign * 0.055, 1.062, -0.315, 0.011, 0.022, "z", 6);
+    pipe(
+      hot,
+      0.037,
+      [x, 1.061, -0.296],
+      [x, 1.078, -0.337],
+      [x, 1.114, -0.349],
+      [x, 1.163 + 0.016 * Math.sin(i * 0.7), -0.342],
+    );
+  }
+  sleeve(hot, -1.207, 1.151, -0.36, 0.076, 0.035, 0.041, "z", 8);
+  mark("elbow", 0.783, -0.051, 0.086);
+  sleeve(hot, -1.016, 0.99, -0.527, 0.114, 0.062, 0.039);
+  flange(-0.992, 0.99, -0.527, 0.094, 4, 0.011);
+  pipe(
+    hot,
+    0.062,
+    [-1.017, 0.99, -0.527],
+    [-0.955, 0.976, -0.522],
+    [-0.918, 0.923, -0.52],
+    [-0.895, 0.835, -0.511],
+  );
+  sleeve(metal, -0.895, 0.841, -0.511, 0.097, 0.049, 0.03, "y", 28);
+  for (let i = 0; i < 3; i++)
+    cyl(
+      dark,
+      -0.895 + 0.078 * Math.sin(alpha(i, 3)),
+      0.84,
+      -0.511 + 0.078 * Math.cos(alpha(i, 3)),
+      0.009,
+      0.051,
+      "y",
+      6,
+    );
+  mark("actuator", -0.292, -0.374, 0.239);
+  // Diaphragm can, rolled rim, rod and clevis facing the turbine lever.
+  cyl(metal, -1.513, 0.861, -0.386, 0.069, 0.171, "x", 32);
+  for (const x of [-1.59, -1.484, -1.468, -1.431])
+    ring(bright, x, 0.861, -0.386, 0.068, 0.005);
+  cyl(dark, -1.423, 0.861, -0.386, 0.046, 0.025, "x", 28);
+  cyl(bright, -1.302, 0.861, -0.386, 0.009, 0.228, "x", 18);
+  cyl(metal, -1.241, 0.861, -0.386, 0.016, 0.033, "x", 6);
+  box(metal, -1.199, 0.862, -0.386, 0.056, 0.029, 0.022, 0.007);
+  sleeve(dark, -1.2, 0.861, -0.378, 0.018, 0.008, 0.017, "z", 20);
+  box(dark, -1.477, 0.907, -0.44, 0.024, 0.122, 0.103, 0.006);
+  mark("signal", -0.643, -0.311, 0.113);
+  const signal = pipe(
+    rubber,
+    0.009,
+    [-1.596, 0.861, -0.386],
+    [-1.652, 0.878, -0.39],
+    [-1.636, 1.019, -0.415],
+    [-1.562, 1.112, -0.432],
+  );
+  crimp(signal, 0.058, 0.01);
+  crimp(signal, 0.947, 0.01);
+  mark("gate", 0.394, -0.426, 0.156);
+  cyl(0x835841, -1.199, 0.963, -0.402, 0.028, 0.086, "z", 20);
+  box(dark, -1.199, 0.911, -0.388, 0.026, 0.11, 0.014, 0.005);
+  cyl(bright, -1.199, 0.861, -0.386, 0.009, 0.039, "z", 14);
+  pipe(
+    dark,
+    0.011,
+    [-1.199, 0.966, -0.426],
+    [-1.151, 0.969, -0.457],
+    [-1.097, 0.964, -0.468],
+  );
+  cyl(hot, -1.092, 0.965, -0.468, 0.035, 0.015, "x", 24);
+  mark("shield", 0.193, 0.664, -0.142);
+  // Formed partial shields leave the exhaust and oil paths visible.
+  const skin = new T.CylinderGeometry(
+    0.205,
+    0.205,
+    0.271,
+    36,
+    1,
+    true,
+    0.31,
+    2.31,
+  ).rotateZ(Math.PI / 2);
+  add(skin, metal, -1.191, 0.99, -0.527);
+  add(
+    new T.CylinderGeometry(0.202, 0.202, 0.271, 36, 1, true, 0.31, 2.31)
+      .scale(-1, 1, 1)
+      .rotateZ(-Math.PI / 2),
+    dark,
+    -1.191,
+    0.99,
+    -0.527,
+  );
+  box(metal, -1.357, 1.254, -0.361, 0.961, 0.018, 0.123, 0.008);
+  for (let j = 0; j < 6; j++)
+    box(bright, -1.718 + j * 0.145, 1.263, -0.361, 0.027, 0.012, 0.096, 0.006);
+  for (const x of [-1.756, -1.339, -0.953])
+    cyl(dark, x, 1.274, -0.361, 0.014, 0.023, "y", 6);
+  mark("stay", 0.199, -0.497, -0.292);
+  box(dark, -1.281, 0.822, -0.512, 0.048, 0.267, 0.049, 0.012, -0.326);
+  for (const [x, y] of [
+    [-1.322, 0.699],
+    [-1.24, 0.941],
+  ])
+    sleeve(metal, x, y, -0.512, 0.039, 0.017, 0.054, "z", 28);
+  mark("intake", -0.425, 0.328, 0.218);
   pipe(
     dark,
     0.052,
@@ -1286,7 +1419,20 @@ export function makeTruck(includeInjector = true) {
     [-1.826, 1.248, -0.285],
     [-1.852, 1.202, -0.19],
   );
-  mark("water", 0, 0.322, -0.236);
+  for (const z of [-0.352, -0.318])
+    ring(bright, -1.513, 1.137, z, 0.053, 0.005, "z");
+  mark("water", 0, 0.322, -0.302);
+  box(metal, -1.36, 1.076, -0.527, 0.108, 0.019, 0.084, 0.004);
+  for (const sign of sides)
+    cyl(bright, -1.36 + 0.04 * sign, 1.094, -0.527, 0.01, 0.026, "y", 6);
+  pipe(
+    metal,
+    0.013,
+    [-1.384, 1.073, -0.527],
+    [-1.398, 1.178, -0.551],
+    [-1.347, 1.222, -0.601],
+    [-1.135, 1.235, -0.616],
+  );
   pipe(
     metal,
     0.015,
@@ -1294,21 +1440,41 @@ export function makeTruck(includeInjector = true) {
     [-1.36, 1.155, -0.546],
     [-1.134, 1.231, -0.57],
   );
-  mark("oil", 0, -0.275, -0.204);
-  pipe(
-    brass,
-    0.02,
-    [-1.36, 0.908, -0.527],
-    [-1.36, 0.734, -0.527],
-    [-1.283, 0.639, -0.312],
+  for (const z of [-0.57, -0.616])
+    sleeve(bright, -1.134, 1.232, z, 0.018, 0.011, 0.035);
+  mark("oil", -0.124, -0.519, 0.162);
+  const oilFeed = pipe(
+    metal,
+    0.009,
+    [-1.39, 0.907, -0.527],
+    [-1.423, 0.822, -0.53],
+    [-1.458, 0.775, -0.425],
+    [-1.422, 0.771, -0.269],
   );
+  crimp(oilFeed, 0.943, 0.012);
+  sleeve(brass, -1.423, 0.77, -0.275, 0.027, 0.011, 0.032, "z", 18);
+  cyl(bright, -1.423, 0.77, -0.306, 0.019, 0.033, "z", 6);
+  mark("drain", 0.055, -0.376, -0.243);
+  box(metal, -1.36, 0.897, -0.527, 0.115, 0.022, 0.074, 0.008);
+  for (const dx of [-0.045, 0.045])
+    cyl(bright, -1.36 + dx, 0.879, -0.527, 0.01, 0.022, "y", 6);
+  const drain = pipe(
+    dark,
+    0.024,
+    [-1.346, 0.896, -0.527],
+    [-1.346, 0.742, -0.525],
+    [-1.283, 0.633, -0.42],
+    [-1.282, 0.594, -0.227],
+  );
+  crimp(drain, 0.923, 0.026);
+  sleeve(metal, -1.282, 0.594, -0.236, 0.046, 0.021, 0.025, "z", 26);
   finish("turbo", -0.11, 0.81, -0.941);
   mark("down", -0.59, 0.18);
   pipe(
     dark,
     0.045,
-    [-1.047, 0.99, -0.527],
-    [-0.933, 0.932, -0.521],
+    [-0.895, 0.835, -0.511],
+    [-0.867, 0.636, -0.495],
     [-0.792, 0.353, -0.419],
     [0.176, 0.381, -0.398],
   );
@@ -1526,16 +1692,72 @@ export function makeTruck(includeInjector = true) {
       );
   mark("tanks", 0, 0.128);
   box(dark, -2.137, 1.191, 0, 0.134, 0.082, 1.146, 0.018);
-  cyl(brass, -2.137, 1.241, 0.353, 0.048, 0.028);
+  sleeve(metal, -2.137, 1.227, 0.353, 0.048, 0.036, 0.052, "y", 32);
+  mark("cap", 0, 0.356, 0.071);
+  cyl(bright, -2.137, 1.254, 0.353, 0.049, 0.019, "y", 32);
+  ring(dark, -2.137, 1.246, 0.353, 0.043, 0.005, "y");
+  cyl(trim, -2.137, 1.264, 0.353, 0.029, 0.006, "y", 28);
+  cyl(brass, -2.137, 1.227, 0.353, 0.015, 0.039, "y", 18);
+  for (const y of [1.214, 1.222, 1.23, 1.238])
+    ring(metal, -2.137, y, 0.353, 0.021, 0.002, "y");
+  cyl(rubber, -2.137, 1.205, 0.353, 0.033, 0.01, "y");
   for (const s of sides)
     box(bright, -2.137, 1.244, 0.353 + 0.054 * s, 0.035, 0.014, 0.027, 0.004);
   for (const y of [0.654, 1.164]) {
+    mark("tanks", 0, y < 1 ? -0.128 : 0.128);
     for (let i = 0; i < 18; i++)
       box(metal, -2.135, y, -0.534 + i * 0.063, 0.148, 0.029, 0.019, 0.004);
   }
   sleeve(trim, -2.048, 1.192, -0.399, 0.046, 0.035, 0.129, "x", 32);
   mark("tanks", 0, -0.128);
   box(dark, -2.137, 0.639, 0, 0.134, 0.072, 1.146, 0.018);
+  sleeve(trim, -2.048, 0.645, 0.449, 0.046, 0.035, 0.129, "x", 32);
+  mark("reservoir", 0.003, 0.142, 0.292);
+  box(0xd6d4c1, -2.059, 0.966, 0.68, 0.132, 0.264, 0.134, 0.023);
+  box(metal, -2.059, 0.964, 0.68, 0.139, 0.042, 0.141, 0.006);
+  cyl(trim, -2.059, 1.111, 0.68, 0.044, 0.03, "y", 22);
+  pipe(
+    rubber,
+    0.009,
+    [-2.137, 1.226, 0.395],
+    [-2.13, 1.229, 0.623],
+    [-2.059, 1.204, 0.68],
+    [-2.059, 1.123, 0.68],
+  );
+  mark("upper", 0.334, 0.338, -0.234);
+  const upper = pipe(
+    rubber,
+    0.037,
+    [-2.003, 1.192, -0.399],
+    [-1.959, 1.192, -0.4],
+    [-1.922, 1.135, -0.35],
+    [-1.834, 1.098, -0.271],
+  );
+  crimp(upper, 0.049, 0.038);
+  crimp(upper, 0.948, 0.038);
+  mark("lower", 0.33, -0.198, 0.208);
+  const lower = pipe(
+    rubber,
+    0.037,
+    [-2.002, 0.645, 0.449],
+    [-1.952, 0.644, 0.45],
+    [-1.92, 0.788, 0.417],
+    [-1.963, 0.971, 0.338],
+    [-1.997, 1.05, 0.242],
+  );
+  crimp(lower, 0.055, 0.039);
+  crimp(lower, 0.948, 0.039);
+  mark("bypass", 1.37, 0.375, -0.08);
+  const bypass = pipe(
+    metal,
+    0.019,
+    [-1.833, 1.067, -0.27],
+    [-1.84, 1.134, -0.139],
+    [-1.84, 1.145, 0.192],
+    [-1.864, 1.047, 0.242],
+  );
+  crimp(bypass, 0.07, 0.021);
+  crimp(bypass, 0.91, 0.021);
   mark("fan", 0.516);
   for (let i = 0; i < 8; i++) {
     const t = alpha(i, 8);
@@ -1566,14 +1788,56 @@ export function makeTruck(includeInjector = true) {
     );
   }
   flange(-1.984, 0.903, 0, 0.046, 4, 0.008);
-  mark("water", 1.18);
+  mark("pulley", 1.096);
+  sleeve(dark, -1.97, 0.903, 0, 0.105, 0.041, 0.044);
+  for (const x of [-1.992, -1.972, -1.949])
+    ring(metal, x, 0.903, 0, 0.106, 0.006);
+  flange(-1.994, 0.903, 0, 0.063, 4, 0.008);
+  mark("water", 1.376);
   cyl(dark, -1.958, 0.903, 0, 0.089, 0.066, "x");
   cyl(metal, -1.89, 0.903, 0, 0.028, 0.086, "x");
-  gear(-1.859, 0.903, 0, 0.071, 10);
+  sleeve(metal, -1.914, 0.903, 0, 0.115, 0.037, 0.071);
+  flange(-1.948, 0.903, 0, 0.099, 7, 0.01);
+  sleeve(metal, -1.87, 0.903, 0, 0.122, 0.035, 0.019);
+  ring(dark, -1.86, 0.903, 0, 0.111, 0.004);
+  mark("impeller", 1.69);
+  cyl(metal, -1.853, 0.903, 0, 0.098, 0.011, "x", 36);
+  for (let j = 0; j < 8; j++) {
+    const t = alpha(j, 8);
+    add(
+      new T.BoxGeometry(0.031, 0.079, 0.009).rotateX(0.39 + t),
+      metal,
+      -1.833,
+      0.903 + 0.052 * Math.cos(t),
+      0.052 * Math.sin(t),
+    );
+  }
+  cyl(brass, -1.839, 0.903, 0, 0.018, 0.036, "x", 24);
+  mark("inlet", 0.748, 0.415, 0.201);
+  sleeve(metal, -1.972, 1.05, 0.242, 0.057, 0.038, 0.048);
+  sleeve(metal, -1.951, 1.05, 0.242, 0.078, 0.037, 0.015, "x", 24);
+  ring(rubber, -1.943, 1.05, 0.242, 0.052, 0.004);
+  for (let j = 0; j < 3; j++) {
+    const t = alpha(j, 3);
+    cyl(
+      dark,
+      -1.963,
+      1.05 + 0.068 * Math.cos(t),
+      0.242 + 0.068 * Math.sin(t),
+      0.009,
+      0.045,
+      "x",
+      6,
+    );
+  }
   mark("thermostat", 1.2, 0.269, 0.178);
   cyl(brass, -1.944, 1.05, 0.242, 0.052, 0.012, "x");
   coil(metal, -1.89, 1.05, 0.242, 0.03, 0.089, 0.005, 6);
   cyl(brass, -1.89, 1.05, 0.242, 0.015, 0.101, "x");
+  cyl(bright, -1.84, 1.05, 0.242, 0.027, 0.011, "x", 32);
+  cyl(metal, -1.949, 1.093, 0.242, 0.006, 0.023, "x", 16);
+  for (const side of sides)
+    box(metal, -1.891, 1.05, 0.242 + 0.039 * side, 0.108, 0.009, 0.007, 0.003);
   finish("radiator", -0.846, 0.607, -0.52);
   mark("bell", -0.302);
   // A return lip, inner wall and input aperture keep the bell open from

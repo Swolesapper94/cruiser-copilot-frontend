@@ -48,7 +48,25 @@ import { ids, parts, type Part } from "./parts";
 import styles from "./explorer.module.css";
 import type { scene } from "./scene";
 import type { PumpReference, PumpFact } from "../../types/pump";
-type Place = { group: Part; id: string | null };
+type Place = { group: Part; id: string | null; cylinder: number };
+function belongsToPair(id: string | null, n: number) {
+  return (
+    !id ||
+    !n ||
+    [
+      "shims",
+      "lifters",
+      "keepers",
+      "retainers",
+      "springs",
+      "seats",
+      "seals",
+      "guides",
+      "intake" + n,
+      "exhaust" + n,
+    ].includes(id)
+  );
+}
 export function VehicleMap({
   renderCase,
   session,
@@ -59,6 +77,7 @@ export function VehicleMap({
   initialComponent = null,
   startAssembled = false,
   startSection = false,
+  initialCylinder = 0,
 }: {
   children?: ReactNode;
   session?: DiagnosticSession;
@@ -79,6 +98,7 @@ export function VehicleMap({
   initialComponent?: string | null;
   startAssembled?: boolean;
   startSection?: boolean;
+  initialCylinder?: number;
 }) {
   const garage = useGarage(local?.truck, session?.vehicle);
   const truck = garage.record;
@@ -135,6 +155,11 @@ export function VehicleMap({
   const [detail, setDetail] = useState(
     startAssembled || startSection ? 0 : 100,
   );
+  const [station, chooseStation] = useState(
+    belongsToPair(initialComponent, initialCylinder) ? initialCylinder : 0,
+  );
+  const headView = solo && selected === "valvetrain";
+  const cylinder = headView ? station : 0;
   const [section, setSection] = useState(startSection);
   const [component, setComponent] = useState<string | null>(initialComponent);
   const [closeup, setCloseup] = useState(false);
@@ -186,6 +211,8 @@ export function VehicleMap({
     select(group);
     const stayInSection = cut && group === "injectors";
     setSection(stayInSection);
+    if (group !== "valvetrain" || !belongsToPair(id, cylinder))
+      chooseStation(0);
     setComponent(id && available(profile, group + "." + id) ? id : null);
     setDetail(stayInSection ? 0 : 100);
     setCloseup(false);
@@ -195,10 +222,14 @@ export function VehicleMap({
   }
   const follow: Follow = (group, id) => {
     if (selected)
-      setTrail((t) => [...t.slice(-24), { group: selected, id: active }]);
+      setTrail((t) => [
+        ...t.slice(-24),
+        { group: selected, id: active, cylinder },
+      ]);
     jump(group, id);
   };
   function whole() {
+    chooseStation(0);
     setSection(false);
     setComponent(null);
     setCloseup(false);
@@ -247,8 +278,20 @@ export function VehicleMap({
       profile,
       touring,
       cut,
+      cylinder,
     );
-  }, [selected, position, solo, state, active, closeup, profile, touring, cut]);
+  }, [
+    selected,
+    position,
+    solo,
+    state,
+    active,
+    closeup,
+    profile,
+    touring,
+    cut,
+    cylinder,
+  ]);
   useEffect(() => {
     engine.current?.labels(labels);
   }, [labels, state]);
@@ -258,13 +301,15 @@ export function VehicleMap({
     const url = new URL(window.location.href);
     if (solo && selected) url.searchParams.set("assembly", selected);
     else url.searchParams.delete("assembly");
+    if (cylinder) url.searchParams.set("cylinder", String(cylinder));
+    else url.searchParams.delete("cylinder");
     if (view) url.searchParams.set("view", view);
     else url.searchParams.delete("view");
     if (active) url.searchParams.set("component", active);
     else url.searchParams.delete("component");
     if (url.href !== window.location.href)
       window.history.replaceState(null, "", url);
-  }, [children, local, selected, solo, active, view]);
+  }, [children, local, selected, solo, active, view, cylinder]);
   useEffect(() => {
     if (!large) return;
     const escape = (e: KeyboardEvent) => {
@@ -319,8 +364,13 @@ export function VehicleMap({
         "injectors",
         "pump",
         "engine",
+        "valvetrain",
+        "turbo",
+        "radiator",
+        "exhaust",
       ].includes(selected) && (
         <FuelPanel
+          cloud={garage.cloud && !local}
           target={selected + (active ? "." + active : "")}
           profile={profile}
           engineLocked={engineMismatch}
@@ -398,11 +448,14 @@ export function VehicleMap({
               </button>
               {group.parts.map(
                 ({ id, name }, i) =>
+                  belongsToPair(id, cylinder) &&
                   available(profile, selected + "." + id) && (
                     <div key={id}>
                       {i === 0 && (
                         <h4>{pumpView ? "Drive & delivery" : "Components"}</h4>
                       )}
+                      {headView && id === "shims" && <h4>Valve stack</h4>}
+                      {headView && id === "intake1" && <h4>By cylinder</h4>}
                       {pumpView && id === "timer" && (
                         <h4>Control &amp; timing</h4>
                       )}
@@ -501,7 +554,7 @@ export function VehicleMap({
         <div className={styles.top}>
           <span>{solo ? title : "Live vehicle map"}</span>
           <span>
-            {pumpView || injectorView
+            {pumpView || injectorView || headView
               ? "RM172E · Not to scale"
               : solo
                 ? "Schematic"
@@ -676,6 +729,7 @@ export function VehicleMap({
             onClick={() => {
               setTrail((t) => t.slice(0, -1));
               jump(previous.group, previous.id);
+              chooseStation(previous.cylinder);
             }}
           >
             <Undo2 size={14} />
@@ -722,7 +776,57 @@ export function VehicleMap({
               <>
                 <h4>{node ? group.name : current[0]}</h4>
                 <h2>{title}</h2>
+                {headView && (
+                  <div
+                    className={styles.cylinders}
+                    role="group"
+                    aria-label="Isolate a cylinder"
+                  >
+                    <h4>Valve pairs · Front to rear</h4>
+                    <div>
+                      {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+                        <button
+                          key={n}
+                          aria-label={
+                            n ? "Isolate cylinder " + n : "All six cylinders"
+                          }
+                          aria-pressed={n === cylinder}
+                          onClick={() => {
+                            chooseStation(n);
+                            setCloseup(false);
+                            if (!belongsToPair(active, n)) setComponent(null);
+                            if (n) setDetail(100);
+                          }}
+                        >
+                          {n || "All"}
+                        </button>
+                      ))}
+                    </div>
+                    {cylinder > 0 && (
+                      <p>
+                        No. {cylinder} · Intake at the front, exhaust at the
+                        rear. The stack is enlarged for inspection.
+                      </p>
+                    )}
+                  </div>
+                )}
                 <p>{node?.role ?? group.scope}</p>
+                {selected === "engine" &&
+                  (!active || active === "head" || active === "cover") && (
+                    <button
+                      className={styles.inspect}
+                      onClick={() => follow("valvetrain", null)}
+                    >
+                      <Focus size={16} /> Explore head &amp; valves
+                    </button>
+                  )}
+                {["valvetrain", "turbo", "radiator"].includes(selected) &&
+                  (engineMismatch || profile.engine === "1") && (
+                    <p className={styles.prompt}>
+                      1HD-T comparison only. The selected engine needs its own
+                      workshop reference.
+                    </p>
+                  )}
                 {selected === "injectors" &&
                   (profile.engine === "1" ||
                     profile.nozzle === "2" ||
@@ -788,7 +892,9 @@ export function VehicleMap({
                       "pump",
                       "pipes",
                       "injectors",
+                      "valvetrain",
                       "turbo",
+                      "radiator",
                       "starter",
                       "brakes",
                     ] as const

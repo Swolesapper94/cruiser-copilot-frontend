@@ -8,6 +8,7 @@ export default async function HomePage({
     assembly?: string;
     component?: string;
     view?: string;
+    cylinder?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -34,6 +35,11 @@ export default async function HomePage({
         openAssembly={!!assembly}
         initialComponent={component}
         startAssembled={!!assembly && query.view === "assembled"}
+        initialCylinder={
+          assembly === "valvetrain" && /^[1-6]$/.test(query.cylinder ?? "")
+            ? Number(query.cylinder)
+            : 0
+        }
         startSection={assembly === "injectors" && query.view === "cutaway"}
       />
     </>

@@ -92,6 +92,29 @@ information. Public photographs used to compare exterior forms include the
 and [Toyota station wagon history](https://global.toyota/en/mobility/toyota-brand/features/landcruiser/history/evolution/station-wagon.html).
 The app links to the originals and renders its own geometry.
 
+### Head, turbocharger and cooling
+
+Open the [1HD-T head](/?assembly=valvetrain) to inspect the single camshaft,
+seven bearing caps, twelve valve positions and six-bore gasket. Use
+[No. 3](/?assembly=valvetrain&component=intake3&cylinder=3) to isolate a pair
+of valves with their shims, lifters, springs and retainers. Follow **Same
+cylinder as** to the corresponding injection pipe. This connection helps
+compare causes of a rough cylinder without assigning a diagnostic score.
+
+The [actuator](/?assembly=turbo&component=actuator) links mechanical travel
+to the wastegate. Boost under load is a separate check that requires the
+appropriate gearbox. The [radiator cap](/?assembly=radiator&component=cap)
+and cooling circuit also have separate tests. The signed-in garage can read
+checked reference values from a matching private RM172E. Selecting a
+different engine hides the figures.
+
+Catalogue callouts use the same example vehicle as the fuel explorer.
+The head uses groups 1104 and 1302, the turbo and manifold use 1701,
+and the water pump and cooling circuit use 1601 and 1603. The model
+illustrates relationships. Verify casting shape, pipe routing, hardware,
+and fitted variant directly before using them for identification. Use the
+matching workshop procedure for tightening order and test conditions.
+
 ### Lighting and detail
 
 The exterior uses clearcoat, a fine paint texture, transparent glazing

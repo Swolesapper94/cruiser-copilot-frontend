@@ -6,6 +6,7 @@ import { holderWindow, type Profile } from "./fuelBook";
 const example = "HDJ81V-RNPEX";
 export const catalogueGroup: Record<Part, string> = {
   engine: "1104",
+  valvetrain: "1302",
   injectors: "2201",
   pump: "2202",
   pipes: "2202",
@@ -30,6 +31,18 @@ export const catalogueGroup: Record<Part, string> = {
   bonnet: "5353",
 };
 const otherGroup: Record<string, string> = {
+  "valvetrain.casting": "1104",
+  "valvetrain.bolts": "1104",
+  "valvetrain.guides": "1104",
+  "valvetrain.caps": "1104",
+  "engine.cover": "1104",
+  "turbo.water": "1603",
+  "radiator.hub": "1601",
+  "valvetrain.gasket": "1104",
+  "valvetrain.inlet": "1701",
+  "turbo.manifold": "1701",
+  "radiator.pulley": "1601",
+  "radiator.impeller": "1601",
   "engine.block": "1105",
   "engine.crank": "1301",
   "engine.pistons": "1301",
@@ -61,6 +74,42 @@ const otherGroup: Record<string, string> = {
 };
 // Illustration callouts identify families. They are not orderable part numbers.
 const callout: Record<string, string> = {
+  "engine.head": "11101",
+  "engine.cover": "11201",
+  "valvetrain.cam": "13511",
+  "valvetrain.thrust": "13571",
+  "valvetrain.bearings": "11802",
+  "valvetrain.lifters": "13751",
+  "valvetrain.shims": "13753",
+  "valvetrain.retainers": "13741",
+  "valvetrain.keepers": "13741A",
+  "valvetrain.springs": "13711B",
+  "valvetrain.seals": "13711A",
+  "valvetrain.seats": "13711D",
+  "valvetrain.guides": "11122 / 11126",
+  "valvetrain.casting": "11101",
+  "valvetrain.gasket": "11115",
+  "valvetrain.bolts": "11101A",
+  "valvetrain.inlet": "17111",
+  "turbo.water": "16027 / 16028",
+  "turbo.intake": "17113",
+  "turbo.manifold": "17141",
+  "turbo.oil": "15407",
+  "turbo.drain": "15474A",
+  "turbo.elbow": "17291",
+  "turbo.shield": "17271 / 17272",
+  "turbo.stay": "17293",
+  "radiator.core": "16400",
+  "radiator.cap": "16401",
+  "radiator.reservoir": "16470",
+  "radiator.upper": "16571",
+  "radiator.lower": "16572",
+  "radiator.inlet": "16321",
+  "radiator.thermostat": "16331A",
+  "radiator.fan": "16361",
+  "radiator.water": "16100",
+  "radiator.hub": "16210",
+  "radiator.pulley": "16371",
   "injectors.nut": "23624",
   "injectors.nozzle": "23620",
   "injectors.needle": "23620",
@@ -122,6 +171,11 @@ export function catalogueReference(group: Part, part: string | null) {
   const id = otherGroup[target] ?? catalogueGroup[group];
   const code =
     callout[target] ??
+    (group === "valvetrain" && part && /^(intake|exhaust)[1-6]$/.test(part)
+      ? part.startsWith("intake")
+        ? "13711"
+        : "13715"
+      : undefined) ??
     (group === "pipes" && part && /^line[1-6]$/.test(part)
       ? "2370" + part.slice(-1)
       : undefined);

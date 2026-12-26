@@ -57,6 +57,48 @@ for (const group of ids) {
     }
   }
 }
+// The cylinder filter relies on complete, correctly indexed subassemblies.
+const headTracks = truck
+  .get("valvetrain")!
+  .tracks.filter((t) => t.view === "detail");
+for (let n = 1; n <= 6; n++) {
+  const pair = headTracks.filter((t) => t.mesh.userData.station === n);
+  const shared = [
+    "guides",
+    "seats",
+    "seals",
+    "springs",
+    "retainers",
+    "keepers",
+    "lifters",
+    "shims",
+  ];
+  for (const name of shared) {
+    assert.equal(
+      pair.filter((t) => t.mesh.name === name).length,
+      name === "keepers" ? 4 : 2,
+      name,
+    );
+  }
+  const valves = pair.filter((t) => !shared.includes(t.mesh.name));
+  assert.deepEqual(
+    valves.map((t) => t.mesh.name),
+    ["intake" + n, "exhaust" + n],
+  );
+  assert.equal(catalogueReference("valvetrain", "intake" + n).code, "13711");
+  assert.equal(catalogueReference("valvetrain", "exhaust" + n).code, "13715");
+  const gasket = headTracks.find((t) => t.mesh.name === "gasket")!;
+  for (const { mesh, travel } of valves) {
+    const box = mesh.geometry.boundingBox!;
+    assert(
+      box.min.y + travel.y >
+        gasket.mesh.geometry.boundingBox!.max.y + gasket.travel.y,
+    );
+    assert(box.max.y + travel.y < 0);
+  }
+}
+assert.equal(catalogueReference("turbo", "water").label, "16-03");
+assert.equal(catalogueReference("radiator", "hub").label, "16-01");
 // Section selection should reach the internal parts without selecting
 // through intact walls when the same camera views the closed injector.
 for (const section of [false, true]) {

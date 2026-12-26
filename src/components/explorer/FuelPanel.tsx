@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   SlidersHorizontal,
@@ -25,6 +25,7 @@ import {
   showValues,
   type Profile,
   type FuelBook,
+  type FuelFact,
   type Mode,
 } from "./fuelBook";
 import s from "./atlas.module.css";
@@ -45,7 +46,62 @@ const labels: Record<Option, string> = {
   acsd: "Cold start device",
   volts: "Stop solenoid",
 };
+// Mounted only for an authenticated, applicable check. A keyed instance
+// drops the previous check's rows immediately on selection or logout.
+function PrivateRows({ check }: { check: string }) {
+  const [rows, store] = useState<FuelFact[] | null>(null);
+  useEffect(() => {
+    const cancel = new AbortController();
+    fetch("/api/garage/reference/" + encodeURIComponent(check), {
+      cache: "no-store",
+      signal: cancel.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        if (
+          !Array.isArray(data.rows) ||
+          !data.rows.every(
+            (r: FuelFact) =>
+              r.check === check &&
+              Array.isArray(r.values) &&
+              r.values.every(Number.isFinite),
+          )
+        )
+          throw Error();
+        if (!cancel.signal.aborted) store(data.rows);
+      })
+      .catch(() => {
+        if (!cancel.signal.aborted) store([]);
+      });
+    return () => cancel.abort();
+  }, [check]);
+  if (!rows) return <p role="status">Checking your private manual…</p>;
+  if (!rows.length)
+    return (
+      <p role="status">
+        No verified rows available. Check the linked manual page and confirm the
+        edition.
+      </p>
+    );
+  return (
+    <div className={s.rows}>
+      <h4>Private RM172E · Reference only</h4>
+      {rows.map((r) => (
+        <div className={s.row} key={r.id}>
+          <div>
+            <strong>{r.quantity}</strong>
+            <span>{r.sources.join(" / ")}</span>
+          </div>
+          <b>{format(r)}</b>
+          <small>{r.condition}</small>
+        </div>
+      ))}
+    </div>
+  );
+}
 type Props = {
+  cloud?: boolean;
   engineLocked?: boolean;
   target: string;
   follow: Follow;
@@ -56,6 +112,7 @@ type Props = {
   offline?: PumpDiagnostics;
 };
 export function FuelPanel({
+  cloud = false,
   engineLocked,
   target,
   follow,
@@ -70,6 +127,10 @@ export function FuelPanel({
   const [tab, view] = useState<"modes" | "tests" | "options" | "flow">("modes");
   const previousTab = useRef<typeof tab>("modes");
   const period = holderWindow(profile);
+  const mechanical = /^(valvetrain|engine|turbo|radiator|exhaust)(\.|$)/.test(
+    target,
+  );
+  const label = mechanical ? "Engine & systems" : "Fuel system";
   const candidate = injectorCandidates(profile);
   const [scope, focus] = useState(target);
   const [query, search] = useState("");
@@ -216,12 +277,16 @@ export function FuelPanel({
     <>
       <button className={s.open} onClick={() => show("modes")}>
         <ClipboardCheck size={16} />
-        {target.startsWith("pump") ? "Wider fuel system" : "Fuel tests & specs"}
+        {target.startsWith("pump")
+          ? "Wider fuel system"
+          : mechanical
+            ? "Engine tests & specs"
+            : "Fuel tests & specs"}
         <ArrowRight size={16} />
       </button>
       <div className={s.shortcuts}>
         <button onClick={() => show("flow")}>
-          <Route size={14} /> Fuel paths
+          <Route size={14} /> {mechanical ? "System paths" : "Fuel paths"}
         </button>
         <button onClick={() => show("options")}>
           <SlidersHorizontal size={14} /> Variants {versions.length || ""}
@@ -247,7 +312,7 @@ export function FuelPanel({
       <dialog
         ref={dialog}
         className={s.modal}
-        aria-label="Fuel system diagnostics"
+        aria-label={label + " diagnostics"}
         onClose={() => toggle(false)}
       >
         {open &&
@@ -268,7 +333,7 @@ export function FuelPanel({
               <header className={s.header}>
                 <div>
                   <h4>1HD-T · Reference</h4>
-                  <strong>Fuel system</strong>
+                  <strong>{label}</strong>
                 </div>
                 <div className={s.actions}>
                   {!offline && (
@@ -318,7 +383,7 @@ export function FuelPanel({
                   </button>
                   <button
                     className={s.close}
-                    aria-label="Close fuel diagnostics"
+                    aria-label="Close diagnostics"
                     onClick={() => dialog.current?.close()}
                   >
                     ×
@@ -329,9 +394,13 @@ export function FuelPanel({
                 {error ||
                   (profile.engine === "1"
                     ? "Engine mismatch. Reference diagrams only. All values hidden."
-                    : (book
-                        ? book.facts.length + " fuel records · "
-                        : "Use LC80-fuel.json locally for values · ") +
+                    : (mechanical
+                        ? cloud
+                          ? "Private manual · "
+                          : "RM172E reference · "
+                        : book
+                          ? book.facts.length + " fuel records · "
+                          : "Use LC80-fuel.json locally for values · ") +
                       (versions.length ? versions.length + " filters · " : "") +
                       "Vehicle unverified. Compare only.")}
               </div>
@@ -478,11 +547,15 @@ export function FuelPanel({
               ) : tab === "flow" ? (
                 <article className={s.article}>
                   <h4>Mechanical links · Select a part to inspect</h4>
-                  <h2>From tank to cylinder</h2>
+                  <h2>
+                    {mechanical
+                      ? "Air, exhaust and coolant paths"
+                      : "From tank to cylinder"}
+                  </h2>
                   <p>
-                    The pump draws through the filter. The two return paths
-                    carry excess fuel back to the tank. No electric lift pump or
-                    transfer arrangement is assumed.
+                    {mechanical
+                      ? "Follow each chain by component. The cold bypass and the warm radiator circuit describe different thermostat states."
+                      : "The pump draws through the filter. The two return paths carry excess fuel back to the tank. No electric lift pump or transfer arrangement is assumed."}
                   </p>
                   {fuel.routes.map((r) => (
                     <div key={r.name}>
@@ -497,7 +570,7 @@ export function FuelPanel({
                       .map((p) => part("pipes." + p.id))}
                   </div>
                   <button className={s.jump} onClick={() => jump("modes")}>
-                    All fuel failure modes →
+                    All failure modes →
                   </button>
                 </article>
               ) : (
@@ -521,7 +594,11 @@ export function FuelPanel({
                       </div>
                       <input
                         type="search"
-                        aria-label="Search fuel diagnostics"
+                        aria-label={
+                          mechanical
+                            ? "Search engine diagnostics"
+                            : "Search fuel diagnostics"
+                        }
                         placeholder="Find a test, symptom or page"
                         value={query}
                         onChange={(e) => {
@@ -531,14 +608,16 @@ export function FuelPanel({
                       />
                       <div className={s.drop}>
                         <select
-                          aria-label="Fuel component"
+                          aria-label={
+                            mechanical ? "Engine component" : "Fuel component"
+                          }
                           value={scope}
                           onChange={(e) => {
                             focus(e.target.value);
                             pick("");
                           }}
                         >
-                          <option value="">All fuel parts</option>
+                          <option value="">All systems</option>
                           {(
                             [
                               "tank",
@@ -548,6 +627,11 @@ export function FuelPanel({
                               "pipes",
                               "injectors",
                               "engine",
+                              "valvetrain",
+                              "turbo",
+                              "radiator",
+                              "exhaust",
+                              "grille",
                             ] as const
                           ).map((g) => (
                             <optgroup key={g} label={systems[g].name}>
@@ -569,7 +653,9 @@ export function FuelPanel({
                           ))}
                         </select>
                         <select
-                          aria-label="Fuel symptom"
+                          aria-label={
+                            mechanical ? "Engine symptom" : "Fuel symptom"
+                          }
                           value={symptom}
                           onChange={(e) => {
                             narrow(e.target.value);
@@ -625,7 +711,7 @@ export function FuelPanel({
                       <>
                         <h2>No matches</h2>
                         <button className={s.jump} onClick={() => jump(tab)}>
-                          Show all fuel results
+                          Show all results
                         </button>
                       </>
                     ) : mode ? (
@@ -720,17 +806,41 @@ export function FuelPanel({
                           </p>
                         )}
                         <div className={s.pages}>
-                          {check.sources.map((p) => (
-                            <span key={p.printedPage}>
-                              {p.manual} · {p.printedPage} · PDF {p.pdfPage}
-                            </span>
-                          ))}
+                          {check.sources.map((p) =>
+                            cloud ? (
+                              <a
+                                key={p.printedPage}
+                                href={
+                                  "/api/garage/files/" +
+                                  (p.manual === "RM172E"
+                                    ? "engine"
+                                    : "chassis") +
+                                  "#page=" +
+                                  p.pdfPage
+                                }
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                {p.manual} · {p.printedPage} · PDF {p.pdfPage}
+                              </a>
+                            ) : (
+                              <span key={p.printedPage}>
+                                {p.manual} · {p.printedPage} · PDF {p.pdfPage}
+                              </span>
+                            ),
+                          )}
                         </div>
                         {!showValues(profile, selected.id) ? (
                           <div className={s.warn}>
                             Values withheld for the selected configuration.
                             Obtain a matching supplement.
                           </div>
+                        ) : restriction(profile, check.requires).pending &&
+                          selected.id === "boostPressure" ? (
+                          <p className={s.conditional}>
+                            Set the gearbox in Variants before using the manual
+                            transmission test.
+                          </p>
                         ) : rowList.length > 0 ? (
                           <div className={s.rows}>
                             <h4>Manual data · Unmatched</h4>
@@ -759,6 +869,24 @@ export function FuelPanel({
                               </div>
                             ))}
                           </div>
+                        ) : fuel.referenceChecks.includes(selected.id) ? (
+                          cloud ? (
+                            <PrivateRows
+                              key={selected.id}
+                              check={selected.id}
+                            />
+                          ) : (
+                            <p>
+                              Sign in to your private garage to compare the
+                              RM172E figures, or load a matching local
+                              reference.
+                            </p>
+                          )
+                        ) : mechanical ? (
+                          <p>
+                            Use the inspection criteria and the cited manual
+                            procedure.
+                          </p>
                         ) : (
                           <p>
                             {book

@@ -1,9 +1,30 @@
 {
+  "referenceChecks": [
+    "lash",
+    "stem",
+    "springLoad",
+    "camWear",
+    "camFit",
+    "buckets",
+    "headFace",
+    "headClamp",
+    "manifoldSeal",
+    "boostPressure",
+    "turboPlay",
+    "gateTravel",
+    "coolantLoss",
+    "capRelief",
+    "thermostatBench"
+  ],
   "version": "lc80.fuel.1",
   "engine": "1HD-T",
   "status": "reference-only",
   "vehicleMatched": false,
   "settings": {
+    "machine": "Engine workshop. Keep parts indexed by position. Verify timing and use the specified fixtures before disturbing the camshaft or compressed valve springs.",
+    "turbo": "Diesel specialist. Let the turbo cool and isolate the engine. Keep debris clear of open ports. Do not spin the rotor with compressed air.",
+    "boost": "Specialist test only. Use the applicable workshop procedure and a regulated gauge. Never reproduce a high-speed test on the road or adjust the wastegate rod.",
+    "cooling": "Start with a cold, depressurised cooling system. Never remove a hot cap. Keep clear of belts and fans. Pressure and heated-bath tests require workshop equipment.",
     "visual": "Engine off and cool. Look only. If fuel is leaking, do not start or drive. Never feel for a leak.",
     "shop": "Workshop only. Isolate and depressurise before disturbing lines. Never loosen a running engine’s injection pipes.",
     "electric": "Auto electrician. Verify voltage, connector face and circuit first. Isolate the circuit for resistance tests. Keep ignition sources away from fuel.",
@@ -11,6 +32,11 @@
     "clean": "Clean diesel workshop. Keep each needle with its own body and keep each stack identified by cylinder. Protect lapped faces."
   },
   "symptoms": {
+    "heat": "Overheating",
+    "loss": "Coolant loss",
+    "warm": "Slow warm-up",
+    "surge": "Excess boost",
+    "oil": "Oil loss or blue smoke",
     "start": "Hard starting",
     "stop": "Cranks but will not fire",
     "stall": "Stalls or loses prime",
@@ -104,6 +130,613 @@
     ]
   },
   "checks": {
+    "lash": {
+      "name": "Cold valve clearance",
+      "setting": "machine",
+      "tool": "Feeler gauges and a cylinder record",
+      "observe": "Record each intake and exhaust separately on the base circle of its lobe. Use both illustrated crank positions for the six-cylinder engine. Identify the existing shim before considering any change.",
+      "caution": "A valve shim, an injector shim and a head gasket grade serve different purposes. Recheck the actual cold gap after service.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-19",
+          "pdfPage": 30
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-20",
+          "pdfPage": 31
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-21",
+          "pdfPage": 32
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-22",
+          "pdfPage": 33
+        }
+      ],
+      "requires": []
+    },
+    "stem": {
+      "name": "Valve stem and guide fit",
+      "setting": "machine",
+      "tool": "Micrometer and bore gauge",
+      "observe": "Pair each measured stem with its own guide bore. Compare the difference with the inlet or exhaust clearance for that pair. Inspect seals separately.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-64",
+          "pdfPage": 75
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-65",
+          "pdfPage": 76
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-74",
+          "pdfPage": 85
+        }
+      ],
+      "requires": []
+    },
+    "faces": {
+      "name": "Valve face and seat contact",
+      "setting": "machine",
+      "tool": "Seat contact marking and inspection light",
+      "observe": "Check the face and seat for a continuous, centred contact band. Rule out a binding stem or lost cold clearance before attributing leakage to seat damage.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-66",
+          "pdfPage": 77
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-67",
+          "pdfPage": 78
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-68",
+          "pdfPage": 79
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-31",
+          "pdfPage": 42
+        }
+      ],
+      "requires": []
+    },
+    "springLoad": {
+      "name": "Spring and retainer inspection",
+      "setting": "machine",
+      "tool": "Square, calipers and spring tester",
+      "observe": "Match each valve spring to its colour mark. Compare squareness, free length and load at the specified installed length. Look for a shifted seat, damaged retainer or mismatched keeper halves.",
+      "caution": "Stored spring energy requires the correct compressor and secure support.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-61",
+          "pdfPage": 72
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-68",
+          "pdfPage": 79
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-74",
+          "pdfPage": 85
+        }
+      ],
+      "requires": []
+    },
+    "camWear": {
+      "name": "Lobe height and cam runout",
+      "setting": "machine",
+      "tool": "Micrometer, V-blocks and dial indicator",
+      "observe": "Separate the intake and exhaust lobe measurements. Compare centre journal runout with the shaft supported correctly.",
+      "caution": "The intake profile in the 1PZ and 1HZ row differs from the 1HD-T.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-69",
+          "pdfPage": 80
+        }
+      ],
+      "requires": []
+    },
+    "camFit": {
+      "name": "Journal and cam end play",
+      "setting": "machine",
+      "tool": "Clearance strip and dial indicator",
+      "observe": "Separate the No. 1 split bearing from the remaining journals. Check cap position, oil clearance and axial movement separately. Inspect the thrust plate if end play is excessive.",
+      "caution": "Follow the position-specific assembly procedure. Keep the shaft stationary during strip measurement.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-59",
+          "pdfPage": 70
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-69",
+          "pdfPage": 80
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-70",
+          "pdfPage": 81
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-78",
+          "pdfPage": 89
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-79",
+          "pdfPage": 90
+        }
+      ],
+      "requires": []
+    },
+    "buckets": {
+      "name": "Lifter bore clearance",
+      "setting": "machine",
+      "tool": "Bore gauge and micrometer",
+      "observe": "Check each lifter for free movement. Compare its own bore and outside diameter. Inspect the recess under the adjusting shim for damage.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-70",
+          "pdfPage": 81
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-71",
+          "pdfPage": 82
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-74",
+          "pdfPage": 85
+        }
+      ],
+      "requires": []
+    },
+    "headFace": {
+      "name": "Head flatness and crack inspection",
+      "setting": "machine",
+      "tool": "Precision straightedge, feeler gauges and crack inspection",
+      "observe": "Inspect the deck and manifold mating surfaces. Check the ports, combustion face and water passages for cracks. Correlate with cooling pressure loss and cylinder readings.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-64",
+          "pdfPage": 75
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-12",
+          "pdfPage": 247
+        }
+      ],
+      "requires": []
+    },
+    "headClamp": {
+      "name": "Head gasket selection and clamping",
+      "setting": "machine",
+      "tool": "Dial indicator, gasket cutout identification and calipers",
+      "observe": "Check protrusion at both points for each piston. Use the largest cylinder result with the 1HD-T chart. Inspect the loaded thread area of the head bolts separately.",
+      "caution": "A previous gasket mark alone cannot establish replacement grade. Use the manual sequence for the six-cylinder engine.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-60",
+          "pdfPage": 71
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-71",
+          "pdfPage": 82
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-75",
+          "pdfPage": 86
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-76",
+          "pdfPage": 87
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-77",
+          "pdfPage": 88
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-78",
+          "pdfPage": 89
+        }
+      ],
+      "requires": []
+    },
+    "manifoldSeal": {
+      "name": "Manifold face flatness",
+      "setting": "machine",
+      "tool": "Straightedge and feeler gauge",
+      "observe": "Check the mounting faces against the head. Locate carbon tracks, disturbed joints and broken supports before blaming the turbocharger.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-71",
+          "pdfPage": 82
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-5",
+          "pdfPage": 129
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-8",
+          "pdfPage": 132
+        }
+      ],
+      "requires": []
+    },
+    "camLeak": {
+      "name": "Cam seal and retainer inspection",
+      "setting": "machine",
+      "tool": "Inspection lamp and clean witness surface",
+      "observe": "Trace fresh oil to the retainer or seal lip before disturbing the timing drive. Check for contamination of the timing belt.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-36",
+          "pdfPage": 47
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-59",
+          "pdfPage": 70
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-72",
+          "pdfPage": 83
+        }
+      ],
+      "requires": []
+    },
+    "airPath": {
+      "name": "Intake restriction and charge leakage",
+      "setting": "turbo",
+      "tool": "Air filter and duct inspection",
+      "observe": "Trace the cleaner to the compressor and the compressor outlet to the head. Look for a collapsed inlet, clogged filter, cracked coupler or loose clamp.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-5",
+          "pdfPage": 129
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-8",
+          "pdfPage": 132
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-9",
+          "pdfPage": 133
+        }
+      ],
+      "requires": []
+    },
+    "exhaustPath": {
+      "name": "Exhaust path and support inspection",
+      "setting": "turbo",
+      "tool": "Lamp and cold joint inspection",
+      "observe": "Follow the exhaust ports to the turbine, then the outlet elbow to the front pipe. Inspect soot tracks, flange gaps, restrictions and missing or loose stays and shields.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-5",
+          "pdfPage": 129
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-6",
+          "pdfPage": 130
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-8",
+          "pdfPage": 132
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-9",
+          "pdfPage": 133
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-14",
+          "pdfPage": 138
+        }
+      ],
+      "requires": []
+    },
+    "boostPressure": {
+      "name": "Boost pressure comparison",
+      "setting": "boost",
+      "tool": "Correct pressure gauge and intake hose adapter",
+      "observe": "Record the gauge location, operating condition and fitted turbo. Low boost warrants checking both air paths. Excess pressure calls for checking the actuator hose and wastegate response.",
+      "caution": "The manual test is for a specific drivetrain and speed. Its reference band is not a boost target or an actuator setting.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-8",
+          "pdfPage": 132
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-8",
+          "pdfPage": 325
+        }
+      ],
+      "requires": [
+        "transmission:0"
+      ]
+    },
+    "turboPlay": {
+      "name": "Rotor movement and shaft play",
+      "setting": "turbo",
+      "tool": "Dial indicator with the correct fixture",
+      "observe": "Check free rotation, blade condition and housing contact. Measure axial movement at the wheel and radial play at the shaft as separate checks.",
+      "caution": "Feeling movement by hand cannot establish the radial limit. The exploded rotor illustrates function only.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-8",
+          "pdfPage": 132
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-12",
+          "pdfPage": 136
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-8",
+          "pdfPage": 325
+        }
+      ],
+      "requires": []
+    },
+    "gateTravel": {
+      "name": "Wastegate actuator travel",
+      "setting": "boost",
+      "tool": "Regulated pressure supply and gauge",
+      "observe": "Check pressure hose continuity and both connections first. Compare rod motion with the specified bench condition. Separate a leaking hose from an actuator or bypass linkage fault.",
+      "caution": "The bench pressure ceiling is a hard limit. Never connect unregulated shop air.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-3",
+          "pdfPage": 127
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-8",
+          "pdfPage": 132
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-13",
+          "pdfPage": 137
+        }
+      ],
+      "requires": []
+    },
+    "oilCircuit": {
+      "name": "Turbo oil feed and drain",
+      "setting": "turbo",
+      "tool": "Clean line inspection and lubrication history",
+      "observe": "Look for coking, crushed pipes and restricted return. Confirm oil supply, clean fittings and the service history before evaluating shaft wear.",
+      "caution": "Correct oil supply and priming are essential before a replacement unit runs.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-4",
+          "pdfPage": 128
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-5",
+          "pdfPage": 129
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-9",
+          "pdfPage": 133
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-11",
+          "pdfPage": 135
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-13",
+          "pdfPage": 137
+        }
+      ],
+      "requires": []
+    },
+    "coolantLoss": {
+      "name": "Cooling system pressure retention",
+      "setting": "cooling",
+      "tool": "Cooling system pressure tester",
+      "observe": "Inspect the radiator, hose joints, water pump and turbo coolant lines. If pressure decays with no visible leak, investigate the heater, head and block.",
+      "caution": "System test pressure is separate from cap opening pressure. A pressure drop alone cannot identify a head gasket fault.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-4",
+          "pdfPage": 239
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-12",
+          "pdfPage": 247
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-9",
+          "pdfPage": 133
+        }
+      ],
+      "requires": []
+    },
+    "capRelief": {
+      "name": "Radiator cap relief",
+      "setting": "cooling",
+      "tool": "Cap tester with a matching adapter",
+      "observe": "Measure relief opening independently of the circuit leak test. Inspect the recovery hose, reservoir and return valve if fluid fails to return on cool-down.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-3",
+          "pdfPage": 238
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-12",
+          "pdfPage": 247
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-21",
+          "pdfPage": 338
+        }
+      ],
+      "requires": []
+    },
+    "thermostatBench": {
+      "name": "Thermostat opening and lift",
+      "setting": "cooling",
+      "tool": "Controlled water bath, thermometer and lift gauge",
+      "observe": "Check the marked thermostat type, initial opening temperature, lift at the specified temperature and full cold closure. Verify seat, bypass and jiggle valve orientation.",
+      "caution": "The Celsius entries agree. The Fahrenheit entries conflict. Confirm the fitted thermostat before comparison.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-2",
+          "pdfPage": 237
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-3",
+          "pdfPage": 238
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-10",
+          "pdfPage": 245
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-11",
+          "pdfPage": 246
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-21",
+          "pdfPage": 338
+        }
+      ],
+      "requires": []
+    },
+    "airflow": {
+      "name": "Radiator airflow and fan drive",
+      "setting": "cooling",
+      "tool": "Cold visual inspection",
+      "observe": "Check for blocked fins or condenser, damaged fan blades, belt faults and evidence of fluid leakage at the coupling. Distinguish poor airflow from poor coolant circulation.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-4",
+          "pdfPage": 239
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-8",
+          "pdfPage": 243
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-12",
+          "pdfPage": 247
+        }
+      ],
+      "requires": []
+    },
+    "circulation": {
+      "name": "Coolant circulation and pump condition",
+      "setting": "cooling",
+      "tool": "Pulley, hose and bearing inspection",
+      "observe": "Check belt condition and pulley operation. Inspect the bearing for roughness, the pump for leaks and the lower hose for restriction. Confirm thermostat action before condemning the impeller.",
+      "caution": "The impeller is shown inside a pump assembly. The workshop inspection applies to the complete pump.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-2",
+          "pdfPage": 237
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-4",
+          "pdfPage": 239
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-6",
+          "pdfPage": 241
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-8",
+          "pdfPage": 243
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CO-10",
+          "pdfPage": 245
+        }
+      ],
+      "requires": []
+    },
     "shell": {
       "name": "Shell, mount and shield survey",
       "setting": "visual",
@@ -2047,7 +2680,20 @@
         "engine.pistons",
         "engine.head",
         "engine.block",
-        "injectors.seat"
+        "injectors.seat",
+        "valvetrain.gasket",
+        "valvetrain.intake1",
+        "valvetrain.exhaust1",
+        "valvetrain.intake2",
+        "valvetrain.exhaust2",
+        "valvetrain.intake3",
+        "valvetrain.exhaust3",
+        "valvetrain.intake4",
+        "valvetrain.exhaust4",
+        "valvetrain.intake5",
+        "valvetrain.exhaust5",
+        "valvetrain.intake6",
+        "valvetrain.exhaust6"
       ],
       "observations": [
         "start",
@@ -2060,10 +2706,501 @@
       ],
       "alternatives": [
         "pattern",
-        "timing"
+        "timing",
+        "lash",
+        "faces",
+        "coolantLoss"
       ],
       "supports": "Low or uneven pressure at valid crank speed points beyond fuel metering.",
       "alternative": "Slow cranking can depress every reading.",
+      "pumpModes": []
+    },
+    {
+      "id": "valve-gap",
+      "name": "Valve clearance out of range",
+      "parts": [
+        "valvetrain.shims",
+        "valvetrain.lifters",
+        "valvetrain.cam",
+        "engine.head",
+        "valvetrain.intake1",
+        "valvetrain.exhaust1",
+        "valvetrain.intake2",
+        "valvetrain.exhaust2",
+        "valvetrain.intake3",
+        "valvetrain.exhaust3",
+        "valvetrain.intake4",
+        "valvetrain.exhaust4",
+        "valvetrain.intake5",
+        "valvetrain.exhaust5",
+        "valvetrain.intake6",
+        "valvetrain.exhaust6"
+      ],
+      "observations": [
+        "start",
+        "idle",
+        "power",
+        "noise",
+        "service"
+      ],
+      "direct": [
+        "lash"
+      ],
+      "alternatives": [
+        "buckets",
+        "camWear",
+        "compression"
+      ],
+      "supports": "A repeatable cold gap error at the correct cam position supports a clearance problem.",
+      "alternative": "A noisy top end can also reflect worn lobes or lifters. Tight clearance can be quiet.",
+      "pumpModes": []
+    },
+    {
+      "id": "seat-loss",
+      "name": "Valve not seating",
+      "parts": [
+        "valvetrain.casting",
+        "valvetrain.guides",
+        "valvetrain.intake1",
+        "valvetrain.exhaust1",
+        "valvetrain.intake2",
+        "valvetrain.exhaust2",
+        "valvetrain.intake3",
+        "valvetrain.exhaust3",
+        "valvetrain.intake4",
+        "valvetrain.exhaust4",
+        "valvetrain.intake5",
+        "valvetrain.exhaust5",
+        "valvetrain.intake6",
+        "valvetrain.exhaust6"
+      ],
+      "observations": [
+        "start",
+        "idle",
+        "power",
+        "smoke"
+      ],
+      "direct": [
+        "faces",
+        "compression"
+      ],
+      "alternatives": [
+        "lash",
+        "stem",
+        "headClamp",
+        "pattern"
+      ],
+      "supports": "A leaking contact band with weak cylinder pressure supports seat leakage.",
+      "alternative": "Low cranking speed, ring wear or a gasket leak can give similar compression readings.",
+      "pumpModes": []
+    },
+    {
+      "id": "stem-wear",
+      "name": "Guide wear or stem seal leakage",
+      "parts": [
+        "valvetrain.seals",
+        "valvetrain.guides",
+        "valvetrain.intake1",
+        "valvetrain.exhaust1",
+        "valvetrain.intake2",
+        "valvetrain.exhaust2",
+        "valvetrain.intake3",
+        "valvetrain.exhaust3",
+        "valvetrain.intake4",
+        "valvetrain.exhaust4",
+        "valvetrain.intake5",
+        "valvetrain.exhaust5",
+        "valvetrain.intake6",
+        "valvetrain.exhaust6"
+      ],
+      "observations": [
+        "oil",
+        "smoke",
+        "idle"
+      ],
+      "direct": [
+        "stem"
+      ],
+      "alternatives": [
+        "oilCircuit",
+        "turboPlay",
+        "compression"
+      ],
+      "supports": "Wear at a measured guide or damage to its seal can admit oil.",
+      "alternative": "Oil from the turbocharger or piston rings can produce similar smoke.",
+      "pumpModes": []
+    },
+    {
+      "id": "weak-spring",
+      "name": "Valve spring or retention fault",
+      "parts": [
+        "valvetrain.keepers",
+        "valvetrain.retainers",
+        "valvetrain.springs",
+        "valvetrain.seats"
+      ],
+      "observations": [
+        "noise",
+        "power",
+        "service"
+      ],
+      "direct": [
+        "springLoad"
+      ],
+      "alternatives": [
+        "lash",
+        "faces"
+      ],
+      "supports": "A cracked retainer, displaced keeper or spring that fails its identified test warrants workshop investigation.",
+      "alternative": "Check that the correct spring type and installed length were used. Stop the engine if retention is suspect.",
+      "pumpModes": []
+    },
+    {
+      "id": "cam-drive",
+      "name": "Cam or lifter wear",
+      "parts": [
+        "valvetrain.cam",
+        "valvetrain.caps",
+        "valvetrain.thrust",
+        "valvetrain.bearings",
+        "valvetrain.lifters",
+        "valvetrain.shims"
+      ],
+      "observations": [
+        "noise",
+        "idle",
+        "power"
+      ],
+      "direct": [
+        "camWear",
+        "camFit",
+        "buckets"
+      ],
+      "alternatives": [
+        "lash",
+        "springLoad"
+      ],
+      "supports": "Local scoring or abnormal measured play supports top-end wear.",
+      "alternative": "An incorrect shim can change the measured gap without cam wear.",
+      "pumpModes": []
+    },
+    {
+      "id": "front-seal",
+      "name": "Oil at the timing end",
+      "parts": [
+        "valvetrain.camSeal",
+        "valvetrain.cam",
+        "engine.cover"
+      ],
+      "observations": [
+        "oil",
+        "service"
+      ],
+      "direct": [
+        "camLeak"
+      ],
+      "alternatives": [
+        "camFit",
+        "oilCircuit"
+      ],
+      "supports": "Fresh oil reappears at the seal or retainer.",
+      "alternative": "Check for oil running down from the cover first.",
+      "pumpModes": []
+    },
+    {
+      "id": "head-joint",
+      "name": "Combustion or coolant leakage at the head",
+      "parts": [
+        "engine.head",
+        "engine.block",
+        "valvetrain.casting",
+        "valvetrain.gasket",
+        "valvetrain.bolts"
+      ],
+      "observations": [
+        "heat",
+        "loss",
+        "start",
+        "smoke",
+        "service"
+      ],
+      "direct": [
+        "coolantLoss",
+        "compression",
+        "headFace",
+        "headClamp"
+      ],
+      "alternatives": [
+        "capRelief",
+        "faces",
+        "circulation"
+      ],
+      "supports": "Related pressure loss and cylinder evidence localise investigation to the head joint.",
+      "alternative": "Check for external leaks and cap faults first. Overheating alone cannot establish gasket failure.",
+      "pumpModes": []
+    },
+    {
+      "id": "charge-loss",
+      "name": "Restricted intake or leaking charge path",
+      "parts": [
+        "turbo.compressor",
+        "turbo.intake",
+        "valvetrain.inlet",
+        "pump.boost"
+      ],
+      "observations": [
+        "power",
+        "smoke",
+        "noise"
+      ],
+      "direct": [
+        "airPath",
+        "boostPressure",
+        "manifoldSeal"
+      ],
+      "alternatives": [
+        "exhaustPath",
+        "element",
+        "gateTravel"
+      ],
+      "supports": "Air restriction, a split charge joint or a low verified gauge reading can explain smoke under load.",
+      "alternative": "Fuel supply restriction can also reduce power. The compensator and wastegate have distinct functions.",
+      "pumpModes": []
+    },
+    {
+      "id": "hot-side",
+      "name": "Exhaust loss or loose shielding",
+      "parts": [
+        "turbo.manifold",
+        "turbo.turbine",
+        "turbo.elbow",
+        "turbo.shield",
+        "turbo.stay",
+        "exhaust.down"
+      ],
+      "observations": [
+        "power",
+        "noise",
+        "smoke"
+      ],
+      "direct": [
+        "exhaustPath",
+        "manifoldSeal"
+      ],
+      "alternatives": [
+        "airPath",
+        "turboPlay"
+      ],
+      "supports": "A sooty joint or a vibrating stay localises a hot-side issue.",
+      "alternative": "Separate a loose shield from contact inside the rotating assembly.",
+      "pumpModes": []
+    },
+    {
+      "id": "boost-control",
+      "name": "Wastegate control fault",
+      "parts": [
+        "turbo.signal",
+        "turbo.gate",
+        "turbo.actuator",
+        "turbo.turbine"
+      ],
+      "observations": [
+        "surge",
+        "power",
+        "smoke"
+      ],
+      "direct": [
+        "gateTravel",
+        "boostPressure"
+      ],
+      "alternatives": [
+        "airPath",
+        "exhaustPath"
+      ],
+      "supports": "A leaking signal hose or missing rod movement warrants investigating bypass control.",
+      "alternative": "An intake leak can cause low boost with a functioning actuator.",
+      "pumpModes": []
+    },
+    {
+      "id": "rotor-contact",
+      "name": "Rotor drag or bearing wear",
+      "parts": [
+        "turbo.rotor",
+        "turbo.centre",
+        "turbo.turbine",
+        "turbo.compressor"
+      ],
+      "observations": [
+        "power",
+        "noise",
+        "oil"
+      ],
+      "direct": [
+        "turboPlay"
+      ],
+      "alternatives": [
+        "oilCircuit",
+        "exhaustPath",
+        "airPath"
+      ],
+      "supports": "Housing contact or excessive measured play supports a rotating assembly fault.",
+      "alternative": "Inspect the air path and oil supply before concluding that the turbo is the primary cause.",
+      "pumpModes": []
+    },
+    {
+      "id": "turbo-oil",
+      "name": "Restricted turbo lubrication or drain",
+      "parts": [
+        "turbo.oil",
+        "turbo.drain",
+        "turbo.centre",
+        "engine.sump"
+      ],
+      "observations": [
+        "oil",
+        "smoke",
+        "noise",
+        "service"
+      ],
+      "direct": [
+        "oilCircuit"
+      ],
+      "alternatives": [
+        "turboPlay",
+        "stem"
+      ],
+      "supports": "A blocked drain or compromised supply can cause oil loss or bearing damage.",
+      "alternative": "Valve guides and rings are alternative sources of blue smoke.",
+      "pumpModes": []
+    },
+    {
+      "id": "coolant-leak",
+      "name": "External coolant loss",
+      "parts": [
+        "radiator.tanks",
+        "radiator.core",
+        "radiator.upper",
+        "radiator.lower",
+        "radiator.water",
+        "radiator.inlet",
+        "turbo.water",
+        "radiator.reservoir"
+      ],
+      "observations": [
+        "heat",
+        "loss",
+        "service"
+      ],
+      "direct": [
+        "coolantLoss"
+      ],
+      "alternatives": [
+        "capRelief",
+        "headFace"
+      ],
+      "supports": "Wet joints or dried coolant deposits localise the inspection.",
+      "alternative": "A falling reservoir level alone does not identify the leak.",
+      "pumpModes": []
+    },
+    {
+      "id": "cap-return",
+      "name": "Pressure cap or recovery fault",
+      "parts": [
+        "radiator.cap",
+        "radiator.tanks",
+        "radiator.reservoir"
+      ],
+      "observations": [
+        "loss",
+        "heat"
+      ],
+      "direct": [
+        "capRelief"
+      ],
+      "alternatives": [
+        "coolantLoss"
+      ],
+      "supports": "Early relief or poor coolant recovery warrants checking the cap and recovery circuit.",
+      "alternative": "A leaking hose can draw air back into the system.",
+      "pumpModes": []
+    },
+    {
+      "id": "bypass",
+      "name": "Thermostat or bypass fault",
+      "parts": [
+        "radiator.thermostat",
+        "radiator.inlet",
+        "radiator.bypass",
+        "radiator.lower"
+      ],
+      "observations": [
+        "heat",
+        "warm",
+        "service"
+      ],
+      "direct": [
+        "thermostatBench"
+      ],
+      "alternatives": [
+        "circulation",
+        "airflow",
+        "timing"
+      ],
+      "supports": "Poor cold closure can delay warm-up. Restricted opening can limit heat rejection.",
+      "alternative": "Check for a blocked hose or inlet fitting. Removing the thermostat disrupts bypass operation.",
+      "pumpModes": []
+    },
+    {
+      "id": "fan-flow",
+      "name": "Insufficient air through the radiator",
+      "parts": [
+        "radiator.fan",
+        "radiator.hub",
+        "radiator.core",
+        "radiator.pulley",
+        "grille.slats"
+      ],
+      "observations": [
+        "heat",
+        "noise"
+      ],
+      "direct": [
+        "airflow"
+      ],
+      "alternatives": [
+        "circulation",
+        "thermostatBench"
+      ],
+      "supports": "Obstructed fins or a leaking fan coupling warrant inspection, particularly with low road speed.",
+      "alternative": "Coolant flow restriction can also cause overheating.",
+      "pumpModes": []
+    },
+    {
+      "id": "water-drive",
+      "name": "Water pump or circulation fault",
+      "parts": [
+        "radiator.water",
+        "radiator.impeller",
+        "radiator.pulley",
+        "radiator.lower",
+        "engine.pulley"
+      ],
+      "observations": [
+        "heat",
+        "noise",
+        "loss"
+      ],
+      "direct": [
+        "circulation"
+      ],
+      "alternatives": [
+        "airflow",
+        "thermostatBench",
+        "coolantLoss",
+        "timing"
+      ],
+      "supports": "An abnormal bearing, pump leak or slipping drive warrants closer inspection.",
+      "alternative": "A thermostat fault or retarded injection timing can also raise temperature.",
       "pumpModes": []
     }
   ],
@@ -2297,6 +3434,67 @@
     }
   ],
   "routes": [
+    {
+      "name": "Valve actuation",
+      "parts": [
+        "valvetrain.cam",
+        "valvetrain.shims",
+        "valvetrain.lifters",
+        "valvetrain.intake1",
+        "valvetrain.keepers",
+        "valvetrain.retainers",
+        "valvetrain.springs",
+        "valvetrain.seats"
+      ]
+    },
+    {
+      "name": "Charge and exhaust · No. 1",
+      "parts": [
+        "turbo.compressor",
+        "turbo.intake",
+        "valvetrain.inlet",
+        "valvetrain.intake1",
+        "engine.pistons",
+        "valvetrain.exhaust1",
+        "turbo.manifold",
+        "turbo.turbine",
+        "turbo.elbow",
+        "exhaust.down"
+      ]
+    },
+    {
+      "name": "Boost control",
+      "parts": [
+        "turbo.compressor",
+        "turbo.signal",
+        "turbo.actuator",
+        "turbo.gate",
+        "turbo.elbow"
+      ]
+    },
+    {
+      "name": "Warm coolant circuit",
+      "parts": [
+        "radiator.water",
+        "engine.block",
+        "engine.head",
+        "radiator.upper",
+        "radiator.tanks",
+        "radiator.core",
+        "radiator.lower",
+        "radiator.inlet",
+        "radiator.thermostat"
+      ]
+    },
+    {
+      "name": "Cold bypass",
+      "parts": [
+        "engine.head",
+        "radiator.bypass",
+        "radiator.water",
+        "engine.block"
+      ]
+    },
     {
       "name": "Suction",
       "parts": [

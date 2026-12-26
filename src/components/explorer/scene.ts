@@ -3,6 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { available, requirements, restriction, type Profile } from "./fuelBook";
 import { contactShading } from "./occlusion";
 import { contactMap, studioEnvironment } from "./studio";
+import { makeHead } from "./headModel";
 import { makeInjector } from "./injectorModel";
 import { makeTruck } from "./model";
 import styles from "./explorer.module.css";
@@ -69,6 +70,20 @@ export function scene(
   // Keep both expensive injector sections out of the whole-truck build.
   const variants = new Map<boolean, ReturnType<typeof makeInjector>>();
   let section = false;
+  let loadedHead = false,
+    station = 0;
+  function loadHead() {
+    if (loadedHead) return;
+    const tracks = makeHead();
+    for (const { mesh } of tracks) {
+      mesh.castShadow = true;
+      shading.include(mesh);
+      world.add(mesh);
+    }
+    truckTracks.push(...tracks);
+    items.get("valvetrain")!.tracks.push(...tracks);
+    loadedHead = true;
+  }
   function loadInjector(cut: boolean) {
     if (variants.has(cut)) return;
     const parts = makeInjector(cut);
@@ -353,23 +368,27 @@ export function scene(
         ? amount < 0.2
           ? new T.Vector3(8.25, 4.45, 10)
           : new T.Vector3(6.55, 4.8, 10)
-        : solo && selected === "injectors"
-          ? section
-            ? new T.Vector3(-0.65, 1, 10)
-            : focus
-              ? new T.Vector3(-8, 5.4, 10)
-              : new T.Vector3(-5.7, 5.35, 10)
-          : solo && (selected === "wheels" || selected === "brakes")
-            ? new T.Vector3(-12, 4, 4.3)
-            : solo && selected === "radiator"
-              ? new T.Vector3(5.4, 3, 11)
-              : solo && (selected === "starter" || selected === "alternator")
-                ? new T.Vector3(4.9, 4, 10)
-                : solo && selected === "turbo"
-                  ? new T.Vector3(-5.4, 5, 10)
-                  : !solo && amount < 0.05
-                    ? new T.Vector3(-9.2, 2.13, 10)
-                    : new T.Vector3(-6.7, 4.26, 9);
+        : solo && selected === "valvetrain"
+          ? station
+            ? new T.Vector3(-2, 1.53, 10)
+            : new T.Vector3(-3.8, amount > 0.15 ? 3 : 5.6, 10)
+          : solo && selected === "injectors"
+            ? section
+              ? new T.Vector3(-0.65, 1, 10)
+              : focus
+                ? new T.Vector3(-8, 5.4, 10)
+                : new T.Vector3(-5.7, 5.35, 10)
+            : solo && (selected === "wheels" || selected === "brakes")
+              ? new T.Vector3(-12, 4, 4.3)
+              : solo && selected === "radiator"
+                ? new T.Vector3(5.4, 3, 11)
+                : solo && (selected === "starter" || selected === "alternator")
+                  ? new T.Vector3(4.9, 4, 10)
+                  : solo && selected === "turbo"
+                    ? new T.Vector3(-7.5, 4, -10)
+                    : !solo && amount < 0.05
+                      ? new T.Vector3(-9.2, 2.13, 10)
+                      : new T.Vector3(-6.7, 4.26, 9);
     camera.position.copy(controls.target).add(direction);
     camera.lookAt(controls.target);
     fit();
@@ -383,13 +402,18 @@ export function scene(
     profile: Profile = {},
     touring = true,
     cutaway = false,
+    cylinder = 0,
   ) {
     const cut = isolate && id === "injectors" && !closeup && cutaway;
+    const pair = id === "valvetrain" && isolate ? cylinder : 0;
     const changed =
+      station !== pair ||
       section !== cut ||
       solo !== isolate ||
       (isolate && selected !== id) ||
       (!isolate && amount < 0.05 !== percent < 5);
+    station = pair;
+    if (isolate && id === "valvetrain") loadHead();
     section = cut;
     if (isolate && id === "injectors") loadInjector(section);
     const wasFocus = focus;
@@ -404,6 +428,7 @@ export function scene(
       for (const { mesh, travel, view, kit } of tracks) {
         const node = key + "." + mesh.name;
         mesh.visible =
+          (!pair || mesh.userData.station === pair) &&
           (mesh.userData.section === undefined ||
             mesh.userData.section === section) &&
           (!kit || kit === (touring ? "touring" : "standard")) &&
@@ -416,6 +441,18 @@ export function scene(
         mesh.receiveShadow = true;
         shown.push(mesh);
         mesh.position.copy(solo ? travel : offset).multiplyScalar(amount);
+        // Keep a selected pair large enough to inspect. Move the two stacks
+        // apart as they open, leaving their assembled spacing untouched.
+        if (pair) {
+          const end = mesh.geometry.boundingBox;
+          if (/^(intake|exhaust)[1-6]$/.test(mesh.name))
+            mesh.position.y += 0.67 * amount;
+          if (end)
+            mesh.position.x +=
+              Math.sign((end.max.x + end.min.x) / 2 - (pair - 3.5) * 1.12) *
+              amount *
+              0.329;
+        }
         const highlight = solo ? mesh.name === active && !focus : key === id;
         mesh.material.emissive.setHex(highlight ? 0xb74806 : 0);
       }

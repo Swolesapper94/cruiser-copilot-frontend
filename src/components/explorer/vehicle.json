@@ -363,6 +363,10 @@
         "target": "engine.head"
       },
       {
+        "relation": "Delivers to",
+        "target": "valvetrain.inlet"
+      },
+      {
         "relation": "Supplied by",
         "target": "turbo.compressor"
       }
@@ -489,6 +493,18 @@
         "target": "turbo.intake"
       },
       {
+        "relation": "Discharges through",
+        "target": "radiator.upper"
+      },
+      {
+        "relation": "Bypasses radiator via",
+        "target": "radiator.bypass"
+      },
+      {
+        "relation": "Explore",
+        "target": "valvetrain.casting"
+      },
+      {
         "relation": "Closed by",
         "target": "engine.cover"
       },
@@ -501,6 +517,10 @@
       {
         "relation": "Receive spray from",
         "target": "injectors.nozzle"
+      },
+      {
+        "relation": "Set grade of",
+        "target": "valvetrain.gasket"
       },
       {
         "relation": "Run in",
@@ -519,6 +539,10 @@
       {
         "relation": "Seals",
         "target": "injectors.nut"
+      },
+      {
+        "relation": "Bears on",
+        "target": "valvetrain.casting"
       }
     ],
     "injectors.bolt": [
@@ -677,6 +701,14 @@
       {
         "relation": "Supported by",
         "target": "pipes.clamps"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "valvetrain.intake1"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "valvetrain.exhaust1"
       }
     ],
     "pipes.clamps": [
@@ -721,6 +753,14 @@
       {
         "relation": "Supported by",
         "target": "pipes.clamps"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "valvetrain.intake2"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "valvetrain.exhaust2"
       }
     ],
     "pipes.line3": [
@@ -739,6 +779,14 @@
       {
         "relation": "Supported by",
         "target": "pipes.clamps"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "valvetrain.intake3"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "valvetrain.exhaust3"
       }
     ],
     "pipes.line4": [
@@ -757,6 +805,14 @@
       {
         "relation": "Supported by",
         "target": "pipes.clamps"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "valvetrain.intake4"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "valvetrain.exhaust4"
       }
     ],
     "pipes.line5": [
@@ -775,6 +831,14 @@
       {
         "relation": "Supported by",
         "target": "pipes.clamps"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "valvetrain.intake5"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "valvetrain.exhaust5"
       }
     ],
     "pipes.line6": [
@@ -793,6 +857,14 @@
       {
         "relation": "Supported by",
         "target": "pipes.clamps"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "valvetrain.intake6"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "valvetrain.exhaust6"
       }
     ],
     "pipes.washers": [
@@ -1210,7 +1282,7 @@
       },
       {
         "relation": "Drives via belt",
-        "target": "radiator.hub"
+        "target": "radiator.pulley"
       },
       {
         "relation": "Driven by",
@@ -1237,44 +1309,896 @@
         "target": "glow.tips"
       }
     ],
-    "turbo.turbine": [
+    "turbo.elbow": [
       {
         "relation": "Discharges to",
         "target": "exhaust.down"
       },
       {
-        "relation": "Routes gas to",
-        "target": "turbo.rotor"
+        "relation": "Receives gas from",
+        "target": "turbo.turbine"
+      },
+      {
+        "relation": "Receives bypass from",
+        "target": "turbo.gate"
       }
     ],
     "exhaust.down": [
       {
         "relation": "Receives gas from",
-        "target": "turbo.turbine"
+        "target": "turbo.elbow"
       },
       {
         "relation": "Feeds",
         "target": "exhaust.silencer"
       }
     ],
-    "turbo.oil": [
+    "turbo.drain": [
       {
         "relation": "Returns oil to",
         "target": "engine.sump"
       },
       {
-        "relation": "Lubricates",
+        "relation": "Returns from",
         "target": "turbo.centre"
       }
     ],
     "engine.sump": [
       {
         "relation": "Receives oil from",
-        "target": "turbo.oil"
+        "target": "turbo.drain"
       },
       {
         "relation": "Bolts to",
         "target": "engine.block"
+      }
+    ],
+    "turbo.oil": [
+      {
+        "relation": "Fed from gallery in",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Lubricates",
+        "target": "turbo.centre"
+      }
+    ],
+    "engine.block": [
+      {
+        "relation": "Lubricates through",
+        "target": "turbo.oil"
+      },
+      {
+        "relation": "Anchors",
+        "target": "turbo.stay"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "valvetrain.gasket"
+      },
+      {
+        "relation": "Accepts",
+        "target": "valvetrain.bolts"
+      },
+      {
+        "relation": "Cooled by",
+        "target": "radiator.water"
+      },
+      {
+        "relation": "Supports",
+        "target": "engine.head"
+      },
+      {
+        "relation": "Guides",
+        "target": "engine.pistons"
+      },
+      {
+        "relation": "Sealed below by",
+        "target": "engine.sump"
+      }
+    ],
+    "turbo.stay": [
+      {
+        "relation": "Braces against",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Supports",
+        "target": "turbo.centre"
+      }
+    ],
+    "radiator.upper": [
+      {
+        "relation": "Receives coolant from",
+        "target": "engine.head"
+      },
+      {
+        "relation": "Receives coolant from",
+        "target": "valvetrain.casting"
+      },
+      {
+        "relation": "Feeds",
+        "target": "radiator.tanks"
+      }
+    ],
+    "radiator.bypass": [
+      {
+        "relation": "Recirculates from",
+        "target": "engine.head"
+      },
+      {
+        "relation": "Controlled by",
+        "target": "radiator.thermostat"
+      },
+      {
+        "relation": "Returns to",
+        "target": "radiator.water"
+      }
+    ],
+    "valvetrain.casting": [
+      {
+        "relation": "Details",
+        "target": "engine.head"
+      },
+      {
+        "relation": "Locates",
+        "target": "injectors.seat"
+      },
+      {
+        "relation": "Vents through",
+        "target": "turbo.manifold"
+      },
+      {
+        "relation": "Discharges coolant via",
+        "target": "radiator.upper"
+      },
+      {
+        "relation": "Clamped by",
+        "target": "valvetrain.bolts"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "valvetrain.gasket"
+      },
+      {
+        "relation": "Houses",
+        "target": "valvetrain.guides"
+      },
+      {
+        "relation": "Locates",
+        "target": "valvetrain.lifters"
+      },
+      {
+        "relation": "Receives charge via",
+        "target": "valvetrain.inlet"
+      },
+      {
+        "relation": "Supports",
+        "target": "valvetrain.caps"
+      }
+    ],
+    "valvetrain.cam": [
+      {
+        "relation": "Covered by",
+        "target": "engine.cover"
+      },
+      {
+        "relation": "Acts on",
+        "target": "valvetrain.shims"
+      },
+      {
+        "relation": "Retained by",
+        "target": "valvetrain.caps"
+      },
+      {
+        "relation": "Runs in",
+        "target": "valvetrain.bearings"
+      },
+      {
+        "relation": "Located by",
+        "target": "valvetrain.thrust"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "valvetrain.camSeal"
+      }
+    ],
+    "engine.cover": [
+      {
+        "relation": "Encloses",
+        "target": "valvetrain.cam"
+      },
+      {
+        "relation": "Seals",
+        "target": "engine.head"
+      }
+    ],
+    "valvetrain.gasket": [
+      {
+        "relation": "Seals to",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Selected by protrusion of",
+        "target": "engine.pistons"
+      },
+      {
+        "relation": "Seals",
+        "target": "valvetrain.casting"
+      }
+    ],
+    "valvetrain.bolts": [
+      {
+        "relation": "Thread into",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Clamp",
+        "target": "valvetrain.casting"
+      }
+    ],
+    "valvetrain.inlet": [
+      {
+        "relation": "Fed by",
+        "target": "turbo.intake"
+      },
+      {
+        "relation": "Feeds",
+        "target": "valvetrain.intake1"
+      },
+      {
+        "relation": "Feeds",
+        "target": "valvetrain.intake2"
+      },
+      {
+        "relation": "Feeds",
+        "target": "valvetrain.intake3"
+      },
+      {
+        "relation": "Feeds",
+        "target": "valvetrain.intake4"
+      },
+      {
+        "relation": "Feeds",
+        "target": "valvetrain.intake5"
+      },
+      {
+        "relation": "Feeds",
+        "target": "valvetrain.intake6"
+      },
+      {
+        "relation": "Bolts to",
+        "target": "valvetrain.casting"
+      }
+    ],
+    "turbo.manifold": [
+      {
+        "relation": "Bolts to",
+        "target": "valvetrain.casting"
+      },
+      {
+        "relation": "Collects from",
+        "target": "valvetrain.exhaust1"
+      },
+      {
+        "relation": "Collects from",
+        "target": "valvetrain.exhaust2"
+      },
+      {
+        "relation": "Collects from",
+        "target": "valvetrain.exhaust3"
+      },
+      {
+        "relation": "Collects from",
+        "target": "valvetrain.exhaust4"
+      },
+      {
+        "relation": "Collects from",
+        "target": "valvetrain.exhaust5"
+      },
+      {
+        "relation": "Collects from",
+        "target": "valvetrain.exhaust6"
+      },
+      {
+        "relation": "Feeds",
+        "target": "turbo.turbine"
+      },
+      {
+        "relation": "Under",
+        "target": "turbo.shield"
+      }
+    ],
+    "valvetrain.intake1": [
+      {
+        "relation": "Shares cylinder with",
+        "target": "valvetrain.exhaust1"
+      },
+      {
+        "relation": "Admits air from",
+        "target": "valvetrain.inlet"
+      },
+      {
+        "relation": "Guided by",
+        "target": "valvetrain.guides"
+      },
+      {
+        "relation": "Opened via",
+        "target": "valvetrain.lifters"
+      },
+      {
+        "relation": "Locked by",
+        "target": "valvetrain.keepers"
+      },
+      {
+        "relation": "Closes under",
+        "target": "valvetrain.springs"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line1"
+      }
+    ],
+    "valvetrain.exhaust1": [
+      {
+        "relation": "Shares cylinder with",
+        "target": "valvetrain.intake1"
+      },
+      {
+        "relation": "Discharges to",
+        "target": "turbo.manifold"
+      },
+      {
+        "relation": "Guided by",
+        "target": "valvetrain.guides"
+      },
+      {
+        "relation": "Opened via",
+        "target": "valvetrain.lifters"
+      },
+      {
+        "relation": "Locked by",
+        "target": "valvetrain.keepers"
+      },
+      {
+        "relation": "Closes under",
+        "target": "valvetrain.springs"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line1"
+      }
+    ],
+    "valvetrain.guides": [
+      {
+        "relation": "Locate",
+        "target": "valvetrain.intake1"
+      },
+      {
+        "relation": "Locate",
+        "target": "valvetrain.exhaust1"
+      },
+      {
+        "relation": "Locate",
+        "target": "valvetrain.intake2"
+      },
+      {
+        "relation": "Locate",
+        "target": "valvetrain.exhaust2"
+      },
+      {
+        "relation": "Locate",
+        "target": "valvetrain.intake3"
+      },
+      {
+        "relation": "Locate",
+        "target": "valvetrain.exhaust3"
+      },
+      {
+        "relation": "Locate",
+        "target": "valvetrain.intake4"
+      },
+      {
+        "relation": "Locate",
+        "target": "valvetrain.exhaust4"
+      },
+      {
+        "relation": "Locate",
+        "target": "valvetrain.intake5"
+      },
+      {
+        "relation": "Locate",
+        "target": "valvetrain.exhaust5"
+      },
+      {
+        "relation": "Locate",
+        "target": "valvetrain.intake6"
+      },
+      {
+        "relation": "Locate",
+        "target": "valvetrain.exhaust6"
+      },
+      {
+        "relation": "Pressed into",
+        "target": "valvetrain.casting"
+      },
+      {
+        "relation": "Pass through",
+        "target": "valvetrain.seats"
+      },
+      {
+        "relation": "Carry",
+        "target": "valvetrain.seals"
+      }
+    ],
+    "valvetrain.lifters": [
+      {
+        "relation": "Open",
+        "target": "valvetrain.intake1"
+      },
+      {
+        "relation": "Open",
+        "target": "valvetrain.exhaust1"
+      },
+      {
+        "relation": "Open",
+        "target": "valvetrain.intake2"
+      },
+      {
+        "relation": "Open",
+        "target": "valvetrain.exhaust2"
+      },
+      {
+        "relation": "Open",
+        "target": "valvetrain.intake3"
+      },
+      {
+        "relation": "Open",
+        "target": "valvetrain.exhaust3"
+      },
+      {
+        "relation": "Open",
+        "target": "valvetrain.intake4"
+      },
+      {
+        "relation": "Open",
+        "target": "valvetrain.exhaust4"
+      },
+      {
+        "relation": "Open",
+        "target": "valvetrain.intake5"
+      },
+      {
+        "relation": "Open",
+        "target": "valvetrain.exhaust5"
+      },
+      {
+        "relation": "Open",
+        "target": "valvetrain.intake6"
+      },
+      {
+        "relation": "Open",
+        "target": "valvetrain.exhaust6"
+      },
+      {
+        "relation": "Run in",
+        "target": "valvetrain.casting"
+      },
+      {
+        "relation": "Carry",
+        "target": "valvetrain.shims"
+      }
+    ],
+    "valvetrain.keepers": [
+      {
+        "relation": "Lock",
+        "target": "valvetrain.intake1"
+      },
+      {
+        "relation": "Lock",
+        "target": "valvetrain.exhaust1"
+      },
+      {
+        "relation": "Lock",
+        "target": "valvetrain.intake2"
+      },
+      {
+        "relation": "Lock",
+        "target": "valvetrain.exhaust2"
+      },
+      {
+        "relation": "Lock",
+        "target": "valvetrain.intake3"
+      },
+      {
+        "relation": "Lock",
+        "target": "valvetrain.exhaust3"
+      },
+      {
+        "relation": "Lock",
+        "target": "valvetrain.intake4"
+      },
+      {
+        "relation": "Lock",
+        "target": "valvetrain.exhaust4"
+      },
+      {
+        "relation": "Lock",
+        "target": "valvetrain.intake5"
+      },
+      {
+        "relation": "Lock",
+        "target": "valvetrain.exhaust5"
+      },
+      {
+        "relation": "Lock",
+        "target": "valvetrain.intake6"
+      },
+      {
+        "relation": "Lock",
+        "target": "valvetrain.exhaust6"
+      },
+      {
+        "relation": "Secure",
+        "target": "valvetrain.retainers"
+      }
+    ],
+    "valvetrain.springs": [
+      {
+        "relation": "Return",
+        "target": "valvetrain.intake1"
+      },
+      {
+        "relation": "Return",
+        "target": "valvetrain.exhaust1"
+      },
+      {
+        "relation": "Return",
+        "target": "valvetrain.intake2"
+      },
+      {
+        "relation": "Return",
+        "target": "valvetrain.exhaust2"
+      },
+      {
+        "relation": "Return",
+        "target": "valvetrain.intake3"
+      },
+      {
+        "relation": "Return",
+        "target": "valvetrain.exhaust3"
+      },
+      {
+        "relation": "Return",
+        "target": "valvetrain.intake4"
+      },
+      {
+        "relation": "Return",
+        "target": "valvetrain.exhaust4"
+      },
+      {
+        "relation": "Return",
+        "target": "valvetrain.intake5"
+      },
+      {
+        "relation": "Return",
+        "target": "valvetrain.exhaust5"
+      },
+      {
+        "relation": "Return",
+        "target": "valvetrain.intake6"
+      },
+      {
+        "relation": "Return",
+        "target": "valvetrain.exhaust6"
+      },
+      {
+        "relation": "Push against",
+        "target": "valvetrain.retainers"
+      },
+      {
+        "relation": "Sit on",
+        "target": "valvetrain.seats"
+      }
+    ],
+    "valvetrain.intake2": [
+      {
+        "relation": "Shares cylinder with",
+        "target": "valvetrain.exhaust2"
+      },
+      {
+        "relation": "Admits air from",
+        "target": "valvetrain.inlet"
+      },
+      {
+        "relation": "Guided by",
+        "target": "valvetrain.guides"
+      },
+      {
+        "relation": "Opened via",
+        "target": "valvetrain.lifters"
+      },
+      {
+        "relation": "Locked by",
+        "target": "valvetrain.keepers"
+      },
+      {
+        "relation": "Closes under",
+        "target": "valvetrain.springs"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line2"
+      }
+    ],
+    "valvetrain.exhaust2": [
+      {
+        "relation": "Shares cylinder with",
+        "target": "valvetrain.intake2"
+      },
+      {
+        "relation": "Discharges to",
+        "target": "turbo.manifold"
+      },
+      {
+        "relation": "Guided by",
+        "target": "valvetrain.guides"
+      },
+      {
+        "relation": "Opened via",
+        "target": "valvetrain.lifters"
+      },
+      {
+        "relation": "Locked by",
+        "target": "valvetrain.keepers"
+      },
+      {
+        "relation": "Closes under",
+        "target": "valvetrain.springs"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line2"
+      }
+    ],
+    "valvetrain.intake3": [
+      {
+        "relation": "Shares cylinder with",
+        "target": "valvetrain.exhaust3"
+      },
+      {
+        "relation": "Admits air from",
+        "target": "valvetrain.inlet"
+      },
+      {
+        "relation": "Guided by",
+        "target": "valvetrain.guides"
+      },
+      {
+        "relation": "Opened via",
+        "target": "valvetrain.lifters"
+      },
+      {
+        "relation": "Locked by",
+        "target": "valvetrain.keepers"
+      },
+      {
+        "relation": "Closes under",
+        "target": "valvetrain.springs"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line3"
+      }
+    ],
+    "valvetrain.exhaust3": [
+      {
+        "relation": "Shares cylinder with",
+        "target": "valvetrain.intake3"
+      },
+      {
+        "relation": "Discharges to",
+        "target": "turbo.manifold"
+      },
+      {
+        "relation": "Guided by",
+        "target": "valvetrain.guides"
+      },
+      {
+        "relation": "Opened via",
+        "target": "valvetrain.lifters"
+      },
+      {
+        "relation": "Locked by",
+        "target": "valvetrain.keepers"
+      },
+      {
+        "relation": "Closes under",
+        "target": "valvetrain.springs"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line3"
+      }
+    ],
+    "valvetrain.intake4": [
+      {
+        "relation": "Shares cylinder with",
+        "target": "valvetrain.exhaust4"
+      },
+      {
+        "relation": "Admits air from",
+        "target": "valvetrain.inlet"
+      },
+      {
+        "relation": "Guided by",
+        "target": "valvetrain.guides"
+      },
+      {
+        "relation": "Opened via",
+        "target": "valvetrain.lifters"
+      },
+      {
+        "relation": "Locked by",
+        "target": "valvetrain.keepers"
+      },
+      {
+        "relation": "Closes under",
+        "target": "valvetrain.springs"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line4"
+      }
+    ],
+    "valvetrain.exhaust4": [
+      {
+        "relation": "Shares cylinder with",
+        "target": "valvetrain.intake4"
+      },
+      {
+        "relation": "Discharges to",
+        "target": "turbo.manifold"
+      },
+      {
+        "relation": "Guided by",
+        "target": "valvetrain.guides"
+      },
+      {
+        "relation": "Opened via",
+        "target": "valvetrain.lifters"
+      },
+      {
+        "relation": "Locked by",
+        "target": "valvetrain.keepers"
+      },
+      {
+        "relation": "Closes under",
+        "target": "valvetrain.springs"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line4"
+      }
+    ],
+    "valvetrain.intake5": [
+      {
+        "relation": "Shares cylinder with",
+        "target": "valvetrain.exhaust5"
+      },
+      {
+        "relation": "Admits air from",
+        "target": "valvetrain.inlet"
+      },
+      {
+        "relation": "Guided by",
+        "target": "valvetrain.guides"
+      },
+      {
+        "relation": "Opened via",
+        "target": "valvetrain.lifters"
+      },
+      {
+        "relation": "Locked by",
+        "target": "valvetrain.keepers"
+      },
+      {
+        "relation": "Closes under",
+        "target": "valvetrain.springs"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line5"
+      }
+    ],
+    "valvetrain.exhaust5": [
+      {
+        "relation": "Shares cylinder with",
+        "target": "valvetrain.intake5"
+      },
+      {
+        "relation": "Discharges to",
+        "target": "turbo.manifold"
+      },
+      {
+        "relation": "Guided by",
+        "target": "valvetrain.guides"
+      },
+      {
+        "relation": "Opened via",
+        "target": "valvetrain.lifters"
+      },
+      {
+        "relation": "Locked by",
+        "target": "valvetrain.keepers"
+      },
+      {
+        "relation": "Closes under",
+        "target": "valvetrain.springs"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line5"
+      }
+    ],
+    "valvetrain.intake6": [
+      {
+        "relation": "Shares cylinder with",
+        "target": "valvetrain.exhaust6"
+      },
+      {
+        "relation": "Admits air from",
+        "target": "valvetrain.inlet"
+      },
+      {
+        "relation": "Guided by",
+        "target": "valvetrain.guides"
+      },
+      {
+        "relation": "Opened via",
+        "target": "valvetrain.lifters"
+      },
+      {
+        "relation": "Locked by",
+        "target": "valvetrain.keepers"
+      },
+      {
+        "relation": "Closes under",
+        "target": "valvetrain.springs"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line6"
+      }
+    ],
+    "valvetrain.exhaust6": [
+      {
+        "relation": "Shares cylinder with",
+        "target": "valvetrain.intake6"
+      },
+      {
+        "relation": "Discharges to",
+        "target": "turbo.manifold"
+      },
+      {
+        "relation": "Guided by",
+        "target": "valvetrain.guides"
+      },
+      {
+        "relation": "Opened via",
+        "target": "valvetrain.lifters"
+      },
+      {
+        "relation": "Locked by",
+        "target": "valvetrain.keepers"
+      },
+      {
+        "relation": "Closes under",
+        "target": "valvetrain.springs"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line6"
       }
     ],
     "turbo.water": [
@@ -1297,36 +2221,38 @@
         "target": "engine.block"
       },
       {
+        "relation": "Draws via",
+        "target": "radiator.thermostat"
+      },
+      {
+        "relation": "Recirculates through",
+        "target": "radiator.bypass"
+      },
+      {
+        "relation": "Driven by",
+        "target": "radiator.pulley"
+      },
+      {
+        "relation": "Drives",
+        "target": "radiator.impeller"
+      },
+      {
         "relation": "Circulates through",
         "target": "radiator.core"
       }
     ],
-    "engine.block": [
-      {
-        "relation": "Cooled by",
-        "target": "radiator.water"
-      },
-      {
-        "relation": "Supports",
-        "target": "engine.head"
-      },
-      {
-        "relation": "Guides",
-        "target": "engine.pistons"
-      },
-      {
-        "relation": "Sealed below by",
-        "target": "engine.sump"
-      }
-    ],
-    "radiator.hub": [
+    "radiator.pulley": [
       {
         "relation": "Belt driven by",
         "target": "engine.pulley"
       },
       {
         "relation": "Drives",
-        "target": "radiator.fan"
+        "target": "radiator.hub"
+      },
+      {
+        "relation": "Turns",
+        "target": "radiator.water"
       }
     ],
     "radiator.core": [
@@ -1759,12 +2685,6 @@
         "target": "grille.frame"
       }
     ],
-    "engine.cover": [
-      {
-        "relation": "Seals",
-        "target": "engine.head"
-      }
-    ],
     "injectors.spring": [
       {
         "relation": "Housed in",
@@ -1911,21 +2831,157 @@
         "target": "tank.shell"
       }
     ],
-    "turbo.rotor": [
+    "valvetrain.shims": [
       {
-        "relation": "Runs in",
-        "target": "turbo.centre"
+        "relation": "Contact",
+        "target": "valvetrain.cam"
       },
       {
-        "relation": "Driven via",
+        "relation": "Sit on",
+        "target": "valvetrain.lifters"
+      }
+    ],
+    "valvetrain.caps": [
+      {
+        "relation": "Support",
+        "target": "valvetrain.cam"
+      },
+      {
+        "relation": "Bolt to",
+        "target": "valvetrain.casting"
+      },
+      {
+        "relation": "Locate front",
+        "target": "valvetrain.bearings"
+      }
+    ],
+    "valvetrain.bearings": [
+      {
+        "relation": "Support",
+        "target": "valvetrain.cam"
+      },
+      {
+        "relation": "Held by",
+        "target": "valvetrain.caps"
+      }
+    ],
+    "valvetrain.thrust": [
+      {
+        "relation": "Restrains",
+        "target": "valvetrain.cam"
+      }
+    ],
+    "valvetrain.camSeal": [
+      {
+        "relation": "Seals",
+        "target": "valvetrain.cam"
+      }
+    ],
+    "valvetrain.retainers": [
+      {
+        "relation": "Locked by",
+        "target": "valvetrain.keepers"
+      },
+      {
+        "relation": "Load",
+        "target": "valvetrain.springs"
+      }
+    ],
+    "valvetrain.seats": [
+      {
+        "relation": "Support",
+        "target": "valvetrain.springs"
+      },
+      {
+        "relation": "Surround",
+        "target": "valvetrain.guides"
+      }
+    ],
+    "valvetrain.seals": [
+      {
+        "relation": "Fit over",
+        "target": "valvetrain.guides"
+      }
+    ],
+    "turbo.turbine": [
+      {
+        "relation": "Driven from",
+        "target": "turbo.manifold"
+      },
+      {
+        "relation": "Discharges through",
+        "target": "turbo.elbow"
+      },
+      {
+        "relation": "Bypassed by",
+        "target": "turbo.gate"
+      },
+      {
+        "relation": "Protected by",
+        "target": "turbo.shield"
+      },
+      {
+        "relation": "Routes gas to",
+        "target": "turbo.rotor"
+      }
+    ],
+    "turbo.compressor": [
+      {
+        "relation": "Signals via",
+        "target": "turbo.signal"
+      },
+      {
+        "relation": "Houses cold end of",
+        "target": "turbo.rotor"
+      },
+      {
+        "relation": "Feeds",
+        "target": "turbo.intake"
+      }
+    ],
+    "turbo.signal": [
+      {
+        "relation": "Taps",
+        "target": "turbo.compressor"
+      },
+      {
+        "relation": "Pressurises",
+        "target": "turbo.actuator"
+      }
+    ],
+    "turbo.actuator": [
+      {
+        "relation": "Senses through",
+        "target": "turbo.signal"
+      },
+      {
+        "relation": "Moves",
+        "target": "turbo.gate"
+      }
+    ],
+    "turbo.gate": [
+      {
+        "relation": "Positioned by",
+        "target": "turbo.actuator"
+      },
+      {
+        "relation": "Bypasses",
         "target": "turbo.turbine"
       },
       {
-        "relation": "Compresses air in",
-        "target": "turbo.compressor"
+        "relation": "Vents into",
+        "target": "turbo.elbow"
       }
     ],
     "turbo.centre": [
+      {
+        "relation": "Drains through",
+        "target": "turbo.drain"
+      },
+      {
+        "relation": "Braced by",
+        "target": "turbo.stay"
+      },
       {
         "relation": "Supports",
         "target": "turbo.rotor"
@@ -1939,14 +2995,28 @@
         "target": "turbo.water"
       }
     ],
-    "turbo.compressor": [
+    "turbo.shield": [
       {
-        "relation": "Houses cold end of",
-        "target": "turbo.rotor"
+        "relation": "Covers",
+        "target": "turbo.turbine"
       },
       {
-        "relation": "Feeds",
-        "target": "turbo.intake"
+        "relation": "Shields",
+        "target": "turbo.manifold"
+      }
+    ],
+    "turbo.rotor": [
+      {
+        "relation": "Runs in",
+        "target": "turbo.centre"
+      },
+      {
+        "relation": "Driven via",
+        "target": "turbo.turbine"
+      },
+      {
+        "relation": "Compresses air in",
+        "target": "turbo.compressor"
       }
     ],
     "exhaust.silencer": [
@@ -2097,8 +3167,90 @@
     ],
     "radiator.tanks": [
       {
+        "relation": "Sealed by",
+        "target": "radiator.cap"
+      },
+      {
+        "relation": "Receive from",
+        "target": "radiator.upper"
+      },
+      {
+        "relation": "Drain through",
+        "target": "radiator.lower"
+      },
+      {
         "relation": "Distribute to",
         "target": "radiator.core"
+      }
+    ],
+    "radiator.cap": [
+      {
+        "relation": "Regulates",
+        "target": "radiator.tanks"
+      },
+      {
+        "relation": "Exchanges coolant with",
+        "target": "radiator.reservoir"
+      }
+    ],
+    "radiator.reservoir": [
+      {
+        "relation": "Returns through",
+        "target": "radiator.cap"
+      }
+    ],
+    "radiator.lower": [
+      {
+        "relation": "Draws from",
+        "target": "radiator.tanks"
+      },
+      {
+        "relation": "Delivers to",
+        "target": "radiator.inlet"
+      }
+    ],
+    "radiator.inlet": [
+      {
+        "relation": "Supplied by",
+        "target": "radiator.lower"
+      },
+      {
+        "relation": "Houses",
+        "target": "radiator.thermostat"
+      }
+    ],
+    "radiator.thermostat": [
+      {
+        "relation": "Seats in",
+        "target": "radiator.inlet"
+      },
+      {
+        "relation": "Meters return to",
+        "target": "radiator.water"
+      },
+      {
+        "relation": "Regulates",
+        "target": "radiator.bypass"
+      },
+      {
+        "relation": "Controls flow to",
+        "target": "radiator.core"
+      }
+    ],
+    "radiator.hub": [
+      {
+        "relation": "Driven by",
+        "target": "radiator.pulley"
+      },
+      {
+        "relation": "Drives",
+        "target": "radiator.fan"
+      }
+    ],
+    "radiator.impeller": [
+      {
+        "relation": "Turns in",
+        "target": "radiator.water"
       }
     ],
     "radiator.fan": [
@@ -2109,12 +3261,6 @@
       {
         "relation": "Driven by",
         "target": "radiator.hub"
-      }
-    ],
-    "radiator.thermostat": [
-      {
-        "relation": "Controls flow to",
-        "target": "radiator.core"
       }
     ],
     "axles.diff": [
@@ -2385,6 +3531,10 @@
       {
         "relation": "Located by",
         "target": "engine"
+      },
+      {
+        "relation": "Bears on",
+        "target": "valvetrain"
       }
     ],
     "filter": [
@@ -2409,6 +3559,10 @@
       {
         "relation": "Supplies air to",
         "target": "engine"
+      },
+      {
+        "relation": "Delivers to",
+        "target": "valvetrain"
       },
       {
         "relation": "Discharges to",
@@ -2445,12 +3599,16 @@
         "target": "turbo"
       },
       {
-        "relation": "Drives by belt",
-        "target": "alternator"
+        "relation": "Discharges through",
+        "target": "radiator"
       },
       {
-        "relation": "Drives via belt",
-        "target": "radiator"
+        "relation": "Explore",
+        "target": "valvetrain"
+      },
+      {
+        "relation": "Drives by belt",
+        "target": "alternator"
       }
     ],
     "tank": [
@@ -2523,6 +3681,10 @@
       {
         "relation": "Seat at",
         "target": "pump"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "valvetrain"
       }
     ],
     "starter": [
@@ -2563,16 +3725,42 @@
     ],
     "radiator": [
       {
+        "relation": "Receives coolant from",
+        "target": "engine"
+      },
+      {
+        "relation": "Receives coolant from",
+        "target": "valvetrain"
+      },
+      {
         "relation": "Circulates through",
         "target": "turbo"
       },
       {
-        "relation": "Circulates through",
+        "relation": "Receives air via",
+        "target": "grille"
+      }
+    ],
+    "valvetrain": [
+      {
+        "relation": "Details",
         "target": "engine"
       },
       {
-        "relation": "Receives air via",
-        "target": "grille"
+        "relation": "Locates",
+        "target": "injectors"
+      },
+      {
+        "relation": "Vents through",
+        "target": "turbo"
+      },
+      {
+        "relation": "Discharges coolant via",
+        "target": "radiator"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes"
       }
     ],
     "grille": [
@@ -2761,6 +3949,204 @@
           "id": "sump",
           "name": "Oil pan",
           "role": "Collects returning oil below the crankcase."
+        }
+      ]
+    },
+    "valvetrain": {
+      "name": "Cylinder head & valvetrain",
+      "scope": "1HD-T · One camshaft operates six pairs of valves through shimmed bucket lifters. No. 1 is at the front oil seal. The view groups repeated hardware and shows closed valves. Lobe angles and travel are illustrative.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-54",
+          "pdfPage": 65
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-19",
+          "pdfPage": 30
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-20",
+          "pdfPage": 31
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-59",
+          "pdfPage": 70
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-60",
+          "pdfPage": 71
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-61",
+          "pdfPage": 72
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-74",
+          "pdfPage": 85
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-76",
+          "pdfPage": 87
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-79",
+          "pdfPage": 90
+        }
+      ],
+      "parts": [
+        {
+          "id": "casting",
+          "name": "Head casting",
+          "role": "The cylinder head in detail. Its ports, valve guides and water passages meet the block above the head gasket."
+        },
+        {
+          "id": "gasket",
+          "name": "Cylinder head gasket",
+          "role": "Seals combustion, oil and coolant passages. Replacement grade depends on the largest measured piston protrusion."
+        },
+        {
+          "id": "bolts",
+          "name": "Cylinder head bolts",
+          "role": "Twenty-six fasteners clamp the six-cylinder head. The illustration does not specify their tightening order."
+        },
+        {
+          "id": "cam",
+          "name": "Camshaft",
+          "role": "Twelve lobes press directly on the shims. The first journal takes a separate bearing pair."
+        },
+        {
+          "id": "caps",
+          "name": "Cam bearing caps",
+          "role": "Seven position-specific caps and fourteen bolts. Keep the caps in their original order."
+        },
+        {
+          "id": "bearings",
+          "name": "Front bearing shells",
+          "role": "Two half shells support the No. 1 cam journal in its cap and saddle."
+        },
+        {
+          "id": "thrust",
+          "name": "Cam thrust plate",
+          "role": "Limits camshaft end play independently of the radial bearing clearance."
+        },
+        {
+          "id": "camSeal",
+          "name": "Cam oil seal & retainer",
+          "role": "Seals around the nose of the cam at the belt end."
+        },
+        {
+          "id": "shims",
+          "name": "Valve adjusting shims",
+          "role": "One disc on each lifter sets the cold clearance to its cam lobe. Keep intake and exhaust measurements separate."
+        },
+        {
+          "id": "lifters",
+          "name": "Bucket lifters",
+          "role": "Each bucket slides in its own head bore, carrying the adjusting shim above the valve stem."
+        },
+        {
+          "id": "keepers",
+          "name": "Split keepers",
+          "role": "A pair of tapered halves locks each retainer into the valve stem groove."
+        },
+        {
+          "id": "retainers",
+          "name": "Spring retainers",
+          "role": "Capture the upper end of each spring under the two keepers."
+        },
+        {
+          "id": "springs",
+          "name": "Valve springs",
+          "role": "Close the valves and return the lifters. Identify spring type before comparing free length."
+        },
+        {
+          "id": "seats",
+          "name": "Lower spring seats",
+          "role": "Support the bottom coil on the head, around each guide."
+        },
+        {
+          "id": "seals",
+          "name": "Valve stem seals",
+          "role": "Meter oil at the upper end of each guide. Check guide wear independently."
+        },
+        {
+          "id": "guides",
+          "name": "Valve guides",
+          "role": "Guide the stems in the casting. Measure each stem with its own guide."
+        },
+        {
+          "id": "inlet",
+          "name": "Intake manifold",
+          "role": "Distributes compressed air to the six intake ports."
+        },
+        {
+          "id": "intake1",
+          "name": "No. 1 intake valve",
+          "role": "Admits charge air to cylinder 1. Follow the lifter to its adjusting shim."
+        },
+        {
+          "id": "exhaust1",
+          "name": "No. 1 exhaust valve",
+          "role": "Releases exhaust from cylinder 1. Check the face and seat as a pair."
+        },
+        {
+          "id": "intake2",
+          "name": "No. 2 intake valve",
+          "role": "Admits charge air to cylinder 2. Follow the lifter to its adjusting shim."
+        },
+        {
+          "id": "exhaust2",
+          "name": "No. 2 exhaust valve",
+          "role": "Releases exhaust from cylinder 2. Check the face and seat as a pair."
+        },
+        {
+          "id": "intake3",
+          "name": "No. 3 intake valve",
+          "role": "Admits charge air to cylinder 3. Follow the lifter to its adjusting shim."
+        },
+        {
+          "id": "exhaust3",
+          "name": "No. 3 exhaust valve",
+          "role": "Releases exhaust from cylinder 3. Check the face and seat as a pair."
+        },
+        {
+          "id": "intake4",
+          "name": "No. 4 intake valve",
+          "role": "Admits charge air to cylinder 4. Follow the lifter to its adjusting shim."
+        },
+        {
+          "id": "exhaust4",
+          "name": "No. 4 exhaust valve",
+          "role": "Releases exhaust from cylinder 4. Check the face and seat as a pair."
+        },
+        {
+          "id": "intake5",
+          "name": "No. 5 intake valve",
+          "role": "Admits charge air to cylinder 5. Follow the lifter to its adjusting shim."
+        },
+        {
+          "id": "exhaust5",
+          "name": "No. 5 exhaust valve",
+          "role": "Releases exhaust from cylinder 5. Check the face and seat as a pair."
+        },
+        {
+          "id": "intake6",
+          "name": "No. 6 intake valve",
+          "role": "Admits charge air to cylinder 6. Follow the lifter to its adjusting shim."
+        },
+        {
+          "id": "exhaust6",
+          "name": "No. 6 exhaust valve",
+          "role": "Releases exhaust from cylinder 6. Check the face and seat as a pair."
         }
       ]
     },
@@ -3460,9 +4846,74 @@
           "manual": "RM172E",
           "printedPage": "TC-9",
           "pdfPage": 133
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-2",
+          "pdfPage": 126
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-3",
+          "pdfPage": 127
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-8",
+          "pdfPage": 132
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-12",
+          "pdfPage": 136
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-13",
+          "pdfPage": 137
         }
       ],
       "parts": [
+        {
+          "id": "manifold",
+          "name": "Exhaust manifold",
+          "role": "Gathers exhaust from the six ports and directs it into the turbine housing."
+        },
+        {
+          "id": "elbow",
+          "name": "Turbine outlet elbow",
+          "role": "Connects the hot-side discharge to the front exhaust pipe."
+        },
+        {
+          "id": "actuator",
+          "name": "Wastegate actuator",
+          "role": "Boost pressure moves a diaphragm and rod against spring force."
+        },
+        {
+          "id": "signal",
+          "name": "Actuator pressure hose",
+          "role": "Carries compressor pressure to the wastegate diaphragm. Inspect the hose and both fittings."
+        },
+        {
+          "id": "gate",
+          "name": "Wastegate & lever",
+          "role": "Moves the bypass flap to divert exhaust around the turbine wheel."
+        },
+        {
+          "id": "drain",
+          "name": "Turbo oil drain",
+          "role": "Returns oil from the centre housing by gravity. Check for restricted drainage."
+        },
+        {
+          "id": "shield",
+          "name": "Heat shields",
+          "role": "Separate hot turbine and manifold surfaces from nearby pipes. The HDJ80 and Coaster shields differ."
+        },
+        {
+          "id": "stay",
+          "name": "Turbo support stay",
+          "role": "Braces the assembly to the block. Inspect for loose fixings and cracks."
+        },
         {
           "id": "compressor",
           "name": "Compressor housing",
@@ -3490,7 +4941,7 @@
         },
         {
           "id": "oil",
-          "name": "Oil pipe",
+          "name": "Turbo oil feed",
           "role": "Provides the lubrication path to the bearing housing."
         },
         {
@@ -3727,9 +5178,49 @@
           "role": "Transfers coolant heat to air through tubes and fins."
         },
         {
+          "id": "cap",
+          "name": "Radiator pressure cap",
+          "role": "Relieves excess pressure and admits coolant from the reservoir as the system cools."
+        },
+        {
+          "id": "reservoir",
+          "name": "Recovery reservoir",
+          "role": "Receives expanding coolant and returns it through the recovery hose during cool-down."
+        },
+        {
+          "id": "upper",
+          "name": "Upper radiator hose",
+          "role": "Takes hot coolant from the engine outlet to the top tank."
+        },
+        {
+          "id": "lower",
+          "name": "Lower radiator hose",
+          "role": "Returns cooled fluid to the inlet side of the thermostat."
+        },
+        {
+          "id": "inlet",
+          "name": "Water inlet & gasket",
+          "role": "Captures the thermostat in its inlet housing. The jiggle valve belongs at the top."
+        },
+        {
+          "id": "bypass",
+          "name": "Coolant bypass",
+          "role": "Recirculates coolant while the main valve is closed. The bypass closes as radiator flow opens."
+        },
+        {
+          "id": "pulley",
+          "name": "Water pump pulley",
+          "role": "The drive belt turns the pump pulley and the input of the fluid coupling."
+        },
+        {
+          "id": "impeller",
+          "name": "Pump impeller",
+          "role": "Vanes circulate coolant through the block. Shown separately to explain flow within the pump assembly."
+        },
+        {
           "id": "tanks",
-          "name": "Tanks & cap",
-          "role": "Distribute coolant through the core. The cap controls system pressure."
+          "name": "Radiator tanks",
+          "role": "Distribute and collect coolant across the core."
         },
         {
           "id": "fan",

@@ -40,6 +40,7 @@ import s from "./explorer.module.css";
 
 const icons: Record<Part, LucideIcon> = {
   engine: Cog,
+  valvetrain: SlidersHorizontal,
   pump: Gauge,
   injectors: Droplets,
   filter: Filter,

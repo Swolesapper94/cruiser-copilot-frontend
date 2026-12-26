@@ -6,6 +6,13 @@ export const parts = {
     "Hard to start",
     "Does the engine turn at normal speed?",
   ],
+  valvetrain: [
+    "Engine & fuel",
+    "Cylinder head & valvetrain",
+    "Single overhead camshaft, shims, lifters and twelve valves",
+    "Noise or vibration",
+    "Which cylinder or valve position was checked, and was the engine cold?",
+  ],
   pump: [
     "Engine & fuel",
     "Injection pump",
