@@ -571,6 +571,14 @@ export function VehicleMap({
                         <h4>Control &amp; timing</h4>
                       )}
                       <button
+                        aria-label={
+                          String(i + 1).padStart(2, "0") +
+                          " " +
+                          name +
+                          (requirements(selected + "." + id).length
+                            ? " · Conditional equipment"
+                            : "")
+                        }
                         aria-pressed={active === id}
                         onClick={() => reveal(id)}
                       >
