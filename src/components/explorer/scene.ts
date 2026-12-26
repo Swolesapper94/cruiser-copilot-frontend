@@ -34,7 +34,8 @@ import { makePump } from "./pumpModel";
 import { outlets, type PumpId } from "./pumpParts";
 import { lesson } from "./training";
 import type { FuelBook } from "./fuelBook";
-import { systems, partDetail } from "./graph";
+import { componentMeshes, ontologyStage } from "./ontologyStage";
+import { destination, systems, partDetail } from "./graph";
 import type { Part } from "./parts";
 export function scene(
   host: HTMLDivElement,
@@ -47,6 +48,8 @@ export function scene(
   let elevation: Elevation | undefined;
   let picked: PanelPick | undefined;
   let appliedProfile: Profile = {};
+  let exterior = { touring: true, kit: touringKit };
+  let network: ReturnType<typeof ontologyStage> | undefined;
   let trainingBook: FuelBook | undefined;
   let fromTap = false;
   const rulers = document.createElement("canvas");
@@ -118,6 +121,7 @@ export function scene(
     if (loaded.has(id) || !Object.hasOwn(detailBuilders, id)) return;
     const tracks = detailBuilders[id as keyof typeof detailBuilders]();
     for (const { mesh } of tracks) {
+      mesh.visible = false;
       mesh.castShadow = true;
       shading.include(mesh);
       world.add(mesh);
@@ -131,6 +135,7 @@ export function scene(
     const parts = makeInjector(cut);
     variants.set(cut, parts);
     for (const { mesh } of parts) {
+      mesh.visible = false;
       mesh.userData.section = cut;
       mesh.castShadow = true;
       shading.include(mesh);
@@ -315,6 +320,7 @@ export function scene(
     if (!frame)
       frame = requestAnimationFrame(() => {
         frame = 0;
+        if (network) return;
         const pixelRatio = reduced
           ? Math.min(software ? 0.64 : 1.1, density)
           : density;
@@ -328,6 +334,7 @@ export function scene(
       });
   }
   function draw(fast = false) {
+    if (network) return;
     shading.prepare(camera, fast);
     renderer.render(world, camera);
     if (elevation)
@@ -560,68 +567,12 @@ export function scene(
     camera.lookAt(controls.target);
     fit();
   }
-  function update(
+  function closedProfile(
     id: Part | null,
-    percent: number,
-    isolate: boolean,
-    component: string | null,
-    closeup: boolean,
-    profile: Profile = {},
-    touring = true,
-    cutaway = false,
-    cylinder = 0,
+    profile: Profile,
+    active: string | null,
     subset?: string[],
-    body: BodyKey = defaultBody,
-    plane?: Elevation,
-    surface?: PanelPick,
-    kit: ExteriorKit = touringKit,
-    detached = false,
-    guideBook?: FuelBook,
   ) {
-    const next = !isolate && percent === 0 ? plane : undefined;
-    const selectedSurface =
-      !isolate && percent === 0 && !next ? surface : undefined;
-    const layoutChanged =
-      next !== elevation ||
-      (!fromTap &&
-        (selectedSurface?.id !== picked?.id ||
-          selectedSurface?.side !== picked?.side));
-    fromTap = false;
-    picked = selectedSurface;
-    appliedProfile = profile;
-    trainingBook = guideBook;
-    if (reference !== body) fitBody(items, bodies[body]);
-    reference = body;
-    elevation = next;
-    controls.enabled = !elevation;
-    if (elevation) {
-      if (!rulers.isConnected) host.append(rulers);
-    } else rulers.remove();
-    canvas.style.cursor = elevation ? "default" : "";
-
-    const cut = isolate && id === "injectors" && !closeup && cutaway;
-    const pair =
-      (id === "valvetrain" || id === "bottom") && isolate ? cylinder : 0;
-    const changed =
-      layoutChanged ||
-      station !== pair ||
-      section !== cut ||
-      solo !== isolate ||
-      (isolate && selected !== id) ||
-      (!isolate && amount < 0.05 !== percent < 5);
-    station = pair;
-    if (isolate && id) loadDetails(id);
-    section = cut;
-    if (isolate && id === "injectors") loadInjector(section);
-    const wasFocus = focus;
-    selected = id;
-    solo = isolate && !!id;
-    active = solo ? component : null;
-    focus = closeup ? active : null;
-    amount = percent / 100;
-    tooltip.hidden = true;
-    shown.length = 0;
-    const separated = new T.Box3();
     const bodyOptions: Partial<Record<Part, keyof Profile>> = {
       frontDoor: "windows",
       rearDoor: "windows",
@@ -677,12 +628,79 @@ export function scene(
         .find((r) => r.startsWith(option + ":"))
         ?.split(":")[1]
         .split(",")[0];
+    return option && !profile[option]
+      ? {
+          ...profile,
+          [option]: choice(active ?? "") ?? choice(defaultPart) ?? "0",
+        }
+      : profile;
+  }
+  function update(
+    id: Part | null,
+    percent: number,
+    isolate: boolean,
+    component: string | null,
+    closeup: boolean,
+    profile: Profile = {},
+    touring = true,
+    cutaway = false,
+    cylinder = 0,
+    subset?: string[],
+    body: BodyKey = defaultBody,
+    plane?: Elevation,
+    surface?: PanelPick,
+    kit: ExteriorKit = touringKit,
+    detached = false,
+    guideBook?: FuelBook,
+  ) {
+    const next = !isolate && percent === 0 ? plane : undefined;
+    const selectedSurface =
+      !isolate && percent === 0 && !next ? surface : undefined;
+    const layoutChanged =
+      next !== elevation ||
+      (!fromTap &&
+        (selectedSurface?.id !== picked?.id ||
+          selectedSurface?.side !== picked?.side));
+    fromTap = false;
+    picked = selectedSurface;
+    appliedProfile = profile;
+    exterior = { touring, kit };
+    trainingBook = guideBook;
+    if (reference !== body) fitBody(items, bodies[body]);
+    reference = body;
+    elevation = next;
+    controls.enabled = !elevation;
+    if (elevation) {
+      if (!rulers.isConnected) host.append(rulers);
+    } else rulers.remove();
+    canvas.style.cursor = elevation ? "default" : "";
+
+    const cut = isolate && id === "injectors" && !closeup && cutaway;
+    const pair =
+      (id === "valvetrain" || id === "bottom") && isolate ? cylinder : 0;
+    const changed =
+      layoutChanged ||
+      station !== pair ||
+      section !== cut ||
+      solo !== isolate ||
+      (isolate && selected !== id) ||
+      (!isolate && amount < 0.05 !== percent < 5);
+    station = pair;
+    if (isolate && id) loadDetails(id);
+    section = cut;
+    if (isolate && id === "injectors") loadInjector(section);
+    const wasFocus = focus;
+    selected = id;
+    solo = isolate && !!id;
+    active = solo ? component : null;
+    focus = closeup ? active : null;
+    amount = percent / 100;
+    tooltip.hidden = true;
+    shown.length = 0;
+    const separated = new T.Box3();
     const example =
-      option && solo && amount < 0.55 && !profile[option]
-        ? {
-            ...profile,
-            [option]: choice(active ?? "") ?? choice(defaultPart) ?? "0",
-          }
+      solo && amount < 0.55
+        ? closedProfile(id, profile, active, subset)
         : profile;
     for (const [key, { tracks, offset }] of items) {
       for (const track of tracks) {
@@ -903,6 +921,7 @@ export function scene(
       ) + "px";
   }
   function resize() {
+    if (network) return;
     const w = Math.max(1, host.clientWidth),
       h = Math.max(1, host.clientHeight);
     density = Math.min(
@@ -966,6 +985,65 @@ export function scene(
       draw();
     }
   }
+  // Lend the existing context to the modal. The vehicle camera, controls
+  // and explosion transforms stay in place while the graph is inspected.
+  function mountOntology(
+    field: HTMLElement,
+    profile: Profile,
+    cylinder: number,
+  ) {
+    tooltip.hidden = true;
+    const before = canvas.nextSibling;
+    const stage = ontologyStage(
+      field,
+      renderer,
+      environment,
+      (key) => {
+        const { assembly, id } = destination(key);
+        if (assembly === "pump") {
+          const full = (detailed ??= pumpLevel(true));
+          return full.tracks
+            .filter((t) => !id || t.id === id)
+            .map((t) => t.mesh);
+        }
+        loadDetails(assembly);
+        const cut = section && assembly === "injectors" && !id;
+        if (assembly === "injectors") loadInjector(cut);
+        const tracks = items
+          .get(assembly)!
+          .tracks.filter((t) =>
+            installed(t, bodies[reference], exterior.touring, exterior.kit),
+          );
+        return componentMeshes(
+          key,
+          tracks,
+          id
+            ? profile
+            : closedProfile(
+                assembly,
+                profile,
+                selected === assembly ? active : null,
+              ),
+          cylinder,
+          cut,
+        );
+      },
+      shading.prepare,
+      software,
+    );
+    network = stage;
+    return {
+      update: stage.update,
+      dispose() {
+        if (network !== stage) return;
+        stage.dispose();
+        network = undefined;
+        host.insertBefore(canvas, before);
+        resize();
+        requestDraw();
+      },
+    };
+  }
   const observer = new ResizeObserver(resize);
   controls.addEventListener("start", () => {
     interacting = true;
@@ -978,6 +1056,7 @@ export function scene(
   resize();
   reset();
   return {
+    mountOntology,
     save,
     labels(value: boolean) {
       showLabels = value;
@@ -993,6 +1072,8 @@ export function scene(
       draw();
     },
     dispose: () => {
+      network?.dispose();
+      network = undefined;
       clearTimeout(settle);
       cancelAnimationFrame(frame);
       observer.disconnect();

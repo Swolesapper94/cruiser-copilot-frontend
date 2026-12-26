@@ -1517,6 +1517,9 @@ export function VehicleMap({
         )}
         {focusKey && (
           <Ontology
+            engineRef={engine}
+            renderMark={renderMark}
+            modelState={state}
             study={
               trainingBook && !profile.engine
                 ? () => compare({ ...profile, engine: "0" })

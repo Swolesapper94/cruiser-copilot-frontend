@@ -2,7 +2,37 @@ import { connections, destination, incoming, systems } from "./graph";
 import { checks, linkedEquipment, restriction, type Profile } from "./fuelBook";
 import fuel from "./fuel.json";
 import { faults } from "./training";
-export type Edge = { key: string; verb: string; reverse?: boolean };
+export type Joint = { from: string; to: string; verb: string };
+export type Edge = {
+  key: string;
+  verb: string;
+  reverse?: boolean;
+  joint?: Joint;
+};
+// Assembly links are summaries of part-to-part edges. Keep their actual
+// endpoints so "pump body carries speed pickup" never becomes "pump
+// carries combination meter" when the user zooms out.
+const joints = new Map<string, Joint[]>();
+for (const [group, system] of Object.entries(systems)) {
+  for (const part of system.parts) {
+    const from = group + "." + part.id;
+    const { assembly, id } = destination(from);
+    for (const edge of connections(assembly, id)) {
+      const other = edge.target.split(".")[0];
+      if (group === other) continue;
+      const pair = group + "." + other;
+      if (!joints.has(pair)) joints.set(pair, []);
+      joints.get(pair)!.push({ from, to: edge.target, verb: edge.relation });
+    }
+  }
+}
+export function jointFor(from: string, to: string, profile: Profile) {
+  return joints
+    .get(from + "." + to)
+    ?.find(
+      (j) => linkedEquipment(profile, j.from) && linkedEquipment(profile, j.to),
+    );
+}
 export type Layer = "Links" | "Parts" | "Faults" | "Tests";
 export type Neighbours = Record<Layer, Edge[]>;
 const modes = new Map(fuel.modes.map((m) => [m.id, m]));
@@ -29,12 +59,22 @@ export function neighbourhood(key: string, profile: Profile, cylinder = 0) {
       hardware(target) &&
       (!linkedEquipment(profile, target) ||
         (cylinder &&
-          /^bottom\.piston[1-6]$/.test(target) &&
-          target !== "bottom.piston" + cylinder))
+          /^(bottom\.piston|valvetrain\.(intake|exhaust))[1-6]$/.test(target) &&
+          !target.endsWith(String(cylinder))))
     )
       return;
     const check = test(target);
     if (check && restriction(profile, check.requires).conflict) return;
+    if (tab === "Links" && !key.includes(".") && !target.includes(".")) {
+      const joint = jointFor(
+        reverse ? target : key,
+        reverse ? key : target,
+        profile,
+      );
+      if (joint)
+        sections[tab].push({ key: target, verb: joint.verb, reverse, joint });
+      return;
+    }
     sections[tab].push({ key: target, verb, reverse });
   };
   const mode = failure(key),

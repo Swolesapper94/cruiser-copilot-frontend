@@ -47,6 +47,13 @@ for (const profile of variants) {
     for (const edges of Object.values(graph)) {
       assert.equal(new Set(edges.map((e) => e.key)).size, edges.length);
       for (const edge of edges) {
+        if (edge.joint) {
+          assert(targets.has(edge.joint.from) && targets.has(edge.joint.to));
+          assert(
+            linkedEquipment(profile, edge.joint.from) &&
+              linkedEquipment(profile, edge.joint.to),
+          );
+        }
         const k = edge.key;
         assert.notEqual(k, key);
         assert(targets.has(k) || failure(k) || test(k), k);
@@ -151,4 +158,19 @@ console.log(
   "reachable nodes across",
   variants.length,
   "profiles.",
+);
+
+assert.deepEqual(
+  neighbourhood("pump", {}).Links.find((e) => e.key === "meters")?.joint,
+  { from: "pump.body", to: "meters.pickup", verb: "Carries" },
+);
+
+const valves = neighbourhood("valvetrain", {}, 4).Parts.map((edge) => edge.key);
+assert(
+  valves.includes("valvetrain.exhaust4") &&
+    valves.includes("valvetrain.intake4"),
+);
+assert(
+  !valves.includes("valvetrain.exhaust5") &&
+    !valves.includes("valvetrain.intake5"),
 );

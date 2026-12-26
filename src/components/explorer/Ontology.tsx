@@ -1,5 +1,13 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import type { scene } from "./scene";
+import type { ViewPose } from "./ontologyStage";
 import {
   Activity,
   ArrowLeft,
@@ -10,6 +18,9 @@ import {
   Crosshair,
   GitFork,
   Network,
+  Maximize2,
+  Minimize2,
+  Rotate3D,
   RotateCcw,
   TriangleAlert,
   X,
@@ -32,11 +43,16 @@ import {
   neighbourhood,
   project,
   test,
+  type Joint,
+  jointFor,
   type Layer,
 } from "./network";
 import type { DiagnosticSession } from "../../types";
 import s from "./ontology.module.css";
 type Props = {
+  engineRef: RefObject<ReturnType<typeof scene> | null>;
+  modelState: string;
+  renderMark?: (target: string) => ReactNode;
   study?: () => void;
   initialOpen?: boolean;
   root: string;
@@ -155,8 +171,11 @@ export function Ontology(props: Props) {
     </div>
   );
 }
-type Place = { key: string; layer?: Layer; page: number };
+type Place = { key: string; layer?: Layer; page: number; joint?: Joint };
 function Orbit({
+  engineRef,
+  modelState,
+  renderMark,
   root,
   profile,
   book,
@@ -167,6 +186,12 @@ function Orbit({
   study,
 }: Props & { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const field = useRef<HTMLDivElement>(null);
+  const stage = useRef<ReturnType<
+    ReturnType<typeof scene>["mountOntology"]
+  > | null>(null);
+  const [pose, turn] = useState<ViewPose>({ yaw: 0, pitch: 0 });
+  const [expanded, enlarge] = useState(false);
   const [stack, setStack] = useState<Place[]>([{ key: root, page: 0 }]);
   const here = stack[stack.length - 1],
     id = here.key;
@@ -178,6 +203,7 @@ function Orbit({
     y: number;
     angle: number;
     tilt: number;
+    model?: ViewPose;
   } | null>(null);
   const graph = neighbourhood(id, profile, cylinder);
   const layers = (Object.keys(graph) as Layer[]).filter((k) => graph[k].length);
@@ -185,7 +211,7 @@ function Orbit({
     here.layer && layers.includes(here.layer) ? here.layer : layers[0];
   const links = graph[layer] ?? [];
   const pages = Math.ceil(links.length / 6);
-  const visible = links.slice(here.page * 6, here.page * 6 + 6);
+  const visible = expanded ? [] : links.slice(here.page * 6, here.page * 6 + 6);
   const points = visible.map((edge, i) => ({
     ...edge,
     ...project(i, visible.length, angle, tilt),
@@ -204,7 +230,9 @@ function Orbit({
         connections(other.assembly, other.id).some((e) => e.target === from.key)
       )
         return [];
-      return [{ from, to, relation: edge.relation }];
+      const joint = jointFor(from.key, to.key, profile);
+      if (!from.key.includes(".") && !joint) return [];
+      return [{ from, to, relation: joint?.verb ?? edge.relation, joint }];
     });
   });
   const hot = points.find((e) => e.key === hover);
@@ -216,23 +244,26 @@ function Orbit({
       .find((a) => a.target === t && a.inspection)?.inspection?.state;
   const record = status(current);
   function center() {
+    turn({ yaw: 0, pitch: 0 });
     rotate(0);
     pitch(0.34);
     preview("");
   }
   function replace(place: Place) {
+    enlarge(false);
     setStack([...stack.slice(0, -1), place]);
     center();
   }
-  function explore(k: string) {
-    setStack([...stack.slice(-30), { key: k, page: 0 }]);
+  function explore(k: string, joint?: Joint) {
+    enlarge(false);
+    setStack([...stack.slice(-30), { key: k, page: 0, joint }]);
     center();
   }
   function inspect(t: string) {
     close();
     follow(t);
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = dialog.current!;
     el.showModal();
     const prior = document.body.style.overflow;
@@ -242,6 +273,45 @@ function Orbit({
       document.body.style.overflow = prior;
     };
   }, []);
+  useLayoutEffect(() => {
+    if (modelState || !field.current || !engineRef.current) return;
+    const stageView = engineRef.current.mountOntology(
+      field.current,
+      profile,
+      cylinder ?? 0,
+    );
+    stage.current = stageView;
+    return () => {
+      stage.current = null;
+      stageView.dispose();
+    };
+  }, [engineRef, modelState, profile, cylinder]);
+  // Hovering changes only the HTML inspector and SVG. Avoid redrawing
+  // the high-detail parts until the pose or visible graph actually changes.
+  const visibleKeys = [id, ...points.map((p) => p.key)].join(" ");
+  useLayoutEffect(() => {
+    const orbit = { yaw: -angle, pitch: tilt - 0.34 };
+    stage.current?.update(
+      { yaw: pose.yaw + orbit.yaw, pitch: pose.pitch + orbit.pitch },
+      orbit,
+      !!drag.current,
+    );
+  }, [
+    pose,
+    angle,
+    tilt,
+    visibleKeys,
+    engineRef,
+    modelState,
+    profile,
+    cylinder,
+    expanded,
+  ]);
+  const canTurn = hardware(id) && !modelState;
+  function step(direction: number) {
+    if (expanded) turn({ ...pose, yaw: pose.yaw + direction * 0.32 });
+    else rotate(angle + direction * 0.32);
+  }
   return (
     <dialog
       className={s.modal}
@@ -255,6 +325,7 @@ function Orbit({
             aria-label="Previous node"
             disabled={stack.length < 2}
             onClick={() => {
+              enlarge(false);
               setStack(stack.slice(0, -1));
               center();
             }}
@@ -268,6 +339,7 @@ function Orbit({
           <button
             aria-label="Return to starting node"
             onClick={() => {
+              enlarge(false);
               setStack([{ key: root, page: 0 }]);
               center();
             }}
@@ -284,29 +356,63 @@ function Orbit({
               {layers.map((k) => (
                 <button
                   key={k}
-                  aria-pressed={k === layer}
-                  onClick={() => replace({ key: id, layer: k, page: 0 })}
+                  aria-pressed={!expanded && k === layer}
+                  onClick={() => replace({ ...here, layer: k, page: 0 })}
                 >
                   {k} <b>{graph[k].length}</b>
                 </button>
               ))}
+              {canTurn && (
+                <button
+                  className={s.enlarge}
+                  title={expanded ? "Back to connections" : "Enlarge part"}
+                  aria-label={expanded ? "Back to connections" : "Enlarge part"}
+                  onClick={() => {
+                    enlarge(!expanded);
+                    preview("");
+                  }}
+                >
+                  {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                </button>
+              )}
             </div>
             <div
+              ref={field}
+              data-expanded={expanded}
+              data-sparse={points.length < 4}
               className={s.field}
               onPointerDown={(e) => {
                 if ((e.target as Element).closest("button")) return;
-                drag.current = { x: e.clientX, y: e.clientY, angle, tilt };
+                const model =
+                  canTurn &&
+                  (expanded || (e.target as Element).closest("[data-primary]"))
+                    ? pose
+                    : undefined;
+                drag.current = {
+                  x: e.clientX,
+                  y: e.clientY,
+                  angle,
+                  tilt,
+                  model,
+                };
                 e.currentTarget.setPointerCapture(e.pointerId);
                 preview("");
               }}
               onPointerMove={(e) => {
                 const d = drag.current;
                 if (!d) return;
+                if (d.model) {
+                  turn({
+                    yaw: d.model.yaw + (e.clientX - d.x) * 0.013,
+                    pitch: d.model.pitch + (e.clientY - d.y) * 0.013,
+                  });
+                  return;
+                }
                 rotate(d.angle + (e.clientX - d.x) * 0.009);
                 pitch(
                   Math.min(
-                    0.77,
-                    Math.max(-0.77, d.tilt + (e.clientY - d.y) * 0.007),
+                    0.58,
+                    Math.max(-0.58, d.tilt + (e.clientY - d.y) * 0.007),
                   ),
                 );
               }}
@@ -351,11 +457,29 @@ function Orbit({
                   />
                 ))}
               </svg>
-              <div className={s.core}>
-                <span>
+              <div data-viewport="" className={s.viewport} aria-hidden="true" />
+              <div
+                key={id}
+                className={s.core}
+                data-status={status(id)}
+                data-physical={hardware(id)}
+              >
+                <span
+                  className={s.model}
+                  data-primary=""
+                  data-model={hardware(id) ? id : undefined}
+                >
                   <SymbolFor id={id} />
                 </span>
-                <strong>{label(id)}</strong>
+                <div className={s.caption}>
+                  <strong>{label(id)}</strong>
+                  {canTurn && (
+                    <small>
+                      <Rotate3D size={13} />
+                      Drag to turn
+                    </small>
+                  )}
+                </div>
               </div>
               {points.map((p) => (
                 <button
@@ -368,45 +492,52 @@ function Orbit({
                     zIndex: Math.round(10 + p.z * 8),
                   }}
                   data-kind={kind(p.key)}
+                  data-physical={hardware(p.key)}
                   data-status={status(p.key)}
-                  onPointerEnter={(e) => {
+                  onPointerMove={(e) => {
                     if (e.pointerType !== "touch" && !drag.current)
                       preview(p.key);
                   }}
                   onPointerLeave={() => preview("")}
                   onFocus={() => preview(p.key)}
                   onBlur={() => preview("")}
-                  onClick={() => explore(p.key)}
+                  onClick={() => explore(p.key, p.joint)}
                 >
-                  <span>
+                  <span
+                    className={s.model}
+                    data-model={hardware(p.key) ? p.key : undefined}
+                    data-depth={p.z}
+                  >
                     <SymbolFor id={p.key} />
                   </span>
-                  <strong>{label(p.key)}</strong>
-                  <small>
-                    {p.reverse ? "← " : "→ "}
-                    {p.verb}
-                  </small>
+                  <div className={s.caption}>
+                    <strong>{label(p.key)}</strong>
+                    <small>
+                      {p.joint
+                        ? "via " + label(p.reverse ? p.joint.from : p.joint.to)
+                        : (p.reverse ? "← " : "→ ") + p.verb}
+                    </small>
+                  </div>
                 </button>
               ))}
             </div>
             <div className={s.controls}>
-              <button
-                aria-label="Rotate left"
-                onClick={() => rotate(angle - 0.32)}
-              >
+              <button aria-label="Rotate left" onClick={() => step(-1)}>
                 ↶
               </button>
               <button aria-label="Reset orbit" onClick={center}>
                 <RotateCcw size={14} />
               </button>
-              <button
-                aria-label="Rotate right"
-                onClick={() => rotate(angle + 0.32)}
-              >
+              <button aria-label="Rotate right" onClick={() => step(1)}>
                 ↷
               </button>
-              <span>Drag to orbit · Select to explore</span>
-              {pages > 1 && (
+              <span>
+                {modelState ||
+                  (expanded
+                    ? "Drag to turn the part"
+                    : "Drag to orbit · Select to explore")}
+              </span>
+              {!expanded && pages > 1 && (
                 <>
                   <button
                     disabled={!here.page}
@@ -428,6 +559,21 @@ function Orbit({
             </div>
           </div>
           <div className={s.insight} key={id}>
+            {here.joint && (
+              <div
+                className={s.joint}
+                role="group"
+                aria-label="Connected components"
+              >
+                <button onClick={() => explore(here.joint!.from)}>
+                  {label(here.joint.from)}
+                </button>
+                <span>{here.joint.verb.toLowerCase()}</span>
+                <button onClick={() => explore(here.joint!.to)}>
+                  {label(here.joint.to)}
+                </button>
+              </div>
+            )}
             <small>
               <GitFork size={14} />
               {kind(current)}
@@ -438,18 +584,18 @@ function Orbit({
             <h3>{label(current)}</h3>
             {hot && (
               <p className={s.path}>
-                {hot.reverse ? label(current) : label(id)} ·{" "}
+                {label(hot.joint?.from ?? (hot.reverse ? current : id))} ·{" "}
                 {hot.verb.toLowerCase()} ·{" "}
-                {hot.reverse ? label(id) : label(current)}
+                {label(hot.joint?.to ?? (hot.reverse ? id : current))}
               </p>
             )}
             {hot &&
               across
                 .filter((e) => e.from.key === hover || e.to.key === hover)
-                .map(({ from, to, relation }) => (
+                .map(({ from, to, relation, joint }) => (
                   <p key={from.key + to.key + relation} className={s.path}>
-                    {label(from.key)} · {relation.toLowerCase()} ·{" "}
-                    {label(to.key)}
+                    {label(joint?.from ?? from.key)} · {relation.toLowerCase()}{" "}
+                    · {label(joint?.to ?? to.key)}
                   </p>
                 ))}
             {record && record !== "reopened" && (
@@ -464,12 +610,20 @@ function Orbit({
                 }
               </p>
             )}
+            {hardware(current) && !modelState && (
+              <p className={s.disclaimer}>
+                Parts scaled individually for visibility
+              </p>
+            )}
             <Explanation
               study={study}
               id={current}
               profile={profile}
               book={book}
             />
+            {hardware(id) && renderMark && (
+              <div className={s.mark}>{renderMark(id)}</div>
+            )}
             {hardware(id) && (
               <button className={s.go} onClick={() => inspect(id)}>
                 <Box size={16} />
@@ -483,6 +637,7 @@ function Orbit({
                   <button
                     key={i}
                     onClick={() => {
+                      enlarge(false);
                       setStack(stack.slice(0, i + 1));
                       center();
                     }}

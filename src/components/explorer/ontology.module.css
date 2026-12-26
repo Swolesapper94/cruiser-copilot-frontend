@@ -407,3 +407,241 @@
   border-radius: 7px;
   padding: 7px 11px;
 }
+
+/* Mesh anchors provide selectable regions. A shared transparent canvas
+   draws the parts between the dashed connections and their captions. */
+.field {
+  container-type: size;
+  margin: 0 0 34px;
+  isolation: isolate;
+  --primary-size: min(29cqw, 29cqh);
+  --adjacent-w: min(23cqw, 26cqh);
+  --adjacent-h: min(20cqw, 20cqh);
+}
+.field[data-sparse="true"] {
+  --primary-size: min(32cqw, 35cqh);
+  --adjacent-w: min(25cqw, 31cqh);
+  --adjacent-h: min(23cqw, 25cqh);
+}
+.field[data-expanded="true"] {
+  --primary-size: min(80cqw, 79cqh);
+}
+.viewport,
+.viewport canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.viewport {
+  z-index: 21;
+  filter: drop-shadow(0 10px 9px #02080973);
+}
+.tabs .enlarge {
+  margin-left: auto;
+  border-radius: 8px;
+}
+.core[data-physical="true"],
+.modal .satellite[data-physical="true"] {
+  --tone: #a1d8cd;
+  max-width: none;
+  width: var(--adjacent-w);
+  height: var(--adjacent-h);
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible;
+  justify-content: center;
+}
+.core[data-physical="true"] {
+  width: var(--primary-size);
+  height: var(--primary-size);
+  pointer-events: auto;
+  cursor: grab;
+}
+.core[data-physical="true"]:active {
+  cursor: grabbing;
+}
+.field [data-physical="true"] .model {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--tone);
+  flex-shrink: 0;
+}
+.model[data-rendered] svg {
+  visibility: hidden;
+}
+.field [data-physical="true"] .model::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    #355354 0%,
+    #294240bf 36%,
+    transparent 69%
+  );
+  z-index: -1;
+  pointer-events: none;
+}
+.field .core[data-physical="true"] .model::before {
+  inset: -14%;
+  background: radial-gradient(
+    ellipse,
+    #49746cde,
+    #2a544fb0 46%,
+    transparent 70%
+  );
+}
+.field [data-physical="true"] .caption {
+  position: absolute;
+  top: calc(100% + 4px);
+  width: min(27cqw, 224px);
+  color: #f1f6f4;
+  text-shadow:
+    0 2px 4px #071415,
+    0 0 10px #071415;
+}
+.field [data-physical="true"] strong {
+  -webkit-line-clamp: 2;
+}
+.field .satellite[data-physical="true"] .caption small {
+  margin-top: 4px;
+  letter-spacing: 0.01em;
+}
+.field .core[data-physical="true"] .caption small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #a4cebf;
+  margin-top: 6px;
+}
+.field .core[data-physical="true"] .caption {
+  top: calc(100% + 7px);
+}
+.field .core[data-physical="true"] .model::after,
+.field
+  .satellite[data-physical="true"]:is(:hover, :focus-visible)
+  .model::after {
+  content: "";
+  position: absolute;
+  inset: -2%;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1px solid #82b7aa51;
+}
+.field .satellite[data-physical="true"]:is(:hover, :focus-visible) {
+  --tone: #ffe2b0;
+}
+.field
+  .satellite[data-physical="true"]:is(:hover, :focus-visible)
+  .model::after {
+  border: 1px dashed #f7cc8699;
+}
+.field
+  .satellite[data-physical="true"]:is(:hover, :focus-visible)
+  .caption
+  strong {
+  color: #ffe2b0;
+}
+.field [data-status="clear"] {
+  --mark: #8be4c6;
+}
+.field [data-status="concern"] {
+  --mark: #ff956e;
+}
+.field [data-status="uncertain"] {
+  --mark: #ffd275;
+}
+.field [data-status]:not([data-status="reopened"]) .model {
+  outline: 2px solid var(--mark);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+.field [data-status]:not([data-status="reopened"]) .caption::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  background: var(--mark);
+  border-radius: 50%;
+  margin: 0 auto 4px;
+}
+.insight .disclaimer {
+  color: #9cbab4;
+  font-size: 11px;
+  margin: -5px 0 15px;
+}
+@media (max-width: 600px) {
+  .tabs .enlarge {
+    padding: 5px 7px;
+  }
+  .field {
+    margin: 5px 0 36px;
+  }
+  .field [data-physical="true"] .caption {
+    width: 29cqw;
+    font-size: 11px;
+  }
+  .field .core[data-physical="true"] .caption {
+    font-size: 13px;
+    width: 31cqw;
+  }
+  .field .core[data-physical="true"] .caption small {
+    font-size: 10px;
+  }
+  .viewport {
+    filter: drop-shadow(0 6px 5px #02080966);
+  }
+}
+
+.joint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0;
+  font-size: 12px;
+  color: #f1cd9c;
+}
+.joint button {
+  color: #a6e1cf;
+  min-height: 28px;
+  padding: 4px 7px;
+}
+.insight .mark details {
+  background: #1e302f;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: #d7eee8;
+  padding: 10px 12px;
+  margin-top: 15px;
+}
+.insight .mark p {
+  font-size: 12px;
+  margin-top: 6px;
+}
+.insight .mark input {
+  color-scheme: light;
+}
+.insight .mark button:not([aria-pressed="true"]) {
+  background: #122220;
+  border-color: #486761;
+}
+.insight .mark button[aria-pressed="true"] {
+  opacity: 1;
+  color: #15332e;
+}

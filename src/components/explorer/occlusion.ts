@@ -69,7 +69,7 @@ export function contactShading(renderer: T.WebGLRenderer, scene: T.Scene) {
         );
     };
   }
-  function prepare(camera: T.Camera, fast: boolean) {
+  function prepare(camera: T.Camera, fast: boolean, view = scene) {
     if (fast) {
       uniforms.workshopRadius.value = 0;
       return;
@@ -89,10 +89,10 @@ export function contactShading(renderer: T.WebGLRenderer, scene: T.Scene) {
       camera.layers.set(1);
       renderer.shadowMap.enabled = false;
       renderer.setRenderTarget(target);
-      scene.overrideMaterial = depthOnly;
-      renderer.render(scene, camera);
+      view.overrideMaterial = depthOnly;
+      renderer.render(view, camera);
     } finally {
-      scene.overrideMaterial = null;
+      view.overrideMaterial = null;
       camera.layers.mask = mask;
       renderer.setRenderTarget(old);
       renderer.shadowMap.enabled = shadows;

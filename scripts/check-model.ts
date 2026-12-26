@@ -1,6 +1,7 @@
 // Geometry and graph parity without a GPU. Run through npm run check:model.
 import assert from "node:assert/strict";
 import { MeshPhysicalMaterial, Raycaster, Vector3 } from "three";
+import { componentMeshes } from "../src/components/explorer/ontologyStage";
 import { makeTruck } from "../src/components/explorer/model";
 import { makeInjector } from "../src/components/explorer/injectorModel";
 import {
@@ -48,6 +49,17 @@ for (const group of ids) {
   }
   for (const part of systems[group].parts) {
     parts++;
+    if (assembly) {
+      const key = group + "." + part.id;
+      const sources = componentMeshes(key, assembly.tracks, {}, 0, false);
+      assert(sources.length, key + " has no ontology mesh");
+      assert(
+        sources.every(
+          (m) => tracks.some((t) => t.mesh === m) && m.name === part.id,
+        ),
+        key,
+      );
+    }
     if (group === "pump")
       assert.equal(pumpParts[part.id as keyof typeof pumpParts], part.name);
     const links = connections(group, part.id);
@@ -63,6 +75,15 @@ const headTracks = truck
   .get("valvetrain")!
   .tracks.filter((t) => t.view === "detail");
 for (let n = 1; n <= 6; n++) {
+  const springs = componentMeshes(
+    "valvetrain.springs",
+    headTracks,
+    {},
+    n,
+    false,
+  );
+  assert.equal(springs.length, 2);
+  assert(springs.every((m) => m.userData.station === n));
   const pair = headTracks.filter((t) => t.mesh.userData.station === n);
   const shared = [
     "guides",
