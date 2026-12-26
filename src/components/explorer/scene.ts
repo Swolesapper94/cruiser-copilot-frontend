@@ -1,6 +1,7 @@
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { available, requirements, restriction, type Profile } from "./fuelBook";
+import { contactShading } from "./occlusion";
 import { contactMap, studioEnvironment } from "./studio";
 import { makeTruck } from "./model";
 import styles from "./explorer.module.css";
@@ -39,7 +40,7 @@ export function scene(
   world.environmentIntensity = 0.67;
   renderer.toneMapping = T.NeutralToneMapping;
   renderer.toneMappingExposure = 0.94;
-  const light = new T.DirectionalLight(0xfff5e9, 1.74);
+  const light = new T.DirectionalLight(0xfff5eb, 2.15);
   light.position.set(-4, 8, 3);
   // The truck is rigid while orbiting. Reuse the depth map until a part
   // moves. A softer, shallow key reveals recesses in the rack and arches.
@@ -52,36 +53,57 @@ export function scene(
     renderer.capabilities.maxTextureSize,
   );
   light.shadow.mapSize.set(atlas, atlas);
-  Object.assign(light.shadow.camera, {
-    left: -3.3,
-    right: 3.3,
-    bottom: -3.5,
-    top: 3.5,
-    near: 3,
-    far: 15,
-  });
-  light.shadow.camera.updateProjectionMatrix();
-  light.shadow.normalBias = 0.005;
   light.shadow.bias = -0.00018;
   light.shadow.radius = 3;
-  const rim = new T.DirectionalLight(0xe3eeff, 1.14);
+  const rim = new T.DirectionalLight(0xdce9ff, 1.23);
   rim.position.set(4, 2, -4);
-  world.add(light, rim, new T.HemisphereLight(0xffffff, 0x898f97, 0.41));
+  world.add(light, rim, new T.HemisphereLight(0xffffff, 0x898f97, 0.21));
   const truckTracks = [...items.values()].flatMap((a) => a.tracks);
   for (const { mesh } of truckTracks) {
     world.add(mesh);
-    mesh.castShadow = true;
-    const m = mesh.material;
-    if (m.name === "") {
-      m.roughness = 0.365;
-      m.metalness = 0.57;
-    }
+    mesh.castShadow = !mesh.material.transparent;
   }
-  const pump = makePump();
+  const shading = contactShading(renderer, world);
+  for (const { mesh } of truckTracks) shading.include(mesh);
+  function pumpLevel(detail: boolean) {
+    const model = makePump(detail);
+    for (const { mesh } of model.tracks) {
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      shading.include(mesh);
+    }
+    return model;
+  }
+  const overview = pumpLevel(false);
+  let detailed: ReturnType<typeof makePump> | undefined;
+  let pump = overview;
   world.add(pump.root);
-  for (const { mesh } of pump.tracks) {
-    mesh.material.metalness = 0.63;
-    mesh.material.roughness = 0.325;
+  world.add(light.target);
+  function shadowBounds() {
+    const bounds = new T.Box3();
+    for (const mesh of shown) bounds.expandByObject(mesh);
+    if (bounds.isEmpty()) return;
+    const span = Math.max(
+      0.02,
+      bounds.getSize(new T.Vector3()).length() * 0.52,
+    );
+    bounds.getCenter(light.target.position);
+    light.position
+      .set(-4, 8, 3)
+      .normalize()
+      .multiplyScalar(2.4 * span)
+      .add(light.target.position);
+    Object.assign(light.shadow.camera, {
+      left: -span,
+      right: span,
+      top: span,
+      bottom: -span,
+      near: 0.5 * span,
+      far: 4 * span,
+    });
+    light.shadow.camera.updateProjectionMatrix();
+    light.shadow.normalBias = (2.55 * span) / atlas;
+    renderer.shadowMap.needsUpdate = true;
   }
   const guide = new T.Line(
     new T.BufferGeometry().setFromPoints([
@@ -183,14 +205,39 @@ export function scene(
   const pumpView = () => solo && selected === "pump";
   // Coalesce orbit, resize and state changes into one draw per frame.
   let frame = 0;
+  let interacting = false;
+  let reduced = false;
+  let density = 1;
+  let settle = 0;
+  function orbit() {
+    if (interacting) {
+      reduced = true;
+      clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        reduced = false;
+        requestDraw();
+      }, 155);
+    }
+    requestDraw();
+  }
   function requestDraw() {
     if (!frame)
       frame = requestAnimationFrame(() => {
         frame = 0;
-        draw();
+        const pixelRatio = reduced
+          ? Math.min(software ? 0.64 : 1.1, density)
+          : density;
+        if (renderer.getPixelRatio() !== pixelRatio)
+          renderer.setDrawingBufferSize(
+            Math.max(1, host.clientWidth),
+            Math.max(1, host.clientHeight),
+            pixelRatio,
+          );
+        draw(reduced);
       });
   }
-  function draw() {
+  function draw(fast = false) {
+    shading.prepare(camera, fast);
     renderer.render(world, camera);
     const placed: { x: number; y: number }[] = [];
     markers.forEach((m, i) => {
@@ -286,7 +333,9 @@ export function scene(
     const direction = outletFace()
       ? new T.Vector3(12, 0, 0)
       : pumpView()
-        ? new T.Vector3(6.55, 4.8, 10)
+        ? amount < 0.2
+          ? new T.Vector3(8.25, 4.45, 10)
+          : new T.Vector3(6.55, 4.8, 10)
         : solo && selected === "injectors"
           ? new T.Vector3(-9, 8, 10)
           : solo && (selected === "wheels" || selected === "brakes")
@@ -298,7 +347,7 @@ export function scene(
                 : solo && selected === "turbo"
                   ? new T.Vector3(-5.4, 5, 10)
                   : !solo && amount < 0.05
-                    ? new T.Vector3(-8.37, 2.19, 10)
+                    ? new T.Vector3(-9.2, 2.13, 10)
                     : new T.Vector3(-6.7, 4.26, 9);
     camera.position.copy(controls.target).add(direction);
     camera.lookAt(controls.target);
@@ -336,14 +385,20 @@ export function scene(
             : view !== "detail" &&
               !restriction(profile, requirements(node)).pending);
         if (!mesh.visible) continue;
-        mesh.receiveShadow = !solo && amount < 0.05;
+        mesh.receiveShadow = true;
         shown.push(mesh);
         mesh.position.copy(solo ? travel : offset).multiplyScalar(amount);
         const highlight = solo ? mesh.name === active && !focus : key === id;
         mesh.material.emissive.setHex(highlight ? 0xb74806 : 0);
       }
     }
-    renderer.shadowMap.needsUpdate = !solo && amount < 0.05;
+
+    const level = pumpView() ? (detailed ??= pumpLevel(true)) : overview;
+    if (pump !== level) {
+      world.remove(pump.root);
+      pump = level;
+      world.add(pump.root);
+    }
     pump.root.visible = !solo || id === "pump";
     pump.update(
       pumpView(),
@@ -361,6 +416,8 @@ export function scene(
     shadow.material.opacity = 1 - amount * 0.68;
     grid.position.y = -0.59 * amount - 0.017;
     shadow.position.y = -0.004 - amount * 0.44;
+    pump.root.updateMatrixWorld(true);
+    shadowBounds();
     buildLabels();
     if (changed || wasFocus !== focus) reset();
     else fit();
@@ -420,7 +477,7 @@ export function scene(
   function resize() {
     const w = Math.max(1, host.clientWidth),
       h = Math.max(1, host.clientHeight);
-    const density = Math.min(
+    density = Math.min(
       software ? 1 : Math.max(devicePixelRatio, 1.55),
       2.5,
       Math.sqrt(2400000 / (w * h)),
@@ -457,7 +514,13 @@ export function scene(
     }
   }
   const observer = new ResizeObserver(resize);
-  controls.addEventListener("change", requestDraw);
+  controls.addEventListener("start", () => {
+    interacting = true;
+  });
+  controls.addEventListener("end", () => {
+    interacting = false;
+  });
+  controls.addEventListener("change", orbit);
   observer.observe(host);
   resize();
   reset();
@@ -476,6 +539,7 @@ export function scene(
       draw();
     },
     dispose: () => {
+      clearTimeout(settle);
       cancelAnimationFrame(frame);
       observer.disconnect();
       controls.dispose();
@@ -485,11 +549,13 @@ export function scene(
         mesh.geometry.dispose();
         mesh.material.dispose();
       });
-      pump.dispose();
+      overview.dispose();
+      detailed?.dispose();
       guide.geometry.dispose();
       guide.material.dispose();
       grid.dispose();
       light.shadow.dispose();
+      shading.dispose();
       map.dispose();
       environment.dispose();
       shadow.material.dispose();

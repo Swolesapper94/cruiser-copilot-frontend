@@ -17,24 +17,46 @@ export function studioEnvironment() {
       const panel = (a: number, b: number) =>
         Math.max(0, 1 - Math.pow(Math.abs(a), 14)) *
         Math.max(0, 1 - Math.pow(Math.abs(b), 12));
-      const upper = 0.26 + Math.max(y, 0) * 0.31;
-      const floor = 0.05 + 0.62 * Math.pow(Math.max(-y, 0), 0.75);
-      const horizon = 0.5 + 0.5 * Math.tanh(18 * (y - 0.125));
-      const base = floor * (1 - horizon) + upper * horizon;
-      const key = 3.8 * panel((x + 0.52) / 0.23, z / 0.84) * (y > 0.25 ? 1 : 0);
-      const bounce =
-        3.9 * panel((y - 0.36) / 0.147, (x + 0.04) / 0.79) * (z > 0 ? 1 : 0);
-      const rim = 7.8 * panel((y - 0.259) / 0.088, x / 0.91) * (z < 0 ? 1 : 0);
-      const ceiling =
-        1.4 * panel((x - 0.495) / 0.199, z / 0.7) * (y > 0.35 ? 1 : 0);
-      const end =
-        (x < 0 ? 3.9 : 2.8) * panel((y - 0.312) / 0.21, (z + 0.21) / 0.518);
-      const cool = bounce + rim + ceiling,
-        warm = key + end;
+      // Dark flags between the sources give curved metal a readable edge.
+      // A large divided window lights the flank and a low strip traces the sill.
+      const horizon = 0.5 + 0.5 * Math.tanh(41 * (y + 0.12));
+      const floor = 0.046 + 0.51 * Math.max(-y, 0) ** 0.8;
+      const sky = 0.014 + 0.48 * Math.max(0, y);
+      const base = floor * (1 - horizon) + sky * horizon;
+      const key = x < 0 ? 4.1 * panel((y - 0.52) / 0.26, (z + 0.13) / 0.56) : 0;
+      const strip =
+        z > 0
+          ? 5.4 * panel((y - 0.185 + 0.06 * x) / 0.056, (x - 0.37) / 0.55)
+          : 0;
+      const back =
+        z < 0
+          ? 2.5 * panel((y - 0.302 - 0.04 * x) / 0.064, (x + 0.05) / 0.6)
+          : 0;
+      const high =
+        y > 0.45 ? 5.5 * panel((x - 0.157) / 0.68, (z - 0.19) / 0.25) : 0;
+      const wall =
+        x > 0 ? 1.7 * panel((y - 0.145) / 0.24, (z + 0.49) / 0.16) : 0;
+      const windowPlane = x > 0 && z > 0 ? 1.0 : 0.0;
+      const frame =
+        (Math.cos(29 * angle) < -0.925 ? 0.04 : 1) *
+        (Math.abs(y - 0.432) < 0.012 ? 0.06 : 1);
+      const windowLight =
+        windowPlane *
+        frame *
+        panel((y - 0.428) / 0.23, (angle - 0.77) / 0.71) *
+        4.1;
+      const low =
+        z > 0
+          ? 1.28 * panel((y + 0.148 + 0.045 * x) / 0.035, (x - 0.46) / 0.56)
+          : 0;
+      const door =
+        z > 0 ? 2.94 * panel((y + 0.014) / 0.053, (x - 0.8) / 0.28) : 0;
+      const warm = key + wall + strip + low + door;
+      const cool = high + back + windowLight;
       const o = (row * width + col) * 4;
       data[o] = half(0.97 * base + warm + 0.849 * cool);
       data[o + 1] = half(base + 0.976 * warm + 0.928 * cool);
-      data[o + 2] = half(1.056 * base + 0.917 * warm + cool);
+      data[o + 2] = half(1.028 * base + 0.922 * warm + cool);
       data[o + 3] = half(1);
     }
   }
@@ -77,13 +99,13 @@ export function contactMap() {
     ctx.fillRect(-1, -1, 2, 2);
     ctx.restore();
   }
-  patch(0.18, -0.05, 3.61, 1.67, 0.36);
-  patch(0, 0, 2.91, 1.15, 0.64);
+  patch(0.18, -0.05, 3.02, 1.44, 0.39);
+  patch(0, 0, 2.89, 1.15, 0.71);
   for (const x of [-1.43, 1.43]) {
-    patch(x, 0, 1.35, 1.23, 0.53);
+    patch(x, 0, 1.18, 1.14, 0.54);
     for (const z of [-0.881, 0.881]) {
       patch(x, z, 0.623, 0.43, 0.68);
-      patch(x, z, 0.28, 0.219, 0.78);
+      patch(x, z, 0.29, 0.22, 0.92);
       patch(x, z, 0.18, 0.18, 0.96);
     }
   }

@@ -1,3 +1,4 @@
+import { applyFinish, finishes, hardware, type Finish } from "./surfaces";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -8,17 +9,27 @@ import { outlets, type PumpId } from "./pumpParts";
 
 const pi = Math.PI,
   tau = 2 * pi;
-const cast = 0x8c9e9d,
-  bright = 0xd6dfdc,
-  steel = 0x586f78,
-  dark = 0x273e46,
-  seal = 0x14272d,
-  brass = 0xd7a456,
-  bronze = 0xa36c33,
-  green = 0x34645f;
+const cast = 0xa4a5a0,
+  bright = 0xd2d3d0,
+  steel = 0x73787c,
+  dark = 0x424343,
+  seal = 0x1c1b19,
+  brass = 0xc49a59,
+  bronze = 0xb97a49,
+  green = 0x50504a;
 const sides = [-1, 1];
+const alloys: Record<number, Finish> = {
+  [cast]: finishes.casting,
+  [bright]: finishes.polished,
+  [steel]: finishes.steel,
+  [dark]: finishes.oxide,
+  [seal]: finishes.seal,
+  [brass]: finishes.brass,
+  [bronze]: finishes.copper,
+  [green]: finishes.coating,
+};
 
-export function makePump() {
+export function makePump(detail = true) {
   const root = new T.Group();
   const tracks: {
     mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
@@ -41,20 +52,14 @@ export function makePump() {
     const colors = new Float32Array(geo.attributes.position.count * 3);
     for (let i = 0; i < colors.length; i += 3) c.toArray(colors, i);
     geo.setAttribute("color", new T.BufferAttribute(colors, 3));
+    applyFinish(geo, alloys[color]);
     batch.push(geo);
   }
   function group(id: PumpId, x: number, y = 0, z = 0) {
     const geometry = mergeGeometries(batch);
     for (const g of batch) g.dispose();
     batch = [];
-    const mesh = new T.Mesh(
-      geometry,
-      new T.MeshStandardMaterial({
-        vertexColors: true,
-        metalness: 0.31,
-        roughness: 0.52,
-      }),
-    );
+    const mesh = new T.Mesh(geometry, hardware(true));
     mesh.name = id;
     root.add(mesh);
     tracks.push({ mesh, id, travel: new T.Vector3(x, y, z) });
@@ -111,33 +116,120 @@ export function makePump() {
     width: number,
     cam = false,
   ) {
-    const positions: number[] = [];
-    const count = cam ? 96 : 48;
-    for (let i = 0; i <= count; i++) {
-      const a = (tau * i) / count;
-      const lift = cam ? 0.035 * (1 + Math.cos(6 * a)) : 0;
-      for (const [dx, r] of [
-        [-width / 2 - lift, outer],
-        [width / 2, outer],
-        [width / 2, inner],
-        [-width / 2 - lift, inner],
-      ]) {
-        positions.push(x + dx, r * Math.cos(a), r * Math.sin(a));
+    // A cross-section with short chamfers keeps the bore open. Revolve
+    // it with shared normals instead of flat-shaded strips.
+    const b = Math.min(width * 0.18, (outer - inner) * 0.15, 0.018);
+    const r = width / 2;
+    const lathe = new T.LatheGeometry(
+      [
+        [outer - b, -r],
+        [outer, -r + b],
+        [outer, r - b],
+        [outer - b, r],
+        [inner + b, r],
+        [inner, r - b],
+        [inner, -r + b],
+        [inner + b, -r],
+        [outer - b, -r],
+      ].map(([a, d]) => new T.Vector2(a, d)),
+      cam ? 144 : 80,
+    ).rotateZ(-pi / 2);
+    if (cam) {
+      const p = lathe.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const phase = Math.atan2(p.getZ(i), p.getY(i));
+        const lift = 0.035 * (1 + Math.cos(6 * phase));
+        if (p.getX(i) < 0) p.setX(i, p.getX(i) - lift);
       }
+      lathe.computeVertexNormals();
     }
-    const idx: number[] = [];
-    for (let i = 0; i < count; i++)
-      for (let j = 0; j < 4; j++) {
-        const a = i * 4 + j,
-          b = i * 4 + ((j + 1) % 4);
-        idx.push(a, a + 4, b, b, a + 4, b + 4);
-      }
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
-    const flat = g.setIndex(idx).toNonIndexed();
-    flat.computeVertexNormals();
-    add(flat, c, 0, 0, 0);
-    g.dispose();
+    add(lathe, c, x, 0, 0);
+  }
+
+  function sleeve(
+    c: number,
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    bore: number,
+    length: number,
+    axis: "x" | "y" | "z" = "x",
+  ) {
+    ring(c, 0, r, bore, length);
+    const last = batch[batch.length - 1];
+    if (axis === "y") last.rotateZ(pi / 2);
+    if (axis === "z") last.rotateY(-pi / 2);
+    last.translate(x, y, z);
+  }
+  // A thread is a continuous helix. Its pitch here is illustrative.
+  function thread(
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    run: number,
+    turns: number,
+    wire: number,
+  ) {
+    const points = Array.from({ length: turns * 20 + 1 }, (_, i) => {
+      const a = (tau * i) / 20;
+      return new T.Vector3(
+        (run * i) / (turns * 20),
+        r * Math.cos(a),
+        r * Math.sin(a),
+      );
+    });
+    add(
+      new T.TubeGeometry(
+        new T.CatmullRomCurve3(points),
+        points.length - 1,
+        wire,
+        5,
+        false,
+      ),
+      bright,
+      x,
+      y,
+      z,
+    );
+  }
+  function line(c: number, r: number, ...points: [number, number, number][]) {
+    const path = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)));
+    add(new T.TubeGeometry(path, points.length * 5, r, 12, false), c, 0, 0, 0);
+  }
+  function facePlate(
+    c: number,
+    shape: T.Shape,
+    x: number,
+    depth: number,
+    edge = 0.009,
+  ) {
+    // Local drawing axes are -Z, +Y when looking at the head.
+    add(
+      new T.ExtrudeGeometry(shape, {
+        depth,
+        bevelThickness: edge,
+        bevelSize: edge,
+        bevelSegments: 2,
+        curveSegments: 14,
+      }).rotateY(pi / 2),
+      c,
+      x,
+      0,
+      0,
+    );
+  }
+  function bore(shape: T.Shape, z: number, y: number, r: number) {
+    const path = new T.Path();
+    path.absarc(-z, y, r, 0, tau, true);
+    shape.holes.push(path);
+  }
+  function socket(x: number, y: number, z: number) {
+    sleeve(steel, x, y, z, 0.086, 0.035, 0.036);
+    rod(bright, x + 0.043, y, z, 0.068, 0.063, "x", 20);
+    rod(seal, x + 0.076, y, z, 0.041, 0.006, "x", 6);
+    rod(dark, x + 0.08, y, z, 0.027, 0.003, "x", 6);
   }
   function spring(
     c: number,
@@ -184,272 +276,491 @@ export function makePump() {
       );
     }
   }
-  const bolts = (x: number, r: number) => {
-    for (const y of sides)
-      for (const z of sides) {
-        rod(bright, x, r * y, r * z, 0.072, 0.07, "x", 6);
-        rod(seal, x + 0.036, r * y, r * z, 0.038, 0.009, "x", 6);
+  // At vehicle scale only the outside is visible. Reuse the part builder
+  // to keep the six outlet positions and the mounting envelope aligned.
+  function overview() {
+    rod(cast, -0.28, 0, 0, 0.68, 2.22, "x", 22);
+    rod(steel, -1.407, 0, 0, 0.457, 0.34, "x", 18);
+    rod(steel, -1.955, 0, 0, 0.131, 0.806, "x", 14);
+    block(cast, -0.165, 0.635, 0, 1.825, 1.02, 1.1, 0.067);
+    rod(cast, -0.399, -0.823, 0, 0.232, 1.58, "z", 14);
+    block(steel, 1.21, 0, 0, 0.68, 1.3, 1.3, 0.099);
+    for (const { y, z } of outlets) {
+      rod(bright, 1.687, y, z, 0.135, 0.28, "x", 6);
+      rod(steel, 1.953, y, z, 0.087, 0.302, "x", 10);
+    }
+    rod(dark, 1.222, 0.942, 0, 0.16, 0.61, "y", 12);
+    block(cast, -0.119, 1.248, 0, 1.923, 0.239, 1.163, 0.059);
+    rod(steel, 0.09, 1.737, 0, 0.487, 0.798, "y", 20);
+    rod(cast, 0.09, 2.066, 0, 0.53, 0.112, "y", 20);
+    rod(steel, 0.09, 2.216, 0, 0.091, 0.282, "y", 6);
+    group("body", 0);
+  }
+  if (detail) buildComponents();
+  else overview();
+  function buildComponents() {
+    // Casting, front flange, open governor well and transverse timer bore.
+    ring(cast, -0.26, 0.68, 0.59, 2.18);
+    ring(steel, -1.42, 0.46, 0.15, 0.24);
+    ring(bright, -1.57, 0.37, 0.16, 0.08);
+    ring(seal, -1.61, 0.27, 0.14, 0.04);
+    // Slotted mounting ears and exposed pilot, based on FU-31.
+    const flange = new T.Shape();
+    flange.moveTo(-0.88, -0.217);
+    flange.bezierCurveTo(-1.075, -0.098, -1.035, 0.21, -0.874, 0.293);
+    flange.lineTo(-0.34, 0.655);
+    flange.quadraticCurveTo(0, 0.836, 0.34, 0.655);
+    flange.lineTo(0.874, 0.293);
+    flange.bezierCurveTo(1.035, 0.21, 1.075, -0.098, 0.88, -0.217);
+    flange.lineTo(0.396, -0.6);
+    flange.quadraticCurveTo(0, -0.896, -0.396, -0.6);
+    flange.closePath();
+    bore(flange, 0, 0, 0.32);
+    for (const s of sides) {
+      const slot = new T.Path();
+      slot.absarc(s * 0.832, 0.089, 0.072, 0, pi, false);
+      slot.absarc(s * 0.832, -0.053, 0.072, pi, tau, false);
+      slot.closePath();
+      flange.holes.push(slot);
+      bore(flange, s * 0.563, 0.197, 0.087);
+      bore(flange, s * 0.563, -0.161, 0.084);
+    }
+    facePlate(cast, flange, -1.39, 0.13, 0.017);
+    for (const s of sides) {
+      line(
+        cast,
+        0.052,
+        [-1.394, 0.438, s * 0.165],
+        [-1.394, 0.346, s * 0.437],
+        [-1.394, 0.189, s * 0.764],
+      );
+      line(
+        cast,
+        0.041,
+        [-1.394, -0.368, s * 0.178],
+        [-1.394, -0.286, s * 0.466],
+        [-1.394, -0.15, s * 0.752],
+      );
+    }
+    ring(bright, 0.81, 0.72, 0.59, 0.09);
+    ring(dark, 0.865, 0.68, 0.585, 0.022);
+    for (const sign of sides) {
+      block(cast, -0.12, 0.62, 0.48 * sign, 1.79, 0.83, 0.16, 0.055);
+      block(bright, -0.12, 1.045, 0.48 * sign, 1.96, 0.12, 0.22);
+      block(cast, -0.213, -0.18, 0.63 * sign, 1.89, 0.118, 0.095);
+      for (const x of [-0.94, 0.7])
+        rod(dark, x, 1.11, 0.48 * sign, 0.055, 0.013, "y");
+      // The bosses flank the distributor bore. Leave clearance for the head.
+      for (const s of sides) {
+        rod(cast, 0.749, 0.508 * sign, 0.508 * s, 0.122, 0.21);
+        sleeve(steel, 0.85, 0.508 * sign, 0.508 * s, 0.091, 0.05, 0.027);
+        rod(dark, 0.844, 0.508 * sign, 0.508 * s, 0.048, 0.006);
       }
-  };
-
-  // Casting, front flange, open governor well and transverse timer bore.
-  ring(cast, -0.26, 0.68, 0.59, 2.18);
-  ring(steel, -1.42, 0.46, 0.15, 0.24);
-  ring(bright, -1.57, 0.37, 0.16, 0.08);
-  ring(seal, -1.61, 0.27, 0.14, 0.04);
-  ring(cast, -1.32, 0.73, 0.22, 0.14);
-  ring(bright, 0.81, 0.72, 0.59, 0.09);
-  ring(dark, 0.865, 0.68, 0.585, 0.022);
-  for (const sign of sides) {
-    block(cast, -1.32, 0.03, 0.725 * sign, 0.14, 0.38, 0.36, 0.064);
-    rod(dark, -1.32, 0.03, 0.786 * sign, 0.085, 0.155);
-    block(cast, -0.12, 0.62, 0.48 * sign, 1.79, 0.83, 0.16, 0.055);
-    block(bright, -0.12, 1.045, 0.48 * sign, 1.96, 0.12, 0.22);
-    block(cast, -0.12, -0.18, 0.63 * sign, 1.77, 0.15, 0.095);
-    for (const x of [-0.94, 0.7])
-      rod(dark, x, 1.11, 0.48 * sign, 0.055, 0.013, "y");
-    block(cast, 0.75, 0.515 * sign, 0, 0.2, 0.27, 1.3);
-    rod(cast, -0.385, -0.83, sign * 0.555, 0.241, 0.19, "z");
-    rod(dark, -0.385, -0.83, sign * 0.66, 0.173, 0.03, "z");
-  }
-  for (const x of [-0.948, 0.707]) block(cast, x, 0.745, 0, 0.14, 0.61, 0.86);
-  rod(cast, -0.385, -0.818, 0, 0.225, 1.1, "z");
-  for (const z of [-0.24, 0.24]) {
-    rod(steel, -1.17, 0.63, z, 0.156, 0.43, "y");
-    rod(brass, -1.17, 0.829, z, 0.131, 0.122, "y", 6);
-    rod(bright, -1.17, 0.906, z, 0.085, 0.038, "y");
-    rod(seal, -1.17, 0.928, z, 0.049, 0.008, "y");
-  }
-  // Cast ribs and fasteners on the governor well and timer pedestal.
-  for (const z of sides) {
-    for (const x of [-0.88, 0.66]) {
-      block(cast, x, 0.485, 0.565 * z, 0.134, 0.973, 0.086);
-      rod(steel, x, 0.842, 0.61 * z, 0.089, 0.03, "z");
-      rod(bright, x, 0.842, 0.641 * z, 0.063, 0.059, "z", 6);
+      sleeve(cast, -0.399, -0.839, sign * 0.563, 0.27, 0.173, 0.188, "z");
+      sleeve(bright, -0.399, -0.839, sign * 0.651, 0.243, 0.172, 0.024, "z");
+      sleeve(steel, -0.399, -0.839, sign * 0.617, 0.176, 0.159, 0.067, "z");
     }
-    block(cast, 0.257, 0.57, 0.56 * z, 0.071, 0.84, 0.076);
-    rod(steel, -0.391, 0.712, 0.564 * z, 0.122, 0.069, "z");
-    rod(bright, -0.391, 0.712, 0.608 * z, 0.087, 0.046, "z", 6);
-    block(cast, -0.39, -0.527, 0.426 * z, 0.51, 0.44, 0.148, 0.041);
-  }
-  group("body", -5.62);
-
-  // Shaft with key, governor gear and coupling dogs.
-  rod(steel, -1.373, 0, 0, 0.132, 1.75);
-  rod(bright, -2.18, 0, 0, 0.094, 0.36);
-  for (let i = 0; i < 8; i++) rod(steel, -2.34 + 0.019 * i, 0, 0, 0.106, 0.009);
-  block(brass, -1.91, 0.126, 0, 0.274, 0.068, 0.071, 0.009);
-  for (const x of [-1.58, -1.25, -0.96, -0.58])
-    rod(bright, x, 0, 0, 0.159, 0.069);
-  gear(-0.806, 0, 0.386, 23);
-  for (const y of sides) block(steel, -0.482, y * 0.124, 0, 0.206, 0.127, 0.19);
-  group("shaft", -1.62);
-
-  // Eccentric liner and four blades in the rotor, FU-49.
-  ring(steel, -1.106, 0.492, 0.414, 0.202);
-  batch[0].translate(0, 0.039, 0);
-  ring(brass, -1.106, 0.348, 0.165, 0.178);
-  for (let i = 0; i < 4; i++) {
-    const a = (i * pi) / 2;
-    const extension = 0.414 + 0.039 * Math.cos(a);
-    const mid = (extension + 0.196) / 2;
-    block(
-      dark,
-      -1.1,
-      mid * Math.cos(a),
-      mid * Math.sin(a),
-      0.198,
-      extension - 0.196,
-      0.056,
-      0.005,
-      a,
+    for (const x of [-0.948, 0.707]) block(cast, x, 0.745, 0, 0.14, 0.61, 0.86);
+    sleeve(cast, -0.399, -0.839, 0, 0.245, 0.169, 1.124, "z");
+    for (const z of [-0.24, 0.24]) {
+      rod(steel, -1.17, 0.63, z, 0.156, 0.43, "y");
+      rod(brass, -1.17, 0.829, z, 0.131, 0.122, "y", 6);
+      rod(bright, -1.17, 0.906, z, 0.085, 0.038, "y");
+      rod(seal, -1.17, 0.928, z, 0.049, 0.008, "y");
+    }
+    // Cast ribs and fasteners on the governor well and timer pedestal.
+    for (const z of sides) {
+      for (const x of [-0.88, 0.66]) {
+        block(cast, x, 0.485, 0.565 * z, 0.134, 0.973, 0.086);
+        rod(steel, x, 0.842, 0.61 * z, 0.089, 0.03, "z");
+        rod(bright, x, 0.842, 0.641 * z, 0.063, 0.059, "z", 6);
+      }
+      block(cast, 0.257, 0.57, 0.56 * z, 0.071, 0.84, 0.076);
+      rod(steel, -0.391, 0.712, 0.564 * z, 0.122, 0.069, "z");
+      rod(bright, -0.391, 0.712, 0.608 * z, 0.087, 0.046, "z", 6);
+      block(cast, -0.39, -0.527, 0.426 * z, 0.51, 0.44, 0.148, 0.041);
+    }
+    // Cast bosses, stiffening webs, machined lands and the two side returns.
+    for (const sign of sides) {
+      const z = sign * 0.573;
+      for (const x of [-0.938, 0.703]) {
+        sleeve(cast, x, 0.802, sign * 0.48, 0.121, 0.056, 0.576, "y");
+        sleeve(bright, x, 1.099, sign * 0.48, 0.096, 0.056, 0.028, "y");
+        rod(dark, x, 1.077, sign * 0.48, 0.05, 0.012, "y");
+        line(
+          cast,
+          0.042,
+          [x, 0.793, z],
+          [x, 0.334, z],
+          [x, -0.171, 0.656 * sign],
+          [x, -0.358, 0.541 * sign],
+        );
+      }
+      line(
+        cast,
+        0.034,
+        [-1.24, 0.419, z],
+        [-0.92, 0.528, z],
+        [-0.372, 0.46, z],
+        [0.263, 0.51, z],
+        [0.664, 0.498, z],
+      );
+      line(
+        cast,
+        0.042,
+        [-0.89, -0.125, 0.62 * sign],
+        [-0.81, -0.42, 0.516 * sign],
+        [-0.612, -0.771, 0.538 * sign],
+      );
+      line(
+        cast,
+        0.05,
+        [-0.185, -0.786, 0.546 * sign],
+        [0.016, -0.451, 0.503 * sign],
+        [0.185, -0.179, 0.624 * sign],
+      );
+      for (const x of [-0.636, -0.161]) {
+        rod(cast, x, -0.839, sign * 0.542, 0.086, 0.198, "z");
+        sleeve(steel, x, -0.839, sign * 0.641, 0.067, 0.031, 0.024, "z");
+      }
+      sleeve(cast, 0.345, 0.069, 0.62 * sign, 0.211, 0.135, 0.199, "z");
+      sleeve(bright, 0.345, 0.069, 0.727 * sign, 0.172, 0.122, 0.027, "z");
+      rod(steel, 0.345, 0.069, 0.731 * sign, 0.118, 0.066, "z", 6);
+      rod(dark, 0.345, 0.069, 0.768 * sign, 0.054, 0.016, "z", 6);
+      sleeve(cast, -0.311, 0.069, 0.635 * sign, 0.136, 0.067, 0.14, "z");
+      rod(steel, -0.311, 0.069, 0.705 * sign, 0.097, 0.068, "z", 6);
+      for (const y of [-0.38, 0.35])
+        line(
+          cast,
+          0.03,
+          [0.006, y, sign * 0.553],
+          [0.329, y, sign * 0.593],
+          [0.754, y, sign * 0.564],
+        );
+    }
+    // Inlet banjo and the small hard pipe at the drive end.
+    sleeve(steel, -1.17, 0.813, 0.24, 0.149, 0.094, 0.094, "y");
+    line(
+      steel,
+      0.034,
+      [-1.17, 0.825, 0.349],
+      [-1.17, 0.825, 0.627],
+      [-1.284, 0.813, 0.748],
+      [-1.517, 0.803, 0.75],
     );
-  }
-  group("feed", -2.43);
-  ring(bright, -0.975, 0.48, 0.177, 0.065);
-  for (const z of sides) rod(dark, -0.934, 0, z * 0.377, 0.046, 0.04, "x", 6);
-  group("feed", -2.086);
+    sleeve(bright, -1.535, 0.803, 0.75, 0.05, 0.026, 0.132);
+    rim(steel, -1.593, 0.803, 0.75, 0.049, 0.009);
+    group("body", -5.62);
 
-  ring(steel, -0.439, 0.565, 0.314, 0.16);
-  rim(bright, -0.52, 0, 0, 0.498, 0.034);
-  // Two opposed pairs on 60-degree cam stations, FU-51.
-  for (const a of [0, pi / 3, pi, (4 * pi) / 3]) {
-    const y = Math.cos(a),
-      z = Math.sin(a);
-    add(
-      new T.CylinderGeometry(0.105, 0.105, 0.223, 28).rotateX(a),
-      bright,
-      -0.315,
-      y * 0.427,
-      z * 0.427,
-    );
-    for (const d of [0.298, 0.558])
+    // Shaft with key, governor gear and coupling dogs.
+    rod(steel, -1.373, 0, 0, 0.132, 1.75);
+    rod(bright, -2.18, 0, 0, 0.094, 0.36);
+    thread(-2.346, 0, 0, 0.097, 0.145, 8, 0.007);
+    block(brass, -1.91, 0.126, 0, 0.274, 0.068, 0.071, 0.009);
+    for (const x of [-1.58, -1.25, -0.96, -0.58])
+      rod(bright, x, 0, 0, 0.159, 0.069);
+    gear(-0.806, 0, 0.386, 23);
+    for (const y of sides)
+      block(steel, -0.482, y * 0.124, 0, 0.206, 0.127, 0.19);
+    group("shaft", -1.62);
+
+    // Eccentric liner and four blades in the rotor, FU-49.
+    ring(steel, -1.106, 0.492, 0.414, 0.202);
+    batch[0].translate(0, 0.039, 0);
+    ring(brass, -1.106, 0.348, 0.165, 0.178);
+    for (let i = 0; i < 4; i++) {
+      const a = (i * pi) / 2;
+      const extension = 0.414 + 0.039 * Math.cos(a);
+      const mid = (extension + 0.196) / 2;
+      block(
+        dark,
+        -1.1,
+        mid * Math.cos(a),
+        mid * Math.sin(a),
+        0.198,
+        extension - 0.196,
+        0.056,
+        0.005,
+        a,
+      );
+    }
+    group("feed", -2.43);
+    ring(bright, -0.975, 0.48, 0.177, 0.065);
+    for (const z of sides) rod(dark, -0.934, 0, z * 0.377, 0.046, 0.04, "x", 6);
+    group("feed", -2.086);
+
+    ring(steel, -0.439, 0.565, 0.314, 0.16);
+    rim(bright, -0.52, 0, 0, 0.498, 0.034);
+    // Two opposed pairs on 60-degree cam stations, FU-51.
+    for (const a of [0, pi / 3, pi, (4 * pi) / 3]) {
+      const y = Math.cos(a),
+        z = Math.sin(a);
       add(
-        new T.CylinderGeometry(0.112, 0.112, 0.025, 24).rotateX(a),
-        bronze,
+        new T.CylinderGeometry(0.105, 0.105, 0.223, 28).rotateX(a),
+        bright,
         -0.315,
-        y * d,
-        z * d,
+        y * 0.427,
+        z * 0.427,
       );
-  }
-  rod(brass, -0.416, -0.667, 0, 0.049, 0.362, "y");
-  group("rollers", -0.61);
+      for (const d of [0.298, 0.558])
+        add(
+          new T.CylinderGeometry(0.112, 0.112, 0.025, 24).rotateX(a),
+          bronze,
+          -0.315,
+          y * d,
+          z * d,
+        );
+    }
+    rod(brass, -0.416, -0.667, 0, 0.049, 0.362, "y");
+    group("rollers", -0.61);
 
-  for (const a of [0, pi / 2])
-    block(bronze, -0.266, 0, 0, 0.093, 0.548, 0.133, 0.018, a);
-  ring(steel, -0.108, 0.552, 0.125, 0.128, true);
-  rim(bright, -0.043, 0, 0, 0.487, 0.029);
-  rod(brass, -0.028, 0, 0, 0.237, 0.071);
-  rod(bright, 0.018, 0.148, 0, 0.033, 0.101);
-  group("cam", 0.39);
+    for (const a of [0, pi / 2])
+      block(bronze, -0.266, 0, 0, 0.093, 0.548, 0.133, 0.018, a);
+    ring(steel, -0.108, 0.552, 0.125, 0.128, true);
+    rim(bright, -0.043, 0, 0, 0.487, 0.029);
+    rod(brass, -0.028, 0, 0, 0.237, 0.071);
+    rod(bright, 0.018, 0.148, 0, 0.033, 0.101);
+    group("cam", 0.39);
 
-  rod(bright, 0.689, 0, 0, 0.086, 1.265);
-  rod(steel, 0.069, 0, 0, 0.201, 0.119);
-  block(cast, 0.153, 0, 0, 0.072, 0.336, 0.976, 0.035);
-  for (const x of [0.226, 0.299, 0.872, 1.138])
-    rod(steel, x, 0, 0, 0.096, 0.03);
-  rod(brass, 0.49, 0, 0, 0.166, 0.224);
-  rim(bronze, 0.39, 0, 0, 0.166, 0.014);
-  rod(dark, 0.446, 0.161, 0, 0.039, 0.02, "y");
-  for (const z of sides) {
-    rod(bright, 0.626, 0, 0.356 * z, 0.046, 0.418);
-    for (const x of [0.199, 0.792]) rod(steel, x, 0, 0.356 * z, 0.145, 0.056);
-    spring(steel, 0.49, 0, 0.356 * z, 0.112, 0.53, 0.025);
-  }
-  group("plunger", 1.3);
+    rod(bright, 0.689, 0, 0, 0.086, 1.265);
+    rod(steel, 0.069, 0, 0, 0.201, 0.119);
+    block(cast, 0.153, 0, 0, 0.072, 0.336, 0.976, 0.035);
+    for (const x of [0.226, 0.299, 0.872, 1.138])
+      rod(steel, x, 0, 0, 0.096, 0.03);
+    rod(brass, 0.49, 0, 0, 0.166, 0.224);
+    rim(bronze, 0.39, 0, 0, 0.166, 0.014);
+    rod(dark, 0.446, 0.161, 0, 0.039, 0.02, "y");
+    for (const z of sides) {
+      rod(bright, 0.626, 0, 0.356 * z, 0.046, 0.418);
+      for (const x of [0.199, 0.792]) rod(steel, x, 0, 0.356 * z, 0.145, 0.056);
+      spring(steel, 0.49, 0, 0.356 * z, 0.112, 0.53, 0.025);
+    }
+    group("plunger", 1.3);
 
-  block(steel, 1.202, 0, 0, 0.687, 1.326, 1.32, 0.104);
-  rod(cast, 0.856, 0, 0, 0.578, 0.16);
-  rim(seal, 0.865, 0, 0, 0.571, 0.038);
-  block(cast, 1.21, 0.624, 0, 0.56, 0.232, 0.71, 0.049);
-  rod(seal, 1.222, 0.738, 0, 0.163, 0.027, "y");
-  block(cast, 1.215, 0.005, 0, 0.676, 1.225, 1.254, 0.098);
-  bolts(1.567, 0.515);
-  for (const { y, z } of outlets) {
-    rod(bright, 1.556, y, z, 0.146, 0.035);
-    rod(seal, 1.577, y, z, 0.099, 0.017);
-  }
-  // Central head plug and plug bolt, retained separately from the six ports.
-  rod(dark, 1.584, 0, 0, 0.267, 0.116);
-  rod(bright, 1.649, 0, 0, 0.234, 0.107, "x", 6);
-  rod(steel, 1.716, 0, 0, 0.138, 0.038);
-  rod(brass, 1.761, 0, 0, 0.099, 0.059, "x", 6);
-  group("head", 2.52);
+    // Raised at the cut-off valve, with the four corner bolt seats and the
+    // six delivery sockets machined into the front face (RM172E FU-41).
+    function headFace() {
+      const face = new T.Shape();
+      face.moveTo(-0.639, 0.53);
+      face.quadraticCurveTo(-0.639, 0.637, -0.532, 0.637);
+      face.lineTo(-0.337, 0.637);
+      face.lineTo(-0.259, 0.726);
+      face.lineTo(0.259, 0.726);
+      face.lineTo(0.337, 0.637);
+      face.lineTo(0.532, 0.637);
+      face.quadraticCurveTo(0.639, 0.637, 0.639, 0.53);
+      face.lineTo(0.639, -0.525);
+      face.quadraticCurveTo(0.639, -0.626, 0.513, -0.626);
+      face.lineTo(-0.513, -0.626);
+      face.quadraticCurveTo(-0.639, -0.626, -0.639, -0.525);
+      face.closePath();
+      for (const { y, z } of outlets) bore(face, z, y, 0.124);
+      bore(face, 0, 0, 0.191);
+      for (const s of sides)
+        for (const t of sides) bore(face, 0.508 * s, 0.508 * t, 0.066);
+      return face;
+    }
+    facePlate(steel, headFace(), 0.891, 0.605, 0.026);
+    facePlate(cast, headFace(), 1.515, 0.039, 0.008);
+    ring(cast, 0.856, 0.579, 0.109, 0.16);
+    rim(seal, 0.865, 0, 0, 0.571, 0.038);
+    rim(steel, 0.899, 0, 0, 0.571, 0.024);
+    block(cast, 1.211, 0.651, 0, 0.545, 0.166, 0.682, 0.048);
+    sleeve(bright, 1.222, 0.732, 0, 0.199, 0.142, 0.038, "y");
+    rod(seal, 1.222, 0.738, 0, 0.142, 0.017, "y");
+    for (const s of sides) {
+      for (const t of sides) socket(1.568, 0.508 * s, 0.508 * t);
+      for (const y of [-0.491, 0.483]) {
+        rod(steel, 1.208, y, 0.535 * s, 0.116, 0.62);
+        rim(dark, 1.451, y, 0.535 * s, 0.113, 0.008);
+      }
+      rod(dark, 1.238, 0.275, s * 0.68, 0.073, 0.064, "z", 6);
+      sleeve(steel, 1.238, 0.275, s * 0.65, 0.106, 0.043, 0.036, "z");
+    }
+    for (const { y, z } of outlets) {
+      sleeve(bright, 1.568, y, z, 0.143, 0.103, 0.037);
+      sleeve(dark, 1.417, y, z, 0.103, 0.065, 0.242);
+      for (let i = 0; i < 6; i++)
+        rim(steel, 1.534 - i * 0.024, y, z, 0.096, 0.006);
+      rod(seal, 1.296, y, z, 0.079, 0.019);
+    }
+    // Central head plug and plug bolt, retained separately from the six ports.
+    rod(dark, 1.584, 0, 0, 0.267, 0.116);
+    rod(bright, 1.649, 0, 0, 0.234, 0.107, "x", 6);
+    rod(steel, 1.716, 0, 0, 0.138, 0.038);
+    rod(brass, 1.761, 0, 0, 0.099, 0.059, "x", 6);
+    group("head", 2.52);
 
-  for (const { y, z } of outlets) {
-    rod(bronze, 1.602, y, z, 0.117, 0.044);
-    rod(bright, 1.65, y, z, 0.074, 0.086);
-    rod(steel, 1.711, y, z, 0.046, 0.092);
-    spring(dark, 1.814, y, z, 0.059, 0.189, 0.013, "x", 5);
-    rod(bright, 1.925, y, z, 0.072, 0.029);
-  }
-  group("delivery", 3.33);
-  for (const { y, z } of outlets) {
-    rod(brass, 1.731, y, z, 0.116, 0.289);
-    rod(bright, 1.704, y, z, 0.14, 0.112, "x", 6);
-    rod(steel, 1.926, y, z, 0.091, 0.202);
-    for (let i = 0; i < 6; i++)
-      rod(bright, 1.915 + i * 0.023, y, z, 0.103, 0.013);
-    rod(brass, 2.066, y, z, 0.084, 0.072);
-    rod(seal, 2.104, y, z, 0.049, 0.009);
-  }
-  group("delivery", 4.48);
+    for (const { y, z } of outlets) {
+      rod(bronze, 1.602, y, z, 0.117, 0.044);
+      rod(bright, 1.65, y, z, 0.074, 0.086);
+      rod(steel, 1.711, y, z, 0.046, 0.092);
+      spring(dark, 1.814, y, z, 0.059, 0.189, 0.013, "x", 5);
+      rod(bright, 1.925, y, z, 0.072, 0.029);
+    }
+    group("delivery", 3.33);
+    for (const { y, z } of outlets) {
+      sleeve(steel, 1.732, y, z, 0.114, 0.067, 0.294);
+      rim(bronze, 1.612, y, z, 0.117, 0.01);
+      rim(steel, 1.811, y, z, 0.114, 0.009);
+      rod(bright, 1.704, y, z, 0.14, 0.112, "x", 6);
+      sleeve(steel, 1.951, y, z, 0.091, 0.046, 0.202);
+      thread(1.901, y, z, 0.095, 0.137, 6, 0.009);
+      sleeve(bright, 2.067, y, z, 0.084, 0.045, 0.072);
+      sleeve(steel, 2.094, y, z, 0.059, 0.036, 0.021);
+      rim(bright, 2.106, y, z, 0.047, 0.005);
+    }
+    group("delivery", 4.48);
 
-  rod(cast, -0.399, -0.839, -0.163, 0.15, 0.736, "z");
-  for (const z of [-0.497, -0.319, 0.052, 0.18])
-    rim(steel, -0.399, -0.839, z, 0.153, 0.02, "z");
-  rod(dark, -0.399, -0.69, 0, 0.07, 0.035, "y");
-  spring(steel, -0.399, -0.839, 0.409, 0.116, 0.36, 0.023, "z");
-  for (const z of sides) {
-    block(steel, -0.399, -0.839, z * 0.694, 0.566, 0.34, 0.084, 0.04);
-    rod(cast, -0.399, -0.839, z * 0.764, 0.179, 0.126, "z");
-    rod(brass, -0.399, -0.839, z * 0.844, 0.093, 0.072, "z", 6);
-  }
-  group("timer", -0.61, -0.57, 1.31);
+    rod(cast, -0.399, -0.839, -0.163, 0.15, 0.736, "z");
+    for (const z of [-0.497, -0.319, 0.052, 0.18])
+      rim(steel, -0.399, -0.839, z, 0.153, 0.02, "z");
+    rod(dark, -0.399, -0.69, 0, 0.07, 0.035, "y");
+    spring(steel, -0.399, -0.839, 0.409, 0.116, 0.36, 0.023, "z");
+    for (const z of sides) {
+      rim(seal, -0.399, -0.839, z * 0.669, 0.196, 0.017, "z");
+      block(steel, -0.399, -0.839, z * 0.702, 0.612, 0.34, 0.072, 0.038);
+      for (const x of [-0.636, -0.161]) {
+        rod(steel, x, -0.839, z * 0.72, 0.088, 0.085, "z");
+        rod(bright, x, -0.839, z * 0.768, 0.064, 0.058, "z", 6);
+        rod(dark, x, -0.839, z * 0.799, 0.028, 0.006, "z", 6);
+      }
+      rod(cast, -0.399, -0.839, z * 0.764, 0.179, 0.126, "z");
+      rod(brass, -0.399, -0.839, z * 0.844, 0.093, 0.072, "z", 6);
+    }
+    group("timer", -0.61, -0.57, 1.31);
 
-  // Governor gear meshes with the shaft gear. Sleeve drives the metering link.
-  rod(bright, -0.432, 0.753, 0, 0.069, 1.271);
-  gear(-0.806, 0.753, 0.312, 18);
-  rod(dark, -0.631, 0.753, 0, 0.312, 0.119);
-  for (let i = 0; i < 4; i++) {
-    const a = (i * pi) / 2;
-    block(
-      cast,
-      -0.462,
-      0.753 + 0.209 * Math.cos(a),
-      0.209 * Math.sin(a),
-      0.253,
-      0.144,
-      0.161,
-      0.027,
-      a,
-    );
-  }
-  rod(brass, -0.16, 0.753, 0, 0.128, 0.458);
-  rod(bright, -0.315, 0.753, 0, 0.212, 0.055);
-  rod(steel, 0.081, 0.753, 0, 0.167, 0.068);
-  block(dark, 0.242, 0.691, 0, 0.118, 0.65, 0.26);
-  block(steel, 0.348, 0.371, 0, 0.326, 0.117, 0.159);
-  rod(brass, 0.446, 0.236, 0, 0.04, 0.201, "y");
-  rod(bright, 0.248, 0.569, 0, 0.083, 0.465, "z");
-  group("governor", -1.62, 1.01);
-
-  block(green, -0.119, 1.179, 0, 1.962, 0.167, 1.178, 0.076);
-  block(cast, -0.119, 1.275, 0, 1.876, 0.13, 1.073, 0.065);
-  block(steel, 0.09, 1.396, 0, 1.212, 0.191, 1.035, 0.073);
-  rod(green, 0.09, 1.543, 0, 0.543, 0.169, "y");
-  rod(dark, 0.09, 1.638, 0, 0.476, 0.05, "y");
-  for (const x of [-0.939, 0.693])
-    for (const z of sides) rod(bright, x, 1.346, 0.45 * z, 0.056, 0.13, "y", 6);
-  rod(brass, -0.729, 1.447, 0, 0.116, 0.239, "y");
-  block(steel, -0.729, 1.557, 0.304, 0.171, 0.058, 0.81);
-  rod(bright, -0.729, 1.614, 0.63, 0.055, 0.118, "y");
-  group("boost", -1.62, 1.342);
-  rod(brass, 0.09, 1.595, 0, 0.059, 0.773, "y");
-  spring(bright, 0.09, 1.76, 0, 0.189, 0.312, 0.026, "y", 5);
-  rod(seal, 0.09, 1.939, 0, 0.449, 0.064, "y");
-  rod(brass, 0.09, 1.981, 0, 0.246, 0.052, "y");
-  group("boost", -1.62, 1.875);
-  // Enclose the diaphragm spring in the assembled cover.
-  rod(cast, 0.09, 1.832, 0, 0.465, 0.358, "y");
-  rim(green, 0.09, 1.657, 0, 0.461, 0.025, "y");
-  for (const sign of sides)
-    for (const side of sides) {
-      rod(
-        steel,
-        0.09 + 0.362 * sign,
-        2.079,
-        0.362 * side,
-        0.054,
-        0.102,
-        "y",
-        6,
+    // Governor gear meshes with the shaft gear. Sleeve drives the metering link.
+    rod(bright, -0.432, 0.753, 0, 0.069, 1.271);
+    gear(-0.806, 0.753, 0.312, 18);
+    rod(dark, -0.631, 0.753, 0, 0.312, 0.119);
+    for (let i = 0; i < 4; i++) {
+      const a = (i * pi) / 2;
+      block(
+        cast,
+        -0.462,
+        0.753 + 0.209 * Math.cos(a),
+        0.209 * Math.sin(a),
+        0.253,
+        0.144,
+        0.161,
+        0.027,
+        a,
       );
     }
-  rod(green, 0.09, 2.051, 0, 0.55, 0.119, "y");
-  rim(bright, 0.09, 2.059, 0, 0.545, 0.024, "y");
-  add(
-    new T.SphereGeometry(0.501, 40, 18, 0, tau, 0, pi / 2).scale(1, 0.367, 1),
-    cast,
-    0.09,
-    2.106,
-    0,
-  );
-  rod(brass, 0.09, 2.292, 0, 0.11, 0.149, "y", 6);
-  rod(steel, 0.226, 2.331, 0, 0.042, 0.26);
-  group("boost", -1.62, 2.59);
+    rod(brass, -0.16, 0.753, 0, 0.128, 0.458);
+    rod(bright, -0.315, 0.753, 0, 0.212, 0.055);
+    rod(steel, 0.081, 0.753, 0, 0.167, 0.068);
+    block(dark, 0.242, 0.691, 0, 0.118, 0.65, 0.26);
+    block(steel, 0.348, 0.371, 0, 0.326, 0.117, 0.159);
+    rod(brass, 0.446, 0.236, 0, 0.04, 0.201, "y");
+    rod(bright, 0.248, 0.569, 0, 0.083, 0.465, "z");
+    group("governor", -1.62, 1.01);
 
-  rod(brass, 1.222, 0.757, 0, 0.123, 0.253, "y");
-  rod(steel, 1.222, 0.863, 0, 0.186, 0.142, "y", 6);
-  rod(dark, 1.222, 1.067, 0, 0.151, 0.294, "y");
-  rim(bright, 1.222, 1.186, 0, 0.147, 0.022, "y");
-  rod(brass, 1.222, 1.271, 0, 0.049, 0.166, "y");
-  rod(bright, 1.222, 1.291, 0, 0.075, 0.059, "y", 6);
-  group("solenoid", 2.52, 1.228);
-  rod(steel, 1.222, 0.61, 0, 0.076, 0.161, "y");
-  spring(bright, 1.222, 0.738, 0, 0.057, 0.179, 0.013, "y", 5);
-  group("solenoid", 2.52, 0.623);
+    block(seal, -0.119, 1.116, 0, 1.955, 0.033, 1.144, 0.014);
+    block(cast, -0.119, 1.19, 0, 1.966, 0.139, 1.178, 0.06);
+    // Cover lands, inlet/return connections, spring and control linkage.
+    for (const s of sides) {
+      for (const x of [-0.939, 0.693]) {
+        rod(cast, x, 1.253, s * 0.452, 0.13, 0.206, "y");
+        rod(steel, x, 1.36, s * 0.452, 0.092, 0.033, "y");
+        rim(bright, x, 1.376, s * 0.452, 0.075, 0.011, "y");
+      }
+      line(
+        cast,
+        0.036,
+        [-0.793, 1.229, 0.511 * s],
+        [-0.537, 1.349, 0.503 * s],
+        [0.192, 1.396, 0.437 * s],
+        [0.654, 1.224, 0.512 * s],
+      );
+      rod(cast, -0.368, 1.37, s * 0.492, 0.101, 0.247, "z");
+      rod(steel, -0.368, 1.37, s * 0.618, 0.074, 0.133, "z");
+      rod(bright, -0.368, 1.37, s * 0.697, 0.111, 0.089, "z", 6);
+      rim(dark, -0.368, 1.37, s * 0.742, 0.076, 0.015, "z");
+    }
+    block(steel, -0.368, 1.491, 0.756, 0.117, 0.322, 0.054, 0.023);
+    rod(bright, -0.368, 1.623, 0.764, 0.049, 0.108, "z");
+    line(
+      dark,
+      0.024,
+      [-0.368, 1.623, 0.804],
+      [-0.487, 1.662, 0.798],
+      [-0.749, 1.627, 0.707],
+    );
+    spring(dark, -0.729, 1.449, 0, 0.141, 0.158, 0.012, "y", 5);
+    sleeve(steel, 0.654, 1.435, -0.38, 0.104, 0.057, 0.184, "y");
+    rod(bright, 0.654, 1.561, -0.38, 0.092, 0.087, "y", 6);
+    line(
+      steel,
+      0.03,
+      [0.679, 1.47, -0.38],
+      [0.887, 1.47, -0.398],
+      [0.997, 1.375, -0.415],
+      [1.359, 1.344, -0.458],
+    );
+    sleeve(bright, 1.357, 1.344, -0.458, 0.046, 0.027, 0.113);
+    rim(steel, 1.393, 1.344, -0.458, 0.046, 0.008);
+    block(cast, -0.119, 1.275, 0, 1.876, 0.13, 1.073, 0.065);
+    block(steel, 0.09, 1.396, 0, 1.212, 0.191, 1.035, 0.073);
+    rod(green, 0.09, 1.543, 0, 0.543, 0.169, "y");
+    rod(dark, 0.09, 1.638, 0, 0.476, 0.05, "y");
+    for (const x of [-0.939, 0.693])
+      for (const z of sides)
+        rod(bright, x, 1.346, 0.45 * z, 0.056, 0.13, "y", 6);
+    rod(brass, -0.729, 1.447, 0, 0.116, 0.239, "y");
+    block(steel, -0.729, 1.557, 0.304, 0.171, 0.058, 0.81);
+    rod(bright, -0.729, 1.614, 0.63, 0.055, 0.118, "y");
+    group("boost", -1.62, 1.342);
+    rod(steel, 0.09, 1.595, 0, 0.059, 0.773, "y");
+    spring(bright, 0.09, 1.76, 0, 0.189, 0.312, 0.026, "y", 5);
+    rod(seal, 0.09, 1.939, 0, 0.449, 0.064, "y");
+    rod(brass, 0.09, 1.981, 0, 0.246, 0.052, "y");
+    group("boost", -1.62, 1.875);
+    // Enclose the diaphragm spring in the assembled cover.
+    sleeve(cast, 0.09, 1.832, 0, 0.465, 0.431, 0.358, "y");
+    rim(green, 0.09, 1.657, 0, 0.461, 0.025, "y");
+    for (const sign of sides)
+      for (const side of sides) {
+        rod(
+          steel,
+          0.09 + 0.362 * sign,
+          2.079,
+          0.362 * side,
+          0.054,
+          0.102,
+          "y",
+          6,
+        );
+      }
+    rod(green, 0.09, 2.051, 0, 0.55, 0.119, "y");
+    rim(bright, 0.09, 2.059, 0, 0.545, 0.024, "y");
+    add(
+      new T.SphereGeometry(0.501, 40, 18, 0, tau, 0, pi / 2).scale(1, 0.367, 1),
+      cast,
+      0.09,
+      2.106,
+      0,
+    );
+    rim(steel, 0.09, 2.109, 0, 0.51, 0.014, "y");
+    sleeve(bright, 0.09, 2.279, 0, 0.133, 0.085, 0.031, "y");
+    rod(steel, 0.09, 2.306, 0, 0.11, 0.117, "y", 6);
+    sleeve(bright, 0.359, 2.331, 0, 0.049, 0.029, 0.087);
+    rim(steel, 0.387, 2.331, 0, 0.049, 0.008);
+    rod(steel, 0.226, 2.331, 0, 0.042, 0.26);
+    group("boost", -1.62, 2.59);
 
+    rod(brass, 1.222, 0.757, 0, 0.123, 0.253, "y");
+    rod(steel, 1.222, 0.863, 0, 0.186, 0.142, "y", 6);
+    rod(dark, 1.222, 1.067, 0, 0.151, 0.294, "y");
+    rim(bright, 1.222, 1.186, 0, 0.147, 0.022, "y");
+    rod(brass, 1.222, 1.271, 0, 0.049, 0.166, "y");
+    rod(bright, 1.222, 1.291, 0, 0.075, 0.059, "y", 6);
+    group("solenoid", 2.52, 1.228);
+    rod(steel, 1.222, 0.61, 0, 0.076, 0.161, "y");
+    spring(bright, 1.222, 0.738, 0, 0.057, 0.179, 0.013, "y", 5);
+    group("solenoid", 2.52, 0.623);
+  }
   const lineMaterial = new T.LineDashedMaterial({
     color: 0x64857e,
     dashSize: 0.074,

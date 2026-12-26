@@ -1,4 +1,5 @@
 import * as T from "three";
+import { applyFinish, finishes, hardware } from "./surfaces";
 import { coachwork } from "./coachwork";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -18,6 +19,7 @@ export type Track = {
   view: "both" | "truck" | "detail";
 };
 export function makeTruck() {
+  const brass = 0xc58d48;
   const assemblies = new Map<Part, { tracks: Track[]; offset: T.Vector3 }>();
   // Merge like materials only inside a rigid, selectable movement group.
   const batches = new Map<
@@ -56,6 +58,22 @@ export function makeTruck() {
       arr = new Float32Array(geo.attributes.position.count * 3);
     for (let i = 0; i < arr.length; i += 3) c.toArray(arr, i);
     geo.setAttribute("color", new T.BufferAttribute(arr, 3));
+    applyFinish(
+      geo,
+      color === brass
+        ? finishes.brass
+        : color === rubber
+          ? finishes.seal
+          : color === trim
+            ? finishes.plastic
+            : color === bright
+              ? finishes.polished
+              : color === metal
+                ? finishes.casting
+                : color === dark
+                  ? finishes.steel
+                  : finishes.coating,
+    );
     pieces.push(geo);
   }
   function box(
@@ -115,14 +133,7 @@ export function makeTruck() {
       const g = mergeGeometries(batch.pieces);
       batch.pieces.forEach((piece) => piece.dispose());
       g.computeBoundingBox();
-      const mesh = new T.Mesh(
-        g,
-        new T.MeshStandardMaterial({
-          vertexColors: true,
-          roughness: 0.47,
-          metalness: 0.2,
-        }),
-      );
+      const mesh = new T.Mesh(g, hardware());
       mesh.name = batch.name;
       mesh.userData.assembly = id;
       tracks.push({
@@ -404,7 +415,6 @@ export function makeTruck() {
     cyl(bright, x, 1.25, -0.185, 0.011, 0.076, "z");
   }
   const nozzlePart = (name: string, x: number) => mark(name, x, 0, 0, "detail");
-  const brass = 0xc58d48;
   nozzlePart("nut", -4.52);
   sleeve(dark, -0.79, 0, 0, 0.216, 0.163, 0.84);
   sleeve(metal, -1.257, 0, 0, 0.207, 0.097, 0.11, "x", 6);

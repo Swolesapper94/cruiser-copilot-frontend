@@ -1,6 +1,6 @@
 // Geometry and graph parity without a GPU. Run through npm run check:model.
 import assert from "node:assert/strict";
-import { Raycaster, Vector3 } from "three";
+import { MeshPhysicalMaterial, Raycaster, Vector3 } from "three";
 import { makeTruck } from "../src/components/explorer/model";
 import { makePump } from "../src/components/explorer/pumpModel";
 import { ids } from "../src/components/explorer/parts";
@@ -9,7 +9,7 @@ import {
   connections,
   destination,
 } from "../src/components/explorer/graph";
-import { pumpParts } from "../src/components/explorer/pumpParts";
+import { outlets, pumpParts } from "../src/components/explorer/pumpParts";
 const truck = makeTruck(),
   pump = makePump();
 assert.deepEqual([...ids].sort(), Object.keys(systems).sort());
@@ -52,6 +52,52 @@ for (const group of ids) {
     }
   }
 }
+// Preserve the same six physical outlet axes at both levels of detail.
+// The front of a socket must be an opening with an annular seat, not a disc.
+const head = pump.tracks.find((t) => t.id === "head")!.mesh;
+const overview = makePump(false);
+const shaftward = new Vector3(-1, 0, 0);
+const faceX = (y: number, z: number) =>
+  new Raycaster(new Vector3(3, y, z), shaftward).intersectObject(head)[0]?.point
+    .x;
+for (const { label, y, z } of outlets) {
+  assert(faceX(y, z) < 1.4, label + " socket is plugged at the face");
+  assert(faceX(y + 0.13, z) > 1.55, label + " seat missing");
+  const hits = new Raycaster(new Vector3(3, y, z), shaftward).intersectObject(
+    overview.root,
+    true,
+  );
+  assert(hits[0]?.point.x > 2, label + " outlet missing on the small model");
+}
+function triangles(model: ReturnType<typeof makePump>) {
+  return model.tracks.reduce(
+    (n, t) => n + t.mesh.geometry.attributes.position.count / 3,
+    0,
+  );
+}
+assert(triangles(overview) < triangles(pump) / 20);
+console.log(
+  "Pump triangles at vehicle and component scales",
+  triangles(overview),
+  triangles(pump),
+);
+overview.dispose();
+const metalLevels = new Set<number>();
+for (const { mesh } of pump.tracks) {
+  const surface = mesh.geometry.getAttribute("surface");
+  assert(
+    surface.normalized &&
+      surface.count === mesh.geometry.attributes.position.count,
+  );
+  for (let i = 0; i < surface.count; i++) metalLevels.add(surface.getY(i));
+}
+assert(
+  metalLevels.has(0) && metalLevels.size >= 6,
+  "Pump finish assignments lost",
+);
+const cabin = truck.get("cabin")!.tracks.map((t) => t.mesh.material);
+assert(cabin.some((m) => m instanceof MeshPhysicalMaterial && m.clearcoat > 0));
+assert(cabin.some((m) => m.name === "tint" && m.transparent && !m.depthWrite));
 // Cosmetic variants must preserve the same selectable components.
 for (const id of ["cabin", "grille", "wheels", "bonnet"] as const) {
   const expected = systems[id].parts.map((p) => p.id).sort();

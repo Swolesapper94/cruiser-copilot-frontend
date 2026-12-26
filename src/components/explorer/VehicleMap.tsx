@@ -56,6 +56,7 @@ export function VehicleMap({
   initial = null,
   openAssembly = false,
   initialComponent = null,
+  startAssembled = false,
 }: {
   children?: ReactNode;
   session?: DiagnosticSession;
@@ -74,6 +75,7 @@ export function VehicleMap({
   initial?: Part | null;
   openAssembly?: boolean;
   initialComponent?: string | null;
+  startAssembled?: boolean;
 }) {
   const garage = useGarage(local?.truck, session?.vehicle);
   const truck = garage.record;
@@ -127,7 +129,7 @@ export function VehicleMap({
   const [appearance, setTouring] = useState<boolean>();
   const touring = appearance ?? !!(local?.photos || garage.library);
   const [solo, isolate] = useState(openAssembly);
-  const [detail, setDetail] = useState(100);
+  const [detail, setDetail] = useState(startAssembled ? 0 : 100);
   const [component, setComponent] = useState<string | null>(initialComponent);
   const [closeup, setCloseup] = useState(false);
   const [query, search] = useState("");
@@ -234,16 +236,19 @@ export function VehicleMap({
   useEffect(() => {
     engine.current?.labels(labels);
   }, [labels, state]);
+  const assembledPump = pumpView && detail === 0;
   useEffect(() => {
     if (children || local) return;
     const url = new URL(window.location.href);
     if (solo && selected) url.searchParams.set("assembly", selected);
     else url.searchParams.delete("assembly");
+    if (assembledPump) url.searchParams.set("view", "assembled");
+    else url.searchParams.delete("view");
     if (active) url.searchParams.set("component", active);
     else url.searchParams.delete("component");
     if (url.href !== window.location.href)
       window.history.replaceState(null, "", url);
-  }, [children, local, selected, solo, active]);
+  }, [children, local, selected, solo, active, assembledPump]);
   useEffect(() => {
     if (!large) return;
     const escape = (e: KeyboardEvent) => {
@@ -560,13 +565,16 @@ export function VehicleMap({
             </div>
           )}
           {showSlider && (
-            <div className={styles.slider}>
+            <div className={styles.slider} data-pump={pumpView}>
               <button
                 title="Assemble"
+                className={pumpView ? styles.assemble : undefined}
+                aria-pressed={position === 0}
                 aria-label={solo ? "Assemble components" : "Assemble truck"}
                 onClick={() => change(0)}
               >
                 <Box />
+                {pumpView && "Assemble"}
               </button>
               <input
                 type="range"
@@ -575,13 +583,14 @@ export function VehicleMap({
                 onChange={(e) => change(+e.target.value)}
               />
               <button
-                className={solo ? undefined : styles.explode}
+                className={solo && !pumpView ? undefined : styles.explode}
+                aria-pressed={position === 100}
                 title="Explode"
                 aria-label={solo ? "Explode components" : "Explode truck"}
                 onClick={() => change(100)}
               >
                 <Layers />
-                {!solo && "Explode"}
+                {(!solo || pumpView) && "Explode"}
               </button>
               <output>{position}%</output>
             </div>

@@ -27,6 +27,40 @@ IDs. The roof basket, front bar, decals and wheels are illustrations. Changing
 the appearance has no effect on the selected variant, diagnostic engine or
 factory and fitted records.
 
+### Inspecting the 1HD-T pump
+
+Open [the assembled pump](/?assembly=pump&view=assembled) and drag to
+rotate it. Use **Explode** or the separation slider to follow the shaft,
+camplate and plunger. Select **07 Distributive head** and choose **Inspect**
+to see its six outlets face on. **Back to pump** returns to the assembly.
+The [exploded link](/?assembly=pump) still opens at full separation.
+
+RM172E FU-30 through FU-32 guide the grouping of the housing, governor
+cover and valve train. The six letters follow the outlet positions in
+FU-41 when looking into the head. They do not indicate cylinder numbers.
+The casting, threads, linkage travel, clearances, seals and finishes are
+illustrative. Check the fitted pump tag against the applicable parts list
+and test plan before selecting a replacement or using calibration data.
+
+### Lighting and detail
+
+The exterior uses clearcoat, a fine paint texture, transparent glazing
+and separate headlamp lenses and reflectors. Studio highlights move as
+the camera orbits. The lighting environment is generated locally. The
+materials contain no photo or manual textures. Cast metal, machined steel,
+brass, copper and rubber have separate finishes within a selectable group.
+
+The whole truck uses a simplified pump. Opening the assembly creates the
+close-up geometry on demand, with the same graph IDs and outlet axes.
+While orbiting, the viewer lowers the rendering resolution and skips
+contact shading. Once the camera stops, it restores the detail. Use
+**Save high-resolution PNG** for an unlabelled image of the current view.
+
+Run `npm run check:model` to check both levels of detail, the valve seats
+and the links between geometry and the graph. The browser test in
+`tests/e2e/studio.spec.ts` exercises both pump views, outlet labels, orbit
+and the return to the Touring exterior at desktop and mobile sizes.
+
 ### Private photo navigation
 
 A photo pack links a vehicle's existing photo records to visible component

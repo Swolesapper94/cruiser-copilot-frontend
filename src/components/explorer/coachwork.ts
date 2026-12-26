@@ -1,3 +1,4 @@
+import { exterior, type Trim as Finish } from "./surfaces";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -11,26 +12,6 @@ const { PI, cos, sin, sqrt, abs } = Math;
 const TAU = PI * 2;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const sat = (v: number) => Math.max(0, Math.min(1, v));
-const finishes = {
-  enamel: [0x591923, 0.318, 0.36],
-  edge: [0x23080c, 0.498, 0.24],
-  black: [0x101315, 0.49, 0.13],
-  rubber: [0x181a1c, 0.82, 0],
-  tread: [0x212326, 0.72, 0],
-  seal: [0x07090a, 0.58, 0.07],
-  charcoal: [0x303438, 0.37, 0.47],
-  powder: [0x1e2225, 0.3, 0.54],
-  glass: [0x121b23, 0.17, 0.37],
-  tint: [0x19242b, 0.152, 0.23],
-  silver: [0xc4c9c9, 0.26, 0.86],
-  chrome: [0xeeeeec, 0.15, 0.91],
-  alloy: [0x8b8e8d, 0.37, 0.72],
-  amber: [0xf57d15, 0.25, 0.16],
-  lamp: [0xa9b3b6, 0.291, 0.66],
-  ruby: [0xad0a11, 0.19, 0.31],
-  gold: [0xb49867, 0.37, 0.5],
-} as const;
-type Finish = keyof typeof finishes;
 type Kit = "standard" | "touring";
 type Batch = {
   finish: Finish;
@@ -75,19 +56,7 @@ export function coachwork(
   function finish(id: Part, offset: V) {
     const tracks: Track[] = [];
     for (const b of batches.values()) {
-      const [color, roughness, metalness] = finishes[b.finish];
-      const mat = new T.MeshStandardMaterial({
-        color,
-        roughness,
-        metalness,
-        side: T.DoubleSide,
-      });
-      if (b.finish === "glass") {
-        mat.transparent = true;
-        mat.opacity = 0.799;
-        mat.forceSinglePass = true;
-      }
-      mat.name = b.finish;
+      const mat = exterior(b.finish);
       const mesh = new T.Mesh(mergeGeometries(b.pieces), mat);
       for (const g of b.pieces) g.dispose();
       mesh.name = b.name;
@@ -104,7 +73,7 @@ export function coachwork(
   }
   function box(c: Finish, p: V, size: V, r = 0, rot: V = [0, 0, 0]) {
     const g = r
-      ? new RoundedBoxGeometry(...size, 2, r)
+      ? new RoundedBoxGeometry(...size, r < 0.022 ? 1 : 2, r)
       : new T.BoxGeometry(...size);
     add(
       c,
@@ -379,7 +348,10 @@ export function coachwork(
   const belt = (x: number) =>
     1.326 - 0.076 * sat((-0.87 - x) / 1.47) + 0.014 * sat((x - 0.3) / 2);
   const width = (x: number, y: number) =>
-    0.946 -
+    0.946 +
+    0.006 * Math.exp(-(((y - 1.15) / 0.036) ** 2)) -
+    0.014 * ((y - 0.969) / 0.341) ** 2 -
+    0.005 * Math.exp(-(((y - 0.921) / 0.029) ** 2)) -
     0.057 * sat((0.79 - y) / 0.2) ** 2 -
     0.051 * sat((y - 1.159) / 0.19) ** 2 -
     0.065 * sat((abs(x) - 2.12) / 0.25) ** 2 -
@@ -390,10 +362,11 @@ export function coachwork(
     return (
       1.314 +
       0.079 * t -
-      0.029 * a * a -
+      0.034 * a * a -
       0.038 * sat((a - 0.733) / 0.16) ** 2 -
       0.049 * sat((0.096 - t) / 0.096) ** 2 +
-      0.013 * sat((a - 0.523) / 0.045)
+      0.016 * sat((a - 0.47) / 0.075) +
+      0.01 * sin(t * PI)
     );
   };
   mark("shell");
@@ -422,7 +395,7 @@ export function coachwork(
     }
     xs.push(2.06, 2.12, 2.18, 2.25, 2.3, 2.328);
     mark("shell");
-    skin("enamel", xs.length - 1, 28, (_, v, i) => {
+    skin("enamel", xs.length - 1, 60, (_, v, i) => {
       const x = xs[i],
         y = mix(sill(x), belt(x), v);
       return face(x, y);
@@ -503,35 +476,87 @@ export function coachwork(
             0.048 * (2 * u - 1) ** 16),
       ];
     };
-    skin("enamel", 42, 14, (u, v) => cabinPoint(u, v));
-    skin("black", 30, 10, (u, v) => cabinPoint(u, v, -0.009));
-    // Rubber reveals, radius corners and independent panes.
-    mark("glass", [0, 0.07, 0.49 * s]);
-    for (const [left, right] of [
+    // Build open window frames. Keep the B/C pillars nearly vertical
+    // while the A/D pillars follow the slope of the glass.
+    const panes = [
       [0.019, 0.354],
       [0.359, 0.656],
       [0.671, 0.961],
-    ]) {
-      for (const [c, d, pad] of [
-        ["seal", 0.008, 0],
-        ["black", 0.012, 0.006],
-        ["tint", 0.015, 0.012],
-      ] as const) {
-        skin(c, 20, 32, (u, v) => {
-          const y = mix(0.043 + pad * 4, 0.928 - pad * 4, v);
-          const round = sat((abs(v - 0.5) - 0.35) / 0.15);
-          const inset = pad + 0.029 * (1 - sqrt(1 - round * round));
-          const a = mix(left + inset, right - inset, u);
-          const p = cabinPoint(a, y, d + 0.005 * sin(u * PI) * sin(v * PI));
-          // B and C pillars are close to vertical in side elevation.
-          p[0] +=
-            (left < 0.025 ? u : 1) *
-            (right > 0.94 ? 1 - u : 1) *
-            (-0.503 + 0.675 * a) *
-            y;
-          return p;
-        });
+    ];
+    const span = (a: number) => mix(-0.895, 2.336, a);
+    function glassPoint(i: number, u: number, v: number, d = 0, round = 0): V {
+      const [l, r] = panes[i];
+      const y = mix(0.064, 0.935, v);
+      const corner = sat((abs(v - 0.5) - 0.375) / 0.125);
+      const inset = round + 0.02 * (1 - sqrt(1 - corner * corner));
+      const a = l + inset,
+        b = r - inset;
+      const left = span(a) + (i === 0 ? 0.503 * y : 0);
+      const right = span(b) - (i === 2 ? 0.172 * y : 0);
+      const x = mix(left, right, u);
+      return cabinPoint((x + 0.895 - 0.503 * y) / (3.231 - 0.675 * y), y, d);
+    }
+    const post = (i: number, v: number, a: number, d: number) => {
+      const y = mix(0.064, 0.935, v);
+      const edge = i === 0 ? cabinPoint(0, y, d) : glassPoint(i - 1, 1, v, d);
+      const opposite = i === 3 ? cabinPoint(1, y, d) : glassPoint(i, 0, v, d);
+      return [
+        mix(edge[0], opposite[0], a),
+        mix(edge[1], opposite[1], a),
+        mix(edge[2], opposite[2], a),
+      ] as V;
+    };
+    for (let i = 0; i <= 3; i++) {
+      skin(i === 0 || i === 3 ? "enamel" : "black", 6, 28, (u, v) =>
+        post(i, v, u, 0),
+      );
+      skin("black", 6, 28, (u, v) => post(i, v, u, -0.047));
+    }
+    for (const [lo, hi] of [
+      [0, 0.064],
+      [0.935, 1],
+    ])
+      skin("enamel", 42, 4, (u, v) => cabinPoint(u, mix(lo, hi, v)));
+    mark("glass", [0, 0.07, 0.49 * s]);
+    for (let i = 0; i < 3; i++) {
+      const pane = (u: number, v: number) =>
+        glassPoint(i, u, v, 0.005 + 0.006 * sin(u * PI) * sin(v * PI));
+      skin(i === 0 ? "glass" : "tint", 26, 32, pane);
+      for (const t of [0, 1]) {
+        tube(
+          "seal",
+          0.021,
+          ...Array.from({ length: 29 }, (_, k) => pane(t, k / 28)),
+        );
+        tube(
+          "black",
+          0.016,
+          ...Array.from({ length: 19 }, (_, k) => pane(k / 18, t)),
+        );
+        skin("black", 4, 28, (u, v) => glassPoint(i, t, v, 0.004 - u * 0.054));
       }
+      if (i === 2) {
+        tube(
+          "seal",
+          0.009,
+          ...Array.from({ length: 10 }, (_, k) =>
+            glassPoint(i, 0.48, k / 9, 0.013),
+          ),
+        );
+        box(
+          "black",
+          glassPoint(i, 0.52, 0.2, 0.019),
+          [0.051, 0.027, 0.012],
+          0.004,
+        );
+      }
+      tube(
+        "charcoal",
+        0.008,
+        ...Array.from({ length: 16 }, (_, k) =>
+          glassPoint(i, k / 15, 0.012, 0.025),
+        ),
+      );
     }
     mark("shell");
     tube(
@@ -552,6 +577,29 @@ export function coachwork(
         ),
       );
     }
+    // Lower returns and the continuous shoulder seam under the panes.
+    skin("enamel", 40, 4, (u, v) => {
+      const x = mix(-0.879, 2.33, u);
+      const top = cabinPoint(u, 0);
+      return [
+        x,
+        mix(belt(x) - 0.01, top[1] + 0.006, v),
+        mix(s * width(x, belt(x) - 0.01), top[2], v),
+      ];
+    });
+    for (const [a, b] of [
+      [-0.863, 0.243],
+      [0.259, 1.21],
+      [1.225, 2.27],
+    ]) {
+      tube(
+        "edge",
+        0.004,
+        ...Array.from({ length: 16 }, (_, i) =>
+          face(mix(a, b, i / 15), 1.166, 0.003),
+        ),
+      );
+    }
     mark("trim", [0, -0.33, 0.32 * s]);
     for (const x of [0.116, 1.014]) {
       box("seal", face(x, 1.236, 0.01), [0.174, 0.058, 0.022], 0.011);
@@ -566,7 +614,7 @@ export function coachwork(
     ]) {
       for (const [c, y, h, d] of [
         ["seal", 0.838, 0.101, 0.014],
-        ["charcoal", 0.837, 0.079, 0.02],
+        ["charcoal", 0.837, 0.09, 0.02],
         ["gold", 0.861, 0.008, 0.025],
         ["gold", 0.816, 0.006, 0.025],
       ] as const) {
@@ -575,13 +623,23 @@ export function coachwork(
         );
       }
     }
+    for (const y of [0.751]) {
+      skin("gold", 22, 2, (u, v) =>
+        face(mix(-0.861, 0.854, u), y + 0.004 * v, 0.009),
+      );
+    }
+    for (const x of [0.196, 1.096]) {
+      disc("silver", face(x, 1.238, 0.041), 0.011, 0.008);
+      box("seal", face(x, 1.238, 0.046), [0.002, 0.012, 0.002]);
+    }
     box("amber", face(-0.983, 1.188, 0.021), [0.066, 0.037, 0.026], 0.01);
+    box("seal", [0.003, 0.629, 0.909 * s], [1.76, 0.072, 0.096], 0.024);
     box("black", [0.001, 0.566, s * 0.925], [1.76, 0.067, 0.18], 0.02);
     for (let i = 0; i < 4; i++)
       box(
         "charcoal",
-        [0, 0.602, s * (0.944 + 0.019 * i)],
-        [1.699, 0.007, 0.01],
+        [0, 0.603, s * (0.941 + 0.019 * i)],
+        [1.699, 0.009, 0.012],
       );
     tube(
       "powder",
@@ -609,6 +667,11 @@ export function coachwork(
       -s * 0.16,
       0,
     ]);
+    box("black", [-0.697, 1.451, s * 1.094], [0.109, 0.009, 0.216], 0.004, [
+      0,
+      -s * 0.16,
+      0,
+    ]);
     box("silver", [-0.634, 1.475, s * 1.081], [0.009, 0.106, 0.18], 0.004, [
       0,
       -s * 0.16,
@@ -618,6 +681,7 @@ export function coachwork(
     badge("42OO", "gold", [2.119, 1.215, s * 0.944], 0.047, 0.047, [s, 0, 0]);
     badge("TURBO", "gold", [2.119, 1.151, s * 0.95], 0.044, 0.039, [s, 0, 0]);
     mark("lights", [0.56, 0, s * 0.22]);
+    box("enamel", [2.268, 0.806, s * 0.843], [0.179, 0.176, 0.147], 0.048);
     box("seal", [2.298, 1.003, s * 0.857], [0.172, 0.403, 0.158], 0.03);
     for (const [y, h, c] of [
       [1.135, 0.095, "amber"],
@@ -639,10 +703,15 @@ export function coachwork(
   // and make no assumptions about steering side or trim specification.
   mark("shell");
   box("black", [-0.654, 1.311, 0], [0.576, 0.19, 1.638], 0.064);
-  box("seal", [0.846, 1.302, 0], [2.838, 0.073, 1.774], 0.034);
+  box("seal", [0.744, 1.302, 0], [3.107, 0.109, 1.795], 0.016);
+  box("black", [0.874, 1.882, 0], [2.55, 0.037, 1.55], 0.018);
+  box("rubber", [-0.64, 1.404, 0], [0.336, 0.078, 1.638], 0.038);
+  for (const z of [-0.64, -0.22, 0.22, 0.64])
+    box("seal", [-0.717, 1.443, z], [0.088, 0.011, 0.23], 0.005);
+
   for (const s of sides) {
     box(
-      "rubber",
+      "fabric",
       [0.132, 1.399, s * 0.428],
       [0.182, 0.315, 0.49],
       0.075,
@@ -657,7 +726,18 @@ export function coachwork(
     );
     for (const z of [0.362, 0.494])
       tube("alloy", 0.009, [0.163, 1.535, z * s], [0.182, 1.605, z * s]);
-    box("black", [0.939, 1.407, s * 0.421], [0.185, 0.23, 0.713], 0.056);
+    box("fabric", [0.939, 1.407, s * 0.421], [0.185, 0.28, 0.713], 0.056);
+    box("fabric", [1.004, 1.613, s * 0.439], [0.15, 0.168, 0.272], 0.055);
+    for (const dz of [-0.19, 0.19])
+      box(
+        "charcoal",
+        [0.12, 1.421, s * 0.428 + dz],
+        [0.164, 0.281, 0.115],
+        0.052,
+        [0, 0, -0.18],
+      );
+    box("black", [0.245, 1.595, s * 0.8], [0.081, 0.55, 0.058], 0.014);
+    box("black", [1.225, 1.595, s * 0.8], [0.093, 0.55, 0.061], 0.017);
   }
   mark("trim", [-0.31, 0.15, 0]);
   tube(
@@ -715,11 +795,7 @@ export function coachwork(
         face(mix(outer, 1 - outer, u), mix(bottom, lo, v), d),
       );
     }
-    if (front) surround("enamel", 0, 0, 0, 1, 0);
-    else {
-      skin("enamel", 32, 12, (u, v) => face(u, v, 0));
-      skin("black", 32, 12, (u, v) => face(u, v, -0.008));
-    }
+    surround("enamel", 0, 0, 0, 1, 0);
     mark("glass", front ? [0, 0.292, 0] : [0.43, 0.1, 0]);
     surround("black", 0.005, 0.019, 0.013, 0.938, 0.076);
     skin(front ? "glass" : "tint", 32, 25, (u, v) => {
@@ -820,6 +896,15 @@ export function coachwork(
         [0, 0, -0.12],
       );
   }
+  box(
+    "powder",
+    [-0.393, 2.154, 0],
+    [0.019, 0.102, 1.197],
+    0.008,
+    [0, 0, -0.11],
+  );
+  for (const z of [-0.561, -0.283, 0.283, 0.561])
+    disc("alloy", [-0.406, 2.151, z], 0.009, 0.013, "x", 6);
   for (let i = 0; i < 20; i++)
     box("powder", [-0.338 + i * 0.122, 2.089, 0], [0.039, 0.025, 1.425], 0.007);
   for (const x of [-0.154, 0.884, 1.928])
@@ -889,33 +974,45 @@ export function coachwork(
     mark("lights", [-0.23, 0.11, s * 0.32]);
     box("silver", [-2.38, 1.064, s * 0.657], [0.099, 0.269, 0.368], 0.023);
     box("charcoal", [-2.422, 1.063, s * 0.661], [0.036, 0.226, 0.336], 0.016);
-    for (const z of [0.576, 0.735]) {
-      box("alloy", [-2.443, 1.064, z * s], [0.01, 0.185, 0.144], 0.005);
-      disc("alloy", [-2.452, 1.064, z * s], 0.076, 0.018, "x");
-      hoop("chrome", [-2.462, 1.064, z * s], 0.074, 0.007, "x");
-      hoop("charcoal", [-2.462, 1.064, z * s], 0.046, 0.006, "x");
-      disc("charcoal", [-2.463, 1.064, z * s], 0.024, 0.014, "x");
+    // Twin parabolic reflectors, bulb caps and curved fluted glass.
+    for (const z of [0.576, 0.739]) {
+      box("alloy", [-2.442, 1.065, z * s], [0.014, 0.194, 0.152], 0.006);
+      skin("chrome", 56, 8, (u, v) => {
+        const a = TAU * u,
+          r = 0.012 + 0.065 * v;
+        return [
+          -2.451 - 0.025 * v * v,
+          1.064 + r * sin(a) * 1.11,
+          s * (z + r * cos(a)),
+        ];
+      });
+      hoop("silver", [-2.477, 1.064, z * s], 0.076, 0.004, "x");
+      disc("charcoal", [-2.46, 1.064, z * s], 0.024, 0.018, "x");
+      disc("chrome", [-2.473, 1.064, z * s], 0.017, 0.013, "x");
+      hoop("silver", [-2.462, 1.064, z * s], 0.05, 0.002, "x");
     }
-    for (let j = 0; j < 21; j++) {
+    skin("lens", 120, 12, (u, v) => [
+      -2.484 - 0.008 * sin(PI * u) * sin(PI * v) + 0.0012 * cos(TAU * 24 * u),
+      0.965 + 0.199 * v,
+      s * (0.49 + 0.334 * u),
+    ]);
+    for (const y of [0.97, 1.003, 1.14, 1.158])
+      box("lens", [-2.49, y, 0.653 * s], [0.004, 0.005, 0.314]);
+    box("seal", [-2.359, 1.066, 0.878 * s], [0.187, 0.247, 0.104], 0.028);
+    box("lamp", [-2.376, 1.066, 0.879 * s], [0.196, 0.221, 0.116], 0.033);
+    for (let j = 0; j < 9; j++)
       box(
-        "lamp",
-        [-2.471, 1.065, s * (0.5 + j * 0.0156)],
-        [0.006, 0.176, 0.004],
+        "lens",
+        [-2.414, 0.973 + j * 0.022, 0.931 * s],
+        [0.111, 0.015, 0.019],
+        0.006,
       );
-    }
-    for (let j = 0; j < 5; j++)
+    for (let j = 0; j < 6; j++)
       box(
-        "lamp",
-        [-2.473, 1.014 + j * 0.026, s * 0.655],
-        [0.005, 0.002, 0.315],
-      );
-    box("lamp", [-2.349, 1.066, s * 0.87], [0.159, 0.222, 0.117], 0.036);
-    for (let i = 0; i < 5; i++)
-      box(
-        "silver",
-        [-2.402, 1.004 + i * 0.029, s * 0.891],
-        [0.052, 0.006, 0.073],
-        0.003,
+        "lens",
+        [-2.472, 1.063, s * (0.833 + j * 0.016)],
+        [0.01, 0.182, 0.011],
+        0.004,
       );
     box("seal", [-2.408, 0.883, s * 0.663], [0.045, 0.071, 0.349], 0.012);
     box("amber", [-2.433, 0.885, s * 0.662], [0.016, 0.052, 0.302], 0.008);
@@ -943,6 +1040,21 @@ export function coachwork(
       0,
     ]);
     box("charcoal", [-2.41, 0.792, s * 0.67], [0.168, 0.056, 0.49], 0.013);
+    box("black", [-2.411, 0.899, 0.428 * s], [0.212, 0.079, 0.069], 0.011);
+    box("powder", [-2.382, 0.652, 0.712 * s], [0.288, 0.046, 0.586], 0.018, [
+      0,
+      0.221 * s,
+      0,
+    ]);
+    for (const j of [-1, 1])
+      disc(
+        "alloy",
+        [-2.612, 0.711, s * (0.215 + 0.017 * j)],
+        0.012,
+        0.014,
+        "x",
+        6,
+      );
     box("powder", [-2.218, 0.716, s * 0.966], [0.491, 0.142, 0.109], 0.017);
     box("seal", [-2.542, 0.72, s * 0.761], [0.026, 0.072, 0.187], 0.011, [
       0,
@@ -1037,7 +1149,7 @@ export function coachwork(
           const a = (TAU * (i + 0.24 * (j % 2) + 0.14 * abs(j))) / 54;
           const side = abs(j) === 2,
             r = side ? 0.404 : 0.419;
-          const size: V = side ? [0.033, 0.038, 0.071] : [0.026, 0.036, 0.05];
+          const size: V = side ? [0.041, 0.039, 0.077] : [0.026, 0.036, 0.05];
           const g = lugs
             .clone()
             .scale(...size)
@@ -1108,7 +1220,7 @@ export function coachwork(
         }
         const face = new T.ExtrudeGeometry(plate, {
           depth: 0.009,
-          curveSegments: 14,
+          curveSegments: 9,
           bevelSegments: 2,
           bevelSize: 0.004,
           bevelThickness: 0.006,

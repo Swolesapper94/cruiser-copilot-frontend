@@ -4,7 +4,11 @@ import { systems, partDetail } from "@/components/explorer/graph";
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ assembly?: string; component?: string }>;
+  searchParams: Promise<{
+    assembly?: string;
+    component?: string;
+    view?: string;
+  }>;
 }) {
   const query = await searchParams;
   const assembly = ids.find((id) => id === query.assembly) ?? null;
@@ -29,6 +33,7 @@ export default async function HomePage({
         initial={assembly}
         openAssembly={!!assembly}
         initialComponent={component}
+        startAssembled={assembly === "pump" && query.view === "assembled"}
       />
     </>
   );
