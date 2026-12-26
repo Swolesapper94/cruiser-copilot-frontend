@@ -12,5 +12,11 @@ export default async function RepairPage({
     searchParams,
   ]);
 
-  return <RepairWorkspace procedureId={procedureId} sessionId={sessionId} />;
+  return (
+    <RepairWorkspace
+      key={procedureId + "-" + (sessionId ?? "preview")}
+      procedureId={procedureId}
+      sessionId={sessionId}
+    />
+  );
 }

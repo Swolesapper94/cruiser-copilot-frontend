@@ -11,6 +11,7 @@ import {
   Activity,
   Route,
   Gauge,
+  Wrench,
   ChevronRight,
 } from "lucide-react";
 import { Owner } from "./records/Owner";
@@ -106,6 +107,11 @@ export function Navigation() {
               <Link href="/?view=fuel-flow">
                 <Route />
                 Fuel flow
+                <ChevronRight />
+              </Link>
+              <Link href="/repair/proc-injection-pump-timing">
+                <Wrench />
+                Repair guide preview
                 <ChevronRight />
               </Link>
               <small>Animated systems</small>

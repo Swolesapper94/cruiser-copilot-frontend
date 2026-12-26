@@ -1,156 +1,195 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { SafetyGateBanner } from "@/components/diagnosis/SafetyGateBanner";
-import { OutcomeRecorder } from "@/components/repair/OutcomeRecorder";
-import { RepairChecklist } from "@/components/repair/RepairChecklist";
-import { VehicleStage } from "@/components/vehicle/VehicleStage";
-import { api, type ProcedurePayload, type SessionPayload } from "@/lib/client/api";
+import { ArrowLeft, ArrowRight, BookOpen, Wrench } from "lucide-react";
+import { SafetyGateBanner } from "../diagnosis/SafetyGateBanner";
+import { OutcomeRecorder } from "./OutcomeRecorder";
+import { RepairChecklist } from "./RepairChecklist";
+import {
+  api,
+  type ProcedurePayload,
+  type SessionPayload,
+} from "@/lib/client/api";
+import s from "./repair.module.css";
 
-interface RepairWorkspaceProps {
+export function RepairWorkspace({
+  procedureId,
+  sessionId,
+}: {
   procedureId: string;
   sessionId?: string;
-}
-
-export function RepairWorkspace({ procedureId, sessionId }: RepairWorkspaceProps) {
-  const [procedure, setProcedure] = useState<ProcedurePayload | null>(null);
-  const [session, setSession] = useState<SessionPayload | null>(null);
-  const [optimisticStepIds, setOptimisticStepIds] = useState<string[] | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+}) {
+  const [choice, choose] = useState<string>();
+  const [manual, load] = useState<ProcedurePayload>();
+  const [payload, store] = useState<SessionPayload>();
+  const [busy, pending] = useState(false);
+  const [error, fail] = useState("");
+  const [notice, report] = useState("");
 
   useEffect(() => {
-    let cancelled = false;
-    api
-      .getProcedure(procedureId, sessionId)
-      .then((result) => {
-        if (!cancelled) setProcedure(result);
+    let active = true;
+    Promise.all([
+      api.getProcedure(procedureId, sessionId),
+      sessionId ? api.getSession(sessionId) : undefined,
+    ])
+      .then(([guide, data]) => {
+        if (active) {
+          load(guide);
+          store(data);
+        }
       })
       .catch(() => {
-        if (!cancelled) setError("That procedure could not be loaded.");
+        if (active)
+          fail(
+            "Could not load this guide. Check your connection and case access.",
+          );
       });
     return () => {
-      cancelled = true;
+      active = false;
     };
   }, [procedureId, sessionId]);
 
-  useEffect(() => {
-    if (!sessionId) return;
-    let cancelled = false;
-    api
-      .getSession(sessionId)
-      .then((result) => {
-        if (!cancelled) setSession(result);
-      })
-      .catch(() => {
-        /* The procedure is still readable without a session. */
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [sessionId]);
-
-  const run = useCallback(async (action: () => Promise<SessionPayload>) => {
-    setBusy(true);
-    setError(null);
+  if (!manual)
+    return (
+      <p className="panel p-5" role={error ? "alert" : "status"}>
+        {error || "Loading repair guide…"}
+      </p>
+    );
+  const { procedure } = manual;
+  const progress = payload?.update.repairs?.find((p) => p.id === procedure.id);
+  const casePath = sessionId
+    ? "/diagnose/" + encodeURIComponent(sessionId)
+    : "";
+  const gates = payload?.update.safetyGates ?? manual.safetyGates;
+  const preview =
+    manual.citations.some((c) => c.isPlaceholder) ||
+    procedure.steps.some((step) =>
+      step.oemNotes.some((n) => n.startsWith("PLACEHOLDER")),
+    );
+  async function save(action: () => Promise<SessionPayload>, message: string) {
+    if (!sessionId || busy) return false;
+    pending(true);
+    fail("");
+    report("");
     try {
-      setSession(await action());
-    } catch {
-      setError("That request did not go through. Nothing was changed.");
+      const result = await action();
+      store(result);
+      report(message);
+      return true;
+    } catch (err) {
+      try {
+        store(await api.getSession(sessionId));
+      } catch {
+        /* Keep last confirmed progress. */
+      }
+      fail(
+        err instanceof Error && err.message === "procedure_step_blocked"
+          ? "Step blocked. Review the current step and vehicle details."
+          : "Save could not be confirmed. Check your connection and reload before retrying.",
+      );
+      return false;
     } finally {
-      setBusy(false);
+      pending(false);
     }
-  }, []);
-
-  if (error && !procedure) {
-    return (
-      <p role="alert" className="panel p-5 text-sm text-danger">
-        {error}
-      </p>
-    );
   }
-
-  if (!procedure) {
-    return (
-      <p className="panel p-5 text-sm text-shop-muted" aria-live="polite">
-        Loading procedure…
-      </p>
-    );
-  }
-
-  const specificationLocked =
-    session?.update.specificationLocked ?? procedure.specificationLocked;
-  const completedStepIds =
-    optimisticStepIds ?? session?.session.completedStepIds ?? procedure.completedStepIds;
-  const gates = session?.update.safetyGates ?? procedure.safetyGates;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
-      {sessionId ? (
-        <Link className="btn-ghost !px-0" href={`/diagnose/${sessionId}`}>
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          Back to the diagnosis
+    <div className={s.guide}>
+      <div className={s.crumb}>
+        <Link href={casePath ? casePath + "?tab=results" : "/"}>
+          <ArrowLeft size={16} />
+          {casePath ? "Back to results" : "Explorer"}
         </Link>
-      ) : null}
-
-      <SafetyGateBanner gates={gates} />
-
-      <details className="panel overflow-hidden">
-        <summary className="cursor-pointer p-4 text-sm font-semibold">Locate the work area</summary>
-        <VehicleStage focus={procedure.procedure.visualFocus} />
-      </details>
-
-      <RepairChecklist
-        procedure={procedure.procedure}
-        citations={procedure.citations}
-        completedStepIds={completedStepIds}
-        specificationLocked={specificationLocked}
-        busy={busy}
-        onToggle={(stepId, completed) => {
-          if (!sessionId) return;
-          const previousStepIds = completedStepIds;
-          const nextStepIds = completed
-            ? [...new Set([...previousStepIds, stepId])]
-            : previousStepIds.filter((id) => id !== stepId);
-
-          setOptimisticStepIds(nextStepIds);
-          setBusy(true);
-          setError(null);
-          void api
-            .setStep(sessionId, stepId, completed)
-            .then((result) => setSession(result))
-            .catch(() => {
-              setError("That request did not go through. Nothing was changed.");
-            })
-            .finally(() => {
-              setOptimisticStepIds(null);
-              setBusy(false);
-            });
-        }}
-      />
-
-      {sessionId ? (
-        <OutcomeRecorder
-          outcome={session?.session.outcome}
-          performedTestIds={
-            session?.update.recommendedTest
-              ? [session.update.recommendedTest.id]
-              : []
-          }
-          busy={busy}
-          onSubmit={(payload) =>
-            void run(() => api.recordOutcome(sessionId, payload))
-          }
-        />
-      ) : null}
-
-      {error ? (
-        <p role="alert" className="text-sm text-danger">
-          {error}
+        <span>
+          <Wrench size={15} />
+          {progress ? "Guided repair" : "Read-only guide"}
+        </span>
+      </div>
+      <header>
+        <h1>{procedure.title}</h1>
+        <p className="text-sm text-shop-muted mt-1 capitalize">
+          {procedure.difficulty} · {procedure.estimatedMinutes} min ·{" "}
+          {procedure.steps.length} steps
         </p>
-      ) : null}
+      </header>
+      <div className={s.jump}>
+        <a href="#current-step" onClick={() => choose(undefined)}>
+          {progress && !progress.current
+            ? "Review last step"
+            : (progress?.completed ? "Resume" : "View") +
+              " step " +
+              (procedure.steps.find((t) => t.id === progress?.current)?.order ??
+                1)}{" "}
+          <ArrowRight size={16} />
+        </a>
+        {progress && <a href="#outcome">Outcome</a>}
+      </div>
+      {!sessionId && (
+        <div className={s.banner}>
+          Preview only. Open this procedure from a matching case to track
+          progress.
+          <Link href="/identify">
+            Start a diagnosis <ArrowRight size={16} />
+          </Link>
+        </div>
+      )}
+      {payload && !progress && (
+        <p role="alert" className={s.banner}>
+          This procedure is unavailable for the recorded vehicle. Confirm the
+          series and engine before using it.
+        </p>
+      )}
+      {preview && !gates.some((g) => g.id === "gate-placeholder-sources") && (
+        <div className={s.banner}>
+          <BookOpen size={17} />
+          Planning guide · Source records include placeholders. Verify the
+          applicable factory procedure before physical work.
+        </div>
+      )}
+      <SafetyGateBanner gates={gates} />
+      {payload?.update.guide?.visual?.phase === "hold" && (
+        <p className={s.stop} role="alert">
+          {payload.update.guide.visual.message}
+        </p>
+      )}
+      <RepairChecklist
+        choice={choice}
+        choose={choose}
+        procedure={procedure}
+        citations={manual.citations}
+        session={payload?.session}
+        progress={progress}
+        missing={payload?.update.vehicleStatus.missingFields ?? []}
+        specificationLocked={
+          payload?.update.specificationLocked ?? manual.specificationLocked
+        }
+        busy={busy}
+        notice={notice}
+        error={error}
+        onToggle={(id, done) =>
+          save(
+            () => api.setStep(sessionId!, id, done),
+            done ? "Step saved" : "Step reopened",
+          )
+        }
+      />
+      {payload && sessionId && (
+        <div id="outcome">
+          <OutcomeRecorder
+            outcome={payload.session.outcome}
+            performedTestIds={payload.session.outcome?.performedTestIds ?? []}
+            busy={busy}
+            onSubmit={(value) =>
+              void save(
+                () => api.recordOutcome(sessionId, value),
+                "Outcome saved",
+              )
+            }
+          />
+          {error && <p className="text-danger mt-3">{error}</p>}
+        </div>
+      )}
     </div>
   );
 }

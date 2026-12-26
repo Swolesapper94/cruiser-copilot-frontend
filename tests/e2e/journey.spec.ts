@@ -140,7 +140,8 @@ test.describe("Cruiser Copilot MVP journey", () => {
       page.getByRole("heading", { name: /Hard to start when cold/ }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Resume", exact: true }).click();
-    await expect(page).toHaveURL(currentSessionUrl);
+    // Garage opens the default Checks view of the same case.
+    await expect(page).toHaveURL(new URL(currentSessionUrl).pathname);
 
     // 8. A measurement is stored but explicitly not interpreted.
     await page
@@ -172,12 +173,24 @@ test.describe("Cruiser Copilot MVP journey", () => {
     );
     await page.waitForURL(/\/repair\/.+/);
 
-    const firstStep = page.getByRole("checkbox").first();
-    await firstStep.check();
-    await expect(firstStep).toBeChecked();
+    // This case deliberately lacks the vehicle details required by step 1.
+    const guide = page.getByRole("region", { name: "Guided procedure" });
     await expect(
-      page.getByText(/Community tip — not a Toyota instruction/).first(),
+      guide.getByRole("button", { name: "Complete step 1" }),
+    ).toBeDisabled();
+    await guide.getByRole("button", { name: "Preview next" }).click();
+    await expect(
+      guide.getByText(/Specification locked/i).first(),
     ).toBeVisible();
+    await guide.getByRole("button", { name: "Preview next" }).click();
+    await guide.getByText("Sources and notes").click();
+    await expect(
+      guide.getByText(/Community tip — not a Toyota instruction/).first(),
+    ).toBeVisible();
+    await guide.getByRole("button", { name: "Resume step 1" }).click();
+    await expect(
+      guide.getByRole("button", { name: "Complete step 1" }),
+    ).toBeDisabled();
 
     // 10. The outcome is recorded.
     const outcome = page.getByRole("region", { name: "Record the outcome" });

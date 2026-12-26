@@ -32,7 +32,9 @@ import {
   type Elevation,
 } from "./dimensions";
 import { ReferenceData, ElevationControls } from "./BodyReference";
-import { Ontology } from "./Ontology";
+import { useWorkspace } from "./useWorkspace";
+import { Network, PanelRight, X } from "lucide-react";
+import { Ontology, Orbit } from "./Ontology";
 import { lesson } from "./training";
 import { PanelDetails, PanelControls } from "./PanelControls";
 import {
@@ -452,6 +454,7 @@ export function VehicleMap({
   initial = null,
   openAssembly = false,
   initialOntology,
+  initialWorkspace,
   initialMeter,
   initialMotion,
   initialComponent = null,
@@ -482,6 +485,7 @@ export function VehicleMap({
   initial?: Part | null;
   openAssembly?: boolean;
   initialOntology?: boolean;
+  initialWorkspace?: boolean;
   initialMeter?: boolean;
   initialMotion?: string;
   initialComponent?: string | null;
@@ -604,7 +608,17 @@ export function VehicleMap({
   const [query, search] = useState("");
   const [trail, setTrail] = useState<Place[]>([]);
   const [labels, setLabels] = useState(false);
-  const [large, enlarge] = useState(false);
+  const workspace = useRef<HTMLElement>(null);
+  const [large, enlarge] = useState(!!initialWorkspace);
+  const [tray, setTray] = useState<"parts" | "tools" | null>(null);
+  const [graphOpen, openGraph] = useState(false);
+  function exitWorkspace() {
+    setTray(null);
+    enlarge(false);
+  }
+  useWorkspace(workspace, large, () =>
+    tray ? setTray(null) : exitWorkspace(),
+  );
   const [meterEntry, consumeMeter] = useState(initialMeter);
   const [state, setState] = useState("Building the model…");
   const inspector = useRef<HTMLElement>(null);
@@ -735,6 +749,7 @@ export function VehicleMap({
     inspector.current?.scrollTo({ top: 0 });
   }
   function pick(id: Part) {
+    if (large) setTray(null);
     listAll(false);
     chooseSurface(undefined);
     setPlane(undefined);
@@ -921,6 +936,8 @@ export function VehicleMap({
     else url.searchParams.delete("focus");
     if (cylinder) url.searchParams.set("cylinder", String(cylinder));
     else url.searchParams.delete("cylinder");
+    if (large) url.searchParams.set("workspace", "1");
+    else url.searchParams.delete("workspace");
     if (meterEntry) url.searchParams.set("view", "meter");
     else if (view) url.searchParams.set("view", view);
     else url.searchParams.delete("view");
@@ -938,6 +955,7 @@ export function VehicleMap({
     route,
     together,
     meterEntry,
+    large,
     view,
     cylinder,
     sub,
@@ -945,14 +963,6 @@ export function VehicleMap({
     elevation,
     picked,
   ]);
-  useEffect(() => {
-    if (!large) return;
-    const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") enlarge(false);
-    };
-    window.addEventListener("keydown", escape);
-    return () => window.removeEventListener("keydown", escape);
-  }, [large]);
   const term = query.trim().toLowerCase();
   const target = selected ? selected + (active ? "." + active : "") : "";
   const focusKey = picked ? describePanel(picked, profile).target : target;
@@ -962,6 +972,7 @@ export function VehicleMap({
       : [];
   const linked = [...new Set(hits.flatMap((e) => e.targets))];
   function visitRecord(t: string) {
+    setTray(null);
     chooseSurface(undefined);
     setPlane(undefined);
     const d = destination(t);
@@ -1111,9 +1122,89 @@ export function VehicleMap({
     </>
   );
   return (
-    <section aria-label="Live vehicle map" className={styles.explorer}>
+    <section
+      aria-label="Live vehicle map"
+      tabIndex={-1}
+      ref={workspace}
+      className={styles.explorer}
+      data-workspace={large || undefined}
+      data-tray={large ? tray : undefined}
+    >
+      {large && (
+        <nav className={styles.dock} aria-label="3D workspace">
+          <button
+            aria-pressed={tray === "parts"}
+            onClick={() => setTray(tray === "parts" ? null : "parts")}
+          >
+            {tray === "parts" ? <X /> : <LayoutGrid />}
+            {solo ? "Parts" : "Systems"}
+          </button>
+          <button
+            aria-pressed={tray === "tools"}
+            onClick={() => setTray(tray === "tools" ? null : "tools")}
+          >
+            {tray === "tools" ? <X /> : <PanelRight />}
+            {routes.length ? "Controls" : "Inspect"}
+          </button>
+          {selected && !solo && !picked && !elevation ? (
+            <button
+              onClick={() => {
+                setTray(null);
+                jump(selected, null);
+              }}
+            >
+              <Focus />
+              Isolate
+            </button>
+          ) : (
+            <button
+              disabled={!focusKey}
+              title={
+                focusKey
+                  ? "Explore connections"
+                  : "Choose a system or part first"
+              }
+              onClick={() => {
+                setTray(null);
+                openGraph(true);
+              }}
+            >
+              <Network />
+              Ontology
+            </button>
+          )}
+          <button onClick={exitWorkspace}>
+            <Minimize2 />
+            Exit
+          </button>
+        </nav>
+      )}
+      {large && graphOpen && focusKey && (
+        <Orbit
+          root={focusKey}
+          engineRef={engine}
+          modelState={state}
+          testKey=""
+          profile={example}
+          book={trainingBook}
+          session={session}
+          renderMark={renderMark}
+          follow={(key) => {
+            openGraph(false);
+            visitRecord(key);
+          }}
+          close={() => openGraph(false)}
+        />
+      )}
+
       <aside
         className={styles.list}
+        aria-label="Parts browser"
+        onClick={(e) => {
+          if (!large) return;
+          const button = (e.target as HTMLElement).closest("button");
+          if (button && !button.closest("." + styles.find)) setTray(null);
+        }}
         data-browse={browseAll || !!term}
         data-detail={solo}
       >
@@ -1376,7 +1467,7 @@ export function VehicleMap({
       <div
         data-panel={picked?.id}
         data-elevation={elevation}
-        className={styles.stage + " " + (large ? styles.expanded : "")}
+        className={styles.stage}
       >
         <div className={styles.top}>
           <span>
@@ -1485,9 +1576,10 @@ export function VehicleMap({
         )}
         <div className={styles.tools}>
           <button
-            title={large ? "Exit expanded view" : "Expand view"}
+            className={styles.maximize}
+            title="Full-screen workspace"
             aria-label={large ? "Exit expanded view" : "Expand view"}
-            onClick={() => enlarge(!large)}
+            onClick={() => (large ? exitWorkspace() : enlarge(true))}
           >
             {large ? <Minimize2 /> : <Maximize2 />}
           </button>
@@ -1657,6 +1749,7 @@ export function VehicleMap({
         </div>
       </div>
       <aside
+        aria-label="Part inspector"
         className={styles.inspector}
         ref={inspector}
         data-operation={routes.length > 0 || undefined}

@@ -8,6 +8,7 @@ export default async function HomePage({
   searchParams,
 }: {
   searchParams: Promise<{
+    workspace?: string;
     symptom?: string;
     assembly?: string;
     component?: string;
@@ -52,8 +53,12 @@ export default async function HomePage({
       </div>
       <Explorer
         key={
-          (query.trace ?? "") + "-" + (query.view === "meter" ? "meter" : "")
+          (query.trace ?? "") +
+          "-" +
+          (query.view === "meter" ? "meter" : "") +
+          (query.workspace === "1" ? "workspace" : "")
         }
+        initialWorkspace={query.workspace === "1"}
         initialMeter={!!assembly && query.view === "meter"}
         initialNoStart={query.symptom === "no-start"}
         initial={assembly}

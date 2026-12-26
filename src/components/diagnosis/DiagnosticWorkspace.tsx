@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { ResultMap } from "./ResultMap";
+import { RepairLinks } from "../repair/RepairLinks";
 import { WorkshopLog } from "../garage/WorkshopLog";
 import {
   Sparkles,
@@ -40,14 +42,33 @@ const views = [
 type CaseView = (typeof views)[number][0];
 
 export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
-  const assembly = useSearchParams().get("assembly");
+  const params = useSearchParams();
+  const assembly = params.get("assembly");
   const [payload, setPayload] = useState<SessionPayload | null>(null);
   const [selection, setSelection] = useState({ target: "", revision: 0 });
   const focusPart = selection.target ? destination(selection.target) : null;
   const [browse, setBrowse] = useState(false);
-  const [view, setView] = useState<CaseView>("Checks");
+  const [view, setView] = useState<CaseView>(
+    params.get("tab") === "history"
+      ? "History"
+      : params.get("tab") === "evidence"
+        ? "Evidence"
+        : params.get("tab") === "results"
+          ? "Results"
+          : "Checks",
+  );
+  // Opening a repair link straight into Results should not also load a
+  // hidden second truck. Preserve notes and camera once Checks was visited.
+  const [visitedChecks, markVisited] = useState(view === "Checks");
   const changeView = (next: CaseView) => {
+    if (next === "Checks") markVisited(true);
     setView(next);
+    // Preserve the case view when returning from a repair or refreshing.
+    const loc = new URL(window.location.href);
+    if (next === "Checks") loc.searchParams.delete("tab");
+    else loc.searchParams.set("tab", next.toLowerCase());
+    loc.hash = "";
+    window.history.replaceState(null, "", loc);
     const bar = document.getElementById("case-start");
     if (bar && bar.getBoundingClientRect().top <= 0) {
       bar.scrollIntoView({ block: "start" });
@@ -190,122 +211,131 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
       </div>
       <div hidden={history} className="space-y-5">
         <SafetyGateBanner gates={update.safetyGates} />
-        <div hidden={view !== "Checks"} className="space-y-4">
-          {update.recommendedTest && (
-            <button
-              className="btn-secondary"
-              onClick={() => changeView("Results")}
-            >
-              Review recommended test <ArrowRight size={15} aria-hidden />
-            </button>
-          )}
-          {visual && (
-            <button
-              className="btn-secondary"
-              onClick={() => setBrowse(!browse)}
-            >
-              {browse ? "Return to visual diagnosis" : "Browse full truck"}
-            </button>
-          )}
+        {visitedChecks && (
+          <div hidden={view !== "Checks"} className="space-y-4">
+            <RepairLinks payload={payload} startedOnly />
+            {update.recommendedTest && (
+              <button
+                className="btn-secondary"
+                onClick={() => changeView("Results")}
+              >
+                Review recommended test <ArrowRight size={15} aria-hidden />
+              </button>
+            )}
+            {visual && (
+              <button
+                className="btn-secondary"
+                onClick={() => setBrowse(!browse)}
+              >
+                {browse ? "Return to visual diagnosis" : "Browse full truck"}
+              </button>
+            )}
 
-          {visual && !browse && update.guide ? (
-            <>
-              <VisualDiagnosis
-                key={session.id}
-                session={session}
-                guide={update.guide}
-                route={visual}
-                save={saveMark}
-                busy={busy}
-                error={error}
-                fit={(v) =>
-                  run(() =>
-                    api.patchVehicle(session.id, { acsdConfiguration: v }),
-                  )
-                }
-              />
-              {interview}
-            </>
-          ) : (
-            <>
-              {confirmStart && interview}
-              {update.guide &&
-                !visual &&
-                (decision ? (
-                  interview
-                ) : (
-                  <InspectionPath
-                    key={update.guide.id}
-                    guide={update.guide}
-                    session={session}
-                    busy={busy}
-                    save={saveMark}
-                    inspect={(target) => {
-                      setSelection((v) => ({
-                        target,
-                        revision: v.revision + 1,
-                      }));
-                      requestAnimationFrame(() =>
-                        document
-                          .querySelector('[aria-label="Live vehicle map"]')
-                          ?.scrollIntoView({ block: "start" }),
-                      );
-                    }}
-                    recheck={(value) =>
-                      void run(() =>
-                        api.answer(
-                          sessionId,
-                          "cranking-speed",
-                          value,
-                          "Cranking speed confirmed on recheck",
-                        ),
-                      )
-                    }
-                  />
-                ))}
+            {visual && !browse && update.guide ? (
+              <>
+                <VisualDiagnosis
+                  key={session.id}
+                  session={session}
+                  guide={update.guide}
+                  route={visual}
+                  save={saveMark}
+                  busy={busy}
+                  error={error}
+                  fit={(v) =>
+                    run(() =>
+                      api.patchVehicle(session.id, { acsdConfiguration: v }),
+                    )
+                  }
+                />
+                {interview}
+              </>
+            ) : (
+              <>
+                {confirmStart && interview}
+                {update.guide &&
+                  !visual &&
+                  (decision ? (
+                    interview
+                  ) : (
+                    <InspectionPath
+                      key={update.guide.id}
+                      guide={update.guide}
+                      session={session}
+                      busy={busy}
+                      save={saveMark}
+                      inspect={(target) => {
+                        setSelection((v) => ({
+                          target,
+                          revision: v.revision + 1,
+                        }));
+                        requestAnimationFrame(() =>
+                          document
+                            .querySelector('[aria-label="Live vehicle map"]')
+                            ?.scrollIntoView({ block: "start" }),
+                        );
+                      }}
+                      recheck={(value) =>
+                        void run(() =>
+                          api.answer(
+                            sessionId,
+                            "cranking-speed",
+                            value,
+                            "Cranking speed confirmed on recheck",
+                          ),
+                        )
+                      }
+                    />
+                  ))}
 
-              {session.vehicle.series === "80" &&
-              session.vehicle.engineCode === "1HD-T" ? (
-                <>
-                  {(!decision || visual) && !confirmStart && interview}
-                  <ProgressRail progress={update.progress} />
-                  <Explorer
-                    key={selection.revision}
-                    session={session}
-                    renderMark={(target) => (
-                      <ComponentMark
-                        key={target}
-                        target={target}
-                        session={session}
-                        save={saveMark}
-                        busy={busy}
-                      />
-                    )}
-                    initial={
-                      focusPart?.assembly ??
-                      ids.find((id) => id === assembly) ??
-                      null
-                    }
-                    openAssembly={!!focusPart}
-                    initialComponent={focusPart?.id}
-                  />
-                </>
-              ) : (
-                <div className="grid gap-5 lg:grid-cols-2">
-                  <div className="space-y-4">
-                    {!confirmStart && (!decision || visual) && interview}
+                {session.vehicle.series === "80" &&
+                session.vehicle.engineCode === "1HD-T" ? (
+                  <>
+                    {(!decision || visual) && !confirmStart && interview}
                     <ProgressRail progress={update.progress} />
+                    <Explorer
+                      key={selection.revision}
+                      session={session}
+                      renderMark={(target) => (
+                        <ComponentMark
+                          key={target}
+                          target={target}
+                          session={session}
+                          save={saveMark}
+                          busy={busy}
+                        />
+                      )}
+                      initial={
+                        focusPart?.assembly ??
+                        ids.find((id) => id === assembly) ??
+                        null
+                      }
+                      openAssembly={!!focusPart}
+                      initialComponent={focusPart?.id}
+                    />
+                  </>
+                ) : (
+                  <div className="grid gap-5 lg:grid-cols-2">
+                    <div className="space-y-4">
+                      {!confirmStart && (!decision || visual) && interview}
+                      <ProgressRail progress={update.progress} />
+                    </div>
+                    <VehicleStage
+                      focus={focus}
+                      caption={session.complaint || undefined}
+                    />
                   </div>
-                  <VehicleStage
-                    focus={focus}
-                    caption={session.complaint || undefined}
-                  />
-                </div>
-              )}
-            </>
-          )}
-        </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
         <div hidden={view !== "Results"} className="space-y-5">
+          {visual?.phase === "hold" && (
+            <p role="alert" className="panel p-4 text-danger">
+              {visual.message}
+            </p>
+          )}
+          {view === "Results" && <ResultMap payload={payload} />}
           <div
             id="results"
             className="grid gap-6 lg:grid-cols-2 lg:items-start"
@@ -365,6 +395,7 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
             </div>
           </div>
 
+          <RepairLinks payload={payload} />
           <CitationList citations={update.citations} />
         </div>
         <div hidden={view !== "Evidence"}>

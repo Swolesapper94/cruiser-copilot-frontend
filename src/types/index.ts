@@ -190,7 +190,17 @@ export interface EvidenceLink {
   note: string;
 }
 
+export type PartLocation = { target: string; check?: string };
+export type RepairProgress = {
+  id: string;
+  title: string;
+  current?: string;
+  completed: number;
+  total: number;
+  blocked?: string;
+};
 export interface Hypothesis {
+  location?: PartLocation;
   id: string;
   name: string;
   summary: string;
@@ -216,6 +226,7 @@ export interface RecommendedTest {
 }
 
 export interface ProcedureStep {
+  location?: PartLocation;
   id: string;
   order: number;
   instruction: string;
@@ -326,6 +337,7 @@ export type Guide = {
   steps: { target: string; check: string; label: string; prompt: string }[];
 };
 export interface DiagnosticUpdate {
+  repairs?: RepairProgress[];
   guide?: Guide;
   vehicleStatus: { identified: boolean; missingFields: string[] };
   summary: string;

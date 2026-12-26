@@ -1,4 +1,6 @@
 "use client";
+import { useWorkspace } from "../explorer/useWorkspace";
+import { Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
@@ -88,6 +90,9 @@ export function VisualDiagnosis({
   error,
 }: Props) {
   const { sites, path, current, phase } = route;
+  const workspace = useRef<HTMLElement>(null);
+  const [full, expand] = useState(false);
+  useWorkspace(workspace, full, () => expand(false));
   const account = useAccount();
   const [choice, choose] = useState("");
   const [mode, setMode] = useState<Mode>("truck");
@@ -97,6 +102,7 @@ export function VisualDiagnosis({
   const [loading, status] = useState("Preparing the 3D truck…");
   const container = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLElement>(null);
+  const readout = useRef<HTMLElement>(null);
   const field = useRef<HTMLDivElement>(null);
   const engine = useRef<ReturnType<typeof scene> | null>(null);
   const acsd = session.vehicle.acsdConfiguration ?? "unknown";
@@ -145,6 +151,9 @@ export function VisualDiagnosis({
     [guide.steps, sites, current, path, visible, step.check],
   );
 
+  useEffect(() => {
+    if (full) readout.current?.scrollTo({ top: 0 });
+  }, [step.check, full, phase]);
   useEffect(() => {
     const list = rail.current;
     const button = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
@@ -238,7 +247,13 @@ export function VisualDiagnosis({
     }
   }
   return (
-    <section className={s.root} aria-label="Visual diagnosis">
+    <section
+      ref={workspace}
+      tabIndex={-1}
+      data-full={full || undefined}
+      className={s.root}
+      aria-label="Visual diagnosis"
+    >
       <header className={s.heading}>
         <div>
           <small>
@@ -248,6 +263,13 @@ export function VisualDiagnosis({
           <h2>{guide.title}</h2>
         </div>
         <div className={s.progress}>
+          <button
+            className={s.expand}
+            aria-label={full ? "Exit full screen" : "Full screen diagnosis"}
+            onClick={() => expand(!full)}
+          >
+            {full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+          </button>
           <span>
             {path.length === 1
               ? "Awaiting delivery result"
@@ -429,7 +451,7 @@ export function VisualDiagnosis({
             cause.
           </p>
         </div>
-        <aside className={s.inspector}>
+        <aside ref={readout} className={s.inspector}>
           <div className={s.notice} role="status" data-phase={phase}>
             <Activity size={17} />
             {route.message}
