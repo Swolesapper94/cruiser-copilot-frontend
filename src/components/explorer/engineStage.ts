@@ -327,6 +327,10 @@ export function engineStage(
     0.143,
     0x565a57,
   );
+  // Lift only the cutaway collector clear of the chambers. Keep all six
+  // port origins, the turbine flange and the intake plenum fixed.
+  const collector = deck - 0.015 + amount * 3.8;
+  const rail = collector + (open ? 0.43 : 0);
   for (let i = 0; i < 6; i++) {
     const x = (i - 2.5) * 1.12;
     const injector = unit(
@@ -380,7 +384,7 @@ export function engineStage(
         [
           v(x + 0.253, port, 0.04),
           v(x + 0.253, port, 0.47),
-          v(x + 0.253, port - 0.235, 0.87 + amount * 0.65),
+          v(x + 0.253, rail, 0.87 + amount * 0.65),
         ],
         0.093,
         0x975c40,
@@ -388,7 +392,6 @@ export function engineStage(
       ),
     );
   }
-  const collector = deck - 0.015 + amount * 3.8;
   const neck = (s: number) =>
     turbo.localToWorld(
       v(
@@ -401,10 +404,10 @@ export function engineStage(
     "turbo",
     "manifold",
     [
-      v(-2.55, collector, 0.87 + amount * 0.65),
-      v(2.38, collector, 0.87 + amount * 0.65),
-      v(3.053, collector, 0.87 + amount * 0.65),
-      v(3.12, collector, 1.41 + amount * 0.65),
+      v(-2.55, rail, 0.87 + amount * 0.65),
+      v(2.38, rail, 0.87 + amount * 0.65),
+      v(3.053, rail, 0.87 + amount * 0.65),
+      v(3.12, rail, 1.41 + amount * 0.65),
       neck(1).add(v(0, 0.42, 0)),
       neck(1),
     ],
