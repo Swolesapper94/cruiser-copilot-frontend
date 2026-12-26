@@ -56,8 +56,15 @@ export function linkedEquipment(profile: Profile, id: string) {
   );
 }
 export function showValues(profile: Profile, check: string) {
-  if (profile.rearcarrier === "3" && check.startsWith("rear")) return false;
-  if (/^(SA|TF|AT|MT)-/.test(checks[check]?.sources[0].printedPage))
+  if (
+    profile.rearcarrier === "3" &&
+    /^rear(Mesh|Preload|Open|Locked|Lsd|Travel|Face)$/.test(check)
+  )
+    return false;
+  const page = checks[check]?.sources[0].printedPage;
+  if (page?.startsWith("BR-") && profile.brakebuild === "1") return false;
+  if (page?.startsWith("SR-") && profile.assist === "2") return false;
+  if (/^(SA|TF|AT|MT|SR|BR)-/.test(page))
     return (
       profile.chassis !== "2" &&
       (!/^(AT|MT)-/.test(checks[check].sources[0].printedPage) ||

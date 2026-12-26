@@ -417,3 +417,29 @@ assert(linkedEquipment({ transmission: "0" }, "manual.output"));
 assert(!linkedEquipment({ transmission: "0" }, "automatic.output"));
 assert(linkedEquipment({ transmission: "1" }, "automatic.output"));
 assert(!linkedEquipment({ transmission: "1" }, "manual.output"));
+for (const assist of ["0", "1", "2"]) {
+  const p = { assist };
+  assert.equal(available(p, "steerBox.solenoid"), assist === "1");
+  assert.equal(linkedEquipment(p, "steerPump.vanes"), assist !== "2");
+  assert.equal(showValues(p, "ppsEffort"), assist === "1");
+  assert.equal(showValues(p, "stdEffort"), assist === "0");
+}
+for (const rearbrake of ["0", "1", "2"]) {
+  const p = { rearbrake, rearcarrier: "3", brakebuild: "0" };
+  assert.equal(linkedEquipment(p, "rearDisc.shoes"), rearbrake === "0");
+  assert.equal(linkedEquipment(p, "rearDrum.cups"), rearbrake === "1");
+  assert.equal(showValues(p, "rearRotor"), rearbrake === "0");
+  assert.equal(showValues(p, "drumWear"), rearbrake === "1");
+}
+assert(!available({ frontbar: "1" }, "frontRide.links"));
+assert(!available({ rearbar: "1" }, "rearRide.mounts"));
+assert(!showValues({ padmarket: "0" }, "padOther"));
+assert(!showValues({ brakebuild: "1" }, "frontRotor"));
+assert(!showValues({ trim: "1" }, "loadBalance"));
+assert(!showValues({ trim: "1" }, "casterTyres"));
+assert(!showValues({ tyreclass: "2" }, "casterOther"));
+assert(!showValues({ engine: "1" }, "steerSupply"));
+assert(!showValues({ engine: "1" }, "vacBlade"));
+assert(showValues({ engine: "1", brakebuild: "0" }, "frontRotor"));
+assert(!linkedEquipment({ loadvalve: "1" }, "bias.spring"));
+assert.equal(catalogueReference("vacuum", "gear").label, "19-05");

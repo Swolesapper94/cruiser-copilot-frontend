@@ -203,7 +203,7 @@ the factory and installed equipment records alone. Select **Explode** to open
 the assembly layout. The private edition supports
 [photographs with clickable parts](docs/MODEL_FIDELITY.md#private-photo-navigation).
 
-The explorer covers 35 assemblies and 492 selectable component groups.
+The explorer covers 45 assemblies and 686 selectable component groups.
 These counts describe the model.
 A group can represent several matching pieces, such as the six piston and
 rod assemblies. Select **Isolate assembly**, choose a group and use **Inspect**
@@ -218,6 +218,9 @@ Use **Inspect together** in the timing, oil and wheel-end assemblies to
 For the [driveline](docs/MODEL_FIDELITY.md#driveline-and-locks), compare
 HF2A and HF1A directly in the transfer view. Compare rear carrier types
 independently of the front axle and wheel hubs.
+For [suspension, steering and brakes](docs/MODEL_FIDELITY.md#suspension-steering-and-brakes),
+start at `/?assembly=rearRide&component=seat` and follow the shackle bracket
+to the rear brake load valve.
 Search also finds interior components. Mechanical links cross assembly
 boundaries and the back link retraces a route. Numbered markers identify
 groups in the list, independently of any Toyota reference numbers. Use

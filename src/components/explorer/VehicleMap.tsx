@@ -49,6 +49,50 @@ import styles from "./explorer.module.css";
 import type { scene } from "./scene";
 import type { PumpReference, PumpFact } from "../../types/pump";
 import { findSubset, subassemblies } from "./subassemblies";
+type Choice = { key: keyof Profile; label: string; values: string[] };
+const rearChoice: Choice = {
+  key: "rearbrake",
+  label: "Rear brakes",
+  values: ["Compare", "Disc", "Drum"],
+};
+const assistChoice: Choice = {
+  key: "assist",
+  label: "Steering assist",
+  values: ["Compare", "Standard", "PPS"],
+};
+const brakeChoice: Choice = {
+  key: "brakebuild",
+  label: "Brake design",
+  values: ["Compare", "Early", "Revised"],
+};
+const hardwareChoices: Partial<Record<Part, Choice>> = {
+  frontRide: {
+    key: "frontbar",
+    label: "Front stabilizer",
+    values: ["Compare", "Fitted", "Removed"],
+  },
+  rearRide: {
+    key: "rearbar",
+    label: "Rear stabilizer",
+    values: ["Compare", "Fitted", "Removed"],
+  },
+  steerPump: assistChoice,
+  steerBox: assistChoice,
+  rearDisc: rearChoice,
+  rearDrum: rearChoice,
+  frontBrake: {
+    key: "padmarket",
+    label: "Front pads",
+    values: ["Compare", "Australia", "Other markets"],
+  },
+  bias: {
+    key: "loadvalve",
+    label: "Load valve",
+    values: ["Compare", "Mechanical", "Other"],
+  },
+  pedal: brakeChoice,
+  vacuum: brakeChoice,
+};
 function ExploreLinks({
   selected,
   active,
@@ -72,6 +116,30 @@ function ExploreLinks({
     (selected === "wheels" && active === "hub")
   )
     deeper.push("frontAxle", "knuckle", "hub");
+  if (selected === "chassis" || selected === "axles")
+    deeper.push("frontRide", "rearRide");
+  if (selected === "frontAxle" || selected === "knuckle")
+    deeper.push("frontRide", "steerBox", "frontBrake");
+  if (selected === "steering") deeper.push("steerPump", "steerBox");
+  if (selected === "steerPump") deeper.push("steerBox");
+  if (selected === "steerBox") deeper.push("steerPump", "knuckle");
+  if (selected === "brakes")
+    deeper.push(
+      "pedal",
+      "vacuum",
+      "bias",
+      "frontBrake",
+      "rearDisc",
+      "rearDrum",
+    );
+  if (selected === "frontRide") deeper.push("frontAxle", "rearRide");
+  if (selected === "rearRide") deeper.push("frontRide", "bias");
+  if (selected === "pedal") deeper.push("vacuum", "bias", "frontBrake");
+  if (selected === "vacuum" || selected === "frontBrake") deeper.push("pedal");
+  if (selected === "bias" || selected === "rearDiff")
+    deeper.push("rearDisc", "rearDrum");
+  if (selected === "rearDisc" || selected === "rearDrum")
+    deeper.push("bias", "rearRide");
   if (selected === "gearbox") deeper.push("manual", "automatic", "transfer");
   if (selected === "axles") deeper.push("rearDiff", "locks");
   if (selected === "manual" || selected === "automatic")
@@ -227,6 +295,16 @@ export function VehicleMap({
   const corner =
     solo &&
     [
+      "frontRide",
+      "rearRide",
+      "steerPump",
+      "steerBox",
+      "pedal",
+      "vacuum",
+      "bias",
+      "frontBrake",
+      "rearDisc",
+      "rearDrum",
       "manual",
       "automatic",
       "transfer",
@@ -251,15 +329,25 @@ export function VehicleMap({
   const active = solo ? component : null;
   const [subset, chooseSubset] = useState<string | undefined>(initialSubset);
   const sub = solo ? findSubset(selected, subset, active) : undefined;
+  const quick = selected ? hardwareChoices[selected] : undefined;
   const switchKey =
-    selected === "transfer"
+    quick?.key ??
+    (selected === "transfer"
       ? "transfercase"
       : selected === "rearDiff"
         ? "rearcarrier"
-        : null;
+        : null);
   const sections = solo && selected ? subassemblies[selected] : undefined;
-  function configure(p: Profile) {
+  function configure(p: Profile, switchRear = false) {
     compare(p);
+    if (
+      (selected === "rearDrum" || selected === "rearDisc") &&
+      (switchRear || p.rearbrake !== profile.rearbrake) &&
+      (p.rearbrake === "0" || p.rearbrake === "1")
+    ) {
+      const next = p.rearbrake === "0" ? "rearDisc" : "rearDrum";
+      if (next !== selected) jump(next, null);
+    }
     if (active && !available(p, selected + "." + active)) reveal(null);
     setTrail((t) =>
       t.filter((a) => !a.id || available(p, a.group + "." + a.id)),
@@ -474,6 +562,16 @@ export function VehicleMap({
         "bottom",
         "timing",
         "oil",
+        "frontRide",
+        "rearRide",
+        "steerPump",
+        "steerBox",
+        "pedal",
+        "vacuum",
+        "bias",
+        "frontBrake",
+        "rearDisc",
+        "rearDrum",
         "manual",
         "automatic",
         "transfer",
@@ -965,24 +1063,31 @@ export function VehicleMap({
                     aria-label="Compare hardware"
                   >
                     <h4>
-                      {switchKey === "transfercase"
-                        ? "Transfer type"
-                        : "Rear carrier"}{" "}
+                      {quick
+                        ? quick.label
+                        : switchKey === "transfercase"
+                          ? "Transfer type"
+                          : "Rear carrier"}{" "}
                       · Reference
                     </h4>
                     <div>
-                      {(switchKey === "transfercase"
-                        ? ["Compare", "HF2A", "HF1A"]
-                        : ["Compare", "Open", "LSD", "Locker"]
+                      {(quick
+                        ? quick.values
+                        : switchKey === "transfercase"
+                          ? ["Compare", "HF2A", "HF1A"]
+                          : ["Compare", "Open", "LSD", "Locker"]
                       ).map((label, i) => {
                         const value = i ? String(i - 1) : "";
                         return (
                           <button
                             key={label}
                             aria-pressed={(profile[switchKey] ?? "") === value}
-                            onClick={() =>
-                              configure({ ...profile, [switchKey]: value })
-                            }
+                            onClick={() => {
+                              configure(
+                                { ...profile, [switchKey]: value },
+                                switchKey === "rearbrake",
+                              );
+                            }}
                           >
                             {label}
                           </button>
@@ -1059,6 +1164,31 @@ export function VehicleMap({
                   </div>
                 )}
                 <p>{node?.role ?? group.scope}</p>
+                {solo && quick && selected && (
+                  <p className={styles.prompt}>
+                    {!available(profile, selected) ||
+                    (profile.brakebuild === "1" &&
+                      [
+                        "frontBrake",
+                        "rearDisc",
+                        "rearDrum",
+                        "pedal",
+                        "vacuum",
+                        "bias",
+                      ].includes(selected))
+                      ? "Comparison only. Your selection differs from this reference. Confirm the matching manual before using any figures."
+                      : selected === "steerBox" && !profile.assist
+                        ? "The solenoid, speed signal and controller apply to progressive steering only."
+                        : selected === "rearDisc"
+                          ? "The shoes inside this disc operate the parking brake only."
+                          : selected === "rearDrum"
+                            ? "These shoes operate both the service and parking brakes."
+                            : selected === "frontRide" ||
+                                selected === "rearRide"
+                              ? "Confirm ride height and tyre size in Variants. Check axle centring separately."
+                              : "Confirm the installed equipment in Variants."}
+                  </p>
+                )}
                 {solo &&
                   (selected === "manual" || selected === "automatic") &&
                   (!available(profile, selected) ||
@@ -1209,6 +1339,16 @@ export function VehicleMap({
                       "bottom",
                       "timing",
                       "oil",
+                      "frontRide",
+                      "rearRide",
+                      "steerPump",
+                      "steerBox",
+                      "pedal",
+                      "vacuum",
+                      "bias",
+                      "frontBrake",
+                      "rearDisc",
+                      "rearDrum",
                       "manual",
                       "automatic",
                       "transfer",

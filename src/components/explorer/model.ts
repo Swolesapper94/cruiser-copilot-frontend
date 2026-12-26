@@ -1,3 +1,7 @@
+import { makeFrontRide, makeRearRide } from "./suspensionModel";
+import { makeSteerPump, makeSteerBox, makeVacuum } from "./hydraulicModel";
+import { makePedal, makeBias } from "./assistModel";
+import { makeFrontBrake, makeRearDisc, makeRearDrum } from "./brakeModel";
 import { makeManual, makeAutomatic } from "./transmissionModel";
 import { makeRear, makeLocks } from "./rearModel";
 import { makeTransfer } from "./transferModel";
@@ -11,6 +15,16 @@ import { makeAxle, makeKnuckle, makeHub } from "./axleModel";
 
 // Only the small installed representations exist at startup.
 export const detailBuilders = {
+  frontRide: makeFrontRide,
+  rearRide: makeRearRide,
+  steerPump: makeSteerPump,
+  steerBox: makeSteerBox,
+  pedal: makePedal,
+  vacuum: makeVacuum,
+  bias: makeBias,
+  frontBrake: makeFrontBrake,
+  rearDisc: makeRearDisc,
+  rearDrum: makeRearDrum,
   manual: makeManual,
   automatic: makeAutomatic,
   transfer: makeTransfer,
@@ -652,6 +666,36 @@ export function makeTruck(includeDetails = true) {
   mark("rear", 0, 0, 0, "truck");
   cyl(metal, 1.335, 0.531, 0.233, 0.054, 0.149, "z");
   finish("locks", 0.186, -0.244, 0.572);
+  mark("coil", 0, 0, 0, "truck");
+  cyl(metal, -1.43, 0.648, 0.501, 0.091, 0.059, "y");
+  finish("frontRide", -0.277, 0.382, 0.46);
+  mark("coil", 0, 0, 0, "truck");
+  cyl(metal, 1.43, 0.635, 0.482, 0.092, 0.059, "y");
+  finish("rearRide", 0.277, 0.382, 0.46);
+  mark("front", 0, 0, 0, "truck");
+  cyl(metal, -1.77, 0.906, 0.203, 0.066, 0.059, "x");
+  finish("steerPump", -0.277, -0.378, 0.46);
+  mark("housing", 0, 0, 0, "truck");
+  cyl(metal, -1.719, 0.601, 0.379, 0.089, 0.059, "x");
+  finish("steerBox", -0.277, -0.378, 0.46);
+  mark("back", 0, 0, 0, "truck");
+  cyl(metal, -0.998, 1.019, 0.441, 0.136, 0.059, "x");
+  finish("pedal", -0.277, -0.378, 0.46);
+  mark("case", 0, 0, 0, "truck");
+  cyl(metal, -1.805, 0.783, -0.226, 0.062, 0.059, "x");
+  finish("vacuum", -0.277, -0.378, -0.46);
+  mark("body", 0, 0, 0, "truck");
+  cyl(metal, 1.237, 0.616, 0.335, 0.045, 0.059, "x");
+  finish("bias", 0.277, -0.378, 0.46);
+  mark("disc", 0, 0, 0, "truck");
+  cyl(metal, -1.43, 0.41, 0.752, 0.149, 0.059, "z");
+  finish("frontBrake", -0.277, -0.378, 0.46);
+  mark("disc", 0, 0, 0, "truck");
+  cyl(metal, 1.43, 0.41, 0.753, 0.141, 0.059, "z");
+  finish("rearDisc", 0.277, -0.378, 0.46);
+  mark("drum", 0, 0, 0, "truck");
+  cyl(metal, 1.43, 0.41, -0.753, 0.137, 0.059, "z");
+  finish("rearDrum", 0.277, -0.378, -0.46);
   if (includeDetails)
     for (const [id, build] of Object.entries(detailBuilders))
       assemblies.get(id as Part)!.tracks.push(...build());

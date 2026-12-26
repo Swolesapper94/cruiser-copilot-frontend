@@ -373,44 +373,66 @@ export function scene(
               selected === "automatic" ||
               selected === "transfer")
           ? new T.Vector3(focus ? 9 : 5.15, focus ? 3 : 3.95, 10)
-          : solo && selected === "rearDiff"
-            ? new T.Vector3(5.5, 4.19, 10)
-            : solo && selected === "locks"
-              ? new T.Vector3(3.7, 3.4, 10)
-              : solo && selected === "bottom"
-                ? new T.Vector3(station ? 9 : 4, station ? 2.1 : 4.1, 11)
-                : solo && selected === "timing"
-                  ? new T.Vector3(3.2, 2.1, 11)
-                  : solo && selected === "oil"
-                    ? new T.Vector3(4, 3.6, 10)
-                    : solo && selected === "frontAxle"
-                      ? new T.Vector3(5, 4.33, 11)
-                      : solo && (selected === "knuckle" || selected === "hub")
-                        ? new T.Vector3(5.8, 3.1, 10)
-                        : solo && selected === "valvetrain"
-                          ? station
-                            ? new T.Vector3(-2, 1.53, 10)
-                            : new T.Vector3(-3.8, amount > 0.15 ? 3 : 5.6, 10)
-                          : solo && selected === "injectors"
-                            ? section
-                              ? new T.Vector3(-0.65, 1, 10)
-                              : focus
-                                ? new T.Vector3(-8, 5.4, 10)
-                                : new T.Vector3(-5.7, 5.35, 10)
+          : solo &&
+              (selected === "frontRide" ||
+                selected === "rearRide" ||
+                selected === "steerBox" ||
+                selected === "bias")
+            ? new T.Vector3(3.3, 3.4, 10)
+            : solo &&
+                (selected === "frontBrake" ||
+                  selected === "rearDisc" ||
+                  selected === "rearDrum")
+              ? new T.Vector3(focus ? 10 : 7.7, 3.38, 10)
+              : solo &&
+                  (selected === "vacuum" ||
+                    selected === "steerPump" ||
+                    selected === "pedal")
+                ? new T.Vector3(6.52, 3.4, 10)
+                : solo && selected === "rearDiff"
+                  ? new T.Vector3(5.5, 4.19, 10)
+                  : solo && selected === "locks"
+                    ? new T.Vector3(3.7, 3.4, 10)
+                    : solo && selected === "bottom"
+                      ? new T.Vector3(station ? 9 : 4, station ? 2.1 : 4.1, 11)
+                      : solo && selected === "timing"
+                        ? new T.Vector3(3.2, 2.1, 11)
+                        : solo && selected === "oil"
+                          ? new T.Vector3(4, 3.6, 10)
+                          : solo && selected === "frontAxle"
+                            ? new T.Vector3(5, 4.33, 11)
                             : solo &&
-                                (selected === "wheels" || selected === "brakes")
-                              ? new T.Vector3(-12, 4, 4.3)
-                              : solo && selected === "radiator"
-                                ? new T.Vector3(5.4, 3, 11)
-                                : solo &&
-                                    (selected === "starter" ||
-                                      selected === "alternator")
-                                  ? new T.Vector3(4.9, 4, 10)
-                                  : solo && selected === "turbo"
-                                    ? new T.Vector3(-7.5, 4, -10)
-                                    : !solo && amount < 0.05
-                                      ? new T.Vector3(-9.2, 2.13, 10)
-                                      : new T.Vector3(-6.7, 4.26, 9);
+                                (selected === "knuckle" || selected === "hub")
+                              ? new T.Vector3(5.8, 3.1, 10)
+                              : solo && selected === "valvetrain"
+                                ? station
+                                  ? new T.Vector3(-2, 1.53, 10)
+                                  : new T.Vector3(
+                                      -3.8,
+                                      amount > 0.15 ? 3 : 5.6,
+                                      10,
+                                    )
+                                : solo && selected === "injectors"
+                                  ? section
+                                    ? new T.Vector3(-0.65, 1, 10)
+                                    : focus
+                                      ? new T.Vector3(-8, 5.4, 10)
+                                      : new T.Vector3(-5.7, 5.35, 10)
+                                  : solo &&
+                                      (selected === "wheels" ||
+                                        selected === "brakes")
+                                    ? new T.Vector3(-12, 4, 4.3)
+                                    : solo && selected === "radiator"
+                                      ? new T.Vector3(5.4, 3, 11)
+                                      : solo &&
+                                          (selected === "starter" ||
+                                            selected === "alternator")
+                                        ? new T.Vector3(4.9, 4, 10)
+                                        : solo && selected === "turbo"
+                                          ? new T.Vector3(-7.5, 4, -10)
+                                          : !solo && amount < 0.05
+                                            ? new T.Vector3(-9.2, 2.13, 10)
+                                            : new T.Vector3(-6.7, 4.26, 9);
     camera.position.copy(controls.target).add(direction);
     camera.lookAt(controls.target);
     fit();

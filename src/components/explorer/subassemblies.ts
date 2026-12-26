@@ -20,6 +20,121 @@ const group = (
 // Inspection subsets keep the parent graph identities and the original travel
 // for each rigid part. Every subset includes non-optional pieces.
 export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
+  frontRide: [
+    group("coil", "Coil & travel stop", "tower stop coil seat"),
+    group("shock", "Damper & mounts", "shock rod top foot"),
+    group("leading", "Leading arm pivots", "arm axleEyes frameEye pins"),
+    group("lateral", "Panhard rod", "lateral lateralAxle lateralFrame"),
+    group("bar", "Stabilizer & links", "bar mounts links", "frontRide.bar"),
+  ],
+  rearRide: [
+    group("coil", "Spring & isolator", "tower pad stop coil seat"),
+    group("shock", "Rear damper & bushes", "shock rod top foot"),
+    group(
+      "links",
+      "Upper & lower links",
+      "upper upperEyes lower lowerEyes pins",
+    ),
+    group("lateral", "Rear Panhard rod", "lateral lateralEyes"),
+    group("bar", "Stabilizer & links", "bar mounts links", "rearRide.bar"),
+  ],
+  steerPump: [
+    group(
+      "drive",
+      "Gear, seal & shaft",
+      "drive key nut front bearing seal clips shaft",
+    ),
+    group(
+      "vane",
+      "Cam, vanes & plate",
+      "rotor vanes cam dowel plate spring joint rear",
+    ),
+    group("flow", "Flow regulator", "valve bias plug outlet"),
+    group("feed", "Reservoir & lines", "tank inlet front outlet"),
+  ],
+  steerBox: [
+    group(
+      "worm",
+      "Rotary valve & ball circuit",
+      "rotary return worm balls piston rings plunger",
+    ),
+    group(
+      "sector",
+      "Sector & bearings",
+      "sector bearings seals cover adjust pitman",
+    ),
+    group(
+      "pps",
+      "Progressive assist",
+      "solenoid ecu speed rotary plunger",
+      "steerBox.solenoid",
+    ),
+    group(
+      "rods",
+      "Steering linkage",
+      "pitman relay tie joints retainers clamps damper hinge",
+    ),
+  ],
+  pedal: [
+    group("input", "Pedal & clevis", "pedal switch clevis boot plunger valve"),
+    group(
+      "assist",
+      "Tandem booster",
+      "back second plate2 middle first plate1 reaction return front push",
+    ),
+    group(
+      "master",
+      "Master cylinder",
+      "bore primary secondary stop ring tank cap grommets",
+    ),
+  ],
+  vacuum: [
+    group("drive", "Diesel drive", "gear key shaft bearing mount case"),
+    group("rotor", "Blades & cover", "rotor blades seal cover"),
+    group("circuit", "Oil & vacuum connections", "check hose case oil"),
+  ],
+  bias: [
+    group("valve", "Valve & frame mount", "body tube bleed frame plate"),
+    group(
+      "link",
+      "Spring & shackles",
+      "spring clip boot first second pin axle",
+    ),
+  ],
+  frontBrake: [
+    group("rotor", "Disc & mounting bell", "disc hat"),
+    group("pads", "Pads & hardware", "inner outer shim wear pins wire spring"),
+    group("pistons", "Opposed pistons", "body in1 in2 out1 out2 seal boots"),
+    group("tube", "Fluid inlet & bleed", "body pipe bleed"),
+  ],
+  rearDisc: [
+    group("rotor", "Rotor & parking drum", "disc hat shoes"),
+    group("caliper", "Floating caliper", "body piston seal boot bleed line"),
+    group(
+      "slides",
+      "Torque plate & slides",
+      "bracket main sub bush inner outer shims supports",
+    ),
+    group(
+      "park",
+      "Parking brake",
+      "back shoes hold springs lever strut adjust cable",
+    ),
+  ],
+  rearDrum: [
+    group(
+      "cylinder",
+      "Wheel cylinder",
+      "cylinder pipe bleed pistons cups boots expander",
+    ),
+    group(
+      "shoes",
+      "Shoes & anchors",
+      "back front rear return anchor hold drum",
+    ),
+    group("adjust", "Automatic adjuster", "rear adjust pawl spring"),
+    group("parking", "Parking linkage", "lever bell cable front rear"),
+  ],
   manual: [
     group(
       "synchro",

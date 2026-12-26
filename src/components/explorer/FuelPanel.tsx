@@ -13,7 +13,6 @@ import { PartIcon, type Follow } from "./Connections";
 import { injectorCandidates } from "./catalogue";
 import fuel from "./fuel.json";
 import {
-  available,
   linkedEquipment,
   checks,
   format,
@@ -33,6 +32,15 @@ import s from "./atlas.module.css";
 
 const symptomNames: Record<string, string> = fuel.symptoms;
 const labels: Record<Option, string> = {
+  trim: "Suspension height",
+  tyreclass: "Tyre group",
+  frontbar: "Front stabilizer",
+  rearbar: "Rear stabilizer",
+  assist: "Steering assist",
+  brakebuild: "Brake design",
+  padmarket: "Front pad market",
+  rearbrake: "Rear service brake",
+  loadvalve: "Brake load valve",
   manualcode: "Manual gearbox code",
   autocode: "Automatic gearbox version",
   transfercase: "Transfer type",
@@ -136,17 +144,24 @@ export function FuelPanel({
   const previousTab = useRef<typeof tab>("modes");
   const period = holderWindow(profile);
   const axle = /^(frontAxle|knuckle|hub)(\.|$)/.test(target);
-  const driveline = /^(manual|automatic|transfer|rearDiff|locks)(\.|$)/.test(
-    target,
-  );
+  const running = /^(frontRide|rearRide)(\.|$)/.test(target)
+    ? "Suspension"
+    : /^(steerPump|steerBox)(\.|$)/.test(target)
+      ? "Steering"
+      : /^(pedal|vacuum|bias|frontBrake|rearDisc|rearDrum)(\.|$)/.test(target)
+        ? "Brake"
+        : "";
+  const scoped =
+    !!running ||
+    /^(manual|automatic|transfer|rearDiff|locks)(\.|$)/.test(target);
   const mechanical =
-    driveline ||
+    scoped ||
     axle ||
     /^(bottom|timing|oil|valvetrain|engine|turbo|radiator|exhaust)(\.|$)/.test(
       target,
     );
-  const label = driveline
-    ? "Drivetrain"
+  const label = scoped
+    ? running || "Drivetrain"
     : axle
       ? "Front axle"
       : mechanical
@@ -163,7 +178,12 @@ export function FuelPanel({
   const [open, toggle] = useState(false);
   const versions = optionKeys.filter((k) => profile[k]);
   const matches = (m: Mode, part: string) =>
-    m.parts.some((p) => !part || p === part || p.startsWith(part + "."));
+    m.parts.some(
+      (p) =>
+        !part ||
+        (linkedEquipment(profile, p) &&
+          (p === part || p.startsWith(part + "."))),
+    );
   const modes = fuel.modes.filter(
     (m) =>
       m.parts.some((p) => linkedEquipment(profile, p)) &&
@@ -227,7 +247,7 @@ export function FuelPanel({
   const check = tab === "tests" && selected ? checks[selected.id] : undefined;
   const chassisCheck = check
     ? check.sources[0].manual === "RM184E"
-    : axle || driveline;
+    : axle || scoped;
   const cross = fuel.pumpModes.find((p) => p.id === pumpMode);
   const rowList =
     book?.facts.filter(
@@ -251,7 +271,7 @@ export function FuelPanel({
     pick(checkId);
     search("");
     narrow("");
-    focus(localCount || driveline ? target : "");
+    focus(localCount || scoped ? target : "");
     fail("");
     inspect("");
     toggle(true);
@@ -303,8 +323,8 @@ export function FuelPanel({
         <ClipboardCheck size={16} />
         {target.startsWith("pump")
           ? "Wider fuel system"
-          : driveline
-            ? "Drivetrain tests & specs"
+          : scoped
+            ? label + " tests & specs"
             : axle
               ? "Axle tests & specs"
               : mechanical
@@ -399,7 +419,8 @@ export function FuelPanel({
                   <button
                     onClick={() => {
                       if (tab === "options") {
-                        if (scope && !available(profile, scope)) focus("");
+                        if (scope && !linkedEquipment(profile, scope))
+                          focus("");
                         view(previousTab.current);
                       } else {
                         previousTab.current = tab;
@@ -448,6 +469,15 @@ export function FuelPanel({
                       [
                         "engine",
                         "chassis",
+                        "trim",
+                        "tyreclass",
+                        "frontbar",
+                        "rearbar",
+                        "assist",
+                        "rearbrake",
+                        "brakebuild",
+                        "padmarket",
+                        "loadvalve",
                         "transmission",
                         "manualcode",
                         "autocode",
@@ -495,7 +525,9 @@ export function FuelPanel({
                           <option value="">Unconfirmed</option>
                           {fuel.options[k].map((v, i) => (
                             <option value={String(i)} key={v}>
-                              {v}
+                              {k === "tyreclass" && i === 0
+                                ? "31×10.50R15 6PRLT, 265/75R15 or 9.00-15 6PRLT"
+                                : v}
                             </option>
                           ))}
                         </select>
@@ -513,79 +545,93 @@ export function FuelPanel({
                       />
                     </label>
                   </div>
-                  <h3>Japanese catalogue · Nozzle holder</h3>
-                  {!profile.model || !profile.month ? (
-                    <p>
-                      Use the full plate code and production month. The 1992
-                      holder listing changes in August and again in October.
-                      Seat, pump and filter changes have their own dates.
-                    </p>
-                  ) : period ? (
-                    <p>
-                      Group 22-01 candidate window · {period[0]} to {period[1]}.
-                      Check the fitted holder and confirm the parts listing by
-                      frame before using any service value.
-                    </p>
+                  {running ? (
+                    <div className={s.warn}>
+                      These drawings cover the early RM184E layout. Confirm the
+                      installed hardware separately. A lift changes the
+                      relationship between the axle and the brake load valve.
+                      Revised brakes, ABS and conversions need the corresponding
+                      supplement. Never drive with suspected brake failure or
+                      loss of steering control.
+                    </div>
                   ) : (
-                    <p>
-                      No supported holder window for this combination. Check the
-                      chassis, market, gearbox and build month. Do not
-                      extrapolate beyond the listed dates.
-                    </p>
-                  )}
-                  {candidate && (
-                    <div className={s.candidates}>
-                      <strong>Japan · Catalogue candidates</strong>
-                      <p>
-                        Holder set <b>{candidate.holder}</b>
-                      </p>
-                      <p>
-                        Capsule <b>{candidate.capsule}</b>
-                      </p>
-                      <p>
-                        Nozzle seat <b>{candidate.seat}</b>
-                      </p>
-                      <small>
-                        Reference only. Fitted parts, supersessions and
-                        calibration require independent confirmation.
-                      </small>
-                    </div>
-                  )}
-                  {period && (
-                    <div className={s.chips}>
-                      {Object.entries(fuel.catalogue.groups).map(
-                        ([id, name]) => (
-                          <a
-                            key={id}
-                            target="_blank"
-                            rel="noreferrer"
-                            href={
-                              "https://www.toyodiy.com/parts/p_J_1992_TOYOTA_LAND+CRUISER_" +
-                              fuel.options.model[Number(profile.model)] +
-                              "_" +
-                              id +
-                              ".html"
-                            }
-                          >
-                            ToyoDIY · {id.slice(0, 2)}-{id.slice(2)} {name} ↗
-                          </a>
-                        ),
+                    <>
+                      <h3>Japanese catalogue · Nozzle holder</h3>
+                      {!profile.model || !profile.month ? (
+                        <p>
+                          Use the full plate code and production month. The 1992
+                          holder listing changes in August and again in October.
+                          Seat, pump and filter changes have their own dates.
+                        </p>
+                      ) : period ? (
+                        <p>
+                          Group 22-01 candidate window · {period[0]} to{" "}
+                          {period[1]}. Check the fitted holder and confirm the
+                          parts listing by frame before using any service value.
+                        </p>
+                      ) : (
+                        <p>
+                          No supported holder window for this combination. Check
+                          the chassis, market, gearbox and build month. Do not
+                          extrapolate beyond the listed dates.
+                        </p>
                       )}
-                    </div>
+                      {candidate && (
+                        <div className={s.candidates}>
+                          <strong>Japan · Catalogue candidates</strong>
+                          <p>
+                            Holder set <b>{candidate.holder}</b>
+                          </p>
+                          <p>
+                            Capsule <b>{candidate.capsule}</b>
+                          </p>
+                          <p>
+                            Nozzle seat <b>{candidate.seat}</b>
+                          </p>
+                          <small>
+                            Reference only. Fitted parts, supersessions and
+                            calibration require independent confirmation.
+                          </small>
+                        </div>
+                      )}
+                      {period && (
+                        <div className={s.chips}>
+                          {Object.entries(fuel.catalogue.groups).map(
+                            ([id, name]) => (
+                              <a
+                                key={id}
+                                target="_blank"
+                                rel="noreferrer"
+                                href={
+                                  "https://www.toyodiy.com/parts/p_J_1992_TOYOTA_LAND+CRUISER_" +
+                                  fuel.options.model[Number(profile.model)] +
+                                  "_" +
+                                  id +
+                                  ".html"
+                                }
+                              >
+                                ToyoDIY · {id.slice(0, 2)}-{id.slice(2)} {name}{" "}
+                                ↗
+                              </a>
+                            ),
+                          )}
+                        </div>
+                      )}
+                      <div className={s.warn}>
+                        RM172E and RM184E do not establish HDJ81V fitment. For
+                        HDJ81V, confirm the build month, fitted pump, nozzle and
+                        market wiring. HDJ80 heater relay data is excluded on
+                        other chassis. Modified tank or nozzle selections
+                        withhold the corresponding manual values.
+                      </div>
+                      <p>
+                        Optional hardware is shown for comparison in isolated
+                        views. Confirm the relevant options to show it on the
+                        full truck. The 1PZ, 1HZ, 1HD-FT and later injection
+                        systems require separate references.
+                      </p>
+                    </>
                   )}
-                  <div className={s.warn}>
-                    RM172E and RM184E do not establish HDJ81V fitment. For
-                    HDJ81V, confirm the build month, fitted pump, nozzle and
-                    market wiring. HDJ80 heater relay data is excluded on other
-                    chassis. Modified tank or nozzle selections withhold the
-                    corresponding manual values.
-                  </div>
-                  <p>
-                    Optional hardware is shown for comparison in isolated views.
-                    Confirm the relevant options to show it on the full truck.
-                    The 1PZ, 1HZ, 1HD-FT and later injection systems require
-                    separate references.
-                  </p>
                   <button className={s.jump} onClick={() => configure({})}>
                     Clear comparisons
                   </button>
@@ -600,9 +646,11 @@ export function FuelPanel({
                 <article className={s.article}>
                   <h4>Mechanical links · Select a part to inspect</h4>
                   <h2>
-                    {mechanical
-                      ? "Power, oil and mechanical paths"
-                      : "From tank to cylinder"}
+                    {running
+                      ? label + " paths"
+                      : mechanical
+                        ? "Power, oil and mechanical paths"
+                        : "From tank to cylinder"}
                   </h2>
                   <p>
                     {mechanical
@@ -610,8 +658,15 @@ export function FuelPanel({
                       : "The pump draws through the filter. The two return paths carry excess fuel back to the tank. No electric lift pump or transfer arrangement is assumed."}
                   </p>
                   {fuel.routes
-                    .filter((r) =>
-                      r.parts.every((p) => linkedEquipment(profile, p)),
+                    .filter(
+                      (r) =>
+                        r.parts.every((p) => linkedEquipment(profile, p)) &&
+                        (!running ||
+                          r.parts.some((p) =>
+                            /^(frontRide|rearRide|steerPump|steerBox|pedal|vacuum|bias|frontBrake|rearDisc|rearDrum)\./.test(
+                              p,
+                            ),
+                          )),
                     )
                     .sort(
                       (a, b) =>
@@ -632,12 +687,16 @@ export function FuelPanel({
                         <div className={s.chips}>{r.parts.map(part)}</div>
                       </div>
                     ))}
-                  <h3>Individual cylinder pipes</h3>
-                  <div className={s.chips}>
-                    {systems.pipes.parts
-                      .filter((p) => p.id.startsWith("line"))
-                      .map((p) => part("pipes." + p.id))}
-                  </div>
+                  {!running && (
+                    <>
+                      <h3>Individual cylinder pipes</h3>
+                      <div className={s.chips}>
+                        {systems.pipes.parts
+                          .filter((p) => p.id.startsWith("line"))
+                          .map((p) => part("pipes." + p.id))}
+                      </div>
+                    </>
+                  )}
                   <button className={s.jump} onClick={() => jump("modes")}>
                     All failure modes →
                   </button>
@@ -664,8 +723,8 @@ export function FuelPanel({
                       <input
                         type="search"
                         aria-label={
-                          driveline
-                            ? "Search drivetrain diagnostics"
+                          scoped
+                            ? "Search " + label.toLowerCase() + " diagnostics"
                             : axle
                               ? "Search axle diagnostics"
                               : mechanical
@@ -682,8 +741,8 @@ export function FuelPanel({
                       <div className={s.drop}>
                         <select
                           aria-label={
-                            driveline
-                              ? "Drivetrain component"
+                            scoped
+                              ? label + " component"
                               : axle
                                 ? "Axle component"
                                 : mechanical
@@ -709,6 +768,16 @@ export function FuelPanel({
                               "bottom",
                               "timing",
                               "oil",
+                              "frontRide",
+                              "rearRide",
+                              "steerPump",
+                              "steerBox",
+                              "pedal",
+                              "vacuum",
+                              "bias",
+                              "frontBrake",
+                              "rearDisc",
+                              "rearDrum",
                               "manual",
                               "automatic",
                               "transfer",
@@ -744,8 +813,8 @@ export function FuelPanel({
                         </select>
                         <select
                           aria-label={
-                            driveline
-                              ? "Drivetrain symptom"
+                            scoped
+                              ? label + " symptom"
                               : axle
                                 ? "Axle symptom"
                                 : mechanical
@@ -810,7 +879,7 @@ export function FuelPanel({
                     {!selected ? (
                       <>
                         <h2>No matches</h2>
-                        {driveline && !localCount && (
+                        {scoped && !localCount && (
                           <p>
                             There are no matching checks for the selected
                             equipment. Review Variants or the relevant workshop
@@ -949,7 +1018,9 @@ export function FuelPanel({
                             transmission test.
                           </p>
                         ) : restriction(profile, check.requires).pending &&
-                          /^(AT|MT|TF)-/.test(check.sources[0].printedPage) &&
+                          /^(AT|MT|TF|SA|SR|BR)-/.test(
+                            check.sources[0].printedPage,
+                          ) &&
                           fuel.referenceChecks.includes(selected.id) ? (
                           <p className={s.conditional}>
                             Select {restriction(profile, check.requires).label}{" "}

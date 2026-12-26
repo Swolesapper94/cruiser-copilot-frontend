@@ -255,3 +255,37 @@ can be more useful than hundreds of pictures of a shiny assembly.
 - For precise mechanical work, use the applicable drawing and specialist
   test plan. Even an excellent exterior scan cannot establish internal
   clearances, preload or operating pressure.
+
+### Suspension, steering and brakes
+
+These reference drawings cover ten assemblies with 38 inspection subsets.
+Select a component, follow the labelled links or choose **System paths**.
+The examples use the early RM184E diagrams and the 1992 Japanese
+HDJ81V-RNPEX catalogue. A link to a catalogue group does not establish
+the original specification or the hardware on a particular vehicle.
+
+- `/?assembly=frontRide&focus=leading` shows the leading arm and its pivots.
+  Compare the upper and lower links in `/?assembly=rearRide&focus=links`.
+  One corner and representative arms are shown. Confirm both sides,
+  spring markings, lift, tyre class and stabilizer fitment independently.
+- `/?assembly=steerPump&focus=vane` shows the hydraulic vane group.
+  Follow the shaft, supply and return paths to the recirculating-ball box.
+  Choose **PPS** in `/?assembly=steerBox` to inspect the solenoid, controller
+  and speed signal. The external rods are laid out for inspection.
+  Check steering side and the actual linkage routing.
+- `/?assembly=vacuum` shows the separate diesel brake vacuum pump.
+  Trace vacuum to the booster and hydraulic pressure from the master
+  cylinder. Follow the rear spring saddle to `/?assembly=bias` to inspect
+  the load valve and axle connection.
+- `/?assembly=frontBrake&focus=pistons` separates four pistons and both
+  seal banks. Confirm brake generation and pad market before comparing wear.
+  Use **Disc** and **Drum** in the rear view to switch between
+  `/?assembly=rearDisc&focus=park` and `/?assembly=rearDrum&focus=cylinder`.
+  Only the service drum has a hydraulic wheel cylinder inside the drum.
+
+The mesh proportions, gear teeth, clearances, hose routes and exploded
+spacing are illustrative. The rotor hat and friction track separate for
+inspection even where they form one casting. Revised or converted systems,
+including ABS hydraulic units, need their own verified reference. A lift
+can change caster and rear brake proportioning. Refer safety-critical
+assessment to a qualified workshop.
