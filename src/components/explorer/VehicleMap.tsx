@@ -553,8 +553,13 @@ export function VehicleMap({
   const detached = !!surface && surface === detachedSurface;
   const [exteriorKit, setExteriorKit] = useState(touringKit);
   const picked = !elevation && !solo && !amount ? surface : undefined;
+  const [exposed, setExposed] = useState(true);
   const [detail, setDetail] = useState(
-    startAssembled || startSection ? 0 : 100,
+    startAssembled || startSection
+      ? 0
+      : initialMotion
+        ? motionSeparation(initial)
+        : 100,
   );
   const [station, chooseStation] = useState(
     belongsToPair(initialComponent, initialCylinder) ? initialCylinder : 0,
@@ -600,13 +605,23 @@ export function VehicleMap({
   const sub = solo ? findSubset(selected, subset, active) : undefined;
   const [motion, setMotion] = useState(initialMotion ?? "");
   const routes =
-    solo && selected && !sub && !closeup ? optionsFor(selected, profile) : [];
+    solo && selected && !sub && !closeup && !cylinder
+      ? optionsFor(selected, profile)
+      : [];
   const route = routes.find((r) => r.id === motion);
   const example = useMemo(
     () => illustratedProfile(profile, route),
     [profile, route],
   );
+  function motionSeparation(assembly: Part | null) {
+    if (assembly === "alternator" || assembly === "automatic") return 62;
+    return assembly === "pump" ? 40 : 0;
+  }
   function chooseRoute(id: string) {
+    if (id && !route) {
+      setDetail(motionSeparation(selected));
+      setExposed(true);
+    }
     setMotion(id);
     if (id) setComponent(null);
   }
@@ -692,7 +707,7 @@ export function VehicleMap({
   function reveal(id: string | null) {
     setComponent(id);
     if (!id) setCloseup(false);
-    if (id && !cut && detail < 48 && !closeup) setDetail(100);
+    if (id && !route && !cut && detail < 48 && !closeup) setDetail(100);
     scrollInfo();
   }
   function jump(group: Part, id: string | null) {
@@ -793,6 +808,9 @@ export function VehicleMap({
       exteriorKit,
       detached,
       trainingBook,
+      undefined,
+      route,
+      exposed,
     );
   }, [
     selected,
@@ -812,6 +830,8 @@ export function VehicleMap({
     exteriorKit,
     detached,
     trainingBook,
+    route,
+    exposed,
   ]);
   useEffect(() => {
     engine.current?.labels(labels && !elevation && !picked);
@@ -1526,6 +1546,8 @@ export function VehicleMap({
           <MotionPlayer
             choices={routes}
             route={route}
+            exposed={exposed}
+            toggle={() => setExposed((v) => !v)}
             setRoute={chooseRoute}
             engineRef={engine}
             inspect={(key) => setComponent(destination(key).id)}

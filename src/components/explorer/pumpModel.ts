@@ -64,6 +64,11 @@ export function makePump(detail = true) {
     root.add(mesh);
     tracks.push({ mesh, id, travel: new T.Vector3(x, y, z) });
   }
+  // Moving pieces retain their original selection and ontology ID.
+  function moving(id: PumpId, x: number, drive: string, y = 0) {
+    group(id, x, y);
+    tracks.at(-1)!.mesh.userData.drive = drive;
+  }
   function block(
     c: number,
     x: number,
@@ -467,10 +472,14 @@ export function makePump(detail = true) {
     // Eccentric liner and four blades in the rotor, FU-49.
     ring(steel, -1.106, 0.492, 0.414, 0.202);
     batch[0].translate(0, 0.039, 0);
+    group("feed", -2.43);
     ring(brass, -1.106, 0.348, 0.165, 0.178);
+    moving("feed", -2.43, "rotor");
     for (let i = 0; i < 4; i++) {
       const a = (i * pi) / 2;
-      const extension = 0.414 + 0.039 * Math.cos(a);
+      const extension =
+        Math.sqrt(0.414 ** 2 - (0.039 * Math.sin(a)) ** 2) +
+        0.039 * Math.cos(a);
       const mid = (extension + 0.196) / 2;
       block(
         dark,
@@ -483,14 +492,16 @@ export function makePump(detail = true) {
         0.005,
         a,
       );
+      moving("feed", -2.43, "blade");
+      tracks.at(-1)!.mesh.userData.azimuth = a;
     }
-    group("feed", -2.43);
     ring(bright, -0.975, 0.48, 0.177, 0.065);
     for (const z of sides) rod(dark, -0.934, 0, z * 0.377, 0.046, 0.04, "x", 6);
     group("feed", -2.086);
 
     ring(steel, -0.439, 0.565, 0.314, 0.16);
     rim(bright, -0.52, 0, 0, 0.498, 0.034);
+    group("rollers", -0.61);
     // Two opposed pairs on 60-degree cam stations, FU-51.
     for (const a of [0, pi / 3, pi, (4 * pi) / 3]) {
       const y = Math.cos(a),
@@ -502,6 +513,15 @@ export function makePump(detail = true) {
         y * 0.427,
         z * 0.427,
       );
+      add(
+        new T.BoxGeometry(0.036, 0.168, 0.005).rotateX(a),
+        steel,
+        -0.315,
+        y * 0.427 - z * 0.104,
+        z * 0.427 + y * 0.104,
+      );
+      moving("rollers", -0.61, "roller");
+      tracks.at(-1)!.mesh.userData.azimuth = a;
       for (const d of [0.298, 0.558])
         add(
           new T.CylinderGeometry(0.112, 0.112, 0.025, 24).rotateX(a),
@@ -524,18 +544,26 @@ export function makePump(detail = true) {
 
     rod(bright, 0.689, 0, 0, 0.086, 1.265);
     rod(steel, 0.069, 0, 0, 0.201, 0.119);
+    moving("plunger", 1.3, "spindle");
     block(cast, 0.153, 0, 0, 0.072, 0.336, 0.976, 0.035);
+    moving("plunger", 1.3, "seat");
     for (const x of [0.226, 0.299, 0.872, 1.138])
       rod(steel, x, 0, 0, 0.096, 0.03);
+    moving("plunger", 1.3, "spindle");
     rod(brass, 0.49, 0, 0, 0.166, 0.224);
     rim(bronze, 0.39, 0, 0, 0.166, 0.014);
     rod(dark, 0.446, 0.161, 0, 0.039, 0.02, "y");
     for (const z of sides) {
       rod(bright, 0.626, 0, 0.356 * z, 0.046, 0.418);
-      for (const x of [0.199, 0.792]) rod(steel, x, 0, 0.356 * z, 0.145, 0.056);
-      spring(steel, 0.49, 0, 0.356 * z, 0.112, 0.53, 0.025);
+      rod(steel, 0.792, 0, 0.356 * z, 0.145, 0.056);
     }
     group("plunger", 1.3);
+    for (const z of sides) rod(steel, 0.199, 0, 0.356 * z, 0.145, 0.056);
+    moving("plunger", 1.3, "seat");
+    for (const z of sides) {
+      spring(steel, 0.4955, 0, 0.356 * z, 0.112, 0.537, 0.025);
+    }
+    moving("plunger", 1.3, "springs");
 
     // Raised at the cut-off valve, with the four corner bolt seats and the
     // six delivery sockets machined into the front face (RM172E FU-41).
@@ -632,6 +660,7 @@ export function makePump(detail = true) {
 
     // Governor gear meshes with the shaft gear. Sleeve drives the metering link.
     rod(bright, -0.432, 0.753, 0, 0.069, 1.271);
+    group("governor", -1.62, 1.01);
     gear(-0.806, 0.753, 0.312, 18);
     rod(dark, -0.631, 0.753, 0, 0.312, 0.119);
     for (let i = 0; i < 4; i++) {
@@ -651,6 +680,7 @@ export function makePump(detail = true) {
     rod(brass, -0.16, 0.753, 0, 0.128, 0.458);
     rod(bright, -0.315, 0.753, 0, 0.212, 0.055);
     rod(steel, 0.081, 0.753, 0, 0.167, 0.068);
+    moving("governor", -1.62, "weights", 1.01);
     block(dark, 0.242, 0.691, 0, 0.118, 0.65, 0.26);
     block(steel, 0.348, 0.371, 0, 0.326, 0.117, 0.159);
     rod(brass, 0.446, 0.236, 0, 0.04, 0.201, "y");

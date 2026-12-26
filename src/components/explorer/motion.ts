@@ -18,9 +18,12 @@ export function illustratedProfile(profile: Profile, route?: Route) {
     const [key, value] = rule.split(":") as [keyof Profile, string];
     if (!sample[key] && !value.includes(",")) sample[key] = value;
   }
+  if (route.assembly === "bottom" && !sample.transmission)
+    sample.transmission = "0";
   return sample;
 }
 export function timeline(route: Route) {
+  if (route.id === "cycle") return route.paths.map((path) => [path[0]]);
   const steps: string[][] = [];
   for (const path of route.paths)
     for (const [i, key] of path.entries()) {

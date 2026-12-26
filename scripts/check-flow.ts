@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { Box3 } from "three";
+import { mechanism, exposedPart } from "../src/components/explorer/kinematics";
+import { crankStation } from "../src/components/explorer/crankGeometry";
+import { Box3, Vector3 } from "three";
 import type { PumpFact } from "../src/types/pump";
 import type { VisualRoute, WorkshopAction } from "../src/types";
 import { makePump } from "../src/components/explorer/pumpModel";
@@ -165,6 +167,8 @@ console.log(
   "Fuel geometry, six cylinder links, injection order and evidence playback checked.",
 );
 
+const near = (value: number, want: number) =>
+  assert(Math.abs(value - want) < 1e-8, value + " vs " + want);
 for (const assembly of new Set(routes.map((r) => r.assembly))) {
   const models =
     assembly === "pump"
@@ -173,13 +177,115 @@ for (const assembly of new Set(routes.map((r) => r.assembly))) {
   for (const r of optionsFor(assembly, {})) {
     const sample = illustratedProfile({}, r);
     assert(optionsFor(assembly, sample).includes(r));
-    for (const target of timeline(r).flat()) {
+    const meshes = models.map((t) => t.mesh);
+    const part = (name: string, station?: number) =>
+      meshes.find(
+        (m) => m.name === name && (!station || m.userData.station === station),
+      )!;
+    for (const target of r.paths.flat()) {
+      assert(exposedPart(r, destination(target).id!), target);
       assert(linkedEquipment(sample, target), target);
       assert(
         models.some((t) => t.mesh.name === destination(target).id),
         target,
       );
     }
+    const motion = mechanism(r, meshes);
+    const matrices = () =>
+      meshes.map((m) => {
+        m.updateMatrix();
+        return m.matrix.toArray();
+      });
+    const initial = matrices();
+    motion.set(0.41);
+    const posed = matrices();
+    assert(posed.flat().every(Number.isFinite), r.id);
+    assert.notDeepEqual(initial, posed, r.id);
+    motion.set(3.25);
+    motion.set(0.41);
+    assert.deepEqual(matrices(), posed, r.id + " seek");
+    if (assembly === "bottom") {
+      assert.deepEqual(
+        timeline(r).flat(),
+        order.map((n) => "bottom.piston" + n),
+      );
+      // Transform both rod endpoints independently. They must coincide
+      // with the moving crank journal and wrist pin through both turns.
+      for (let i = 0; i <= 144; i++) {
+        motion.set(i / 24);
+        for (let n = 1; n <= 6; n++) {
+          const start = crankStation(n, 0);
+          const big = new Vector3(0, start.y, start.z),
+            small = new Vector3(0, start.p, 0);
+          const point = (v: Vector3, name: string) => {
+            const m = part(name, n);
+            return v.clone().applyQuaternion(m.quaternion).add(m.position);
+          };
+          near(
+            point(big, "rod").distanceTo(
+              big.applyQuaternion(part("crank").quaternion),
+            ),
+            0,
+          );
+          near(point(small, "rod").distanceTo(point(small, "pin")), 0);
+          near(part("pin", n).position.y, part("piston" + n).position.y);
+          if (i % 24 === 0 && n === order[(i / 24) % 6]) {
+            near(point(small, "pin").y, crankStation(1, 0).p);
+            assert(part("piston" + n).material.emissive.r > 0.5);
+          }
+        }
+      }
+    } else if (assembly === "alternator") {
+      near(part("rotor").rotation.x, part("pulley").rotation.x);
+      near(part("stator").rotation.x, 0);
+      near(part("windings").rotation.x, 0);
+    } else if (assembly === "pump") {
+      const spindle = meshes.find((m) => m.userData.drive === "spindle")!;
+      const springs = meshes.find((m) => m.userData.drive === "springs")!;
+      for (let i = 0; i < 12; i++) {
+        motion.set(i / 2);
+        near(spindle.position.x, part("cam").position.x);
+        near(spindle.rotation.x, part("shaft").rotation.x);
+        near(0.764 * springs.scale.x + springs.position.x, 0.764);
+        near(spindle.position.x, i % 2 ? -0.038 : 0.032);
+      }
+    } else if (assembly === "starter") {
+      motion.set(1);
+      near(part("pinion").rotation.x * 3, part("armature").rotation.x);
+      near(part("idler").rotation.x * 20, -part("armature").rotation.x * 12);
+      near(part("pinion").position.x, 0.09);
+      motion.set(r.paths[0].length);
+      near(part("pinion").position.x, 0);
+    } else if (assembly === "manual") {
+      near(
+        part("output").rotation.x,
+        part(r.id === "direct" ? "input" : r.id).rotation.x,
+      );
+      assert(part("counter").rotation.x < 0);
+    } else if (assembly === "automatic") {
+      near(part("input").rotation.x, part("turbine").rotation.x);
+      if (r.id === "locked")
+        near(part("input").rotation.x, part("converter").rotation.x);
+      else assert(part("turbine").rotation.x < part("converter").rotation.x);
+    } else if (assembly === "transfer") {
+      near(
+        part("front").rotation.x,
+        r.id === "two" ? 0 : part("rear").rotation.x,
+      );
+      assert(part("rear").rotation.x > 0);
+    }
+    motion.reset();
+    assert.deepEqual(matrices(), initial, r.id + " reset");
+    for (const { mesh, travel } of models) mesh.position.copy(travel);
+    const open = mechanism(r, meshes);
+    open.set(0.41);
+    for (const [i, { mesh, travel }] of models.entries()) {
+      near(mesh.position.x - travel.x, posed[i][12]);
+      near(mesh.position.y - travel.y, posed[i][13]);
+      near(mesh.position.z - travel.z, posed[i][14]);
+    }
+    open.reset();
+    for (const m of meshes) m.position.set(0, 0, 0);
   }
   for (const t of models) t.mesh.geometry.dispose();
 }

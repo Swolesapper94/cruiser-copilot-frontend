@@ -259,6 +259,72 @@
         ]
       },
       {
+        "id": "cycle",
+        "assembly": "bottom",
+        "name": "1HD-T · 720° crank cycle",
+        "domain": "torque",
+        "detail": "Each firing event is 120° apart. Pistons 1 and 6, 2 and 5, and 3 and 4 travel in pairs. Their power strokes are one crank revolution apart.",
+        "requires": [
+          "engine:0"
+        ],
+        "paths": [
+          [
+            "bottom.piston1",
+            "bottom.pin",
+            "bottom.rod",
+            "bottom.bearing",
+            "bottom.crank"
+          ],
+          [
+            "bottom.piston4",
+            "bottom.pin",
+            "bottom.rod",
+            "bottom.bearing",
+            "bottom.crank"
+          ],
+          [
+            "bottom.piston2",
+            "bottom.pin",
+            "bottom.rod",
+            "bottom.bearing",
+            "bottom.crank"
+          ],
+          [
+            "bottom.piston6",
+            "bottom.pin",
+            "bottom.rod",
+            "bottom.bearing",
+            "bottom.crank"
+          ],
+          [
+            "bottom.piston3",
+            "bottom.pin",
+            "bottom.rod",
+            "bottom.bearing",
+            "bottom.crank"
+          ],
+          [
+            "bottom.piston5",
+            "bottom.pin",
+            "bottom.rod",
+            "bottom.bearing",
+            "bottom.crank"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "EM-84",
+            "pdfPage": 95
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "EM-109",
+            "pdfPage": 120
+          }
+        ]
+      },
+      {
         "id": "first",
         "assembly": "manual",
         "name": "First gear",

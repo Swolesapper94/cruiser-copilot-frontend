@@ -29,6 +29,7 @@ export function gearTools(id: string) {
     finish: Finish = "steel",
     z = 0,
     internal = false,
+    clock = 0,
   ) {
     const shape = new T.Shape(),
       p = internal ? new T.Path() : shape;
@@ -44,7 +45,7 @@ export function gearTools(id: string) {
         [0.73, 0],
         [0.83, -1],
       ]) {
-        const t = a + (tau * u) / n,
+        const t = a + (tau * (u + clock)) / n,
           k = pitch + tip * d;
         p[i === 0 && u === 0 ? "moveTo" : "lineTo"](
           Math.cos(t) * k,
@@ -88,9 +89,14 @@ export function gearTools(id: string) {
     w: number,
     b = 0.156,
     hand = 1,
+    below = 0,
   ) {
     const inner = Math.max(b + 0.014, r * 0.76);
-    teeth(x, y, r, inner, w, Math.round(68 * r), hand * 0.36);
+    // At the pitch point, the bottom of this wheel meets the top
+    // of the one below it. Index a tooth opposite a space.
+    const count = Math.round(68 * r);
+    const clock = below ? (((3 * count + below) / 4) % 1) - 0.5 : 0;
+    teeth(x, y, r, inner, w, count, hand * 0.36, "steel", 0, false, clock);
     race(x, y, inner + 0.005, b, w * 0.64, "oxide");
     race(x, y, Math.min(inner, b + 0.042), b, w + 0.034, "polished");
     for (const s of [-1, 1])

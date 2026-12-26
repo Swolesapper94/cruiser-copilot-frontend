@@ -1,4 +1,5 @@
 import * as T from "three";
+import { crankStation } from "./crankGeometry";
 import { machining, tau } from "./machining";
 
 // EM-84, 106–111. X runs from the crank nose to the rear flange.
@@ -57,9 +58,7 @@ export function makeBottom() {
   }
   for (let i = 0; i < 6; i++) {
     const x = (i - 2.5) * pitch,
-      angle = ([0, 1, -1, -1, 1, 0][i] * tau) / 3,
-      cy = 0.39 * Math.cos(angle),
-      cz = 0.39 * Math.sin(angle);
+      { angle, y: cy, z: cz } = crankStation(i + 1, 0);
     sleeve("polished", x, cy, 0.235, 0, 0.34, "x", cz);
     for (const s of sides) {
       const web = new T.Shape();
@@ -185,13 +184,7 @@ export function makeBottom() {
   for (let i = 0; i < 6; i++) {
     const n = i + 1,
       x = (i - 2.5) * pitch,
-      angle = ([0, 1, -1, -1, 1, 0][i] * tau) / 3;
-    const y = 0.39 * Math.cos(angle),
-      z = 0.39 * Math.sin(angle),
-      len = 1.133,
-      dy = Math.sqrt(len ** 2 - z ** 2),
-      p = y + dy,
-      tilt = -Math.asin(z / len);
+      { y, z, len, dy, p, tilt } = crankStation(n, 0);
     const item = (name: string, to: number, dx = 0, dz = 0) =>
       group(name, to - p, dx, dz, n);
     turn("casting", x, p, [

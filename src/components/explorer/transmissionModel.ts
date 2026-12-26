@@ -29,7 +29,7 @@ export function makeManual() {
   fasteners("x", 1.04, -0.39, 0, 0.983, 12, 0.048);
   group("case", 2.179, -3.167, -1.688);
   shaft(-2.04, 0, 0.129, 1.45);
-  wheel(-1.49, 0, 0.381, 0.247, 0.128);
+  wheel(-1.49, 0, 0.381, 0.247, 0.128, 1, 34);
   teeth(-1.324, 0, 0.31, 0.189, 0.067, 38);
   group("input", 0, -1.73);
   cage(-1.775, 0, 0.216, 0.169, true);
@@ -46,7 +46,8 @@ export function makeManual() {
     [1.25, 0.354, 1.218, "fifth"],
   ] as const;
   for (const [x, r, dx, id] of gears) {
-    wheel(x, 0, r, 0.235, 0.179);
+    wheel(x, 0, r, 0.235, 0.179, 1, Math.round(68 * (0.878 - r)));
+    box("amber", x + 0.081, r * 0.625, 0, 0.012, r * 0.17, 0.023, 0.003);
     const s = id === "third" || id === "first" ? -1 : 1;
     teeth(x + s * 0.151, 0, 0.312, 0.205, 0.05, 39);
     race(x + s * 0.156, 0, 0.26, 0.182, 0.1, "polished");
@@ -87,8 +88,10 @@ export function makeManual() {
         race(x + s * 0.094, 0, 0.27, 0.245, 0.018, "copper");
       group("keys", 0.834, -0.082);
     }
+    if (id !== "hub1") group(id, 0, dx);
     slider(x, 0);
     group(id === "hub1" ? "sleeve1" : id, id === "hub1" ? 1.619 : 0, dx);
+    tracks.at(-1)!.mesh.userData.drive = "sleeve";
   }
   const shape = new T.Shape();
   shape.moveTo(-0.709, -1.26);
@@ -123,7 +126,11 @@ export function makeManual() {
   shaft(1.86, -0.426, 0.422, 0.725);
   wheel(1.962, -0.426, 0.288, 0.184, 0.136);
   group("idler", -1.626, 1.591, 0.4);
-  for (const x of [-1.094, 0.084, 1.612]) fork(x, 0, 0.401);
+  for (const [i, x] of [-1.094, 0.084, 1.612].entries()) {
+    fork(x, 0, 0.401);
+    group("forks", 1.772, 0.442, -0.08);
+    tracks.at(-1)!.mesh.userData.drive = ["hub2", "hub1", "hub3"][i];
+  }
   for (let i = 0; i < 3; i++)
     race(0.116, 0.601, 0.049, 0, 3.856, "polished", 0.115 * i);
   group("forks", 1.772, 0.442, -0.08);
@@ -218,6 +225,7 @@ export function makeAutomatic() {
   runner(-2.398, 0.811, 38, 1);
   race(-2.125, 0, 0.881, 0.835, 0.049, "steel");
   fasteners("x", -2.566, 0, 0, 0.671, 6, 0.054);
+  box("amber", -2.1, 0.86, 0, 0.009, 0.041, 0.035, 0.002);
   group("converter", 0, -2.629);
   race(-2.332, 0, 0.776, 0.286, 0.042, "steel");
   race(-2.309, 0, 0.749, 0.574, 0.023, "copper");
@@ -225,14 +233,17 @@ export function makeAutomatic() {
     race(-2.295, 0, r, r - 0.009, 0.006, "brass");
   group("lockup", 0.124, -1.719);
   runner(-2.167, 0.741, 33, -1);
+  box("amber", -2.156, 0.732, 0, 0.018, 0.035, 0.032, 0.002);
   group("turbine", 0.098, -1.173);
   runner(-1.99, 0.384, 17, 1);
   group("stator", 0.046, -0.939);
   race(-1.866, 0, 0.674, 0.416, 0.136, "casting");
   race(-1.866, 0, 0.419, 0.321, 0.112, "oxide");
-  teeth(-1.855, 0, 0.278, 0.142, 0.14, 13);
   fasteners("x", -1.794, 0, 0, 0.581, 10, 0.043);
   group("pump", 1.534, -1.986, -0.233);
+  teeth(-1.855, 0, 0.278, 0.142, 0.14, 13);
+  group("pump", 1.534, -1.986, -0.233);
+  tracks.at(-1)!.mesh.userData.drive = "impellerDrive";
   shaft(-1.49, 0, 0.119, 1.476);
   group("input", -1.144, -1.568);
   // Planet pins and split carriers stay indexed to their respective annuli.

@@ -39,12 +39,23 @@ The player supports pause, scrub, restart, speed changes and reduced motion.
   (RM172E EM-3, A-3 and A-11). Physical labels count from the front.
   The backend exports the sequence. A matching private reference unlocks
   the source link. Signing in cannot change playback order.
-- The operation layer in the 3D explorer keeps assembly separation, part
-  selection and ontology navigation available. Choose **Animate operation**
-  in a complete exploded assembly or use `/?assembly=alternator&trace=charge`.
-  Routes use projected part centers and abstract functional links. Playback
-  timing is educational. The equipment profile filters compatible illustrations.
-  A comparison never changes the vehicle record.
+- Choose **Animated systems** or **Animate operation** in a supported assembly.
+  The player moves the original selectable 3D parts. Use the time slider
+  to scrub, the lower slider to separate the assembly, and **Show housings**
+  to bring the covers back. **Show trace** adds the functional path on
+  supported systems. Reduced-motion users start paused.
+- Open `/?assembly=bottom&trace=cycle` for the 720° crank cycle. The order
+  comes from the backend. Each button jumps to a cylinder's firing TDC.
+  The crank throws drive the pins and rods through the full stroke.
+  Other examples include `/?assembly=alternator&trace=charge`,
+  `/?assembly=pump&trace=cam` and `/?assembly=transfer&trace=two`.
+  The automatic covers the converter and front pump only. Tooth counts,
+  travel, slip and playback speed illustrate operation. Use the correct
+  service data for measurements. Changing modes leaves the garage untouched.
+- In `src/components/explorer/kinematics.ts`, each pose is solved from
+  the current assembly separation. Keep distinct meshes under the same
+  part ID when only some pieces move. Add assertions to `scripts/check-flow.ts`
+  for shaft speeds, linked endpoints, equipment variants and pose reset.
 - The backend exports the public graph with `npx tsx src/scripts/export-explorer.ts
   <frontend-explorer-directory>`. Run `npm run check:flow` to check the
   routes, cylinder sequence, equipment filters and selectable meshes.
@@ -55,7 +66,8 @@ The player supports pause, scrub, restart, speed changes and reduced motion.
   observations update the case. Animation, navigation and scrubbing do not.
 
 Run `npm run check:flow` for geometry, ontology and playback assertions.
-The browser scenarios are in `tests/e2e/fuel-flow.spec.ts`.
+The browser scenarios are in `tests/e2e/fuel-flow.spec.ts` and
+`tests/e2e/operation.spec.ts`.
 
 ## Quick start
 

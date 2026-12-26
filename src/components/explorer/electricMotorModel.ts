@@ -63,6 +63,7 @@ export function makeStarter() {
     ),
   );
   teeth(0.804, y, 0.155, 0.078, 0.196, 12);
+  box("amber", 0.346, y + 0.238, 0, 0.011, 0.077, 0.028, 0.003);
   group("armature", 0.087, 0.292, 0.934);
   radial(20, (c, s, a) => {
     const point = (
@@ -174,7 +175,8 @@ export function makeStarter() {
   }
   group("bolts", 1.676, -0.76);
   const iy = 0.261;
-  teeth(0.804, iy, 0.266, 0.096, 0.186, 20);
+  teeth(0.804, iy, 0.266, 0.096, 0.186, 20, 0, "steel", 0, false, 0.5);
+  box("amber", 0.902, iy + 0.19, 0, 0.008, 0.071, 0.024, 0.003);
   group("idler", 0.204, 1.361, 0.154);
   cage(0.804, iy, 0.079, 0.158);
   group("rollers", 0.431, 1.662, 0.639);
@@ -187,6 +189,7 @@ export function makeStarter() {
   teeth(0.804, h, 0.481, 0.311, 0.202, 36);
   for (const u of [0.456, 0.521, 0.881])
     race(u, h, 0.344, 0.11, 0.052, "steel");
+  box("amber", 0.913, h + 0.399, 0, 0.009, 0.085, 0.028, 0.003);
   group("clutch", -0.45, 0.439);
   spring(0.283, h, 0, 0.169, 0.283);
   group("spring", -0.369, -0.054);
@@ -277,11 +280,13 @@ export function makeStarter() {
   group("switch", -0.452, -1.395);
   for (const s of [-1, 1]) {
     const z = 0.192 * s;
-    race(-1.188, h, 0.082, 0, 0.394, "copper", z);
+    race(-1.126, h, 0.082, 0, 0.518, "copper", z);
     race(-1.077, h, 0.104, 0, 0.091, "brass", z, 6);
   }
+  group("contacts", -0.342, -1.783, 0.031);
   race(-0.979, h, 0.271, 0.08, 0.043, "copper");
   group("contacts", -0.342, -1.783, 0.031);
+  tracks.at(-1)!.mesh.userData.drive = "bridge";
   race(-1.404, h, 0.105, 0.05, 0.128, "brass", 0.192, 6);
   for (let i = 0; i < 6; i++)
     race(-1.481 - i * 0.019, h, 0.065, 0, 0.012, "copper", 0.192);
@@ -368,6 +373,9 @@ export function makeAlternator() {
     "x",
   );
   race(-0.837, 0, 0.157, 0.087, 0.414, "oxide");
+  // Witness mark on the face keeps a turned, otherwise symmetric pulley legible.
+  box("amber", -1.0266, 0.332, 0, 0.008, 0.108, 0.024, 0.002);
+  box("amber", -0.651, 0.332, 0, 0.008, 0.108, 0.028, 0.002);
   group("pulley", 0.167, -2.387);
   race(-1.112, 0, 0.169, 0.072, 0.098, "steel", 0, 6);
   race(-1.049, 0, 0.186, 0.082, 0.024, "polished");
@@ -386,13 +394,22 @@ export function makeAlternator() {
       "x",
       0,
       32,
-      -1.571,
+      -Math.PI,
       Math.PI,
     );
     for (const z of [-0.352, 0.352])
       box("seal", x, -0.559, z, 0.103, 1.137, 0.08, 0.01);
   }
   group("belts", -0.828, -2.369);
+  // Small printed registration bars follow arc length around the two belts.
+  for (let i = 0; i < 5; i++) {
+    for (const x of [-0.932, -0.748])
+      for (const k of [0, 0.029])
+        box("ivory", x, 0.396, k, 0.084, 0.006, 0.011, 0.002);
+    group("belts", -0.828, -2.369);
+    tracks.at(-1)!.mesh.userData.drive = "belt";
+    tracks.at(-1)!.mesh.userData.spacing = i / 5;
+  }
   race(0, 0, 0.718, 0.559, 0.504, "oxide");
   for (let j = 0; j < 11; j++)
     race(-0.239 + j * 0.047, 0, 0.733, 0.703, 0.019, "steel");
@@ -455,6 +472,8 @@ export function makeAlternator() {
       );
     });
   }
+  box("amber", -0.354, 0.394, 0, 0.012, 0.056, 0.043, 0.003);
+  box("amber", 0.355, 0.369, 0, 0.014, 0.094, 0.044, 0.003);
   group("rotor", -0.539, 0.081, 0.242);
   for (let i = 0; i < 11; i++)
     race(-0.203 + i * 0.041, 0, 0.313, 0.194, 0.037, "copper");

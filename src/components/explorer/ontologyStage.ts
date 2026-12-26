@@ -18,6 +18,12 @@ export function componentMeshes(
   const { assembly, id } = destination(target);
   const pickStation = assembly === "bottom" || assembly === "valvetrain";
   const matches = tracks.filter(({ mesh, view }) => {
+    if (
+      mesh.userData.drive === "belt" ||
+      (mesh.userData.transfercase &&
+        mesh.userData.transfercase !== profile.transfercase)
+    )
+      return false;
     if (view === "truck" || (id && mesh.name !== id)) return false;
     if (
       mesh.userData.section !== undefined &&

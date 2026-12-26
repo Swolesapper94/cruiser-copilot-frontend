@@ -1,4 +1,5 @@
-import type { Layout, Point } from "./motion";
+import { mechanism, exposedPart } from "./kinematics";
+import type { Layout, Point, Route } from "./motion";
 import { diagnosticOverlay, type DiagnosticView } from "./diagnosticOverlay";
 import {
   describePanel,
@@ -304,6 +305,9 @@ export function scene(
     pumpView() && (focus === "head" || focus === "delivery");
   const pumpView = () => solo && selected === "pump";
   // Coalesce orbit, resize and state changes into one draw per frame.
+  let drive: ReturnType<typeof mechanism> | undefined;
+  let phase = 0,
+    playing = false;
   let frame = 0;
   let interacting = false;
   let reduced = false;
@@ -325,7 +329,8 @@ export function scene(
       frame = requestAnimationFrame(() => {
         frame = 0;
         if (network) return;
-        const pixelRatio = reduced
+        const fast = reduced || (!!drive && playing);
+        const pixelRatio = fast
           ? Math.min(software ? 0.64 : 1.1, density)
           : density;
         if (renderer.getPixelRatio() !== pixelRatio)
@@ -334,7 +339,7 @@ export function scene(
             Math.max(1, host.clientHeight),
             pixelRatio,
           );
-        draw(reduced);
+        draw(fast);
       });
   }
   let layer: { ids: Set<string>; layout: Layout } | undefined;
@@ -343,12 +348,15 @@ export function scene(
     const boxes = new Map<string, T.Box3>();
     for (const mesh of shown) {
       const key = selected + "." + mesh.name;
-      if (!layer.ids.has(key)) continue;
+      if (!layer.ids.has(key) && !markers.length) continue;
       if (!boxes.has(key)) boxes.set(key, new T.Box3());
       boxes.get(key)!.expandByObject(mesh);
     }
     const points = new Map<string, Point>();
+    for (const marker of markers)
+      boxes.get(selected + "." + marker.id)?.getCenter(marker.point);
     for (const [key, box] of boxes) {
+      if (!layer.ids.has(key)) continue;
       const p = box.getCenter(new T.Vector3()).project(camera);
       points.set(key, {
         x: ((p.x + 1) * host.clientWidth) / 2,
@@ -359,6 +367,10 @@ export function scene(
   }
   function draw(fast = false) {
     if (network) return;
+    if (drive) {
+      drive.set(phase);
+      if (!fast || !software) renderer.shadowMap.needsUpdate = true;
+    }
     shading.prepare(camera, fast);
     renderer.render(world, camera);
     if (layer) projectLayer();
@@ -561,8 +573,8 @@ export function scene(
                           ? new T.Vector3(3.7, 3.4, 10)
                           : solo && selected === "bottom"
                             ? new T.Vector3(
-                                station ? 9 : 4,
-                                station ? 2.1 : 4.1,
+                                station ? 9 : drive ? -3.2 : 4,
+                                station ? 2.1 : drive ? 2.3 : 4.1,
                                 11,
                               )
                             : solo && selected === "timing"
@@ -706,7 +718,11 @@ export function scene(
     detached = false,
     guideBook?: FuelBook,
     view?: DiagnosticView,
+    route?: Route,
+    exposed = false,
   ) {
+    drive?.reset();
+    drive = undefined;
     const modeChanged =
       diagnosis?.mode !== view?.mode ||
       !!diagnosis?.projectFlow !== !!view?.projectFlow;
@@ -768,6 +784,9 @@ export function scene(
         // assembly until the slider separates the alternatives.
         mesh.visible =
           (!solo || key === id) &&
+          (!mesh.userData.transfercase ||
+            mesh.userData.transfercase === example.transfercase) &&
+          (mesh.userData.drive !== "belt" || !!route) &&
           (!subset ||
             (subset.includes(mesh.name) &&
               (!mesh.userData.gear || subset.includes(mesh.userData.gear)))) &&
@@ -877,6 +896,23 @@ export function scene(
     );
     if (pump.root.visible)
       for (const t of pump.tracks) if (t.mesh.visible) shown.push(t.mesh);
+    if (solo && route && route.assembly === id) {
+      if (exposed)
+        for (let i = shown.length - 1; i >= 0; i--) {
+          if (shown[i].name !== active && !exposedPart(route, shown[i].name)) {
+            shown[i].visible = false;
+            shown.splice(i, 1);
+          }
+        }
+      // Keep the belts seated in the grooves while the pulley lifts away.
+      if (id === "alternator") {
+        const pulley = shown.find((m) => m.name === "pulley");
+        if (pulley)
+          for (const m of shown)
+            if (m.name === "belts") m.position.copy(pulley.position);
+      }
+      drive = mechanism(route, shown);
+    }
     guide.visible = solo && selected === "injectors" && !focus && amount > 0.1;
     guide.scale.x = 0.32 + 0.68 * amount;
     grid.visible = !solo && amount > 0.05;
@@ -1068,6 +1104,8 @@ export function scene(
     cylinder: number,
   ) {
     tooltip.hidden = true;
+    // The ontology borrows geometry, but its instances need rest transforms.
+    drive?.reset();
     const before = canvas.nextSibling;
     const stage = ontologyStage(
       field,
@@ -1132,6 +1170,11 @@ export function scene(
   reset();
   return {
     mountOntology,
+    operate(at: number, running: boolean) {
+      phase = at;
+      playing = running;
+      requestDraw();
+    },
     trace(canvas: HTMLCanvasElement, ids: string[], layout: Layout) {
       host.append(canvas);
       const current = { ids: new Set(ids), layout };

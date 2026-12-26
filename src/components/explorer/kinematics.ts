@@ -1,0 +1,323 @@
+import { Vector3, type Mesh, type MeshStandardMaterial } from "three";
+import type { Route } from "./motion";
+import { crankStation } from "./crankGeometry";
+
+const turn = Math.PI * 2;
+const covers: Record<string, string[]> = {
+  bottom: [
+    "block",
+    "bridge",
+    "bolts",
+    "upper",
+    "lower",
+    "thrust",
+    "rear",
+    "seal",
+  ],
+  manual: ["case", "plate", "detent", "front", "rear", "lays", "pump"],
+  transfer: [
+    "case",
+    "bearings",
+    "tapers",
+    "seals",
+    "relief",
+    "strainer",
+    "pump",
+  ],
+  starter: ["field", "nose", "switch", "cap", "bolts"],
+  alternator: [
+    "frame",
+    "end",
+    "cover",
+    "shield",
+    "seal",
+    "retainer",
+    "insulators",
+  ],
+  pump: ["body", "boost", "timer", "solenoid", "head", "delivery"],
+};
+export function exposedPart(route: Route, id: string) {
+  // In current and metering views keep the surrounding field and hydraulic
+  // body available for the secondary overlay and for inspection.
+  if (route.paths.some((path) => path.includes(route.assembly + "." + id)))
+    return true;
+  if (route.assembly === "automatic")
+    return [
+      "converter",
+      "turbine",
+      "stator",
+      "lockup",
+      "pump",
+      "input",
+    ].includes(id);
+  return !covers[route.assembly]?.includes(id);
+}
+function smooth(a: number, b: number, t: number) {
+  const x = Math.max(0, Math.min(1, (t - a) / (b - a)));
+  return x * x * (3 - 2 * x);
+}
+const radius = (a: number) =>
+  Math.sqrt(0.414 ** 2 - (0.039 * Math.sin(a)) ** 2) + 0.039 * Math.cos(a);
+
+// The ratios here match the teeth on the illustrative meshes. They are not
+// transmission specifications and must never enter the vehicle's fitment data.
+const ratios: Record<string, number> = {
+  first: 18 / 41,
+  second: 24 / 36,
+  third: 29 / 31,
+  fifth: 36 / 24,
+};
+function offset(hub: string, id: string) {
+  if (hub === "hub1")
+    return id === "first" ? 0.18 : id === "second" ? -0.16 : 0;
+  if (hub === "hub2")
+    return id === "third" ? 0.135 : id === "direct" ? -0.13 : 0;
+  return hub === "hub3" && id === "fifth" ? -0.11 : 0;
+}
+
+// All hardware is authored in assembly coordinates. Rotate around its actual
+// shaft before adding the independent exploded-view translation. Always solve
+// from the rest pose so seeking, orbiting and changing separation never drift.
+export function mechanism(route: Route, meshes: Mesh[]) {
+  const poses = meshes.map((mesh) => {
+    const { name, userData } = mesh;
+    const { drive, station } = userData;
+    const roller =
+      drive === "roller"
+        ? new Vector3(0, Math.cos(userData.azimuth), Math.sin(userData.azimuth))
+        : undefined;
+    const base = mesh.position.clone();
+    const rest = mesh.quaternion.clone();
+    const size = mesh.scale.clone();
+    const { assembly, id } = route;
+    const hot =
+      assembly === "bottom" && name === "piston" + station
+        ? route.paths.findIndex((path) => path[0] === "bottom." + name)
+        : -1;
+    const light =
+      hot >= 0 ? (mesh.material as MeshStandardMaterial).emissive : undefined;
+    const tint = light?.clone();
+    const start =
+      assembly === "bottom" && station ? crankStation(station, 0) : undefined;
+    function reset() {
+      mesh.position.copy(base);
+      mesh.quaternion.copy(rest);
+      mesh.scale.copy(size);
+      if (light && tint) light.copy(tint);
+    }
+    function spin(angle: number, y = 0, z = 0) {
+      mesh.rotation.x = angle;
+      if (y || z) {
+        const c = 1 - Math.cos(angle),
+          s = Math.sin(angle);
+        mesh.position.y += y * c + z * s;
+        mesh.position.z += z * c - y * s;
+      }
+    }
+    function compress(anchor: number, stroke: number, length: number) {
+      mesh.scale.x = 1 - stroke / length;
+      mesh.position.x += anchor * (1 - mesh.scale.x);
+    }
+    function pose(t: number) {
+      reset();
+      const angle = t * turn * 0.56;
+      const p = mesh.position;
+      switch (assembly) {
+        case "bottom": {
+          const crank = (t * turn) / 3;
+          if (!start) {
+            if (["crank", "flywheel", "plate"].includes(name)) spin(crank);
+            break;
+          }
+          const next = crankStation(station, crank);
+          if (["rod", "cap", "bearing", "rodBolts"].includes(name)) {
+            spin(next.tilt - start.tilt, start.y, start.z);
+            p.y += next.y - start.y;
+            p.z += next.z - start.z;
+          } else {
+            p.y += next.p - start.p;
+            if (light && tint) {
+              const since = ((t % 6) - hot + 6) % 6;
+              light.r += 0.53 * (1 - smooth(0, 1.5, since));
+              light.g += 0.145 * (1 - smooth(0, 1.5, since));
+            }
+          }
+          break;
+        }
+        case "alternator": {
+          if (["pulley", "nut", "rotor", "field", "rings"].includes(name))
+            spin(angle);
+          if (drive === "belt") {
+            const r = 0.352,
+              leg = 1.127,
+              arc = Math.PI * r,
+              length = 2 * leg + arc;
+            const d = ((angle * r + userData.spacing * length) % length) - leg;
+            spin(Math.min(Math.PI, Math.max(0, d / r)) - Math.PI / 2);
+            p.y -= Math.max(0, -d, d - arc);
+          }
+          break;
+        }
+        case "starter": {
+          // Close the bridge before turning the motor. Retain the accumulated
+          // shaft angle across starts so the reduction gears never jump.
+          const cycle = t / route.paths[0].length;
+          const u = (cycle % 1) * 4,
+            stroke = 0.09 * (smooth(0, 0.45, u) - smooth(3.45, 3.96, u));
+          const motor = 3 * turn * (Math.floor(cycle) + smooth(0.45, 3.45, u));
+          if (["armature", "windings", "commutator"].includes(name))
+            spin(motor, 0.685);
+          if (name === "idler") spin((-motor * 12) / 20, 0.261);
+          if (
+            [
+              "shaft",
+              "clutch",
+              "pinion",
+              "buffer",
+              "retainer",
+              "collar",
+            ].includes(name)
+          )
+            spin((motor * 12) / 36, -0.49);
+          if (
+            [
+              "plunger",
+              "ball",
+              "shaft",
+              "pinion",
+              "retainer",
+              "buffer",
+              "collar",
+            ].includes(name) ||
+            drive === "bridge"
+          )
+            p.x += stroke;
+          if (name === "return") compress(-0.024, stroke, 0.406);
+          break;
+        }
+        case "pump": {
+          const a = (t * turn) / 6,
+            lift = 0.035 * (1 + Math.cos(a * 6)) - 0.038;
+          if (
+            name === "shaft" ||
+            name === "cam" ||
+            drive === "spindle" ||
+            drive === "rotor"
+          )
+            spin(a);
+          if (name === "cam" || drive === "spindle" || drive === "seat")
+            p.x += lift;
+          if (drive === "springs") compress(0.764, lift, 0.537);
+          if (roller) {
+            const theta = (-a * 0.427) / 0.105;
+            mesh.quaternion.setFromAxisAngle(roller, theta);
+            p.x += 0.315 * (Math.cos(theta) - 1);
+            p.y += 0.315 * roller.z * Math.sin(theta);
+            p.z -= 0.315 * roller.y * Math.sin(theta);
+          }
+          if (drive === "weights") spin((-a * 23) / 18, 0.753);
+          if (drive === "blade") {
+            spin(a);
+            const b = userData.azimuth + a,
+              d = radius(b) - radius(userData.azimuth);
+            p.y += d * Math.cos(b);
+            p.z += d * Math.sin(b);
+          }
+          break;
+        }
+        case "manual": {
+          const counter = (-angle * 26) / 34;
+          const output = id === "direct" ? angle : -counter * ratios[id];
+          if (name === "input") spin(angle);
+          if (name === "counter" || name === "hub4") spin(counter, -0.88);
+          if (name in ratios) spin(-counter * ratios[name]);
+          if (
+            [
+              "output",
+              "hub1",
+              "hub2",
+              "hub3",
+              "keys",
+              "sleeve1",
+              "fourth",
+              "ring1",
+              "ring2",
+              "ring3",
+              "ring5",
+            ].includes(name)
+          )
+            spin(output);
+          const hub =
+            drive === "sleeve" ? (name === "sleeve1" ? "hub1" : name) : drive;
+          if (hub) p.x += offset(hub, id) * smooth(0, 0.38, t);
+          break;
+        }
+        case "transfer": {
+          const intermediate = (-angle * 27) / 34;
+          const high = (-intermediate * 34) / 28,
+            low = (-intermediate * 21) / 42;
+          const output =
+            id === "low-full"
+              ? (-intermediate * 20) / 42
+              : id === "low-part"
+                ? low
+                : high;
+          const shift = smooth(0, 0.38, t);
+          if (["input", "inputGear", "pto"].includes(name)) spin(angle, 0.897);
+          if (["idler", "lowSleeve"].includes(name)) spin(intermediate);
+          if (name === "idlerLow") spin((-output * 42) / 20);
+          if (name === "high") spin(high, -0.922);
+          if (name === "low") spin(low, -0.922);
+          if (
+            [
+              "hub",
+              "range",
+              "sync",
+              "solid",
+              "carrier",
+              "spider",
+              "frontSide",
+              "rearSide",
+              "rear",
+              "speed",
+              "centre",
+              "dog",
+            ].includes(name) ||
+            (id !== "two" && ["front", "driveHub"].includes(name))
+          )
+            spin(output, -0.922);
+          if (name === "lowSleeve" && id === "low-full") p.x += 0.1 * shift;
+          if (["range", "rangeFork"].includes(name))
+            p.x +=
+              (id === "low-full" ? 0 : id === "low-part" ? 0.14 : -0.14) *
+              shift;
+          if (
+            ["dog", "selector"].includes(name) &&
+            (id === "four" || id === "low-part")
+          )
+            p.x -= 0.116 * shift;
+          break;
+        }
+        case "automatic": {
+          if (name === "converter" || drive === "impellerDrive") spin(angle);
+          // Example turbine lag under fluid coupling. Only the converter and
+          // pump are modelled here, without inferring a downstream gear state.
+          if (["input", "turbine", "lockup"].includes(name))
+            spin(angle * (id === "locked" ? 1 : id === "fluid" ? 0.63 : 0));
+          if (name === "lockup" && id === "locked")
+            p.x -= 0.043 * smooth(0, 0.38, t);
+          break;
+        }
+      }
+    }
+    return { pose, reset };
+  });
+  return {
+    set(t: number) {
+      for (const p of poses) p.pose(t);
+    },
+    reset() {
+      for (const p of poses) p.reset();
+    },
+  };
+}

@@ -37,7 +37,8 @@ export function makeTransfer() {
     cage(-0.222 + s * 0.564, y, 0.236, 0.202, true);
     group("bearings", 1.13, 0.507 + s * 0.875);
   }
-  wheel(-0.422, y, 0.392, 0.302);
+  wheel(-0.422, y, 0.392, 0.302, 0.156, 1, 34);
+  box("amber", -0.266, y + 0.279, 0, 0.012, 0.112, 0.036, 0.002);
   group("inputGear", 1.13, 0.296);
   wheel(-0.03, y, 0.383, 0.268);
   group("pto", 1.13, 1.056);
@@ -51,6 +52,10 @@ export function makeTransfer() {
   wheel(0.433, 0, 0.298, 0.285, 0.175, -1);
   cage(0.433, 0, 0.153, 0.212);
   group("idlerLow", 0.713, 1.058);
+  // The HF1A low pinion belongs to its rigid idler cluster.
+  wheel(0.428, 0, 0.307, 0.168, 0.142, -1, 42);
+  group("idler", 0.554, -0.742);
+  tracks.at(-1)!.mesh.userData.transfercase = "1";
   slider(0.025, 0, 0.369);
   group("lowSleeve", 0.641, 0.204);
   wheel(-0.422, b, 0.419, 0.304, 0.174);
@@ -72,7 +77,7 @@ export function makeTransfer() {
     race(0.436 + s * 0.341, b, 0.217, 0.109, 0.171, "polished");
     box("oxide", 0.436, b + 0.405 * s, 0, 0.526, 0.129, 0.269, 0.054);
   }
-  wheel(0.22, b, 0.618, 0.19, 0.276);
+  wheel(0.433, b, 0.618, 0.19, 0.276);
   fasteners("x", 0.758, b, 0, 0.381, 8, 0.049);
   group("carrier", 0.334, 2.173);
 
@@ -94,6 +99,7 @@ export function makeTransfer() {
     race(s * 1.891, b, 0.359, 0.092, 0.14, "oxide");
     race(s * 1.803, b, 0.237, 0.119, 0.209, "steel");
     fasteners("x", s * 1.967, b, 0, 0.264, 4, 0.058);
+    box("amber", s * 1.966, b + 0.27, 0, 0.012, 0.123, 0.032, 0.003);
     group(s < 0 ? "front" : "rear", 0.344, s < 0 ? -2.322 : 3.098);
     race(s * 1.434, b, 0.267, 0.126, 0.091, "seal");
     race(s * 1.485, b, 0.202, 0.137, 0.018, "copper");
