@@ -20,7 +20,8 @@ import { VehicleStage } from "@/components/vehicle/VehicleStage";
 import { api, type SessionPayload } from "@/lib/client/api";
 import { downloadSessionReport } from "@/lib/client/session-report";
 import { OutcomeRecorder } from "@/components/repair/OutcomeRecorder";
-import type { VisualFocus } from "@/types";
+import { InspectionPath, ComponentMark } from "./InspectionPath";
+import type { WorkshopAction, VisualFocus } from "@/types";
 
 export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
   const assembly = useSearchParams().get("assembly");
@@ -52,8 +53,12 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
     setError(null);
     try {
       setPayload(await action());
+      return true;
     } catch {
-      setError("That request did not go through. Nothing was changed.");
+      setError(
+        "Could not confirm the save. Check the history before retrying.",
+      );
+      return false;
     } finally {
       setBusy(false);
     }
@@ -78,6 +83,9 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
   const { session, update } = payload;
   const focus: VisualFocus = update.nextQuestion?.visualFocus ?? "engine-bay";
 
+  const saveMark = (action: WorkshopAction) =>
+    run(() => api.addAction(session.id, action));
+  const decision = !!update.guide && !update.guide.steps.length;
   const interview = update.nextQuestion ? (
     <QuestionCard
       question={update.nextQuestion}
@@ -154,19 +162,58 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
       </div>
       <div hidden={history} className="space-y-5">
         <ProgressRail progress={update.progress} />
+        {update.guide &&
+          (decision ? (
+            interview
+          ) : (
+            <InspectionPath
+              key={update.guide.id}
+              guide={update.guide}
+              session={session}
+              busy={busy}
+              save={saveMark}
+              inspect={(target) => {
+                setSelection((v) => ({ target, revision: v.revision + 1 }));
+                requestAnimationFrame(() =>
+                  document
+                    .querySelector('[aria-label="Live vehicle map"]')
+                    ?.scrollIntoView({ block: "start" }),
+                );
+              }}
+              recheck={(value) =>
+                void run(() =>
+                  api.answer(
+                    sessionId,
+                    "cranking-speed",
+                    value,
+                    "Cranking speed confirmed on recheck",
+                  ),
+                )
+              }
+            />
+          ))}
 
         {session.vehicle.series === "80" &&
         session.vehicle.engineCode === "1HD-T" ? (
           <Explorer
             key={selection.revision}
             session={session}
+            renderMark={(target) => (
+              <ComponentMark
+                key={target}
+                target={target}
+                session={session}
+                save={saveMark}
+                busy={busy}
+              />
+            )}
             initial={
               focusPart?.assembly ?? ids.find((id) => id === assembly) ?? null
             }
             openAssembly={!!focusPart}
             initialComponent={focusPart?.id}
           >
-            {interview}
+            {!decision && interview}
           </Explorer>
         ) : (
           <div className="grid gap-5 lg:grid-cols-2">

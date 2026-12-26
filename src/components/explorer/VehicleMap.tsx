@@ -29,6 +29,8 @@ import {
   type Elevation,
 } from "./dimensions";
 import { ReferenceData, ElevationControls } from "./BodyReference";
+import { Ontology } from "./Ontology";
+import { lesson } from "./training";
 import { PanelDetails, PanelControls } from "./PanelControls";
 import {
   readPanel,
@@ -435,11 +437,13 @@ function belongsToHead(id: string | null, n: number) {
 }
 export function VehicleMap({
   renderCase,
+  renderMark,
   session,
   local,
   children,
   initial = null,
   openAssembly = false,
+  initialOntology,
   initialComponent = null,
   startAssembled = false,
   startSection = false,
@@ -452,6 +456,7 @@ export function VehicleMap({
 }: {
   children?: ReactNode;
   session?: DiagnosticSession;
+  renderMark?: (target: string) => ReactNode;
   renderCase?: (
     part: Part | null,
     component: string | null,
@@ -466,6 +471,7 @@ export function VehicleMap({
   };
   initial?: Part | null;
   openAssembly?: boolean;
+  initialOntology?: boolean;
   initialComponent?: string | null;
   startAssembled?: boolean;
   startSection?: boolean;
@@ -501,6 +507,7 @@ export function VehicleMap({
   const activeKit =
     kit && kit.photos.vehicle === truck?.id ? kit : garage.library;
   const book = activeKit ? activeKit.fuel : reference;
+  const trainingBook = session ? undefined : book;
   function load(fuel?: FuelBook) {
     if (activeKit) setKit({ ...activeKit, fuel });
     else setReference(fuel);
@@ -769,6 +776,7 @@ export function VehicleMap({
       picked,
       exteriorKit,
       detached,
+      trainingBook,
     );
   }, [
     selected,
@@ -787,6 +795,7 @@ export function VehicleMap({
     picked,
     exteriorKit,
     detached,
+    trainingBook,
   ]);
   useEffect(() => {
     engine.current?.labels(labels && !elevation && !picked);
@@ -838,6 +847,7 @@ export function VehicleMap({
   }, [large]);
   const term = query.trim().toLowerCase();
   const target = selected ? selected + (active ? "." + active : "") : "";
+  const focusKey = picked ? describePanel(picked, profile).target : target;
   const hits =
     truck && term
       ? truck.entries.filter((e) => searchable(e).includes(term))
@@ -1109,6 +1119,10 @@ export function VehicleMap({
                             ? " · Conditional equipment"
                             : "")
                         }
+                        title={
+                          lesson(selected + "." + id, profile, trainingBook)
+                            .hint
+                        }
                         aria-pressed={active === id}
                         onClick={() => reveal(id)}
                       >
@@ -1168,6 +1182,7 @@ export function VehicleMap({
                     <h4>{parts[id][0]}</h4>
                   )}
                   <button
+                    title={lesson(id, profile, trainingBook).hint}
                     aria-pressed={id === selected}
                     onClick={() => pick(id)}
                   >
@@ -1184,6 +1199,9 @@ export function VehicleMap({
                       )
                       .map((p) => (
                         <button
+                          title={
+                            lesson(id + "." + p.id, profile, trainingBook).hint
+                          }
                           className={styles.found}
                           key={p.id}
                           onClick={() => jump(id, p.id)}
@@ -1497,6 +1515,23 @@ export function VehicleMap({
               systems[previous.group].name}
           </button>
         )}
+        {focusKey && (
+          <Ontology
+            study={
+              trainingBook && !profile.engine
+                ? () => compare({ ...profile, engine: "0" })
+                : undefined
+            }
+            initialOpen={initialOntology}
+            root={focusKey}
+            profile={profile}
+            follow={visitRecord}
+            book={trainingBook}
+            cylinder={cylinder}
+            session={session}
+          />
+        )}
+        {focusKey && renderMark?.(focusKey)}
         <Records
           garage={garage}
           target={target}

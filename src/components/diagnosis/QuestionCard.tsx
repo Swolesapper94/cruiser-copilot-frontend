@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { HelpCircle } from "lucide-react";
+import {
+  HelpCircle,
+  BatteryCharging,
+  Fuel,
+  KeyRound,
+  Gauge,
+} from "lucide-react";
 import type { Question } from "@/types";
 
 interface QuestionCardProps {
@@ -21,6 +27,7 @@ export function QuestionCard({
   const [freeText, setFreeText] = useState("");
   const [showRationale, setShowRationale] = useState(false);
 
+  const crank = question.id === "cranking-speed";
   return (
     <section className="panel p-5" aria-label="Current question">
       <div className="mb-3 flex items-start justify-between gap-3">
@@ -48,7 +55,13 @@ export function QuestionCard({
       ) : null}
 
       {question.kind === "single-select" ? (
-        <ul className="mt-4 space-y-2">
+        <ul
+          className={
+            crank
+              ? "mt-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-5"
+              : "mt-4 space-y-2"
+          }
+        >
           {question.options.map((option) => (
             <li key={option.value}>
               <button
@@ -57,7 +70,24 @@ export function QuestionCard({
                 onClick={() => onAnswer(option.value)}
                 className="w-full rounded-xl border border-shop-line bg-shop-raised px-4 py-3 text-left transition-colors hover:border-technical/70 disabled:opacity-40"
               >
-                <span className="block text-sm font-medium">{option.label}</span>
+                {crank && (
+                  <span className="mb-2 block text-practical" aria-hidden>
+                    {option.value === "normal" ? (
+                      <Fuel />
+                    ) : option.value === "unknown" ? (
+                      <HelpCircle />
+                    ) : option.value === "no-crank" ? (
+                      <KeyRound />
+                    ) : option.value === "very-slow" ? (
+                      <BatteryCharging />
+                    ) : (
+                      <Gauge />
+                    )}
+                  </span>
+                )}
+                <span className="block text-sm font-medium">
+                  {option.label}
+                </span>
                 {option.description ? (
                   <span className="mt-0.5 block text-xs text-shop-muted">
                     {option.description}

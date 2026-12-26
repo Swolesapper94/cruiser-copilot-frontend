@@ -32,6 +32,8 @@ import { makeTruck } from "./model";
 import styles from "./explorer.module.css";
 import { makePump } from "./pumpModel";
 import { outlets, type PumpId } from "./pumpParts";
+import { lesson } from "./training";
+import type { FuelBook } from "./fuelBook";
 import { systems, partDetail } from "./graph";
 import type { Part } from "./parts";
 export function scene(
@@ -45,6 +47,7 @@ export function scene(
   let elevation: Elevation | undefined;
   let picked: PanelPick | undefined;
   let appliedProfile: Profile = {};
+  let trainingBook: FuelBook | undefined;
   let fromTap = false;
   const rulers = document.createElement("canvas");
   rulers.style.cssText =
@@ -221,6 +224,7 @@ export function scene(
   const tooltip = document.createElement("span");
   tooltip.className = styles.tip;
   tooltip.hidden = true;
+  tooltip.setAttribute("role", "tooltip");
   host.append(tooltip);
   const labels: HTMLButtonElement[] = [];
   let markers: { point: T.Vector3; id: string; title: string }[] = [];
@@ -262,7 +266,13 @@ export function scene(
       const m = markers[i];
       tag.hidden = !m;
       if (!m) return;
-      tag.title = m.title;
+      const key = solo && selected ? selected + "." + m.id : m.id;
+      tag.removeAttribute("title");
+      tag.onfocus = tag.onpointerenter = () =>
+        displayTip(key, tag.offsetLeft, tag.offsetTop);
+      tag.onblur = tag.onpointerleave = () => {
+        tooltip.hidden = true;
+      };
       tag.setAttribute("aria-label", "Locate " + m.title);
       tag.setAttribute(
         "aria-pressed",
@@ -566,6 +576,7 @@ export function scene(
     surface?: PanelPick,
     kit: ExteriorKit = touringKit,
     detached = false,
+    guideBook?: FuelBook,
   ) {
     const next = !isolate && percent === 0 ? plane : undefined;
     const selectedSurface =
@@ -578,6 +589,7 @@ export function scene(
     fromTap = false;
     picked = selectedSurface;
     appliedProfile = profile;
+    trainingBook = guideBook;
     if (reference !== body) fitBody(items, bodies[body]);
     reference = body;
     elevation = next;
@@ -851,19 +863,45 @@ export function scene(
     tooltip.hidden = !p;
     if (!p) return;
     const id = assemblyOf(p);
-    tooltip.textContent =
+    const panel =
       p.userData.panel && !solo && !amount && !elevation
-        ? describePanel(p.userData.panel, appliedProfile).label
-        : solo
-          ? (partDetail(id, p.name)?.name ?? p.name)
-          : systems[id].name;
+        ? describePanel(p.userData.panel, appliedProfile)
+        : undefined;
+    displayTip(
+      panel?.target ?? (solo ? id + "." + p.name : id),
+      e.offsetX,
+      e.offsetY,
+      panel?.label,
+    );
+  };
+  function displayTip(key: string, x: number, y: number, label?: string) {
+    const info = lesson(key, appliedProfile, trainingBook);
+    tooltip.hidden = false;
+    const heading = document.createElement("strong");
+    heading.textContent = label ?? info.name;
+    const meta = document.createElement("small");
+    meta.textContent = info.where;
+    tooltip.replaceChildren(
+      heading,
+      document.createTextNode(
+        [info.role, ...info.numbers, info.check, info.note]
+          .filter(Boolean)
+          .join("\n"),
+      ),
+      meta,
+    );
     tooltip.style.left =
       Math.max(
-        2,
-        Math.min(e.offsetX + 14, host.clientWidth - tooltip.offsetWidth - 5),
+        3,
+        Math.min(x + 15, host.clientWidth - tooltip.offsetWidth - 5),
       ) + "px";
-    tooltip.style.top = Math.max(4, e.offsetY - 38) + "px";
-  };
+    const h = tooltip.offsetHeight;
+    tooltip.style.top =
+      Math.max(
+        4,
+        y > h + 15 ? y - h - 12 : Math.min(y + 20, host.clientHeight - h - 5),
+      ) + "px";
+  }
   function resize() {
     const w = Math.max(1, host.clientWidth),
       h = Math.max(1, host.clientHeight);

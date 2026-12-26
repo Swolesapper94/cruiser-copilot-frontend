@@ -164,10 +164,12 @@ function StartCase({
   );
 }
 export function Explorer(props: {
+  renderMark?: (target: string) => ReactNode;
   session?: DiagnosticSession;
   children?: ReactNode;
   initial?: Part | null;
   openAssembly?: boolean;
+  initialOntology?: boolean;
   initialComponent?: string | null;
   startAssembled?: boolean;
   startSection?: boolean;

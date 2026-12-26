@@ -17,3 +17,14 @@ export function destination(target: string) {
     name: partDetail(assembly, id)?.name ?? systems[assembly].name,
   };
 }
+
+// Index reverse navigation without inventing inverse mechanical relations.
+const inbound = new Map<string, { relation: string; origin: string }[]>();
+for (const [origin, links] of Object.entries(edges)) {
+  for (const { target, relation } of links) {
+    const group = inbound.get(target) ?? [];
+    group.push({ origin, relation });
+    inbound.set(target, group);
+  }
+}
+export const incoming = (target: string) => inbound.get(target) ?? [];

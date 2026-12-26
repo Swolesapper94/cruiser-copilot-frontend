@@ -25,6 +25,7 @@ import {
   type Atlas,
   type Entry,
 } from "./referenceIndex";
+import { indexCallouts } from "./callouts";
 import css from "./reference.module.css";
 
 type Props = {
@@ -63,7 +64,8 @@ function PrivateShelf(props: Props) {
       if (response.status === 404) return;
       if (!response.ok) throw Error();
       const result = referenceIndex.parse(await response.json());
-      if (!ctrl.signal.aborted && result.vehicle === props.vehicle) set(result);
+      if (!ctrl.signal.aborted && result.vehicle === props.vehicle)
+        set(indexCallouts(result));
     }
     load().catch(() => {
       if (!ctrl.signal.aborted) fail(true);
@@ -296,6 +298,7 @@ function Browser({ scope, atlas, profile, follow, close }: BrowserProps) {
               </div>
               <Detail
                 entry={item}
+                focus={filter}
                 term={term}
                 go={go}
                 profile={profile}
@@ -320,12 +323,14 @@ function Browser({ scope, atlas, profile, follow, close }: BrowserProps) {
 
 function Detail({
   entry: p,
+  focus,
   go,
   term,
   cross,
   profile,
 }: {
   entry: Entry;
+  focus: string;
   term: string;
   go: (t: string) => void;
   cross?(): void;
@@ -335,11 +340,16 @@ function Detail({
   const [zoom, scale] = useState(1);
   const [err, error] = useState(false);
   const [marks, toggle] = useState(true);
+  const [review, setReview] = useState(false);
+  const linked =
+    p.kind === "diagram" ? p.callouts.filter((c) => !!c.target).length : 0;
   const at =
     selection?.term === term
       ? selection.at
       : p.kind === "diagram"
-        ? calloutIndex(p, term)
+        ? term
+          ? calloutIndex(p, term)
+          : p.callouts.findIndex((c) => !!focus && c.target === focus)
         : -1;
   const call = p.kind === "diagram" ? p.callouts[at] : undefined;
   const selected = useRef<SVGRectElement>(null);
@@ -439,9 +449,26 @@ function Detail({
                         width={r - x}
                         height={b - y}
                         data-active={i === at}
+                        data-match={
+                          c.target
+                            ? "component"
+                            : c.family || c.choices
+                              ? "group"
+                              : "open"
+                        }
+                        display={review && c.target ? "none" : undefined}
                         onClick={() => select({ term, at: i })}
                       >
-                        <title>{c.code}</title>
+                        <title>
+                          {c.code} ·{" "}
+                          {c.target
+                            ? destination(c.target).name
+                            : c.choices
+                              ? "Multiple matches"
+                              : c.family
+                                ? "Related to " + destination(c.family).name
+                                : "Drawing only"}
+                        </title>
                       </rect>
                     )),
                   )}
@@ -464,6 +491,26 @@ function Detail({
             <p>
               Page {p.page} · {p.note}
             </p>
+            <div className={css.coverage}>
+              <span>
+                {linked} / {p.callouts.length} codes linked
+              </span>
+              <button
+                type="button"
+                aria-pressed={review}
+                disabled={linked === p.callouts.length}
+                onClick={() => {
+                  setReview(!review);
+                  select({
+                    term,
+                    at: review ? -1 : p.callouts.findIndex((c) => !c.target),
+                  });
+                  toggle(true);
+                }}
+              >
+                {review ? "Show all" : "Review unlinked"}
+              </button>
+            </div>
             <label>
               Drawing callout
               <select
@@ -475,22 +522,52 @@ function Detail({
                 }}
               >
                 <option value={-1}>Select a code on the drawing</option>
-                {p.callouts.map((c, i) => (
-                  <option key={i} value={i}>
-                    {c.code} · {c.candidates.length} candidates
-                  </option>
-                ))}
+                {p.callouts.map((c, i) =>
+                  review && c.target ? null : (
+                    <option key={i} value={i}>
+                      {c.code} ·{" "}
+                      {c.target
+                        ? destination(c.target).name
+                        : c.choices
+                          ? "Multiple matches"
+                          : c.family
+                            ? "Related group"
+                            : "Drawing only"}
+                    </option>
+                  ),
+                )}
               </select>
             </label>
             {call && (
               <div className={css.match}>
                 <strong>{call.code}</strong>
                 {call.target ? (
-                  jump(call.target, true)
+                  <>
+                    {jump(call.target, true)}
+                    <p>
+                      {call.catalogue
+                        ? "Catalogue group and code"
+                        : "Library link"}{" "}
+                      · Confirm the installed part separately.
+                    </p>
+                  </>
+                ) : call.choices ? (
+                  <>
+                    <p>
+                      Shared code · compare the alternatives before choosing a
+                      side or position.
+                    </p>
+                    {call.choices.map((t) => jump(t))}
+                  </>
+                ) : call.family ? (
+                  <>
+                    <p>Related group only · exact component unresolved.</p>
+                    {jump(call.family)}
+                  </>
                 ) : (
                   <p>
-                    Use the diagram links below. This code has no verified
-                    component link.
+                    Drawing only · no verified component link. See the diagram
+                    links below.
                   </p>
                 )}
                 <p>

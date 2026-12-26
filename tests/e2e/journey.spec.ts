@@ -13,7 +13,10 @@ import { readFile } from "node:fs/promises";
  * measurement, a guided repair step, and a recorded outcome.
  */
 
-async function identifyVehicle(page: Page) {
+async function identifyVehicle(
+  page: Page,
+  complaint = "Hard to start when cold, white smoke for the first minute.",
+) {
   await page.goto("/identify");
 
   await expect(
@@ -51,9 +54,7 @@ async function identifyVehicle(page: Page) {
   ).toBeVisible();
   await page.getByRole("button", { name: "Not sure" }).click();
 
-  await page
-    .getByRole("textbox")
-    .fill("Hard to start when cold, white smoke for the first minute.");
+  await page.getByRole("textbox").fill(complaint);
   await page.getByRole("button", { name: "Start diagnosis" }).click();
 
   await page.waitForURL(/\/diagnose\/.+/);
@@ -197,4 +198,17 @@ test.describe("Cruiser Copilot MVP journey", () => {
     // The stage always states the current view in text, never by animation alone.
     await expect(page.getByText("Live vehicle map").first()).toBeVisible();
   });
+});
+
+test("plain no-start text enters the cranking decision without guessing the cause", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await identifyVehicle(page, "Car will not start");
+  await answer(page, /crank at normal speed/, "I am not sure");
+  const path = page.getByRole("region", { name: "Guided checks" });
+  await expect(path.getByText(/Confirm cranking before fuel/)).toBeVisible();
+  await path.getByText("Confirm cranking speed").click();
+  await path.getByRole("button", { name: "It does not crank" }).click();
+  await expect(path.getByText(/No crank · starting circuit/)).toBeVisible();
 });

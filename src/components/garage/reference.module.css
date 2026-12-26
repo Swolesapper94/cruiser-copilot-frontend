@@ -418,3 +418,32 @@ aside .launch {
 .dialog .list button[aria-pressed="false"]:hover {
   background: #e1ebe6;
 }
+.canvas rect[data-match="open"]:not(:hover):not([data-active="true"]) {
+  fill: #60718712;
+  stroke: #4f64768c;
+}
+.canvas rect[data-match="group"]:not(:hover):not([data-active="true"]) {
+  fill: #d792381a;
+  stroke: #a57627bb;
+  stroke-dasharray: 3 2;
+}
+.coverage {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 12px;
+  margin: 0.6rem 0;
+}
+.coverage button {
+  font-size: 12px;
+  color: inherit;
+  padding: 6px 9px;
+  border: 1px solid #647b77;
+  border-radius: 6px;
+}
+.coverage button[aria-pressed="true"] {
+  background: #1d544b;
+  color: white;
+}

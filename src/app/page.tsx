@@ -37,6 +37,7 @@ export default async function HomePage({
       </div>
       <Explorer
         initial={assembly}
+        initialOntology={!!assembly && query.view === "ontology"}
         initialSubset={query.focus}
         initialPanel={query.panel}
         initialSide={query.side}

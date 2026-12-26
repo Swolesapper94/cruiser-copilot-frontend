@@ -233,6 +233,20 @@ export function VehicleWizard() {
         ...draft,
         modifications: [],
       });
+      // Narrow free-text shortcut. Leave mixed or negated complaints for confirmation.
+      if (
+        draft.engineCode === "1HD-T" &&
+        draft.series === "80" &&
+        /^(?:(?:my |the )?(?:car|truck|engine|vehicle|land cruiser|it) )?(?:will not start|won['’]?t start|no[- ]start|does ?n['’]?t start|does not start)[.!]?$/i.test(
+          finalComplaint.trim(),
+        )
+      ) {
+        await api.answer(
+          created.session.id,
+          "complaint-category",
+          "wont-start",
+        );
+      }
       router.push(`/diagnose/${created.session.id}`);
     } catch {
       setError("Could not start a session. Check the backend and try again.");

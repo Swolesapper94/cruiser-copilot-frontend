@@ -67,8 +67,7 @@ export function useGarage(seed?: TruckRecord, vehicle?: Vehicle) {
   const cloud = !seed && account.phase === "signed";
   const blocked =
     !seed &&
-    typeof window !== "undefined" &&
-    window.location.protocol !== "file:" &&
+    (typeof window === "undefined" || window.location.protocol !== "file:") &&
     ["loading", "error"].includes(account.phase);
   const local = useSyncExternalStore(
     subscribe,

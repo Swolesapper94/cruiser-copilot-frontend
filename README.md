@@ -344,3 +344,13 @@ route. Only explicit clicks open original Drive links. New Drive files
 require a reviewed refresh. The garage has no Google refresh token.
 Reference links never write service events, fitted equipment or factory
 specifications. Run `npm run check:records` to test with synthetic fixtures.
+
+## Explore and teach
+
+Open [the clamp bolt](http://127.0.0.1:3000/?assembly=injectors&component=bolt&view=ontology) or choose **View ontology** from the part inspector. Drag to orbit, or use the rotation buttons. Links preserves the original direction of the mechanical relationship. Parts lists siblings and parents. Faults and Tests show relevant failure modes and cited checks. **Open in 3D** selects the focused hardware. Hover the model, focus a numbered pin, or expand **Part guide** on a touch device.
+
+The 80 Series diagram resolver uses a catalogue group and code together. Unambiguous component matches, multiple positions, related families and drawing-only references are distinct. Signed-in library data is resolved in memory. Neither a component link nor a manual reference proves installed equipment. A manual comparison is temporary and does not edit the truck. The spec tooltip uses explicit bindings in `training.ts` and withholds private numbers in cases.
+
+On **Start a diagnosis**, choose **Will not start** or **Hard to start**. Answer the cranking question, select a check and save an observation. **Mark part** captures visual condition separately from completion of a workshop check. Returning to a case keeps a pending concern in view. A mark never changes the scoring or grants permission to perform a procedure.
+
+Run `npm run check:training` to exercise every graph target, equipment filtering, private value gates and catalogue ambiguity. `tests/e2e/training.spec.ts` exercises navigation, reload and cranking follow-up against a local API.

@@ -262,7 +262,9 @@ export const actionKinds = [
   "Follow-up",
   "Note",
 ] as const;
+export type InspectionState = "clear" | "concern" | "uncertain" | "reopened";
 export interface WorkshopAction {
+  inspection?: { flow: string; check: string; state: InspectionState };
   target?: string;
   id: string;
   kind: (typeof actionKinds)[number];
@@ -298,7 +300,13 @@ export interface SafetyGate {
   missingApplicabilityFields: string[];
 }
 
+export type Guide = {
+  id: string;
+  title: string;
+  steps: { target: string; check: string; label: string; prompt: string }[];
+};
 export interface DiagnosticUpdate {
+  guide?: Guide;
   vehicleStatus: { identified: boolean; missingFields: string[] };
   summary: string;
   explanation?: string;

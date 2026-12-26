@@ -37,6 +37,10 @@ const diagram = common.extend({
     z.object({
       code: z.string(),
       target: target.optional(),
+      // The resolver derives these locally, after validating the library.
+      catalogue: z.boolean().optional(),
+      family: target.optional(),
+      choices: z.array(target).optional(),
       boxes: z.array(z.tuple([coord, coord, coord, coord])),
       candidates: z.array(
         z.object({
