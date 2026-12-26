@@ -40,6 +40,7 @@ import { FuelPanel } from "./FuelPanel";
 import {
   available,
   electrical,
+  bodySystem,
   requirements,
   type FuelBook,
   type Profile,
@@ -78,6 +79,66 @@ const heatChoice: Choice = {
   values: ["Compare", "Super Glow", "Fixed delay"],
 };
 const hardwareChoices: Partial<Record<Part, Choice>> = {
+  headlamp: {
+    key: "opticsType",
+    label: "Front lamps",
+    values: ["Compare", "Aero", "Quad"],
+  },
+  bodyLamps: {
+    key: "foglamp",
+    label: "Rear fog",
+    values: ["Compare", "Absent", "Fitted"],
+  },
+  switchgear: {
+    key: "beamCircuit",
+    label: "Beam switching",
+    values: ["Compare", "Direct", "Relay"],
+  },
+  meters: {
+    key: "cluster",
+    label: "Instruments",
+    values: ["Compare", "With tach", "No tach"],
+  },
+  wash: {
+    key: "taildoor",
+    label: "Rear door",
+    values: ["Compare", "Lift-up", "Swing"],
+  },
+  blower: {
+    key: "fanType",
+    label: "Speed control",
+    values: ["Compare", "Resistor", "Electronic"],
+  },
+  heater: {
+    key: "rearHeat",
+    label: "Rear heat",
+    values: ["Compare", "Absent", "Fitted"],
+  },
+  climate: {
+    key: "climatePanel",
+    label: "Controls",
+    values: ["Compare", "Lever", "Push button"],
+  },
+  cooler: {
+    key: "rearCool",
+    label: "Cooling",
+    values: ["Compare", "Single", "Dual"],
+  },
+  doorPack: {
+    key: "windows",
+    label: "Windows",
+    values: ["Compare", "Manual", "Power"],
+  },
+  accessory: {
+    key: "glassHeat",
+    label: "Timed grid",
+    values: ["Compare", "Absent", "Fitted"],
+  },
+  earth: {
+    key: "frameEarth",
+    label: "Frame bond",
+    values: ["Compare", "Unverified", "Fitted"],
+  },
   starter: startingChoice,
   startControl: startingChoice,
   changeover: startingChoice,
@@ -126,6 +187,27 @@ function ExploreLinks({
   follow: Follow;
 }) {
   const deeper: Part[] = [];
+  const nearby: Partial<Record<Part, Part[]>> = {
+    grille: ["headlamp"],
+    cabin: ["meters", "climate", "wash", "doorPack", "accessory", "bodyLamps"],
+    battery: ["earth"],
+    headlamp: ["switchgear", "bodyLamps"],
+    bodyLamps: ["headlamp", "switchgear", "earth"],
+    harness: ["earth", "switchgear", "meters"],
+    distribution: ["switchgear", "accessory", "blower"],
+    meters: ["switchgear", "earth"],
+    switchgear: ["headlamp", "wash"],
+    climate: ["blower", "heater", "cooler", "compressor"],
+    heater: ["blower", "climate"],
+    blower: ["heater", "climate"],
+    cooler: ["compressor", "climate"],
+    compressor: ["cooler", "climate"],
+    doorPack: ["accessory", "earth"],
+    accessory: ["doorPack", "earth"],
+    earth: ["battery", "harness"],
+    wash: ["switchgear"],
+  };
+  deeper.push(...(nearby[selected] ?? []));
   if (selected === "engine") {
     if (!active || ["block", "crank", "pistons"].includes(active))
       deeper.push("bottom");
@@ -605,6 +687,19 @@ export function VehicleMap({
         "preheat",
         "distribution",
         "harness",
+        "headlamp",
+        "bodyLamps",
+        "switchgear",
+        "meters",
+        "wash",
+        "blower",
+        "heater",
+        "cooler",
+        "compressor",
+        "climate",
+        "accessory",
+        "doorPack",
+        "earth",
         "frontRide",
         "rearRide",
         "steerPump",
@@ -1242,14 +1337,16 @@ export function VehicleMap({
                       ? "Comparison only. The selected configuration needs a matching electrical diagram."
                       : selected === "glow"
                         ? "The enlarged plug shows internal construction. The six numbered stations link to individual cylinders."
-                        : selected === "alternator"
-                          ? "Confirm voltage, rated current and brush design independently."
-                          : selected === "preheat"
-                            ? "Super Glow and fixed delay are alternatives. Lamp duration alone cannot establish heater operation."
-                            : selected === "distribution" ||
-                                selected === "harness"
-                              ? "Illustrative colours, positions and connector faces. Confirm routing and pin assignments from a matching wiring diagram."
-                              : "Battery count does not identify starting voltage. Verify the motor tag and changeover equipment."}
+                        : bodySystem(selected)
+                          ? systems[selected].scope
+                          : selected === "alternator"
+                            ? "Confirm voltage, rated current and brush design independently."
+                            : selected === "preheat"
+                              ? "Super Glow and fixed delay are alternatives. Lamp duration alone cannot establish heater operation."
+                              : selected === "distribution" ||
+                                  selected === "harness"
+                                ? "Illustrative colours, positions and connector faces. Confirm routing and pin assignments from a matching wiring diagram."
+                                : "Battery count does not identify starting voltage. Verify the motor tag and changeover equipment."}
                   </p>
                 )}
                 {solo && quick && selected && !electrical(selected) && (
@@ -1436,6 +1533,19 @@ export function VehicleMap({
                       "preheat",
                       "distribution",
                       "harness",
+                      "headlamp",
+                      "bodyLamps",
+                      "switchgear",
+                      "meters",
+                      "wash",
+                      "blower",
+                      "heater",
+                      "cooler",
+                      "compressor",
+                      "climate",
+                      "accessory",
+                      "doorPack",
+                      "earth",
                       "frontRide",
                       "rearRide",
                       "steerPump",

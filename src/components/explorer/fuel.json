@@ -1,5 +1,12 @@
 {
   "referenceChecks": [
+    "pickupSignal",
+    "oilDial",
+    "gridTime",
+    "rearDelay",
+    "glassLift",
+    "roomSense",
+    "outsideSense",
     "cellStd",
     "cellD",
     "motor12",
@@ -79,6 +86,7 @@
   "status": "reference-only",
   "vehicleMatched": false,
   "settings": {
+    "climateWork": "Qualified HVAC workshop. Identify refrigerant and conversion history first. Keep clear of fans, belts and hot coolant. Do not open a pressurised system, vent refrigerant or bypass protective switches.",
     "power": "Auto electrician. Identify all power sources first. Stop for heat, smoke or a retained changeover. Keep clear of moving parts and battery gas. Never bridge contacts, bypass interlocks or disconnect a running alternator.",
     "benchE": "Specialist bench only. Isolate all energy sources and confirm equipment rating first. Use the applicable procedure, guards and duty limits. Never bench-power an unidentified motor or heater.",
     "ride": "Suspension workshop only. Support frame and axle independently. Springs store energy. Use rated fixtures, never loosen loaded mounts or open a gas damper. Do not drive with loose suspension.",
@@ -100,6 +108,13 @@
     "clean": "Clean diesel workshop. Keep each needle with its own body and keep each stack identified by cylinder. Protect lapped faces."
   },
   "symptoms": {
+    "dim": "Lamp dim or inoperative",
+    "reading": "Instrument reading suspect",
+    "wipeFault": "Poor wiping or washing",
+    "noAir": "Airflow weak or misplaced",
+    "noHeat": "Heater output incorrect",
+    "noCool": "A/C performance",
+    "accessLoss": "Accessory malfunction",
     "silent": "No crank",
     "click": "Click without cranking",
     "slow": "Slow cranking",
@@ -148,6 +163,79 @@
     "fill": "Difficult filling"
   },
   "options": {
+    "opticsType": [
+      "Aero headlamp",
+      "Four rectangular lamps",
+      "Other conversion"
+    ],
+    "beamCircuit": [
+      "Direct dip selection",
+      "Dimmer relay",
+      "Other lamp circuit"
+    ],
+    "daylight": [
+      "No daytime lights",
+      "Daytime control fitted"
+    ],
+    "levelling": [
+      "Manual aim only",
+      "Powered beam levelling"
+    ],
+    "foglamp": [
+      "No rear fog",
+      "Rear fog fitted"
+    ],
+    "taildoor": [
+      "Lift-up tailgate",
+      "Swing-out doors",
+      "No rear wiper"
+    ],
+    "oilDisplay": [
+      "Oil pressure gauge",
+      "Warning switch only"
+    ],
+    "climatePanel": [
+      "Lever panel",
+      "Push-button panel",
+      "Other control head"
+    ],
+    "fanType": [
+      "Stepped resistor",
+      "Electronic transistor",
+      "Other controller"
+    ],
+    "rearCool": [
+      "Single A/C",
+      "Dual A/C"
+    ],
+    "rearHeat": [
+      "Front heater only",
+      "Rear heater fitted"
+    ],
+    "glassHeat": [
+      "No timed grid",
+      "Timed defogger"
+    ],
+    "windows": [
+      "Manual windows",
+      "Power windows"
+    ],
+    "doorLocks": [
+      "Mechanical locks",
+      "Power locks"
+    ],
+    "mirrorDrive": [
+      "Manual mirrors",
+      "Power mirrors"
+    ],
+    "aerial": [
+      "Fixed or manual aerial",
+      "Motor aerial"
+    ],
+    "frameEarth": [
+      "No separate bond verified",
+      "Frame bond present"
+    ],
     "cranking": [
       "Conventional 12 V starter",
       "24 V starter with changeover",
@@ -309,6 +397,103 @@
     ]
   },
   "optionalParts": {
+    "opticsType:0": [
+      "headlamp.aero"
+    ],
+    "opticsType:1": [
+      "headlamp.inner",
+      "headlamp.outer"
+    ],
+    "beamCircuit:0": [
+      "switchgear.direct"
+    ],
+    "beamCircuit:1": [
+      "switchgear.dimmer"
+    ],
+    "daylight:1": [
+      "switchgear.drl"
+    ],
+    "levelling:1": [
+      "switchgear.level",
+      "headlamp.level"
+    ],
+    "foglamp:1": [
+      "switchgear.fog",
+      "bodyLamps.fog"
+    ],
+    "taildoor:0": [
+      "wash.rear"
+    ],
+    "taildoor:1": [
+      "wash.left",
+      "wash.right"
+    ],
+    "cluster:0": [
+      "meters.tach",
+      "meters.pickup"
+    ],
+    "cluster:1": [
+      "meters.blank"
+    ],
+    "oilDisplay:0": [
+      "meters.pressure"
+    ],
+    "climatePanel:0": [
+      "climate.lever",
+      "climate.cable"
+    ],
+    "climatePanel:1": [
+      "climate.keys",
+      "climate.servo",
+      "climate.room",
+      "climate.ambient",
+      "climate.sun"
+    ],
+    "fanType:0": [
+      "blower.resistor"
+    ],
+    "fanType:1": [
+      "blower.transistor"
+    ],
+    "rearHeat:1": [
+      "heater.rear",
+      "heater.fan"
+    ],
+    "rearCool:1": [
+      "cooler.solenoid",
+      "cooler.rearValve",
+      "cooler.rear",
+      "cooler.fanRear",
+      "climate.rear"
+    ],
+    "glassHeat:1": [
+      "accessory.timer",
+      "accessory.tabs",
+      "accessory.grid",
+      "earth.glass"
+    ],
+    "windows:1": [
+      "doorPack.master",
+      "doorPack.rockers",
+      "doorPack.motor",
+      "doorPack.gear",
+      "doorPack.lift"
+    ],
+    "doorLocks:1": [
+      "doorPack.lock",
+      "doorPack.relay",
+      "doorPack.actuator"
+    ],
+    "mirrorDrive:1": [
+      "doorPack.mirror",
+      "doorPack.tilt"
+    ],
+    "aerial:1": [
+      "accessory.drive"
+    ],
+    "frameEarth:1": [
+      "earth.frameBond"
+    ],
     "cranking:0": [
       "startControl.plug12",
       "battery.feed"
@@ -464,6 +649,1224 @@
     ]
   },
   "checks": {
+    "beam": {
+      "name": "Beam alignment and seating",
+      "setting": "power",
+      "tool": "Beam setter",
+      "observe": "Compare mounting tabs, seating and both adjustment axes with the matching front. Confirm traffic side and leveller reference position.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-24",
+          "pdfPage": 577
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-30",
+          "pdfPage": 583
+        }
+      ],
+      "requires": []
+    },
+    "optics": {
+      "name": "Single dark or dim headlamp",
+      "setting": "power",
+      "tool": "Lighting circuit report",
+      "observe": "Compare the two corners under the same beam command. Separate a weak source, heat-damaged socket, optical loss and a poor return.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-15",
+          "pdfPage": 568
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-22",
+          "pdfPage": 575
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-27",
+          "pdfPage": 580
+        }
+      ],
+      "requires": []
+    },
+    "beamMode": {
+      "name": "Head and flash requests",
+      "setting": "power",
+      "tool": "Matched switch table",
+      "observe": "Compare park, head, dip and flash states. Identify European relay versus direct selection and any daytime controller first.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-15",
+          "pdfPage": 568
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-16",
+          "pdfPage": 569
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-25",
+          "pdfPage": 578
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-27",
+          "pdfPage": 580
+        }
+      ],
+      "requires": []
+    },
+    "runningLight": {
+      "name": "Daytime control inputs",
+      "setting": "power",
+      "tool": "DRL control chart",
+      "observe": "Compare normal beam operation with the daytime-only fault. Verify markets and enable inputs on the fitted unit.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-16",
+          "pdfPage": 569
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-20",
+          "pdfPage": 573
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-28",
+          "pdfPage": 581
+        }
+      ],
+      "requires": [
+        "daylight:1"
+      ]
+    },
+    "heightMotor": {
+      "name": "Beam height control",
+      "setting": "power",
+      "tool": "Levelling chart",
+      "observe": "Compare motor response at both lamps with control position and lamp travel.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-17",
+          "pdfPage": 570
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-21",
+          "pdfPage": 574
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-30",
+          "pdfPage": 583
+        }
+      ],
+      "requires": [
+        "levelling:1"
+      ]
+    },
+    "rearFeed": {
+      "name": "Rear lamp interaction",
+      "setting": "power",
+      "tool": "Lighting diagram and load comparison",
+      "observe": "Observe park, brake, reverse and indicator separately. Interaction between filaments points to a common return or incorrect bulb.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-15",
+          "pdfPage": 568
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-22",
+          "pdfPage": 575
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-33",
+          "pdfPage": 586
+        }
+      ],
+      "requires": []
+    },
+    "stopInput": {
+      "name": "Pedal and reverse inputs",
+      "setting": "power",
+      "tool": "Switch identification",
+      "observe": "Compare brake switch output with both stop lamps. Identify manual reverse switch or automatic range switch and cruise contacts separately.",
+      "caution": "Do not drive with faulty stop lamps.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-33",
+          "pdfPage": 586
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-24",
+          "pdfPage": 68
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-28",
+          "pdfPage": 128
+        }
+      ],
+      "requires": []
+    },
+    "rearFog": {
+      "name": "Fog request and interlock",
+      "setting": "power",
+      "tool": "Rear fog diagram",
+      "observe": "Compare fog switch and indicator with permitted lighting states on the fitted market circuit.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-18",
+          "pdfPage": 571
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-29",
+          "pdfPage": 582
+        }
+      ],
+      "requires": [
+        "foglamp:1"
+      ]
+    },
+    "interiorLamp": {
+      "name": "Entry and courtesy response",
+      "setting": "power",
+      "tool": "Door state record",
+      "observe": "Compare local ON with door mode. Separate an individual jamb switch from delay control by comparing all doors.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-19",
+          "pdfPage": 572
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-32",
+          "pdfPage": 585
+        }
+      ],
+      "requires": []
+    },
+    "column": {
+      "name": "Switch retention and contact states",
+      "setting": "power",
+      "tool": "Column connector chart",
+      "observe": "Check switch type, displaced terminals and detent response before comparing each request with its switch table.",
+      "caution": "Qualified service only around steering restraints. Never probe airbag circuits.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-25",
+          "pdfPage": 578
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-26",
+          "pdfPage": 579
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-27",
+          "pdfPage": 580
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-41",
+          "pdfPage": 594
+        }
+      ],
+      "requires": []
+    },
+    "panelFeed": {
+      "name": "Instrument supply and illumination",
+      "setting": "power",
+      "tool": "Meter diagram and load comparison",
+      "observe": "Compare needles, telltales and backlighting separately. Check dimmer travel and confirmed shared feeds and returns.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-49",
+          "pdfPage": 602
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-50",
+          "pdfPage": 603
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-51",
+          "pdfPage": 604
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-53",
+          "pdfPage": 606
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-67",
+          "pdfPage": 620
+        }
+      ],
+      "requires": []
+    },
+    "speedHead": {
+      "name": "Speed and distance response",
+      "setting": "shop",
+      "tool": "Calibrated speedometer tester",
+      "observe": "Compare pointer and odometer together at a qualified test station. Confirm tyre size, drive and reference scale.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-55",
+          "pdfPage": 608
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-56",
+          "pdfPage": 609
+        }
+      ],
+      "requires": []
+    },
+    "pickupSignal": {
+      "name": "Diesel speed pickup resistance",
+      "setting": "power",
+      "tool": "Isolated pickup measurement",
+      "observe": "Compare the fitted diesel pickup and connector with the meter reference. A correct static result does not prove a clean running signal.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-56",
+          "pdfPage": 609
+        }
+      ],
+      "requires": [
+        "cluster:0",
+        "engine:0"
+      ]
+    },
+    "tempDial": {
+      "name": "Temperature sender and receiver",
+      "setting": "power",
+      "tool": "Matched sender and receiver charts",
+      "observe": "Compare independent engine temperature to the indicated temperature. Identify the correct receiver and separate gauge and HVAC senders.",
+      "caution": "Stop for suspected overheating.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-60",
+          "pdfPage": 613
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-61",
+          "pdfPage": 614
+        }
+      ],
+      "requires": []
+    },
+    "oilDial": {
+      "name": "Oil gauge receiver resistance",
+      "setting": "power",
+      "tool": "Isolated gauge measurement",
+      "observe": "Use the gauge receiver row only after confirming the gauge and sender. A warning switch is a separate circuit.",
+      "caution": "Stop the engine on a pressure warning. Verify actual pressure professionally.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-62",
+          "pdfPage": 615
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-61",
+          "pdfPage": 614
+        }
+      ],
+      "requires": [
+        "oilDisplay:0"
+      ]
+    },
+    "boostLamp": {
+      "name": "Turbo indicators and switches",
+      "setting": "power",
+      "tool": "Matched indicator chart",
+      "observe": "Separate the two pressure switch signals from the LED drive circuit. Confirm actual boost independently.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-67",
+          "pdfPage": 620
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-68",
+          "pdfPage": 621
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "wipeCommand": {
+      "name": "Wipe speeds and park position",
+      "setting": "power",
+      "tool": "Wiper switch and motor charts",
+      "observe": "Compare low, high, intermittent and final park behaviour. A working motor can still have a failed park contact.",
+      "caution": "Keep clear of arms and linkages. They can move after switch-off.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-38",
+          "pdfPage": 591
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-41",
+          "pdfPage": 594
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-42",
+          "pdfPage": 595
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-44",
+          "pdfPage": 597
+        }
+      ],
+      "requires": []
+    },
+    "washFlow": {
+      "name": "Washer delivery and sweep",
+      "setting": "power",
+      "tool": "Washer observation",
+      "observe": "Separate pump sound from delivery. Inspect fluid supply, pinched tubing, jets and lost motion at arm pivots.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-36",
+          "pdfPage": 589
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-40",
+          "pdfPage": 593
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-46",
+          "pdfPage": 599
+        }
+      ],
+      "requires": []
+    },
+    "rearDelay": {
+      "name": "Lift-up rear interval relay",
+      "setting": "power",
+      "tool": "Rear relay timing report",
+      "observe": "Compare the lift-up intermittent relay transition with the prescribed bench chart. Exclude swing-door motors.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-43",
+          "pdfPage": 596
+        }
+      ],
+      "requires": [
+        "taildoor:0"
+      ]
+    },
+    "swingPark": {
+      "name": "Swing-door motor sequence",
+      "setting": "power",
+      "tool": "Left and right motor charts",
+      "observe": "Identify door side and compare operation and park against the corresponding circuit.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-39",
+          "pdfPage": 592
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-43",
+          "pdfPage": 596
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-44",
+          "pdfPage": 597
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-46",
+          "pdfPage": 599
+        }
+      ],
+      "requires": [
+        "taildoor:1"
+      ]
+    },
+    "fanSupply": {
+      "name": "Blower supply and wheel drag",
+      "setting": "climateWork",
+      "tool": "Blower circuit report",
+      "observe": "Compare supply under load and motor response at all speeds. Inspect inlet restriction and wheel rub with power isolated.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-4",
+          "pdfPage": 875
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-70",
+          "pdfPage": 941
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-73",
+          "pdfPage": 944
+        }
+      ],
+      "requires": []
+    },
+    "fanSteps": {
+      "name": "Resistor continuity by speed",
+      "setting": "climateWork",
+      "tool": "Isolated resistor chart",
+      "observe": "Compare each resistor path with the installed front pack. Separate a burnt plug from a failed winding.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-71",
+          "pdfPage": 942
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-73",
+          "pdfPage": 944
+        }
+      ],
+      "requires": [
+        "fanType:0"
+      ]
+    },
+    "fanPower": {
+      "name": "Electronic blower regulation",
+      "setting": "climateWork",
+      "tool": "Controller chart",
+      "observe": "Confirm demand, transistor control and high-speed relay response with the matching equipment.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-72",
+          "pdfPage": 943
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-73",
+          "pdfPage": 944
+        }
+      ],
+      "requires": [
+        "fanType:1"
+      ]
+    },
+    "airDoors": {
+      "name": "Outlet and inlet travel",
+      "setting": "climateWork",
+      "tool": "Flap position chart",
+      "observe": "Compare fresh and recirculated flow at each outlet. Distinguish blocked intake, limited flap stroke and a disconnected duct.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-15",
+          "pdfPage": 886
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-57",
+          "pdfPage": 928
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-69",
+          "pdfPage": 940
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-70",
+          "pdfPage": 941
+        }
+      ],
+      "requires": []
+    },
+    "waterFlow": {
+      "name": "Coolant heat transfer",
+      "setting": "climateWork",
+      "tool": "Temperature comparison",
+      "observe": "Check for low coolant when cold. Compare heater inlet and outlet temperature with valve position and airflow.",
+      "caution": "Never open a hot cooling system.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-4",
+          "pdfPage": 875
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-15",
+          "pdfPage": 886
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-58",
+          "pdfPage": 929
+        }
+      ],
+      "requires": []
+    },
+    "cableStroke": {
+      "name": "Lever cable travel",
+      "setting": "climateWork",
+      "tool": "Lever alignment reference",
+      "observe": "Compare cable sheath retention and end travel at the air mix damper and water valve.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-57",
+          "pdfPage": 928
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-58",
+          "pdfPage": 929
+        }
+      ],
+      "requires": [
+        "climatePanel:0"
+      ]
+    },
+    "servoStroke": {
+      "name": "Servo and control request",
+      "setting": "climateWork",
+      "tool": "Control position chart",
+      "observe": "Compare selected mode with actuator response and feedback. Do not force stalled gears.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-59",
+          "pdfPage": 930
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-69",
+          "pdfPage": 940
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-70",
+          "pdfPage": 941
+        }
+      ],
+      "requires": [
+        "climatePanel:1"
+      ]
+    },
+    "backHeat": {
+      "name": "Rear heater operation",
+      "setting": "climateWork",
+      "tool": "Rear heater chart",
+      "observe": "Compare rear heat and fan speeds separately. Verify the heater relay, core flow and local fan circuit.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-67",
+          "pdfPage": 938
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-70",
+          "pdfPage": 941
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-71",
+          "pdfPage": 942
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-73",
+          "pdfPage": 944
+        }
+      ],
+      "requires": [
+        "rearHeat:1"
+      ]
+    },
+    "condense": {
+      "name": "Condenser airflow and liquid line",
+      "setting": "climateWork",
+      "tool": "A/C performance report",
+      "observe": "Compare stationary and moving cooling, fin obstruction, fan demand and line condition. Verify the system label and conversion history.",
+      "caution": "Do not diagnose charge from sight glass appearance alone.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-21",
+          "pdfPage": 892
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-26",
+          "pdfPage": 897
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-42",
+          "pdfPage": 913
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-43",
+          "pdfPage": 914
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-71",
+          "pdfPage": 942
+        }
+      ],
+      "requires": []
+    },
+    "evapFlow": {
+      "name": "Evaporator, drain and metering",
+      "setting": "climateWork",
+      "tool": "Temperature and airflow record",
+      "observe": "Distinguish icing, blocked drain and airflow restriction from a metering issue. Compare sensor response with the temperature chart.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-45",
+          "pdfPage": 916
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-46",
+          "pdfPage": 917
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-52",
+          "pdfPage": 923
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-54",
+          "pdfPage": 925
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-55",
+          "pdfPage": 926
+        }
+      ],
+      "requires": []
+    },
+    "backCool": {
+      "name": "Dual A/C rear branch",
+      "setting": "climateWork",
+      "tool": "Dual A/C chart",
+      "observe": "Compare front and rear airflow first. Check rear control, magnetic valve request and metering independently.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-8",
+          "pdfPage": 879
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-12",
+          "pdfPage": 883
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-48",
+          "pdfPage": 919
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-66",
+          "pdfPage": 937
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-70",
+          "pdfPage": 941
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-75",
+          "pdfPage": 946
+        }
+      ],
+      "requires": [
+        "rearCool:1"
+      ]
+    },
+    "clutchDrive": {
+      "name": "Compressor drive and clutch",
+      "setting": "climateWork",
+      "tool": "Drive inspection report",
+      "observe": "Distinguish free pulley noise from engagement noise. Confirm drive condition, coil request and matching clutch clearance chart.",
+      "caution": "Confirm the installed compressor before interpreting the shim specification.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-25",
+          "pdfPage": 896
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-28",
+          "pdfPage": 899
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-40",
+          "pdfPage": 911
+        }
+      ],
+      "requires": []
+    },
+    "pumpAC": {
+      "name": "Compressor sealing and delivery",
+      "setting": "climateWork",
+      "tool": "Qualified performance test",
+      "observe": "Inspect for leak evidence and abnormal noise. Confirm shaft drive and professionally measured performance before suspecting internal valves.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-28",
+          "pdfPage": 899
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-35",
+          "pdfPage": 906
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-37",
+          "pdfPage": 908
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-41",
+          "pdfPage": 912
+        }
+      ],
+      "requires": []
+    },
+    "acEnable": {
+      "name": "Cooling request and protective cutouts",
+      "setting": "climateWork",
+      "tool": "Matching amplifier chart",
+      "observe": "Separate a missing request from an intentional pressure, temperature or evaporator cutout. Confirm relay input and output before suspecting the clutch.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-5",
+          "pdfPage": 876
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-10",
+          "pdfPage": 881
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-55",
+          "pdfPage": 926
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-68",
+          "pdfPage": 939
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-74",
+          "pdfPage": 945
+        }
+      ],
+      "requires": []
+    },
+    "roomSense": {
+      "name": "Room sensor resistance",
+      "setting": "climateWork",
+      "tool": "Sensor and thermometer",
+      "observe": "Compare the isolated sensor at the reference temperature. Check cabin sampling airflow separately.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-75",
+          "pdfPage": 946
+        }
+      ],
+      "requires": [
+        "climatePanel:1"
+      ]
+    },
+    "outsideSense": {
+      "name": "Ambient sensor resistance",
+      "setting": "climateWork",
+      "tool": "Sensor and thermometer",
+      "observe": "Allow the sensor to stabilise away from engine heat. Check solar sensor response separately.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-76",
+          "pdfPage": 947
+        }
+      ],
+      "requires": [
+        "climatePanel:1"
+      ]
+    },
+    "audioFeed": {
+      "name": "Accessory and memory supplies",
+      "setting": "power",
+      "tool": "Audio circuit chart",
+      "observe": "Compare key-dependent operation, clock retention and radio memory. Check aftermarket joins and correct security information before disconnecting power.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-129",
+          "pdfPage": 682
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-130",
+          "pdfPage": 683
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-137",
+          "pdfPage": 690
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-162",
+          "pdfPage": 715
+        }
+      ],
+      "requires": []
+    },
+    "radioPath": {
+      "name": "Reception and speaker isolation",
+      "setting": "power",
+      "tool": "Audio troubleshooting chart",
+      "observe": "Compare one channel with all channels and radio with another source. Inspect the coax, mast movement and interference sources.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-137",
+          "pdfPage": 690
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-157",
+          "pdfPage": 710
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-158",
+          "pdfPage": 711
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-160",
+          "pdfPage": 713
+        }
+      ],
+      "requires": []
+    },
+    "gridTime": {
+      "name": "Defogger timer interval",
+      "setting": "power",
+      "tool": "Timed switch test report",
+      "observe": "Compare the matched timer interval with the indicator and actual glass heating. Exclude untimed controls.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-71",
+          "pdfPage": 624
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-72",
+          "pdfPage": 625
+        }
+      ],
+      "requires": [
+        "glassHeat:1"
+      ]
+    },
+    "gridPath": {
+      "name": "Glass heater line continuity",
+      "setting": "power",
+      "tool": "Non-damaging grid inspection",
+      "observe": "Compare cold strips to adjacent warm strips and both bus connections. Avoid sharp probes on the printed grid.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-73",
+          "pdfPage": 626
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-74",
+          "pdfPage": 627
+        }
+      ],
+      "requires": [
+        "glassHeat:1"
+      ]
+    },
+    "doorWire": {
+      "name": "Door flex and switch inputs",
+      "setting": "power",
+      "tool": "Door circuit diagram",
+      "observe": "Compare adjacent functions as the door changes position. Inspect hinge wiring for damaged insulation and displaced terminals.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-5",
+          "pdfPage": 558
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-76",
+          "pdfPage": 629
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-84",
+          "pdfPage": 637
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-95",
+          "pdfPage": 648
+        }
+      ],
+      "requires": []
+    },
+    "glassLift": {
+      "name": "Power window running current",
+      "setting": "power",
+      "tool": "Motor current report",
+      "observe": "Compare normal downward travel with switch and guide condition. Exclude end stop current and confirm the correct master circuit.",
+      "caution": "Keep clear of moving glass. Do not stall or bypass motor protection.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-78",
+          "pdfPage": 631
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-79",
+          "pdfPage": 632
+        }
+      ],
+      "requires": [
+        "windows:1"
+      ]
+    },
+    "doorLock": {
+      "name": "Lock request and actuator",
+      "setting": "power",
+      "tool": "Lock circuit table",
+      "observe": "Compare local request, relay response and individual latch operation. Check mechanical binding separately.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-84",
+          "pdfPage": 637
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-86",
+          "pdfPage": 639
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-88",
+          "pdfPage": 641
+        }
+      ],
+      "requires": [
+        "doorLocks:1"
+      ]
+    },
+    "mirrorAxis": {
+      "name": "Mirror direction controls",
+      "setting": "power",
+      "tool": "Mirror switch chart",
+      "observe": "Compare selector and each axis on both sides before isolating a single actuator.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-95",
+          "pdfPage": 648
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-96",
+          "pdfPage": 649
+        }
+      ],
+      "requires": [
+        "mirrorDrive:1"
+      ]
+    },
+    "bodyBond": {
+      "name": "Battery, engine and body bonds",
+      "setting": "power",
+      "tool": "Loaded voltage drop report",
+      "observe": "Identify actual cables and all added bonds. Compare supply and return losses under the same normal load. The frame may be isolated from the body.",
+      "caution": "Do not add a temporary return or disconnect a running system.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-5",
+          "pdfPage": 558
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-6",
+          "pdfPage": 559
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-11",
+          "pdfPage": 564
+        }
+      ],
+      "requires": []
+    },
+    "groundJoint": {
+      "name": "Lug and conductor integrity",
+      "setting": "power",
+      "tool": "Visual inspection and loaded comparison",
+      "observe": "Look for a moving lug, corrosion, heat or broken strands. Localise loss to cable, crimp or contact patch before disturbing the joint.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-2",
+          "pdfPage": 555
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-5",
+          "pdfPage": 558
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-6",
+          "pdfPage": 559
+        }
+      ],
+      "requires": []
+    },
+    "sharedReturn": {
+      "name": "Common return versus common supply",
+      "setting": "power",
+      "tool": "Matched wiring diagram",
+      "observe": "Record which loads fail together. Compare the loaded return and its feed with a working circuit. Confirm the actual splice or ground point in the wiring diagram.",
+      "caution": "A shared symptom alone cannot establish a shared earth.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-5",
+          "pdfPage": 558
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-11",
+          "pdfPage": 564
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-15",
+          "pdfPage": 568
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-50",
+          "pdfPage": 603
+        }
+      ],
+      "requires": []
+    },
     "bankId": {
       "name": "Battery bank and voltage identification",
       "setting": "power",
@@ -10494,6 +11897,1046 @@
       "supports": "The engine turns normally but the stop circuit loses its supply.",
       "alternative": "Check fuel supply and air entry independently.",
       "pumpModes": []
+    },
+    {
+      "id": "aim-shift",
+      "name": "Beam displaced or unstable",
+      "parts": [
+        "headlamp.bucket",
+        "headlamp.pivot",
+        "headlamp.aim",
+        "headlamp.reflector",
+        "headlamp.clip",
+        "headlamp.bezel"
+      ],
+      "observations": [
+        "dim"
+      ],
+      "direct": [
+        "beam"
+      ],
+      "alternatives": [
+        "optics"
+      ],
+      "supports": "Pattern moves with a loose mounting point.",
+      "alternative": "Wrong bulb seating can shift a steady pattern.",
+      "pumpModes": []
+    },
+    {
+      "id": "lamp-loss",
+      "name": "One lamp weak or dark",
+      "parts": [
+        "headlamp.lamp",
+        "headlamp.boot",
+        "headlamp.plug",
+        "headlamp.seal",
+        "headlamp.aero",
+        "headlamp.inner",
+        "headlamp.outer",
+        "headlamp.reflector"
+      ],
+      "observations": [
+        "dim"
+      ],
+      "direct": [
+        "optics"
+      ],
+      "alternatives": [
+        "beamMode",
+        "sharedReturn"
+      ],
+      "supports": "Only one corner loses output under equal demand.",
+      "alternative": "Check both feed and return before replacing the source.",
+      "pumpModes": []
+    },
+    {
+      "id": "level-stall",
+      "name": "Levelling fails",
+      "parts": [
+        "headlamp.level",
+        "switchgear.level"
+      ],
+      "observations": [
+        "dim"
+      ],
+      "direct": [
+        "heightMotor"
+      ],
+      "alternatives": [
+        "beam"
+      ],
+      "supports": "Control changes but the actuator does not respond.",
+      "alternative": "Binding hardware can limit travel.",
+      "pumpModes": []
+    },
+    {
+      "id": "beam-path",
+      "name": "Beam command lost",
+      "parts": [
+        "switchgear.light",
+        "switchgear.dip",
+        "switchgear.relay",
+        "switchgear.dimmer",
+        "switchgear.plug"
+      ],
+      "observations": [
+        "dim"
+      ],
+      "direct": [
+        "beamMode"
+      ],
+      "alternatives": [
+        "optics",
+        "column"
+      ],
+      "supports": "Both sides lose the same requested mode.",
+      "alternative": "A shared fuse or return can mimic the switch.",
+      "pumpModes": []
+    },
+    {
+      "id": "day-path",
+      "name": "Daytime lights inactive",
+      "parts": [
+        "switchgear.drl"
+      ],
+      "observations": [
+        "dim"
+      ],
+      "direct": [
+        "runningLight"
+      ],
+      "alternatives": [
+        "beamMode"
+      ],
+      "supports": "Normal beams work and daytime enable is present.",
+      "alternative": "Verify equipment and market.",
+      "pumpModes": []
+    },
+    {
+      "id": "stalk-loss",
+      "name": "Stalk or column contact intermittent",
+      "parts": [
+        "switchgear.frame",
+        "switchgear.light",
+        "switchgear.cam",
+        "switchgear.dip",
+        "switchgear.turn",
+        "switchgear.horn",
+        "switchgear.wipe",
+        "switchgear.plug",
+        "switchgear.direct"
+      ],
+      "observations": [
+        "intermittent"
+      ],
+      "direct": [
+        "column"
+      ],
+      "alternatives": [
+        "pinTest"
+      ],
+      "supports": "One detent consistently loses its request.",
+      "alternative": "Harness movement can disturb a loose contact.",
+      "pumpModes": []
+    },
+    {
+      "id": "rear-loss",
+      "name": "Rear lamps interact or fail",
+      "parts": [
+        "bodyLamps.housing",
+        "bodyLamps.gasket",
+        "bodyLamps.divider",
+        "bodyLamps.lens",
+        "bodyLamps.carrier",
+        "bodyLamps.tail",
+        "bodyLamps.turn",
+        "bodyLamps.plug",
+        "switchgear.tail"
+      ],
+      "observations": [
+        "dim",
+        "intermittent"
+      ],
+      "direct": [
+        "rearFeed"
+      ],
+      "alternatives": [
+        "sharedReturn",
+        "column"
+      ],
+      "supports": "Another function changes intensity with the brake lamps.",
+      "alternative": "Check bulb type and moisture.",
+      "pumpModes": []
+    },
+    {
+      "id": "stop-lamp-loss",
+      "name": "Stop or reverse signal absent",
+      "parts": [
+        "bodyLamps.stop",
+        "bodyLamps.reverse",
+        "pedal.switch"
+      ],
+      "observations": [
+        "dim"
+      ],
+      "direct": [
+        "stopInput",
+        "rearFeed"
+      ],
+      "alternatives": [
+        "sharedReturn"
+      ],
+      "supports": "Both corners miss the same command.",
+      "alternative": "One failed corner points to the local holder.",
+      "pumpModes": []
+    },
+    {
+      "id": "fog-path",
+      "name": "Rear fog unavailable",
+      "parts": [
+        "bodyLamps.fog",
+        "switchgear.fog"
+      ],
+      "observations": [
+        "dim"
+      ],
+      "direct": [
+        "rearFog"
+      ],
+      "alternatives": [
+        "rearFeed"
+      ],
+      "supports": "Correct enabling lamps work but fog request fails.",
+      "alternative": "Confirm the installed interlock.",
+      "pumpModes": []
+    },
+    {
+      "id": "entry-path",
+      "name": "Courtesy light stays on or dark",
+      "parts": [
+        "bodyLamps.timer",
+        "bodyLamps.courtesy",
+        "doorPack.pin"
+      ],
+      "observations": [
+        "intermittent"
+      ],
+      "direct": [
+        "interiorLamp"
+      ],
+      "alternatives": [
+        "doorWire"
+      ],
+      "supports": "One door gives a different response.",
+      "alternative": "Check the bulb and local override.",
+      "pumpModes": []
+    },
+    {
+      "id": "panel-loss",
+      "name": "Dark or erratic instrument pack",
+      "parts": [
+        "meters.case",
+        "meters.board",
+        "meters.sockets",
+        "meters.warning",
+        "meters.bulbs",
+        "meters.rheostat",
+        "meters.mask",
+        "meters.lens",
+        "meters.blank"
+      ],
+      "observations": [
+        "reading",
+        "dim"
+      ],
+      "direct": [
+        "panelFeed"
+      ],
+      "alternatives": [
+        "sharedReturn"
+      ],
+      "supports": "Several instruments fail together.",
+      "alternative": "Backlighting has its own control.",
+      "pumpModes": []
+    },
+    {
+      "id": "speed-loss",
+      "name": "Speed or distance erratic",
+      "parts": [
+        "meters.speed",
+        "meters.odo"
+      ],
+      "observations": [
+        "reading"
+      ],
+      "direct": [
+        "speedHead"
+      ],
+      "alternatives": [
+        "panelFeed"
+      ],
+      "supports": "Both distance and speed fail together.",
+      "alternative": "A pointer fault can leave distance correct.",
+      "pumpModes": []
+    },
+    {
+      "id": "tach-loss",
+      "name": "Diesel tachometer drops out",
+      "parts": [
+        "meters.tach",
+        "meters.pickup"
+      ],
+      "observations": [
+        "reading"
+      ],
+      "direct": [
+        "pickupSignal"
+      ],
+      "alternatives": [
+        "panelFeed"
+      ],
+      "supports": "Speed reference is steady while the indication fails.",
+      "alternative": "Verify connector and meter supply.",
+      "pumpModes": []
+    },
+    {
+      "id": "level-loss",
+      "name": "Fuel indication disagrees with level",
+      "parts": [
+        "meters.fuel"
+      ],
+      "observations": [
+        "reading"
+      ],
+      "direct": [
+        "mainLevel",
+        "mainMeter"
+      ],
+      "alternatives": [
+        "panelFeed"
+      ],
+      "supports": "Gauge disagrees with a known float response.",
+      "alternative": "Confirm the selected tank.",
+      "pumpModes": []
+    },
+    {
+      "id": "temp-loss",
+      "name": "Coolant indication suspect",
+      "parts": [
+        "meters.temp",
+        "meters.sender"
+      ],
+      "observations": [
+        "reading"
+      ],
+      "direct": [
+        "tempDial"
+      ],
+      "alternatives": [
+        "panelFeed"
+      ],
+      "supports": "Independent temperature differs from the gauge.",
+      "alternative": "Treat overheating as real until excluded.",
+      "pumpModes": []
+    },
+    {
+      "id": "pressure-loss",
+      "name": "Oil gauge indication suspect",
+      "parts": [
+        "meters.pressure"
+      ],
+      "observations": [
+        "reading"
+      ],
+      "direct": [
+        "oilDial"
+      ],
+      "alternatives": [
+        "oilPressure"
+      ],
+      "supports": "Mechanical pressure is verified while indication is wrong.",
+      "alternative": "Actual pressure loss takes priority.",
+      "pumpModes": []
+    },
+    {
+      "id": "boost-display",
+      "name": "Turbo indication absent",
+      "parts": [
+        "meters.boost",
+        "meters.switches"
+      ],
+      "observations": [
+        "reading"
+      ],
+      "direct": [
+        "boostLamp"
+      ],
+      "alternatives": [
+        "panelFeed"
+      ],
+      "supports": "Pressure is present but indication is absent.",
+      "alternative": "Check the signal hose first.",
+      "pumpModes": []
+    },
+    {
+      "id": "park-loss",
+      "name": "Slow wipe or incorrect rest position",
+      "parts": [
+        "wash.relay",
+        "wash.motor",
+        "wash.worm",
+        "wash.wheel",
+        "wash.park",
+        "wash.cover",
+        "wash.crank",
+        "wash.links",
+        "wash.pivots",
+        "wash.arms"
+      ],
+      "observations": [
+        "wipeFault"
+      ],
+      "direct": [
+        "wipeCommand"
+      ],
+      "alternatives": [
+        "column",
+        "sharedReturn"
+      ],
+      "supports": "Motor runs but stops mid-screen.",
+      "alternative": "Free play or drag can imitate electrical failure.",
+      "pumpModes": []
+    },
+    {
+      "id": "jet-loss",
+      "name": "No washer delivery",
+      "parts": [
+        "wash.bottle",
+        "wash.pump",
+        "wash.jets"
+      ],
+      "observations": [
+        "wipeFault"
+      ],
+      "direct": [
+        "washFlow"
+      ],
+      "alternatives": [
+        "column"
+      ],
+      "supports": "Pump sounds but spray is absent.",
+      "alternative": "Verify fluid and hose integrity.",
+      "pumpModes": []
+    },
+    {
+      "id": "lift-delay",
+      "name": "Lift-up rear interval missing",
+      "parts": [
+        "wash.rear"
+      ],
+      "observations": [
+        "wipeFault"
+      ],
+      "direct": [
+        "rearDelay"
+      ],
+      "alternatives": [
+        "wipeCommand"
+      ],
+      "supports": "Continuous wipe works without the expected interval.",
+      "alternative": "Confirm the tailgate type.",
+      "pumpModes": []
+    },
+    {
+      "id": "swing-stop",
+      "name": "One swing-door blade parks incorrectly",
+      "parts": [
+        "wash.left",
+        "wash.right"
+      ],
+      "observations": [
+        "wipeFault"
+      ],
+      "direct": [
+        "swingPark"
+      ],
+      "alternatives": [
+        "doorWire"
+      ],
+      "supports": "One side behaves differently on a matched command.",
+      "alternative": "Compare linkage position and park feedback.",
+      "pumpModes": []
+    },
+    {
+      "id": "fan-loss",
+      "name": "Front fan weak or stopped",
+      "parts": [
+        "blower.shell",
+        "blower.door",
+        "blower.inlet",
+        "blower.relay",
+        "blower.motor",
+        "blower.cap",
+        "blower.shaft",
+        "blower.wheel",
+        "blower.nut",
+        "blower.socket"
+      ],
+      "observations": [
+        "noAir"
+      ],
+      "direct": [
+        "fanSupply",
+        "airDoors"
+      ],
+      "alternatives": [
+        "sharedReturn"
+      ],
+      "supports": "Airflow drops on all speeds.",
+      "alternative": "An obstructed inlet can mimic a weak motor.",
+      "pumpModes": []
+    },
+    {
+      "id": "step-loss",
+      "name": "Only some fan speeds work",
+      "parts": [
+        "blower.resistor",
+        "climate.speed"
+      ],
+      "observations": [
+        "noAir"
+      ],
+      "direct": [
+        "fanSteps"
+      ],
+      "alternatives": [
+        "fanSupply"
+      ],
+      "supports": "A particular speed path is open.",
+      "alternative": "Check switch contacts and connector heat.",
+      "pumpModes": []
+    },
+    {
+      "id": "fan-regulation",
+      "name": "Fan ignores electronic demand",
+      "parts": [
+        "blower.transistor",
+        "climate.speed"
+      ],
+      "observations": [
+        "noAir"
+      ],
+      "direct": [
+        "fanPower"
+      ],
+      "alternatives": [
+        "fanSupply"
+      ],
+      "supports": "Demand varies but motor drive does not.",
+      "alternative": "A stuck high relay can override the controller.",
+      "pumpModes": []
+    },
+    {
+      "id": "outlet-loss",
+      "name": "Air sent to wrong outlet",
+      "parts": [
+        "heater.case",
+        "heater.mix",
+        "heater.mode",
+        "heater.vent",
+        "heater.screen"
+      ],
+      "observations": [
+        "noAir"
+      ],
+      "direct": [
+        "airDoors"
+      ],
+      "alternatives": [
+        "fanSupply"
+      ],
+      "supports": "Airflow is strong at unintended vents.",
+      "alternative": "Compare flap movement with the dashboard command.",
+      "pumpModes": []
+    },
+    {
+      "id": "heat-loss",
+      "name": "Air remains cold",
+      "parts": [
+        "heater.valve",
+        "heater.feed",
+        "heater.core",
+        "heater.return",
+        "heater.mix"
+      ],
+      "observations": [
+        "noHeat"
+      ],
+      "direct": [
+        "waterFlow"
+      ],
+      "alternatives": [
+        "airDoors"
+      ],
+      "supports": "Hot coolant reaches the valve but transfer is poor.",
+      "alternative": "Check engine temperature and flap travel.",
+      "pumpModes": []
+    },
+    {
+      "id": "rear-heat",
+      "name": "No rear heat",
+      "parts": [
+        "heater.rear",
+        "heater.fan"
+      ],
+      "observations": [
+        "noHeat"
+      ],
+      "direct": [
+        "backHeat"
+      ],
+      "alternatives": [
+        "waterFlow"
+      ],
+      "supports": "Front heat works while rear discharge stays cold.",
+      "alternative": "Separate a stopped fan from a cold core.",
+      "pumpModes": []
+    },
+    {
+      "id": "cable-bind",
+      "name": "Lever loses travel",
+      "parts": [
+        "climate.panel",
+        "climate.lever",
+        "climate.cable"
+      ],
+      "observations": [
+        "noHeat"
+      ],
+      "direct": [
+        "cableStroke"
+      ],
+      "alternatives": [
+        "airDoors"
+      ],
+      "supports": "Sheath shifts before the flap responds.",
+      "alternative": "Check for a seized valve.",
+      "pumpModes": []
+    },
+    {
+      "id": "servo-bind",
+      "name": "Flap does not follow panel",
+      "parts": [
+        "climate.panel",
+        "climate.keys",
+        "climate.servo"
+      ],
+      "observations": [
+        "noHeat",
+        "noAir"
+      ],
+      "direct": [
+        "servoStroke"
+      ],
+      "alternatives": [
+        "airDoors"
+      ],
+      "supports": "Command changes without corresponding movement.",
+      "alternative": "Feedback or mechanical binding may be responsible.",
+      "pumpModes": []
+    },
+    {
+      "id": "cond-loss",
+      "name": "Cooling fades at low speed",
+      "parts": [
+        "cooler.hot",
+        "cooler.condenser",
+        "cooler.fan",
+        "cooler.receiver",
+        "cooler.glass",
+        "cooler.liquid"
+      ],
+      "observations": [
+        "noCool"
+      ],
+      "direct": [
+        "condense"
+      ],
+      "alternatives": [
+        "acEnable"
+      ],
+      "supports": "Cooling improves with road airflow.",
+      "alternative": "Charge and compressor condition require independent checks.",
+      "pumpModes": []
+    },
+    {
+      "id": "evap-loss",
+      "name": "Cooling fades or water enters cabin",
+      "parts": [
+        "cooler.valve",
+        "cooler.evap",
+        "cooler.probe",
+        "cooler.pan",
+        "cooler.suction"
+      ],
+      "observations": [
+        "noCool",
+        "noAir"
+      ],
+      "direct": [
+        "evapFlow"
+      ],
+      "alternatives": [
+        "airDoors"
+      ],
+      "supports": "Frost or standing water accompanies the symptom.",
+      "alternative": "Inspect drain and airflow first.",
+      "pumpModes": []
+    },
+    {
+      "id": "dual-loss",
+      "name": "Rear cooling lost",
+      "parts": [
+        "cooler.solenoid",
+        "cooler.rearValve",
+        "cooler.rear",
+        "cooler.fanRear",
+        "climate.rear"
+      ],
+      "observations": [
+        "noCool"
+      ],
+      "direct": [
+        "backCool"
+      ],
+      "alternatives": [
+        "evapFlow"
+      ],
+      "supports": "Front cooling works with no rear effect.",
+      "alternative": "Separate local fan loss from a closed valve.",
+      "pumpModes": []
+    },
+    {
+      "id": "ac-coupling",
+      "name": "Clutch slip or pulley noise",
+      "parts": [
+        "compressor.belt",
+        "compressor.rotor",
+        "compressor.bearing",
+        "compressor.coil",
+        "compressor.plate",
+        "compressor.shims",
+        "compressor.bolt",
+        "compressor.shaft"
+      ],
+      "observations": [
+        "noCool"
+      ],
+      "direct": [
+        "clutchDrive"
+      ],
+      "alternatives": [
+        "acEnable"
+      ],
+      "supports": "Drive and request are present without reliable coupling.",
+      "alternative": "Protection may be inhibiting engagement.",
+      "pumpModes": []
+    },
+    {
+      "id": "ac-delivery",
+      "name": "Compressor leakage or low delivery",
+      "parts": [
+        "compressor.shaft",
+        "compressor.seal",
+        "compressor.body",
+        "compressor.reed",
+        "compressor.head"
+      ],
+      "observations": [
+        "noCool"
+      ],
+      "direct": [
+        "pumpAC"
+      ],
+      "alternatives": [
+        "condense",
+        "clutchDrive"
+      ],
+      "supports": "Professional testing confirms weak compression under correct conditions.",
+      "alternative": "Check airflow and system identity first.",
+      "pumpModes": []
+    },
+    {
+      "id": "ac-inhibit",
+      "name": "Compressor request inhibited",
+      "parts": [
+        "climate.ac",
+        "climate.amp",
+        "climate.pressure",
+        "climate.cut",
+        "climate.relay"
+      ],
+      "observations": [
+        "noCool"
+      ],
+      "direct": [
+        "acEnable"
+      ],
+      "alternatives": [
+        "clutchDrive"
+      ],
+      "supports": "A protection input prevents relay operation.",
+      "alternative": "Correct the cause before judging the switch.",
+      "pumpModes": []
+    },
+    {
+      "id": "climate-sense",
+      "name": "Automatic temperature hunts",
+      "parts": [
+        "climate.room",
+        "climate.ambient",
+        "climate.sun"
+      ],
+      "observations": [
+        "noHeat",
+        "noCool"
+      ],
+      "direct": [
+        "roomSense",
+        "outsideSense"
+      ],
+      "alternatives": [
+        "servoStroke"
+      ],
+      "supports": "One sensor disagrees with independent temperature.",
+      "alternative": "Check sampling airflow and solar load.",
+      "pumpModes": []
+    },
+    {
+      "id": "memory-loss",
+      "name": "Clock resets or audio loses memory",
+      "parts": [
+        "accessory.acc",
+        "accessory.memory",
+        "accessory.radio",
+        "accessory.face",
+        "accessory.clock"
+      ],
+      "observations": [
+        "accessLoss"
+      ],
+      "direct": [
+        "audioFeed"
+      ],
+      "alternatives": [
+        "sharedReturn"
+      ],
+      "supports": "Retention fails while switched power works.",
+      "alternative": "Check accessory modifications.",
+      "pumpModes": []
+    },
+    {
+      "id": "audio-loss",
+      "name": "Poor reception or silent channel",
+      "parts": [
+        "accessory.radio",
+        "accessory.cone",
+        "accessory.coax",
+        "accessory.mast",
+        "accessory.drive"
+      ],
+      "observations": [
+        "accessLoss"
+      ],
+      "direct": [
+        "radioPath"
+      ],
+      "alternatives": [
+        "audioFeed"
+      ],
+      "supports": "Only radio reception or a single channel is affected.",
+      "alternative": "Check the selected source before condemning the head.",
+      "pumpModes": []
+    },
+    {
+      "id": "demist-loss",
+      "name": "Rear glass clears slowly or in stripes",
+      "parts": [
+        "accessory.timer",
+        "accessory.tabs",
+        "accessory.grid"
+      ],
+      "observations": [
+        "accessLoss"
+      ],
+      "direct": [
+        "gridTime",
+        "gridPath"
+      ],
+      "alternatives": [
+        "sharedReturn"
+      ],
+      "supports": "One strip remains cold while adjacent lines clear.",
+      "alternative": "Whole-glass failure suggests feed, timer or return.",
+      "pumpModes": []
+    },
+    {
+      "id": "flex-loss",
+      "name": "Multiple door functions intermittent",
+      "parts": [
+        "doorPack.loom",
+        "doorPack.pin"
+      ],
+      "observations": [
+        "intermittent",
+        "accessLoss"
+      ],
+      "direct": [
+        "doorWire"
+      ],
+      "alternatives": [
+        "sharedReturn"
+      ],
+      "supports": "Door angle changes several symptoms.",
+      "alternative": "Individual switch faults can coexist.",
+      "pumpModes": []
+    },
+    {
+      "id": "lift-loss",
+      "name": "Door glass slow or stopped",
+      "parts": [
+        "doorPack.master",
+        "doorPack.rockers",
+        "doorPack.motor",
+        "doorPack.gear",
+        "doorPack.lift"
+      ],
+      "observations": [
+        "accessLoss"
+      ],
+      "direct": [
+        "glassLift"
+      ],
+      "alternatives": [
+        "doorWire"
+      ],
+      "supports": "Running current and movement differ from a normal window.",
+      "alternative": "Check guides and lockout before blaming the motor.",
+      "pumpModes": []
+    },
+    {
+      "id": "latch-loss",
+      "name": "Power locking incomplete",
+      "parts": [
+        "doorPack.lock",
+        "doorPack.relay",
+        "doorPack.actuator"
+      ],
+      "observations": [
+        "accessLoss"
+      ],
+      "direct": [
+        "doorLock"
+      ],
+      "alternatives": [
+        "doorWire"
+      ],
+      "supports": "Other doors follow the same request.",
+      "alternative": "A stiff latch can block travel.",
+      "pumpModes": []
+    },
+    {
+      "id": "mirror-loss",
+      "name": "Mirror adjustment fails",
+      "parts": [
+        "doorPack.mirror",
+        "doorPack.tilt"
+      ],
+      "observations": [
+        "accessLoss"
+      ],
+      "direct": [
+        "mirrorAxis"
+      ],
+      "alternatives": [
+        "doorWire"
+      ],
+      "supports": "One direction fails on only one mirror.",
+      "alternative": "Compare direction switch and loom continuity.",
+      "pumpModes": []
+    },
+    {
+      "id": "body-loss",
+      "name": "Unstable engine or body reference",
+      "parts": [
+        "earth.body",
+        "earth.rail",
+        "earth.strap",
+        "earth.frameBond"
+      ],
+      "observations": [
+        "intermittent",
+        "dim"
+      ],
+      "direct": [
+        "bodyBond"
+      ],
+      "alternatives": [
+        "returnPath"
+      ],
+      "supports": "Loss appears between confirmed bonding points under load.",
+      "alternative": "Frame isolation can be intentional.",
+      "pumpModes": []
+    },
+    {
+      "id": "lug-loss",
+      "name": "Resistive earth termination",
+      "parts": [
+        "earth.bolt",
+        "earth.washer",
+        "earth.lug",
+        "earth.crimp",
+        "earth.wire"
+      ],
+      "observations": [
+        "intermittent"
+      ],
+      "direct": [
+        "groundJoint"
+      ],
+      "alternatives": [
+        "bodyBond"
+      ],
+      "supports": "Loss localises across one termination.",
+      "alternative": "Visible corrosion alone does not establish a fault.",
+      "pumpModes": []
+    },
+    {
+      "id": "branch-loss",
+      "name": "Several loads interact",
+      "parts": [
+        "earth.front",
+        "earth.dash",
+        "earth.rear",
+        "earth.glass",
+        "earth.fan",
+        "earth.door"
+      ],
+      "observations": [
+        "intermittent",
+        "accessLoss",
+        "dim"
+      ],
+      "direct": [
+        "sharedReturn"
+      ],
+      "alternatives": [
+        "groundJoint",
+        "audioFeed"
+      ],
+      "supports": "A second load changes the first circuit and the measured return.",
+      "alternative": "Check common supplies and splices before assuming a shared stud.",
+      "pumpModes": []
     }
   ],
   "catalogue": {
@@ -10726,6 +13169,449 @@
     }
   ],
   "routes": [
+    {
+      "name": "Headlights · direct selection",
+      "parts": [
+        "switchgear.light",
+        "switchgear.dip",
+        "switchgear.direct",
+        "headlamp.plug",
+        "headlamp.lamp",
+        "headlamp.reflector"
+      ]
+    },
+    {
+      "name": "Headlights · dimmer relay",
+      "parts": [
+        "switchgear.light",
+        "switchgear.dip",
+        "switchgear.dimmer",
+        "headlamp.plug",
+        "headlamp.lamp"
+      ]
+    },
+    {
+      "name": "Daytime control",
+      "parts": [
+        "switchgear.drl",
+        "switchgear.relay",
+        "headlamp.plug",
+        "headlamp.lamp"
+      ]
+    },
+    {
+      "name": "Beam levelling",
+      "parts": [
+        "switchgear.level",
+        "headlamp.level",
+        "headlamp.reflector",
+        "headlamp.pivot"
+      ]
+    },
+    {
+      "name": "Tail lights",
+      "parts": [
+        "distribution.junction",
+        "switchgear.tail",
+        "bodyLamps.tail",
+        "bodyLamps.carrier",
+        "bodyLamps.plug",
+        "earth.rear",
+        "earth.body",
+        "battery.bond"
+      ]
+    },
+    {
+      "name": "Brake lights",
+      "parts": [
+        "pedal.switch",
+        "bodyLamps.stop",
+        "bodyLamps.carrier",
+        "bodyLamps.plug",
+        "earth.rear",
+        "earth.body",
+        "battery.bond"
+      ]
+    },
+    {
+      "name": "Rear fog",
+      "parts": [
+        "switchgear.tail",
+        "switchgear.fog",
+        "bodyLamps.fog"
+      ]
+    },
+    {
+      "name": "Door illumination",
+      "parts": [
+        "doorPack.pin",
+        "bodyLamps.timer",
+        "bodyLamps.courtesy"
+      ]
+    },
+    {
+      "name": "Panel illumination",
+      "parts": [
+        "distribution.junction",
+        "switchgear.tail",
+        "meters.rheostat",
+        "meters.bulbs",
+        "meters.board",
+        "earth.dash",
+        "harness.earth",
+        "battery.bond"
+      ]
+    },
+    {
+      "name": "Diesel engine speed",
+      "parts": [
+        "pump.body",
+        "meters.pickup",
+        "meters.tach",
+        "meters.board",
+        "earth.dash",
+        "harness.earth"
+      ]
+    },
+    {
+      "name": "Vehicle speed",
+      "parts": [
+        "transfer.speed",
+        "meters.speed",
+        "meters.odo"
+      ]
+    },
+    {
+      "name": "Fuel indication",
+      "parts": [
+        "tank.sender",
+        "meters.fuel",
+        "meters.board",
+        "earth.dash",
+        "harness.earth"
+      ]
+    },
+    {
+      "name": "Coolant indication",
+      "parts": [
+        "engine.head",
+        "meters.sender",
+        "meters.temp",
+        "meters.board",
+        "earth.dash",
+        "harness.earth"
+      ]
+    },
+    {
+      "name": "Oil indication",
+      "parts": [
+        "oil.sender",
+        "meters.pressure",
+        "meters.board",
+        "earth.dash",
+        "harness.earth"
+      ]
+    },
+    {
+      "name": "Turbo indication",
+      "parts": [
+        "turbo.elbow",
+        "meters.switches",
+        "meters.boost",
+        "meters.warning",
+        "meters.board",
+        "earth.dash"
+      ]
+    },
+    {
+      "name": "Front sweep",
+      "parts": [
+        "switchgear.wipe",
+        "wash.relay",
+        "wash.motor",
+        "wash.worm",
+        "wash.wheel",
+        "wash.crank",
+        "wash.links",
+        "wash.pivots",
+        "wash.arms"
+      ]
+    },
+    {
+      "name": "Wiper park",
+      "parts": [
+        "wash.wheel",
+        "wash.park",
+        "wash.motor"
+      ]
+    },
+    {
+      "name": "Washer spray",
+      "parts": [
+        "wash.bottle",
+        "wash.pump",
+        "wash.jets"
+      ]
+    },
+    {
+      "name": "Fan · stepped",
+      "parts": [
+        "climate.speed",
+        "blower.resistor",
+        "blower.motor",
+        "blower.shaft",
+        "blower.wheel",
+        "blower.shell"
+      ]
+    },
+    {
+      "name": "Fan · electronic",
+      "parts": [
+        "climate.speed",
+        "blower.transistor",
+        "blower.motor",
+        "blower.shaft",
+        "blower.wheel",
+        "blower.shell"
+      ]
+    },
+    {
+      "name": "Screen demist",
+      "parts": [
+        "blower.door",
+        "blower.inlet",
+        "blower.wheel",
+        "blower.shell",
+        "heater.case",
+        "heater.mix",
+        "heater.mode",
+        "heater.screen",
+        "cabin.glass"
+      ]
+    },
+    {
+      "name": "Heating loop",
+      "parts": [
+        "engine.head",
+        "heater.valve",
+        "heater.feed",
+        "heater.core",
+        "heater.return",
+        "radiator.inlet"
+      ]
+    },
+    {
+      "name": "Rear heater",
+      "parts": [
+        "heater.feed",
+        "heater.rear",
+        "heater.fan"
+      ]
+    },
+    {
+      "name": "Manual heat control",
+      "parts": [
+        "climate.lever",
+        "climate.cable",
+        "heater.mix",
+        "heater.mode",
+        "heater.vent"
+      ]
+    },
+    {
+      "name": "Powered heat control",
+      "parts": [
+        "climate.keys",
+        "climate.servo",
+        "heater.mix",
+        "heater.mode",
+        "heater.vent"
+      ]
+    },
+    {
+      "name": "Clutch request",
+      "parts": [
+        "climate.ac",
+        "climate.amp",
+        "climate.relay",
+        "compressor.coil",
+        "compressor.plate",
+        "compressor.shaft",
+        "compressor.body"
+      ]
+    },
+    {
+      "name": "Compressor drive",
+      "parts": [
+        "engine.pulley",
+        "compressor.belt",
+        "compressor.rotor",
+        "compressor.plate",
+        "compressor.shaft",
+        "compressor.body"
+      ]
+    },
+    {
+      "name": "Front refrigerant cycle",
+      "parts": [
+        "compressor.body",
+        "cooler.hot",
+        "cooler.condenser",
+        "cooler.receiver",
+        "cooler.liquid",
+        "cooler.valve",
+        "cooler.evap",
+        "cooler.suction"
+      ]
+    },
+    {
+      "name": "Rear refrigerant branch",
+      "parts": [
+        "cooler.liquid",
+        "cooler.solenoid",
+        "cooler.rearValve",
+        "cooler.rear",
+        "cooler.suction",
+        "compressor.body"
+      ]
+    },
+    {
+      "name": "Evaporator protection",
+      "parts": [
+        "cooler.evap",
+        "cooler.probe",
+        "climate.amp",
+        "climate.relay",
+        "compressor.coil"
+      ]
+    },
+    {
+      "name": "Condenser control",
+      "parts": [
+        "cooler.receiver",
+        "climate.pressure",
+        "cooler.fan",
+        "cooler.condenser"
+      ]
+    },
+    {
+      "name": "Radio supply",
+      "parts": [
+        "startControl.switch",
+        "accessory.acc",
+        "accessory.radio",
+        "earth.dash",
+        "harness.earth",
+        "battery.bond"
+      ]
+    },
+    {
+      "name": "Clock retention",
+      "parts": [
+        "distribution.junction",
+        "accessory.memory",
+        "accessory.clock",
+        "earth.dash",
+        "harness.earth",
+        "battery.bond"
+      ]
+    },
+    {
+      "name": "Antenna to speaker",
+      "parts": [
+        "accessory.mast",
+        "accessory.coax",
+        "accessory.radio",
+        "accessory.cone"
+      ]
+    },
+    {
+      "name": "Rear demist",
+      "parts": [
+        "accessory.timer",
+        "accessory.tabs",
+        "accessory.grid",
+        "earth.glass",
+        "earth.body",
+        "battery.bond"
+      ]
+    },
+    {
+      "name": "Window lift",
+      "parts": [
+        "doorPack.loom",
+        "doorPack.master",
+        "doorPack.motor",
+        "doorPack.gear",
+        "doorPack.lift",
+        "cabin.glass"
+      ]
+    },
+    {
+      "name": "Door locking",
+      "parts": [
+        "doorPack.loom",
+        "doorPack.lock",
+        "doorPack.relay",
+        "doorPack.actuator",
+        "cabin.handles"
+      ]
+    },
+    {
+      "name": "Mirror movement",
+      "parts": [
+        "doorPack.loom",
+        "doorPack.mirror",
+        "doorPack.tilt",
+        "cabin.mirrors"
+      ]
+    },
+    {
+      "name": "Front lighting return",
+      "parts": [
+        "headlamp.plug",
+        "earth.front",
+        "earth.body",
+        "battery.bond",
+        "battery.ground",
+        "battery.negative"
+      ]
+    },
+    {
+      "name": "Ground termination",
+      "parts": [
+        "earth.wire",
+        "earth.crimp",
+        "earth.lug",
+        "earth.body",
+        "battery.bond",
+        "battery.ground",
+        "battery.negative"
+      ]
+    },
+    {
+      "name": "Cabin fan return",
+      "parts": [
+        "blower.socket",
+        "blower.motor",
+        "earth.fan",
+        "earth.body",
+        "battery.bond",
+        "battery.ground",
+        "battery.negative"
+      ]
+    },
+    {
+      "name": "Door return",
+      "parts": [
+        "doorPack.loom",
+        "earth.door",
+        "earth.body",
+        "battery.bond",
+        "battery.ground",
+        "battery.negative"
+      ]
+    },
     {
       "name": "Crank request · automatic",
       "parts": [

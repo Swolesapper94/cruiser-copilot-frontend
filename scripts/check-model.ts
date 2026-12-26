@@ -460,7 +460,7 @@ assert(showValues(mixed, "motor24") && showValues(mixed, "charge12"));
 assert(!showValues(mixed, "motor12") && !showValues(mixed, "charge24"));
 assert(!showValues({ engine: "1" }, "motor24"));
 assert(!showValues({ chassis: "2" }, "charge12"));
-assert.equal(circuitRoutes({}).length, 20);
+assert.equal(circuitRoutes({}).length, 62);
 const traced = circuitRoutes(mixed).map((r) => r.name);
 for (const name of [
   "Crank request · automatic",
@@ -476,3 +476,54 @@ for (const name of [
   "Super Glow command",
 ])
   assert(!traced.includes(name), name);
+
+// Do not conflate rear heat and cooling or a lamp style and a switch circuit.
+const cabinOptions = {
+  rearHeat: "1",
+  rearCool: "0",
+  fanType: "0",
+  beamCircuit: "0",
+  opticsType: "1",
+  cluster: "1",
+  taildoor: "1",
+  windows: "0",
+};
+const bodyPaths = circuitRoutes(cabinOptions).map((r) => r.name);
+for (const key of [
+  "heater.rear",
+  "switchgear.direct",
+  "headlamp.outer",
+  "meters.blank",
+  "wash.left",
+  "wash.right",
+  "doorPack.loom",
+])
+  assert(available(cabinOptions, key), key);
+for (const key of [
+  "cooler.rear",
+  "switchgear.dimmer",
+  "headlamp.aero",
+  "meters.pickup",
+  "wash.rear",
+  "doorPack.motor",
+])
+  assert(!available(cabinOptions, key), key);
+for (const name of [
+  "Fan · stepped",
+  "Headlights · direct selection",
+  "Rear heater",
+  "Brake lights",
+])
+  assert(bodyPaths.includes(name), name);
+for (const name of [
+  "Fan · electronic",
+  "Headlights · dimmer relay",
+  "Rear refrigerant branch",
+  "Diesel engine speed",
+  "Window lift",
+])
+  assert(!bodyPaths.includes(name), name);
+assert(!showValues(cabinOptions, "pickupSignal"));
+assert(!showValues(cabinOptions, "rearDelay"));
+assert(!showValues({ chassis: "2" }, "roomSense"));
+assert(!showValues({ climatePanel: "0" }, "outsideSense"));

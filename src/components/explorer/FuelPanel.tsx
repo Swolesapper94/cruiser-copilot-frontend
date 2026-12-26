@@ -15,6 +15,7 @@ import fuel from "./fuel.json";
 import {
   linkedEquipment,
   electrical,
+  bodySystem,
   checks,
   format,
   optionKeys,
@@ -33,6 +34,23 @@ import s from "./atlas.module.css";
 
 const symptomNames: Record<string, string> = fuel.symptoms;
 const labels: Record<Option, string> = {
+  opticsType: "Front lamps",
+  beamCircuit: "Beam switching",
+  daylight: "Daytime lights",
+  levelling: "Levelling",
+  foglamp: "Rear fog lamp",
+  taildoor: "Rear wiper layout",
+  oilDisplay: "Oil indication",
+  climatePanel: "HVAC control head",
+  fanType: "Blower regulation",
+  rearCool: "Rear cooling",
+  rearHeat: "Rear heating",
+  glassHeat: "Heated glass",
+  windows: "Door windows",
+  doorLocks: "Central locking",
+  mirrorDrive: "Mirror drive",
+  aerial: "Antenna",
+  frameEarth: "Frame bonding",
   cranking: "Starting circuit",
   charging: "Alternator voltage",
   celltype: "Battery construction",
@@ -186,6 +204,42 @@ export function FuelPanel({
   const [pump, setPump] = useState<PumpDiagnostics | undefined>(offline);
   const [pumpMode, inspect] = useState("");
   const [open, toggle] = useState(false);
+  // Keep the local equipment first without hiding cross-system comparisons.
+  const priority = new Set<string>([
+    "engine",
+    "chassis",
+    ...(bodySystem(target)
+      ? [
+          "cluster",
+          "oilDisplay",
+          "opticsType",
+          "beamCircuit",
+          "daylight",
+          "levelling",
+          "foglamp",
+          "taildoor",
+          "climatePanel",
+          "fanType",
+          "rearCool",
+          "rearHeat",
+          "glassHeat",
+          "windows",
+          "doorLocks",
+          "mirrorDrive",
+          "aerial",
+          "frameEarth",
+        ]
+      : electric
+        ? [
+            "cranking",
+            "charging",
+            "outputclass",
+            "brushstyle",
+            "preheattype",
+            "celltype",
+          ]
+        : []),
+  ]);
   const versions = optionKeys.filter((k) => profile[k]);
   const matches = (m: Mode, part: string) =>
     m.parts.some(
@@ -257,7 +311,7 @@ export function FuelPanel({
   const check = tab === "tests" && selected ? checks[selected.id] : undefined;
   const chassisCheck = check
     ? check.sources[0].manual === "RM184E"
-    : axle || (scoped && !electric);
+    : bodySystem(target) || axle || (scoped && !electric);
   const cross = fuel.pumpModes.find((p) => p.id === pumpMode);
   const rowList =
     book?.facts.filter(
@@ -475,85 +529,53 @@ export function FuelPanel({
                     match a vehicle, change a case or authorise a repair.
                   </p>
                   <div className={s.options}>
-                    {(
-                      [
-                        "engine",
-                        "chassis",
-                        "cranking",
-                        "charging",
-                        "outputclass",
-                        "brushstyle",
-                        "preheattype",
-                        "celltype",
-                        "trim",
-                        "tyreclass",
-                        "frontbar",
-                        "rearbar",
-                        "assist",
-                        "rearbrake",
-                        "brakebuild",
-                        "padmarket",
-                        "loadvalve",
-                        "transmission",
-                        "manualcode",
-                        "autocode",
-                        "transfercase",
-                        "pto",
-                        "rearcarrier",
-                        "carrier",
-                        "coupling",
-                        "model",
-                        "tanks",
-                        "heater",
-                        "cluster",
-                        "nozzle",
-                        "market",
-                        "bacs",
-                        "hac",
-                        "acsd",
-                        "volts",
-                      ] as const
-                    ).map((k) => (
-                      <label key={k}>
-                        {labels[k]}
-                        <select
-                          disabled={
-                            (k === "engine" && engineLocked) ||
-                            (k === "outputclass" &&
-                              !!profile.charging &&
-                              profile.charging !== "0") ||
-                            (k === "manualcode" &&
-                              profile.transmission === "1") ||
-                            (k === "autocode" && profile.transmission === "0")
-                          }
-                          value={profile[k] ?? ""}
-                          onChange={(e) =>
-                            configure({
-                              ...profile,
-                              [k]: e.target.value,
-                              ...(k === "charging"
-                                ? { outputclass: "" }
-                                : k === "transmission"
-                                  ? { manualcode: "", autocode: "" }
-                                  : e.target.value && k === "manualcode"
-                                    ? { transmission: "0", autocode: "" }
-                                    : e.target.value && k === "autocode"
-                                      ? { transmission: "1", manualcode: "" }
-                                      : {}),
-                            })
-                          }
-                        >
-                          <option value="">Unconfirmed</option>
-                          {fuel.options[k].map((v, i) => (
-                            <option value={String(i)} key={v}>
-                              {k === "tyreclass" && i === 0
-                                ? "31×10.50R15 6PRLT, 265/75R15 or 9.00-15 6PRLT"
-                                : v}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    ))}
+                    {optionKeys
+                      .slice()
+                      .sort(
+                        (a, b) =>
+                          Number(priority.has(b)) - Number(priority.has(a)),
+                      )
+                      .map((k) => (
+                        <label key={k}>
+                          {labels[k]}
+                          <select
+                            disabled={
+                              (k === "engine" && engineLocked) ||
+                              (k === "outputclass" &&
+                                !!profile.charging &&
+                                profile.charging !== "0") ||
+                              (k === "manualcode" &&
+                                profile.transmission === "1") ||
+                              (k === "autocode" && profile.transmission === "0")
+                            }
+                            value={profile[k] ?? ""}
+                            onChange={(e) =>
+                              configure({
+                                ...profile,
+                                [k]: e.target.value,
+                                ...(k === "charging"
+                                  ? { outputclass: "" }
+                                  : k === "transmission"
+                                    ? { manualcode: "", autocode: "" }
+                                    : e.target.value && k === "manualcode"
+                                      ? { transmission: "0", autocode: "" }
+                                      : e.target.value && k === "autocode"
+                                        ? { transmission: "1", manualcode: "" }
+                                        : {}),
+                              })
+                            }
+                          >
+                            <option value="">Unconfirmed</option>
+                            {fuel.options[k].map((v, i) => (
+                              <option value={String(i)} key={v}>
+                                {k === "tyreclass" && i === 0
+                                  ? "31×10.50R15 6PRLT, 265/75R15 or 9.00-15 6PRLT"
+                                  : v}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      ))}
                     <label>
                       Production month
                       <input
@@ -568,11 +590,9 @@ export function FuelPanel({
                   </div>
                   {electric ? (
                     <div className={s.warn}>
-                      Identify the starter and alternator from their own labels.
-                      A 24 V start changeover can coexist with 12 V charging.
-                      Confirm the preheat timer and relay layout separately.
-                      Harness colours and cavities are illustrative. Use the
-                      matching wiring diagram for the actual truck.
+                      {bodySystem(target)
+                        ? "Match the control head, connector faces, steering side and market. Ground paths describe function. Confirm splice and stud locations on the actual vehicle. Rear heating and rear cooling are independent."
+                        : "Identify the starter and alternator from their own labels. A 24 V start changeover can coexist with 12 V charging. Confirm the preheat timer and relay layout separately. Harness colours and cavities are illustrative. Use the matching wiring diagram for the actual truck."}
                     </div>
                   ) : running ? (
                     <div className={s.warn}>
@@ -1058,7 +1078,7 @@ export function FuelPanel({
                             transmission test.
                           </p>
                         ) : restriction(profile, check.requires).pending &&
-                          /^(AT|MT|TF|SA|SR|BR|ST|CH)-/.test(
+                          /^(AT|MT|TF|SA|SR|BR|ST|CH|AC|BE)-/.test(
                             check.sources[0].printedPage,
                           ) &&
                           fuel.referenceChecks.includes(selected.id) ? (

@@ -17,9 +17,18 @@ export function CircuitTrace({
   follow: Follow;
 }) {
   const [name, choose] = useState("");
+  const [comparison, compare] = useState("");
   const paths = circuitRoutes(profile);
   const route = paths.find((r) => r.name === name && r.parts.includes(target));
   if (!electrical(target) && !route) return null;
+  const shared = (other: string[]) =>
+    route?.parts.filter((part) => other.includes(part)) ?? [];
+  const related = route
+    ? paths
+        .filter((p) => p !== route && shared(p.parts).length > 0)
+        .sort((a, b) => shared(b.parts).length - shared(a.parts).length)
+    : [];
+  const second = related.find((p) => p.name === comparison);
   const index = route?.parts.indexOf(target) ?? -1;
   const point = (next: string) => {
     const { assembly, id } = destination(next);
@@ -61,6 +70,7 @@ export function CircuitTrace({
           value={route?.name ?? ""}
           onChange={(e) => {
             const path = paths.find((r) => r.name === e.target.value);
+            compare("");
             choose(path?.name ?? "");
             if (path && !path.parts.includes(target)) point(path.parts[0]);
           }}
@@ -96,6 +106,56 @@ export function CircuitTrace({
           </div>
           {step(-1)}
           {step(1)}
+          {related.length > 0 && (
+            <>
+              <label className={styles.subassembly}>
+                Compare shared parts
+                <select
+                  value={second?.name ?? ""}
+                  onChange={(e) => compare(e.target.value)}
+                >
+                  <option value="">Choose another path</option>
+                  {related.map((r) => (
+                    <option key={r.name} value={r.name}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {second && (
+                <div className={styles.shared}>
+                  <small>
+                    Shared in the reference model. Check actual wiring before
+                    assuming a common fault.
+                  </small>
+                  {shared(second.parts).map((k) => (
+                    <button
+                      type="button"
+                      key={k}
+                      aria-label={"Shared part · " + destination(k).name}
+                      aria-pressed={k === target}
+                      onClick={() => {
+                        if (k !== target) point(k);
+                      }}
+                    >
+                      {destination(k).name}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const common = shared(second.parts);
+                      choose(second.name);
+                      compare(route.name);
+                      if (!common.includes(target)) point(common[0]);
+                    }}
+                  >
+                    Follow {second.name} →
+                  </button>
+                </div>
+              )}
+            </>
+          )}
         </>
       )}
     </div>

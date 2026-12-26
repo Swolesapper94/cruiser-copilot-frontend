@@ -65,6 +65,10 @@
       {
         "relation": "Discharges via",
         "target": "lines.overflow"
+      },
+      {
+        "relation": "Carries",
+        "target": "meters.pickup"
       }
     ],
     "pump.shaft": [
@@ -543,6 +547,14 @@
       {
         "relation": "Locates",
         "target": "glow.seat"
+      },
+      {
+        "relation": "Measured by",
+        "target": "meters.sender"
+      },
+      {
+        "relation": "Supplies",
+        "target": "heater.valve"
       }
     ],
     "engine.pistons": [
@@ -1103,6 +1115,10 @@
       {
         "relation": "Threads into",
         "target": "filter.can"
+      },
+      {
+        "relation": "Reported at",
+        "target": "meters.warning"
       }
     ],
     "filter.heater": [
@@ -1223,6 +1239,10 @@
       {
         "relation": "Sealed by",
         "target": "tank.flange"
+      },
+      {
+        "relation": "Signals",
+        "target": "meters.fuel"
       }
     ],
     "tank.flange": [
@@ -1423,6 +1443,10 @@
       {
         "relation": "Drives",
         "target": "alternator.belts"
+      },
+      {
+        "relation": "Drives",
+        "target": "compressor.belt"
       }
     ],
     "glow.rail": [
@@ -1521,6 +1545,10 @@
       {
         "relation": "Receives bypass from",
         "target": "turbo.gate"
+      },
+      {
+        "relation": "Feeds",
+        "target": "meters.switches"
       }
     ],
     "exhaust.down": [
@@ -1619,6 +1647,10 @@
       {
         "relation": "Supports",
         "target": "alternator.frame"
+      },
+      {
+        "relation": "Bonded via",
+        "target": "earth.strap"
       }
     ],
     "turbo.stay": [
@@ -2559,6 +2591,10 @@
       {
         "relation": "Regulated by",
         "target": "radiator.thermostat"
+      },
+      {
+        "relation": "Behind",
+        "target": "cooler.condenser"
       }
     ],
     "grille.slats": [
@@ -2909,6 +2945,10 @@
       {
         "relation": "Supports",
         "target": "battery.tray"
+      },
+      {
+        "relation": "Includes",
+        "target": "earth.rail"
       }
     ],
     "cabin.shell": [
@@ -2963,6 +3003,10 @@
       {
         "relation": "Carries",
         "target": "cabin.lights"
+      },
+      {
+        "relation": "Includes",
+        "target": "earth.body"
       }
     ],
     "cabin.rearBumper": [
@@ -3035,6 +3079,22 @@
       {
         "relation": "Mounted to",
         "target": "cabin.shell"
+      },
+      {
+        "relation": "Houses",
+        "target": "meters.case"
+      },
+      {
+        "relation": "Houses",
+        "target": "blower.shell"
+      },
+      {
+        "relation": "Houses",
+        "target": "heater.case"
+      },
+      {
+        "relation": "Carries",
+        "target": "climate.panel"
       }
     ],
     "steering.column": [
@@ -3057,6 +3117,10 @@
       {
         "relation": "Turns",
         "target": "steerBox.rotary"
+      },
+      {
+        "relation": "Carries",
+        "target": "switchgear.frame"
       }
     ],
     "grille.indicators": [
@@ -3073,6 +3137,10 @@
       {
         "relation": "Flank",
         "target": "grille.frame"
+      },
+      {
+        "relation": "Mounted ahead of",
+        "target": "headlamp.bucket"
       }
     ],
     "chassis.members": [
@@ -3567,6 +3635,10 @@
       {
         "relation": "Houses",
         "target": "radiator.thermostat"
+      },
+      {
+        "relation": "Receives coolant from",
+        "target": "heater.return"
       }
     ],
     "radiator.thermostat": [
@@ -3751,6 +3823,10 @@
       {
         "relation": "Reached via",
         "target": "cabin.steps"
+      },
+      {
+        "relation": "Contains",
+        "target": "doorPack.loom"
       }
     ],
     "cabin.rearDoors": [
@@ -3783,6 +3859,18 @@
       {
         "relation": "Above",
         "target": "cabin.rearBumper"
+      },
+      {
+        "relation": "Carries",
+        "target": "wash.rear"
+      },
+      {
+        "relation": "Carries",
+        "target": "wash.left"
+      },
+      {
+        "relation": "Carries",
+        "target": "wash.right"
       }
     ],
     "cabin.handles": [
@@ -3793,12 +3881,20 @@
       {
         "relation": "Operate",
         "target": "cabin.rearDoors"
+      },
+      {
+        "relation": "Linked to",
+        "target": "doorPack.actuator"
       }
     ],
     "cabin.mirrors": [
       {
         "relation": "Mounted on",
         "target": "cabin.frontDoors"
+      },
+      {
+        "relation": "Moved by",
+        "target": "doorPack.tilt"
       }
     ],
     "cabin.glass": [
@@ -3821,12 +3917,28 @@
       {
         "relation": "Located by",
         "target": "cabin.shell"
+      },
+      {
+        "relation": "Cleared by",
+        "target": "heater.screen"
+      },
+      {
+        "relation": "Carries",
+        "target": "accessory.grid"
+      },
+      {
+        "relation": "Raised by",
+        "target": "doorPack.lift"
       }
     ],
     "cabin.wipers": [
       {
         "relation": "Sweep",
         "target": "cabin.glass"
+      },
+      {
+        "relation": "Includes",
+        "target": "wash.arms"
       }
     ],
     "cabin.seats": [
@@ -3855,6 +3967,10 @@
       {
         "relation": "Fitted to",
         "target": "cabin.shell"
+      },
+      {
+        "relation": "Includes",
+        "target": "bodyLamps.housing"
       }
     ],
     "bonnet.ribs": [
@@ -5173,6 +5289,10 @@
       {
         "relation": "Senses pressure in",
         "target": "oil.gallery"
+      },
+      {
+        "relation": "Signals",
+        "target": "meters.pressure"
       }
     ],
     "oil.stick": [
@@ -7041,6 +7161,10 @@
         "target": "steerBox.speed"
       },
       {
+        "relation": "Drives",
+        "target": "meters.speed"
+      },
+      {
         "relation": "Driven by",
         "target": "transfer.rear"
       },
@@ -7159,6 +7283,10 @@
       {
         "relation": "Senses",
         "target": "pedal.pedal"
+      },
+      {
+        "relation": "Commands",
+        "target": "bodyLamps.stop"
       }
     ],
     "pedal.plunger": [
@@ -8821,6 +8949,10 @@
       {
         "relation": "Bonds",
         "target": "harness.earth"
+      },
+      {
+        "relation": "Bonds",
+        "target": "earth.body"
       }
     ],
     "harness.earth": [
@@ -8831,6 +8963,10 @@
       {
         "relation": "Grounds",
         "target": "harness.dash"
+      },
+      {
+        "relation": "Connects",
+        "target": "earth.dash"
       }
     ],
     "battery.clamp": [
@@ -9217,6 +9353,10 @@
       {
         "relation": "Connected via",
         "target": "harness.dash"
+      },
+      {
+        "relation": "Selects",
+        "target": "accessory.acc"
       }
     ],
     "distribution.am1": [
@@ -9639,6 +9779,26 @@
       {
         "relation": "Returns through",
         "target": "harness.earth"
+      },
+      {
+        "relation": "Serves",
+        "target": "switchgear.plug"
+      },
+      {
+        "relation": "Serves",
+        "target": "meters.sockets"
+      },
+      {
+        "relation": "Carries",
+        "target": "accessory.acc"
+      },
+      {
+        "relation": "Carries",
+        "target": "accessory.timer"
+      },
+      {
+        "relation": "Supplies",
+        "target": "doorPack.loom"
       }
     ],
     "alternator.belts": [
@@ -10007,6 +10167,10 @@
       {
         "relation": "Fed by",
         "target": "distribution.ign"
+      },
+      {
+        "relation": "Displays through",
+        "target": "meters.warning"
       }
     ],
     "harness.glow": [
@@ -10311,6 +10475,22 @@
       {
         "relation": "Feeds",
         "target": "distribution.chg"
+      },
+      {
+        "relation": "Feeds",
+        "target": "switchgear.relay"
+      },
+      {
+        "relation": "Feeds",
+        "target": "switchgear.tail"
+      },
+      {
+        "relation": "Feeds",
+        "target": "blower.relay"
+      },
+      {
+        "relation": "Supplies",
+        "target": "accessory.memory"
       }
     ],
     "distribution.am2": [
@@ -10681,6 +10861,2242 @@
       {
         "relation": "Above",
         "target": "bottom.piston6"
+      }
+    ],
+    "headlamp.bucket": [
+      {
+        "relation": "Behind",
+        "target": "grille.lights"
+      },
+      {
+        "relation": "Locates",
+        "target": "headlamp.pivot"
+      },
+      {
+        "relation": "Guides",
+        "target": "headlamp.aim"
+      },
+      {
+        "relation": "Supports",
+        "target": "headlamp.seal"
+      },
+      {
+        "relation": "Supports",
+        "target": "headlamp.inner"
+      },
+      {
+        "relation": "Retains",
+        "target": "headlamp.bezel"
+      }
+    ],
+    "headlamp.pivot": [
+      {
+        "relation": "Seats in",
+        "target": "headlamp.bucket"
+      },
+      {
+        "relation": "Supports",
+        "target": "headlamp.reflector"
+      }
+    ],
+    "headlamp.aim": [
+      {
+        "relation": "Thread into",
+        "target": "headlamp.bucket"
+      },
+      {
+        "relation": "Position",
+        "target": "headlamp.reflector"
+      }
+    ],
+    "headlamp.reflector": [
+      {
+        "relation": "Swings on",
+        "target": "headlamp.pivot"
+      },
+      {
+        "relation": "Positioned by",
+        "target": "headlamp.aim"
+      },
+      {
+        "relation": "Focuses",
+        "target": "headlamp.lamp"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "headlamp.boot"
+      },
+      {
+        "relation": "Tilted by",
+        "target": "headlamp.level"
+      }
+    ],
+    "headlamp.lamp": [
+      {
+        "relation": "Centred in",
+        "target": "headlamp.reflector"
+      },
+      {
+        "relation": "Held by",
+        "target": "headlamp.clip"
+      },
+      {
+        "relation": "Fed by",
+        "target": "headlamp.plug"
+      }
+    ],
+    "headlamp.clip": [
+      {
+        "relation": "Secures",
+        "target": "headlamp.lamp"
+      }
+    ],
+    "headlamp.boot": [
+      {
+        "relation": "Seals",
+        "target": "headlamp.reflector"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "headlamp.plug"
+      }
+    ],
+    "headlamp.plug": [
+      {
+        "relation": "Powers",
+        "target": "headlamp.lamp"
+      },
+      {
+        "relation": "Passes through",
+        "target": "headlamp.boot"
+      },
+      {
+        "relation": "Supplied via",
+        "target": "switchgear.relay"
+      },
+      {
+        "relation": "Beam selected by",
+        "target": "switchgear.dimmer"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth.front"
+      },
+      {
+        "relation": "Beam selected by",
+        "target": "switchgear.direct"
+      }
+    ],
+    "headlamp.seal": [
+      {
+        "relation": "Seats on",
+        "target": "headlamp.bucket"
+      },
+      {
+        "relation": "Seals",
+        "target": "headlamp.aero"
+      },
+      {
+        "relation": "Seals",
+        "target": "headlamp.outer"
+      }
+    ],
+    "headlamp.aero": [
+      {
+        "relation": "Compresses",
+        "target": "headlamp.seal"
+      }
+    ],
+    "headlamp.inner": [
+      {
+        "relation": "Mounted to",
+        "target": "headlamp.bucket"
+      }
+    ],
+    "headlamp.outer": [
+      {
+        "relation": "Compresses",
+        "target": "headlamp.seal"
+      }
+    ],
+    "headlamp.bezel": [
+      {
+        "relation": "Clips to",
+        "target": "headlamp.bucket"
+      }
+    ],
+    "headlamp.level": [
+      {
+        "relation": "Tilts",
+        "target": "headlamp.reflector"
+      },
+      {
+        "relation": "Controlled by",
+        "target": "switchgear.level"
+      }
+    ],
+    "bodyLamps.housing": [
+      {
+        "relation": "Part of",
+        "target": "cabin.lights"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "bodyLamps.gasket"
+      },
+      {
+        "relation": "Contains",
+        "target": "bodyLamps.divider"
+      },
+      {
+        "relation": "Locates",
+        "target": "bodyLamps.carrier"
+      }
+    ],
+    "bodyLamps.gasket": [
+      {
+        "relation": "Seals",
+        "target": "bodyLamps.housing"
+      }
+    ],
+    "bodyLamps.divider": [
+      {
+        "relation": "Fit in",
+        "target": "bodyLamps.housing"
+      },
+      {
+        "relation": "Behind",
+        "target": "bodyLamps.lens"
+      }
+    ],
+    "bodyLamps.lens": [
+      {
+        "relation": "Covers",
+        "target": "bodyLamps.divider"
+      }
+    ],
+    "bodyLamps.carrier": [
+      {
+        "relation": "Locks into",
+        "target": "bodyLamps.housing"
+      },
+      {
+        "relation": "Holds",
+        "target": "bodyLamps.tail"
+      },
+      {
+        "relation": "Supports",
+        "target": "bodyLamps.stop"
+      },
+      {
+        "relation": "Locates",
+        "target": "bodyLamps.turn"
+      },
+      {
+        "relation": "Locates",
+        "target": "bodyLamps.reverse"
+      },
+      {
+        "relation": "Supplied through",
+        "target": "bodyLamps.plug"
+      }
+    ],
+    "bodyLamps.tail": [
+      {
+        "relation": "Supported by",
+        "target": "bodyLamps.carrier"
+      },
+      {
+        "relation": "Shares bulb with",
+        "target": "bodyLamps.stop"
+      },
+      {
+        "relation": "Fed by",
+        "target": "switchgear.tail"
+      }
+    ],
+    "bodyLamps.stop": [
+      {
+        "relation": "Shares bulb with",
+        "target": "bodyLamps.tail"
+      },
+      {
+        "relation": "Commanded by",
+        "target": "pedal.switch"
+      },
+      {
+        "relation": "Held by",
+        "target": "bodyLamps.carrier"
+      }
+    ],
+    "bodyLamps.turn": [
+      {
+        "relation": "Seats in",
+        "target": "bodyLamps.carrier"
+      },
+      {
+        "relation": "Selected by",
+        "target": "switchgear.turn"
+      }
+    ],
+    "bodyLamps.reverse": [
+      {
+        "relation": "Seats in",
+        "target": "bodyLamps.carrier"
+      }
+    ],
+    "bodyLamps.plug": [
+      {
+        "relation": "Connects to",
+        "target": "bodyLamps.carrier"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth.rear"
+      }
+    ],
+    "bodyLamps.fog": [
+      {
+        "relation": "Requested by",
+        "target": "switchgear.fog"
+      }
+    ],
+    "switchgear.fog": [
+      {
+        "relation": "Requests",
+        "target": "bodyLamps.fog"
+      },
+      {
+        "relation": "Enabled via",
+        "target": "switchgear.tail"
+      }
+    ],
+    "bodyLamps.courtesy": [
+      {
+        "relation": "Triggered by",
+        "target": "doorPack.pin"
+      },
+      {
+        "relation": "Timed by",
+        "target": "bodyLamps.timer"
+      }
+    ],
+    "doorPack.pin": [
+      {
+        "relation": "Triggers",
+        "target": "bodyLamps.courtesy"
+      },
+      {
+        "relation": "Signals",
+        "target": "bodyLamps.timer"
+      }
+    ],
+    "bodyLamps.timer": [
+      {
+        "relation": "Controls",
+        "target": "bodyLamps.courtesy"
+      },
+      {
+        "relation": "Reads",
+        "target": "doorPack.pin"
+      }
+    ],
+    "switchgear.frame": [
+      {
+        "relation": "Clamped to",
+        "target": "steering.column"
+      },
+      {
+        "relation": "Supports",
+        "target": "switchgear.light"
+      },
+      {
+        "relation": "Carries",
+        "target": "switchgear.turn"
+      },
+      {
+        "relation": "Retains",
+        "target": "switchgear.horn"
+      },
+      {
+        "relation": "Carries",
+        "target": "switchgear.wipe"
+      }
+    ],
+    "switchgear.light": [
+      {
+        "relation": "Pivots in",
+        "target": "switchgear.frame"
+      },
+      {
+        "relation": "Indexed by",
+        "target": "switchgear.cam"
+      },
+      {
+        "relation": "Moves",
+        "target": "switchgear.dip"
+      },
+      {
+        "relation": "Connects through",
+        "target": "switchgear.plug"
+      },
+      {
+        "relation": "Requests",
+        "target": "switchgear.relay"
+      },
+      {
+        "relation": "Requests",
+        "target": "switchgear.tail"
+      }
+    ],
+    "switchgear.cam": [
+      {
+        "relation": "Indexes",
+        "target": "switchgear.light"
+      }
+    ],
+    "switchgear.dip": [
+      {
+        "relation": "Operated by",
+        "target": "switchgear.light"
+      },
+      {
+        "relation": "Controls",
+        "target": "switchgear.dimmer"
+      },
+      {
+        "relation": "Selects",
+        "target": "switchgear.direct"
+      }
+    ],
+    "switchgear.turn": [
+      {
+        "relation": "Held by",
+        "target": "switchgear.frame"
+      },
+      {
+        "relation": "Signals",
+        "target": "bodyLamps.turn"
+      }
+    ],
+    "switchgear.horn": [
+      {
+        "relation": "Clips to",
+        "target": "switchgear.frame"
+      }
+    ],
+    "switchgear.wipe": [
+      {
+        "relation": "Mounts in",
+        "target": "switchgear.frame"
+      },
+      {
+        "relation": "Controls",
+        "target": "wash.relay"
+      },
+      {
+        "relation": "Selects speed of",
+        "target": "wash.motor"
+      },
+      {
+        "relation": "Requests",
+        "target": "wash.pump"
+      },
+      {
+        "relation": "Requests",
+        "target": "wash.rear"
+      },
+      {
+        "relation": "Requests",
+        "target": "wash.left"
+      },
+      {
+        "relation": "Requests",
+        "target": "wash.right"
+      }
+    ],
+    "switchgear.plug": [
+      {
+        "relation": "Connected to",
+        "target": "harness.dash"
+      },
+      {
+        "relation": "Carries signal from",
+        "target": "switchgear.light"
+      }
+    ],
+    "switchgear.relay": [
+      {
+        "relation": "Requested by",
+        "target": "switchgear.light"
+      },
+      {
+        "relation": "Fed by",
+        "target": "distribution.junction"
+      },
+      {
+        "relation": "Controls supply to",
+        "target": "headlamp.plug"
+      },
+      {
+        "relation": "Linked to",
+        "target": "switchgear.drl"
+      }
+    ],
+    "switchgear.dimmer": [
+      {
+        "relation": "Controlled by",
+        "target": "switchgear.dip"
+      },
+      {
+        "relation": "Selects beam at",
+        "target": "headlamp.plug"
+      }
+    ],
+    "switchgear.drl": [
+      {
+        "relation": "Interacts with",
+        "target": "switchgear.relay"
+      }
+    ],
+    "switchgear.tail": [
+      {
+        "relation": "Requested by",
+        "target": "switchgear.light"
+      },
+      {
+        "relation": "Fed by",
+        "target": "distribution.junction"
+      },
+      {
+        "relation": "Supplies",
+        "target": "bodyLamps.tail"
+      },
+      {
+        "relation": "Enables",
+        "target": "switchgear.fog"
+      },
+      {
+        "relation": "Enables",
+        "target": "meters.rheostat"
+      }
+    ],
+    "switchgear.level": [
+      {
+        "relation": "Controls",
+        "target": "headlamp.level"
+      }
+    ],
+    "meters.case": [
+      {
+        "relation": "Fits into",
+        "target": "cabin.dashboard"
+      },
+      {
+        "relation": "Carries",
+        "target": "meters.board"
+      },
+      {
+        "relation": "Accommodates",
+        "target": "meters.blank"
+      },
+      {
+        "relation": "Retains",
+        "target": "meters.mask"
+      }
+    ],
+    "meters.board": [
+      {
+        "relation": "Clips behind",
+        "target": "meters.case"
+      },
+      {
+        "relation": "Connected via",
+        "target": "meters.sockets"
+      },
+      {
+        "relation": "Supports",
+        "target": "meters.speed"
+      },
+      {
+        "relation": "Supports",
+        "target": "meters.tach"
+      },
+      {
+        "relation": "Supports",
+        "target": "meters.fuel"
+      },
+      {
+        "relation": "Supports",
+        "target": "meters.temp"
+      },
+      {
+        "relation": "Supports",
+        "target": "meters.pressure"
+      },
+      {
+        "relation": "Carries",
+        "target": "meters.warning"
+      },
+      {
+        "relation": "Holds",
+        "target": "meters.bulbs"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth.dash"
+      }
+    ],
+    "meters.sockets": [
+      {
+        "relation": "Terminate at",
+        "target": "meters.board"
+      },
+      {
+        "relation": "Connect to",
+        "target": "harness.dash"
+      }
+    ],
+    "meters.speed": [
+      {
+        "relation": "Receives drive from",
+        "target": "transfer.speed"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "meters.board"
+      },
+      {
+        "relation": "Drives",
+        "target": "meters.odo"
+      }
+    ],
+    "meters.odo": [
+      {
+        "relation": "Driven by",
+        "target": "meters.speed"
+      }
+    ],
+    "meters.tach": [
+      {
+        "relation": "Mounted on",
+        "target": "meters.board"
+      },
+      {
+        "relation": "Reads",
+        "target": "meters.pickup"
+      }
+    ],
+    "meters.pickup": [
+      {
+        "relation": "Sends pulses to",
+        "target": "meters.tach"
+      },
+      {
+        "relation": "Fitted to",
+        "target": "pump.body"
+      }
+    ],
+    "meters.blank": [
+      {
+        "relation": "Occupies",
+        "target": "meters.case"
+      }
+    ],
+    "meters.fuel": [
+      {
+        "relation": "Reads",
+        "target": "tank.sender"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "meters.board"
+      }
+    ],
+    "meters.temp": [
+      {
+        "relation": "Mounted on",
+        "target": "meters.board"
+      },
+      {
+        "relation": "Reads",
+        "target": "meters.sender"
+      }
+    ],
+    "meters.sender": [
+      {
+        "relation": "Signals",
+        "target": "meters.temp"
+      },
+      {
+        "relation": "Monitors",
+        "target": "engine.head"
+      }
+    ],
+    "meters.pressure": [
+      {
+        "relation": "Reads",
+        "target": "oil.sender"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "meters.board"
+      }
+    ],
+    "meters.warning": [
+      {
+        "relation": "Clips to",
+        "target": "meters.board"
+      },
+      {
+        "relation": "Includes",
+        "target": "harness.lamp"
+      },
+      {
+        "relation": "Indicates",
+        "target": "filter.switch"
+      },
+      {
+        "relation": "Includes",
+        "target": "locks.lamps"
+      },
+      {
+        "relation": "Includes",
+        "target": "meters.boost"
+      }
+    ],
+    "locks.lamps": [
+      {
+        "relation": "Displayed in",
+        "target": "meters.warning"
+      },
+      {
+        "relation": "Indicate",
+        "target": "locks.position"
+      },
+      {
+        "relation": "Indicate",
+        "target": "locks.rearSwitch"
+      },
+      {
+        "relation": "Indicate",
+        "target": "locks.frontSwitch"
+      }
+    ],
+    "meters.boost": [
+      {
+        "relation": "Part of",
+        "target": "meters.warning"
+      },
+      {
+        "relation": "Controlled by",
+        "target": "meters.switches"
+      }
+    ],
+    "meters.switches": [
+      {
+        "relation": "Sample pressure at",
+        "target": "turbo.elbow"
+      },
+      {
+        "relation": "Signal",
+        "target": "meters.boost"
+      }
+    ],
+    "meters.bulbs": [
+      {
+        "relation": "Twist into",
+        "target": "meters.board"
+      },
+      {
+        "relation": "Dimmed by",
+        "target": "meters.rheostat"
+      }
+    ],
+    "meters.rheostat": [
+      {
+        "relation": "Adjusts",
+        "target": "meters.bulbs"
+      },
+      {
+        "relation": "Enabled by",
+        "target": "switchgear.tail"
+      }
+    ],
+    "meters.mask": [
+      {
+        "relation": "Clips into",
+        "target": "meters.case"
+      },
+      {
+        "relation": "Supports",
+        "target": "meters.lens"
+      }
+    ],
+    "meters.lens": [
+      {
+        "relation": "Seats against",
+        "target": "meters.mask"
+      }
+    ],
+    "wash.relay": [
+      {
+        "relation": "Triggered by",
+        "target": "switchgear.wipe"
+      },
+      {
+        "relation": "Controls",
+        "target": "wash.motor"
+      }
+    ],
+    "wash.motor": [
+      {
+        "relation": "Timed by",
+        "target": "wash.relay"
+      },
+      {
+        "relation": "Speed selected by",
+        "target": "switchgear.wipe"
+      },
+      {
+        "relation": "Drives",
+        "target": "wash.worm"
+      },
+      {
+        "relation": "Parked by",
+        "target": "wash.park"
+      }
+    ],
+    "wash.worm": [
+      {
+        "relation": "Driven by",
+        "target": "wash.motor"
+      },
+      {
+        "relation": "Drives",
+        "target": "wash.wheel"
+      }
+    ],
+    "wash.wheel": [
+      {
+        "relation": "Meshed with",
+        "target": "wash.worm"
+      },
+      {
+        "relation": "Indexes",
+        "target": "wash.park"
+      },
+      {
+        "relation": "Drives",
+        "target": "wash.crank"
+      }
+    ],
+    "wash.park": [
+      {
+        "relation": "Indexed by",
+        "target": "wash.wheel"
+      },
+      {
+        "relation": "Controls stop of",
+        "target": "wash.motor"
+      },
+      {
+        "relation": "Held by",
+        "target": "wash.cover"
+      }
+    ],
+    "wash.cover": [
+      {
+        "relation": "Supports",
+        "target": "wash.park"
+      }
+    ],
+    "wash.crank": [
+      {
+        "relation": "Driven by",
+        "target": "wash.wheel"
+      },
+      {
+        "relation": "Moves",
+        "target": "wash.links"
+      }
+    ],
+    "wash.links": [
+      {
+        "relation": "Moved by",
+        "target": "wash.crank"
+      },
+      {
+        "relation": "Drive",
+        "target": "wash.pivots"
+      }
+    ],
+    "wash.pivots": [
+      {
+        "relation": "Driven by",
+        "target": "wash.links"
+      },
+      {
+        "relation": "Drive",
+        "target": "wash.arms"
+      }
+    ],
+    "wash.arms": [
+      {
+        "relation": "Clamped to",
+        "target": "wash.pivots"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin.wipers"
+      }
+    ],
+    "wash.bottle": [
+      {
+        "relation": "Supplies",
+        "target": "wash.pump"
+      }
+    ],
+    "wash.pump": [
+      {
+        "relation": "Draws from",
+        "target": "wash.bottle"
+      },
+      {
+        "relation": "Commanded by",
+        "target": "switchgear.wipe"
+      },
+      {
+        "relation": "Feeds",
+        "target": "wash.jets"
+      }
+    ],
+    "wash.jets": [
+      {
+        "relation": "Supplied by",
+        "target": "wash.pump"
+      }
+    ],
+    "wash.rear": [
+      {
+        "relation": "Mounted on",
+        "target": "cabin.backDoor"
+      },
+      {
+        "relation": "Requested by",
+        "target": "switchgear.wipe"
+      }
+    ],
+    "wash.left": [
+      {
+        "relation": "Mounted on",
+        "target": "cabin.backDoor"
+      },
+      {
+        "relation": "Requested by",
+        "target": "switchgear.wipe"
+      }
+    ],
+    "wash.right": [
+      {
+        "relation": "Mounted on",
+        "target": "cabin.backDoor"
+      },
+      {
+        "relation": "Requested by",
+        "target": "switchgear.wipe"
+      }
+    ],
+    "blower.shell": [
+      {
+        "relation": "Behind",
+        "target": "cabin.dashboard"
+      },
+      {
+        "relation": "Locates",
+        "target": "blower.door"
+      },
+      {
+        "relation": "Collects from",
+        "target": "blower.wheel"
+      },
+      {
+        "relation": "Feeds",
+        "target": "heater.case"
+      },
+      {
+        "relation": "Feeds",
+        "target": "cooler.evap"
+      }
+    ],
+    "blower.door": [
+      {
+        "relation": "Swings in",
+        "target": "blower.shell"
+      },
+      {
+        "relation": "Admits air to",
+        "target": "blower.inlet"
+      }
+    ],
+    "blower.inlet": [
+      {
+        "relation": "Receives air from",
+        "target": "blower.door"
+      },
+      {
+        "relation": "Feeds",
+        "target": "blower.wheel"
+      }
+    ],
+    "blower.relay": [
+      {
+        "relation": "Fed by",
+        "target": "distribution.junction"
+      },
+      {
+        "relation": "Feeds",
+        "target": "blower.motor"
+      },
+      {
+        "relation": "Requested by",
+        "target": "climate.speed"
+      }
+    ],
+    "blower.motor": [
+      {
+        "relation": "Powered via",
+        "target": "blower.relay"
+      },
+      {
+        "relation": "Closed by",
+        "target": "blower.cap"
+      },
+      {
+        "relation": "Drives",
+        "target": "blower.shaft"
+      },
+      {
+        "relation": "Speed controlled by",
+        "target": "blower.resistor"
+      },
+      {
+        "relation": "Speed controlled by",
+        "target": "blower.transistor"
+      },
+      {
+        "relation": "Connected via",
+        "target": "blower.socket"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth.fan"
+      }
+    ],
+    "blower.cap": [
+      {
+        "relation": "Closes",
+        "target": "blower.motor"
+      }
+    ],
+    "blower.shaft": [
+      {
+        "relation": "Driven by",
+        "target": "blower.motor"
+      },
+      {
+        "relation": "Drives",
+        "target": "blower.wheel"
+      }
+    ],
+    "blower.wheel": [
+      {
+        "relation": "Driven by",
+        "target": "blower.shaft"
+      },
+      {
+        "relation": "Draws through",
+        "target": "blower.inlet"
+      },
+      {
+        "relation": "Discharges into",
+        "target": "blower.shell"
+      },
+      {
+        "relation": "Held by",
+        "target": "blower.nut"
+      }
+    ],
+    "blower.nut": [
+      {
+        "relation": "Secures",
+        "target": "blower.wheel"
+      }
+    ],
+    "blower.resistor": [
+      {
+        "relation": "Regulates",
+        "target": "blower.motor"
+      },
+      {
+        "relation": "Selected by",
+        "target": "climate.speed"
+      }
+    ],
+    "blower.transistor": [
+      {
+        "relation": "Regulates",
+        "target": "blower.motor"
+      },
+      {
+        "relation": "Controlled by",
+        "target": "climate.speed"
+      }
+    ],
+    "blower.socket": [
+      {
+        "relation": "Connects to",
+        "target": "blower.motor"
+      }
+    ],
+    "heater.case": [
+      {
+        "relation": "Behind",
+        "target": "cabin.dashboard"
+      },
+      {
+        "relation": "Downstream of",
+        "target": "blower.shell"
+      },
+      {
+        "relation": "Holds",
+        "target": "heater.core"
+      },
+      {
+        "relation": "Locates",
+        "target": "heater.mix"
+      }
+    ],
+    "heater.valve": [
+      {
+        "relation": "Receives coolant from",
+        "target": "engine.head"
+      },
+      {
+        "relation": "Feeds",
+        "target": "heater.feed"
+      },
+      {
+        "relation": "Moved by",
+        "target": "climate.cable"
+      }
+    ],
+    "heater.feed": [
+      {
+        "relation": "Fed by",
+        "target": "heater.valve"
+      },
+      {
+        "relation": "Supplies",
+        "target": "heater.core"
+      },
+      {
+        "relation": "Shares circuit with",
+        "target": "heater.rear"
+      }
+    ],
+    "heater.core": [
+      {
+        "relation": "Receives coolant from",
+        "target": "heater.feed"
+      },
+      {
+        "relation": "Slides into",
+        "target": "heater.case"
+      },
+      {
+        "relation": "Drains to",
+        "target": "heater.return"
+      },
+      {
+        "relation": "Heats air for",
+        "target": "heater.mix"
+      }
+    ],
+    "heater.return": [
+      {
+        "relation": "Returns from",
+        "target": "heater.core"
+      },
+      {
+        "relation": "Returns toward",
+        "target": "radiator.inlet"
+      }
+    ],
+    "heater.mix": [
+      {
+        "relation": "Blends air from",
+        "target": "heater.core"
+      },
+      {
+        "relation": "Swings in",
+        "target": "heater.case"
+      },
+      {
+        "relation": "Feeds",
+        "target": "heater.mode"
+      },
+      {
+        "relation": "Receives air from",
+        "target": "cooler.evap"
+      },
+      {
+        "relation": "Moved by",
+        "target": "climate.cable"
+      },
+      {
+        "relation": "Moved by",
+        "target": "climate.servo"
+      }
+    ],
+    "heater.mode": [
+      {
+        "relation": "Receives air from",
+        "target": "heater.mix"
+      },
+      {
+        "relation": "Directs air to",
+        "target": "heater.vent"
+      },
+      {
+        "relation": "Directs air to",
+        "target": "heater.screen"
+      }
+    ],
+    "heater.vent": [
+      {
+        "relation": "Fed by",
+        "target": "heater.mode"
+      }
+    ],
+    "heater.screen": [
+      {
+        "relation": "Fed by",
+        "target": "heater.mode"
+      },
+      {
+        "relation": "Clears",
+        "target": "cabin.glass"
+      }
+    ],
+    "heater.rear": [
+      {
+        "relation": "Shares circuit with",
+        "target": "heater.feed"
+      },
+      {
+        "relation": "Ventilated by",
+        "target": "heater.fan"
+      }
+    ],
+    "heater.fan": [
+      {
+        "relation": "Blows through",
+        "target": "heater.rear"
+      }
+    ],
+    "cooler.hot": [
+      {
+        "relation": "Receives gas from",
+        "target": "compressor.body"
+      },
+      {
+        "relation": "Feeds",
+        "target": "cooler.condenser"
+      }
+    ],
+    "compressor.body": [
+      {
+        "relation": "Discharges to",
+        "target": "cooler.hot"
+      },
+      {
+        "relation": "Draws from",
+        "target": "cooler.suction"
+      },
+      {
+        "relation": "Carries",
+        "target": "compressor.coil"
+      },
+      {
+        "relation": "Driven by",
+        "target": "compressor.shaft"
+      },
+      {
+        "relation": "Locates",
+        "target": "compressor.bearing"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "compressor.reed"
+      }
+    ],
+    "cooler.condenser": [
+      {
+        "relation": "Fed by",
+        "target": "cooler.hot"
+      },
+      {
+        "relation": "In front of",
+        "target": "radiator.core"
+      },
+      {
+        "relation": "Cooled by",
+        "target": "cooler.fan"
+      },
+      {
+        "relation": "Feeds",
+        "target": "cooler.receiver"
+      }
+    ],
+    "cooler.fan": [
+      {
+        "relation": "Moves air across",
+        "target": "cooler.condenser"
+      },
+      {
+        "relation": "Controlled via",
+        "target": "climate.pressure"
+      }
+    ],
+    "cooler.receiver": [
+      {
+        "relation": "Fed by",
+        "target": "cooler.condenser"
+      },
+      {
+        "relation": "Carries",
+        "target": "cooler.glass"
+      },
+      {
+        "relation": "Feeds",
+        "target": "cooler.liquid"
+      },
+      {
+        "relation": "Monitored by",
+        "target": "climate.pressure"
+      }
+    ],
+    "cooler.glass": [
+      {
+        "relation": "Mounted on",
+        "target": "cooler.receiver"
+      }
+    ],
+    "cooler.liquid": [
+      {
+        "relation": "Fed by",
+        "target": "cooler.receiver"
+      },
+      {
+        "relation": "Feeds",
+        "target": "cooler.valve"
+      },
+      {
+        "relation": "Feeds",
+        "target": "cooler.solenoid"
+      }
+    ],
+    "cooler.valve": [
+      {
+        "relation": "Fed by",
+        "target": "cooler.liquid"
+      },
+      {
+        "relation": "Feeds",
+        "target": "cooler.evap"
+      }
+    ],
+    "cooler.evap": [
+      {
+        "relation": "Fed by",
+        "target": "cooler.valve"
+      },
+      {
+        "relation": "Receives air from",
+        "target": "blower.shell"
+      },
+      {
+        "relation": "Supplies air to",
+        "target": "heater.mix"
+      },
+      {
+        "relation": "Measured by",
+        "target": "cooler.probe"
+      },
+      {
+        "relation": "Drains into",
+        "target": "cooler.pan"
+      },
+      {
+        "relation": "Discharges to",
+        "target": "cooler.suction"
+      }
+    ],
+    "cooler.probe": [
+      {
+        "relation": "Monitors",
+        "target": "cooler.evap"
+      },
+      {
+        "relation": "Signals",
+        "target": "climate.amp"
+      }
+    ],
+    "cooler.pan": [
+      {
+        "relation": "Collects water from",
+        "target": "cooler.evap"
+      }
+    ],
+    "cooler.suction": [
+      {
+        "relation": "Returns from",
+        "target": "cooler.evap"
+      },
+      {
+        "relation": "Returns vapour to",
+        "target": "compressor.body"
+      },
+      {
+        "relation": "Receives vapour from",
+        "target": "cooler.rear"
+      }
+    ],
+    "cooler.solenoid": [
+      {
+        "relation": "Fed by",
+        "target": "cooler.liquid"
+      },
+      {
+        "relation": "Feeds",
+        "target": "cooler.rearValve"
+      },
+      {
+        "relation": "Controlled via",
+        "target": "climate.rear"
+      }
+    ],
+    "cooler.rearValve": [
+      {
+        "relation": "Fed by",
+        "target": "cooler.solenoid"
+      },
+      {
+        "relation": "Feeds",
+        "target": "cooler.rear"
+      }
+    ],
+    "cooler.rear": [
+      {
+        "relation": "Fed by",
+        "target": "cooler.rearValve"
+      },
+      {
+        "relation": "Returns through",
+        "target": "cooler.suction"
+      },
+      {
+        "relation": "Ventilated by",
+        "target": "cooler.fanRear"
+      }
+    ],
+    "cooler.fanRear": [
+      {
+        "relation": "Blows through",
+        "target": "cooler.rear"
+      },
+      {
+        "relation": "Controlled via",
+        "target": "climate.rear"
+      }
+    ],
+    "compressor.belt": [
+      {
+        "relation": "Driven by",
+        "target": "engine.pulley"
+      },
+      {
+        "relation": "Drives",
+        "target": "compressor.rotor"
+      }
+    ],
+    "compressor.rotor": [
+      {
+        "relation": "Driven by",
+        "target": "compressor.belt"
+      },
+      {
+        "relation": "Runs on",
+        "target": "compressor.bearing"
+      },
+      {
+        "relation": "Drives",
+        "target": "compressor.plate"
+      }
+    ],
+    "compressor.bearing": [
+      {
+        "relation": "Supports",
+        "target": "compressor.rotor"
+      },
+      {
+        "relation": "Seats in",
+        "target": "compressor.body"
+      }
+    ],
+    "compressor.coil": [
+      {
+        "relation": "Secured to",
+        "target": "compressor.body"
+      },
+      {
+        "relation": "Attracts",
+        "target": "compressor.plate"
+      },
+      {
+        "relation": "Powered via",
+        "target": "climate.relay"
+      }
+    ],
+    "compressor.plate": [
+      {
+        "relation": "Couples to",
+        "target": "compressor.rotor"
+      },
+      {
+        "relation": "Attracted by",
+        "target": "compressor.coil"
+      },
+      {
+        "relation": "Spaced by",
+        "target": "compressor.shims"
+      },
+      {
+        "relation": "Held by",
+        "target": "compressor.bolt"
+      },
+      {
+        "relation": "Drives",
+        "target": "compressor.shaft"
+      }
+    ],
+    "compressor.shims": [
+      {
+        "relation": "Space",
+        "target": "compressor.plate"
+      }
+    ],
+    "compressor.bolt": [
+      {
+        "relation": "Retains",
+        "target": "compressor.plate"
+      }
+    ],
+    "compressor.shaft": [
+      {
+        "relation": "Driven by",
+        "target": "compressor.plate"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "compressor.seal"
+      },
+      {
+        "relation": "Drives",
+        "target": "compressor.body"
+      }
+    ],
+    "compressor.seal": [
+      {
+        "relation": "Seals",
+        "target": "compressor.shaft"
+      }
+    ],
+    "compressor.reed": [
+      {
+        "relation": "Seal",
+        "target": "compressor.body"
+      },
+      {
+        "relation": "Held by",
+        "target": "compressor.head"
+      }
+    ],
+    "compressor.head": [
+      {
+        "relation": "Clamps",
+        "target": "compressor.reed"
+      }
+    ],
+    "climate.panel": [
+      {
+        "relation": "Mounted in",
+        "target": "cabin.dashboard"
+      },
+      {
+        "relation": "Guides",
+        "target": "climate.lever"
+      },
+      {
+        "relation": "Carries",
+        "target": "climate.keys"
+      },
+      {
+        "relation": "Carries",
+        "target": "climate.speed"
+      },
+      {
+        "relation": "Carries",
+        "target": "climate.ac"
+      }
+    ],
+    "climate.lever": [
+      {
+        "relation": "Slides in",
+        "target": "climate.panel"
+      },
+      {
+        "relation": "Moves",
+        "target": "climate.cable"
+      }
+    ],
+    "climate.cable": [
+      {
+        "relation": "Moved by",
+        "target": "climate.lever"
+      },
+      {
+        "relation": "Positions",
+        "target": "heater.mix"
+      },
+      {
+        "relation": "Positions",
+        "target": "heater.valve"
+      }
+    ],
+    "climate.keys": [
+      {
+        "relation": "Mounted on",
+        "target": "climate.panel"
+      },
+      {
+        "relation": "Requests",
+        "target": "climate.servo"
+      }
+    ],
+    "climate.servo": [
+      {
+        "relation": "Positions",
+        "target": "heater.mix"
+      },
+      {
+        "relation": "Selected via",
+        "target": "climate.keys"
+      }
+    ],
+    "climate.speed": [
+      {
+        "relation": "Mounted in",
+        "target": "climate.panel"
+      },
+      {
+        "relation": "Requests",
+        "target": "blower.relay"
+      },
+      {
+        "relation": "Selects",
+        "target": "blower.resistor"
+      },
+      {
+        "relation": "Commands",
+        "target": "blower.transistor"
+      }
+    ],
+    "climate.ac": [
+      {
+        "relation": "Mounted in",
+        "target": "climate.panel"
+      },
+      {
+        "relation": "Requests",
+        "target": "climate.amp"
+      }
+    ],
+    "climate.amp": [
+      {
+        "relation": "Requested by",
+        "target": "climate.ac"
+      },
+      {
+        "relation": "Monitors",
+        "target": "cooler.probe"
+      },
+      {
+        "relation": "Protected by",
+        "target": "climate.pressure"
+      },
+      {
+        "relation": "Protected by",
+        "target": "climate.cut"
+      },
+      {
+        "relation": "Commands",
+        "target": "climate.relay"
+      },
+      {
+        "relation": "Reads",
+        "target": "climate.room"
+      },
+      {
+        "relation": "Reads",
+        "target": "climate.ambient"
+      },
+      {
+        "relation": "Reads",
+        "target": "climate.sun"
+      }
+    ],
+    "climate.pressure": [
+      {
+        "relation": "Inhibits",
+        "target": "climate.amp"
+      },
+      {
+        "relation": "Senses pressure near",
+        "target": "cooler.receiver"
+      },
+      {
+        "relation": "Requests",
+        "target": "cooler.fan"
+      }
+    ],
+    "climate.cut": [
+      {
+        "relation": "Inhibits",
+        "target": "climate.amp"
+      }
+    ],
+    "climate.relay": [
+      {
+        "relation": "Controlled via",
+        "target": "climate.amp"
+      },
+      {
+        "relation": "Feeds",
+        "target": "compressor.coil"
+      }
+    ],
+    "climate.room": [
+      {
+        "relation": "Signals",
+        "target": "climate.amp"
+      }
+    ],
+    "climate.ambient": [
+      {
+        "relation": "Signals",
+        "target": "climate.amp"
+      }
+    ],
+    "climate.sun": [
+      {
+        "relation": "Signals",
+        "target": "climate.amp"
+      }
+    ],
+    "climate.rear": [
+      {
+        "relation": "Requests",
+        "target": "cooler.solenoid"
+      },
+      {
+        "relation": "Controls",
+        "target": "cooler.fanRear"
+      }
+    ],
+    "accessory.acc": [
+      {
+        "relation": "Controlled by",
+        "target": "startControl.switch"
+      },
+      {
+        "relation": "Routed through",
+        "target": "harness.dash"
+      },
+      {
+        "relation": "Supplies",
+        "target": "accessory.radio"
+      },
+      {
+        "relation": "Supplies",
+        "target": "accessory.clock"
+      }
+    ],
+    "accessory.memory": [
+      {
+        "relation": "Fed by",
+        "target": "distribution.junction"
+      },
+      {
+        "relation": "Supplies",
+        "target": "accessory.radio"
+      },
+      {
+        "relation": "Supplies",
+        "target": "accessory.clock"
+      }
+    ],
+    "accessory.radio": [
+      {
+        "relation": "Powered via",
+        "target": "accessory.acc"
+      },
+      {
+        "relation": "Maintained by",
+        "target": "accessory.memory"
+      },
+      {
+        "relation": "Operated via",
+        "target": "accessory.face"
+      },
+      {
+        "relation": "Drives",
+        "target": "accessory.cone"
+      },
+      {
+        "relation": "Receives signal from",
+        "target": "accessory.coax"
+      },
+      {
+        "relation": "Requests",
+        "target": "accessory.drive"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth.dash"
+      }
+    ],
+    "accessory.face": [
+      {
+        "relation": "Controls",
+        "target": "accessory.radio"
+      }
+    ],
+    "accessory.cone": [
+      {
+        "relation": "Driven by",
+        "target": "accessory.radio"
+      }
+    ],
+    "accessory.coax": [
+      {
+        "relation": "Feeds",
+        "target": "accessory.radio"
+      },
+      {
+        "relation": "Connected to",
+        "target": "accessory.mast"
+      }
+    ],
+    "accessory.mast": [
+      {
+        "relation": "Feeds",
+        "target": "accessory.coax"
+      },
+      {
+        "relation": "Raised by",
+        "target": "accessory.drive"
+      }
+    ],
+    "accessory.drive": [
+      {
+        "relation": "Extends",
+        "target": "accessory.mast"
+      },
+      {
+        "relation": "Commanded by",
+        "target": "accessory.radio"
+      }
+    ],
+    "accessory.clock": [
+      {
+        "relation": "Maintained by",
+        "target": "accessory.memory"
+      },
+      {
+        "relation": "Wakes via",
+        "target": "accessory.acc"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth.dash"
+      }
+    ],
+    "accessory.timer": [
+      {
+        "relation": "Connected to",
+        "target": "harness.dash"
+      },
+      {
+        "relation": "Controls",
+        "target": "accessory.tabs"
+      }
+    ],
+    "accessory.tabs": [
+      {
+        "relation": "Switched via",
+        "target": "accessory.timer"
+      },
+      {
+        "relation": "Supply",
+        "target": "accessory.grid"
+      }
+    ],
+    "accessory.grid": [
+      {
+        "relation": "Fed by",
+        "target": "accessory.tabs"
+      },
+      {
+        "relation": "Bonded to",
+        "target": "cabin.glass"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth.glass"
+      }
+    ],
+    "doorPack.loom": [
+      {
+        "relation": "Branches from",
+        "target": "harness.dash"
+      },
+      {
+        "relation": "Enters",
+        "target": "cabin.frontDoors"
+      },
+      {
+        "relation": "Carries",
+        "target": "doorPack.master"
+      },
+      {
+        "relation": "Carries",
+        "target": "doorPack.lock"
+      },
+      {
+        "relation": "Carries",
+        "target": "doorPack.mirror"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth.door"
+      }
+    ],
+    "doorPack.master": [
+      {
+        "relation": "Fed through",
+        "target": "doorPack.loom"
+      },
+      {
+        "relation": "Operated by",
+        "target": "doorPack.rockers"
+      },
+      {
+        "relation": "Controls",
+        "target": "doorPack.motor"
+      }
+    ],
+    "doorPack.rockers": [
+      {
+        "relation": "Operate",
+        "target": "doorPack.master"
+      }
+    ],
+    "doorPack.motor": [
+      {
+        "relation": "Controlled by",
+        "target": "doorPack.master"
+      },
+      {
+        "relation": "Drives",
+        "target": "doorPack.gear"
+      }
+    ],
+    "doorPack.gear": [
+      {
+        "relation": "Driven by",
+        "target": "doorPack.motor"
+      },
+      {
+        "relation": "Drives",
+        "target": "doorPack.lift"
+      }
+    ],
+    "doorPack.lift": [
+      {
+        "relation": "Driven by",
+        "target": "doorPack.gear"
+      },
+      {
+        "relation": "Moves",
+        "target": "cabin.glass"
+      }
+    ],
+    "doorPack.lock": [
+      {
+        "relation": "Connected via",
+        "target": "doorPack.loom"
+      },
+      {
+        "relation": "Commands",
+        "target": "doorPack.relay"
+      }
+    ],
+    "doorPack.relay": [
+      {
+        "relation": "Controlled by",
+        "target": "doorPack.lock"
+      },
+      {
+        "relation": "Drives",
+        "target": "doorPack.actuator"
+      }
+    ],
+    "doorPack.actuator": [
+      {
+        "relation": "Driven by",
+        "target": "doorPack.relay"
+      },
+      {
+        "relation": "Linked to",
+        "target": "cabin.handles"
+      }
+    ],
+    "doorPack.mirror": [
+      {
+        "relation": "Connected via",
+        "target": "doorPack.loom"
+      },
+      {
+        "relation": "Commands",
+        "target": "doorPack.tilt"
+      }
+    ],
+    "doorPack.tilt": [
+      {
+        "relation": "Controlled by",
+        "target": "doorPack.mirror"
+      },
+      {
+        "relation": "Positions",
+        "target": "cabin.mirrors"
+      }
+    ],
+    "earth.body": [
+      {
+        "relation": "Bonded via",
+        "target": "battery.bond"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin.shell"
+      },
+      {
+        "relation": "Bonded via",
+        "target": "earth.strap"
+      },
+      {
+        "relation": "Bonded via",
+        "target": "earth.frameBond"
+      },
+      {
+        "relation": "Contacted by",
+        "target": "earth.lug"
+      },
+      {
+        "relation": "Collects",
+        "target": "earth.front"
+      },
+      {
+        "relation": "Collects",
+        "target": "earth.rear"
+      },
+      {
+        "relation": "Collects",
+        "target": "earth.glass"
+      },
+      {
+        "relation": "Collects",
+        "target": "earth.fan"
+      },
+      {
+        "relation": "Collects",
+        "target": "earth.door"
+      }
+    ],
+    "earth.rail": [
+      {
+        "relation": "Part of",
+        "target": "chassis.rails"
+      },
+      {
+        "relation": "Bonded via",
+        "target": "earth.frameBond"
+      }
+    ],
+    "earth.strap": [
+      {
+        "relation": "Bonds",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Bonds",
+        "target": "earth.body"
+      }
+    ],
+    "earth.frameBond": [
+      {
+        "relation": "Bonds",
+        "target": "earth.rail"
+      },
+      {
+        "relation": "Bonds",
+        "target": "earth.body"
+      }
+    ],
+    "earth.bolt": [
+      {
+        "relation": "Clamps",
+        "target": "earth.lug"
+      },
+      {
+        "relation": "Clamps",
+        "target": "earth.washer"
+      }
+    ],
+    "earth.lug": [
+      {
+        "relation": "Secured by",
+        "target": "earth.bolt"
+      },
+      {
+        "relation": "Contacts",
+        "target": "earth.body"
+      },
+      {
+        "relation": "Includes",
+        "target": "earth.crimp"
+      }
+    ],
+    "earth.washer": [
+      {
+        "relation": "Under",
+        "target": "earth.bolt"
+      }
+    ],
+    "earth.crimp": [
+      {
+        "relation": "Part of",
+        "target": "earth.lug"
+      },
+      {
+        "relation": "Retains",
+        "target": "earth.wire"
+      }
+    ],
+    "earth.wire": [
+      {
+        "relation": "Terminated by",
+        "target": "earth.crimp"
+      }
+    ],
+    "earth.front": [
+      {
+        "relation": "Returns from",
+        "target": "headlamp.plug"
+      },
+      {
+        "relation": "Returns through",
+        "target": "earth.body"
+      }
+    ],
+    "earth.dash": [
+      {
+        "relation": "Returns from",
+        "target": "meters.board"
+      },
+      {
+        "relation": "Returns from",
+        "target": "accessory.radio"
+      },
+      {
+        "relation": "Returns from",
+        "target": "accessory.clock"
+      },
+      {
+        "relation": "Returns through",
+        "target": "harness.earth"
+      }
+    ],
+    "earth.rear": [
+      {
+        "relation": "Returns from",
+        "target": "bodyLamps.plug"
+      },
+      {
+        "relation": "Returns through",
+        "target": "earth.body"
+      }
+    ],
+    "earth.glass": [
+      {
+        "relation": "Returns from",
+        "target": "accessory.grid"
+      },
+      {
+        "relation": "Returns through",
+        "target": "earth.body"
+      }
+    ],
+    "earth.fan": [
+      {
+        "relation": "Returns from",
+        "target": "blower.motor"
+      },
+      {
+        "relation": "Returns through",
+        "target": "earth.body"
+      }
+    ],
+    "earth.door": [
+      {
+        "relation": "Returns from",
+        "target": "doorPack.loom"
+      },
+      {
+        "relation": "Returns through",
+        "target": "earth.body"
+      }
+    ],
+    "switchgear.direct": [
+      {
+        "relation": "Selected by",
+        "target": "switchgear.dip"
+      },
+      {
+        "relation": "Selects beam at",
+        "target": "headlamp.plug"
       }
     ],
     "manual.case": [
@@ -12587,20 +15003,6 @@
         "target": "locks.speed"
       }
     ],
-    "locks.lamps": [
-      {
-        "relation": "Indicate",
-        "target": "locks.position"
-      },
-      {
-        "relation": "Indicate",
-        "target": "locks.rearSwitch"
-      },
-      {
-        "relation": "Indicate",
-        "target": "locks.frontSwitch"
-      }
-    ],
     "locks.knob": [
       {
         "relation": "Requests",
@@ -12735,6 +15137,10 @@
         "target": "lines"
       },
       {
+        "relation": "Carries",
+        "target": "meters"
+      },
+      {
         "relation": "Timed to",
         "target": "engine"
       },
@@ -12801,6 +15207,10 @@
       {
         "relation": "Draws from",
         "target": "tank"
+      },
+      {
+        "relation": "Reported at",
+        "target": "meters"
       }
     ],
     "turbo": [
@@ -12819,6 +15229,10 @@
       {
         "relation": "Discharges to",
         "target": "exhaust"
+      },
+      {
+        "relation": "Feeds",
+        "target": "meters"
       },
       {
         "relation": "Draws from",
@@ -12871,6 +15285,14 @@
         "target": "valvetrain"
       },
       {
+        "relation": "Measured by",
+        "target": "meters"
+      },
+      {
+        "relation": "Supplies",
+        "target": "heater"
+      },
+      {
         "relation": "Cooled by",
         "target": "oil"
       },
@@ -12879,8 +15301,16 @@
         "target": "alternator"
       },
       {
+        "relation": "Drives",
+        "target": "compressor"
+      },
+      {
         "relation": "Returns via",
         "target": "battery"
+      },
+      {
+        "relation": "Bonded via",
+        "target": "earth"
       }
     ],
     "tank": [
@@ -12899,6 +15329,10 @@
       {
         "relation": "Feeds",
         "target": "filter"
+      },
+      {
+        "relation": "Signals",
+        "target": "meters"
       },
       {
         "relation": "Anchor to",
@@ -12945,6 +15379,10 @@
       {
         "relation": "Bonds",
         "target": "engine"
+      },
+      {
+        "relation": "Bonds",
+        "target": "earth"
       }
     ],
     "lines": [
@@ -13091,6 +15529,14 @@
       {
         "relation": "Receives air via",
         "target": "grille"
+      },
+      {
+        "relation": "Behind",
+        "target": "cooler"
+      },
+      {
+        "relation": "Receives coolant from",
+        "target": "heater"
       }
     ],
     "valvetrain": [
@@ -13131,6 +15577,10 @@
       {
         "relation": "Admits air to",
         "target": "radiator"
+      },
+      {
+        "relation": "Mounted ahead of",
+        "target": "headlamp"
       },
       {
         "relation": "In front of",
@@ -13259,6 +15709,10 @@
       {
         "relation": "Passes through",
         "target": "cabin"
+      },
+      {
+        "relation": "Carries",
+        "target": "switchgear"
       }
     ],
     "chassis": [
@@ -13297,6 +15751,10 @@
       {
         "relation": "Supports",
         "target": "battery"
+      },
+      {
+        "relation": "Includes",
+        "target": "earth"
       },
       {
         "relation": "Support",
@@ -13339,8 +15797,44 @@
         "target": "bonnet"
       },
       {
+        "relation": "Includes",
+        "target": "earth"
+      },
+      {
         "relation": "Surround",
         "target": "wheels"
+      },
+      {
+        "relation": "Houses",
+        "target": "meters"
+      },
+      {
+        "relation": "Houses",
+        "target": "blower"
+      },
+      {
+        "relation": "Houses",
+        "target": "heater"
+      },
+      {
+        "relation": "Carries",
+        "target": "climate"
+      },
+      {
+        "relation": "Contains",
+        "target": "doorPack"
+      },
+      {
+        "relation": "Carries",
+        "target": "wash"
+      },
+      {
+        "relation": "Carries",
+        "target": "accessory"
+      },
+      {
+        "relation": "Includes",
+        "target": "bodyLamps"
       }
     ],
     "bonnet": [
@@ -13419,6 +15913,10 @@
       {
         "relation": "Feeds",
         "target": "vacuum"
+      },
+      {
+        "relation": "Signals",
+        "target": "meters"
       }
     ],
     "timing": [
@@ -13591,6 +16089,10 @@
         "target": "steerBox"
       },
       {
+        "relation": "Drives",
+        "target": "meters"
+      },
+      {
         "relation": "Speed source for",
         "target": "locks"
       },
@@ -13616,6 +16118,10 @@
       }
     ],
     "pedal": [
+      {
+        "relation": "Commands",
+        "target": "bodyLamps"
+      },
       {
         "relation": "Evacuated through",
         "target": "vacuum"
@@ -13743,6 +16249,10 @@
         "target": "battery"
       },
       {
+        "relation": "Connects",
+        "target": "earth"
+      },
+      {
         "relation": "Commands",
         "target": "starter"
       },
@@ -13761,6 +16271,22 @@
       {
         "relation": "Feeds",
         "target": "distribution"
+      },
+      {
+        "relation": "Serves",
+        "target": "switchgear"
+      },
+      {
+        "relation": "Serves",
+        "target": "meters"
+      },
+      {
+        "relation": "Carries",
+        "target": "accessory"
+      },
+      {
+        "relation": "Supplies",
+        "target": "doorPack"
       },
       {
         "relation": "Fed by",
@@ -13783,6 +16309,10 @@
       {
         "relation": "Connected via",
         "target": "harness"
+      },
+      {
+        "relation": "Selects",
+        "target": "accessory"
       },
       {
         "relation": "Located at",
@@ -13821,6 +16351,18 @@
       {
         "relation": "Draws from",
         "target": "battery"
+      },
+      {
+        "relation": "Feeds",
+        "target": "switchgear"
+      },
+      {
+        "relation": "Feeds",
+        "target": "blower"
+      },
+      {
+        "relation": "Supplies",
+        "target": "accessory"
       }
     ],
     "automatic": [
@@ -13885,6 +16427,346 @@
         "target": "glow"
       }
     ],
+    "headlamp": [
+      {
+        "relation": "Behind",
+        "target": "grille"
+      },
+      {
+        "relation": "Supplied via",
+        "target": "switchgear"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth"
+      }
+    ],
+    "bodyLamps": [
+      {
+        "relation": "Part of",
+        "target": "cabin"
+      },
+      {
+        "relation": "Fed by",
+        "target": "switchgear"
+      },
+      {
+        "relation": "Commanded by",
+        "target": "pedal"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth"
+      },
+      {
+        "relation": "Triggered by",
+        "target": "doorPack"
+      }
+    ],
+    "switchgear": [
+      {
+        "relation": "Requests",
+        "target": "bodyLamps"
+      },
+      {
+        "relation": "Clamped to",
+        "target": "steering"
+      },
+      {
+        "relation": "Controls",
+        "target": "wash"
+      },
+      {
+        "relation": "Connected to",
+        "target": "harness"
+      },
+      {
+        "relation": "Fed by",
+        "target": "distribution"
+      },
+      {
+        "relation": "Controls supply to",
+        "target": "headlamp"
+      },
+      {
+        "relation": "Enables",
+        "target": "meters"
+      }
+    ],
+    "doorPack": [
+      {
+        "relation": "Triggers",
+        "target": "bodyLamps"
+      },
+      {
+        "relation": "Branches from",
+        "target": "harness"
+      },
+      {
+        "relation": "Enters",
+        "target": "cabin"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth"
+      }
+    ],
+    "meters": [
+      {
+        "relation": "Fits into",
+        "target": "cabin"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth"
+      },
+      {
+        "relation": "Connect to",
+        "target": "harness"
+      },
+      {
+        "relation": "Receives drive from",
+        "target": "transfer"
+      },
+      {
+        "relation": "Fitted to",
+        "target": "pump"
+      },
+      {
+        "relation": "Reads",
+        "target": "tank"
+      },
+      {
+        "relation": "Monitors",
+        "target": "engine"
+      },
+      {
+        "relation": "Reads",
+        "target": "oil"
+      },
+      {
+        "relation": "Indicates",
+        "target": "filter"
+      },
+      {
+        "relation": "Includes",
+        "target": "locks"
+      },
+      {
+        "relation": "Sample pressure at",
+        "target": "turbo"
+      },
+      {
+        "relation": "Enabled by",
+        "target": "switchgear"
+      }
+    ],
+    "locks": [
+      {
+        "relation": "Displayed in",
+        "target": "meters"
+      },
+      {
+        "relation": "Senses",
+        "target": "transfer"
+      },
+      {
+        "relation": "Moves",
+        "target": "rearDiff"
+      },
+      {
+        "relation": "Details",
+        "target": "frontAxle"
+      }
+    ],
+    "wash": [
+      {
+        "relation": "Triggered by",
+        "target": "switchgear"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin"
+      }
+    ],
+    "blower": [
+      {
+        "relation": "Behind",
+        "target": "cabin"
+      },
+      {
+        "relation": "Feeds",
+        "target": "heater"
+      },
+      {
+        "relation": "Feeds",
+        "target": "cooler"
+      },
+      {
+        "relation": "Fed by",
+        "target": "distribution"
+      },
+      {
+        "relation": "Requested by",
+        "target": "climate"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth"
+      }
+    ],
+    "heater": [
+      {
+        "relation": "Behind",
+        "target": "cabin"
+      },
+      {
+        "relation": "Downstream of",
+        "target": "blower"
+      },
+      {
+        "relation": "Receives coolant from",
+        "target": "engine"
+      },
+      {
+        "relation": "Moved by",
+        "target": "climate"
+      },
+      {
+        "relation": "Returns toward",
+        "target": "radiator"
+      },
+      {
+        "relation": "Receives air from",
+        "target": "cooler"
+      }
+    ],
+    "cooler": [
+      {
+        "relation": "Receives gas from",
+        "target": "compressor"
+      },
+      {
+        "relation": "In front of",
+        "target": "radiator"
+      },
+      {
+        "relation": "Controlled via",
+        "target": "climate"
+      },
+      {
+        "relation": "Receives air from",
+        "target": "blower"
+      },
+      {
+        "relation": "Supplies air to",
+        "target": "heater"
+      }
+    ],
+    "compressor": [
+      {
+        "relation": "Discharges to",
+        "target": "cooler"
+      },
+      {
+        "relation": "Driven by",
+        "target": "engine"
+      },
+      {
+        "relation": "Powered via",
+        "target": "climate"
+      }
+    ],
+    "climate": [
+      {
+        "relation": "Mounted in",
+        "target": "cabin"
+      },
+      {
+        "relation": "Positions",
+        "target": "heater"
+      },
+      {
+        "relation": "Requests",
+        "target": "blower"
+      },
+      {
+        "relation": "Monitors",
+        "target": "cooler"
+      },
+      {
+        "relation": "Feeds",
+        "target": "compressor"
+      }
+    ],
+    "accessory": [
+      {
+        "relation": "Controlled by",
+        "target": "startControl"
+      },
+      {
+        "relation": "Routed through",
+        "target": "harness"
+      },
+      {
+        "relation": "Fed by",
+        "target": "distribution"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth"
+      },
+      {
+        "relation": "Bonded to",
+        "target": "cabin"
+      }
+    ],
+    "earth": [
+      {
+        "relation": "Bonded via",
+        "target": "battery"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin"
+      },
+      {
+        "relation": "Part of",
+        "target": "chassis"
+      },
+      {
+        "relation": "Bonds",
+        "target": "engine"
+      },
+      {
+        "relation": "Returns from",
+        "target": "headlamp"
+      },
+      {
+        "relation": "Returns from",
+        "target": "meters"
+      },
+      {
+        "relation": "Returns from",
+        "target": "accessory"
+      },
+      {
+        "relation": "Returns through",
+        "target": "harness"
+      },
+      {
+        "relation": "Returns from",
+        "target": "bodyLamps"
+      },
+      {
+        "relation": "Returns from",
+        "target": "blower"
+      },
+      {
+        "relation": "Returns from",
+        "target": "doorPack"
+      }
+    ],
     "manual": [
       {
         "relation": "Details",
@@ -13897,20 +16779,6 @@
       {
         "relation": "Drives",
         "target": "transfer"
-      }
-    ],
-    "locks": [
-      {
-        "relation": "Senses",
-        "target": "transfer"
-      },
-      {
-        "relation": "Moves",
-        "target": "rearDiff"
-      },
-      {
-        "relation": "Details",
-        "target": "frontAxle"
       }
     ]
   },
@@ -19497,6 +22365,1640 @@
           "id": "mate",
           "name": "Mating connector and pins",
           "role": "Key and latch alignment must agree before connecting."
+        }
+      ]
+    },
+    "headlamp": {
+      "name": "Headlamps",
+      "scope": "One front corner. Compare aero and four-rectangular hardware separately from market wiring, daytime running equipment, beam pattern and levelling. Confirm the lamp markings before ordering.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-14",
+          "pdfPage": 567
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-15",
+          "pdfPage": 568
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-16",
+          "pdfPage": 569
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-17",
+          "pdfPage": 570
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-24",
+          "pdfPage": 577
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-30",
+          "pdfPage": 583
+        }
+      ],
+      "parts": [
+        {
+          "id": "bucket",
+          "name": "Mounting bucket",
+          "role": "Locates the lamp on the front support."
+        },
+        {
+          "id": "pivot",
+          "name": "Ball pivot",
+          "role": "Fixed reference for both adjustment axes."
+        },
+        {
+          "id": "aim",
+          "name": "Aim screws and springs",
+          "role": "Move the optical unit about its pivot."
+        },
+        {
+          "id": "reflector",
+          "name": "Main reflector",
+          "role": "Collects light around the source. Coating damage changes the beam."
+        },
+        {
+          "id": "lamp",
+          "name": "Main beam source",
+          "role": "Representative replaceable bulb. Confirm the actual bulb or sealed unit and wattage."
+        },
+        {
+          "id": "clip",
+          "name": "Bulb retainer",
+          "role": "Sets the indexed flange against the reflector seat."
+        },
+        {
+          "id": "boot",
+          "name": "Dust boot",
+          "role": "Seals the rear opening without obscuring the vent."
+        },
+        {
+          "id": "plug",
+          "name": "Headlamp socket",
+          "role": "A heat-marked contact can drop voltage at a single lamp."
+        },
+        {
+          "id": "seal",
+          "name": "Lens perimeter seal",
+          "role": "Separates the optical cavity from spray."
+        },
+        {
+          "id": "aero",
+          "name": "Aero lens",
+          "role": "Broad fluted lens from the aero-style comparison."
+        },
+        {
+          "id": "inner",
+          "name": "Inboard high beam unit",
+          "role": "Separate inner optic on the four-rectangular front."
+        },
+        {
+          "id": "outer",
+          "name": "Outboard rectangular lens",
+          "role": "Outboard optic on the four-rectangular example."
+        },
+        {
+          "id": "bezel",
+          "name": "Finisher and clips",
+          "role": "Locates the outer trim around the lamp."
+        },
+        {
+          "id": "level",
+          "name": "Levelling motor",
+          "role": "Moves the reflector on equipped models."
+        }
+      ]
+    },
+    "bodyLamps": {
+      "name": "Rear lamps and signals",
+      "scope": "One combination lamp and nearby light circuits shown separately. Lens order and reversing lamp position vary. Confirm rear fog, entry delay and tailgate equipment.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-14",
+          "pdfPage": 567
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-15",
+          "pdfPage": 568
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-18",
+          "pdfPage": 571
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-19",
+          "pdfPage": 572
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-22",
+          "pdfPage": 575
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-29",
+          "pdfPage": 582
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-32",
+          "pdfPage": 585
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-33",
+          "pdfPage": 586
+        }
+      ],
+      "parts": [
+        {
+          "id": "housing",
+          "name": "Lamp housing",
+          "role": "Carries the chambers at the rear corner."
+        },
+        {
+          "id": "gasket",
+          "name": "Body gasket",
+          "role": "Compresses against the rear quarter aperture."
+        },
+        {
+          "id": "divider",
+          "name": "Reflector partitions",
+          "role": "Keep stop and turn light in separate chambers."
+        },
+        {
+          "id": "lens",
+          "name": "Prismatic lens",
+          "role": "Coloured bands diffuse the sources behind them."
+        },
+        {
+          "id": "carrier",
+          "name": "Socket carrier",
+          "role": "Removable backing for the bulb holders."
+        },
+        {
+          "id": "tail",
+          "name": "Tail filament",
+          "role": "Lower intensity position lamp element."
+        },
+        {
+          "id": "stop",
+          "name": "Stop filament",
+          "role": "High intensity stop element. Compare both sides with the pedal input."
+        },
+        {
+          "id": "turn",
+          "name": "Turn bulb",
+          "role": "One corner of the turn and hazard circuits."
+        },
+        {
+          "id": "reverse",
+          "name": "Reversing bulb",
+          "role": "Lit by a gearbox-dependent reverse request."
+        },
+        {
+          "id": "plug",
+          "name": "Rear lamp connector",
+          "role": "Feed and return contacts can fail independently."
+        },
+        {
+          "id": "fog",
+          "name": "Rear fog unit",
+          "role": "Optional high intensity rear lamp."
+        },
+        {
+          "id": "courtesy",
+          "name": "Courtesy lamp",
+          "role": "Interior light responds to local and door commands."
+        },
+        {
+          "id": "timer",
+          "name": "Entry delay controller",
+          "role": "Holds the cabin light briefly on equipped vehicles."
+        }
+      ]
+    },
+    "switchgear": {
+      "name": "Combination switch and relays",
+      "scope": "Column assembly, dash controls and remote relays are separated for tracing. Confirm steering side and connector drawings. No steering wheel removal or airbag work is implied.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-15",
+          "pdfPage": 568
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-16",
+          "pdfPage": 569
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-25",
+          "pdfPage": 578
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-26",
+          "pdfPage": 579
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-27",
+          "pdfPage": 580
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-28",
+          "pdfPage": 581
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-29",
+          "pdfPage": 582
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-30",
+          "pdfPage": 583
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-41",
+          "pdfPage": 594
+        }
+      ],
+      "parts": [
+        {
+          "id": "frame",
+          "name": "Column switch body",
+          "role": "Locates stalk pivots around the steering shaft."
+        },
+        {
+          "id": "light",
+          "name": "Lighting stalk",
+          "role": "Requests park or head lighting independently of beam selection."
+        },
+        {
+          "id": "cam",
+          "name": "Detent cam and ball",
+          "role": "Indexes stalk positions and provides tactile feedback."
+        },
+        {
+          "id": "dip",
+          "name": "Beam and flash contacts",
+          "role": "Select the main and dipped beam commands."
+        },
+        {
+          "id": "turn",
+          "name": "Turn contacts",
+          "role": "Select one side through the flasher circuit."
+        },
+        {
+          "id": "horn",
+          "name": "Horn brush",
+          "role": "Stationary contact against the horn ring."
+        },
+        {
+          "id": "wipe",
+          "name": "Wiper stalk",
+          "role": "Combines wash, intermittent and continuous requests."
+        },
+        {
+          "id": "plug",
+          "name": "Column connectors",
+          "role": "Terminal locks retain the stalk harnesses."
+        },
+        {
+          "id": "relay",
+          "name": "Headlamp relay",
+          "role": "Controls the headlight supply branch."
+        },
+        {
+          "id": "dimmer",
+          "name": "Dimmer relay",
+          "role": "Relay-based selection on the European reference."
+        },
+        {
+          "id": "drl",
+          "name": "Daytime light control",
+          "role": "Dedicated daytime circuit where fitted."
+        },
+        {
+          "id": "tail",
+          "name": "Tail relay",
+          "role": "Controls the position light branch."
+        },
+        {
+          "id": "fog",
+          "name": "Rear fog switch",
+          "role": "Works with the lighting interlock on equipped vehicles."
+        },
+        {
+          "id": "level",
+          "name": "Beam height wheel",
+          "role": "Selects the levelling command."
+        },
+        {
+          "id": "direct",
+          "name": "Direct dip circuit",
+          "role": "Non-European direct switching reference. Confirm lamp polarity and market diagram."
+        }
+      ]
+    },
+    "meters": {
+      "name": "Combination meter",
+      "scope": "Early instrument pack comparison. Confirm tachometer, market scale, speed input and gauge versus warning switch. Illustration uses symbolic scales only.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-47",
+          "pdfPage": 600
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-49",
+          "pdfPage": 602
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-50",
+          "pdfPage": 603
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-51",
+          "pdfPage": 604
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-52",
+          "pdfPage": 605
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-55",
+          "pdfPage": 608
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-56",
+          "pdfPage": 609
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-57",
+          "pdfPage": 610
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-61",
+          "pdfPage": 614
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-62",
+          "pdfPage": 615
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-67",
+          "pdfPage": 620
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-68",
+          "pdfPage": 621
+        }
+      ],
+      "parts": [
+        {
+          "id": "case",
+          "name": "Cluster shell",
+          "role": "Positions the instruments behind the dash."
+        },
+        {
+          "id": "board",
+          "name": "Printed circuit",
+          "role": "Distributes power and signals across the instrument pack."
+        },
+        {
+          "id": "sockets",
+          "name": "Meter connectors",
+          "role": "Connector letters and population depend on the cluster."
+        },
+        {
+          "id": "speed",
+          "name": "Speedometer",
+          "role": "Compare roller speed to indication before diagnosing the head."
+        },
+        {
+          "id": "odo",
+          "name": "Odometer drums",
+          "role": "Distance mechanism shares the speed input."
+        },
+        {
+          "id": "tach",
+          "name": "Tachometer",
+          "role": "Compares engine speed with the diesel pickup signal."
+        },
+        {
+          "id": "pickup",
+          "name": "Diesel speed pickup",
+          "role": "Inductive speed signal at the injection pump on the reference diesel."
+        },
+        {
+          "id": "blank",
+          "name": "Non-tachometer insert",
+          "role": "Alternative face layout. GCC and other non-tachometer circuits differ."
+        },
+        {
+          "id": "fuel",
+          "name": "Fuel gauge",
+          "role": "Gauge response depends on the receiver and float circuit."
+        },
+        {
+          "id": "temp",
+          "name": "Coolant temperature gauge",
+          "role": "Indicates the engine sender signal independently of HVAC sensing."
+        },
+        {
+          "id": "sender",
+          "name": "Coolant sender",
+          "role": "Senses engine coolant for the combination meter."
+        },
+        {
+          "id": "pressure",
+          "name": "Oil pressure gauge",
+          "role": "Gauge sender and warning switch are different parts."
+        },
+        {
+          "id": "warning",
+          "name": "Warning lamp bank",
+          "role": "Charge, filter and other telltales share a panel. Verify installed symbols."
+        },
+        {
+          "id": "boost",
+          "name": "Turbo indicator lamps",
+          "role": "Low and high switches operate separate indications on the 1HD-T reference."
+        },
+        {
+          "id": "switches",
+          "name": "Turbo pressure switches",
+          "role": "Sense charge pressure through a hose separate from the electrical loom."
+        },
+        {
+          "id": "bulbs",
+          "name": "Meter illumination bulbs",
+          "role": "Twist-in holders backlight the scales."
+        },
+        {
+          "id": "rheostat",
+          "name": "Panel rheostat",
+          "role": "Varies instrument illumination with lights on."
+        },
+        {
+          "id": "mask",
+          "name": "Instrument mask",
+          "role": "Isolates dial and telltale apertures."
+        },
+        {
+          "id": "lens",
+          "name": "Clear shield",
+          "role": "Keeps debris off the pointers."
+        }
+      ]
+    },
+    "wash": {
+      "name": "Wipers and washers",
+      "scope": "Front drive and rear motor examples. Lift-up and swing-out rear doors have different park and relay circuits. Confirm side before selecting a motor.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-36",
+          "pdfPage": 589
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-38",
+          "pdfPage": 591
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-39",
+          "pdfPage": 592
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-40",
+          "pdfPage": 593
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-41",
+          "pdfPage": 594
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-42",
+          "pdfPage": 595
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-43",
+          "pdfPage": 596
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-44",
+          "pdfPage": 597
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-45",
+          "pdfPage": 598
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-46",
+          "pdfPage": 599
+        }
+      ],
+      "parts": [
+        {
+          "id": "relay",
+          "name": "Interval relay",
+          "role": "Times the intermittent front wipe request."
+        },
+        {
+          "id": "motor",
+          "name": "Front wiper motor",
+          "role": "Multi-speed motor driving the cowl linkage."
+        },
+        {
+          "id": "worm",
+          "name": "Worm shaft",
+          "role": "Steps down the high motor speed."
+        },
+        {
+          "id": "wheel",
+          "name": "Reduction wheel",
+          "role": "Transfers rotation into the eccentric crank."
+        },
+        {
+          "id": "park",
+          "name": "Park track and brush",
+          "role": "Keeps the drive running to its stop position."
+        },
+        {
+          "id": "cover",
+          "name": "Gearbox cover",
+          "role": "Locates the insulated park contacts."
+        },
+        {
+          "id": "crank",
+          "name": "Eccentric crank",
+          "role": "Turns the wheel rotation into reciprocating motion."
+        },
+        {
+          "id": "links",
+          "name": "Link rods and sockets",
+          "role": "Transfer crank stroke between pivot posts."
+        },
+        {
+          "id": "pivots",
+          "name": "Splined pivot posts",
+          "role": "Transmit linkage oscillation to the arms."
+        },
+        {
+          "id": "arms",
+          "name": "Front arms and blades",
+          "role": "Spring pressure holds the rubber edges against the glass."
+        },
+        {
+          "id": "bottle",
+          "name": "Washer reservoir",
+          "role": "Supplies fluid to the pump."
+        },
+        {
+          "id": "pump",
+          "name": "Washer pump",
+          "role": "Separates motor operation from hose and jet flow."
+        },
+        {
+          "id": "jets",
+          "name": "Hose and jets",
+          "role": "Distribute washer fluid to the screen."
+        },
+        {
+          "id": "rear",
+          "name": "Lift-up rear motor",
+          "role": "Single tailgate motor with its own park circuit."
+        },
+        {
+          "id": "left",
+          "name": "Swing door left motor",
+          "role": "Left door motor. Check its side-specific relay behaviour."
+        },
+        {
+          "id": "right",
+          "name": "Swing door right motor",
+          "role": "Right door motor has a separate stop sequence."
+        }
+      ]
+    },
+    "blower": {
+      "name": "Blower and intake",
+      "scope": "Representative front centrifugal blower. Confirm steering side, market wiring and fitted speed controller. Rear heater and cooler fans are separate.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-4",
+          "pdfPage": 875
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-15",
+          "pdfPage": 886
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-69",
+          "pdfPage": 940
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-70",
+          "pdfPage": 941
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-71",
+          "pdfPage": 942
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-72",
+          "pdfPage": 943
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-73",
+          "pdfPage": 944
+        }
+      ],
+      "parts": [
+        {
+          "id": "shell",
+          "name": "Scroll housing",
+          "role": "Collects radial discharge from the fan."
+        },
+        {
+          "id": "door",
+          "name": "Fresh air flap",
+          "role": "Selects outside or recirculated air."
+        },
+        {
+          "id": "inlet",
+          "name": "Inlet ring",
+          "role": "Guides incoming air into the fan eye."
+        },
+        {
+          "id": "relay",
+          "name": "Heater relay",
+          "role": "Switches the blower supply branch."
+        },
+        {
+          "id": "motor",
+          "name": "Blower motor",
+          "role": "Rotates the fan independently of compressor engagement."
+        },
+        {
+          "id": "cap",
+          "name": "Brush end cap",
+          "role": "Carries the electrical brush gear."
+        },
+        {
+          "id": "shaft",
+          "name": "Fan shaft",
+          "role": "Transmits torque to the wheel hub."
+        },
+        {
+          "id": "wheel",
+          "name": "Squirrel cage",
+          "role": "Forward-curved blades move air radially."
+        },
+        {
+          "id": "nut",
+          "name": "Hub retainer",
+          "role": "Locates the wheel on its shaft."
+        },
+        {
+          "id": "resistor",
+          "name": "Speed resistor pack",
+          "role": "Stepped resistors use duct airflow for cooling."
+        },
+        {
+          "id": "transistor",
+          "name": "Power transistor",
+          "role": "Electronic fan control on applicable automatic systems."
+        },
+        {
+          "id": "socket",
+          "name": "Motor feed connector",
+          "role": "High-current terminals can overheat under load."
+        }
+      ]
+    },
+    "heater": {
+      "name": "Heater and air distribution",
+      "scope": "Coolant heater and representative air doors. Rear heat and rear cooling are independent options. Confirm piping, control cables and actuators.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-4",
+          "pdfPage": 875
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-15",
+          "pdfPage": 886
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-56",
+          "pdfPage": 927
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-57",
+          "pdfPage": 928
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-58",
+          "pdfPage": 929
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-69",
+          "pdfPage": 940
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-70",
+          "pdfPage": 941
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-73",
+          "pdfPage": 944
+        }
+      ],
+      "parts": [
+        {
+          "id": "case",
+          "name": "Heater case",
+          "role": "Supports the heat exchanger and distribution flaps."
+        },
+        {
+          "id": "valve",
+          "name": "Water valve",
+          "role": "Controls hot coolant entering the heater circuit."
+        },
+        {
+          "id": "feed",
+          "name": "Inlet hose",
+          "role": "Carries coolant to the heater matrix."
+        },
+        {
+          "id": "core",
+          "name": "Heater core",
+          "role": "Transfers heat from the coolant to the air stream."
+        },
+        {
+          "id": "return",
+          "name": "Outlet hose",
+          "role": "Returns coolant to the engine circuit."
+        },
+        {
+          "id": "mix",
+          "name": "Air mix door",
+          "role": "Blends bypass and heated air."
+        },
+        {
+          "id": "mode",
+          "name": "Outlet mode flap",
+          "role": "Selects screen, fascia or footwell discharge."
+        },
+        {
+          "id": "vent",
+          "name": "Fascia register",
+          "role": "Directional vanes control the cabin outlet."
+        },
+        {
+          "id": "screen",
+          "name": "Demister duct",
+          "role": "Feeds the windscreen outlets."
+        },
+        {
+          "id": "rear",
+          "name": "Rear heater matrix",
+          "role": "Separate coolant heat exchanger in equipped vehicles."
+        },
+        {
+          "id": "fan",
+          "name": "Rear heater fan",
+          "role": "Rear heater motor is independent of the cooler fan."
+        }
+      ]
+    },
+    "cooler": {
+      "name": "Refrigerant circuit",
+      "scope": "Closed loop with optional parallel rear branch. Refrigerant, hoses, receiver and oil must match the installed system. No charge quantity inferred. Licensed service only.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-4",
+          "pdfPage": 875
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-26",
+          "pdfPage": 897
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-27",
+          "pdfPage": 898
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-42",
+          "pdfPage": 913
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-43",
+          "pdfPage": 914
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-45",
+          "pdfPage": 916
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-46",
+          "pdfPage": 917
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-48",
+          "pdfPage": 919
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-52",
+          "pdfPage": 923
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-54",
+          "pdfPage": 925
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-55",
+          "pdfPage": 926
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-75",
+          "pdfPage": 946
+        }
+      ],
+      "parts": [
+        {
+          "id": "hot",
+          "name": "Discharge pipe",
+          "role": "Carries hot compressed gas to the condenser."
+        },
+        {
+          "id": "condenser",
+          "name": "Condenser",
+          "role": "Rejects refrigerant heat ahead of the radiator."
+        },
+        {
+          "id": "fan",
+          "name": "Condenser fan",
+          "role": "Supports heat rejection at low road speeds."
+        },
+        {
+          "id": "receiver",
+          "name": "Receiver drier",
+          "role": "Filters and dries liquid refrigerant."
+        },
+        {
+          "id": "glass",
+          "name": "Sight glass",
+          "role": "Visual inspection point on applicable receivers. Bubbles alone do not determine charge."
+        },
+        {
+          "id": "liquid",
+          "name": "Liquid pipe",
+          "role": "Feeds the metering branch."
+        },
+        {
+          "id": "valve",
+          "name": "Expansion valve",
+          "role": "Meters liquid into the evaporator."
+        },
+        {
+          "id": "evap",
+          "name": "Front evaporator",
+          "role": "Absorbs heat and condenses moisture from the air stream."
+        },
+        {
+          "id": "probe",
+          "name": "Evaporator thermistor",
+          "role": "Senses core temperature for freeze protection."
+        },
+        {
+          "id": "pan",
+          "name": "Condensate drain pan",
+          "role": "Collects water under the front cooling unit."
+        },
+        {
+          "id": "suction",
+          "name": "Suction hose",
+          "role": "Returns low-pressure vapour to the compressor."
+        },
+        {
+          "id": "solenoid",
+          "name": "Rear cooler magnetic valve",
+          "role": "Controls the rear liquid branch."
+        },
+        {
+          "id": "rearValve",
+          "name": "Rear expansion valve",
+          "role": "Meters flow into the rear cooling unit."
+        },
+        {
+          "id": "rear",
+          "name": "Rear evaporator",
+          "role": "Rear core returns vapour through a parallel branch."
+        },
+        {
+          "id": "fanRear",
+          "name": "Rear cooler blower",
+          "role": "Circulates air over the rear evaporator."
+        }
+      ]
+    },
+    "compressor": {
+      "name": "Compressor and clutch",
+      "scope": "Early belt drive comparison. Confirm compressor label and conversion history. Internal plates explain function, with no bore count, service order or shim stack implied.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-25",
+          "pdfPage": 896
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-28",
+          "pdfPage": 899
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-29",
+          "pdfPage": 900
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-32",
+          "pdfPage": 903
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-35",
+          "pdfPage": 906
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-36",
+          "pdfPage": 907
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-37",
+          "pdfPage": 908
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-40",
+          "pdfPage": 911
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-68",
+          "pdfPage": 939
+        }
+      ],
+      "parts": [
+        {
+          "id": "belt",
+          "name": "Compressor belt",
+          "role": "Transfers crankshaft rotation."
+        },
+        {
+          "id": "rotor",
+          "name": "Grooved clutch rotor",
+          "role": "Freewheels with the belt until the plate engages."
+        },
+        {
+          "id": "bearing",
+          "name": "Pulley bearing",
+          "role": "Allows independent pulley rotation."
+        },
+        {
+          "id": "coil",
+          "name": "Clutch stator",
+          "role": "Fixed winding attracts the pressure plate."
+        },
+        {
+          "id": "plate",
+          "name": "Clutch pressure plate",
+          "role": "Transfers torque by friction when attracted."
+        },
+        {
+          "id": "shims",
+          "name": "Clearance shims",
+          "role": "Set the released plate air gap."
+        },
+        {
+          "id": "bolt",
+          "name": "Shaft bolt",
+          "role": "Retains the plate hub."
+        },
+        {
+          "id": "shaft",
+          "name": "Compressor shaft",
+          "role": "Transfers clutch torque into the compression mechanism."
+        },
+        {
+          "id": "seal",
+          "name": "Shaft seal",
+          "role": "Contains refrigerant around the drive shaft."
+        },
+        {
+          "id": "body",
+          "name": "Cylinder body",
+          "role": "Receives suction vapour and discharges compressed refrigerant."
+        },
+        {
+          "id": "reed",
+          "name": "Valve and reed plates",
+          "role": "Control suction and discharge through the cylinder ports."
+        },
+        {
+          "id": "head",
+          "name": "Rear head and ports",
+          "role": "Separates discharge and suction galleries."
+        }
+      ]
+    },
+    "climate": {
+      "name": "Climate controls",
+      "scope": "Lever, push-button, speed controller and rear equipment are independent comparisons. Check the control head, electrical diagram and fitted options.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-5",
+          "pdfPage": 876
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-7",
+          "pdfPage": 878
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-8",
+          "pdfPage": 879
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-10",
+          "pdfPage": 881
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-12",
+          "pdfPage": 883
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-57",
+          "pdfPage": 928
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-58",
+          "pdfPage": 929
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-59",
+          "pdfPage": 930
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-66",
+          "pdfPage": 937
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-68",
+          "pdfPage": 939
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-69",
+          "pdfPage": 940
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-72",
+          "pdfPage": 943
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-75",
+          "pdfPage": 946
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AC-76",
+          "pdfPage": 947
+        }
+      ],
+      "parts": [
+        {
+          "id": "panel",
+          "name": "Control head",
+          "role": "Holds the temperature, mode and fan controls."
+        },
+        {
+          "id": "lever",
+          "name": "Temperature lever",
+          "role": "Positions the heater cable."
+        },
+        {
+          "id": "cable",
+          "name": "Bowden cables",
+          "role": "Transmit lever motion to the valve and air mix flap."
+        },
+        {
+          "id": "keys",
+          "name": "Push-button bank",
+          "role": "Requests electronic mode selection."
+        },
+        {
+          "id": "servo",
+          "name": "Air mix servo",
+          "role": "Motor and feedback mechanism operate the flap."
+        },
+        {
+          "id": "speed",
+          "name": "Fan speed switch",
+          "role": "Selects blower operation."
+        },
+        {
+          "id": "ac",
+          "name": "A/C request switch",
+          "role": "Requests cooling subject to protective cutouts."
+        },
+        {
+          "id": "amp",
+          "name": "A/C amplifier",
+          "role": "Evaluates cooling demand and permitted operation."
+        },
+        {
+          "id": "pressure",
+          "name": "Triple pressure switch",
+          "role": "Refrigerant pressure input for protection and fan control."
+        },
+        {
+          "id": "cut",
+          "name": "Water temperature cut switch",
+          "role": "Can inhibit compressor operation under high coolant temperature."
+        },
+        {
+          "id": "relay",
+          "name": "Clutch relay",
+          "role": "Switches clutch current under control of the A/C circuit."
+        },
+        {
+          "id": "room",
+          "name": "Room temperature sensor",
+          "role": "Automatic control input measuring cabin air."
+        },
+        {
+          "id": "ambient",
+          "name": "Ambient sensor",
+          "role": "Measures outside air for the equipped control system."
+        },
+        {
+          "id": "sun",
+          "name": "Solar sensor",
+          "role": "Responds to solar load on automatic systems."
+        },
+        {
+          "id": "rear",
+          "name": "Rear cooler panel",
+          "role": "Commands the optional rear cooling branch."
+        }
+      ]
+    },
+    "accessory": {
+      "name": "Audio, clock and defogger",
+      "scope": "Separate dashboard and rear glass circuits. Check radio modifications, antenna type, defogger timer and glass configuration before testing.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-71",
+          "pdfPage": 624
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-72",
+          "pdfPage": 625
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-73",
+          "pdfPage": 626
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-74",
+          "pdfPage": 627
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-129",
+          "pdfPage": 682
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-130",
+          "pdfPage": 683
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-137",
+          "pdfPage": 690
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-157",
+          "pdfPage": 710
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-158",
+          "pdfPage": 711
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-160",
+          "pdfPage": 713
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-162",
+          "pdfPage": 715
+        }
+      ],
+      "parts": [
+        {
+          "id": "acc",
+          "name": "Accessory feed",
+          "role": "Switched accessory supply to the dash."
+        },
+        {
+          "id": "memory",
+          "name": "Constant feed",
+          "role": "Protected supply for memory and timekeeping."
+        },
+        {
+          "id": "radio",
+          "name": "Radio chassis",
+          "role": "Needs supply, return and signal paths. Verify security requirements before power loss."
+        },
+        {
+          "id": "face",
+          "name": "Tuner face and knobs",
+          "role": "Select audio source and volume."
+        },
+        {
+          "id": "cone",
+          "name": "Speaker and surround",
+          "role": "Converts audio current to diaphragm motion."
+        },
+        {
+          "id": "coax",
+          "name": "Antenna coax",
+          "role": "Carries the RF signal. Shield damage may add interference."
+        },
+        {
+          "id": "mast",
+          "name": "Antenna mast",
+          "role": "Receives radio signals independent of extension motor operation."
+        },
+        {
+          "id": "drive",
+          "name": "Power antenna drive",
+          "role": "Reels the toothed mast cable on equipped vehicles."
+        },
+        {
+          "id": "clock",
+          "name": "Dash clock",
+          "role": "Constant and switched supplies have different functions."
+        },
+        {
+          "id": "timer",
+          "name": "Defogger switch and timer",
+          "role": "Timed rear glass heating command."
+        },
+        {
+          "id": "tabs",
+          "name": "Glass bus tabs",
+          "role": "Bonded contacts distribute current across parallel heater traces."
+        },
+        {
+          "id": "grid",
+          "name": "Rear defogger grid",
+          "role": "Each horizontal element heats one strip of glass."
+        }
+      ]
+    },
+    "doorPack": {
+      "name": "Power door equipment",
+      "scope": "Representative front door. Confirm power equipment, steering side and modifications. Keep clear of the regulator and glass. Manual equipment has separate mechanisms.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-32",
+          "pdfPage": 585
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-75",
+          "pdfPage": 628
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-76",
+          "pdfPage": 629
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-78",
+          "pdfPage": 631
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-79",
+          "pdfPage": 632
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-83",
+          "pdfPage": 636
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-84",
+          "pdfPage": 637
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-86",
+          "pdfPage": 639
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-88",
+          "pdfPage": 641
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-95",
+          "pdfPage": 648
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-96",
+          "pdfPage": 649
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-10",
+          "pdfPage": 725
+        }
+      ],
+      "parts": [
+        {
+          "id": "loom",
+          "name": "Door hinge loom",
+          "role": "Flex section between pillar and door."
+        },
+        {
+          "id": "pin",
+          "name": "Door courtesy switch",
+          "role": "Reports open position for courtesy lighting."
+        },
+        {
+          "id": "master",
+          "name": "Window master switch",
+          "role": "Driver control and lockout for the power window circuit."
+        },
+        {
+          "id": "rockers",
+          "name": "Window switch rockers",
+          "role": "Pivot against the reversible motor contacts."
+        },
+        {
+          "id": "motor",
+          "name": "Window motor",
+          "role": "Reversible motor with internal protection."
+        },
+        {
+          "id": "gear",
+          "name": "Reduction gear",
+          "role": "Drives the regulator through a reduction train."
+        },
+        {
+          "id": "lift",
+          "name": "Regulator and channel",
+          "role": "Translates drive motion into window travel."
+        },
+        {
+          "id": "lock",
+          "name": "Lock switch",
+          "role": "Sends lock or unlock requests."
+        },
+        {
+          "id": "relay",
+          "name": "Door lock relay",
+          "role": "Commands the reversible actuators."
+        },
+        {
+          "id": "actuator",
+          "name": "Lock actuator",
+          "role": "Moves the latch linkage independently of the window."
+        },
+        {
+          "id": "mirror",
+          "name": "Mirror direction switch",
+          "role": "Selects side and adjustment axis."
+        },
+        {
+          "id": "tilt",
+          "name": "Mirror actuator",
+          "role": "Two directions tilt the glass carrier."
+        }
+      ]
+    },
+    "earth": {
+      "name": "Chassis grounds and bonds",
+      "scope": "Functional return paths only. Locations, straps, splice membership and fastener order are illustrative. The body and frame may be insulated by mounts. Confirm each actual bond by inspection and a matching wiring diagram.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-2",
+          "pdfPage": 555
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-5",
+          "pdfPage": 558
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-6",
+          "pdfPage": 559
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-11",
+          "pdfPage": 564
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-15",
+          "pdfPage": 568
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-50",
+          "pdfPage": 603
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-76",
+          "pdfPage": 629
+        }
+      ],
+      "parts": [
+        {
+          "id": "body",
+          "name": "Body sheet metal",
+          "role": "Conductive body return network, independent of the isolated frame."
+        },
+        {
+          "id": "rail",
+          "name": "Frame rail",
+          "role": "Frame continuity to body or battery requires verification."
+        },
+        {
+          "id": "strap",
+          "name": "Engine braid",
+          "role": "Representative flexible engine-to-body connection where installed."
+        },
+        {
+          "id": "frameBond",
+          "name": "Frame bond",
+          "role": "Example of an additional verified bond. Do not assume a body mount conducts."
+        },
+        {
+          "id": "bolt",
+          "name": "Earth fastener",
+          "role": "Clamps the lug to the contact patch."
+        },
+        {
+          "id": "washer",
+          "name": "Contact washer",
+          "role": "Illustrative retainer. Confirm the original stack."
+        },
+        {
+          "id": "lug",
+          "name": "Ring terminal",
+          "role": "Transfers current between conductor and prepared metal."
+        },
+        {
+          "id": "crimp",
+          "name": "Crimp barrel",
+          "role": "Compressed joint between strands and lug."
+        },
+        {
+          "id": "wire",
+          "name": "Return conductor",
+          "role": "Strands can fracture inside intact insulation."
+        },
+        {
+          "id": "front",
+          "name": "Front lighting return",
+          "role": "Functional return for the lighting branch. Check switched earth logic before testing."
+        },
+        {
+          "id": "dash",
+          "name": "Instrument return",
+          "role": "Dash harness return path. Confirm each circuit separately."
+        },
+        {
+          "id": "rear",
+          "name": "Rear lighting return",
+          "role": "Check each rear ground independently under normal load."
+        },
+        {
+          "id": "glass",
+          "name": "Defogger return",
+          "role": "High-current heated glass return, separate until verified."
+        },
+        {
+          "id": "fan",
+          "name": "Blower circuit return",
+          "role": "May include a switched resistor or transistor before body ground."
+        },
+        {
+          "id": "door",
+          "name": "Door circuit return",
+          "role": "Check the loom return independently of hinge continuity."
         }
       ]
     },

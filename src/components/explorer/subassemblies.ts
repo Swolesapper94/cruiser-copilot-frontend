@@ -20,6 +20,86 @@ const group = (
 // Inspection subsets keep the parent graph identities and the original travel
 // for each rigid part. Every subset includes non-optional pieces.
 export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
+  headlamp: [
+    group("optics", "Optical stack", "reflector lamp clip boot plug"),
+    group("housing", "Housing and aim", "bucket pivot aim level reflector"),
+    group("lens", "Lens and trim", "seal aero outer inner bezel"),
+  ],
+  bodyLamps: [
+    group("rear", "Combination lamp", "housing gasket divider lens"),
+    group("bulbs", "Socket carrier", "carrier tail stop turn reverse plug"),
+    group("entry", "Entry lighting", "timer courtesy"),
+  ],
+  switchgear: [
+    group("column", "Column switch", "frame light cam dip turn horn wipe plug"),
+    group("lighting", "Beam selection", "light dip direct dimmer drl relay"),
+    group("dash", "Secondary controls", "tail fog level"),
+  ],
+  meters: [
+    group("dials", "Speed and RPM", "speed odo tach pickup blank"),
+    group("gauges", "Gauge senders", "fuel temp sender pressure"),
+    group("warn", "Warning bank", "board warning boost switches"),
+    group(
+      "pack",
+      "Cluster layers",
+      "case board sockets bulbs mask lens rheostat",
+    ),
+  ],
+  wash: [
+    group("drive", "Motor and park", "motor worm wheel park cover relay"),
+    group("link", "Sweep linkage", "wheel crank links pivots arms"),
+    group("spray", "Washer circuit", "bottle pump jets"),
+    group("back", "Rear layout", "relay rear left right"),
+  ],
+  blower: [
+    group("air", "Inlet and scroll", "shell door inlet wheel"),
+    group("motor", "Motor stack", "motor cap shaft wheel nut"),
+    group("drive", "Speed control", "relay motor resistor transistor socket"),
+  ],
+  heater: [
+    group("heat", "Heater matrix", "valve feed core return"),
+    group("air", "Outlet control", "case mix mode vent screen"),
+    group("back", "Rear heat", "feed rear fan", "heater.rear"),
+  ],
+  cooler: [
+    group("high", "High side", "hot condenser fan receiver glass liquid"),
+    group("low", "Front cooling", "valve evap probe pan suction"),
+    group(
+      "back",
+      "Rear cooling",
+      "liquid solenoid rearValve rear fanRear suction",
+      "cooler.rear",
+    ),
+  ],
+  compressor: [
+    group("clutch", "Magnetic clutch", "rotor bearing coil plate shims bolt"),
+    group("seals", "Compressor internals", "shaft seal body reed head"),
+  ],
+  climate: [
+    group("mix", "Air mix", "panel lever cable keys servo"),
+    group("demand", "Clutch controls", "ac amp pressure cut relay"),
+    group("temp", "Cabin sensing", "amp room ambient sun", "climate.room"),
+  ],
+  accessory: [
+    group("audio", "Radio and aerial", "radio face cone coax mast drive"),
+    group("screen", "Glass heater", "timer tabs grid", "accessory.timer"),
+    group("power", "Retained and switched", "acc memory clock radio"),
+  ],
+  doorPack: [
+    group(
+      "glass",
+      "Window drive",
+      "loom master rockers motor gear lift",
+      "doorPack.motor",
+    ),
+    group("lock", "Power locking", "loom lock relay actuator", "doorPack.lock"),
+    group("mirror", "Mirror drive", "loom mirror tilt", "doorPack.mirror"),
+  ],
+  earth: [
+    group("joint", "Lug and crimp", "bolt washer lug crimp wire"),
+    group("heavy", "Body and frame", "body rail strap frameBond"),
+    group("branch", "Branch returns", "wire front dash rear glass fan door"),
+  ],
   battery: [
     group(
       "cells",

@@ -934,3 +934,26 @@ body:has(.expanded) {
   background: #184d44;
   color: white;
 }
+.trace .subassembly:not(:first-child) {
+  border-top: 1px solid #c7d8d2;
+  padding-top: 10px;
+  margin-top: 6px;
+}
+.shared {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+.shared button {
+  min-height: 40px;
+  background: white;
+  color: inherit;
+  font-size: 13px;
+  border: 1px solid #cbdbd5;
+  border-radius: 6px;
+}
+.shared button:hover,
+.shared button[aria-pressed="true"] {
+  background: #184d44;
+  color: white;
+}

@@ -319,3 +319,35 @@ are representative. The closed examples select one arrangement when
 alternatives occupy the same space. RM172E and early RM184E references
 require independent model and equipment checks. Use a qualified workshop
 for high-current circuits, battery handling and starter bench tests.
+
+## Body electrical and HVAC
+
+In **Trace a circuit**, choose **Brake lights**, then use **Compare shared
+parts** to choose **Tail lights**. Select the connector or return to see
+it in 3D. Follow the second path to continue from the shared component.
+Only paths with common component IDs appear in the comparison. Overlap
+provides an inspection lead. Confirm the actual loom and connector before
+attributing a fault to a common splice or ground.
+
+- `/?assembly=headlamp` compares aero and four-rectangular fronts.
+  `/?assembly=switchgear` compares the direct and dimmer relay circuits.
+  Daytime, fog and levelling options are separate.
+- `/?assembly=meters&focus=dials` compares the diesel pickup, tachometer
+  and alternative insert. Gauge scales and odometer drums are symbolic.
+  `/?assembly=wash&focus=back` separates lift-up and swing-door motors.
+- `/?assembly=climate` compares levers and push buttons. Fan speed
+  controls, rear heating and dual cooling have their own settings. Inspect
+  the centrifugal fan in `/?assembly=blower&focus=motor` and the clutch
+  in `/?assembly=compressor&focus=clutch`. Refrigeration work requires
+  a qualified shop and confirmed equipment, oil and refrigerant labels.
+- `/?assembly=accessory` covers retained power, radio and heated glass.
+  `/?assembly=doorPack` separates window, lock and mirror motors.
+- `/?assembly=earth&focus=joint` separates the fastener, washer, lug,
+  crimp and conductor. Branches represent return functions. The positions
+  are illustrative and the frame may be isolated from the body.
+
+These 13 assemblies provide 40 inspection subsets. The exploded layouts
+also show alternate equipment and remote controls for comparison.
+The assembly view uses a representative arrangement where options occupy
+the same space. Verify the Toyota plate, component labels, original market,
+steering side and installed wiring against a matching electrical diagram.

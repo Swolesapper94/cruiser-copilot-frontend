@@ -55,8 +55,37 @@ export function linkedEquipment(profile: Profile, id: string) {
     available(profile, id) && (id === assembly || available(profile, assembly))
   );
 }
+export const bodySystem = (target: string) =>
+  [
+    "headlamp",
+    "bodyLamps",
+    "switchgear",
+    "meters",
+    "wash",
+    "blower",
+    "heater",
+    "cooler",
+    "compressor",
+    "climate",
+    "accessory",
+    "doorPack",
+    "earth",
+  ].includes(target.split(".")[0]);
 export const electrical = (target: string) =>
   [
+    "headlamp",
+    "bodyLamps",
+    "switchgear",
+    "meters",
+    "wash",
+    "blower",
+    "heater",
+    "cooler",
+    "compressor",
+    "climate",
+    "accessory",
+    "doorPack",
+    "earth",
     "battery",
     "starter",
     "startControl",
@@ -81,6 +110,7 @@ export function showValues(profile: Profile, check: string) {
   )
     return false;
   const page = checks[check]?.sources[0].printedPage;
+  if (/^(AC|BE)-/.test(page) && profile.chassis === "2") return false;
   if (/^(ST|CH)-/.test(page))
     return (
       profile.engine !== "1" &&

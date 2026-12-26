@@ -369,7 +369,22 @@ export function scene(
           ? new T.Vector3(8.25, 4.45, 10)
           : new T.Vector3(6.55, 4.8, 10)
         : solo &&
-            (selected === "preheat" ||
+            ([
+              "headlamp",
+              "bodyLamps",
+              "switchgear",
+              "meters",
+              "wash",
+              "blower",
+              "heater",
+              "cooler",
+              "compressor",
+              "climate",
+              "accessory",
+              "doorPack",
+              "earth",
+            ].includes(selected ?? "") ||
+              selected === "preheat" ||
               selected === "glow" ||
               selected === "distribution" ||
               selected === "battery" ||
@@ -377,7 +392,11 @@ export function scene(
               selected === "changeover" ||
               selected === "startControl")
           ? new T.Vector3(
-              selected === "glow" ? 2.4 : 4.61,
+              selected === "glow" ||
+                selected === "meters" ||
+                selected === "accessory"
+                ? 2.4
+                : 4.61,
               selected === "distribution" || selected === "battery"
                 ? 5.6
                 : 3.63,
@@ -493,32 +512,44 @@ export function scene(
     amount = percent / 100;
     tooltip.hidden = true;
     shown.length = 0;
+    const bodyOptions: Partial<Record<Part, keyof Profile>> = {
+      headlamp: "opticsType",
+      switchgear: "beamCircuit",
+      meters: "cluster",
+      wash: "taildoor",
+      blower: "fanType",
+      climate: "climatePanel",
+    };
     const option =
-      id === "alternator"
-        ? "brushstyle"
-        : id === "preheat"
-          ? "preheattype"
-          : id === "startControl"
-            ? "cranking"
-            : id === "rearDiff"
-              ? "rearcarrier"
-              : id === "transfer"
-                ? "transfercase"
-                : id === "bottom"
-                  ? "transmission"
-                  : id === "hub"
-                    ? "coupling"
-                    : id === "frontAxle"
-                      ? "carrier"
-                      : null;
+      id && bodyOptions[id]
+        ? bodyOptions[id]
+        : id === "alternator"
+          ? "brushstyle"
+          : id === "preheat"
+            ? "preheattype"
+            : id === "startControl"
+              ? "cranking"
+              : id === "rearDiff"
+                ? "rearcarrier"
+                : id === "transfer"
+                  ? "transfercase"
+                  : id === "bottom"
+                    ? "transmission"
+                    : id === "hub"
+                      ? "coupling"
+                      : id === "frontAxle"
+                        ? "carrier"
+                        : null;
     // An active optional part takes precedence over the example in a closed view.
-    const defaultPart = subset?.includes("fixed")
-      ? "fixed"
-      : subset?.includes("clutches")
-        ? "clutches"
-        : subset?.includes("sleeve")
-          ? "sleeve"
-          : "";
+    const defaultPart = subset?.includes("room")
+      ? "room"
+      : subset?.includes("fixed")
+        ? "fixed"
+        : subset?.includes("clutches")
+          ? "clutches"
+          : subset?.includes("sleeve")
+            ? "sleeve"
+            : "";
     const choice = (part: string) =>
       requirements(id + "." + part)
         .find((r) => r.startsWith(option + ":"))

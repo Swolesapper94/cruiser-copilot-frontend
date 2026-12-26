@@ -1,3 +1,4 @@
+import { bodyBuilders } from "./bodyModels";
 import { makeBattery, makeHarness } from "./wiringModel";
 import { makeStarter, makeAlternator } from "./electricMotorModel";
 import {
@@ -24,6 +25,7 @@ import { makeAxle, makeKnuckle, makeHub } from "./axleModel";
 
 // Only the small installed representations exist at startup.
 export const detailBuilders = {
+  ...bodyBuilders,
   battery: makeBattery,
   starter: makeStarter,
   startControl: makeStartControl,
@@ -742,6 +744,124 @@ export function makeTruck(includeDetails = true) {
     [-1.662, 0.981, -0.528],
   );
   finish("harness", -0.22, 1.369, -0.219);
+  // Low-poly installed outlines. Detailed assemblies load on isolation.
+  mark("bucket", 0, 0, 0, "truck");
+  for (const side of [-1, 1]) {
+    box(trim, -2.18, 1, 0.625 * side, 0.088, 0.145, 0.247, 0.021);
+    cyl(metal, -2.13, 1, 0.625 * side, 0.061, 0.066, "x", 16);
+    cyl(rubber, -2.08, 1, 0.625 * side, 0.039, 0.073, "x", 16);
+  }
+  finish("headlamp", -1.98, 1.15, -1.8);
+  mark("housing", 0, 0, 0, "truck");
+  for (const side of [-1, 1]) {
+    box(trim, 2.23, 1, 0.77 * side, 0.064, 0.245, 0.132, 0.017);
+    for (let i = -1; i <= 1; i++)
+      cyl(
+        i > 0 ? orange : red,
+        2.248,
+        1 + i * 0.067,
+        0.77 * side,
+        0.027,
+        0.043,
+        "x",
+        12,
+      );
+  }
+  finish("bodyLamps", -0.99, 1.15, -1.8);
+  mark("frame", 0, 0, 0, "truck");
+  cyl(trim, -0.29, 1.22, 0.47, 0.053, 0.087, "x");
+  cyl(rubber, -0.29, 1.235, 0.47, 0.009, 0.365, "z");
+  for (const s of [-1, 1])
+    cyl(trim, -0.29, 1.235, 0.47 + s * 0.16, 0.022, 0.078, "z");
+  finish("switchgear", 0.0, 1.15, -1.8);
+  mark("case", 0, 0, 0, "truck");
+  box(trim, -0.34, 1.286, 0.41, 0.087, 0.14, 0.359, 0.024);
+  for (const side of [-1, 1]) {
+    cyl(rubber, -0.293, 1.286, 0.41 + side * 0.069, 0.058, 0.025, "x", 18);
+    box(orange, -0.279, 1.292, 0.41 + side * 0.069, 0.003, 0.041, 0.004);
+  }
+  finish("meters", 0.99, 1.15, -1.8);
+  mark("motor", 0, 0, 0, "truck");
+  cyl(metal, -0.65, 1.289, 0.12, 0.039, 0.124, "z");
+  cyl(dark, -0.65, 1.287, 0.207, 0.057, 0.043, "x");
+  pipe(
+    metal,
+    0.009,
+    [-0.617, 1.283, -0.52],
+    [-0.61, 1.302, 0.207],
+    [-0.612, 1.288, 0.61],
+  );
+  finish("wash", 1.98, 1.15, -1.8);
+  mark("shell", 0, 0, 0, "truck");
+  cyl(trim, -0.38, 1.07, -0.52, 0.117, 0.137, "x");
+  cyl(metal, -0.281, 1.07, -0.52, 0.052, 0.064, "x");
+  box(rubber, -0.38, 1.119, -0.38, 0.116, 0.092, 0.144, 0.017);
+  finish("blower", -1.98, 1.7, -0.33);
+  mark("case", 0, 0, 0, "truck");
+  box(trim, -0.42, 1.08, 0.03, 0.161, 0.224, 0.281, 0.027);
+  for (const s of [-1, 1])
+    pipe(
+      rubber,
+      0.011,
+      [-0.446, 1.139, 0.107 + s * 0.021],
+      [-0.72, 1.14, 0.125 + s * 0.021],
+      [-0.898, 1.034, 0.083 + s * 0.021],
+    );
+  finish("heater", -0.99, 1.7, -0.33);
+  mark("condenser", 0, 0, 0, "truck");
+  box(dark, -2, 0.98, 0.06, 0.049, 0.49, 0.8, 0.012);
+  for (let i = -8; i <= 8; i++)
+    box(trim, -2.026, 0.98 + i * 0.027, 0.06, 0.009, 0.011, 0.778);
+  for (const s of [-1, 1])
+    cyl(metal, -2, 0.98, 0.06 + s * 0.394, 0.018, 0.507, "y", 12);
+  finish("cooler", 0.0, 1.7, -0.33);
+  mark("body", 0, 0, 0, "truck");
+  cyl(metal, -1.46, 0.76, -0.41, 0.098, 0.203, "x");
+  cyl(trim, -1.593, 0.76, -0.41, 0.082, 0.068, "x");
+  cyl(dark, -1.637, 0.76, -0.41, 0.052, 0.025, "x");
+  finish("compressor", 0.99, 1.7, -0.33);
+  mark("panel", 0, 0, 0, "truck");
+  box(trim, -0.28, 1.217, -0.06, 0.098, 0.084, 0.204, 0.009);
+  cyl(rubber, -0.223, 1.218, 0.001, 0.022, 0.021, "x");
+  for (const s of [-1, 1])
+    box(
+      s > 0 ? red : 0x3775a1,
+      -0.229,
+      1.228,
+      -0.089 + s * 0.027,
+      0.006,
+      0.007,
+      0.053,
+    );
+  finish("climate", 1.98, 1.7, -0.33);
+  mark("radio", 0, 0, 0, "truck");
+  box(dark, -0.318, 1.115, -0.06, 0.162, 0.067, 0.184, 0.011);
+  box(trim, -0.232, 1.115, -0.06, 0.019, 0.067, 0.19, 0.006);
+  for (const s of [-1, 1])
+    cyl(rubber, -0.218, 1.115, -0.06 + s * 0.072, 0.013, 0.012, "x", 12);
+  finish("accessory", -1.98, 2.25, 1.14);
+  mark("loom", 0, 0, 0, "truck");
+  pipe(
+    rubber,
+    0.015,
+    [-0.324, 1.036, 0.725],
+    [-0.252, 1.075, 0.769],
+    [-0.154, 1.084, 0.77],
+    [-0.113, 1.131, 0.772],
+  );
+  box(trim, -0.12, 1.14, 0.763, 0.046, 0.067, 0.046, 0.008);
+  finish("doorPack", -0.99, 2.25, 1.14);
+  mark("lug", 0, 0, 0, "truck");
+  pipe(
+    dark,
+    0.012,
+    [-1.44, 0.728, 0.353],
+    [-1.293, 0.631, 0.444],
+    [-1.231, 0.611, 0.551],
+  );
+  cyl(brass, -1.23, 0.61, 0.55, 0.023, 0.012);
+  cyl(metal, -1.23, 0.627, 0.55, 0.014, 0.019, "y", 6);
+  finish("earth", 0.0, 2.25, 1.14);
   // Six installed injectors, then a single enlarged axial stack per RM172E
   // FU-18. Mated parts are spaced independently to expose nested features.
   mark("holder", 0, 0, 0, "truck");
