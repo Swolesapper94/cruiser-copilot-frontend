@@ -23,6 +23,30 @@ API. This app is a thin, honest renderer of that API's response.
 5. Nothing here ever renders a `confirmed` hypothesis status — the backend
    never emits one in this MVP, and the UI does not add one.
 
+## 1HD-T fuel flow
+
+Open **Fuel flow** on the home page (`/?view=fuel-flow`) for a read-only tour.
+For a case, open **Visual diagnosis → Start visual diagnosis → Fuel flow**.
+Select a numbered pipe for a repeating close-up, **All six** for the complete
+tour, or a component followed by **View ontology** (**Flow ontology** in a case).
+The player supports pause, scrub, restart, speed changes and reduced motion.
+
+- The x-ray trace uses the 3D truck's fitted main tank, filter, pipe and
+  injector geometry. Internal passages and bends are illustrative. The trace
+  represents supply and delivery only. It cannot measure pressure, identify
+  pump outlets or verify the equipment fitted to a specific vehicle.
+- The public tour visits cylinders by number. A signed-in garage with a valid
+  RM172E A-11 reference uses that sequence in slow motion. Manual values stay
+  in the private library.
+- During a case, the server's current check and results color the circuit.
+  Shared results apply to the group. A visual mark on one delivery line applies
+  only to that line. A delivery hold suppresses pulses without inferring the
+  location of a fault. A reported pipe leak stops the trace. Only recorded
+  observations update the case. Animation, navigation and scrubbing do not.
+
+Run `npm run check:flow` for geometry, ontology and playback assertions.
+The browser scenarios are in `tests/e2e/fuel-flow.spec.ts`.
+
 ## Quick start
 
 This app needs `cruiser-copilot-backend` running (default `http://localhost:4000`).

@@ -685,7 +685,9 @@ export function scene(
     guideBook?: FuelBook,
     view?: DiagnosticView,
   ) {
-    const modeChanged = diagnosis?.mode !== view?.mode;
+    const modeChanged =
+      diagnosis?.mode !== view?.mode ||
+      !!diagnosis?.projectFlow !== !!view?.projectFlow;
     diagnosis = view;
     const next = !isolate && percent === 0 ? plane : undefined;
     const selectedSurface =
@@ -867,7 +869,12 @@ export function scene(
     pump.root.updateMatrixWorld(true);
     shadowBounds();
     if (diagnosis)
-      (overlay ??= diagnosticOverlay()).bind(diagnosis.pins, shown, assemblyOf);
+      (overlay ??= diagnosticOverlay()).bind(
+        diagnosis.pins,
+        shown,
+        assemblyOf,
+        !!diagnosis.projectFlow,
+      );
     buildLabels();
     if (modeChanged || changed || wasFocus !== focus) reset();
     else if (diagnosis) requestDraw();

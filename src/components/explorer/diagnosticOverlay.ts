@@ -9,9 +9,11 @@ export type Pin = {
   related: string[];
   tone: PinTone;
   selected: boolean;
+  cylinder?: number;
 };
 export type DiagnosticView = {
   mode: "truck" | "bay";
+  projectFlow?: (camera: T.Camera) => void;
   pins: Pin[];
   choose: (pin: Pin) => void;
   // Update the projected coordinates without rendering React on every orbit.
@@ -60,6 +62,7 @@ export function diagnosticOverlay() {
     pins: Pin[],
     meshes: T.Mesh[],
     assemblyOf: (m: T.Mesh) => Part,
+    tracing = false,
   ) {
     for (const mesh of owner.keys()) mesh.layers.disable(2);
     owner.clear();
@@ -74,6 +77,21 @@ export function diagnosticOverlay() {
     }
     for (const pin of [...pins].sort((a, b) => priority(a) - priority(b))) {
       const group = pin.target.split(".")[0];
+      if (tracing) {
+        // A trace selects one pipe and its installed holder, without tinting
+        // the neighbouring pipes, the return circuit or every injector.
+        for (const key of [pin.target, ...pin.related]) {
+          for (const mesh of groups.get(key) ?? []) {
+            if (
+              !pin.cylinder ||
+              !mesh.userData.cylinder ||
+              mesh.userData.cylinder === pin.cylinder
+            )
+              owner.set(mesh, pin);
+          }
+        }
+        continue;
+      }
       // Installed representations may have one housing for several internals.
       // Locate their parent in the truck, then use the exact ID in detail.
       const anchor = groups.get(pin.target) ?? groups.get(group);
@@ -90,11 +108,12 @@ export function diagnosticOverlay() {
     }
     // Prefer a part-specific hit over its parent when multiple checks on one
     // assembly are on screen (e.g. the glow rail and the plugs).
-    for (const pin of pins)
-      for (const mesh of groups.get(pin.target) ?? []) {
-        const last = owner.get(mesh);
-        if (!last?.selected || pin.selected) owner.set(mesh, pin);
-      }
+    if (!tracing)
+      for (const pin of pins)
+        for (const mesh of groups.get(pin.target) ?? []) {
+          const last = owner.get(mesh);
+          if (!last?.selected || pin.selected) owner.set(mesh, pin);
+        }
     for (const mesh of owner.keys()) mesh.layers.enable(2);
   }
   function paint(
@@ -116,7 +135,15 @@ export function diagnosticOverlay() {
           original.set(material, material.emissive.clone());
         material.emissive
           .setHex(palette[pin.tone])
-          .multiplyScalar(pin.selected ? 1.4 : 0.7);
+          .multiplyScalar(
+            view.projectFlow
+              ? pin.selected
+                ? 0.59
+                : 0.24
+              : pin.selected
+                ? 1.4
+                : 0.7,
+          );
       }
       renderer.render(world, camera);
     } finally {
@@ -125,6 +152,7 @@ export function diagnosticOverlay() {
       renderer.autoClear = autoClear;
       camera.layers.mask = mask;
     }
+    if (view.projectFlow) return view.projectFlow(camera);
     for (const pin of view.pins) {
       const p = locations.get(pin);
       if (!p) {

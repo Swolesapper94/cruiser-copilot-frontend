@@ -13,6 +13,7 @@ import {
   Minus,
   Plus,
   RotateCcw,
+  Route,
   ScanLine,
   TriangleAlert,
   Truck,
@@ -31,6 +32,8 @@ import { checks, type Profile } from "../explorer/fuelBook";
 import type { scene } from "../explorer/scene";
 import type { Pin, PinTone } from "../explorer/diagnosticOverlay";
 import { ComponentMark, Marks, observation } from "./InspectionPath";
+import { FuelFlow } from "../explorer/FuelFlow";
+import flow from "../explorer/flow.module.css";
 import s from "./visual.module.css";
 
 type Props = {
@@ -42,12 +45,13 @@ type Props = {
   fit: (value: string) => Promise<boolean>;
   error: string | null;
 };
-type Mode = "truck" | "bay" | "detail";
+type Mode = "truck" | "bay" | "detail" | "flow";
 type Site = VisualRoute["sites"][string];
 const modes = [
   ["truck", "Truck", Truck],
   ["bay", "Engine bay", Focus],
   ["detail", "Exploded", Box],
+  ["flow", "Fuel flow", Route],
 ] as const;
 function caption(site: Site, state: InspectionState) {
   return state === "clear"
@@ -186,7 +190,7 @@ export function VisualDiagnosis({
   }, []);
   useEffect(() => {
     const viewer = engine.current;
-    if (!viewer || loading) return;
+    if (!viewer || loading || mode === "flow") return;
     if (mode === "detail") {
       viewer.update(selected.assembly, 100, true, selected.id, false, profile);
       return;
@@ -298,15 +302,42 @@ export function VisualDiagnosis({
               </button>
             </div>
           </div>
-          <div ref={field} className={s.field} data-view={mode}>
+          <div
+            ref={field}
+            className={mode === "flow" ? flow.workspace : s.field}
+            data-view={mode}
+          >
             <div
               ref={container}
-              className={s.canvas}
+              className={mode === "flow" ? flow.host : s.canvas}
               data-assembly={selected.assembly}
               data-target={target}
             />
-            {loading && <p role="status">{loading}</p>}
-            {mode !== "detail" && !loading && (
+            {mode === "flow" ? (
+              <FuelFlow
+                engineRef={engine}
+                modelState={loading}
+                profile={profile}
+                session={session}
+                caseGuide={guide}
+                renderMark={(k) => (
+                  <ComponentMark
+                    key={k}
+                    session={session}
+                    target={k}
+                    busy={busy}
+                    save={save}
+                  />
+                )}
+                follow={(t) => {
+                  explore(t);
+                  setMode("detail");
+                }}
+              />
+            ) : (
+              loading && <p role="status">{loading}</p>
+            )}
+            {mode !== "flow" && mode !== "detail" && !loading && (
               <>
                 <svg aria-hidden width="100%" height="100%">
                   {pins.map((pin, i) => {

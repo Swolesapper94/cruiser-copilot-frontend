@@ -1,3 +1,4 @@
+import * as fuelRuns from "./fuelRuns";
 import { fitBody } from "./fitBody";
 import { bodies, defaultBody, type BodyKey } from "./dimensions";
 import { coachBuilders } from "./coachModels";
@@ -89,7 +90,13 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   // Merge like materials only inside a rigid, selectable movement group.
   const batches = new Map<
     string,
-    { name: string; travel: V; view: Track["view"]; pieces: T.BufferGeometry[] }
+    {
+      name: string;
+      travel: V;
+      view: Track["view"];
+      pieces: T.BufferGeometry[];
+      cylinder?: number;
+    }
   >();
   let pieces: T.BufferGeometry[] = [];
   function mark(
@@ -98,10 +105,11 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     y = 0,
     z = 0,
     view: Track["view"] = "both",
+    cylinder?: number,
   ) {
-    const key = [name, x, y, z, view].join("/");
+    const key = [name, x, y, z, view, cylinder].join("/");
     if (!batches.has(key))
-      batches.set(key, { name, travel: [x, y, z], view, pieces: [] });
+      batches.set(key, { name, travel: [x, y, z], view, pieces: [], cylinder });
     pieces = batches.get(key)!.pieces;
   }
   function add(
@@ -212,6 +220,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
       const mesh = new T.Mesh(g, hardware());
       mesh.name = batch.name;
       mesh.userData.assembly = id;
+      if (batch.cylinder) mesh.userData.cylinder = batch.cylinder;
       tracks.push({
         mesh,
         travel: new T.Vector3(...batch.travel),
@@ -925,9 +934,9 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   finish("mounts", 0.141, -1.053, 0.251);
   // Six installed injectors, then a single enlarged axial stack per RM172E
   // FU-18. Mated parts are spaced independently to expose nested features.
-  mark("holder", 0, 0, 0, "truck");
   for (let i = 0; i < 6; i++) {
-    const x = -1.75 + i * 0.16;
+    mark("holder", 0, 0, 0, "truck", i + 1);
+    const x = fuelRuns.injectorX(i);
     cyl(dark, x, 1.154, -0.214, 0.029, 0.165, "y", 20);
     cyl(metal, x, 1.225, -0.214, 0.032, 0.048, "y", 6);
     cyl(bright, x, 1.25, -0.214, 0.021, 0.018, "y", 18);
@@ -957,8 +966,8 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   finish("glow", -0.1, 1.32, 1.62);
 
   // Sedimenter, primer and drain, FU-2 and FU-4.
-  const fx = -0.942,
-    fz = 0.65;
+  const fx = fuelRuns.filterX,
+    fz = fuelRuns.filterZ;
   // Roll-formed can and folded media are one service element. Pull the
   // media radially clear for inspection, without implying an assembly step.
   mark("can");
@@ -1213,14 +1222,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   for (const z of [-0.34, 0.34]) band(1.575, 2.253, 0.348, z, 0.639);
   mark("pickup", 0, 0.341);
   cyl(metal, 1.915, 0.692, 0, 0.099, 0.029);
-  for (const s of sides)
-    pipe(
-      brass,
-      0.013,
-      [1.921, 0.467, s * 0.035],
-      [1.921, 0.726, s * 0.035],
-      [1.794, 0.754, s * 0.035],
-    );
+  for (const s of sides) pipe(brass, 0.013, ...fuelRuns.pickup(s));
   for (let i = 0; i < 6; i++)
     cyl(
       dark,
@@ -1359,24 +1361,10 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   const supply = 0x377d72,
     spill = 0xb5703a;
   mark("main", 0, -0.09, 0.198);
-  const mainRun = pipe(
-    supply,
-    0.019,
-    [1.794, 0.754, 0.035],
-    [1.44, 0.657, 0.29],
-    [0.63, 0.624, 0.52],
-    [-0.37, 0.641, 0.52],
-    [-0.583, 0.838, 0.584],
-  );
+  const mainRun = pipe(supply, 0.019, ...fuelRuns.mainRun);
   for (const t of [0.013, 0.362, 0.706, 0.988]) crimp(mainRun, t, 0.02);
   mark("inlet", 0.108, 0.198, 0.198);
-  pipe(
-    trim,
-    0.022,
-    [-0.583, 0.838, 0.584],
-    [-0.561, 1.046, 0.621],
-    [fx + 0.15, 1.106, fz],
-  );
+  pipe(trim, 0.022, ...fuelRuns.inletRun);
   sleeve(metal, fx + 0.164, 1.106, fz, 0.025, 0.019, 0.038, "x", 28);
   sleeve(metal, -0.583, 0.843, 0.584, 0.027, 0.018, 0.036, "y", 28);
   mark("clips", 0, 0.386, 0.198);
@@ -1388,14 +1376,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     cyl(bright, fx + sign * 0.16, 1.128, fz + 0.018, 0.008, 0.012, "z", 6);
   }
   mark("clean", -0.142, 0.198, 0.198);
-  pipe(
-    supply,
-    0.022,
-    [fx - 0.15, 1.106, fz],
-    [-1.3, 1.112, 0.635],
-    [-1.514, 1.091, 0.52],
-    [-1.57, 1.024, 0.448],
-  );
+  pipe(supply, 0.022, ...fuelRuns.cleanRun);
   sleeve(metal, fx - 0.158, 1.106, fz, 0.025, 0.016, 0.035, "x", 24);
   ring(dark, -1.57, 1.045, 0.448, 0.024, 0.006, "y");
   mark("union", -0.38, 0.26, 0.198);
@@ -1438,24 +1419,11 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   // Six indicative steel runs to the side inlets. Do not assign pump
   // letters to cylinders. FU-16 shows a separate axial leak-off manifold.
   for (let j = 0; j < 6; j++) {
-    const x = -1.75 + j * 0.16,
-      py = 0.807 + j * 0.022,
-      pz = 0.41 + j * 0.017,
-      high = 1.29 + j * 0.008;
+    const x = fuelRuns.injectorX(j),
+      run = fuelRuns.deliveryRun(j),
+      [, py, pz] = run[0];
     mark("line" + (j + 1), (j - 2.5) * 0.156, 0.033 * j, 0.081 * j);
-    pipe(
-      bright,
-      0.009,
-      [-1.3, py, pz],
-      [-1.243, py, pz],
-      [-1.125 + 0.048 * j, py + 0.096, pz],
-      [x + 0.046, high - 0.033, 0.334],
-      [x, high, 0.179],
-      [x, high, -0.194],
-      [x, high - 0.009, -0.345],
-      [x, 1.223, -0.362],
-      [x, 1.218, -0.291],
-    );
+    pipe(bright, 0.009, ...run);
     for (const z of [-0.313, -0.305, -0.297])
       ring(dark, x, 1.218, z, 0.011, 0.002, "z");
     mark("unions", 0.064, 0.39, -0.095);

@@ -1,4 +1,5 @@
-import { ScanLine } from "lucide-react";
+import { FuelFlowDemo } from "@/components/explorer/FuelFlow";
+import { Route, ScanLine } from "lucide-react";
 import Link from "next/link";
 import { Explorer } from "@/components/explorer/Explorer";
 import { ids } from "@/components/explorer/parts";
@@ -20,6 +21,7 @@ export default async function HomePage({
   }>;
 }) {
   const query = await searchParams;
+  if (query.view === "fuel-flow") return <FuelFlowDemo />;
   const assembly = ids.find((id) => id === query.assembly) ?? null;
   const component = assembly
     ? (partDetail(assembly, query.component ?? null)?.id ?? null)
@@ -31,6 +33,10 @@ export default async function HomePage({
           Toyota Land Cruiser{" "}
           <span className="text-shop-muted"> / 80 Series</span>
         </h1>
+        <Link href="/?view=fuel-flow" className="btn-secondary !py-2 !text-xs">
+          <Route size={15} />
+          Fuel flow
+        </Link>
         <Link
           href="/?symptom=no-start"
           scroll={false}

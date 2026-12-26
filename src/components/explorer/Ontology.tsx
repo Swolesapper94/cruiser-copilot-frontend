@@ -55,6 +55,7 @@ type Props = {
   renderMark?: (target: string) => ReactNode;
   study?: () => void;
   initialOpen?: boolean;
+  compact?: boolean;
   caseGuide?: Guide;
   root: string;
   profile: Profile;
@@ -163,9 +164,12 @@ export function Ontology(props: Props) {
         }}
       >
         <Network size={17} />
-        View ontology <ArrowRight size={15} />
+        {props.compact && props.caseGuide
+          ? "Flow ontology"
+          : "View ontology"}{" "}
+        <ArrowRight size={15} />
       </button>
-      {check && test("check:" + check) && (
+      {!props.compact && check && test("check:" + check) && (
         <button
           type="button"
           onClick={() => {
@@ -178,7 +182,7 @@ export function Ontology(props: Props) {
           <ArrowRight size={15} />
         </button>
       )}
-      {!props.caseGuide && props.root.includes(".") && (
+      {!props.compact && !props.caseGuide && props.root.includes(".") && (
         <details>
           <summary>Part guide · {info.where.split("  /  ")[0]}</summary>
           <Explanation

@@ -31,7 +31,7 @@ function mapStations(from: number[], to: number[]) {
     slopes,
   };
 }
-export function fitBody(items: AssemblyMap, b: BodyReference) {
+function bodyMapping(b: BodyReference) {
   const { axle, nose, bumper, height, halfWidth, radius } = stations(b);
   // The front and rear bumpers move independently around the two axle
   // centres. Extra length for a carrier belongs behind the bumper.
@@ -62,6 +62,27 @@ export function fitBody(items: AssemblyMap, b: BodyReference) {
     height - 0.633,
     height,
   ]);
+  return { axle, bumper, radius, longitudinal, lateral, vertical };
+}
+const tankLift = (y: number) =>
+  Math.max(0, Math.min(1, (0.736 - y) / 0.305)) * 0.095;
+// Apply the same piecewise body fit to a pipe centreline as to its vertices.
+export function fitPipe(b: BodyReference) {
+  const { longitudinal: xMap, lateral: zMap, vertical: yMap } = bodyMapping(b);
+  return (
+    x: number,
+    y: number,
+    z: number,
+    tank = false,
+  ): [number, number, number] => [
+    xMap.value(x, xMap.segment(x)),
+    yMap.value(y, yMap.segment(y)) + (tank ? tankLift(y) : 0),
+    Math.sign(z) * zMap.value(Math.abs(z), zMap.segment(Math.abs(z))),
+  ];
+}
+export function fitBody(items: AssemblyMap, b: BodyReference) {
+  const { axle, bumper, radius, longitudinal, lateral, vertical } =
+    bodyMapping(b);
   for (const [id, item] of items)
     for (const track of item.tracks) {
       if (track.view === "detail") continue;
@@ -133,8 +154,7 @@ export function fitBody(items: AssemblyMap, b: BodyReference) {
             if (x > 2.23) X -= 0.23 * (x - 2.23);
             Y += Math.max(0, Math.min(1, (0.745 - y) / 0.28)) * 0.128;
           }
-          if (id === "tank")
-            Y += Math.max(0, Math.min(1, (0.736 - y) / 0.305)) * 0.095;
+          if (id === "tank") Y += tankLift(y);
           if (mesh.name === "steps") {
             sz = 0.849;
             Z = z * sz;
