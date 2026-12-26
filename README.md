@@ -356,3 +356,11 @@ The 80 Series diagram resolver uses a catalogue group and code together. Unambig
 On **Start a diagnosis**, choose **Will not start** or **Hard to start**. Answer the cranking question, select a check and save an observation. **Mark part** captures visual condition separately from completion of a workshop check. Returning to a case keeps a pending concern in view. A mark never changes the scoring or grants permission to perform a procedure.
 
 Run `npm run check:training` to exercise every graph target, equipment filtering, private value gates and catalogue ambiguity. `tests/e2e/training.spec.ts` exercises navigation, reload and cranking follow-up against a local API.
+
+### Visual diagnosis in the truck
+
+Choose **Visual diagnosis · Cranks but won’t start** on the home page. The shortcut selects the specific symptom. Submit only after confirming normal cranking and no eventual start. The general interview reaches the same view via **Will not start → Normal speed → No**.
+
+Follow a projected marker or the checklist to the engine bay, exploded assembly, ontology or linked test. The installed view locates an assembly when the detailed part only exists in the exploded model. Colors describe observations at a location. They do not identify a failed part. The server provides route membership, applicability and progress. **Show all checks** also lets you preview bypassed items. Use the equipment section to record verified ACSD fitment for this case. Signed-in manual links open private RM172E pages. The signed-out view uses public page locators.
+
+The renderer reuses the existing WebGL context and a separate picking layer for the highlighted systems. With WebGL disabled, the checklist and labelled ontology still work. Run `npm run test:e2e -- visual-diagnosis.spec.ts` against a local backend to check both entry paths, observation history, variant filtering and navigation.

@@ -7785,6 +7785,38 @@
       ],
       "requires": []
     },
+    "nozzleSupply": {
+      "name": "Fuel delivery at the nozzle",
+      "setting": "shop",
+      "tool": "Diesel workshop delivery report",
+      "observe": "Record whether a specialist confirmed delivery at the injector inlet. Fuel at the filter cannot establish delivery here.",
+      "caution": "Do not loosen injection pipes or check for spray. Delivery alone does not establish nozzle opening pressure.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-6",
+          "pdfPage": 17
+        }
+      ],
+      "requires": []
+    },
+    "coldAdvance": {
+      "name": "Cold advance and fast idle",
+      "setting": "bench",
+      "tool": "Matched pump bench plan",
+      "observe": "For a confirmed ACSD installation, compare the specialist’s cold advance and fast idle results with the matched pump plan.",
+      "caution": "The hydraulic timer alone cannot identify an installed cold start device.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-7",
+          "pdfPage": 18
+        }
+      ],
+      "requires": [
+        "acsd:0"
+      ]
+    },
     "pipe": {
       "name": "Individual high-pressure pipe",
       "setting": "shop",
@@ -8061,6 +8093,41 @@
           "manual": "RM172E",
           "printedPage": "A-10",
           "pdfPage": 327
+        }
+      ],
+      "requires": []
+    },
+    "nozzleStages": {
+      "name": "Two-stage nozzle pressure review",
+      "setting": "bench",
+      "tool": "Matched injector report and guarded nozzle tester",
+      "observe": "Compare the first opening result and the separate capsule inspection with the matched 1HD-T nozzle data.",
+      "caution": "Confirm holder and nozzle identity. The capsule inspection requires a different fixture from the complete nozzle.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-7",
+          "pdfPage": 18
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-22",
+          "pdfPage": 161
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-23",
+          "pdfPage": 162
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-24",
+          "pdfPage": 163
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-25",
+          "pdfPage": 164
         }
       ],
       "requires": []
@@ -9194,6 +9261,76 @@
       "supports": "A repeatably incorrect opening point on a complete stack warrants checking first-spring preload.",
       "alternative": "Exclude needle drag, leakage and a disturbed capsule plug.",
       "pumpModes": []
+    },
+    {
+      "id": "nozzle-pressure",
+      "name": "Incorrect nozzle opening pressure",
+      "parts": [
+        "injectors.nozzle",
+        "injectors.needle",
+        "injectors.capsule",
+        "injectors.spring"
+      ],
+      "observations": [
+        "start",
+        "smoke"
+      ],
+      "direct": [
+        "nozzleStages"
+      ],
+      "alternatives": [
+        "first",
+        "second",
+        "slide"
+      ],
+      "supports": "A verified pressure deviation warrants reviewing the affected stage.",
+      "alternative": "Exclude needle drag and fixture mismatch before interpreting the report.",
+      "pumpModes": []
+    },
+    {
+      "id": "no-delivery",
+      "name": "Fuel absent at injector inlet",
+      "parts": [
+        "injectors.holder",
+        "pipes.unions",
+        "pump.delivery"
+      ],
+      "observations": [
+        "start"
+      ],
+      "direct": [
+        "nozzleSupply"
+      ],
+      "alternatives": [
+        "shutoff",
+        "prime"
+      ],
+      "supports": "A diesel shop confirms no delivery to the injector inlet.",
+      "alternative": "Separate missing fuel cut command from restricted pump supply.",
+      "pumpModes": []
+    },
+    {
+      "id": "cold-advance",
+      "name": "Cold advance or fast idle out of response",
+      "parts": [
+        "pump.timer",
+        "pump.governor"
+      ],
+      "observations": [
+        "start",
+        "cold"
+      ],
+      "direct": [
+        "coldAdvance"
+      ],
+      "alternatives": [
+        "timing"
+      ],
+      "supports": "The fitted cold start device falls outside its matched bench plan.",
+      "alternative": "Verify the actual device and basic timing first.",
+      "pumpModes": [
+        "wax-delay"
+      ]
     },
     {
       "id": "index",

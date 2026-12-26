@@ -47,11 +47,13 @@ function current(
         a.inspection.check === check,
     )?.inspection?.state;
 }
-function Marks({
+export function Marks({
+  answers,
   state,
   mark,
   busy,
 }: {
+  answers?: [string, string];
   state?: InspectionState;
   mark: (next: InspectionState) => void;
   busy: boolean;
@@ -61,7 +63,13 @@ function Marks({
       {(Object.keys(choices) as InspectionState[])
         .filter((k) => k !== "reopened" || (state && state !== "reopened"))
         .map((k) => {
-          const [title, Icon] = choices[k];
+          const [caption, Icon] = choices[k];
+          const title =
+            answers && k === "clear"
+              ? answers[0]
+              : answers && k === "concern"
+                ? answers[1]
+                : caption;
           return (
             <button
               key={k}
@@ -79,13 +87,14 @@ function Marks({
     </div>
   );
 }
-function observation(
+export function observation(
   target: string,
   flow: string,
   check: string,
   state: InspectionState,
   title: string,
   note = "",
+  caption = choices[state][0] as string,
 ): WorkshopAction {
   return {
     target,
@@ -93,9 +102,7 @@ function observation(
     kind: "Inspection",
     occurredAt: new Date().toISOString(),
     inspection: { flow, check, state },
-    note: [title + " · " + choices[state][0], note.trim()]
-      .filter(Boolean)
-      .join(" — "),
+    note: [title + " · " + caption, note.trim()].filter(Boolean).join(" — "),
   };
 }
 export function ComponentMark({

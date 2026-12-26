@@ -1,3 +1,5 @@
+import { ScanLine } from "lucide-react";
+import Link from "next/link";
 import { Explorer } from "@/components/explorer/Explorer";
 import { ids } from "@/components/explorer/parts";
 import { systems, partDetail } from "@/components/explorer/graph";
@@ -5,6 +7,7 @@ export default async function HomePage({
   searchParams,
 }: {
   searchParams: Promise<{
+    symptom?: string;
     assembly?: string;
     component?: string;
     view?: string;
@@ -28,6 +31,14 @@ export default async function HomePage({
           Toyota Land Cruiser{" "}
           <span className="text-shop-muted"> / 80 Series</span>
         </h1>
+        <Link
+          href="/?symptom=no-start"
+          scroll={false}
+          className="btn-secondary !py-2 !text-xs"
+        >
+          <ScanLine size={15} />
+          Visual diagnosis · Cranks but won’t start
+        </Link>
         <span className="text-xs text-shop-muted">
           HDJ80 / HDJ81 · 1HD-T reference · Reference dimensions · Illustrative
           parts · {ids.length} assemblies ·{" "}
@@ -36,6 +47,7 @@ export default async function HomePage({
         </span>
       </div>
       <Explorer
+        initialNoStart={query.symptom === "no-start"}
         initial={assembly}
         initialOntology={!!assembly && query.view === "ontology"}
         initialSubset={query.focus}

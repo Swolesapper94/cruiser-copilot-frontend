@@ -47,7 +47,7 @@ import {
   jointFor,
   type Layer,
 } from "./network";
-import type { DiagnosticSession } from "../../types";
+import type { DiagnosticSession, Guide } from "../../types";
 import s from "./ontology.module.css";
 type Props = {
   engineRef: RefObject<ReturnType<typeof scene> | null>;
@@ -55,6 +55,7 @@ type Props = {
   renderMark?: (target: string) => ReactNode;
   study?: () => void;
   initialOpen?: boolean;
+  caseGuide?: Guide;
   root: string;
   profile: Profile;
   book?: FuelBook;
@@ -147,14 +148,37 @@ function Explanation({
 }
 export function Ontology(props: Props) {
   const [open, setOpen] = useState(!!props.initialOpen);
+  const [testKey, showTest] = useState("");
+  const check = props.caseGuide?.steps.find(
+    (t) => t.target === props.root,
+  )?.check;
   const info = lesson(props.root, props.profile, props.book);
   return (
     <div className={s.launch}>
-      <button type="button" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        onClick={() => {
+          showTest("");
+          setOpen(true);
+        }}
+      >
         <Network size={17} />
         View ontology <ArrowRight size={15} />
       </button>
-      {props.root.includes(".") && (
+      {check && test("check:" + check) && (
+        <button
+          type="button"
+          onClick={() => {
+            showTest("check:" + check);
+            setOpen(true);
+          }}
+        >
+          <Activity size={16} />
+          View linked test
+          <ArrowRight size={15} />
+        </button>
+      )}
+      {!props.caseGuide && props.root.includes(".") && (
         <details>
           <summary>Part guide · {info.where.split("  /  ")[0]}</summary>
           <Explanation
@@ -166,7 +190,12 @@ export function Ontology(props: Props) {
         </details>
       )}
       {open && (
-        <Orbit key={props.root} {...props} close={() => setOpen(false)} />
+        <Orbit
+          key={props.root}
+          {...props}
+          testKey={testKey}
+          close={() => setOpen(false)}
+        />
       )}
     </div>
   );
@@ -175,6 +204,8 @@ type Place = { key: string; layer?: Layer; page: number; joint?: Joint };
 function Orbit({
   engineRef,
   modelState,
+  testKey,
+  caseGuide,
   renderMark,
   root,
   profile,
@@ -184,7 +215,7 @@ function Orbit({
   session,
   close,
   study,
-}: Props & { close: () => void }) {
+}: Props & { testKey: string; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLDivElement>(null);
   const stage = useRef<ReturnType<
@@ -192,7 +223,10 @@ function Orbit({
   > | null>(null);
   const [pose, turn] = useState<ViewPose>({ yaw: 0, pitch: 0 });
   const [expanded, enlarge] = useState(false);
-  const [stack, setStack] = useState<Place[]>([{ key: root, page: 0 }]);
+  const [stack, setStack] = useState<Place[]>([
+    { key: root, page: 0 },
+    ...(testKey ? [{ key: testKey, page: 0 }] : []),
+  ]);
   const here = stack[stack.length - 1],
     id = here.key;
   const [hover, preview] = useState("");
@@ -237,12 +271,25 @@ function Orbit({
   });
   const hot = points.find((e) => e.key === hover);
   const current = hot?.key ?? id;
+  const siteFor = (t: string) => {
+    const step = caseGuide?.steps.find(
+      (s) => s.target === t || "check:" + s.check === t,
+    );
+    return step && caseGuide?.visual?.sites[step.check];
+  };
   const status = (t: string) =>
+    siteFor(t)?.state ??
     session?.actions
       ?.slice()
       .reverse()
-      .find((a) => a.target === t && a.inspection)?.inspection?.state;
+      .find(
+        (a) =>
+          a.target === t &&
+          a.inspection &&
+          (!caseGuide || a.inspection.flow === "visual"),
+      )?.inspection?.state;
   const record = status(current);
+  const site = siteFor(current);
   function center() {
     turn({ yaw: 0, pitch: 0 });
     rotate(0);
@@ -598,13 +645,18 @@ function Orbit({
                     · {label(joint?.to ?? to.key)}
                   </p>
                 ))}
+            {site && (
+              <p className={s.measure}>
+                {site.manual} · {site.printedPage} · Check {site.item}
+              </p>
+            )}
             {record && record !== "reopened" && (
               <p className={s.measure}>
                 Case observation ·{" "}
                 {
                   {
-                    clear: "Looks OK",
-                    concern: "Issue found",
+                    clear: site?.state ? site.answers[0] : "Looks OK",
+                    concern: site?.state ? site.answers[1] : "Issue found",
                     uncertain: "Unsure",
                   }[record]
                 }

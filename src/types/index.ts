@@ -300,7 +300,27 @@ export interface SafetyGate {
   missingApplicabilityFields: string[];
 }
 
+export type VisualRoute = {
+  path: string[];
+  current: string;
+  phase: "check" | "hold" | "review";
+  message: string;
+  sites: Record<
+    string,
+    {
+      topic: string;
+      item: number;
+      manual: string;
+      printedPage: string;
+      pdfPage: number;
+      related: string[];
+      state?: Exclude<InspectionState, "reopened">;
+      answers: [string, string];
+    }
+  >;
+};
 export type Guide = {
+  visual?: VisualRoute;
   id: string;
   title: string;
   steps: { target: string; check: string; label: string; prompt: string }[];

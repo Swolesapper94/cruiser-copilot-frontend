@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import { ArrowRight, Stethoscope } from "lucide-react";
 import { parts, type Part } from "./parts";
 import { partDetail } from "./graph";
@@ -10,8 +10,10 @@ import type { Garage } from "../records/useGarage";
 import type { DiagnosticSession } from "../../types";
 import { api } from "@/lib/client/api";
 
+const noStart = "Cranks normally but won’t start";
 const symptoms: Record<string, string> = {
   "Hard to start": "hard-start",
+  [noStart]: "wont-start",
   "Will not start": "wont-start",
   Smoke: "smoke",
   "Fluid leak": "leak",
@@ -22,10 +24,12 @@ const symptoms: Record<string, string> = {
   Other: "other",
 };
 function StartCase({
+  visual,
   garage,
   part,
   component,
 }: {
+  visual?: boolean;
   garage: Garage;
   part: Part | null;
   component: string | null;
@@ -34,7 +38,11 @@ function StartCase({
   const [model, setModel] = useState(truck?.family ?? "");
   const [confirmed, setConfirmed] = useState(false);
   const router = useRouter();
-  const [symptom, setSymptom] = useState("");
+  const [symptom, setSymptom] = useState(visual ? noStart : "");
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (visual) form.current?.scrollIntoView({ block: "center" });
+  }, [visual]);
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -47,6 +55,7 @@ function StartCase({
     );
   return (
     <form
+      ref={form}
       className={styles.start}
       onSubmit={async (e) => {
         e.preventDefault();
@@ -79,6 +88,10 @@ function StartCase({
           });
           if (truck) garage.link(session.vehicle.id);
           await api.answer(session.id, "complaint-category", symptoms[symptom]);
+          if (symptom === noStart) {
+            await api.answer(session.id, "cranking-speed", "normal");
+            await api.answer(session.id, "does-it-start", "never-starts");
+          }
           router.push(
             "/diagnose/" + session.id + (part ? "?assembly=" + part : ""),
           );
@@ -146,16 +159,22 @@ function StartCase({
         />
       </label>
       <p>
-        {!symptom ||
-        ["Hard to start", "Will not start", "Smoke"].includes(symptom)
-          ? "The interview checks starting and smoke symptoms."
-          : "This symptom can be recorded for handoff. Guided tests cover starting and smoke only."}
+        {symptom === noStart
+          ? "Start a 3D inspection using RM172E, EM-6 and EM-7. Only choose this if it turns over at normal speed and never fires. If unsure, select Will not start."
+          : !symptom ||
+              ["Hard to start", "Will not start", "Smoke"].includes(symptom)
+            ? "The interview checks starting and smoke symptoms."
+            : "This symptom can be recorded for handoff. Guided tests cover starting and smoke only."}
       </p>
       <button
         disabled={garage.blocked || busy || (!!truck && !confirmed)}
         className={styles.primary}
       >
-        {busy ? "Opening…" : "Diagnose " + (model || "80 Series") + " · 1HD-T"}
+        {busy
+          ? "Opening…"
+          : symptom === noStart
+            ? "Start visual diagnosis"
+            : "Diagnose " + (model || "80 Series") + " · 1HD-T"}
         <ArrowRight size={16} />
       </button>
       <a href="/identify">Use another vehicle</a>
@@ -164,6 +183,7 @@ function StartCase({
   );
 }
 export function Explorer(props: {
+  initialNoStart?: boolean;
   renderMark?: (target: string) => ReactNode;
   session?: DiagnosticSession;
   children?: ReactNode;
@@ -185,7 +205,8 @@ export function Explorer(props: {
       {...props}
       renderCase={(part, component, garage) => (
         <StartCase
-          key={garage.record?.id ?? "generic"}
+          key={(garage.record?.id ?? "generic") + String(props.initialNoStart)}
+          visual={props.initialNoStart}
           garage={garage}
           part={part}
           component={component}
