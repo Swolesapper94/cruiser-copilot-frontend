@@ -351,3 +351,30 @@ also show alternate equipment and remote controls for comparison.
 The assembly view uses a representative arrangement where options occupy
 the same space. Verify the Toyota plate, component labels, original market,
 steering side and installed wiring against a matching electrical diagram.
+
+## Body and occupant compartment
+
+The 13 body assemblies add 204 independently selectable groups and 48
+inspection subsets. Open [the outside release](/?assembly=frontDoor&component=handle)
+and choose **Front outside release** under **Trace a body path**. Compare
+**Front inside release** to find the shared links, latch and striker. A path
+can continue across assemblies. The 47 body paths are separate from the 62
+electrical, cooling and heating paths.
+
+| View | What to compare |
+| --- | --- |
+| [Rear door](/?assembly=rearDoor&focus=pane) | Fixed pane, division bar and seal. Cargo quarter glazing has a separate selector. |
+| [Rear closure](/?assembly=liftGate&component=striker) | Split upper and lower leaves or a [swing pair](/?assembly=swingGate&focus=bolts). Rear wiper deletion is independent. |
+| [Roof](/?assembly=roofSlide&focus=travel) | Shoes, drive cables and guide casing on the factory sliding roof. A conversion needs its own reference. |
+| [Dash](/?assembly=dashPanel) | The right and left layouts mirror the viewing orientation. Ducts and mountings can differ by market. |
+| [Seat](/?assembly=frontSeat&focus=rail) | Compare slide types, then inspect [third-row options](/?assembly=rearSeats) and [restraints](/?assembly=restraints). |
+| [Supports](/?assembly=mounts&component=twoRight) | Set the production month in Variants for the Japan HDJ81V-RNPEX example. The right lower No. 2 changed in January and August 1992. Do not apply its number to the left side. |
+
+References include RM184E BO and the [Japan catalogue example](https://www.toyodiy.com/parts/p_J_1992_TOYOTA_LAND+CRUISER_HDJ81V-RNPEX_5251.html).
+Contoured stampings, lips, track clearances, upholstery, surface finishes,
+joint sections and displayed fastener counts are illustrative. The truck
+overview uses simplified installed shapes. An unconfigured exploded view
+can display alternatives side by side. Its assembled view uses an example.
+Use the specific vehicle and matching service information for dimensions,
+glass curing, tightening and occupant safety. Comparison settings do not
+update the owner's records.

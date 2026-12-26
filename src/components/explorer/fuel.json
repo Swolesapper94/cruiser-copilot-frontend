@@ -1,5 +1,8 @@
 {
   "referenceChecks": [
+    "stripFit",
+    "screenLeak",
+    "roofTravel",
     "pickupSignal",
     "oilDial",
     "gridTime",
@@ -86,6 +89,8 @@
   "status": "reference-only",
   "vehicleMatched": false,
   "settings": {
+    "coach": "Park securely. Keep clear of glass, hinges, loaded springs and power mechanisms. Use professional support for heavy leaves and structural checks. Stop use for a loose mount, insecure closure or damaged structure. Do not loosen body mounts or open pressurised stays.",
+    "occupant": "Keep affected positions unoccupied. A qualified restraint specialist must verify anchorage, locking and collision history. Do not dismantle reels, disturb restraint wiring or road-test restraint faults.",
     "climateWork": "Qualified HVAC workshop. Identify refrigerant and conversion history first. Keep clear of fans, belts and hot coolant. Do not open a pressurised system, vent refrigerant or bypass protective switches.",
     "power": "Auto electrician. Identify all power sources first. Stop for heat, smoke or a retained changeover. Keep clear of moving parts and battery gas. Never bridge contacts, bypass interlocks or disconnect a running alternator.",
     "benchE": "Specialist bench only. Isolate all energy sources and confirm equipment rating first. Use the applicable procedure, guards and duty limits. Never bench-power an unidentified motor or heater.",
@@ -108,6 +113,13 @@
     "clean": "Clean diesel workshop. Keep each needle with its own body and keep each stack identified by cylinder. Protect lapped faces."
   },
   "symptoms": {
+    "bodyGap": "Uneven panel gaps",
+    "bodyNoise": "Body rattle or wind noise",
+    "bodyLatch": "Will not latch or release",
+    "bodyGlass": "Glass sticks or moves unevenly",
+    "bodyWet": "Water inside",
+    "seatMove": "Seat movement or lock failure",
+    "beltIssue": "Restraint concern",
     "dim": "Lamp dim or inoperative",
     "reading": "Instrument reading suspect",
     "wipeFault": "Poor wiping or washing",
@@ -163,6 +175,49 @@
     "fill": "Difficult filling"
   },
   "options": {
+    "gateType": [
+      "Upper and lower split gate",
+      "Side-hinged swing doors"
+    ],
+    "quarterType": [
+      "Fixed quarter glass",
+      "Sliding quarter glass"
+    ],
+    "roofType": [
+      "Solid roof",
+      "Factory sliding roof",
+      "Converted roof"
+    ],
+    "seatDrive": [
+      "Manual slide",
+      "Power slide",
+      "Aftermarket seat"
+    ],
+    "thirdRow": [
+      "No third row",
+      "Individual third seats",
+      "Third-row bench"
+    ],
+    "beltType": [
+      "ELR at inspected position",
+      "Manual belt at inspected position"
+    ],
+    "extension": [
+      "Standard wheel opening",
+      "Wheel opening extension"
+    ],
+    "moulding": [
+      "Bonded side moulding",
+      "Other or no moulding"
+    ],
+    "bodyLift": [
+      "Original body support layout",
+      "Body lift or nonstandard mounts"
+    ],
+    "fasciaSide": [
+      "Right-hand drive",
+      "Left-hand drive"
+    ],
     "opticsType": [
       "Aero headlamp",
       "Four rectangular lamps",
@@ -397,6 +452,63 @@
     ]
   },
   "optionalParts": {
+    "gateType:0": [
+      "liftGate",
+      "wash.rear"
+    ],
+    "gateType:1": [
+      "swingGate",
+      "wash.left",
+      "wash.right"
+    ],
+    "quarterType:0": [
+      "seals.fixed"
+    ],
+    "quarterType:1": [
+      "seals.sash",
+      "seals.run",
+      "seals.slider",
+      "seals.centre"
+    ],
+    "roofType:1": [
+      "roofSlide"
+    ],
+    "seatDrive:0": [
+      "frontSeat.bar",
+      "frontSeat.pawls"
+    ],
+    "seatDrive:1": [
+      "frontSeat.drive"
+    ],
+    "thirdRow:1": [
+      "rearSeats.jump",
+      "rearSeats.bracket",
+      "rearSeats.leg",
+      "rearSeats.strap"
+    ],
+    "thirdRow:2": [
+      "rearSeats.bench",
+      "rearSeats.stand"
+    ],
+    "thirdRow:1,2": [
+      "restraints.row3"
+    ],
+    "beltType:0": [
+      "restraints.reel"
+    ],
+    "beltType:1": [
+      "restraints.lap"
+    ],
+    "extension:1": [
+      "panels.flare"
+    ],
+    "moulding:0": [
+      "panels.strip"
+    ],
+    "windows:0": [
+      "frontDoor.crank",
+      "rearDoor.crank"
+    ],
     "opticsType:0": [
       "headlamp.aero"
     ],
@@ -422,9 +534,11 @@
       "bodyLamps.fog"
     ],
     "taildoor:0": [
+      "liftGate.wipe",
       "wash.rear"
     ],
     "taildoor:1": [
+      "swingGate.wipe",
       "wash.left",
       "wash.right"
     ],
@@ -460,6 +574,7 @@
       "heater.fan"
     ],
     "rearCool:1": [
+      "trimPack.duct",
       "cooler.solenoid",
       "cooler.rearValve",
       "cooler.rear",
@@ -473,6 +588,8 @@
       "earth.glass"
     ],
     "windows:1": [
+      "frontDoor.motor",
+      "rearDoor.motor",
       "doorPack.master",
       "doorPack.rockers",
       "doorPack.motor",
@@ -649,6 +766,1136 @@
     ]
   },
   "checks": {
+    "shellLine": {
+      "name": "Frame datum comparison",
+      "setting": "coach",
+      "tool": "Qualified body shop survey",
+      "observe": "Compare corresponding frame datums on a level reference using the correct dimensional method. Establish previous repair and load history.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-99",
+          "pdfPage": 814
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-100",
+          "pdfPage": 815
+        }
+      ],
+      "requires": []
+    },
+    "hoodFit": {
+      "name": "Hood support and edge gaps",
+      "setting": "coach",
+      "tool": "Supported closure inspection",
+      "observe": "Compare leading edge height, hinge witness marks, cushion contact and catch engagement. Stop if the stay cannot hold.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-5",
+          "pdfPage": 720
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-6",
+          "pdfPage": 721
+        }
+      ],
+      "requires": []
+    },
+    "wingFit": {
+      "name": "Wheel opening and step attachments",
+      "setting": "coach",
+      "tool": "Retainer inventory",
+      "observe": "Check missing fasteners, pulled clip holes, mud accumulation and witness marks around the fitted extension or step.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-55",
+          "pdfPage": 770
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-56",
+          "pdfPage": 771
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-93",
+          "pdfPage": 808
+        }
+      ],
+      "requires": []
+    },
+    "stripFit": {
+      "name": "Side moulding bond",
+      "setting": "coach",
+      "tool": "Bond history and edge inspection",
+      "observe": "Identify bonded versus clipped trim and compare installation conditions with the specified adhesive. Inspect the panel underneath.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-51",
+          "pdfPage": 766
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-52",
+          "pdfPage": 767
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-53",
+          "pdfPage": 768
+        }
+      ],
+      "requires": [
+        "moulding:0"
+      ]
+    },
+    "frontHang": {
+      "name": "Front closure geometry",
+      "setting": "coach",
+      "tool": "Hinge and gap inspection",
+      "observe": "Check hinge play, check strap travel and seam alignment before interpreting striker marks.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-7",
+          "pdfPage": 722
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-8",
+          "pdfPage": 723
+        }
+      ],
+      "requires": []
+    },
+    "frontCatch": {
+      "name": "Front lock travel",
+      "setting": "coach",
+      "tool": "Handle and linkage check",
+      "observe": "Compare both releases, key travel and manual locking with the actual latch state. Check rod clips and lost travel.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-12",
+          "pdfPage": 727
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-13",
+          "pdfPage": 728
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-14",
+          "pdfPage": 729
+        }
+      ],
+      "requires": []
+    },
+    "frontLift": {
+      "name": "Front glass tracking",
+      "setting": "coach",
+      "tool": "Glass travel inspection",
+      "observe": "Compare front and rear edge heights during normal travel. Record run deformation, channel slip and changes in effort. Stop on binding.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-7",
+          "pdfPage": 722
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-11",
+          "pdfPage": 726
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-14",
+          "pdfPage": 729
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-17",
+          "pdfPage": 732
+        }
+      ],
+      "requires": []
+    },
+    "frontWet": {
+      "name": "Front door wet cavity",
+      "setting": "coach",
+      "tool": "Staged leak inspection",
+      "observe": "Trace the first wet edge from the waist down. Compare drain discharge and service cover sealing before replacing the perimeter rubber.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-10",
+          "pdfPage": 725
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-11",
+          "pdfPage": 726
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-15",
+          "pdfPage": 730
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-16",
+          "pdfPage": 731
+        }
+      ],
+      "requires": []
+    },
+    "frontCard": {
+      "name": "Front board and mirror fixings",
+      "setting": "coach",
+      "tool": "Trim comparison",
+      "observe": "Identify full or semi trim, armrest fasteners and mirror cover retention. Check the switch carrier separately.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-7",
+          "pdfPage": 722
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-9",
+          "pdfPage": 724
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-16",
+          "pdfPage": 731
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-17",
+          "pdfPage": 732
+        }
+      ],
+      "requires": []
+    },
+    "rearHang": {
+      "name": "Rear door and wheel arch gap",
+      "setting": "coach",
+      "tool": "Hinge comparison",
+      "observe": "Compare front and rear door heights at the B pillar and clearance along the wheel opening. Inspect the check separately.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-18",
+          "pdfPage": 733
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-19",
+          "pdfPage": 734
+        }
+      ],
+      "requires": []
+    },
+    "rearCatch": {
+      "name": "Rear release comparison",
+      "setting": "coach",
+      "tool": "Lock state inspection",
+      "observe": "Check child lock position and compare the inside and outside inputs. Inspect link retention and the silencer.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-18",
+          "pdfPage": 733
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-23",
+          "pdfPage": 738
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-24",
+          "pdfPage": 739
+        }
+      ],
+      "requires": []
+    },
+    "rearLift": {
+      "name": "Division bar and regulator",
+      "setting": "coach",
+      "tool": "Glass travel inspection",
+      "observe": "Observe the moving pane against the fixed quarter. Check the bar seating, both channels and the drive type.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-22",
+          "pdfPage": 737
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-23",
+          "pdfPage": 738
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-25",
+          "pdfPage": 740
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-27",
+          "pdfPage": 742
+        }
+      ],
+      "requires": []
+    },
+    "rearSeal": {
+      "name": "Door quarter and barrier test",
+      "setting": "coach",
+      "tool": "Local leak trace",
+      "observe": "Isolate the fixed door pane, then the belt edge and moisture barrier. Confirm which damp area appears first.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-18",
+          "pdfPage": 733
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-25",
+          "pdfPage": 740
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-26",
+          "pdfPage": 741
+        }
+      ],
+      "requires": []
+    },
+    "liftFit": {
+      "name": "Upper gate alignment and stays",
+      "setting": "coach",
+      "tool": "Supported hatch assessment",
+      "observe": "Verify equal stay support, hinge condition and seam alignment before inspecting lock position. Never stand below a dropping hatch.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-29",
+          "pdfPage": 744
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-30",
+          "pdfPage": 745
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-37",
+          "pdfPage": 752
+        }
+      ],
+      "requires": [
+        "gateType:0"
+      ]
+    },
+    "liftLock": {
+      "name": "Upper release and meeting edge",
+      "setting": "coach",
+      "tool": "Closure sequence check",
+      "observe": "Verify lower board retention first. Compare cylinder motion, release linkage travel and striker witness marks.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-29",
+          "pdfPage": 744
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-32",
+          "pdfPage": 747
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-33",
+          "pdfPage": 748
+        }
+      ],
+      "requires": [
+        "gateType:0"
+      ]
+    },
+    "tailLock": {
+      "name": "Lower board hinge and lock check",
+      "setting": "coach",
+      "tool": "Supported tailboard inspection",
+      "observe": "Compare both end locks under normal handle travel and check the pivot line against the sill.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-34",
+          "pdfPage": 749
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-35",
+          "pdfPage": 750
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-36",
+          "pdfPage": 751
+        }
+      ],
+      "requires": [
+        "gateType:0"
+      ]
+    },
+    "liftWet": {
+      "name": "Liftgate leak isolation",
+      "setting": "coach",
+      "tool": "Sectional water trace",
+      "observe": "Compare the backlight perimeter, spindle penetration and horizontal seal separately. Check the uppermost wet mark.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-29",
+          "pdfPage": 744
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-34",
+          "pdfPage": 749
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-67",
+          "pdfPage": 782
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-68",
+          "pdfPage": 783
+        }
+      ],
+      "requires": [
+        "gateType:0"
+      ]
+    },
+    "swingFit": {
+      "name": "Swing-door fit and checks",
+      "setting": "coach",
+      "tool": "Supported door inspection",
+      "observe": "Compare gaps at both outer edges and along the centre seam. Inspect each check and hinge before testing locks.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-38",
+          "pdfPage": 753
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-39",
+          "pdfPage": 754
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-43",
+          "pdfPage": 758
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-44",
+          "pdfPage": 759
+        }
+      ],
+      "requires": [
+        "gateType:1"
+      ]
+    },
+    "rightLock": {
+      "name": "Right upper and lower retention",
+      "setting": "coach",
+      "tool": "Paired latch inspection",
+      "observe": "Check the remote control and independent travel at the header and sill. Confirm both catches retain the right leaf.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-38",
+          "pdfPage": 753
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-40",
+          "pdfPage": 755
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-41",
+          "pdfPage": 756
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-42",
+          "pdfPage": 757
+        }
+      ],
+      "requires": [
+        "gateType:1"
+      ]
+    },
+    "leftLock": {
+      "name": "Left opening link and catch",
+      "setting": "coach",
+      "tool": "Sequential closure check",
+      "observe": "Verify the right leaf is stable. Compare cylinder, pull and lock travel at the meeting edge.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-43",
+          "pdfPage": 758
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-45",
+          "pdfPage": 760
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-46",
+          "pdfPage": 761
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-47",
+          "pdfPage": 762
+        }
+      ],
+      "requires": [
+        "gateType:1"
+      ]
+    },
+    "swingWet": {
+      "name": "Swing-door water path",
+      "setting": "coach",
+      "tool": "Water trace by leaf",
+      "observe": "Check each glass edge and any spindle opening before the centre seam. Inspect both lower corners separately.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-38",
+          "pdfPage": 753
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-43",
+          "pdfPage": 758
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-47",
+          "pdfPage": 762
+        }
+      ],
+      "requires": [
+        "gateType:1"
+      ]
+    },
+    "screenLeak": {
+      "name": "Windscreen lip and cowl isolation",
+      "setting": "coach",
+      "tool": "Glazing specialist leak check",
+      "observe": "Identify the fitted glazing system. Isolate lower cowl, side lips and upper corners separately. Check for corrosion under the reveal.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-57",
+          "pdfPage": 772
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-60",
+          "pdfPage": 775
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-61",
+          "pdfPage": 776
+        }
+      ],
+      "requires": []
+    },
+    "sealFit": {
+      "name": "Perimeter contact comparison",
+      "setting": "coach",
+      "tool": "Contact witness survey",
+      "observe": "Compare compressed contact marks around each shut face and identify missing clips, torn corners or twisted lips.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-7",
+          "pdfPage": 722
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-18",
+          "pdfPage": 733
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-29",
+          "pdfPage": 744
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-38",
+          "pdfPage": 753
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-43",
+          "pdfPage": 758
+        }
+      ],
+      "requires": []
+    },
+    "quarterLeak": {
+      "name": "Outer quarter seal inspection",
+      "setting": "coach",
+      "tool": "Sectional leak check",
+      "observe": "Determine glass versus sash installation. Inspect the outside seal and first damp mark behind the quarter board.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-62",
+          "pdfPage": 777
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-65",
+          "pdfPage": 780
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-66",
+          "pdfPage": 781
+        }
+      ],
+      "requires": []
+    },
+    "slideLeak": {
+      "name": "Sliding pane overlap and run",
+      "setting": "coach",
+      "tool": "Sash and channel inspection",
+      "observe": "Compare the two panes through normal travel and check run seating and the centre strip overlap.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-65",
+          "pdfPage": 780
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-66",
+          "pdfPage": 781
+        }
+      ],
+      "requires": [
+        "quarterType:1"
+      ]
+    },
+    "roofTravel": {
+      "name": "Sliding roof movement and timing",
+      "setting": "coach",
+      "tool": "Roof specialist report",
+      "observe": "Compare normal travel time, panel flushness and left versus right motion. Stop on skew, binding or pinch risk.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-70",
+          "pdfPage": 785
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-71",
+          "pdfPage": 786
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-75",
+          "pdfPage": 790
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-92",
+          "pdfPage": 645
+        }
+      ],
+      "requires": [
+        "roofType:1"
+      ]
+    },
+    "roofWater": {
+      "name": "Roof drip channel and deflector",
+      "setting": "coach",
+      "tool": "Roof leak trace",
+      "observe": "Compare first moisture at the tray with glass height, channel condition and the headlining edge. Inspect shade stops separately.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-69",
+          "pdfPage": 784
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-70",
+          "pdfPage": 785
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-73",
+          "pdfPage": 788
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-76",
+          "pdfPage": 791
+        }
+      ],
+      "requires": [
+        "roofType:1"
+      ]
+    },
+    "trimClips": {
+      "name": "Garnish and clip engagement",
+      "setting": "coach",
+      "tool": "Clip and overlap inventory",
+      "observe": "Match clip shape to the correct aperture. Inspect fasteners and garnish overlap without disturbing restraint equipment.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-3",
+          "pdfPage": 718
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-4",
+          "pdfPage": 719
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-62",
+          "pdfPage": 777
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-69",
+          "pdfPage": 784
+        }
+      ],
+      "requires": []
+    },
+    "quarterTrim": {
+      "name": "Quarter panel and duct clearance",
+      "setting": "coach",
+      "tool": "Panel clearance check",
+      "observe": "Identify rear cooler equipment. Inspect contact marks around the duct, vent and rear trim clips.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-62",
+          "pdfPage": 777
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-63",
+          "pdfPage": 778
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-64",
+          "pdfPage": 779
+        }
+      ],
+      "requires": []
+    },
+    "floorWet": {
+      "name": "Footwell water origin",
+      "setting": "coach",
+      "tool": "Moisture map",
+      "observe": "Record the first damp edge and whether rain or A/C use preceded it. Inspect hidden insulation and floor corrosion.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-61",
+          "pdfPage": 776
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-62",
+          "pdfPage": 777
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-64",
+          "pdfPage": 779
+        }
+      ],
+      "requires": []
+    },
+    "dashLoose": {
+      "name": "Panel fixing and reinforcement check",
+      "setting": "coach",
+      "tool": "Trim and bracket inventory",
+      "observe": "Compare fascia gaps, supported brackets and fastener locations with the correct steering side. Escalate loose reinforcement.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-77",
+          "pdfPage": 792
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-78",
+          "pdfPage": 793
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-79",
+          "pdfPage": 794
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-80",
+          "pdfPage": 795
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-82",
+          "pdfPage": 797
+        }
+      ],
+      "requires": []
+    },
+    "dashOutlet": {
+      "name": "Register, box and duct fit",
+      "setting": "coach",
+      "tool": "Vent and storage inspection",
+      "observe": "Compare the defroster and face outlet settings with the glove compartment empty. Check register vanes and latch engagement.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-77",
+          "pdfPage": 792
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-80",
+          "pdfPage": 795
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-81",
+          "pdfPage": 796
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-82",
+          "pdfPage": 797
+        }
+      ],
+      "requires": []
+    },
+    "seatBase": {
+      "name": "Seat foot and track retention",
+      "setting": "occupant",
+      "tool": "Seat attachment survey",
+      "observe": "Identify movement between floor, reinforced points, feet and tracks separately. Check for cracking, corrosion and nonstandard adapters.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-83",
+          "pdfPage": 798
+        }
+      ],
+      "requires": []
+    },
+    "railLock": {
+      "name": "Runner engagement and slide drive",
+      "setting": "occupant",
+      "tool": "Seat specialist inspection",
+      "observe": "Identify manual or power slide. Compare both rails for parallel travel, obstruction and secure retention before occupancy.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-83",
+          "pdfPage": 798
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-97",
+          "pdfPage": 650
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-98",
+          "pdfPage": 651
+        }
+      ],
+      "requires": []
+    },
+    "seatBack": {
+      "name": "Recliner and guide inspection",
+      "setting": "occupant",
+      "tool": "Seat specialist inspection",
+      "observe": "Check both recliner sides, backrest structure and head restraint retention. Confirm covers do not obstruct controls.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-83",
+          "pdfPage": 798
+        }
+      ],
+      "requires": []
+    },
+    "seatCushion": {
+      "name": "Cushion support comparison",
+      "setting": "occupant",
+      "tool": "Upholstery inspection",
+      "observe": "Compare cushion height, cover tension, spring support and exposed sharp edges. Distinguish trim wear from a fractured frame.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-83",
+          "pdfPage": 798
+        }
+      ],
+      "requires": []
+    },
+    "row2Lock": {
+      "name": "Second-row section retention",
+      "setting": "occupant",
+      "tool": "Seat and belt layout survey",
+      "observe": "Compare each fitted section, floor attachments and hinge retention. Check that belt hardware is free of the latch.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-84",
+          "pdfPage": 799
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-88",
+          "pdfPage": 803
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-89",
+          "pdfPage": 804
+        }
+      ],
+      "requires": []
+    },
+    "jumpLock": {
+      "name": "Individual third-seat support",
+      "setting": "occupant",
+      "tool": "Installation identification",
+      "observe": "Confirm original reinforcement, support leg retention and stowage hardware. Verify the matching belt arrangement.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-85",
+          "pdfPage": 800
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-90",
+          "pdfPage": 805
+        }
+      ],
+      "requires": [
+        "thirdRow:1"
+      ]
+    },
+    "benchLock": {
+      "name": "Third-row bench support",
+      "setting": "occupant",
+      "tool": "Installation identification",
+      "observe": "Match the support frame to the verified bench installation and reinforced points. Check for unapproved conversion hardware.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-85",
+          "pdfPage": 800
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-90",
+          "pdfPage": 805
+        }
+      ],
+      "requires": [
+        "thirdRow:2"
+      ]
+    },
+    "beltAnchor": {
+      "name": "Belt path, buckle and anchorage check",
+      "setting": "occupant",
+      "tool": "Restraint specialist assessment",
+      "observe": "Check every installed seating position for compatible tongue and buckle, damaged webbing, twists, trapped sections and disturbed anchorages. Verify collision history.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-86",
+          "pdfPage": 801
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-87",
+          "pdfPage": 802
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-88",
+          "pdfPage": 803
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-89",
+          "pdfPage": 804
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-90",
+          "pdfPage": 805
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-91",
+          "pdfPage": 806
+        }
+      ],
+      "requires": []
+    },
+    "beltReel": {
+      "name": "ELR operation and orientation",
+      "setting": "occupant",
+      "tool": "Qualified restraint test report",
+      "observe": "Confirm belt type, prescribed mounting orientation and workshop static test result. Keep affected positions unoccupied. No road or improvised bench test.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-91",
+          "pdfPage": 806
+        }
+      ],
+      "requires": [
+        "beltType:0"
+      ]
+    },
+    "mountSet": {
+      "name": "Station and side survey",
+      "setting": "coach",
+      "tool": "Body alignment report and catalogue group 52-51",
+      "observe": "Map the actual support positions and compare opposing gaps under equivalent conditions. Separate frame distortion and modified spacer height from cushion settlement.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-99",
+          "pdfPage": 814
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-100",
+          "pdfPage": 815
+        }
+      ],
+      "requires": []
+    },
+    "mountRubber": {
+      "name": "Upper and lower cushion comparison",
+      "setting": "coach",
+      "tool": "Station photos and build record",
+      "observe": "Identify the station, side and production window. Compare tearing, extrusion, oil damage and witness marks without unloading the shell.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-99",
+          "pdfPage": 814
+        }
+      ],
+      "requires": []
+    },
+    "mountJoint": {
+      "name": "Joint and bracket integrity",
+      "setting": "coach",
+      "tool": "Qualified structural survey",
+      "observe": "Inspect accessible bracket faces for cracking, fretting and crushed retainers. Verify fastener identity against a matching diagram. Do not loosen mounts or raise the body.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-99",
+          "pdfPage": 814
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-100",
+          "pdfPage": 815
+        }
+      ],
+      "requires": []
+    },
     "beam": {
       "name": "Beam alignment and seating",
       "setting": "power",
@@ -12937,6 +14184,1059 @@
       "supports": "A second load changes the first circuit and the measured return.",
       "alternative": "Check common supplies and splices before assuming a shared stud.",
       "pumpModes": []
+    },
+    {
+      "id": "coach-shellLine",
+      "name": "Body openings out of square",
+      "parts": [
+        "panels.floor",
+        "panels.cargo",
+        "panels.sill",
+        "panels.postA",
+        "panels.postB",
+        "panels.quarter",
+        "panels.header",
+        "panels.roof"
+      ],
+      "observations": [
+        "bodyGap"
+      ],
+      "direct": [
+        "shellLine"
+      ],
+      "alternatives": [
+        "mountSet"
+      ],
+      "supports": "More than one opening changes along the same side.",
+      "alternative": "Panel adjustment cannot rule out frame or support movement.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-hoodFit",
+      "name": "Hood alignment or support loss",
+      "parts": [
+        "panels.stops",
+        "panels.stay",
+        "panels.apron",
+        "panels.fender",
+        "bonnet.hinges",
+        "bonnet.latch"
+      ],
+      "observations": [
+        "bodyGap"
+      ],
+      "direct": [
+        "hoodFit"
+      ],
+      "alternatives": [
+        "shellLine"
+      ],
+      "supports": "Height changes at one support with normal adjacent panel gaps.",
+      "alternative": "A displaced apron can move both hinge and latch references.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-wingFit",
+      "name": "Arch or step loose",
+      "parts": [
+        "panels.flare",
+        "panels.mud",
+        "panels.fender",
+        "panels.step"
+      ],
+      "observations": [
+        "bodyNoise"
+      ],
+      "direct": [
+        "wingFit"
+      ],
+      "alternatives": [
+        "trimClips"
+      ],
+      "supports": "Relative movement at a fixing localises the noise.",
+      "alternative": "Inspect the metal edge for corrosion before blaming a clip.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-stripFit",
+      "name": "Side moulding lifting",
+      "parts": [
+        "panels.strip",
+        "panels.quarter"
+      ],
+      "observations": [
+        "bodyNoise"
+      ],
+      "direct": [
+        "stripFit"
+      ],
+      "alternatives": [
+        "trimClips"
+      ],
+      "supports": "Lift starts at the bond interface.",
+      "alternative": "Paint separation needs body repair assessment.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-frontHang",
+      "name": "Front door drops or rebounds",
+      "parts": [
+        "frontDoor.shell",
+        "frontDoor.skin",
+        "frontDoor.hinges",
+        "frontDoor.check",
+        "frontDoor.striker"
+      ],
+      "observations": [
+        "bodyGap"
+      ],
+      "direct": [
+        "frontHang"
+      ],
+      "alternatives": [
+        "shellLine",
+        "mountSet"
+      ],
+      "supports": "The trailing edge drops on unlatching.",
+      "alternative": "A moving pillar or body mount can affect both doors.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-frontCatch",
+      "name": "Front release or locking loss",
+      "parts": [
+        "frontDoor.handle",
+        "frontDoor.inside",
+        "frontDoor.rods",
+        "frontDoor.key",
+        "frontDoor.latch",
+        "frontDoor.striker"
+      ],
+      "observations": [
+        "bodyLatch"
+      ],
+      "direct": [
+        "frontCatch"
+      ],
+      "alternatives": [
+        "frontHang",
+        "doorLock"
+      ],
+      "supports": "One input fails while the other releases normally.",
+      "alternative": "A loaded striker can bind a sound latch.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-frontLift",
+      "name": "Front glass tilts or binds",
+      "parts": [
+        "frontDoor.run",
+        "frontDoor.glass",
+        "frontDoor.channel",
+        "frontDoor.reg",
+        "frontDoor.motor",
+        "frontDoor.crank"
+      ],
+      "observations": [
+        "bodyGlass"
+      ],
+      "direct": [
+        "frontLift"
+      ],
+      "alternatives": [
+        "glassLift",
+        "doorWire"
+      ],
+      "supports": "One edge lags while both guides are loaded.",
+      "alternative": "Verify the fitted manual or powered input independently.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-frontWet",
+      "name": "Water behind the front trim",
+      "parts": [
+        "frontDoor.waist",
+        "frontDoor.drains",
+        "frontDoor.film",
+        "frontDoor.shell",
+        "frontDoor.card"
+      ],
+      "observations": [
+        "bodyWet"
+      ],
+      "direct": [
+        "frontWet"
+      ],
+      "alternatives": [
+        "sealFit",
+        "screenLeak"
+      ],
+      "supports": "Water emerges behind the card rather than at the shut face.",
+      "alternative": "A leak above the pillar can run onto the same sill.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-frontCard",
+      "name": "Front trim moves or rattles",
+      "parts": [
+        "frontDoor.card",
+        "frontDoor.arm",
+        "frontDoor.mirror",
+        "frontDoor.inside"
+      ],
+      "observations": [
+        "bodyNoise"
+      ],
+      "direct": [
+        "frontCard"
+      ],
+      "alternatives": [
+        "frontCatch",
+        "trimClips"
+      ],
+      "supports": "Local movement changes the noise.",
+      "alternative": "Loose lock rods can strike the inside panel.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-rearHang",
+      "name": "Rear side door misaligned",
+      "parts": [
+        "rearDoor.shell",
+        "rearDoor.skin",
+        "rearDoor.hinges",
+        "rearDoor.check",
+        "rearDoor.striker"
+      ],
+      "observations": [
+        "bodyGap"
+      ],
+      "direct": [
+        "rearHang"
+      ],
+      "alternatives": [
+        "shellLine",
+        "frontHang"
+      ],
+      "supports": "One leaf sags relative to a stable pillar.",
+      "alternative": "A shell shift may move both openings.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-rearCatch",
+      "name": "Rear door will not release",
+      "parts": [
+        "rearDoor.latch",
+        "rearDoor.striker",
+        "rearDoor.handle",
+        "rearDoor.inside",
+        "rearDoor.rods"
+      ],
+      "observations": [
+        "bodyLatch"
+      ],
+      "direct": [
+        "rearCatch"
+      ],
+      "alternatives": [
+        "doorLock",
+        "rearHang"
+      ],
+      "supports": "Lost motion occurs only at one input.",
+      "alternative": "Confirm child lock operation and striker load first.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-rearLift",
+      "name": "Rear glass rocks in its guides",
+      "parts": [
+        "rearDoor.division",
+        "rearDoor.run",
+        "rearDoor.glass",
+        "rearDoor.channel",
+        "rearDoor.reg",
+        "rearDoor.crank",
+        "rearDoor.motor"
+      ],
+      "observations": [
+        "bodyGlass"
+      ],
+      "direct": [
+        "rearLift"
+      ],
+      "alternatives": [
+        "glassLift",
+        "rearSeal"
+      ],
+      "supports": "The pane skews beside the fixed bar.",
+      "alternative": "A dragging rubber channel can increase electrical load.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-rearSeal",
+      "name": "Rear door quarter leak",
+      "parts": [
+        "rearDoor.fixed",
+        "rearDoor.rubber",
+        "rearDoor.division",
+        "rearDoor.waist",
+        "rearDoor.film",
+        "rearDoor.card"
+      ],
+      "observations": [
+        "bodyWet"
+      ],
+      "direct": [
+        "rearSeal"
+      ],
+      "alternatives": [
+        "quarterLeak",
+        "sealFit"
+      ],
+      "supports": "Water starts at the door quarter gasket.",
+      "alternative": "Cargo quarter leakage follows a separate path.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-liftFit",
+      "name": "Upper gate drops or sits proud",
+      "parts": [
+        "liftGate.upper",
+        "liftGate.hinges",
+        "liftGate.stays"
+      ],
+      "observations": [
+        "bodyGap"
+      ],
+      "direct": [
+        "liftFit"
+      ],
+      "alternatives": [
+        "shellLine"
+      ],
+      "supports": "The panel twists or loses height with asymmetric support.",
+      "alternative": "Compare the body opening if the lower board is also displaced.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-liftLock",
+      "name": "Liftgate latch misses the striker",
+      "parts": [
+        "liftGate.handle",
+        "liftGate.key",
+        "liftGate.control",
+        "liftGate.rods",
+        "liftGate.lock",
+        "liftGate.striker"
+      ],
+      "observations": [
+        "bodyLatch"
+      ],
+      "direct": [
+        "liftLock"
+      ],
+      "alternatives": [
+        "tailLock",
+        "liftFit"
+      ],
+      "supports": "Control moves without full latch travel.",
+      "alternative": "The lower leaf sets the striker position.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-tailLock",
+      "name": "Lower board fails to retain",
+      "parts": [
+        "liftGate.lower",
+        "liftGate.pivot",
+        "liftGate.pull",
+        "liftGate.links",
+        "liftGate.ends",
+        "liftGate.trim"
+      ],
+      "observations": [
+        "bodyLatch"
+      ],
+      "direct": [
+        "tailLock"
+      ],
+      "alternatives": [
+        "shellLine"
+      ],
+      "supports": "Only one end releases or seats.",
+      "alternative": "Inspect the end aperture before moving a striker.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-liftWet",
+      "name": "Water crosses the split gate",
+      "parts": [
+        "liftGate.gasket",
+        "liftGate.glass",
+        "liftGate.seal",
+        "liftGate.wipe",
+        "liftGate.upper",
+        "liftGate.lower"
+      ],
+      "observations": [
+        "bodyWet"
+      ],
+      "direct": [
+        "liftWet"
+      ],
+      "alternatives": [
+        "sealFit",
+        "liftFit"
+      ],
+      "supports": "Water begins at the horizontal seal with the glass edge dry.",
+      "alternative": "Check opening compression and upper alignment.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-swingFit",
+      "name": "Swing doors sag or foul",
+      "parts": [
+        "swingGate.left",
+        "swingGate.right",
+        "swingGate.hinges",
+        "swingGate.checks",
+        "swingGate.trim"
+      ],
+      "observations": [
+        "bodyGap"
+      ],
+      "direct": [
+        "swingFit"
+      ],
+      "alternatives": [
+        "shellLine"
+      ],
+      "supports": "A leaf changes height on release.",
+      "alternative": "Verify shell datums if both leaves move together.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-rightLock",
+      "name": "Right leaf not retained",
+      "parts": [
+        "swingGate.right",
+        "swingGate.pull",
+        "swingGate.control",
+        "swingGate.links",
+        "swingGate.top",
+        "swingGate.bottom"
+      ],
+      "observations": [
+        "bodyLatch"
+      ],
+      "direct": [
+        "rightLock"
+      ],
+      "alternatives": [
+        "swingFit"
+      ],
+      "supports": "A single end fails to follow the release.",
+      "alternative": "Hinge drop changes engagement at both ends.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-leftLock",
+      "name": "Left leaf fails to close",
+      "parts": [
+        "swingGate.left",
+        "swingGate.handle",
+        "swingGate.rod",
+        "swingGate.latch"
+      ],
+      "observations": [
+        "bodyLatch"
+      ],
+      "direct": [
+        "leftLock"
+      ],
+      "alternatives": [
+        "rightLock"
+      ],
+      "supports": "The outside pull moves without latch travel.",
+      "alternative": "First exclude movement of the right leaf.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-swingWet",
+      "name": "Vertical seam or spindle leak",
+      "parts": [
+        "swingGate.seal",
+        "swingGate.glass",
+        "swingGate.rubber",
+        "swingGate.wipe"
+      ],
+      "observations": [
+        "bodyWet"
+      ],
+      "direct": [
+        "swingWet"
+      ],
+      "alternatives": [
+        "sealFit",
+        "swingFit"
+      ],
+      "supports": "A wet trail begins on one leaf.",
+      "alternative": "Do not assume the centre seal is shared with a liftgate.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-screenLeak",
+      "name": "Windscreen or cowl leak",
+      "parts": [
+        "seals.screen",
+        "seals.rubber",
+        "seals.reveal",
+        "seals.cowl"
+      ],
+      "observations": [
+        "bodyWet"
+      ],
+      "direct": [
+        "screenLeak"
+      ],
+      "alternatives": [
+        "evapFlow",
+        "roofWater"
+      ],
+      "supports": "Water first appears along the glass rebate.",
+      "alternative": "An HVAC drain or roof path may wet the same carpet.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-sealFit",
+      "name": "Door perimeter loses contact",
+      "parts": [
+        "seals.front",
+        "seals.rear",
+        "seals.back"
+      ],
+      "observations": [
+        "bodyWet",
+        "bodyNoise"
+      ],
+      "direct": [
+        "sealFit"
+      ],
+      "alternatives": [
+        "frontHang",
+        "rearHang"
+      ],
+      "supports": "A dry gap corresponds with a broken witness line.",
+      "alternative": "Resolve hinge movement before judging compression.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-quarterLeak",
+      "name": "Cargo quarter leaks into trim",
+      "parts": [
+        "seals.quarter",
+        "seals.fixed",
+        "seals.sash"
+      ],
+      "observations": [
+        "bodyWet"
+      ],
+      "direct": [
+        "quarterLeak"
+      ],
+      "alternatives": [
+        "roofWater",
+        "backCool"
+      ],
+      "supports": "Water starts along the body opening.",
+      "alternative": "Check nearby roof paths and rear cooler condensation.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-slideLeak",
+      "name": "Sliding quarter binds or leaks",
+      "parts": [
+        "seals.sash",
+        "seals.run",
+        "seals.slider",
+        "seals.centre"
+      ],
+      "observations": [
+        "bodyGlass",
+        "bodyWet"
+      ],
+      "direct": [
+        "slideLeak"
+      ],
+      "alternatives": [
+        "quarterLeak"
+      ],
+      "supports": "Drag recurs at the same channel location.",
+      "alternative": "Frame distortion can pinch a correctly installed run.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-roofTravel",
+      "name": "Sliding panel binds or skews",
+      "parts": [
+        "roofSlide.glass",
+        "roofSlide.shim",
+        "roofSlide.rails",
+        "roofSlide.shoes",
+        "roofSlide.cables",
+        "roofSlide.guide",
+        "roofSlide.motor",
+        "roofSlide.switch",
+        "roofSlide.relay"
+      ],
+      "observations": [
+        "bodyGlass"
+      ],
+      "direct": [
+        "roofTravel"
+      ],
+      "alternatives": [
+        "roofWater"
+      ],
+      "supports": "One side trails the other at the same point.",
+      "alternative": "Verify motor control before judging the cables.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-roofWater",
+      "name": "Roof perimeter wet or noisy",
+      "parts": [
+        "roofSlide.glass",
+        "roofSlide.tray",
+        "roofSlide.deflector",
+        "roofSlide.shade",
+        "roofSlide.bezel"
+      ],
+      "observations": [
+        "bodyWet",
+        "bodyNoise"
+      ],
+      "direct": [
+        "roofWater"
+      ],
+      "alternatives": [
+        "screenLeak"
+      ],
+      "supports": "Water reaches the headlining from the cassette.",
+      "alternative": "Check windscreen and roof accessory penetrations.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-trimClips",
+      "name": "Pillar or roof trim loose",
+      "parts": [
+        "trimPack.liner",
+        "trimPack.visor",
+        "trimPack.grab",
+        "trimPack.aTrim",
+        "trimPack.bTrim",
+        "trimPack.dTrim",
+        "trimPack.clips"
+      ],
+      "observations": [
+        "bodyNoise"
+      ],
+      "direct": [
+        "trimClips"
+      ],
+      "alternatives": [
+        "sealFit"
+      ],
+      "supports": "A broken retainer aligns with the loose edge.",
+      "alternative": "Check the substrate for distortion.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-quarterTrim",
+      "name": "Rear side trim rattles",
+      "parts": [
+        "trimPack.quarter",
+        "trimPack.vent",
+        "trimPack.duct",
+        "trimPack.clips",
+        "trimPack.dTrim"
+      ],
+      "observations": [
+        "bodyNoise"
+      ],
+      "direct": [
+        "quarterTrim"
+      ],
+      "alternatives": [
+        "backCool",
+        "trimClips"
+      ],
+      "supports": "Noise changes with fan state or panel movement.",
+      "alternative": "Compare the cooler fan independently.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-floorWet",
+      "name": "Water trapped in underfelt",
+      "parts": [
+        "trimPack.scuff",
+        "trimPack.carpet",
+        "trimPack.pad"
+      ],
+      "observations": [
+        "bodyWet"
+      ],
+      "direct": [
+        "floorWet"
+      ],
+      "alternatives": [
+        "frontWet",
+        "screenLeak",
+        "evapFlow"
+      ],
+      "supports": "Moisture persists beneath apparently dry carpet.",
+      "alternative": "Condensate, door and windscreen paths can converge here.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-dashLoose",
+      "name": "Fascia buzz or poor fit",
+      "parts": [
+        "dashPanel.pad",
+        "dashPanel.beam",
+        "dashPanel.lower",
+        "dashPanel.hood",
+        "dashPanel.mask",
+        "dashPanel.console"
+      ],
+      "observations": [
+        "bodyNoise"
+      ],
+      "direct": [
+        "dashLoose"
+      ],
+      "alternatives": [
+        "trimClips"
+      ],
+      "supports": "Movement is local to one attachment.",
+      "alternative": "Meter or centre stack wiring may contact adjacent trim.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-dashOutlet",
+      "name": "Centre trim or register rattle",
+      "parts": [
+        "dashPanel.centre",
+        "dashPanel.vents",
+        "dashPanel.duct",
+        "dashPanel.box",
+        "dashPanel.catch"
+      ],
+      "observations": [
+        "bodyNoise"
+      ],
+      "direct": [
+        "dashOutlet"
+      ],
+      "alternatives": [
+        "airDoors"
+      ],
+      "supports": "Noise follows local movement or airflow.",
+      "alternative": "Check flap and blower behaviour separately.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-seatBase",
+      "name": "Seat rocks on the floor",
+      "parts": [
+        "frontSeat.feet",
+        "frontSeat.bolts",
+        "frontSeat.fixed",
+        "frontSeat.slides",
+        "frontSeat.pan"
+      ],
+      "observations": [
+        "seatMove"
+      ],
+      "direct": [
+        "seatBase"
+      ],
+      "alternatives": [
+        "railLock",
+        "mountSet"
+      ],
+      "supports": "Relative movement localises at an attachment.",
+      "alternative": "An unlocked runner can mimic a loose floor attachment.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-railLock",
+      "name": "Seat slide fails to lock",
+      "parts": [
+        "frontSeat.slides",
+        "frontSeat.fixed",
+        "frontSeat.pawls",
+        "frontSeat.bar",
+        "frontSeat.drive"
+      ],
+      "observations": [
+        "seatMove"
+      ],
+      "direct": [
+        "railLock"
+      ],
+      "alternatives": [
+        "seatBase"
+      ],
+      "supports": "One runner moves relative to the other.",
+      "alternative": "Power loss alone does not demonstrate lock failure.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-seatBack",
+      "name": "Backrest or head restraint loose",
+      "parts": [
+        "frontSeat.hinge",
+        "frontSeat.back",
+        "frontSeat.pad",
+        "frontSeat.head",
+        "frontSeat.shield"
+      ],
+      "observations": [
+        "seatMove"
+      ],
+      "direct": [
+        "seatBack"
+      ],
+      "alternatives": [
+        "seatBase"
+      ],
+      "supports": "Free movement occurs above secure runners.",
+      "alternative": "Check for prior collision damage and bent frames.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-seatCushion",
+      "name": "Cushion sag or trim rub",
+      "parts": [
+        "frontSeat.mat",
+        "frontSeat.foam",
+        "frontSeat.cover",
+        "frontSeat.pan"
+      ],
+      "observations": [
+        "bodyNoise"
+      ],
+      "direct": [
+        "seatCushion"
+      ],
+      "alternatives": [
+        "seatBase"
+      ],
+      "supports": "The cushion deforms locally above stable rails.",
+      "alternative": "A loose seat frame requires structural assessment.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-row2Lock",
+      "name": "Second row fails to secure",
+      "parts": [
+        "rearSeats.feet",
+        "rearSeats.base",
+        "rearSeats.hinge",
+        "rearSeats.back",
+        "rearSeats.latch",
+        "rearSeats.covers",
+        "rearSeats.head"
+      ],
+      "observations": [
+        "seatMove"
+      ],
+      "direct": [
+        "row2Lock"
+      ],
+      "alternatives": [
+        "beltAnchor"
+      ],
+      "supports": "An individual section fails to retain.",
+      "alternative": "Do not substitute another row's hardware.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-jumpLock",
+      "name": "Individual rear seat unstable",
+      "parts": [
+        "rearSeats.jump",
+        "rearSeats.bracket",
+        "rearSeats.leg",
+        "rearSeats.strap"
+      ],
+      "observations": [
+        "seatMove"
+      ],
+      "direct": [
+        "jumpLock"
+      ],
+      "alternatives": [
+        "beltAnchor"
+      ],
+      "supports": "The deployed leg or pivot moves relative to its attachment.",
+      "alternative": "A stowage strap does not establish seating approval.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-benchLock",
+      "name": "Rear bench attachment uncertain",
+      "parts": [
+        "rearSeats.bench",
+        "rearSeats.stand"
+      ],
+      "observations": [
+        "seatMove"
+      ],
+      "direct": [
+        "benchLock"
+      ],
+      "alternatives": [
+        "beltAnchor"
+      ],
+      "supports": "Support movement or missing mounts require assessment.",
+      "alternative": "Individual third-seat mountings differ.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-beltAnchor",
+      "name": "Restraint retention uncertain",
+      "parts": [
+        "restraints.guide",
+        "restraints.web",
+        "restraints.tongue",
+        "restraints.buckle",
+        "restraints.anchor",
+        "restraints.bolt",
+        "restraints.cap",
+        "restraints.row2",
+        "restraints.lap",
+        "restraints.row3"
+      ],
+      "observations": [
+        "beltIssue"
+      ],
+      "direct": [
+        "beltAnchor"
+      ],
+      "alternatives": [
+        "beltReel"
+      ],
+      "supports": "Visible damage or a failed catch removes the position from service.",
+      "alternative": "A clear visual check cannot certify crashworthiness.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-beltReel",
+      "name": "Emergency locking reel malfunction",
+      "parts": [
+        "restraints.reel",
+        "restraints.guide",
+        "restraints.web"
+      ],
+      "observations": [
+        "beltIssue"
+      ],
+      "direct": [
+        "beltReel"
+      ],
+      "alternatives": [
+        "beltAnchor"
+      ],
+      "supports": "The correct assembly fails its prescribed check.",
+      "alternative": "A twisted belt or obstructed guide can cause slow retraction.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-mountSet",
+      "name": "Body height uneven relative to frame",
+      "parts": [
+        "mounts.rails",
+        "mounts.front",
+        "mounts.frontBolt",
+        "mounts.twoUpper",
+        "mounts.three",
+        "mounts.four",
+        "mounts.rearR",
+        "mounts.rearL",
+        "mounts.end"
+      ],
+      "observations": [
+        "bodyGap",
+        "bodyNoise"
+      ],
+      "direct": [
+        "mountSet"
+      ],
+      "alternatives": [
+        "shellLine"
+      ],
+      "supports": "A local height difference aligns with a displaced support.",
+      "alternative": "The frame datum chart supplies no mount torque or rubber thickness.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-mountRubber",
+      "name": "Support isolator split or displaced",
+      "parts": [
+        "mounts.front",
+        "mounts.twoUpper",
+        "mounts.twoRight",
+        "mounts.twoLeft",
+        "mounts.three",
+        "mounts.threeLow",
+        "mounts.four",
+        "mounts.fourLow",
+        "mounts.rearR",
+        "mounts.rearL",
+        "mounts.end"
+      ],
+      "observations": [
+        "bodyNoise"
+      ],
+      "direct": [
+        "mountRubber"
+      ],
+      "alternatives": [
+        "mountSet"
+      ],
+      "supports": "One pair shows damage or metal contact.",
+      "alternative": "Identical appearance does not establish interchangeability.",
+      "pumpModes": []
+    },
+    {
+      "id": "coach-mountJoint",
+      "name": "Body joint movement or corrosion",
+      "parts": [
+        "mounts.bracket",
+        "mounts.sleeve",
+        "mounts.upper",
+        "mounts.lower",
+        "mounts.cups",
+        "mounts.fastener",
+        "mounts.rails",
+        "mounts.frontBolt"
+      ],
+      "observations": [
+        "bodyNoise",
+        "bodyGap"
+      ],
+      "direct": [
+        "mountJoint"
+      ],
+      "alternatives": [
+        "mountRubber",
+        "bodyBond"
+      ],
+      "supports": "Witness marks span a joint that should remain fixed.",
+      "alternative": "Verify actual frame and body alignment before repair.",
+      "pumpModes": []
     }
   ],
   "catalogue": {
@@ -13169,6 +15469,480 @@
     }
   ],
   "routes": [
+    {
+      "name": "Front door support",
+      "parts": [
+        "panels.floor",
+        "panels.sill",
+        "panels.postA",
+        "frontDoor.hinges",
+        "frontDoor.shell",
+        "frontDoor.latch",
+        "frontDoor.striker",
+        "panels.postB"
+      ]
+    },
+    {
+      "name": "Rear door support",
+      "parts": [
+        "panels.floor",
+        "panels.sill",
+        "panels.postB",
+        "rearDoor.hinges",
+        "rearDoor.shell",
+        "rearDoor.latch",
+        "rearDoor.striker",
+        "panels.quarter"
+      ]
+    },
+    {
+      "name": "Front outside release",
+      "parts": [
+        "frontDoor.handle",
+        "frontDoor.rods",
+        "frontDoor.latch",
+        "frontDoor.striker",
+        "panels.postB"
+      ]
+    },
+    {
+      "name": "Front key and latch",
+      "parts": [
+        "frontDoor.key",
+        "frontDoor.rods",
+        "frontDoor.latch",
+        "frontDoor.striker",
+        "panels.postB"
+      ]
+    },
+    {
+      "name": "Front inside release",
+      "parts": [
+        "frontDoor.inside",
+        "frontDoor.rods",
+        "frontDoor.latch",
+        "frontDoor.striker",
+        "panels.postB"
+      ]
+    },
+    {
+      "name": "Powered front lock",
+      "parts": [
+        "doorPack.lock",
+        "doorPack.relay",
+        "doorPack.actuator",
+        "frontDoor.latch",
+        "frontDoor.striker"
+      ]
+    },
+    {
+      "name": "Rear outside release",
+      "parts": [
+        "rearDoor.handle",
+        "rearDoor.rods",
+        "rearDoor.latch",
+        "rearDoor.striker"
+      ]
+    },
+    {
+      "name": "Rear inside release",
+      "parts": [
+        "rearDoor.inside",
+        "rearDoor.rods",
+        "rearDoor.latch",
+        "rearDoor.striker"
+      ]
+    },
+    {
+      "name": "Front glass · manual",
+      "parts": [
+        "frontDoor.crank",
+        "frontDoor.reg",
+        "frontDoor.channel",
+        "frontDoor.glass",
+        "frontDoor.run",
+        "frontDoor.shell"
+      ]
+    },
+    {
+      "name": "Front glass · power",
+      "parts": [
+        "doorPack.master",
+        "doorPack.motor",
+        "frontDoor.motor",
+        "frontDoor.reg",
+        "frontDoor.channel",
+        "frontDoor.glass",
+        "frontDoor.run",
+        "frontDoor.shell"
+      ]
+    },
+    {
+      "name": "Rear glass · manual",
+      "parts": [
+        "rearDoor.crank",
+        "rearDoor.reg",
+        "rearDoor.channel",
+        "rearDoor.glass",
+        "rearDoor.run",
+        "rearDoor.division"
+      ]
+    },
+    {
+      "name": "Rear glass · power",
+      "parts": [
+        "doorPack.master",
+        "rearDoor.motor",
+        "rearDoor.reg",
+        "rearDoor.channel",
+        "rearDoor.glass",
+        "rearDoor.run",
+        "rearDoor.division"
+      ]
+    },
+    {
+      "name": "Rear fixed door pane",
+      "parts": [
+        "rearDoor.division",
+        "rearDoor.fixed",
+        "rearDoor.rubber",
+        "rearDoor.shell"
+      ]
+    },
+    {
+      "name": "Upper gate release",
+      "parts": [
+        "liftGate.handle",
+        "liftGate.control",
+        "liftGate.rods",
+        "liftGate.lock",
+        "liftGate.striker",
+        "liftGate.lower"
+      ]
+    },
+    {
+      "name": "Lower gate release",
+      "parts": [
+        "liftGate.pull",
+        "liftGate.links",
+        "liftGate.ends",
+        "panels.header"
+      ]
+    },
+    {
+      "name": "Liftgate support",
+      "parts": [
+        "panels.header",
+        "liftGate.hinges",
+        "liftGate.upper",
+        "liftGate.stays"
+      ]
+    },
+    {
+      "name": "Liftgate wiper",
+      "parts": [
+        "wash.rear",
+        "liftGate.wipe",
+        "liftGate.upper",
+        "liftGate.glass",
+        "liftGate.gasket"
+      ]
+    },
+    {
+      "name": "Swing doors · upper",
+      "parts": [
+        "swingGate.pull",
+        "swingGate.control",
+        "swingGate.links",
+        "swingGate.top",
+        "panels.header"
+      ]
+    },
+    {
+      "name": "Swing doors · lower",
+      "parts": [
+        "swingGate.pull",
+        "swingGate.control",
+        "swingGate.links",
+        "swingGate.bottom",
+        "panels.cargo"
+      ]
+    },
+    {
+      "name": "Swing doors · centre",
+      "parts": [
+        "swingGate.handle",
+        "swingGate.rod",
+        "swingGate.latch",
+        "swingGate.right",
+        "swingGate.seal",
+        "swingGate.left"
+      ]
+    },
+    {
+      "name": "Windscreen edge",
+      "parts": [
+        "seals.screen",
+        "seals.rubber",
+        "panels.postA",
+        "trimPack.aTrim"
+      ]
+    },
+    {
+      "name": "Front door drainage",
+      "parts": [
+        "frontDoor.glass",
+        "frontDoor.waist",
+        "frontDoor.shell",
+        "frontDoor.drains"
+      ]
+    },
+    {
+      "name": "Front service cover",
+      "parts": [
+        "frontDoor.glass",
+        "frontDoor.waist",
+        "frontDoor.shell",
+        "frontDoor.film",
+        "frontDoor.card"
+      ]
+    },
+    {
+      "name": "Cargo quarter · fixed",
+      "parts": [
+        "seals.fixed",
+        "seals.quarter",
+        "panels.quarter",
+        "trimPack.quarter"
+      ]
+    },
+    {
+      "name": "Cargo quarter · sliding",
+      "parts": [
+        "seals.centre",
+        "seals.slider",
+        "seals.run",
+        "seals.sash",
+        "seals.quarter",
+        "panels.quarter",
+        "trimPack.quarter"
+      ]
+    },
+    {
+      "name": "Roof drive",
+      "parts": [
+        "roofSlide.switch",
+        "roofSlide.relay",
+        "roofSlide.motor",
+        "roofSlide.cables",
+        "roofSlide.shoes",
+        "roofSlide.shim",
+        "roofSlide.glass"
+      ]
+    },
+    {
+      "name": "Roof drainage",
+      "parts": [
+        "roofSlide.glass",
+        "roofSlide.tray",
+        "panels.roof",
+        "trimPack.liner"
+      ]
+    },
+    {
+      "name": "Rear cooler trim",
+      "parts": [
+        "cooler.fanRear",
+        "trimPack.duct",
+        "trimPack.quarter",
+        "trimPack.clips"
+      ]
+    },
+    {
+      "name": "Footwell layers",
+      "parts": [
+        "trimPack.scuff",
+        "trimPack.carpet",
+        "trimPack.pad",
+        "panels.floor",
+        "panels.sill"
+      ]
+    },
+    {
+      "name": "Instrument surround",
+      "parts": [
+        "meters.mask",
+        "dashPanel.mask",
+        "dashPanel.hood",
+        "meters.case"
+      ]
+    },
+    {
+      "name": "Demister trim",
+      "parts": [
+        "heater.screen",
+        "dashPanel.duct",
+        "dashPanel.pad",
+        "panels.apron"
+      ]
+    },
+    {
+      "name": "Seat cushion support",
+      "parts": [
+        "frontSeat.cover",
+        "frontSeat.foam",
+        "frontSeat.mat",
+        "frontSeat.pan",
+        "frontSeat.slides",
+        "frontSeat.fixed",
+        "frontSeat.feet",
+        "panels.floor"
+      ]
+    },
+    {
+      "name": "Seat back support",
+      "parts": [
+        "frontSeat.head",
+        "frontSeat.back",
+        "frontSeat.hinge",
+        "frontSeat.pan",
+        "frontSeat.slides",
+        "frontSeat.fixed",
+        "frontSeat.feet",
+        "panels.floor"
+      ]
+    },
+    {
+      "name": "Slide release",
+      "parts": [
+        "frontSeat.bar",
+        "frontSeat.pawls",
+        "frontSeat.slides",
+        "frontSeat.fixed"
+      ]
+    },
+    {
+      "name": "Second row support",
+      "parts": [
+        "rearSeats.back",
+        "rearSeats.hinge",
+        "rearSeats.base",
+        "rearSeats.feet",
+        "panels.cargo"
+      ]
+    },
+    {
+      "name": "Individual third row",
+      "parts": [
+        "restraints.row3",
+        "rearSeats.jump",
+        "rearSeats.bracket",
+        "panels.cargo"
+      ]
+    },
+    {
+      "name": "Bench third row",
+      "parts": [
+        "restraints.row3",
+        "rearSeats.bench",
+        "rearSeats.stand",
+        "panels.cargo"
+      ]
+    },
+    {
+      "name": "Shoulder restraint",
+      "parts": [
+        "restraints.reel",
+        "restraints.web",
+        "restraints.guide",
+        "panels.postB",
+        "panels.sill"
+      ]
+    },
+    {
+      "name": "Lap restraint",
+      "parts": [
+        "restraints.anchor",
+        "restraints.web",
+        "restraints.tongue",
+        "restraints.buckle"
+      ]
+    },
+    {
+      "name": "Forward body support",
+      "parts": [
+        "panels.apron",
+        "mounts.front",
+        "mounts.rails",
+        "chassis.rails"
+      ]
+    },
+    {
+      "name": "No. 2 support",
+      "parts": [
+        "panels.floor",
+        "mounts.twoUpper",
+        "mounts.bracket",
+        "mounts.rails",
+        "chassis.rails"
+      ]
+    },
+    {
+      "name": "No. 2 joint section",
+      "parts": [
+        "mounts.fastener",
+        "mounts.cups",
+        "mounts.lower",
+        "mounts.sleeve",
+        "mounts.bracket",
+        "mounts.upper"
+      ]
+    },
+    {
+      "name": "No. 3 support",
+      "parts": [
+        "panels.floor",
+        "mounts.three",
+        "mounts.rails",
+        "chassis.rails"
+      ]
+    },
+    {
+      "name": "No. 4 support",
+      "parts": [
+        "panels.cargo",
+        "mounts.four",
+        "mounts.rails",
+        "chassis.rails"
+      ]
+    },
+    {
+      "name": "Rear support · right",
+      "parts": [
+        "panels.cargo",
+        "mounts.rearR",
+        "mounts.rails",
+        "chassis.rails"
+      ]
+    },
+    {
+      "name": "Rear support · left",
+      "parts": [
+        "panels.cargo",
+        "mounts.rearL",
+        "mounts.rails",
+        "chassis.rails"
+      ]
+    },
+    {
+      "name": "Rear end support",
+      "parts": [
+        "panels.header",
+        "mounts.end",
+        "mounts.rails",
+        "chassis.rails"
+      ]
+    },
     {
       "name": "Headlights · direct selection",
       "parts": [

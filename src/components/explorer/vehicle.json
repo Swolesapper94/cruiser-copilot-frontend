@@ -2949,6 +2949,10 @@
       {
         "relation": "Includes",
         "target": "earth.rail"
+      },
+      {
+        "relation": "Carries",
+        "target": "mounts.rails"
       }
     ],
     "cabin.shell": [
@@ -3007,6 +3011,10 @@
       {
         "relation": "Includes",
         "target": "earth.body"
+      },
+      {
+        "relation": "Includes",
+        "target": "panels.floor"
       }
     ],
     "cabin.rearBumper": [
@@ -3031,6 +3039,10 @@
       {
         "relation": "Border",
         "target": "cabin.arches"
+      },
+      {
+        "relation": "Includes",
+        "target": "panels.fender"
       }
     ],
     "bonnet.panel": [
@@ -3049,6 +3061,14 @@
       {
         "relation": "Secured by",
         "target": "bonnet.latch"
+      },
+      {
+        "relation": "Rests on",
+        "target": "panels.stops"
+      },
+      {
+        "relation": "Held by",
+        "target": "panels.stay"
       }
     ],
     "cabin.arches": [
@@ -3059,6 +3079,10 @@
       {
         "relation": "Follow",
         "target": "cabin.fenders"
+      },
+      {
+        "relation": "Includes",
+        "target": "panels.flare"
       }
     ],
     "wheels.tyre": [
@@ -3095,6 +3119,10 @@
       {
         "relation": "Carries",
         "target": "climate.panel"
+      },
+      {
+        "relation": "Includes",
+        "target": "dashPanel.pad"
       }
     ],
     "steering.column": [
@@ -3121,6 +3149,10 @@
       {
         "relation": "Carries",
         "target": "switchgear.frame"
+      },
+      {
+        "relation": "Above",
+        "target": "dashPanel.lower"
       }
     ],
     "grille.indicators": [
@@ -3193,6 +3225,10 @@
       {
         "relation": "Support",
         "target": "bonnet.panel"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "panels.apron"
       }
     ],
     "bonnet.latch": [
@@ -3801,6 +3837,10 @@
       {
         "relation": "Supported by",
         "target": "cabin.shell"
+      },
+      {
+        "relation": "Includes",
+        "target": "panels.roof"
       }
     ],
     "cabin.frontDoors": [
@@ -3827,6 +3867,10 @@
       {
         "relation": "Contains",
         "target": "doorPack.loom"
+      },
+      {
+        "relation": "Includes",
+        "target": "frontDoor.shell"
       }
     ],
     "cabin.rearDoors": [
@@ -3845,6 +3889,10 @@
       {
         "relation": "Reached via",
         "target": "cabin.steps"
+      },
+      {
+        "relation": "Includes",
+        "target": "rearDoor.shell"
       }
     ],
     "cabin.backDoor": [
@@ -3871,6 +3919,22 @@
       {
         "relation": "Carries",
         "target": "wash.right"
+      },
+      {
+        "relation": "Compare",
+        "target": "liftGate.upper"
+      },
+      {
+        "relation": "Compare",
+        "target": "liftGate.lower"
+      },
+      {
+        "relation": "Compare",
+        "target": "swingGate.right"
+      },
+      {
+        "relation": "Compare",
+        "target": "swingGate.left"
       }
     ],
     "cabin.handles": [
@@ -3885,6 +3949,14 @@
       {
         "relation": "Linked to",
         "target": "doorPack.actuator"
+      },
+      {
+        "relation": "Includes",
+        "target": "frontDoor.handle"
+      },
+      {
+        "relation": "Includes",
+        "target": "rearDoor.handle"
       }
     ],
     "cabin.mirrors": [
@@ -3895,6 +3967,10 @@
       {
         "relation": "Moved by",
         "target": "doorPack.tilt"
+      },
+      {
+        "relation": "Includes",
+        "target": "frontDoor.mirror"
       }
     ],
     "cabin.glass": [
@@ -3929,6 +4005,22 @@
       {
         "relation": "Raised by",
         "target": "doorPack.lift"
+      },
+      {
+        "relation": "Includes",
+        "target": "frontDoor.glass"
+      },
+      {
+        "relation": "Includes",
+        "target": "rearDoor.glass"
+      },
+      {
+        "relation": "Includes",
+        "target": "seals.screen"
+      },
+      {
+        "relation": "Includes",
+        "target": "seals.fixed"
       }
     ],
     "cabin.wipers": [
@@ -3945,6 +4037,22 @@
       {
         "relation": "Anchored to",
         "target": "cabin.shell"
+      },
+      {
+        "relation": "Anchored by",
+        "target": "frontSeat.feet"
+      },
+      {
+        "relation": "Includes",
+        "target": "rearSeats.base"
+      },
+      {
+        "relation": "Includes",
+        "target": "rearSeats.jump"
+      },
+      {
+        "relation": "Includes",
+        "target": "rearSeats.bench"
       }
     ],
     "cabin.steps": [
@@ -3955,12 +4063,20 @@
       {
         "relation": "Provide access to",
         "target": "cabin.frontDoors"
+      },
+      {
+        "relation": "Includes",
+        "target": "panels.step"
       }
     ],
     "cabin.trim": [
       {
         "relation": "Attached to",
         "target": "cabin.shell"
+      },
+      {
+        "relation": "Includes",
+        "target": "trimPack.liner"
       }
     ],
     "cabin.lights": [
@@ -11403,6 +11519,10 @@
       {
         "relation": "Retains",
         "target": "meters.mask"
+      },
+      {
+        "relation": "Covered by",
+        "target": "dashPanel.hood"
       }
     ],
     "meters.board": [
@@ -11631,6 +11751,10 @@
       {
         "relation": "Supports",
         "target": "meters.lens"
+      },
+      {
+        "relation": "Behind",
+        "target": "dashPanel.mask"
       }
     ],
     "meters.lens": [
@@ -11749,6 +11873,10 @@
       {
         "relation": "Part of",
         "target": "cabin.wipers"
+      },
+      {
+        "relation": "Sweep",
+        "target": "seals.screen"
       }
     ],
     "wash.bottle": [
@@ -11785,6 +11913,10 @@
       {
         "relation": "Requested by",
         "target": "switchgear.wipe"
+      },
+      {
+        "relation": "Drives",
+        "target": "liftGate.wipe"
       }
     ],
     "wash.left": [
@@ -11795,6 +11927,10 @@
       {
         "relation": "Requested by",
         "target": "switchgear.wipe"
+      },
+      {
+        "relation": "Drives",
+        "target": "swingGate.wipe"
       }
     ],
     "wash.right": [
@@ -11805,6 +11941,10 @@
       {
         "relation": "Requested by",
         "target": "switchgear.wipe"
+      },
+      {
+        "relation": "Drives",
+        "target": "swingGate.wipe"
       }
     ],
     "blower.shell": [
@@ -12077,6 +12217,10 @@
       {
         "relation": "Fed by",
         "target": "heater.mode"
+      },
+      {
+        "relation": "Displayed in",
+        "target": "dashPanel.vents"
       }
     ],
     "heater.screen": [
@@ -12087,6 +12231,10 @@
       {
         "relation": "Clears",
         "target": "cabin.glass"
+      },
+      {
+        "relation": "Feeds",
+        "target": "dashPanel.duct"
       }
     ],
     "heater.rear": [
@@ -12319,6 +12467,10 @@
       {
         "relation": "Controlled via",
         "target": "climate.rear"
+      },
+      {
+        "relation": "Feeds",
+        "target": "trimPack.duct"
       }
     ],
     "compressor.belt": [
@@ -12459,6 +12611,10 @@
       {
         "relation": "Carries",
         "target": "climate.ac"
+      },
+      {
+        "relation": "Mounted behind",
+        "target": "dashPanel.centre"
       }
     ],
     "climate.lever": [
@@ -12685,6 +12841,10 @@
       {
         "relation": "Returns via",
         "target": "earth.dash"
+      },
+      {
+        "relation": "Mounted behind",
+        "target": "dashPanel.centre"
       }
     ],
     "accessory.face": [
@@ -12775,6 +12935,10 @@
       {
         "relation": "Returns via",
         "target": "earth.glass"
+      },
+      {
+        "relation": "Applied to",
+        "target": "liftGate.glass"
       }
     ],
     "doorPack.loom": [
@@ -12815,6 +12979,14 @@
       {
         "relation": "Controls",
         "target": "doorPack.motor"
+      },
+      {
+        "relation": "Mounted in",
+        "target": "frontDoor.arm"
+      },
+      {
+        "relation": "Controls",
+        "target": "rearDoor.motor"
       }
     ],
     "doorPack.rockers": [
@@ -12831,6 +13003,10 @@
       {
         "relation": "Drives",
         "target": "doorPack.gear"
+      },
+      {
+        "relation": "Installed as",
+        "target": "frontDoor.motor"
       }
     ],
     "doorPack.gear": [
@@ -12851,6 +13027,10 @@
       {
         "relation": "Moves",
         "target": "cabin.glass"
+      },
+      {
+        "relation": "Shown at",
+        "target": "frontDoor.reg"
       }
     ],
     "doorPack.lock": [
@@ -12881,6 +13061,10 @@
       {
         "relation": "Linked to",
         "target": "cabin.handles"
+      },
+      {
+        "relation": "Operates",
+        "target": "frontDoor.latch"
       }
     ],
     "doorPack.mirror": [
@@ -13097,6 +13281,2686 @@
       {
         "relation": "Selects beam at",
         "target": "headlamp.plug"
+      }
+    ],
+    "panels.floor": [
+      {
+        "relation": "Part of",
+        "target": "cabin.shell"
+      },
+      {
+        "relation": "Joined to",
+        "target": "panels.cargo"
+      },
+      {
+        "relation": "Joined to",
+        "target": "panels.sill"
+      },
+      {
+        "relation": "Joined to",
+        "target": "panels.apron"
+      },
+      {
+        "relation": "Supports",
+        "target": "trimPack.pad"
+      },
+      {
+        "relation": "Carries",
+        "target": "dashPanel.console"
+      },
+      {
+        "relation": "Supports",
+        "target": "frontSeat.feet"
+      },
+      {
+        "relation": "Carries",
+        "target": "restraints.anchor"
+      },
+      {
+        "relation": "Supported by",
+        "target": "mounts.twoUpper"
+      },
+      {
+        "relation": "Supported by",
+        "target": "mounts.three"
+      }
+    ],
+    "panels.cargo": [
+      {
+        "relation": "Joined to",
+        "target": "panels.floor"
+      },
+      {
+        "relation": "Joined to",
+        "target": "panels.quarter"
+      },
+      {
+        "relation": "Carries",
+        "target": "liftGate.pivot"
+      },
+      {
+        "relation": "Retains",
+        "target": "swingGate.bottom"
+      },
+      {
+        "relation": "Supports",
+        "target": "rearSeats.feet"
+      },
+      {
+        "relation": "Supports",
+        "target": "rearSeats.bracket"
+      },
+      {
+        "relation": "Supports",
+        "target": "rearSeats.stand"
+      },
+      {
+        "relation": "Supports",
+        "target": "restraints.row3"
+      },
+      {
+        "relation": "Supported by",
+        "target": "mounts.four"
+      },
+      {
+        "relation": "Supported by",
+        "target": "mounts.rearR"
+      },
+      {
+        "relation": "Supported by",
+        "target": "mounts.rearL"
+      }
+    ],
+    "panels.sill": [
+      {
+        "relation": "Joined to",
+        "target": "panels.floor"
+      },
+      {
+        "relation": "Supports",
+        "target": "panels.postA"
+      },
+      {
+        "relation": "Supports",
+        "target": "panels.postB"
+      },
+      {
+        "relation": "Joins",
+        "target": "panels.quarter"
+      },
+      {
+        "relation": "Above",
+        "target": "panels.step"
+      },
+      {
+        "relation": "Behind",
+        "target": "trimPack.scuff"
+      }
+    ],
+    "panels.apron": [
+      {
+        "relation": "Meets",
+        "target": "panels.floor"
+      },
+      {
+        "relation": "Supports",
+        "target": "bonnet.hinges"
+      },
+      {
+        "relation": "Joined to",
+        "target": "panels.postA"
+      },
+      {
+        "relation": "Supports",
+        "target": "panels.fender"
+      },
+      {
+        "relation": "Anchors",
+        "target": "panels.stay"
+      },
+      {
+        "relation": "Carries",
+        "target": "seals.cowl"
+      },
+      {
+        "relation": "Supports",
+        "target": "dashPanel.pad"
+      },
+      {
+        "relation": "Rests on",
+        "target": "mounts.front"
+      }
+    ],
+    "panels.postA": [
+      {
+        "relation": "Rises from",
+        "target": "panels.sill"
+      },
+      {
+        "relation": "Meets",
+        "target": "panels.apron"
+      },
+      {
+        "relation": "Supports",
+        "target": "panels.roof"
+      },
+      {
+        "relation": "Supports",
+        "target": "frontDoor.hinges"
+      },
+      {
+        "relation": "Anchors",
+        "target": "frontDoor.check"
+      },
+      {
+        "relation": "Supports",
+        "target": "seals.rubber"
+      },
+      {
+        "relation": "Contacts",
+        "target": "seals.front"
+      },
+      {
+        "relation": "Behind",
+        "target": "trimPack.aTrim"
+      }
+    ],
+    "panels.postB": [
+      {
+        "relation": "Rises from",
+        "target": "panels.sill"
+      },
+      {
+        "relation": "Supports",
+        "target": "panels.roof"
+      },
+      {
+        "relation": "Carries",
+        "target": "frontDoor.striker"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearDoor.hinges"
+      },
+      {
+        "relation": "Anchors",
+        "target": "rearDoor.check"
+      },
+      {
+        "relation": "Contacts",
+        "target": "seals.rear"
+      },
+      {
+        "relation": "Behind",
+        "target": "trimPack.bTrim"
+      },
+      {
+        "relation": "Carries",
+        "target": "restraints.reel"
+      },
+      {
+        "relation": "Supports",
+        "target": "restraints.guide"
+      }
+    ],
+    "panels.quarter": [
+      {
+        "relation": "Joined to",
+        "target": "panels.cargo"
+      },
+      {
+        "relation": "Meets",
+        "target": "panels.sill"
+      },
+      {
+        "relation": "Joined to",
+        "target": "panels.header"
+      },
+      {
+        "relation": "Carries",
+        "target": "panels.strip"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearDoor.striker"
+      },
+      {
+        "relation": "Carries",
+        "target": "seals.sash"
+      },
+      {
+        "relation": "Locates",
+        "target": "seals.quarter"
+      },
+      {
+        "relation": "Behind",
+        "target": "trimPack.quarter"
+      }
+    ],
+    "panels.header": [
+      {
+        "relation": "Joined to",
+        "target": "panels.quarter"
+      },
+      {
+        "relation": "Joins",
+        "target": "panels.roof"
+      },
+      {
+        "relation": "Carries",
+        "target": "liftGate.hinges"
+      },
+      {
+        "relation": "Anchors",
+        "target": "liftGate.stays"
+      },
+      {
+        "relation": "Retains",
+        "target": "liftGate.ends"
+      },
+      {
+        "relation": "Carries",
+        "target": "swingGate.hinges"
+      },
+      {
+        "relation": "Retains",
+        "target": "swingGate.top"
+      },
+      {
+        "relation": "Carries",
+        "target": "seals.back"
+      },
+      {
+        "relation": "Behind",
+        "target": "trimPack.dTrim"
+      },
+      {
+        "relation": "Supported by",
+        "target": "mounts.end"
+      }
+    ],
+    "panels.roof": [
+      {
+        "relation": "Supported by",
+        "target": "panels.postA"
+      },
+      {
+        "relation": "Supported by",
+        "target": "panels.postB"
+      },
+      {
+        "relation": "Meets",
+        "target": "panels.header"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin.roof"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "roofSlide.glass"
+      },
+      {
+        "relation": "Carries",
+        "target": "roofSlide.tray"
+      },
+      {
+        "relation": "Supports",
+        "target": "trimPack.liner"
+      }
+    ],
+    "panels.fender": [
+      {
+        "relation": "Fastened to",
+        "target": "panels.apron"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin.fenders"
+      },
+      {
+        "relation": "Carries",
+        "target": "panels.flare"
+      },
+      {
+        "relation": "Carries",
+        "target": "panels.mud"
+      }
+    ],
+    "panels.flare": [
+      {
+        "relation": "Clips to",
+        "target": "panels.fender"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin.arches"
+      }
+    ],
+    "panels.mud": [
+      {
+        "relation": "Fastens to",
+        "target": "panels.fender"
+      }
+    ],
+    "panels.strip": [
+      {
+        "relation": "Attached to",
+        "target": "panels.quarter"
+      }
+    ],
+    "panels.step": [
+      {
+        "relation": "Below",
+        "target": "panels.sill"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin.steps"
+      }
+    ],
+    "panels.stops": [
+      {
+        "relation": "Support",
+        "target": "bonnet.panel"
+      }
+    ],
+    "panels.stay": [
+      {
+        "relation": "Supports",
+        "target": "bonnet.panel"
+      },
+      {
+        "relation": "Anchors at",
+        "target": "panels.apron"
+      }
+    ],
+    "frontDoor.shell": [
+      {
+        "relation": "Part of",
+        "target": "cabin.frontDoors"
+      },
+      {
+        "relation": "Retains",
+        "target": "frontDoor.skin"
+      },
+      {
+        "relation": "Hangs on",
+        "target": "frontDoor.hinges"
+      },
+      {
+        "relation": "Limited by",
+        "target": "frontDoor.check"
+      },
+      {
+        "relation": "Carries",
+        "target": "frontDoor.latch"
+      },
+      {
+        "relation": "Locates",
+        "target": "frontDoor.run"
+      },
+      {
+        "relation": "Retains",
+        "target": "frontDoor.waist"
+      },
+      {
+        "relation": "Drains via",
+        "target": "frontDoor.drains"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "frontDoor.film"
+      },
+      {
+        "relation": "Carries",
+        "target": "frontDoor.mirror"
+      },
+      {
+        "relation": "Carries",
+        "target": "seals.front"
+      }
+    ],
+    "frontDoor.skin": [
+      {
+        "relation": "Hemmed to",
+        "target": "frontDoor.shell"
+      },
+      {
+        "relation": "Carries",
+        "target": "frontDoor.handle"
+      }
+    ],
+    "frontDoor.hinges": [
+      {
+        "relation": "Fastened to",
+        "target": "panels.postA"
+      },
+      {
+        "relation": "Support",
+        "target": "frontDoor.shell"
+      }
+    ],
+    "frontDoor.check": [
+      {
+        "relation": "Restrains",
+        "target": "frontDoor.shell"
+      },
+      {
+        "relation": "Anchored at",
+        "target": "panels.postA"
+      }
+    ],
+    "frontDoor.striker": [
+      {
+        "relation": "Mounted to",
+        "target": "panels.postB"
+      },
+      {
+        "relation": "Captured by",
+        "target": "frontDoor.latch"
+      }
+    ],
+    "frontDoor.latch": [
+      {
+        "relation": "Engages",
+        "target": "frontDoor.striker"
+      },
+      {
+        "relation": "Secured to",
+        "target": "frontDoor.shell"
+      },
+      {
+        "relation": "Moved by",
+        "target": "doorPack.actuator"
+      },
+      {
+        "relation": "Controlled by",
+        "target": "frontDoor.rods"
+      }
+    ],
+    "frontDoor.handle": [
+      {
+        "relation": "Outside",
+        "target": "frontDoor.skin"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin.handles"
+      },
+      {
+        "relation": "Houses",
+        "target": "frontDoor.key"
+      },
+      {
+        "relation": "Moves",
+        "target": "frontDoor.rods"
+      }
+    ],
+    "frontDoor.key": [
+      {
+        "relation": "Mounted in",
+        "target": "frontDoor.handle"
+      },
+      {
+        "relation": "Moves",
+        "target": "frontDoor.rods"
+      }
+    ],
+    "frontDoor.rods": [
+      {
+        "relation": "Moved by",
+        "target": "frontDoor.key"
+      },
+      {
+        "relation": "Moved by",
+        "target": "frontDoor.handle"
+      },
+      {
+        "relation": "Operate",
+        "target": "frontDoor.latch"
+      },
+      {
+        "relation": "Moved by",
+        "target": "frontDoor.inside"
+      }
+    ],
+    "frontDoor.inside": [
+      {
+        "relation": "Moves",
+        "target": "frontDoor.rods"
+      },
+      {
+        "relation": "Passes through",
+        "target": "frontDoor.card"
+      }
+    ],
+    "frontDoor.run": [
+      {
+        "relation": "Clips to",
+        "target": "frontDoor.shell"
+      },
+      {
+        "relation": "Guides",
+        "target": "frontDoor.glass"
+      }
+    ],
+    "frontDoor.glass": [
+      {
+        "relation": "Guided by",
+        "target": "frontDoor.run"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin.glass"
+      },
+      {
+        "relation": "Rests in",
+        "target": "frontDoor.channel"
+      },
+      {
+        "relation": "Wiped by",
+        "target": "frontDoor.waist"
+      }
+    ],
+    "frontDoor.channel": [
+      {
+        "relation": "Supports",
+        "target": "frontDoor.glass"
+      },
+      {
+        "relation": "Lifted by",
+        "target": "frontDoor.reg"
+      }
+    ],
+    "frontDoor.reg": [
+      {
+        "relation": "Drives",
+        "target": "frontDoor.channel"
+      },
+      {
+        "relation": "Corresponds to",
+        "target": "doorPack.lift"
+      },
+      {
+        "relation": "Operated by",
+        "target": "frontDoor.crank"
+      },
+      {
+        "relation": "Operated by",
+        "target": "frontDoor.motor"
+      }
+    ],
+    "frontDoor.crank": [
+      {
+        "relation": "Drives",
+        "target": "frontDoor.reg"
+      }
+    ],
+    "frontDoor.motor": [
+      {
+        "relation": "Drives",
+        "target": "frontDoor.reg"
+      },
+      {
+        "relation": "Detail in",
+        "target": "doorPack.motor"
+      }
+    ],
+    "frontDoor.waist": [
+      {
+        "relation": "Wipes",
+        "target": "frontDoor.glass"
+      },
+      {
+        "relation": "Clips to",
+        "target": "frontDoor.shell"
+      }
+    ],
+    "frontDoor.drains": [
+      {
+        "relation": "Drain",
+        "target": "frontDoor.shell"
+      }
+    ],
+    "frontDoor.film": [
+      {
+        "relation": "Seals",
+        "target": "frontDoor.shell"
+      },
+      {
+        "relation": "Behind",
+        "target": "frontDoor.card"
+      }
+    ],
+    "frontDoor.card": [
+      {
+        "relation": "Covers",
+        "target": "frontDoor.film"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "frontDoor.inside"
+      },
+      {
+        "relation": "Supports",
+        "target": "frontDoor.arm"
+      }
+    ],
+    "frontDoor.arm": [
+      {
+        "relation": "Fastens to",
+        "target": "frontDoor.card"
+      },
+      {
+        "relation": "Houses",
+        "target": "doorPack.master"
+      }
+    ],
+    "frontDoor.mirror": [
+      {
+        "relation": "Mounted to",
+        "target": "frontDoor.shell"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin.mirrors"
+      }
+    ],
+    "rearDoor.shell": [
+      {
+        "relation": "Part of",
+        "target": "cabin.rearDoors"
+      },
+      {
+        "relation": "Retains",
+        "target": "rearDoor.skin"
+      },
+      {
+        "relation": "Hangs on",
+        "target": "rearDoor.hinges"
+      },
+      {
+        "relation": "Limited by",
+        "target": "rearDoor.check"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearDoor.latch"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearDoor.division"
+      },
+      {
+        "relation": "Retains",
+        "target": "rearDoor.rubber"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "rearDoor.film"
+      },
+      {
+        "relation": "Carries",
+        "target": "seals.rear"
+      }
+    ],
+    "rearDoor.skin": [
+      {
+        "relation": "Hemmed to",
+        "target": "rearDoor.shell"
+      }
+    ],
+    "rearDoor.hinges": [
+      {
+        "relation": "Mounted to",
+        "target": "panels.postB"
+      },
+      {
+        "relation": "Support",
+        "target": "rearDoor.shell"
+      }
+    ],
+    "rearDoor.check": [
+      {
+        "relation": "Restrains",
+        "target": "rearDoor.shell"
+      },
+      {
+        "relation": "Anchored at",
+        "target": "panels.postB"
+      }
+    ],
+    "rearDoor.striker": [
+      {
+        "relation": "Mounted to",
+        "target": "panels.quarter"
+      },
+      {
+        "relation": "Captured by",
+        "target": "rearDoor.latch"
+      }
+    ],
+    "rearDoor.latch": [
+      {
+        "relation": "Engages",
+        "target": "rearDoor.striker"
+      },
+      {
+        "relation": "Bolted to",
+        "target": "rearDoor.shell"
+      },
+      {
+        "relation": "Controlled by",
+        "target": "rearDoor.rods"
+      }
+    ],
+    "rearDoor.handle": [
+      {
+        "relation": "Part of",
+        "target": "cabin.handles"
+      },
+      {
+        "relation": "Moves",
+        "target": "rearDoor.rods"
+      }
+    ],
+    "rearDoor.inside": [
+      {
+        "relation": "Mounted through",
+        "target": "rearDoor.card"
+      },
+      {
+        "relation": "Moves",
+        "target": "rearDoor.rods"
+      }
+    ],
+    "rearDoor.card": [
+      {
+        "relation": "Surrounds",
+        "target": "rearDoor.inside"
+      },
+      {
+        "relation": "Covers",
+        "target": "rearDoor.film"
+      }
+    ],
+    "rearDoor.rods": [
+      {
+        "relation": "Moved by",
+        "target": "rearDoor.handle"
+      },
+      {
+        "relation": "Moved by",
+        "target": "rearDoor.inside"
+      },
+      {
+        "relation": "Operate",
+        "target": "rearDoor.latch"
+      }
+    ],
+    "rearDoor.division": [
+      {
+        "relation": "Bolted to",
+        "target": "rearDoor.shell"
+      },
+      {
+        "relation": "Retains",
+        "target": "rearDoor.fixed"
+      },
+      {
+        "relation": "Locates",
+        "target": "rearDoor.run"
+      }
+    ],
+    "rearDoor.fixed": [
+      {
+        "relation": "Retained by",
+        "target": "rearDoor.division"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "rearDoor.rubber"
+      }
+    ],
+    "rearDoor.rubber": [
+      {
+        "relation": "Surrounds",
+        "target": "rearDoor.fixed"
+      },
+      {
+        "relation": "Seats in",
+        "target": "rearDoor.shell"
+      }
+    ],
+    "rearDoor.run": [
+      {
+        "relation": "Clips into",
+        "target": "rearDoor.division"
+      },
+      {
+        "relation": "Guides",
+        "target": "rearDoor.glass"
+      }
+    ],
+    "rearDoor.glass": [
+      {
+        "relation": "Guided by",
+        "target": "rearDoor.run"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin.glass"
+      },
+      {
+        "relation": "Rests in",
+        "target": "rearDoor.channel"
+      },
+      {
+        "relation": "Wiped by",
+        "target": "rearDoor.waist"
+      }
+    ],
+    "rearDoor.channel": [
+      {
+        "relation": "Supports",
+        "target": "rearDoor.glass"
+      },
+      {
+        "relation": "Lifted by",
+        "target": "rearDoor.reg"
+      }
+    ],
+    "rearDoor.reg": [
+      {
+        "relation": "Drives",
+        "target": "rearDoor.channel"
+      },
+      {
+        "relation": "Operated by",
+        "target": "rearDoor.crank"
+      },
+      {
+        "relation": "Operated by",
+        "target": "rearDoor.motor"
+      }
+    ],
+    "rearDoor.crank": [
+      {
+        "relation": "Drives",
+        "target": "rearDoor.reg"
+      }
+    ],
+    "rearDoor.motor": [
+      {
+        "relation": "Drives",
+        "target": "rearDoor.reg"
+      },
+      {
+        "relation": "Controlled via",
+        "target": "doorPack.master"
+      }
+    ],
+    "rearDoor.waist": [
+      {
+        "relation": "Wipe",
+        "target": "rearDoor.glass"
+      }
+    ],
+    "rearDoor.film": [
+      {
+        "relation": "Seals",
+        "target": "rearDoor.shell"
+      },
+      {
+        "relation": "Behind",
+        "target": "rearDoor.card"
+      }
+    ],
+    "liftGate.upper": [
+      {
+        "relation": "Layout of",
+        "target": "cabin.backDoor"
+      },
+      {
+        "relation": "Hangs on",
+        "target": "liftGate.hinges"
+      },
+      {
+        "relation": "Held by",
+        "target": "liftGate.stays"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "liftGate.glass"
+      },
+      {
+        "relation": "Retains",
+        "target": "liftGate.gasket"
+      },
+      {
+        "relation": "Carries",
+        "target": "liftGate.wipe"
+      },
+      {
+        "relation": "Carries",
+        "target": "liftGate.handle"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "liftGate.seal"
+      },
+      {
+        "relation": "Carries",
+        "target": "liftGate.trim"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "seals.back"
+      }
+    ],
+    "liftGate.hinges": [
+      {
+        "relation": "Mounted to",
+        "target": "panels.header"
+      },
+      {
+        "relation": "Support",
+        "target": "liftGate.upper"
+      }
+    ],
+    "liftGate.stays": [
+      {
+        "relation": "Support",
+        "target": "liftGate.upper"
+      },
+      {
+        "relation": "Anchored at",
+        "target": "panels.header"
+      }
+    ],
+    "liftGate.glass": [
+      {
+        "relation": "Carries",
+        "target": "accessory.grid"
+      },
+      {
+        "relation": "Mounted in",
+        "target": "liftGate.upper"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "liftGate.gasket"
+      }
+    ],
+    "liftGate.gasket": [
+      {
+        "relation": "Seals",
+        "target": "liftGate.glass"
+      },
+      {
+        "relation": "Seats in",
+        "target": "liftGate.upper"
+      }
+    ],
+    "liftGate.wipe": [
+      {
+        "relation": "Driven by",
+        "target": "wash.rear"
+      },
+      {
+        "relation": "Passes through",
+        "target": "liftGate.upper"
+      }
+    ],
+    "liftGate.handle": [
+      {
+        "relation": "Mounted on",
+        "target": "liftGate.upper"
+      },
+      {
+        "relation": "Carries",
+        "target": "liftGate.key"
+      },
+      {
+        "relation": "Moves",
+        "target": "liftGate.control"
+      }
+    ],
+    "liftGate.key": [
+      {
+        "relation": "Mounted by",
+        "target": "liftGate.handle"
+      },
+      {
+        "relation": "Moves",
+        "target": "liftGate.control"
+      }
+    ],
+    "liftGate.control": [
+      {
+        "relation": "Moved by",
+        "target": "liftGate.key"
+      },
+      {
+        "relation": "Moved by",
+        "target": "liftGate.handle"
+      },
+      {
+        "relation": "Moves",
+        "target": "liftGate.rods"
+      }
+    ],
+    "liftGate.rods": [
+      {
+        "relation": "Moved by",
+        "target": "liftGate.control"
+      },
+      {
+        "relation": "Operate",
+        "target": "liftGate.lock"
+      }
+    ],
+    "liftGate.lock": [
+      {
+        "relation": "Operated by",
+        "target": "liftGate.rods"
+      },
+      {
+        "relation": "Engages",
+        "target": "liftGate.striker"
+      }
+    ],
+    "liftGate.striker": [
+      {
+        "relation": "Engaged by",
+        "target": "liftGate.lock"
+      },
+      {
+        "relation": "Attached to",
+        "target": "liftGate.lower"
+      }
+    ],
+    "liftGate.lower": [
+      {
+        "relation": "Carries",
+        "target": "liftGate.striker"
+      },
+      {
+        "relation": "Layout of",
+        "target": "cabin.backDoor"
+      },
+      {
+        "relation": "Hangs on",
+        "target": "liftGate.pivot"
+      },
+      {
+        "relation": "Carries",
+        "target": "liftGate.pull"
+      },
+      {
+        "relation": "Carries",
+        "target": "liftGate.seal"
+      },
+      {
+        "relation": "Carries",
+        "target": "liftGate.trim"
+      }
+    ],
+    "liftGate.pivot": [
+      {
+        "relation": "Support",
+        "target": "liftGate.lower"
+      },
+      {
+        "relation": "Fastened to",
+        "target": "panels.cargo"
+      }
+    ],
+    "liftGate.pull": [
+      {
+        "relation": "Mounted in",
+        "target": "liftGate.lower"
+      },
+      {
+        "relation": "Moves",
+        "target": "liftGate.links"
+      }
+    ],
+    "liftGate.links": [
+      {
+        "relation": "Moved by",
+        "target": "liftGate.pull"
+      },
+      {
+        "relation": "Move",
+        "target": "liftGate.ends"
+      }
+    ],
+    "liftGate.ends": [
+      {
+        "relation": "Moved by",
+        "target": "liftGate.links"
+      },
+      {
+        "relation": "Latch to",
+        "target": "panels.header"
+      }
+    ],
+    "liftGate.seal": [
+      {
+        "relation": "Contacts",
+        "target": "liftGate.upper"
+      },
+      {
+        "relation": "Seats on",
+        "target": "liftGate.lower"
+      }
+    ],
+    "liftGate.trim": [
+      {
+        "relation": "Attached to",
+        "target": "liftGate.lower"
+      },
+      {
+        "relation": "Attached to",
+        "target": "liftGate.upper"
+      }
+    ],
+    "swingGate.right": [
+      {
+        "relation": "Layout of",
+        "target": "cabin.backDoor"
+      },
+      {
+        "relation": "Hangs on",
+        "target": "swingGate.hinges"
+      },
+      {
+        "relation": "Limited by",
+        "target": "swingGate.checks"
+      },
+      {
+        "relation": "Carries",
+        "target": "swingGate.glass"
+      },
+      {
+        "relation": "Carries",
+        "target": "swingGate.pull"
+      },
+      {
+        "relation": "Retains",
+        "target": "swingGate.latch"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "swingGate.seal"
+      },
+      {
+        "relation": "Carries",
+        "target": "swingGate.trim"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "seals.back"
+      }
+    ],
+    "swingGate.left": [
+      {
+        "relation": "Layout of",
+        "target": "cabin.backDoor"
+      },
+      {
+        "relation": "Hangs on",
+        "target": "swingGate.hinges"
+      },
+      {
+        "relation": "Limited by",
+        "target": "swingGate.checks"
+      },
+      {
+        "relation": "Carries",
+        "target": "swingGate.glass"
+      },
+      {
+        "relation": "Carries",
+        "target": "swingGate.handle"
+      },
+      {
+        "relation": "Carries",
+        "target": "swingGate.seal"
+      },
+      {
+        "relation": "Carries",
+        "target": "swingGate.trim"
+      }
+    ],
+    "swingGate.hinges": [
+      {
+        "relation": "Support",
+        "target": "swingGate.right"
+      },
+      {
+        "relation": "Support",
+        "target": "swingGate.left"
+      },
+      {
+        "relation": "Fastened to",
+        "target": "panels.header"
+      }
+    ],
+    "swingGate.checks": [
+      {
+        "relation": "Restrain",
+        "target": "swingGate.right"
+      },
+      {
+        "relation": "Restrain",
+        "target": "swingGate.left"
+      }
+    ],
+    "swingGate.glass": [
+      {
+        "relation": "Mounted in",
+        "target": "swingGate.left"
+      },
+      {
+        "relation": "Mounted in",
+        "target": "swingGate.right"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "swingGate.rubber"
+      },
+      {
+        "relation": "Swept by",
+        "target": "swingGate.wipe"
+      }
+    ],
+    "swingGate.rubber": [
+      {
+        "relation": "Seal",
+        "target": "swingGate.glass"
+      }
+    ],
+    "swingGate.pull": [
+      {
+        "relation": "Mounted on",
+        "target": "swingGate.right"
+      },
+      {
+        "relation": "Moves",
+        "target": "swingGate.control"
+      }
+    ],
+    "swingGate.control": [
+      {
+        "relation": "Moved by",
+        "target": "swingGate.pull"
+      },
+      {
+        "relation": "Moves",
+        "target": "swingGate.links"
+      }
+    ],
+    "swingGate.links": [
+      {
+        "relation": "Moved by",
+        "target": "swingGate.control"
+      },
+      {
+        "relation": "Move",
+        "target": "swingGate.top"
+      },
+      {
+        "relation": "Move",
+        "target": "swingGate.bottom"
+      }
+    ],
+    "swingGate.top": [
+      {
+        "relation": "Moved by",
+        "target": "swingGate.links"
+      },
+      {
+        "relation": "Engages",
+        "target": "panels.header"
+      }
+    ],
+    "swingGate.bottom": [
+      {
+        "relation": "Moved by",
+        "target": "swingGate.links"
+      },
+      {
+        "relation": "Engages",
+        "target": "panels.cargo"
+      }
+    ],
+    "swingGate.handle": [
+      {
+        "relation": "Mounted on",
+        "target": "swingGate.left"
+      },
+      {
+        "relation": "Moves",
+        "target": "swingGate.rod"
+      }
+    ],
+    "swingGate.rod": [
+      {
+        "relation": "Moved by",
+        "target": "swingGate.handle"
+      },
+      {
+        "relation": "Moves",
+        "target": "swingGate.latch"
+      }
+    ],
+    "swingGate.latch": [
+      {
+        "relation": "Moved by",
+        "target": "swingGate.rod"
+      },
+      {
+        "relation": "Latches to",
+        "target": "swingGate.right"
+      }
+    ],
+    "swingGate.seal": [
+      {
+        "relation": "Seats on",
+        "target": "swingGate.left"
+      },
+      {
+        "relation": "Contacts",
+        "target": "swingGate.right"
+      }
+    ],
+    "swingGate.wipe": [
+      {
+        "relation": "Driven by",
+        "target": "wash.left"
+      },
+      {
+        "relation": "Driven by",
+        "target": "wash.right"
+      },
+      {
+        "relation": "Sweep",
+        "target": "swingGate.glass"
+      }
+    ],
+    "swingGate.trim": [
+      {
+        "relation": "Attached to",
+        "target": "swingGate.left"
+      },
+      {
+        "relation": "Attached to",
+        "target": "swingGate.right"
+      }
+    ],
+    "seals.screen": [
+      {
+        "relation": "Part of",
+        "target": "cabin.glass"
+      },
+      {
+        "relation": "Swept by",
+        "target": "wash.arms"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "seals.rubber"
+      },
+      {
+        "relation": "Above",
+        "target": "seals.cowl"
+      }
+    ],
+    "seals.rubber": [
+      {
+        "relation": "Surrounds",
+        "target": "seals.screen"
+      },
+      {
+        "relation": "Seats against",
+        "target": "panels.postA"
+      },
+      {
+        "relation": "Retains",
+        "target": "seals.reveal"
+      },
+      {
+        "relation": "Alongside",
+        "target": "trimPack.aTrim"
+      }
+    ],
+    "seals.reveal": [
+      {
+        "relation": "Clips to",
+        "target": "seals.rubber"
+      }
+    ],
+    "seals.cowl": [
+      {
+        "relation": "Fastened to",
+        "target": "panels.apron"
+      },
+      {
+        "relation": "Below",
+        "target": "seals.screen"
+      }
+    ],
+    "seals.front": [
+      {
+        "relation": "Attached to",
+        "target": "frontDoor.shell"
+      },
+      {
+        "relation": "Closes against",
+        "target": "panels.postA"
+      }
+    ],
+    "seals.rear": [
+      {
+        "relation": "Attached to",
+        "target": "rearDoor.shell"
+      },
+      {
+        "relation": "Closes against",
+        "target": "panels.postB"
+      }
+    ],
+    "seals.back": [
+      {
+        "relation": "Mounted to",
+        "target": "panels.header"
+      },
+      {
+        "relation": "Seals",
+        "target": "liftGate.upper"
+      },
+      {
+        "relation": "Seals",
+        "target": "swingGate.right"
+      }
+    ],
+    "seals.fixed": [
+      {
+        "relation": "Part of",
+        "target": "cabin.glass"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "seals.quarter"
+      }
+    ],
+    "seals.sash": [
+      {
+        "relation": "Mounted in",
+        "target": "panels.quarter"
+      },
+      {
+        "relation": "Holds",
+        "target": "seals.run"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "seals.quarter"
+      }
+    ],
+    "seals.run": [
+      {
+        "relation": "Seats in",
+        "target": "seals.sash"
+      },
+      {
+        "relation": "Guides",
+        "target": "seals.slider"
+      }
+    ],
+    "seals.slider": [
+      {
+        "relation": "Guided by",
+        "target": "seals.run"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "seals.centre"
+      }
+    ],
+    "seals.centre": [
+      {
+        "relation": "Seals",
+        "target": "seals.slider"
+      }
+    ],
+    "seals.quarter": [
+      {
+        "relation": "Seats in",
+        "target": "panels.quarter"
+      },
+      {
+        "relation": "Seals",
+        "target": "seals.fixed"
+      },
+      {
+        "relation": "Seals",
+        "target": "seals.sash"
+      },
+      {
+        "relation": "Beside",
+        "target": "trimPack.dTrim"
+      }
+    ],
+    "roofSlide.glass": [
+      {
+        "relation": "Closes opening in",
+        "target": "panels.roof"
+      },
+      {
+        "relation": "Spaced by",
+        "target": "roofSlide.shim"
+      },
+      {
+        "relation": "Drains toward",
+        "target": "roofSlide.tray"
+      }
+    ],
+    "roofSlide.shim": [
+      {
+        "relation": "Space",
+        "target": "roofSlide.glass"
+      },
+      {
+        "relation": "Rest on",
+        "target": "roofSlide.shoes"
+      }
+    ],
+    "roofSlide.tray": [
+      {
+        "relation": "Below",
+        "target": "roofSlide.glass"
+      },
+      {
+        "relation": "Mounted under",
+        "target": "panels.roof"
+      },
+      {
+        "relation": "Supports",
+        "target": "roofSlide.rails"
+      },
+      {
+        "relation": "Carries",
+        "target": "roofSlide.deflector"
+      }
+    ],
+    "roofSlide.rails": [
+      {
+        "relation": "Fastened to",
+        "target": "roofSlide.tray"
+      },
+      {
+        "relation": "Guide",
+        "target": "roofSlide.shoes"
+      },
+      {
+        "relation": "Guide",
+        "target": "roofSlide.shade"
+      }
+    ],
+    "roofSlide.shoes": [
+      {
+        "relation": "Run in",
+        "target": "roofSlide.rails"
+      },
+      {
+        "relation": "Support",
+        "target": "roofSlide.shim"
+      },
+      {
+        "relation": "Moved by",
+        "target": "roofSlide.cables"
+      }
+    ],
+    "roofSlide.cables": [
+      {
+        "relation": "Move",
+        "target": "roofSlide.shoes"
+      },
+      {
+        "relation": "Guided by",
+        "target": "roofSlide.guide"
+      },
+      {
+        "relation": "Driven by",
+        "target": "roofSlide.motor"
+      }
+    ],
+    "roofSlide.guide": [
+      {
+        "relation": "Locates",
+        "target": "roofSlide.cables"
+      }
+    ],
+    "roofSlide.motor": [
+      {
+        "relation": "Drive",
+        "target": "roofSlide.cables"
+      },
+      {
+        "relation": "Controlled via",
+        "target": "roofSlide.switch"
+      },
+      {
+        "relation": "Powered via",
+        "target": "roofSlide.relay"
+      }
+    ],
+    "roofSlide.switch": [
+      {
+        "relation": "Requests motion from",
+        "target": "roofSlide.motor"
+      },
+      {
+        "relation": "Commands",
+        "target": "roofSlide.relay"
+      }
+    ],
+    "roofSlide.relay": [
+      {
+        "relation": "Reads",
+        "target": "roofSlide.switch"
+      },
+      {
+        "relation": "Feeds",
+        "target": "roofSlide.motor"
+      }
+    ],
+    "roofSlide.deflector": [
+      {
+        "relation": "Mounted on",
+        "target": "roofSlide.tray"
+      }
+    ],
+    "roofSlide.shade": [
+      {
+        "relation": "Guided by",
+        "target": "roofSlide.rails"
+      }
+    ],
+    "roofSlide.bezel": [
+      {
+        "relation": "Retains",
+        "target": "trimPack.liner"
+      }
+    ],
+    "trimPack.liner": [
+      {
+        "relation": "Held by",
+        "target": "roofSlide.bezel"
+      },
+      {
+        "relation": "Clipped beneath",
+        "target": "panels.roof"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin.trim"
+      },
+      {
+        "relation": "Behind",
+        "target": "trimPack.visor"
+      },
+      {
+        "relation": "Behind",
+        "target": "trimPack.grab"
+      }
+    ],
+    "trimPack.visor": [
+      {
+        "relation": "Overlaps",
+        "target": "trimPack.liner"
+      }
+    ],
+    "trimPack.grab": [
+      {
+        "relation": "Overlaps",
+        "target": "trimPack.liner"
+      }
+    ],
+    "trimPack.aTrim": [
+      {
+        "relation": "Covers",
+        "target": "panels.postA"
+      },
+      {
+        "relation": "Alongside",
+        "target": "seals.rubber"
+      }
+    ],
+    "trimPack.bTrim": [
+      {
+        "relation": "Covers",
+        "target": "panels.postB"
+      }
+    ],
+    "trimPack.dTrim": [
+      {
+        "relation": "Covers",
+        "target": "panels.header"
+      },
+      {
+        "relation": "Beside",
+        "target": "seals.quarter"
+      },
+      {
+        "relation": "Meets",
+        "target": "trimPack.quarter"
+      },
+      {
+        "relation": "Held by",
+        "target": "trimPack.clips"
+      }
+    ],
+    "trimPack.quarter": [
+      {
+        "relation": "Covers",
+        "target": "panels.quarter"
+      },
+      {
+        "relation": "Meets",
+        "target": "trimPack.dTrim"
+      },
+      {
+        "relation": "Retains",
+        "target": "trimPack.vent"
+      },
+      {
+        "relation": "Covers",
+        "target": "trimPack.duct"
+      },
+      {
+        "relation": "Held by",
+        "target": "trimPack.clips"
+      }
+    ],
+    "trimPack.vent": [
+      {
+        "relation": "Clips to",
+        "target": "trimPack.quarter"
+      }
+    ],
+    "trimPack.duct": [
+      {
+        "relation": "Behind",
+        "target": "trimPack.quarter"
+      },
+      {
+        "relation": "Fed by",
+        "target": "cooler.fanRear"
+      }
+    ],
+    "trimPack.scuff": [
+      {
+        "relation": "Covers",
+        "target": "panels.sill"
+      },
+      {
+        "relation": "Retains",
+        "target": "trimPack.carpet"
+      }
+    ],
+    "trimPack.carpet": [
+      {
+        "relation": "Held by",
+        "target": "trimPack.scuff"
+      },
+      {
+        "relation": "Covers",
+        "target": "trimPack.pad"
+      }
+    ],
+    "trimPack.pad": [
+      {
+        "relation": "Under",
+        "target": "trimPack.carpet"
+      },
+      {
+        "relation": "Rests on",
+        "target": "panels.floor"
+      }
+    ],
+    "trimPack.clips": [
+      {
+        "relation": "Retain",
+        "target": "trimPack.quarter"
+      },
+      {
+        "relation": "Retain",
+        "target": "trimPack.dTrim"
+      }
+    ],
+    "dashPanel.pad": [
+      {
+        "relation": "Part of",
+        "target": "cabin.dashboard"
+      },
+      {
+        "relation": "Supported at",
+        "target": "panels.apron"
+      },
+      {
+        "relation": "Supported by",
+        "target": "dashPanel.beam"
+      },
+      {
+        "relation": "Locates",
+        "target": "dashPanel.centre"
+      },
+      {
+        "relation": "Covers",
+        "target": "dashPanel.duct"
+      }
+    ],
+    "dashPanel.beam": [
+      {
+        "relation": "Supports",
+        "target": "dashPanel.pad"
+      },
+      {
+        "relation": "Carries",
+        "target": "dashPanel.lower"
+      },
+      {
+        "relation": "Carries",
+        "target": "dashPanel.box"
+      }
+    ],
+    "dashPanel.hood": [
+      {
+        "relation": "Surrounds",
+        "target": "meters.case"
+      },
+      {
+        "relation": "Carries",
+        "target": "dashPanel.mask"
+      }
+    ],
+    "dashPanel.mask": [
+      {
+        "relation": "Clips to",
+        "target": "dashPanel.hood"
+      },
+      {
+        "relation": "Frames",
+        "target": "meters.mask"
+      }
+    ],
+    "dashPanel.lower": [
+      {
+        "relation": "Fastened to",
+        "target": "dashPanel.beam"
+      },
+      {
+        "relation": "Below",
+        "target": "steering.column"
+      }
+    ],
+    "dashPanel.box": [
+      {
+        "relation": "Suspended from",
+        "target": "dashPanel.beam"
+      },
+      {
+        "relation": "Latched by",
+        "target": "dashPanel.catch"
+      }
+    ],
+    "dashPanel.catch": [
+      {
+        "relation": "Retains",
+        "target": "dashPanel.box"
+      }
+    ],
+    "dashPanel.centre": [
+      {
+        "relation": "Clips to",
+        "target": "dashPanel.pad"
+      },
+      {
+        "relation": "Frames",
+        "target": "climate.panel"
+      },
+      {
+        "relation": "Frames",
+        "target": "accessory.radio"
+      },
+      {
+        "relation": "Holds",
+        "target": "dashPanel.vents"
+      }
+    ],
+    "dashPanel.vents": [
+      {
+        "relation": "Clip to",
+        "target": "dashPanel.centre"
+      },
+      {
+        "relation": "Correspond to",
+        "target": "heater.vent"
+      }
+    ],
+    "dashPanel.duct": [
+      {
+        "relation": "Behind",
+        "target": "dashPanel.pad"
+      },
+      {
+        "relation": "Fed by",
+        "target": "heater.screen"
+      }
+    ],
+    "dashPanel.console": [
+      {
+        "relation": "Bolted to",
+        "target": "panels.floor"
+      }
+    ],
+    "frontSeat.feet": [
+      {
+        "relation": "Fasten to",
+        "target": "panels.floor"
+      },
+      {
+        "relation": "Anchor",
+        "target": "cabin.seats"
+      },
+      {
+        "relation": "Secured by",
+        "target": "frontSeat.bolts"
+      },
+      {
+        "relation": "Support",
+        "target": "frontSeat.fixed"
+      }
+    ],
+    "frontSeat.bolts": [
+      {
+        "relation": "Clamp",
+        "target": "frontSeat.feet"
+      }
+    ],
+    "frontSeat.fixed": [
+      {
+        "relation": "Mounted on",
+        "target": "frontSeat.feet"
+      },
+      {
+        "relation": "Guide",
+        "target": "frontSeat.slides"
+      }
+    ],
+    "frontSeat.slides": [
+      {
+        "relation": "Run in",
+        "target": "frontSeat.fixed"
+      },
+      {
+        "relation": "Retained by",
+        "target": "frontSeat.pawls"
+      },
+      {
+        "relation": "Moved by",
+        "target": "frontSeat.drive"
+      },
+      {
+        "relation": "Support",
+        "target": "frontSeat.pan"
+      }
+    ],
+    "frontSeat.pawls": [
+      {
+        "relation": "Lock",
+        "target": "frontSeat.slides"
+      },
+      {
+        "relation": "Operated by",
+        "target": "frontSeat.bar"
+      }
+    ],
+    "frontSeat.bar": [
+      {
+        "relation": "Release",
+        "target": "frontSeat.pawls"
+      }
+    ],
+    "frontSeat.drive": [
+      {
+        "relation": "Position",
+        "target": "frontSeat.slides"
+      }
+    ],
+    "frontSeat.pan": [
+      {
+        "relation": "Mounted on",
+        "target": "frontSeat.slides"
+      },
+      {
+        "relation": "Retains",
+        "target": "frontSeat.mat"
+      },
+      {
+        "relation": "Supports",
+        "target": "frontSeat.hinge"
+      },
+      {
+        "relation": "Beside",
+        "target": "restraints.buckle"
+      }
+    ],
+    "frontSeat.mat": [
+      {
+        "relation": "Hooks into",
+        "target": "frontSeat.pan"
+      },
+      {
+        "relation": "Supports",
+        "target": "frontSeat.foam"
+      }
+    ],
+    "frontSeat.foam": [
+      {
+        "relation": "Supported by",
+        "target": "frontSeat.mat"
+      },
+      {
+        "relation": "Wrapped by",
+        "target": "frontSeat.cover"
+      }
+    ],
+    "frontSeat.cover": [
+      {
+        "relation": "Covers",
+        "target": "frontSeat.foam"
+      }
+    ],
+    "frontSeat.hinge": [
+      {
+        "relation": "Pivots at",
+        "target": "frontSeat.pan"
+      },
+      {
+        "relation": "Retains",
+        "target": "frontSeat.back"
+      },
+      {
+        "relation": "Behind",
+        "target": "frontSeat.shield"
+      }
+    ],
+    "frontSeat.back": [
+      {
+        "relation": "Held by",
+        "target": "frontSeat.hinge"
+      },
+      {
+        "relation": "Supports",
+        "target": "frontSeat.pad"
+      },
+      {
+        "relation": "Locates",
+        "target": "frontSeat.head"
+      }
+    ],
+    "frontSeat.pad": [
+      {
+        "relation": "Covers",
+        "target": "frontSeat.back"
+      }
+    ],
+    "frontSeat.head": [
+      {
+        "relation": "Slides into",
+        "target": "frontSeat.back"
+      }
+    ],
+    "frontSeat.shield": [
+      {
+        "relation": "Covers",
+        "target": "frontSeat.hinge"
+      }
+    ],
+    "rearSeats.feet": [
+      {
+        "relation": "Bolted to",
+        "target": "panels.cargo"
+      },
+      {
+        "relation": "Carry",
+        "target": "rearSeats.base"
+      }
+    ],
+    "rearSeats.base": [
+      {
+        "relation": "Mounted to",
+        "target": "rearSeats.feet"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin.seats"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearSeats.hinge"
+      },
+      {
+        "relation": "Restrained by",
+        "target": "restraints.row2"
+      }
+    ],
+    "rearSeats.hinge": [
+      {
+        "relation": "Fastened to",
+        "target": "rearSeats.base"
+      },
+      {
+        "relation": "Support",
+        "target": "rearSeats.back"
+      },
+      {
+        "relation": "Behind",
+        "target": "rearSeats.covers"
+      }
+    ],
+    "rearSeats.back": [
+      {
+        "relation": "Pivots on",
+        "target": "rearSeats.hinge"
+      },
+      {
+        "relation": "Retained by",
+        "target": "rearSeats.latch"
+      },
+      {
+        "relation": "Carry",
+        "target": "rearSeats.head"
+      }
+    ],
+    "rearSeats.latch": [
+      {
+        "relation": "Secures",
+        "target": "rearSeats.back"
+      }
+    ],
+    "rearSeats.covers": [
+      {
+        "relation": "Cover",
+        "target": "rearSeats.hinge"
+      }
+    ],
+    "rearSeats.head": [
+      {
+        "relation": "Fit in",
+        "target": "rearSeats.back"
+      }
+    ],
+    "rearSeats.jump": [
+      {
+        "relation": "Layout of",
+        "target": "cabin.seats"
+      },
+      {
+        "relation": "Carried by",
+        "target": "rearSeats.bracket"
+      },
+      {
+        "relation": "Supported by",
+        "target": "rearSeats.leg"
+      },
+      {
+        "relation": "Stowed by",
+        "target": "rearSeats.strap"
+      },
+      {
+        "relation": "Restrained by",
+        "target": "restraints.row3"
+      }
+    ],
+    "rearSeats.bracket": [
+      {
+        "relation": "Supports",
+        "target": "rearSeats.jump"
+      },
+      {
+        "relation": "Anchored at",
+        "target": "panels.cargo"
+      }
+    ],
+    "rearSeats.leg": [
+      {
+        "relation": "Supports",
+        "target": "rearSeats.jump"
+      }
+    ],
+    "rearSeats.strap": [
+      {
+        "relation": "Retains",
+        "target": "rearSeats.jump"
+      }
+    ],
+    "rearSeats.bench": [
+      {
+        "relation": "Layout of",
+        "target": "cabin.seats"
+      },
+      {
+        "relation": "Rests on",
+        "target": "rearSeats.stand"
+      },
+      {
+        "relation": "Restrained by",
+        "target": "restraints.row3"
+      }
+    ],
+    "rearSeats.stand": [
+      {
+        "relation": "Supports",
+        "target": "rearSeats.bench"
+      },
+      {
+        "relation": "Anchored at",
+        "target": "panels.cargo"
+      }
+    ],
+    "restraints.reel": [
+      {
+        "relation": "Anchored at",
+        "target": "panels.postB"
+      },
+      {
+        "relation": "Retracts",
+        "target": "restraints.web"
+      }
+    ],
+    "restraints.guide": [
+      {
+        "relation": "Fastened to",
+        "target": "panels.postB"
+      },
+      {
+        "relation": "Guides",
+        "target": "restraints.web"
+      },
+      {
+        "relation": "Held by",
+        "target": "restraints.bolt"
+      }
+    ],
+    "restraints.web": [
+      {
+        "relation": "Stored on",
+        "target": "restraints.reel"
+      },
+      {
+        "relation": "Runs through",
+        "target": "restraints.guide"
+      },
+      {
+        "relation": "Carries",
+        "target": "restraints.tongue"
+      },
+      {
+        "relation": "Anchored by",
+        "target": "restraints.anchor"
+      }
+    ],
+    "restraints.tongue": [
+      {
+        "relation": "Slides on",
+        "target": "restraints.web"
+      },
+      {
+        "relation": "Engages",
+        "target": "restraints.buckle"
+      }
+    ],
+    "restraints.buckle": [
+      {
+        "relation": "Captures",
+        "target": "restraints.tongue"
+      },
+      {
+        "relation": "Beside",
+        "target": "frontSeat.pan"
+      }
+    ],
+    "restraints.anchor": [
+      {
+        "relation": "Secures",
+        "target": "restraints.web"
+      },
+      {
+        "relation": "Fastened to",
+        "target": "panels.floor"
+      }
+    ],
+    "restraints.bolt": [
+      {
+        "relation": "Secures",
+        "target": "restraints.guide"
+      },
+      {
+        "relation": "Behind",
+        "target": "restraints.cap"
+      }
+    ],
+    "restraints.cap": [
+      {
+        "relation": "Covers",
+        "target": "restraints.bolt"
+      }
+    ],
+    "restraints.row2": [
+      {
+        "relation": "Serves",
+        "target": "rearSeats.base"
+      },
+      {
+        "relation": "Compare",
+        "target": "restraints.lap"
+      }
+    ],
+    "restraints.lap": [
+      {
+        "relation": "Alternative at",
+        "target": "restraints.row2"
+      }
+    ],
+    "restraints.row3": [
+      {
+        "relation": "Anchored at",
+        "target": "panels.cargo"
+      },
+      {
+        "relation": "Serves",
+        "target": "rearSeats.jump"
+      },
+      {
+        "relation": "Serves",
+        "target": "rearSeats.bench"
+      }
+    ],
+    "mounts.rails": [
+      {
+        "relation": "Detail of",
+        "target": "chassis.rails"
+      },
+      {
+        "relation": "Carries",
+        "target": "mounts.front"
+      },
+      {
+        "relation": "Carry",
+        "target": "mounts.twoUpper"
+      },
+      {
+        "relation": "Above",
+        "target": "mounts.twoRight"
+      },
+      {
+        "relation": "Above",
+        "target": "mounts.twoLeft"
+      },
+      {
+        "relation": "Carry",
+        "target": "mounts.three"
+      },
+      {
+        "relation": "Carry",
+        "target": "mounts.four"
+      },
+      {
+        "relation": "Carries",
+        "target": "mounts.rearR"
+      },
+      {
+        "relation": "Carries",
+        "target": "mounts.rearL"
+      },
+      {
+        "relation": "Carry",
+        "target": "mounts.end"
+      },
+      {
+        "relation": "Includes",
+        "target": "mounts.bracket"
+      }
+    ],
+    "mounts.front": [
+      {
+        "relation": "Supported by",
+        "target": "mounts.rails"
+      },
+      {
+        "relation": "Supports",
+        "target": "panels.apron"
+      },
+      {
+        "relation": "Retained by",
+        "target": "mounts.frontBolt"
+      }
+    ],
+    "mounts.frontBolt": [
+      {
+        "relation": "Secure",
+        "target": "mounts.front"
+      }
+    ],
+    "mounts.twoUpper": [
+      {
+        "relation": "Rest on",
+        "target": "mounts.rails"
+      },
+      {
+        "relation": "Support",
+        "target": "panels.floor"
+      },
+      {
+        "relation": "Retained above",
+        "target": "mounts.twoRight"
+      },
+      {
+        "relation": "Retained above",
+        "target": "mounts.twoLeft"
+      },
+      {
+        "relation": "Seated on",
+        "target": "mounts.bracket"
+      },
+      {
+        "relation": "Enlarged as",
+        "target": "mounts.upper"
+      }
+    ],
+    "mounts.twoRight": [
+      {
+        "relation": "Pairs with",
+        "target": "mounts.twoUpper"
+      },
+      {
+        "relation": "Below",
+        "target": "mounts.rails"
+      }
+    ],
+    "mounts.twoLeft": [
+      {
+        "relation": "Pairs with",
+        "target": "mounts.twoUpper"
+      },
+      {
+        "relation": "Below",
+        "target": "mounts.rails"
+      }
+    ],
+    "mounts.three": [
+      {
+        "relation": "Rest on",
+        "target": "mounts.rails"
+      },
+      {
+        "relation": "Support",
+        "target": "panels.floor"
+      },
+      {
+        "relation": "Paired with",
+        "target": "mounts.threeLow"
+      }
+    ],
+    "mounts.threeLow": [
+      {
+        "relation": "Pair with",
+        "target": "mounts.three"
+      }
+    ],
+    "mounts.four": [
+      {
+        "relation": "Rest on",
+        "target": "mounts.rails"
+      },
+      {
+        "relation": "Support",
+        "target": "panels.cargo"
+      },
+      {
+        "relation": "Paired with",
+        "target": "mounts.fourLow"
+      }
+    ],
+    "mounts.fourLow": [
+      {
+        "relation": "Pair with",
+        "target": "mounts.four"
+      }
+    ],
+    "mounts.rearR": [
+      {
+        "relation": "Mounted on",
+        "target": "mounts.rails"
+      },
+      {
+        "relation": "Supports",
+        "target": "panels.cargo"
+      }
+    ],
+    "mounts.rearL": [
+      {
+        "relation": "Mounted on",
+        "target": "mounts.rails"
+      },
+      {
+        "relation": "Supports",
+        "target": "panels.cargo"
+      }
+    ],
+    "mounts.end": [
+      {
+        "relation": "Rest on",
+        "target": "mounts.rails"
+      },
+      {
+        "relation": "Support",
+        "target": "panels.header"
+      }
+    ],
+    "mounts.bracket": [
+      {
+        "relation": "Detail of",
+        "target": "mounts.rails"
+      },
+      {
+        "relation": "Supports",
+        "target": "mounts.twoUpper"
+      },
+      {
+        "relation": "Locates",
+        "target": "mounts.sleeve"
+      },
+      {
+        "relation": "Supports",
+        "target": "mounts.upper"
+      },
+      {
+        "relation": "Above",
+        "target": "mounts.lower"
+      }
+    ],
+    "mounts.sleeve": [
+      {
+        "relation": "Passes through",
+        "target": "mounts.bracket"
+      },
+      {
+        "relation": "Passes through",
+        "target": "mounts.lower"
+      },
+      {
+        "relation": "Locates",
+        "target": "mounts.fastener"
+      }
+    ],
+    "mounts.upper": [
+      {
+        "relation": "Section of",
+        "target": "mounts.twoUpper"
+      },
+      {
+        "relation": "Seats on",
+        "target": "mounts.bracket"
+      },
+      {
+        "relation": "Retained by",
+        "target": "mounts.cups"
+      }
+    ],
+    "mounts.lower": [
+      {
+        "relation": "Under",
+        "target": "mounts.bracket"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "mounts.sleeve"
+      },
+      {
+        "relation": "Retained by",
+        "target": "mounts.cups"
+      }
+    ],
+    "mounts.cups": [
+      {
+        "relation": "Bear on",
+        "target": "mounts.upper"
+      },
+      {
+        "relation": "Bear on",
+        "target": "mounts.lower"
+      },
+      {
+        "relation": "Clamped by",
+        "target": "mounts.fastener"
+      }
+    ],
+    "mounts.fastener": [
+      {
+        "relation": "Passes through",
+        "target": "mounts.sleeve"
+      },
+      {
+        "relation": "Clamps",
+        "target": "mounts.cups"
       }
     ],
     "manual.case": [
@@ -15713,6 +18577,10 @@
       {
         "relation": "Carries",
         "target": "switchgear"
+      },
+      {
+        "relation": "Above",
+        "target": "dashPanel"
       }
     ],
     "chassis": [
@@ -15755,6 +18623,10 @@
       {
         "relation": "Includes",
         "target": "earth"
+      },
+      {
+        "relation": "Carries",
+        "target": "mounts"
       },
       {
         "relation": "Support",
@@ -15801,6 +18673,10 @@
         "target": "earth"
       },
       {
+        "relation": "Includes",
+        "target": "panels"
+      },
+      {
         "relation": "Surround",
         "target": "wheels"
       },
@@ -15821,16 +18697,52 @@
         "target": "climate"
       },
       {
+        "relation": "Includes",
+        "target": "dashPanel"
+      },
+      {
         "relation": "Contains",
         "target": "doorPack"
+      },
+      {
+        "relation": "Includes",
+        "target": "frontDoor"
+      },
+      {
+        "relation": "Includes",
+        "target": "rearDoor"
       },
       {
         "relation": "Carries",
         "target": "wash"
       },
       {
+        "relation": "Compare",
+        "target": "liftGate"
+      },
+      {
+        "relation": "Compare",
+        "target": "swingGate"
+      },
+      {
         "relation": "Carries",
         "target": "accessory"
+      },
+      {
+        "relation": "Includes",
+        "target": "seals"
+      },
+      {
+        "relation": "Anchored by",
+        "target": "frontSeat"
+      },
+      {
+        "relation": "Includes",
+        "target": "rearSeats"
+      },
+      {
+        "relation": "Includes",
+        "target": "trimPack"
       },
       {
         "relation": "Includes",
@@ -15841,6 +18753,10 @@
       {
         "relation": "Between",
         "target": "cabin"
+      },
+      {
+        "relation": "Rests on",
+        "target": "panels"
       },
       {
         "relation": "Behind",
@@ -16509,12 +19425,24 @@
       {
         "relation": "Returns via",
         "target": "earth"
+      },
+      {
+        "relation": "Mounted in",
+        "target": "frontDoor"
+      },
+      {
+        "relation": "Controls",
+        "target": "rearDoor"
       }
     ],
     "meters": [
       {
         "relation": "Fits into",
         "target": "cabin"
+      },
+      {
+        "relation": "Covered by",
+        "target": "dashPanel"
       },
       {
         "relation": "Returns via",
@@ -16587,6 +19515,18 @@
       {
         "relation": "Part of",
         "target": "cabin"
+      },
+      {
+        "relation": "Sweep",
+        "target": "seals"
+      },
+      {
+        "relation": "Drives",
+        "target": "liftGate"
+      },
+      {
+        "relation": "Drives",
+        "target": "swingGate"
       }
     ],
     "blower": [
@@ -16639,6 +19579,10 @@
       {
         "relation": "Receives air from",
         "target": "cooler"
+      },
+      {
+        "relation": "Displayed in",
+        "target": "dashPanel"
       }
     ],
     "cooler": [
@@ -16661,6 +19605,10 @@
       {
         "relation": "Supplies air to",
         "target": "heater"
+      },
+      {
+        "relation": "Feeds",
+        "target": "trimPack"
       }
     ],
     "compressor": [
@@ -16681,6 +19629,10 @@
       {
         "relation": "Mounted in",
         "target": "cabin"
+      },
+      {
+        "relation": "Mounted behind",
+        "target": "dashPanel"
       },
       {
         "relation": "Positions",
@@ -16717,8 +19669,16 @@
         "target": "earth"
       },
       {
+        "relation": "Mounted behind",
+        "target": "dashPanel"
+      },
+      {
         "relation": "Bonded to",
         "target": "cabin"
+      },
+      {
+        "relation": "Applied to",
+        "target": "liftGate"
       }
     ],
     "earth": [
@@ -16765,6 +19725,288 @@
       {
         "relation": "Returns from",
         "target": "doorPack"
+      }
+    ],
+    "panels": [
+      {
+        "relation": "Part of",
+        "target": "cabin"
+      },
+      {
+        "relation": "Supports",
+        "target": "trimPack"
+      },
+      {
+        "relation": "Carries",
+        "target": "dashPanel"
+      },
+      {
+        "relation": "Supports",
+        "target": "frontSeat"
+      },
+      {
+        "relation": "Carries",
+        "target": "restraints"
+      },
+      {
+        "relation": "Supported by",
+        "target": "mounts"
+      },
+      {
+        "relation": "Carries",
+        "target": "liftGate"
+      },
+      {
+        "relation": "Retains",
+        "target": "swingGate"
+      },
+      {
+        "relation": "Supports",
+        "target": "rearSeats"
+      },
+      {
+        "relation": "Supports",
+        "target": "bonnet"
+      },
+      {
+        "relation": "Carries",
+        "target": "seals"
+      },
+      {
+        "relation": "Supports",
+        "target": "frontDoor"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearDoor"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "roofSlide"
+      }
+    ],
+    "frontDoor": [
+      {
+        "relation": "Part of",
+        "target": "cabin"
+      },
+      {
+        "relation": "Carries",
+        "target": "seals"
+      },
+      {
+        "relation": "Fastened to",
+        "target": "panels"
+      },
+      {
+        "relation": "Moved by",
+        "target": "doorPack"
+      }
+    ],
+    "rearDoor": [
+      {
+        "relation": "Part of",
+        "target": "cabin"
+      },
+      {
+        "relation": "Carries",
+        "target": "seals"
+      },
+      {
+        "relation": "Mounted to",
+        "target": "panels"
+      },
+      {
+        "relation": "Controlled via",
+        "target": "doorPack"
+      }
+    ],
+    "liftGate": [
+      {
+        "relation": "Layout of",
+        "target": "cabin"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "seals"
+      },
+      {
+        "relation": "Mounted to",
+        "target": "panels"
+      },
+      {
+        "relation": "Carries",
+        "target": "accessory"
+      },
+      {
+        "relation": "Driven by",
+        "target": "wash"
+      }
+    ],
+    "swingGate": [
+      {
+        "relation": "Layout of",
+        "target": "cabin"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "seals"
+      },
+      {
+        "relation": "Fastened to",
+        "target": "panels"
+      },
+      {
+        "relation": "Driven by",
+        "target": "wash"
+      }
+    ],
+    "seals": [
+      {
+        "relation": "Part of",
+        "target": "cabin"
+      },
+      {
+        "relation": "Swept by",
+        "target": "wash"
+      },
+      {
+        "relation": "Seats against",
+        "target": "panels"
+      },
+      {
+        "relation": "Alongside",
+        "target": "trimPack"
+      },
+      {
+        "relation": "Attached to",
+        "target": "frontDoor"
+      },
+      {
+        "relation": "Attached to",
+        "target": "rearDoor"
+      },
+      {
+        "relation": "Seals",
+        "target": "liftGate"
+      },
+      {
+        "relation": "Seals",
+        "target": "swingGate"
+      }
+    ],
+    "roofSlide": [
+      {
+        "relation": "Closes opening in",
+        "target": "panels"
+      },
+      {
+        "relation": "Retains",
+        "target": "trimPack"
+      }
+    ],
+    "trimPack": [
+      {
+        "relation": "Held by",
+        "target": "roofSlide"
+      },
+      {
+        "relation": "Clipped beneath",
+        "target": "panels"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin"
+      },
+      {
+        "relation": "Alongside",
+        "target": "seals"
+      },
+      {
+        "relation": "Fed by",
+        "target": "cooler"
+      }
+    ],
+    "dashPanel": [
+      {
+        "relation": "Part of",
+        "target": "cabin"
+      },
+      {
+        "relation": "Supported at",
+        "target": "panels"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "meters"
+      },
+      {
+        "relation": "Below",
+        "target": "steering"
+      },
+      {
+        "relation": "Frames",
+        "target": "climate"
+      },
+      {
+        "relation": "Frames",
+        "target": "accessory"
+      },
+      {
+        "relation": "Correspond to",
+        "target": "heater"
+      }
+    ],
+    "frontSeat": [
+      {
+        "relation": "Fasten to",
+        "target": "panels"
+      },
+      {
+        "relation": "Anchor",
+        "target": "cabin"
+      },
+      {
+        "relation": "Beside",
+        "target": "restraints"
+      }
+    ],
+    "rearSeats": [
+      {
+        "relation": "Bolted to",
+        "target": "panels"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin"
+      },
+      {
+        "relation": "Restrained by",
+        "target": "restraints"
+      }
+    ],
+    "restraints": [
+      {
+        "relation": "Anchored at",
+        "target": "panels"
+      },
+      {
+        "relation": "Beside",
+        "target": "frontSeat"
+      },
+      {
+        "relation": "Serves",
+        "target": "rearSeats"
+      }
+    ],
+    "mounts": [
+      {
+        "relation": "Detail of",
+        "target": "chassis"
+      },
+      {
+        "relation": "Supports",
+        "target": "panels"
       }
     ],
     "manual": [
@@ -23999,6 +27241,1655 @@
           "id": "door",
           "name": "Door circuit return",
           "role": "Check the loom return independently of hinge continuity."
+        }
+      ]
+    },
+    "panels": {
+      "name": "Body shell and outer panels",
+      "scope": "Representative side of the wagon and adjoining panels. Joined stampings separate to explain load paths. Confirm extension package and previous repairs. BO-99 and BO-100 describe frame checks only.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-5",
+          "pdfPage": 720
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-6",
+          "pdfPage": 721
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-49",
+          "pdfPage": 764
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-51",
+          "pdfPage": 766
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-55",
+          "pdfPage": 770
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-56",
+          "pdfPage": 771
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-92",
+          "pdfPage": 807
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-93",
+          "pdfPage": 808
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-99",
+          "pdfPage": 814
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-100",
+          "pdfPage": 815
+        }
+      ],
+      "parts": [
+        {
+          "id": "floor",
+          "name": "Front floor and tunnel",
+          "role": "Carries reinforced seat and sill attachments."
+        },
+        {
+          "id": "cargo",
+          "name": "Rear floor and crossmember",
+          "role": "Carries the rear seats and load opening."
+        },
+        {
+          "id": "sill",
+          "name": "Inner and outer rocker",
+          "role": "Closes the lower edge of the door apertures."
+        },
+        {
+          "id": "apron",
+          "name": "Front apron and cowl",
+          "role": "Inner support behind the removable fender."
+        },
+        {
+          "id": "postA",
+          "name": "A pillar",
+          "role": "Supports the front door hinges and windscreen opening."
+        },
+        {
+          "id": "postB",
+          "name": "B pillar",
+          "role": "Separates front and rear apertures. Carries the front striker and rear door hinges."
+        },
+        {
+          "id": "quarter",
+          "name": "Rear quarter and wheelhouse",
+          "role": "Forms the rear door shut face and the fixed body-side window opening."
+        },
+        {
+          "id": "header",
+          "name": "Rear pillars and header",
+          "role": "Surround the rear opening and transfer loads into the shell."
+        },
+        {
+          "id": "roof",
+          "name": "Roof skin and bows",
+          "role": "Spans the side frames above the occupants."
+        },
+        {
+          "id": "fender",
+          "name": "Front fender",
+          "role": "Detachable outer panel above the arch."
+        },
+        {
+          "id": "flare",
+          "name": "Wheel opening extension",
+          "role": "Wider extension fitted with dedicated retainers on applicable bodies."
+        },
+        {
+          "id": "mud",
+          "name": "Mud guard",
+          "role": "Shields the lower return from debris."
+        },
+        {
+          "id": "strip",
+          "name": "Side protection moulding",
+          "role": "Adhesive and clip arrangements vary by trim."
+        },
+        {
+          "id": "step",
+          "name": "Step and brackets",
+          "role": "External step supported below the sill. Inspect brackets separately from the rocker."
+        },
+        {
+          "id": "stops",
+          "name": "Hood cushions",
+          "role": "Set the supported height of the closed hood edge."
+        },
+        {
+          "id": "stay",
+          "name": "Hood damper stay",
+          "role": "Supports the open hood. Do not rely on a suspect stay."
+        }
+      ]
+    },
+    "frontDoor": {
+      "name": "Front side door",
+      "scope": "One front door, viewed from inside. Compare manual and powered regulators and semi or full trim. Glass, springs and hinges require supported workshop handling.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-7",
+          "pdfPage": 722
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-8",
+          "pdfPage": 723
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-10",
+          "pdfPage": 725
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-11",
+          "pdfPage": 726
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-12",
+          "pdfPage": 727
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-13",
+          "pdfPage": 728
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-14",
+          "pdfPage": 729
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-15",
+          "pdfPage": 730
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-16",
+          "pdfPage": 731
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-17",
+          "pdfPage": 732
+        }
+      ],
+      "parts": [
+        {
+          "id": "shell",
+          "name": "Front door pressing",
+          "role": "Inner pressing carries the hinge, latch and service openings."
+        },
+        {
+          "id": "skin",
+          "name": "Outer door skin",
+          "role": "Folded around the shell flange. Shown separately for seam inspection."
+        },
+        {
+          "id": "hinges",
+          "name": "Upper and lower hinges",
+          "role": "Carry the door weight at the front pillar."
+        },
+        {
+          "id": "check",
+          "name": "Door check",
+          "role": "Limits travel independently of hinge alignment."
+        },
+        {
+          "id": "striker",
+          "name": "Front door striker",
+          "role": "Receives the latch at the B pillar."
+        },
+        {
+          "id": "latch",
+          "name": "Front lock assembly",
+          "role": "Engages the striker and accepts lock and release inputs."
+        },
+        {
+          "id": "handle",
+          "name": "Exterior pull",
+          "role": "Acts on the opening rod."
+        },
+        {
+          "id": "key",
+          "name": "Key cylinder",
+          "role": "Moves the locking link independently of the exterior pull."
+        },
+        {
+          "id": "rods",
+          "name": "Lock and release links",
+          "role": "Clipped rods transfer the handle and key movements."
+        },
+        {
+          "id": "inside",
+          "name": "Interior release and bezel",
+          "role": "Pulls the opening link from inside."
+        },
+        {
+          "id": "run",
+          "name": "Rubber glass run",
+          "role": "Guides the moving glass around the upper frame."
+        },
+        {
+          "id": "glass",
+          "name": "Front drop glass",
+          "role": "Slides in the run and is supported by the lower channel."
+        },
+        {
+          "id": "channel",
+          "name": "Lower channel and filler",
+          "role": "Cushions the lower glass edge and transfers regulator motion."
+        },
+        {
+          "id": "reg",
+          "name": "Regulator arms and rollers",
+          "role": "Pivoting arms lift the channel. Keep hands clear of spring-loaded hardware."
+        },
+        {
+          "id": "crank",
+          "name": "Window crank and snap ring",
+          "role": "Manual input shaft, handle and retaining clip."
+        },
+        {
+          "id": "motor",
+          "name": "Front regulator motor",
+          "role": "Power window drive on the fitted regulator."
+        },
+        {
+          "id": "waist",
+          "name": "Outer belt moulding and scraper",
+          "role": "Wipes the outside glass. Water can still enter the wet cavity."
+        },
+        {
+          "id": "drains",
+          "name": "Lower drain slots",
+          "role": "Allow water to escape from inside the door."
+        },
+        {
+          "id": "film",
+          "name": "Service hole cover",
+          "role": "Sealed moisture barrier behind the trim routes water back into the door."
+        },
+        {
+          "id": "card",
+          "name": "Front trim board",
+          "role": "Retains armrest, switch and release openings according to trim."
+        },
+        {
+          "id": "arm",
+          "name": "Armrest and switch base",
+          "role": "Mounting arrangement varies with window equipment."
+        },
+        {
+          "id": "mirror",
+          "name": "Mirror and inner sail cover",
+          "role": "Fastens through the leading corner of the frame."
+        }
+      ]
+    },
+    "rearDoor": {
+      "name": "Rear side door",
+      "scope": "Rear passenger door with separate fixed quarter pane. This pane travels with the door and is distinct from the cargo-area quarter window.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-18",
+          "pdfPage": 733
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-19",
+          "pdfPage": 734
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-20",
+          "pdfPage": 735
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-21",
+          "pdfPage": 736
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-22",
+          "pdfPage": 737
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-23",
+          "pdfPage": 738
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-24",
+          "pdfPage": 739
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-25",
+          "pdfPage": 740
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-26",
+          "pdfPage": 741
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-27",
+          "pdfPage": 742
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-28",
+          "pdfPage": 743
+        }
+      ],
+      "parts": [
+        {
+          "id": "shell",
+          "name": "Rear door pressing",
+          "role": "Shaped around the rear wheel opening."
+        },
+        {
+          "id": "skin",
+          "name": "Rear outer skin",
+          "role": "Hem and lower corner follow the wheel arch."
+        },
+        {
+          "id": "hinges",
+          "name": "Rear hinges",
+          "role": "Support the leading edge of the rear door."
+        },
+        {
+          "id": "check",
+          "name": "Rear door check",
+          "role": "Restrains opening travel."
+        },
+        {
+          "id": "striker",
+          "name": "Rear side striker",
+          "role": "Locates the latch at the rear of the aperture."
+        },
+        {
+          "id": "latch",
+          "name": "Rear lock and child control",
+          "role": "Check child lock position before diagnosing the inner release."
+        },
+        {
+          "id": "handle",
+          "name": "Rear outside pull",
+          "role": "Acts on the outside release rod."
+        },
+        {
+          "id": "inside",
+          "name": "Rear interior release",
+          "role": "Inside release via its own rod."
+        },
+        {
+          "id": "rods",
+          "name": "Control rods and silencer",
+          "role": "Links and anti-rattle sleeve between the lock and handles."
+        },
+        {
+          "id": "division",
+          "name": "Division bar",
+          "role": "Separates the moving pane from the small fixed pane."
+        },
+        {
+          "id": "fixed",
+          "name": "Door quarter pane",
+          "role": "Small fixed pane behind the division bar."
+        },
+        {
+          "id": "rubber",
+          "name": "Door quarter gasket",
+          "role": "Seals the small fixed pane to the rear door frame."
+        },
+        {
+          "id": "run",
+          "name": "Rear glass run",
+          "role": "Guides the moving glass along the division bar."
+        },
+        {
+          "id": "glass",
+          "name": "Rear drop glass",
+          "role": "Moves independently of the fixed quarter pane."
+        },
+        {
+          "id": "channel",
+          "name": "Glass support channel",
+          "role": "Transfers regulator motion to the pane."
+        },
+        {
+          "id": "reg",
+          "name": "Rear regulator",
+          "role": "Carries the moving glass through its travel."
+        },
+        {
+          "id": "crank",
+          "name": "Rear manual crank",
+          "role": "Retained on the splined spindle."
+        },
+        {
+          "id": "motor",
+          "name": "Rear regulator motor",
+          "role": "Local power window drive where fitted."
+        },
+        {
+          "id": "waist",
+          "name": "Rear belt weatherstrips",
+          "role": "Inner and outer wiping lips at the waist."
+        },
+        {
+          "id": "film",
+          "name": "Rear moisture barrier",
+          "role": "Seals the rear service openings behind the trim."
+        },
+        {
+          "id": "card",
+          "name": "Rear trim board and armrest",
+          "role": "Full and semi-trim details vary at the belt edge."
+        }
+      ]
+    },
+    "liftGate": {
+      "name": "Split tailgate",
+      "scope": "Upper liftgate and lower tailboard. Compare against swing-out doors separately. Wiper equipment is independent. Support both leaves before workshop inspection.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-29",
+          "pdfPage": 744
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-30",
+          "pdfPage": 745
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-31",
+          "pdfPage": 746
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-32",
+          "pdfPage": 747
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-33",
+          "pdfPage": 748
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-34",
+          "pdfPage": 749
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-35",
+          "pdfPage": 750
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-36",
+          "pdfPage": 751
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-37",
+          "pdfPage": 752
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-67",
+          "pdfPage": 782
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-68",
+          "pdfPage": 783
+        }
+      ],
+      "parts": [
+        {
+          "id": "upper",
+          "name": "Upper liftgate frame",
+          "role": "Carries the heated backlight and lock mechanism."
+        },
+        {
+          "id": "hinges",
+          "name": "Roof hinges",
+          "role": "Suspend the upper frame at the rear header."
+        },
+        {
+          "id": "stays",
+          "name": "Liftgate damper stays",
+          "role": "Pair of pressurised stays supports the raised upper frame."
+        },
+        {
+          "id": "glass",
+          "name": "Liftgate glass",
+          "role": "Upper backlight in the liftgate opening."
+        },
+        {
+          "id": "gasket",
+          "name": "Backlight weatherstrip",
+          "role": "Seals the glazing edge separately from the door aperture seal."
+        },
+        {
+          "id": "wipe",
+          "name": "Rear wiper spindle",
+          "role": "Shaft penetration and motor connection on equipped liftgates."
+        },
+        {
+          "id": "handle",
+          "name": "Liftgate outside handle",
+          "role": "Transfers the release request through the upper lock control."
+        },
+        {
+          "id": "key",
+          "name": "Liftgate cylinder",
+          "role": "Selects the lock state."
+        },
+        {
+          "id": "control",
+          "name": "Upper lock control",
+          "role": "Receives key and handle movement."
+        },
+        {
+          "id": "rods",
+          "name": "Upper release rods",
+          "role": "Transmit release travel across the upper frame."
+        },
+        {
+          "id": "lock",
+          "name": "Upper latch",
+          "role": "Captures the striker on the lower leaf."
+        },
+        {
+          "id": "striker",
+          "name": "Meeting-edge striker",
+          "role": "Joins the two leaves when both are closed."
+        },
+        {
+          "id": "lower",
+          "name": "Lower tailboard",
+          "role": "Folds down at the load sill."
+        },
+        {
+          "id": "pivot",
+          "name": "Lower hinges",
+          "role": "Locate the tailboard at the cargo threshold."
+        },
+        {
+          "id": "pull",
+          "name": "Lower inside handle",
+          "role": "Drives the two release links through a central control."
+        },
+        {
+          "id": "links",
+          "name": "Lower control links",
+          "role": "Transfer motion to the end locks."
+        },
+        {
+          "id": "ends",
+          "name": "Lower side locks",
+          "role": "Retain the tailboard at both rear quarters."
+        },
+        {
+          "id": "seal",
+          "name": "Meeting-edge weatherstrip",
+          "role": "Seals the joint between liftgate and tailboard."
+        },
+        {
+          "id": "trim",
+          "name": "Upper and lower trim covers",
+          "role": "Shield the controls and service openings."
+        }
+      ]
+    },
+    "swingGate": {
+      "name": "Swing-out rear doors",
+      "scope": "Right and left refer to vehicle sides looking forward. The right leaf has upper and lower retention. Confirm lock arrangement, glass and wipers separately.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-38",
+          "pdfPage": 753
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-39",
+          "pdfPage": 754
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-40",
+          "pdfPage": 755
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-41",
+          "pdfPage": 756
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-42",
+          "pdfPage": 757
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-43",
+          "pdfPage": 758
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-44",
+          "pdfPage": 759
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-45",
+          "pdfPage": 760
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-46",
+          "pdfPage": 761
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-47",
+          "pdfPage": 762
+        }
+      ],
+      "parts": [
+        {
+          "id": "right",
+          "name": "Right rear leaf",
+          "role": "Carries the upper and lower locking mechanism."
+        },
+        {
+          "id": "left",
+          "name": "Left rear leaf",
+          "role": "Carries the exterior release and meeting-edge lock."
+        },
+        {
+          "id": "hinges",
+          "name": "Outer hinge pairs",
+          "role": "Attach each leaf to its rear pillar."
+        },
+        {
+          "id": "checks",
+          "name": "Door checks and stops",
+          "role": "Limit travel before the panels reach the body."
+        },
+        {
+          "id": "glass",
+          "name": "Divided rear glass",
+          "role": "Separate panes move with their respective doors."
+        },
+        {
+          "id": "rubber",
+          "name": "Glass surrounds",
+          "role": "Seal the two glazing perimeters."
+        },
+        {
+          "id": "pull",
+          "name": "Right inside release",
+          "role": "Transfers an opening request to the remote control."
+        },
+        {
+          "id": "control",
+          "name": "Right remote control",
+          "role": "Converts handle motion to the upper and lower link strokes."
+        },
+        {
+          "id": "links",
+          "name": "Vertical lock links",
+          "role": "Connect the right remote to the two locks."
+        },
+        {
+          "id": "top",
+          "name": "Right upper lock",
+          "role": "Engages at the rear header."
+        },
+        {
+          "id": "bottom",
+          "name": "Right lower lock",
+          "role": "Engages at the cargo sill."
+        },
+        {
+          "id": "handle",
+          "name": "Left outside handle and cylinder",
+          "role": "Moves the left opening and locking links."
+        },
+        {
+          "id": "rod",
+          "name": "Left opening control link",
+          "role": "Connects the outside pull to the left latch."
+        },
+        {
+          "id": "latch",
+          "name": "Left meeting-edge latch",
+          "role": "Captures the mating striker after the right leaf is secure."
+        },
+        {
+          "id": "seal",
+          "name": "Centre seam strip",
+          "role": "Closes the vertical joint between leaves."
+        },
+        {
+          "id": "wipe",
+          "name": "Twin wiper spindles",
+          "role": "Separate motor and park circuits on equipped doors."
+        },
+        {
+          "id": "trim",
+          "name": "Rear door trim panels",
+          "role": "Close the two service apertures."
+        }
+      ]
+    },
+    "seals": {
+      "name": "Glazing and weather seals",
+      "scope": "Compare the early gasketed windscreen and fixed or sliding cargo quarter. Confirm actual glazing, replacement history and water entry independently. The first damp trim may be some distance from the leak.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-7",
+          "pdfPage": 722
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-18",
+          "pdfPage": 733
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-48",
+          "pdfPage": 763
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-57",
+          "pdfPage": 772
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-60",
+          "pdfPage": 775
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-61",
+          "pdfPage": 776
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-62",
+          "pdfPage": 777
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-65",
+          "pdfPage": 780
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-66",
+          "pdfPage": 781
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-67",
+          "pdfPage": 782
+        }
+      ],
+      "parts": [
+        {
+          "id": "screen",
+          "name": "Windscreen",
+          "role": "Curved laminated glass in the front opening."
+        },
+        {
+          "id": "rubber",
+          "name": "Windscreen weatherstrip",
+          "role": "Separate glass and body lips seal the glazing rebate."
+        },
+        {
+          "id": "reveal",
+          "name": "Windscreen moulding",
+          "role": "External finisher on applicable windscreens."
+        },
+        {
+          "id": "cowl",
+          "name": "Cowl louvre and seal",
+          "role": "Covers the plenum below the windscreen."
+        },
+        {
+          "id": "front",
+          "name": "Front door perimeter rubber",
+          "role": "Compressed between door flange and front opening."
+        },
+        {
+          "id": "rear",
+          "name": "Rear door perimeter rubber",
+          "role": "Continuous rear door seal including the wheel cutout."
+        },
+        {
+          "id": "back",
+          "name": "Rear opening seal",
+          "role": "Check corners and the actual closure type before selecting the section."
+        },
+        {
+          "id": "fixed",
+          "name": "Fixed cargo glass",
+          "role": "One-piece pane in the body quarter opening."
+        },
+        {
+          "id": "sash",
+          "name": "Sliding quarter sash",
+          "role": "Supports the sliding window channels and two panes."
+        },
+        {
+          "id": "run",
+          "name": "Sliding glass run",
+          "role": "Guides the overlapping panes in the sash."
+        },
+        {
+          "id": "slider",
+          "name": "Sliding quarter panes",
+          "role": "Pair of overlapping window panes."
+        },
+        {
+          "id": "centre",
+          "name": "Centre weatherstrip",
+          "role": "Seals the vertical overlap in the sliding assembly."
+        },
+        {
+          "id": "quarter",
+          "name": "Quarter opening rubber",
+          "role": "Outer seal around fixed glass or the sliding sash."
+        }
+      ]
+    },
+    "roofSlide": {
+      "name": "Sliding roof",
+      "scope": "Optional factory sliding roof comparison. Check aftermarket openings separately. Keep clear of glass and cables. Drive timing and water tests require a supported assembly.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-69",
+          "pdfPage": 784
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-70",
+          "pdfPage": 785
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-71",
+          "pdfPage": 786
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-72",
+          "pdfPage": 787
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-73",
+          "pdfPage": 788
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-74",
+          "pdfPage": 789
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-75",
+          "pdfPage": 790
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-76",
+          "pdfPage": 791
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-90",
+          "pdfPage": 643
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-92",
+          "pdfPage": 645
+        }
+      ],
+      "parts": [
+        {
+          "id": "glass",
+          "name": "Sliding roof glass",
+          "role": "Moving glass panel indexed to the roof skin."
+        },
+        {
+          "id": "shim",
+          "name": "Height shims",
+          "role": "Set glass height on the moving supports."
+        },
+        {
+          "id": "tray",
+          "name": "Roof drip channel",
+          "role": "Catches water below the glass perimeter."
+        },
+        {
+          "id": "rails",
+          "name": "Guide rail pair",
+          "role": "Guide both sides of the moving roof."
+        },
+        {
+          "id": "shoes",
+          "name": "Sliding links and shoes",
+          "role": "Translate cable movement into lift and slide motion."
+        },
+        {
+          "id": "cables",
+          "name": "Drive cables",
+          "role": "Synchronise left and right links."
+        },
+        {
+          "id": "guide",
+          "name": "Cable guide casing",
+          "role": "Contains both drive cables near the gear."
+        },
+        {
+          "id": "motor",
+          "name": "Roof motor and drive gear",
+          "role": "Transfers torque to the cable pair."
+        },
+        {
+          "id": "switch",
+          "name": "Roof switch",
+          "role": "Command input in the overhead panel."
+        },
+        {
+          "id": "relay",
+          "name": "Roof control relay",
+          "role": "Controls motor power according to switch and limit inputs."
+        },
+        {
+          "id": "deflector",
+          "name": "Wind deflector",
+          "role": "Raises at the leading edge of the open aperture."
+        },
+        {
+          "id": "shade",
+          "name": "Sunshade and stops",
+          "role": "Slides below the moving glass."
+        },
+        {
+          "id": "bezel",
+          "name": "Opening trim moulding",
+          "role": "Finishes the headlining edge."
+        }
+      ]
+    },
+    "trimPack": {
+      "name": "Cabin and cargo trim",
+      "scope": "Representative cabin side and cargo trim. Check the fitted number of rows, roof type and rear cooler duct before selecting panels or clips.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-3",
+          "pdfPage": 718
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-4",
+          "pdfPage": 719
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-62",
+          "pdfPage": 777
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-63",
+          "pdfPage": 778
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-64",
+          "pdfPage": 779
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-69",
+          "pdfPage": 784
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-77",
+          "pdfPage": 792
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-92",
+          "pdfPage": 807
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-93",
+          "pdfPage": 808
+        }
+      ],
+      "parts": [
+        {
+          "id": "liner",
+          "name": "Headlining and backing",
+          "role": "Covers the underside of the roof bows."
+        },
+        {
+          "id": "visor",
+          "name": "Sun visor and holder",
+          "role": "Pivots at the front roof edge."
+        },
+        {
+          "id": "grab",
+          "name": "Assist grip and covers",
+          "role": "Secures to reinforced points above the aperture."
+        },
+        {
+          "id": "aTrim",
+          "name": "Front pillar garnish",
+          "role": "Covers the windscreen edge inside the cabin."
+        },
+        {
+          "id": "bTrim",
+          "name": "Centre pillar garnish",
+          "role": "Surrounds the shoulder belt emergence."
+        },
+        {
+          "id": "dTrim",
+          "name": "Rear pillar garnish",
+          "role": "Overlaps the quarter window surround."
+        },
+        {
+          "id": "quarter",
+          "name": "Cargo quarter board",
+          "role": "Access panel below the body side glass."
+        },
+        {
+          "id": "vent",
+          "name": "Quarter vent grille",
+          "role": "Allows cabin airflow through the trimmed quarter."
+        },
+        {
+          "id": "duct",
+          "name": "Rear cooling duct",
+          "role": "Routes rear discharge air on equipped right-side layouts."
+        },
+        {
+          "id": "scuff",
+          "name": "Sill scuff plate",
+          "role": "Retains the edge of the carpet at the aperture."
+        },
+        {
+          "id": "carpet",
+          "name": "Floor carpet",
+          "role": "Water can migrate below the surface along the underlay."
+        },
+        {
+          "id": "pad",
+          "name": "Silencer and underfelt",
+          "role": "Absorbs sound and can hold moisture against the pan."
+        },
+        {
+          "id": "clips",
+          "name": "Board clips and grommets",
+          "role": "Stem and socket styles vary by location."
+        }
+      ]
+    },
+    "dashPanel": {
+      "name": "Instrument panel and console",
+      "scope": "Representative fascia and removable panels. Verify steering side, heater controls and switch apertures. Restraint-equipped revisions need their own service information.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-77",
+          "pdfPage": 792
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-78",
+          "pdfPage": 793
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-79",
+          "pdfPage": 794
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-80",
+          "pdfPage": 795
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-81",
+          "pdfPage": 796
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-82",
+          "pdfPage": 797
+        }
+      ],
+      "parts": [
+        {
+          "id": "pad",
+          "name": "Dashboard top pad",
+          "role": "Forms the upper fascia below the windscreen."
+        },
+        {
+          "id": "beam",
+          "name": "Panel reinforcement",
+          "role": "Supports the fascia and lower mounting points."
+        },
+        {
+          "id": "hood",
+          "name": "Meter hood",
+          "role": "Shields the instrument face from reflections."
+        },
+        {
+          "id": "mask",
+          "name": "Cluster finish panel",
+          "role": "Retains switch openings around the instrument pack."
+        },
+        {
+          "id": "lower",
+          "name": "Driver lower finish panel",
+          "role": "Lower fascia around the steering column."
+        },
+        {
+          "id": "box",
+          "name": "Glove compartment",
+          "role": "Passenger-side storage bin and pivots."
+        },
+        {
+          "id": "catch",
+          "name": "Glove compartment lock",
+          "role": "Secures the glove box to its striker."
+        },
+        {
+          "id": "centre",
+          "name": "Centre finish panel",
+          "role": "Frames control and radio apertures."
+        },
+        {
+          "id": "vents",
+          "name": "Centre register pair",
+          "role": "Outlet vanes direct air from the plenum."
+        },
+        {
+          "id": "duct",
+          "name": "Demister plenum",
+          "role": "Carries discharge to the screen slots."
+        },
+        {
+          "id": "console",
+          "name": "Floor console",
+          "role": "Covers the centre tunnel between the seats."
+        }
+      ]
+    },
+    "frontSeat": {
+      "name": "Front seat and runners",
+      "scope": "Representative front bucket. The manual identifies mountings. Foam, upholstery and latch internals are illustrative. Confirm the installed rails, drive and buckle anchorage. Do not occupy a loose seat.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-83",
+          "pdfPage": 798
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-97",
+          "pdfPage": 650
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-98",
+          "pdfPage": 651
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-99",
+          "pdfPage": 652
+        }
+      ],
+      "parts": [
+        {
+          "id": "feet",
+          "name": "Floor mounting feet",
+          "role": "Spread seat loads into the reinforced floor points."
+        },
+        {
+          "id": "bolts",
+          "name": "Seat mounting bolts",
+          "role": "Clamp feet to the floor. Identify the exact diagram callout before any service."
+        },
+        {
+          "id": "fixed",
+          "name": "Lower tracks",
+          "role": "Fixed channels carry the sliding seat."
+        },
+        {
+          "id": "slides",
+          "name": "Upper runners",
+          "role": "Move longitudinally in the lower tracks."
+        },
+        {
+          "id": "pawls",
+          "name": "Locking pawls",
+          "role": "Retain both runners at the selected position."
+        },
+        {
+          "id": "bar",
+          "name": "Slide release handle",
+          "role": "Links the left and right manual latches."
+        },
+        {
+          "id": "drive",
+          "name": "Power slide drive",
+          "role": "Optional motor and shaft system. Confirm actual mechanism and wiring."
+        },
+        {
+          "id": "pan",
+          "name": "Cushion frame",
+          "role": "Transmits occupant load into both runners."
+        },
+        {
+          "id": "mat",
+          "name": "Spring support mat",
+          "role": "Flexible support under the cushion pad."
+        },
+        {
+          "id": "foam",
+          "name": "Cushion foam",
+          "role": "Bolsters distribute weight over the spring support."
+        },
+        {
+          "id": "cover",
+          "name": "Upholstery and seams",
+          "role": "Cover panels tension over the foam."
+        },
+        {
+          "id": "hinge",
+          "name": "Recliner pair",
+          "role": "Retains the seat back at the selected angle."
+        },
+        {
+          "id": "back",
+          "name": "Seat back frame",
+          "role": "Carries the padded backrest and head restraint guides."
+        },
+        {
+          "id": "pad",
+          "name": "Backrest upholstery",
+          "role": "Padded centre insert and side bolsters."
+        },
+        {
+          "id": "head",
+          "name": "Head restraint and guides",
+          "role": "Posts locate in the backrest guide sleeves."
+        },
+        {
+          "id": "shield",
+          "name": "Outer side shield",
+          "role": "Covers the recliner and seat hardware."
+        }
+      ]
+    },
+    "rearSeats": {
+      "name": "Second and third rows",
+      "scope": "Compare second-row sections and alternative third seats in RM184E. Verify every floor reinforcement, seat, belt and seating approval. Empty space is not evidence of an approved seating position.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-84",
+          "pdfPage": 799
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-85",
+          "pdfPage": 800
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-88",
+          "pdfPage": 803
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-89",
+          "pdfPage": 804
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-90",
+          "pdfPage": 805
+        }
+      ],
+      "parts": [
+        {
+          "id": "feet",
+          "name": "Second-row floor feet",
+          "role": "Locate the second row at the rear floor."
+        },
+        {
+          "id": "base",
+          "name": "Second-row cushion",
+          "role": "Spans the section mountings."
+        },
+        {
+          "id": "hinge",
+          "name": "Second-row hinge plates",
+          "role": "Guide the folding backrest."
+        },
+        {
+          "id": "back",
+          "name": "Second-row backrest",
+          "role": "Folding padded back with separate side hardware."
+        },
+        {
+          "id": "latch",
+          "name": "Second-row retaining latch",
+          "role": "Retains the section in its occupied position."
+        },
+        {
+          "id": "covers",
+          "name": "Hinge and foot covers",
+          "role": "Conceal mounting points and trim edges."
+        },
+        {
+          "id": "head",
+          "name": "Second-row head restraints",
+          "role": "Fit in the installed guide sleeves."
+        },
+        {
+          "id": "jump",
+          "name": "Individual third seat",
+          "role": "Representative separate rear seat with side hardware."
+        },
+        {
+          "id": "bracket",
+          "name": "Third-seat pivot bracket",
+          "role": "Supports the individual rear seat on the body reinforcement."
+        },
+        {
+          "id": "leg",
+          "name": "Folding support leg",
+          "role": "Supports the individual cushion when deployed."
+        },
+        {
+          "id": "strap",
+          "name": "Stowage strap",
+          "role": "Retains the folded individual seat where fitted."
+        },
+        {
+          "id": "bench",
+          "name": "Third-row bench",
+          "role": "Alternative bench layout shown in the chassis reference."
+        },
+        {
+          "id": "stand",
+          "name": "Bench support frame",
+          "role": "Locates the alternative bench on its mounting points."
+        }
+      ]
+    },
+    "restraints": {
+      "name": "Seat belt anchorages",
+      "scope": "Reference belt assemblies. Installation angles, anchor locations and belt types are position specific. Never disassemble, modify or substitute a restraint. Keep affected seats unoccupied pending qualified assessment.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-86",
+          "pdfPage": 801
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-87",
+          "pdfPage": 802
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-88",
+          "pdfPage": 803
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-89",
+          "pdfPage": 804
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-90",
+          "pdfPage": 805
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-91",
+          "pdfPage": 806
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-65",
+          "pdfPage": 618
+        }
+      ],
+      "parts": [
+        {
+          "id": "reel",
+          "name": "Emergency locking retractor",
+          "role": "Sealed assembly. Locking response depends on mounting angle."
+        },
+        {
+          "id": "guide",
+          "name": "Shoulder guide",
+          "role": "Redirects upper webbing at the pillar."
+        },
+        {
+          "id": "web",
+          "name": "Front webbing",
+          "role": "Carries restraint load through the guide to the anchorage."
+        },
+        {
+          "id": "tongue",
+          "name": "Latch plate",
+          "role": "Slides along the front webbing and engages its matched buckle."
+        },
+        {
+          "id": "buckle",
+          "name": "Buckle and stalk",
+          "role": "Positive tongue retention and release."
+        },
+        {
+          "id": "anchor",
+          "name": "Outer lap anchor",
+          "role": "Lower attachment at the reinforced body point."
+        },
+        {
+          "id": "bolt",
+          "name": "Shoulder fastener and spacer",
+          "role": "Position-specific shoulder anchor hardware."
+        },
+        {
+          "id": "cap",
+          "name": "Upper anchor cover",
+          "role": "Cosmetic cover over the shoulder guide attachment."
+        },
+        {
+          "id": "row2",
+          "name": "Second-row restraint",
+          "role": "Confirm the belt and anchorage at each occupied position."
+        },
+        {
+          "id": "lap",
+          "name": "Manual lap belt",
+          "role": "Manual adjustment comparison where specified for that seating position."
+        },
+        {
+          "id": "row3",
+          "name": "Third-row belt",
+          "role": "Use only with the confirmed seating and restraint arrangement."
+        }
+      ]
+    },
+    "mounts": {
+      "name": "Body-to-frame mounts",
+      "scope": "Japan HDJ81V-RNPEX catalogue group 52-51 supplies the cushion names. BO-99 and BO-100 cover frame measurement only. Locations and the enlarged No. 2 stack are illustrative. Confirm position, side, month and modifications before matching hardware.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-99",
+          "pdfPage": 814
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BO-100",
+          "pdfPage": 815
+        }
+      ],
+      "parts": [
+        {
+          "id": "rails",
+          "name": "Frame rails and outriggers",
+          "role": "Representative support locations viewed from above. The front is at the left."
+        },
+        {
+          "id": "front",
+          "name": "Front mounting pair",
+          "role": "Front support cushion family. Compare the production break before selecting hardware."
+        },
+        {
+          "id": "frontBolt",
+          "name": "No. 1 cushion bolts",
+          "role": "Through fasteners for the front support pair."
+        },
+        {
+          "id": "twoUpper",
+          "name": "No. 2 upper cushions",
+          "role": "Separate the floor support from the frame bracket."
+        },
+        {
+          "id": "twoRight",
+          "name": "No. 2 lower right",
+          "role": "Right-side listing changes during 1992. Verify the original part and build date."
+        },
+        {
+          "id": "twoLeft",
+          "name": "No. 2 lower left",
+          "role": "Do not mirror the later right-side listing. Verify the left application separately."
+        },
+        {
+          "id": "three",
+          "name": "No. 3 upper pair",
+          "role": "Intermediate floor support, separate from No. 4 despite shared catalogue numbers."
+        },
+        {
+          "id": "threeLow",
+          "name": "No. 3 lower pair",
+          "role": "Lower cushions at the third location."
+        },
+        {
+          "id": "four",
+          "name": "No. 4 upper pair",
+          "role": "Intermediate rear floor support."
+        },
+        {
+          "id": "fourLow",
+          "name": "No. 4 lower pair",
+          "role": "Lower cushions at the fourth location."
+        },
+        {
+          "id": "rearR",
+          "name": "Rear right cushion",
+          "role": "Handed rear support. Confirm fitted orientation and bracket."
+        },
+        {
+          "id": "rearL",
+          "name": "Rear left cushion",
+          "role": "Left-specific rear support. Compare condition with the opposite side."
+        },
+        {
+          "id": "end",
+          "name": "Rear end upper pair",
+          "role": "End supports under the load opening."
+        },
+        {
+          "id": "bracket",
+          "name": "Outrigger section",
+          "role": "Enlarged support section for understanding the joint."
+        },
+        {
+          "id": "sleeve",
+          "name": "Compression sleeve",
+          "role": "Illustrates a spacer through the rubber. Verify its actual position and length."
+        },
+        {
+          "id": "upper",
+          "name": "Upper cushion section",
+          "role": "Isolates the body contact face from the support."
+        },
+        {
+          "id": "lower",
+          "name": "Lower cushion section",
+          "role": "Opposes the upper isolator below the bracket."
+        },
+        {
+          "id": "cups",
+          "name": "Retainers and washers",
+          "role": "Illustrative load spreading surfaces. Verify the exact stack at this station."
+        },
+        {
+          "id": "fastener",
+          "name": "Through fastener",
+          "role": "Passes through the example joint. Never infer torque or lift clearance from this model."
         }
       ]
     },

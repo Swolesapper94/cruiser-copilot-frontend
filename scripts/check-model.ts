@@ -6,6 +6,7 @@ import { makeInjector } from "../src/components/explorer/injectorModel";
 import {
   injectorCandidates,
   catalogueReference,
+  mountCandidate,
 } from "../src/components/explorer/catalogue";
 import { makePump } from "../src/components/explorer/pumpModel";
 import { ids } from "../src/components/explorer/parts";
@@ -245,6 +246,7 @@ import {
   available,
   linkedEquipment,
   circuitRoutes,
+  coachRoutes,
   holderWindow,
   pumpRows,
   showValues,
@@ -527,3 +529,71 @@ assert(!showValues(cabinOptions, "pickupSignal"));
 assert(!showValues(cabinOptions, "rearDelay"));
 assert(!showValues({ chassis: "2" }, "roomSense"));
 assert(!showValues({ climatePanel: "0" }, "outsideSense"));
+
+// The cargo slider and fixed pane in a rear passenger door are separate.
+assert.equal(coachRoutes({}).length, 47);
+const split: Profile = {
+  gateType: "0",
+  quarterType: "1",
+  windows: "0",
+  roofType: "0",
+  thirdRow: "1",
+  seatDrive: "1",
+};
+const coachPaths = coachRoutes(split).map((r) => r.name);
+for (const name of [
+  "Upper gate release",
+  "Cargo quarter · sliding",
+  "Rear fixed door pane",
+  "Individual third row",
+  "Front glass · manual",
+])
+  assert(coachPaths.includes(name), name);
+for (const name of [
+  "Swing doors · upper",
+  "Cargo quarter · fixed",
+  "Roof drive",
+  "Bench third row",
+  "Slide release",
+  "Front glass · power",
+])
+  assert(!coachPaths.includes(name), name);
+assert(!linkedEquipment({ taildoor: "2" }, "liftGate.wipe"));
+assert(linkedEquipment({ taildoor: "2" }, "liftGate.striker"));
+assert(!linkedEquipment({ thirdRow: "0" }, "restraints.row3"));
+assert(!showValues({ chassis: "2" }, "screenLeak"));
+assert(!showValues({ roofType: "2" }, "roofTravel"));
+assert(!showValues({ moulding: "1" }, "stripFit"));
+assert(showValues({ roofType: "1", tanks: "2" }, "roofTravel"));
+for (const [month, number] of [
+  ["1991-10", "60041"],
+  ["1991-11", "60042"],
+  ["1991-12", "60042"],
+  ["1992-01", "60060"],
+  ["1992-07", "60060"],
+  ["1992-08", "60061"],
+]) {
+  assert(
+    mountCandidate({ ...hdj, month }, "twoRight").includes("52204-" + number),
+    month,
+  );
+}
+for (const p of [
+  { ...hdj, bodyLift: "1" },
+  { ...hdj, chassis: "0" },
+  { ...hdj, model: "0" },
+  { ...hdj, month: "1998-01" },
+  {},
+]) {
+  assert(!mountCandidate(p, "twoRight").includes("52204-"));
+}
+assert(!mountCandidate(hdj, "twoLeft").includes("52204-"));
+assert.equal(catalogueReference("mounts", "twoRight").label, "52-51");
+assert.equal(catalogueReference("mounts", "three").code, "52205D");
+assert.equal(catalogueReference("mounts", "four").code, "52205F");
+assert.equal(catalogueReference("swingGate", "top").label, "67-62");
+assert.equal(catalogueReference("liftGate", "glass").label, "67-61");
+assert.equal(catalogueReference("frontDoor", "reg").label, "67-54");
+assert.equal(catalogueReference("rearDoor", "reg").label, "67-57");
+assert.equal(catalogueReference("rearDoor", "fixed").label, "67-55");
+assert.equal(catalogueReference("seals", "slider").label, "61-52");

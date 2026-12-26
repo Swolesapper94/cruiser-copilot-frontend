@@ -1,6 +1,13 @@
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { available, requirements, restriction, type Profile } from "./fuelBook";
+import {
+  coachSystem,
+  bodySystem,
+  available,
+  requirements,
+  restriction,
+  type Profile,
+} from "./fuelBook";
 import { contactShading } from "./occlusion";
 import { contactMap, studioEnvironment } from "./studio";
 import { detailBuilders } from "./model";
@@ -369,21 +376,8 @@ export function scene(
           ? new T.Vector3(8.25, 4.45, 10)
           : new T.Vector3(6.55, 4.8, 10)
         : solo &&
-            ([
-              "headlamp",
-              "bodyLamps",
-              "switchgear",
-              "meters",
-              "wash",
-              "blower",
-              "heater",
-              "cooler",
-              "compressor",
-              "climate",
-              "accessory",
-              "doorPack",
-              "earth",
-            ].includes(selected ?? "") ||
+            (coachSystem(selected ?? "") ||
+              bodySystem(selected ?? "") ||
               selected === "preheat" ||
               selected === "glow" ||
               selected === "distribution" ||
@@ -392,14 +386,19 @@ export function scene(
               selected === "changeover" ||
               selected === "startControl")
           ? new T.Vector3(
-              selected === "glow" ||
+              coachSystem(selected ?? "") ||
+                selected === "glow" ||
                 selected === "meters" ||
                 selected === "accessory"
                 ? 2.4
                 : 4.61,
-              selected === "distribution" || selected === "battery"
-                ? 5.6
-                : 3.63,
+              coachSystem(selected ?? "") && selected !== "mounts"
+                ? 2.61
+                : selected === "mounts"
+                  ? 6
+                  : selected === "distribution" || selected === "battery"
+                    ? 5.6
+                    : 3.63,
               10,
             )
           : solo &&
@@ -513,6 +512,12 @@ export function scene(
     tooltip.hidden = true;
     shown.length = 0;
     const bodyOptions: Partial<Record<Part, keyof Profile>> = {
+      frontDoor: "windows",
+      rearDoor: "windows",
+      seals: "quarterType",
+      frontSeat: "seatDrive",
+      rearSeats: "thirdRow",
+      restraints: "beltType",
       headlamp: "opticsType",
       switchgear: "beamCircuit",
       meters: "cluster",
@@ -541,15 +546,21 @@ export function scene(
                         ? "carrier"
                         : null;
     // An active optional part takes precedence over the example in a closed view.
-    const defaultPart = subset?.includes("room")
-      ? "room"
-      : subset?.includes("fixed")
-        ? "fixed"
-        : subset?.includes("clutches")
-          ? "clutches"
-          : subset?.includes("sleeve")
-            ? "sleeve"
-            : "";
+    const defaultPart = subset?.includes("slider")
+      ? "slider"
+      : subset?.includes("jump")
+        ? "jump"
+        : subset?.includes("bench")
+          ? "bench"
+          : subset?.includes("room")
+            ? "room"
+            : subset?.includes("fixed")
+              ? "fixed"
+              : subset?.includes("clutches")
+                ? "clutches"
+                : subset?.includes("sleeve")
+                  ? "sleeve"
+                  : "";
     const choice = (part: string) =>
       requirements(id + "." + part)
         .find((r) => r.startsWith(option + ":"))
@@ -587,6 +598,10 @@ export function scene(
         mesh.receiveShadow = true;
         shown.push(mesh);
         mesh.position.copy(solo ? travel : offset).multiplyScalar(amount);
+        if (key === "dashPanel" && view === "detail") {
+          mesh.scale.x = profile.fasciaSide === "1" ? -1 : 1;
+          mesh.position.x *= mesh.scale.x;
+        }
         if (id === "rearDiff" && subset?.includes("sleeve")) {
           // Keep the exposed shaft ends aligned with the dog clutch in this close-up.
           if (mesh.name === "axle")

@@ -6,7 +6,7 @@ import type { Track } from "./model";
 // Local +X runs from combustion end to leak-off. RM172E FU-16, FU-18–22
 // establish order and interfaces. Radii, pitch and travel are illustrative.
 type Point = [x: number, radius: number];
-type Finish = keyof typeof finishes;
+type Finish = keyof typeof colours;
 const colours = {
   casting: 0xa29f96,
   polished: 0xebe8de,

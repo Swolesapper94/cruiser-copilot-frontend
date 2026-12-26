@@ -15,6 +15,9 @@ import fuel from "./fuel.json";
 import {
   linkedEquipment,
   electrical,
+  coachSystem,
+  coachRoutes,
+  circuitRoutes,
   bodySystem,
   checks,
   format,
@@ -51,6 +54,16 @@ const labels: Record<Option, string> = {
   mirrorDrive: "Mirror drive",
   aerial: "Antenna",
   frameEarth: "Frame bonding",
+  gateType: "Rear closure",
+  quarterType: "Cargo quarter glass",
+  roofType: "Roof opening",
+  seatDrive: "Front seat slide",
+  thirdRow: "Third row",
+  beltType: "Belt at this position",
+  extension: "Wheel opening",
+  moulding: "Side moulding",
+  bodyLift: "Body supports",
+  fasciaSide: "Dash orientation",
   cranking: "Starting circuit",
   charging: "Alternator voltage",
   celltype: "Battery construction",
@@ -170,15 +183,20 @@ export function FuelPanel({
   const period = holderWindow(profile);
   const axle = /^(frontAxle|knuckle|hub)(\.|$)/.test(target);
   const electric = electrical(target);
-  const running = electric
-    ? "Electrical"
-    : /^(frontRide|rearRide)(\.|$)/.test(target)
-      ? "Suspension"
-      : /^(steerPump|steerBox)(\.|$)/.test(target)
-        ? "Steering"
-        : /^(pedal|vacuum|bias|frontBrake|rearDisc|rearDrum)(\.|$)/.test(target)
-          ? "Brake"
-          : "";
+  const coach = coachSystem(target);
+  const running = coach
+    ? "Body & interior"
+    : electric
+      ? "Electrical"
+      : /^(frontRide|rearRide)(\.|$)/.test(target)
+        ? "Suspension"
+        : /^(steerPump|steerBox)(\.|$)/.test(target)
+          ? "Steering"
+          : /^(pedal|vacuum|bias|frontBrake|rearDisc|rearDrum)(\.|$)/.test(
+                target,
+              )
+            ? "Brake"
+            : "";
   const scoped =
     !!running ||
     /^(manual|automatic|transfer|rearDiff|locks)(\.|$)/.test(target);
@@ -208,37 +226,55 @@ export function FuelPanel({
   const priority = new Set<string>([
     "engine",
     "chassis",
-    ...(bodySystem(target)
+    ...(coach
       ? [
-          "cluster",
-          "oilDisplay",
-          "opticsType",
-          "beamCircuit",
-          "daylight",
-          "levelling",
-          "foglamp",
-          "taildoor",
-          "climatePanel",
-          "fanType",
-          "rearCool",
-          "rearHeat",
-          "glassHeat",
+          "gateType",
+          "quarterType",
+          "roofType",
+          "seatDrive",
+          "thirdRow",
+          "beltType",
+          "extension",
+          "moulding",
+          "bodyLift",
+          "fasciaSide",
           "windows",
           "doorLocks",
-          "mirrorDrive",
-          "aerial",
-          "frameEarth",
+          "taildoor",
+          "rearCool",
+          "model",
         ]
-      : electric
+      : bodySystem(target)
         ? [
-            "cranking",
-            "charging",
-            "outputclass",
-            "brushstyle",
-            "preheattype",
-            "celltype",
+            "cluster",
+            "oilDisplay",
+            "opticsType",
+            "beamCircuit",
+            "daylight",
+            "levelling",
+            "foglamp",
+            "taildoor",
+            "climatePanel",
+            "fanType",
+            "rearCool",
+            "rearHeat",
+            "glassHeat",
+            "windows",
+            "doorLocks",
+            "mirrorDrive",
+            "aerial",
+            "frameEarth",
           ]
-        : []),
+        : electric
+          ? [
+              "cranking",
+              "charging",
+              "outputclass",
+              "brushstyle",
+              "preheattype",
+              "celltype",
+            ]
+          : []),
   ]);
   const versions = optionKeys.filter((k) => profile[k]);
   const matches = (m: Mode, part: string) =>
@@ -588,7 +624,14 @@ export function FuelPanel({
                       />
                     </label>
                   </div>
-                  {electric ? (
+                  {coach ? (
+                    <div className={s.warn}>
+                      Compare the layout at the inspected position. Check both
+                      the original build and the hardware present. Keep insecure
+                      seats and restraints out of use. Have a specialist inspect
+                      structural or anchorage damage.
+                    </div>
+                  ) : electric ? (
                     <div className={s.warn}>
                       {bodySystem(target)
                         ? "Match the control head, connector faces, steering side and market. Ground paths describe function. Confirm splice and stud locations on the actual vehicle. Rear heating and rear cooling are independent."
@@ -706,19 +749,22 @@ export function FuelPanel({
                       ? "Follow each chain by component. These connections describe how the parts work together. Use the matching manual for service order."
                       : "The pump draws through the filter. The two return paths carry excess fuel back to the tank. No electric lift pump or transfer arrangement is assumed."}
                   </p>
-                  {fuel.routes
-                    .filter(
-                      (r) =>
-                        r.parts.every((p) => linkedEquipment(profile, p)) &&
-                        (electric
-                          ? r.parts.some(electrical)
-                          : !running ||
-                            r.parts.some((p) =>
-                              /^(frontRide|rearRide|steerPump|steerBox|pedal|vacuum|bias|frontBrake|rearDisc|rearDrum)\./.test(
-                                p,
-                              ),
-                            )),
-                    )
+                  {(coach
+                    ? coachRoutes(profile)
+                    : electric
+                      ? circuitRoutes(profile)
+                      : fuel.routes.filter(
+                          (r) =>
+                            !r.parts.some(coachSystem) &&
+                            r.parts.every((p) => linkedEquipment(profile, p)) &&
+                            (!running ||
+                              r.parts.some((p) =>
+                                /^(frontRide|rearRide|steerPump|steerBox|pedal|vacuum|bias|frontBrake|rearDisc|rearDrum)\./.test(
+                                  p,
+                                ),
+                              )),
+                        )
+                  )
                     .sort(
                       (a, b) =>
                         Number(
@@ -1078,7 +1124,7 @@ export function FuelPanel({
                             transmission test.
                           </p>
                         ) : restriction(profile, check.requires).pending &&
-                          /^(AT|MT|TF|SA|SR|BR|ST|CH|AC|BE)-/.test(
+                          /^(AT|MT|TF|SA|SR|BR|ST|CH|AC|BE|BO)-/.test(
                             check.sources[0].printedPage,
                           ) &&
                           fuel.referenceChecks.includes(selected.id) ? (

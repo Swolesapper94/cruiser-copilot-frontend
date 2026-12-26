@@ -34,12 +34,14 @@ import {
 } from "../records/record";
 import type { DiagnosticSession } from "../../types";
 import { systems, partDetail, destination } from "./graph";
-import { catalogueReference } from "./catalogue";
+import { catalogueReference, mountCandidate } from "./catalogue";
 import { CircuitTrace } from "./CircuitTrace";
 import { FuelPanel } from "./FuelPanel";
 import {
   available,
   electrical,
+  coachSystem,
+  coachAssemblies,
   bodySystem,
   requirements,
   type FuelBook,
@@ -139,6 +141,71 @@ const hardwareChoices: Partial<Record<Part, Choice>> = {
     label: "Frame bond",
     values: ["Compare", "Unverified", "Fitted"],
   },
+  panels: {
+    key: "extension",
+    label: "Wheel arch",
+    values: ["Compare", "Plain", "Flared"],
+  },
+  frontDoor: {
+    key: "windows",
+    label: "Window lift",
+    values: ["Compare", "Manual", "Power"],
+  },
+  rearDoor: {
+    key: "windows",
+    label: "Window lift",
+    values: ["Compare", "Manual", "Power"],
+  },
+  liftGate: {
+    key: "gateType",
+    label: "Rear closure",
+    values: ["Compare", "Split", "Swing"],
+  },
+  seals: {
+    key: "quarterType",
+    label: "Cargo glass",
+    values: ["Compare", "Fixed", "Sliding"],
+  },
+  roofSlide: {
+    key: "roofType",
+    label: "Roof opening",
+    values: ["Compare", "Solid", "Sliding", "Converted"],
+  },
+  trimPack: {
+    key: "rearCool",
+    label: "Rear cooling",
+    values: ["Compare", "Absent", "Fitted"],
+  },
+  dashPanel: {
+    key: "fasciaSide",
+    label: "Dash orientation",
+    values: ["Compare", "RHD", "LHD"],
+  },
+  frontSeat: {
+    key: "seatDrive",
+    label: "Slide",
+    values: ["Compare", "Manual", "Power", "Other"],
+  },
+  rearSeats: {
+    key: "thirdRow",
+    label: "Third row",
+    values: ["Compare", "None", "Individual", "Bench"],
+  },
+  restraints: {
+    key: "beltType",
+    label: "Belt at this position",
+    values: ["Compare", "ELR", "Manual"],
+  },
+  mounts: {
+    key: "bodyLift",
+    label: "Body supports",
+    values: ["Compare", "Original", "Modified"],
+  },
+  swingGate: {
+    key: "gateType",
+    label: "Rear closure",
+    values: ["Compare", "Split", "Swing"],
+  },
   starter: startingChoice,
   startControl: startingChoice,
   changeover: startingChoice,
@@ -187,7 +254,42 @@ function ExploreLinks({
   follow: Follow;
 }) {
   const deeper: Part[] = [];
+  if (selected === "cabin") {
+    const detail: Record<string, Part[]> = {
+      shell: ["panels", "mounts"],
+      roof: ["panels", "roofSlide"],
+      glass: ["seals", "roofSlide"],
+      trim: ["trimPack", "seals"],
+      fenders: ["panels"],
+      arches: ["panels"],
+      steps: ["panels"],
+      frontDoors: ["frontDoor", "seals"],
+      rearDoors: ["rearDoor", "seals"],
+      backDoor: ["liftGate", "swingGate", "seals"],
+      handles: ["frontDoor", "rearDoor"],
+      mirrors: ["frontDoor"],
+      dashboard: ["dashPanel"],
+      seats: ["frontSeat", "rearSeats", "restraints"],
+    };
+    deeper.push(...(detail[active ?? ""] ?? coachAssemblies));
+  }
+  if (selected === "chassis") deeper.push("mounts");
+  if (coachSystem(selected))
+    deeper.push(selected === "mounts" ? "chassis" : "cabin");
   const nearby: Partial<Record<Part, Part[]>> = {
+    panels: ["mounts", "frontDoor", "rearDoor", "seals"],
+    frontDoor: ["doorPack", "seals", "rearDoor"],
+    rearDoor: ["doorPack", "seals", "frontDoor"],
+    liftGate: ["swingGate", "seals", "wash"],
+    swingGate: ["liftGate", "seals", "wash"],
+    seals: ["roofSlide", "trimPack"],
+    roofSlide: ["seals", "trimPack"],
+    trimPack: ["dashPanel", "rearSeats", "restraints"],
+    dashPanel: ["meters", "climate"],
+    frontSeat: ["restraints", "rearSeats"],
+    rearSeats: ["restraints", "frontSeat"],
+    restraints: ["frontSeat", "rearSeats"],
+    mounts: ["panels"],
     grille: ["headlamp"],
     cabin: ["meters", "climate", "wash", "doorPack", "accessory", "bodyLamps"],
     battery: ["earth"],
@@ -454,11 +556,32 @@ export function VehicleMap({
         ? "rearcarrier"
         : null);
   const sections = solo && selected ? subassemblies[selected] : undefined;
-  function configure(p: Profile, switchRear = false) {
+  function configure(p: Profile, switchLayout = false) {
+    if (
+      p.taildoor !== profile.taildoor &&
+      (p.taildoor === "0" || p.taildoor === "1")
+    )
+      p = { ...p, gateType: p.taildoor };
+    if (
+      p.gateType !== profile.gateType &&
+      p.gateType &&
+      p.taildoor &&
+      p.taildoor !== "2" &&
+      p.gateType !== p.taildoor
+    )
+      p = { ...p, taildoor: "" };
     compare(p);
     if (
+      (selected === "liftGate" || selected === "swingGate") &&
+      p.gateType &&
+      (p.gateType !== profile.gateType || switchLayout)
+    ) {
+      const next = p.gateType === "1" ? "swingGate" : "liftGate";
+      if (next !== selected) jump(next, null);
+    }
+    if (
       (selected === "rearDrum" || selected === "rearDisc") &&
-      (switchRear || p.rearbrake !== profile.rearbrake) &&
+      (switchLayout || p.rearbrake !== profile.rearbrake) &&
       (p.rearbrake === "0" || p.rearbrake === "1")
     ) {
       const next = p.rearbrake === "0" ? "rearDisc" : "rearDrum";
@@ -687,6 +810,7 @@ export function VehicleMap({
         "preheat",
         "distribution",
         "harness",
+        ...coachAssemblies,
         "headlamp",
         "bodyLamps",
         "switchgear",
@@ -985,7 +1109,9 @@ export function VehicleMap({
           <span>
             {corner
               ? "RM184E · Not to scale"
-              : solo && selected && electrical(selected)
+              : solo &&
+                  selected &&
+                  (electrical(selected) || coachSystem(selected))
                 ? group?.sources[0].manual + " · Not to scale"
                 : pumpView ||
                     injectorView ||
@@ -1243,7 +1369,8 @@ export function VehicleMap({
                             onClick={() => {
                               configure(
                                 { ...profile, [switchKey]: value },
-                                switchKey === "rearbrake",
+                                switchKey === "rearbrake" ||
+                                  switchKey === "gateType",
                               );
                             }}
                           >
@@ -1349,31 +1476,50 @@ export function VehicleMap({
                                 : "Battery count does not identify starting voltage. Verify the motor tag and changeover equipment."}
                   </p>
                 )}
-                {solo && quick && selected && !electrical(selected) && (
+                {solo &&
+                  selected &&
+                  coachSystem(selected) &&
+                  (active || !available(profile, selected)) && (
+                    <p className={styles.prompt}>
+                      {!available(profile, selected)
+                        ? "Comparison only. This assembly differs from the selected layout."
+                        : group.scope}
+                    </p>
+                  )}
+                {solo && selected === "mounts" && active && (
                   <p className={styles.prompt}>
-                    {!available(profile, selected) ||
-                    (profile.brakebuild === "1" &&
-                      [
-                        "frontBrake",
-                        "rearDisc",
-                        "rearDrum",
-                        "pedal",
-                        "vacuum",
-                        "bias",
-                      ].includes(selected))
-                      ? "Comparison only. Your selection differs from this reference. Confirm the matching manual before using any figures."
-                      : selected === "steerBox" && !profile.assist
-                        ? "The solenoid, speed signal and controller apply to progressive steering only."
-                        : selected === "rearDisc"
-                          ? "The shoes inside this disc operate the parking brake only."
-                          : selected === "rearDrum"
-                            ? "These shoes operate both the service and parking brakes."
-                            : selected === "frontRide" ||
-                                selected === "rearRide"
-                              ? "Confirm ride height and tyre size in Variants. Check axle centring separately."
-                              : "Confirm the installed equipment in Variants."}
+                    {mountCandidate(profile, active)}
                   </p>
                 )}
+                {solo &&
+                  quick &&
+                  selected &&
+                  !electrical(selected) &&
+                  !coachSystem(selected) && (
+                    <p className={styles.prompt}>
+                      {!available(profile, selected) ||
+                      (profile.brakebuild === "1" &&
+                        [
+                          "frontBrake",
+                          "rearDisc",
+                          "rearDrum",
+                          "pedal",
+                          "vacuum",
+                          "bias",
+                        ].includes(selected))
+                        ? "Comparison only. Your selection differs from this reference. Confirm the matching manual before using any figures."
+                        : selected === "steerBox" && !profile.assist
+                          ? "The solenoid, speed signal and controller apply to progressive steering only."
+                          : selected === "rearDisc"
+                            ? "The shoes inside this disc operate the parking brake only."
+                            : selected === "rearDrum"
+                              ? "These shoes operate both the service and parking brakes."
+                              : selected === "frontRide" ||
+                                  selected === "rearRide"
+                                ? "Confirm ride height and tyre size in Variants. Check axle centring separately."
+                                : "Confirm the installed equipment in Variants."}
+                    </p>
+                  )}
                 {solo &&
                   (selected === "manual" || selected === "automatic") &&
                   (!available(profile, selected) ||
@@ -1533,6 +1679,7 @@ export function VehicleMap({
                       "preheat",
                       "distribution",
                       "harness",
+                      ...coachAssemblies,
                       "headlamp",
                       "bodyLamps",
                       "switchgear",

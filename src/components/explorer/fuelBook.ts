@@ -55,6 +55,24 @@ export function linkedEquipment(profile: Profile, id: string) {
     available(profile, id) && (id === assembly || available(profile, assembly))
   );
 }
+export const coachAssemblies = [
+  "panels",
+  "frontDoor",
+  "rearDoor",
+  "liftGate",
+  "swingGate",
+  "seals",
+  "roofSlide",
+  "trimPack",
+  "dashPanel",
+  "frontSeat",
+  "rearSeats",
+  "restraints",
+  "mounts",
+] as const;
+const coachIds = new Set<string>(coachAssemblies);
+export const coachSystem = (target: string) =>
+  coachIds.has(target.split(".")[0]);
 export const bodySystem = (target: string) =>
   [
     "headlamp",
@@ -96,9 +114,17 @@ export const electrical = (target: string) =>
     "distribution",
     "harness",
   ].includes(target.split(".")[0]);
+export function coachRoutes(profile: Profile) {
+  return fuel.routes.filter(
+    (r) =>
+      r.parts.some(coachSystem) &&
+      r.parts.every((p) => linkedEquipment(profile, p)),
+  );
+}
 export function circuitRoutes(profile: Profile) {
   return fuel.routes.filter(
     (r) =>
+      !r.parts.some(coachSystem) &&
       r.parts.some(electrical) &&
       r.parts.every((p) => linkedEquipment(profile, p)),
   );
@@ -110,6 +136,14 @@ export function showValues(profile: Profile, check: string) {
   )
     return false;
   const page = checks[check]?.sources[0].printedPage;
+  if (
+    page?.startsWith("BO-") &&
+    ["stripFit", "roofTravel", "screenLeak"].includes(check)
+  )
+    return (
+      profile.chassis !== "2" &&
+      !restriction(profile, checks[check].requires).conflict
+    );
   if (/^(AC|BE)-/.test(page) && profile.chassis === "2") return false;
   if (/^(ST|CH)-/.test(page))
     return (

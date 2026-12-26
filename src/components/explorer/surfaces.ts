@@ -8,6 +8,13 @@ export type Finish = readonly [
   grain: number,
 ];
 export const finishes = {
+  paint: [0.236, 0.39, 0.136],
+  vinyl: [0.51, 0.016, 0.442],
+  weave: [0.87, 0, 0.89],
+  suede: [0.776, 0, 0.68],
+  sand: [0.89, 0, 0.55],
+  chrome: [0.148, 0.923, 0.027],
+  glass: [0.087, 0.12, 0.01],
   casting: [0.455, 0.81, 0.48],
   polished: [0.235, 0.96, 0.08],
   steel: [0.335, 0.92, 0.2],

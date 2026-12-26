@@ -5,6 +5,11 @@ import { applyFinish, finishes, hardware } from "./surfaces";
 import type { Track } from "./model";
 
 const palette = {
+  paint: 0x56858a,
+  vinyl: 0x756651,
+  weave: 0x544c42,
+  suede: 0xc1ac8e,
+  sand: 0xd8b265,
   casting: 0xbdbab0,
   polished: 0xe6e4da,
   steel: 0x919ba1,

@@ -1,3 +1,4 @@
+import { coachBuilders } from "./coachModels";
 import { bodyBuilders } from "./bodyModels";
 import { makeBattery, makeHarness } from "./wiringModel";
 import { makeStarter, makeAlternator } from "./electricMotorModel";
@@ -25,6 +26,7 @@ import { makeAxle, makeKnuckle, makeHub } from "./axleModel";
 
 // Only the small installed representations exist at startup.
 export const detailBuilders = {
+  ...coachBuilders,
   ...bodyBuilders,
   battery: makeBattery,
   starter: makeStarter,
@@ -862,6 +864,62 @@ export function makeTruck(includeDetails = true) {
   cyl(brass, -1.23, 0.61, 0.55, 0.023, 0.012);
   cyl(metal, -1.23, 0.627, 0.55, 0.014, 0.019, "y", 6);
   finish("earth", 0.0, 2.25, 1.14);
+
+  // The visible skins belong to the main shell. These installed parts sit
+  // inside it so the detail views can open without adding duplicate skins.
+  mark("sill", 0, 0, 0, "truck");
+  for (const s of [-1, 1])
+    box(dark, 0.17, 0.689, s * 0.741, 2.27, 0.085, 0.089, 0.018);
+  finish("panels", 0.14, -0.25, 1.83);
+  for (const [group, x] of [
+    ["frontDoor", -0.305],
+    ["rearDoor", 0.681],
+  ] as const) {
+    mark("shell", 0, 0, 0, "truck");
+    for (const side of [-1, 1]) {
+      box(dark, x, 1.011, side * 0.798, 0.79, 0.318, 0.021, 0.009);
+      box(trim, x, 1.118, side * 0.774, 0.424, 0.057, 0.052, 0.016);
+    }
+    finish(group, x, 0.28, group === "rearDoor" ? 2.23 : -2.23);
+  }
+  mark("lower", 0, 0, 0, "truck");
+  box(dark, 2.181, 0.932, 0, 0.08, 0.253, 1.499, 0.028);
+  finish("liftGate", 1.35, 0.03, 0.29);
+  mark("right", 0, 0, 0, "truck");
+  for (const s of [-1, 1])
+    box(dark, 2.181, 1.041, s * 0.391, 0.072, 0.337, 0.76, 0.021);
+  finish("swingGate", 1.24, 0.32, -0.281);
+  mark("front", 0, 0, 0, "truck");
+  for (const s of [-1, 1])
+    box(rubber, -0.311, 0.791, s * 0.801, 0.784, 0.032, 0.032, 0.009);
+  finish("seals", -0.69, 0.11, -1.65);
+  mark("tray", 0, 0, 0, "truck");
+  box(trim, 0.136, 1.759, 0, 0.617, 0.038, 0.922, 0.018);
+  finish("roofSlide", 0, 1.42, 0.19);
+  mark("carpet", 0, 0, 0, "truck");
+  box(dark, 0.66, 0.735, 0, 2.391, 0.041, 1.472, 0.019);
+  finish("trimPack", 0.49, 0.913, -0.753);
+  mark("beam", 0, 0, 0, "truck");
+  box(dark, -0.529, 1.197, 0, 0.076, 0.095, 1.391, 0.028);
+  finish("dashPanel", -0.369, 1.478, 0.15);
+  for (const [group, x] of [
+    ["frontSeat", -0.114],
+    ["rearSeats", 0.789],
+  ] as const) {
+    mark("feet", 0, 0, 0, "truck");
+    for (const z of [-0.594, -0.222, 0.222, 0.594])
+      box(metal, x, 0.785, z, 0.447, 0.046, 0.044, 0.008);
+    finish(group, x, 0.756, group === "frontSeat" ? -0.641 : 0.692);
+  }
+  mark("anchor", 0, 0, 0, "truck");
+  for (const s of [-1, 1])
+    box(trim, 0.149, 0.879, s * 0.708, 0.053, 0.19, 0.024, 0.009);
+  finish("restraints", 0, 0.716, 1.33);
+  mark("front", 0, 0, 0, "truck");
+  for (const x of [-1.991, -1.134, -0.036, 0.765, 1.571, 2.017])
+    for (const s of [-1, 1])
+      box(rubber, x, 0.62, s * 0.576, 0.104, 0.09, 0.128, 0.036);
+  finish("mounts", 0.141, -1.053, 0.251);
   // Six installed injectors, then a single enlarged axial stack per RM172E
   // FU-18. Mated parts are spaced independently to expose nested features.
   mark("holder", 0, 0, 0, "truck");

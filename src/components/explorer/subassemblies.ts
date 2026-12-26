@@ -100,6 +100,103 @@ export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
     group("heavy", "Body and frame", "body rail strap frameBond"),
     group("branch", "Branch returns", "wire front dash rear glass fan door"),
   ],
+  panels: [
+    group(
+      "frame",
+      "Body structure",
+      "floor cargo sill apron postA postB quarter header roof",
+    ),
+    group("arch", "Front wheel opening", "apron fender flare mud"),
+    group("side", "Sill and trim", "sill strip step"),
+    group("hood", "Bonnet support", "apron stops stay"),
+  ],
+  frontDoor: [
+    group("hang", "Hinges and check", "shell hinges check striker"),
+    group("lock", "Lock and release", "handle key rods inside latch striker"),
+    group("glass", "Window lift", "run glass channel reg motor crank waist"),
+    group("card", "Skin and lining", "shell skin film drains card arm mirror"),
+  ],
+  rearDoor: [
+    group("hang", "Hinges and check", "shell hinges check striker"),
+    group("lock", "Lock and release", "handle inside rods latch striker"),
+    group("glass", "Window lift", "run glass channel reg motor crank waist"),
+    group("pane", "Fixed door pane", "fixed rubber division"),
+    group("card", "Skin and lining", "shell skin film card"),
+  ],
+  liftGate: [
+    group("upper", "Upper leaf", "upper hinges stays glass gasket wipe"),
+    group("lock", "Upper release", "handle key control rods lock striker"),
+    group("lower", "Lower leaf", "lower pivot pull links ends striker"),
+    group("finish", "Water and trim", "upper lower seal trim"),
+  ],
+  swingGate: [
+    group("hang", "Leaves and checks", "left right hinges checks"),
+    group("bolts", "Remote locks", "pull control links top bottom"),
+    group("centre", "Centre latch", "handle rod latch seal"),
+    group("finish", "Glass and trim", "glass rubber wipe trim"),
+  ],
+  seals: [
+    group("screen", "Windscreen", "screen rubber reveal cowl"),
+    group("entry", "Closure seals", "front rear back"),
+    group("fixed", "Fixed quarter", "fixed quarter", "seals.fixed"),
+    group(
+      "slide",
+      "Sliding quarter",
+      "sash run slider centre quarter",
+      "seals.sash",
+    ),
+  ],
+  roofSlide: [
+    group("lid", "Glass and tray", "glass shim tray deflector shade bezel"),
+    group("travel", "Guides and cables", "rails shoes cables guide motor"),
+    group("power", "Drive control", "switch relay motor"),
+  ],
+  trimPack: [
+    group("roof", "Headlining", "liner visor grab"),
+    group("edge", "Pillar and quarter", "aTrim bTrim dTrim quarter clips"),
+    group("cool", "Rear ventilation", "vent duct quarter"),
+    group("mat", "Floor layers", "scuff carpet pad clips"),
+  ],
+  dashPanel: [
+    group("top", "Dash structure", "pad beam hood mask lower"),
+    group("box", "Glove box", "box catch lower"),
+    group("air", "Centre and ducts", "centre vents duct console"),
+  ],
+  frontSeat: [
+    group("rail", "Slide and lock", "feet bolts fixed slides pawls bar drive"),
+    group("base", "Cushion layers", "pan mat foam cover"),
+    group("upper", "Recliner and back", "hinge back pad head shield"),
+  ],
+  rearSeats: [
+    group("base", "Second row", "feet base hinge back latch covers head"),
+    group(
+      "single",
+      "Individual third seat",
+      "jump bracket leg strap",
+      "rearSeats.jump",
+    ),
+    group("bench", "Third-row bench", "bench stand", "rearSeats.bench"),
+  ],
+  restraints: [
+    group(
+      "shoulder",
+      "Upper anchorage",
+      "guide bolt cap web reel",
+      "restraints.reel",
+    ),
+    group("lap", "Lap and buckle", "anchor tongue buckle lap"),
+    group("rear", "Rear occupants", "row2 row3"),
+  ],
+  mounts: [
+    group(
+      "forward",
+      "Nos. 1 and 2",
+      "rails front frontBolt twoUpper twoRight twoLeft",
+    ),
+    group("centre", "Nos. 3 and 4", "rails three threeLow four fourLow"),
+    group("aft", "Rear stations", "rails rearR rearL end"),
+    group("cut", "Mount section", "bracket sleeve upper lower cups fastener"),
+  ],
   battery: [
     group(
       "cells",

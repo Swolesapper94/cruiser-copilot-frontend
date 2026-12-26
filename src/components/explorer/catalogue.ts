@@ -39,6 +39,19 @@ export const catalogueGroup: Record<Part, string> = {
   accessory: "8601",
   doorPack: "8511",
   earth: "8202",
+  panels: "5353",
+  frontDoor: "6751",
+  rearDoor: "6755",
+  liftGate: "6761",
+  swingGate: "6761",
+  seals: "5553",
+  roofSlide: "6153",
+  trimPack: "6451",
+  dashPanel: "5551",
+  frontSeat: "7151",
+  rearSeats: "7151",
+  restraints: "7152",
+  mounts: "5251",
   battery: "8201",
   starter: "1904",
   alternator: "1903",
@@ -88,6 +101,80 @@ const otherGroup: Record<string, string> = {
   "cooler.hot": "8718",
   "cooler.suction": "8718",
   "cooler.liquid": "8718",
+  "panels.apron": "5355",
+  "panels.stay": "5354",
+  "panels.stops": "5354",
+  "panels.roof": "6153",
+  "panels.header": "6153",
+  "panels.sill": "6151",
+  "panels.postA": "6151",
+  "panels.postB": "6151",
+  "panels.quarter": "6151",
+  "panels.strip": "7552",
+  "frontDoor.handle": "6753",
+  "frontDoor.striker": "6753",
+  "frontDoor.rods": "6753",
+  "frontDoor.inside": "6753",
+  "frontDoor.hinges": "6754",
+  "frontDoor.check": "6754",
+  "frontDoor.crank": "6754",
+  "frontDoor.motor": "6754",
+  "rearDoor.handle": "6756",
+  "rearDoor.striker": "6756",
+  "rearDoor.rods": "6756",
+  "rearDoor.inside": "6756",
+  "rearDoor.hinges": "6757",
+  "rearDoor.check": "6757",
+  "rearDoor.crank": "6757",
+  "rearDoor.motor": "6757",
+  "liftGate.hinges": "6762",
+  "liftGate.stays": "6762",
+  "liftGate.handle": "6762",
+  "liftGate.control": "6762",
+  "liftGate.rods": "6762",
+  "liftGate.lock": "6762",
+  "liftGate.striker": "6762",
+  "liftGate.pivot": "6762",
+  "liftGate.pull": "6762",
+  "liftGate.links": "6762",
+  "liftGate.ends": "6762",
+  "swingGate.hinges": "6762",
+  "swingGate.checks": "6762",
+  "swingGate.pull": "6762",
+  "swingGate.control": "6762",
+  "swingGate.links": "6762",
+  "swingGate.top": "6762",
+  "swingGate.bottom": "6762",
+  "swingGate.handle": "6762",
+  "swingGate.rod": "6762",
+  "swingGate.latch": "6762",
+  "frontDoor.key": "6765",
+  "liftGate.key": "6765",
+  "frontDoor.mirror": "8701",
+  "frontDoor.card": "6451",
+  "rearDoor.card": "6451",
+  "trimPack.liner": "6452",
+  "trimPack.visor": "7451",
+  "frontDoor.arm": "7451",
+  "trimPack.carpet": "5854",
+  "trimPack.pad": "5854",
+  "dashPanel.console": "5855",
+  "seals.front": "6751",
+  "seals.rear": "6755",
+  "seals.back": "6761",
+  "seals.fixed": "6152",
+  "seals.run": "6152",
+  "seals.slider": "6152",
+  "seals.centre": "6152",
+  "seals.quarter": "6152",
+  "mounts.rails": "5151",
+  "frontDoor.latch": "6753",
+  "rearDoor.latch": "6756",
+  "frontDoor.reg": "6754",
+  "rearDoor.reg": "6757",
+  "seals.sash": "6152",
+  "panels.floor": "5851",
+  "panels.cargo": "5852",
   "starter.s": "8202",
   "alternator.belts": "1605",
   "vacuum.hose": "4703",
@@ -179,6 +266,18 @@ const otherGroup: Record<string, string> = {
 };
 // Illustration callouts identify families. They are not orderable part numbers.
 const callout: Record<string, string> = {
+  "mounts.front": "52201A",
+  "mounts.twoUpper": "52203C",
+  "mounts.twoRight": "52204B",
+  "mounts.twoLeft": "52204B",
+  "mounts.three": "52205D",
+  "mounts.threeLow": "52206A",
+  "mounts.four": "52205F",
+  "mounts.fourLow": "52206B",
+  "mounts.end": "52209",
+  "mounts.frontBolt": "52211B",
+  "mounts.rearR": "52241D",
+  "mounts.rearL": "52242A",
   "engine.head": "11101",
   "manual.forks": "3307",
   "manual.detent": "3307",
@@ -393,4 +492,63 @@ export function injectorCandidates(profile: Profile) {
         seat: "11176-17020",
       };
   }
+}
+
+// Toyota Japan group 52-51. These are catalogue examples, not a VIN lookup.
+const supportNumbers: Record<string, string> = {
+  frontBolt: "90109-10139",
+  three: "52205-60010",
+  threeLow: "52206-60010",
+  four: "52205-60010",
+  fourLow: "52206-60010",
+  rearR: "52241-60020",
+  rearL: "52242-60010",
+  end: "52209-60050",
+};
+export function mountCandidate(p: Profile, id: string) {
+  const month = p.month;
+  if (
+    p.bodyLift === "1" ||
+    p.chassis === "0" ||
+    p.chassis === "2" ||
+    (p.model && p.model !== "1") ||
+    p.market === "0" ||
+    p.transmission === "0" ||
+    p.engine === "1"
+  )
+    return "Verify the installed support and matching frame catalogue. The Japanese HDJ81V-RNPEX example may differ.";
+  if (
+    !(id in supportNumbers) &&
+    !["front", "twoUpper", "twoLeft", "twoRight"].includes(id)
+  )
+    return "Illustrative joint section. Confirm hardware, stack and torque in the matching body repair information.";
+  if (
+    !month ||
+    !/^\d{4}-(0[1-9]|1[0-2])$/.test(month) ||
+    month < "1990-01" ||
+    month > "1997-12"
+  )
+    return "For the HDJ81V-RNPEX example, select a production month from Jan 1990 through Dec 1997 in Variants.";
+  const early = month < "1991-11";
+  let number = supportNumbers[id];
+  if (id === "front") number = early ? "52201-60020" : "52201-60021";
+  if (id === "twoUpper") number = early ? "52203-60041" : "52203-60042";
+  if (id === "twoRight" || id === "twoLeft") {
+    if (id === "twoLeft" && month >= "1992-01")
+      return "No verified left-side number here for this month. Do not substitute the right-side cushion.";
+    number = early
+      ? "52204-60041"
+      : month < "1992-01"
+        ? "52204-60042"
+        : month < "1992-08"
+          ? "52204-60060"
+          : "52204-60061";
+  }
+  return (
+    "HDJ81V-RNPEX · " +
+    month +
+    " · " +
+    number +
+    " · Japan catalogue example only. Verify the full frame and installed support before ordering."
+  );
 }

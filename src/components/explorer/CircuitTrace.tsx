@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Cable } from "lucide-react";
 import { connections, destination, systems } from "./graph";
-import { electrical, circuitRoutes, type Profile } from "./fuelBook";
+import {
+  electrical,
+  coachSystem,
+  coachRoutes,
+  circuitRoutes,
+  type Profile,
+} from "./fuelBook";
 import type { Follow } from "./Connections";
 import styles from "./explorer.module.css";
 
@@ -18,9 +24,13 @@ export function CircuitTrace({
 }) {
   const [name, choose] = useState("");
   const [comparison, compare] = useState("");
-  const paths = circuitRoutes(profile);
+  const bodyPaths = coachRoutes(profile);
+  const body =
+    coachSystem(target) ||
+    bodyPaths.some((p) => p.name === name && p.parts.includes(target));
+  const paths = body ? bodyPaths : circuitRoutes(profile);
   const route = paths.find((r) => r.name === name && r.parts.includes(target));
-  if (!electrical(target) && !route) return null;
+  if (!electrical(target) && !body && !route) return null;
   const shared = (other: string[]) =>
     route?.parts.filter((part) => other.includes(part)) ?? [];
   const related = route
@@ -65,7 +75,7 @@ export function CircuitTrace({
   return (
     <div className={styles.trace}>
       <label className={styles.subassembly}>
-        <Cable size={16} /> Trace a circuit
+        <Cable size={16} /> {body ? "Trace a body path" : "Trace a circuit"}
         <select
           value={route?.name ?? ""}
           onChange={(e) => {
