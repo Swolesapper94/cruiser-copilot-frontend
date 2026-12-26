@@ -395,6 +395,7 @@ function ExploreLinks({
   ));
 }
 type Place = {
+  mode?: string;
   subset?: string;
   group: Part;
   id: string | null;
@@ -623,7 +624,11 @@ export function VehicleMap({
     if (assembly === "turbo") return 37;
     return assembly === "pump" ? 40 : 0;
   }
-  function switchMode(id: string, part: string | null = null) {
+  function switchMode(
+    id: string,
+    part: string | null = null,
+    keepTrail = false,
+  ) {
     const mode = engineModes.find(
       (r) => r.id === (id === "running" ? "cycle" : id),
     );
@@ -639,7 +644,7 @@ export function VehicleMap({
     setSection(assembly === "injectors");
     setExposed(true);
     setDetail(motionSeparation(assembly));
-    setTrail([]);
+    if (!keepTrail) setTrail([]);
     search("");
   }
   function chooseRoute(id: string) {
@@ -759,13 +764,34 @@ export function VehicleMap({
     search("");
     scrollInfo();
   }
+  // Open in 3D can cross assembly boundaries. Stay on the current
+  // crank angle while both sides belong to the running engine.
+  function visitPart(group: Part, id: string | null, backTo?: string) {
+    const next = engineModes.find((m) => m.assembly === group);
+    if (
+      route &&
+      engineModes.includes(route) &&
+      next &&
+      optionsFor(group, profile).includes(next) &&
+      (!id || available(profile, group + "." + id))
+    ) {
+      switchMode(backTo ?? next.id, id, true);
+      scrollInfo();
+    } else jump(group, id);
+  }
   const follow: Follow = (group, id) => {
     if (selected)
       setTrail((t) => [
         ...t.slice(-24),
-        { group: selected, id: active, cylinder, subset: sub?.id },
+        {
+          group: selected,
+          id: active,
+          cylinder,
+          subset: sub?.id,
+          mode: together ? "running" : undefined,
+        },
       ]);
-    jump(group, id);
+    visitPart(group, id);
   };
   function whole() {
     chooseSurface(undefined);
@@ -1633,7 +1659,7 @@ export function VehicleMap({
             className={styles.trail}
             onClick={() => {
               setTrail((t) => t.slice(0, -1));
-              jump(previous.group, previous.id);
+              visitPart(previous.group, previous.id, previous.mode);
               chooseStation(previous.cylinder);
               chooseSubset(previous.subset);
             }}

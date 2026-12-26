@@ -154,3 +154,36 @@ test("the running engine keeps one crank position through all six detail views a
   ).resolves.toBe(true);
   expect(errors).toEqual([]);
 });
+
+test("Open in 3D follows the camshaft to the timing pulley without resetting the crank", async ({
+  page,
+}) => {
+  test.setTimeout(170000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?assembly=valvetrain&trace=valves&component=cam");
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const scrub = map.getByRole("slider", { name: "Mechanism position" });
+  const layer = map.locator("canvas[data-route]");
+  await expect(layer).toHaveAttribute("data-route", "valves", {
+    timeout: 75000,
+  });
+  await scrub.fill("2.75");
+  await map.getByRole("button", { name: "View ontology", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Component ontology" });
+  const pulley = dialog.locator('[data-model="timing.upper"]');
+  for (let i = 0; i < 4 && !(await pulley.count()); i++) {
+    const next = dialog.getByRole("button", { name: "Next connections" });
+    if (!(await next.count()) || !(await next.isEnabled())) break;
+    await next.click();
+  }
+  await pulley.locator("..").click();
+  await dialog.getByRole("button", { name: "Open in 3D" }).click();
+  await expect(layer).toHaveAttribute("data-route", "synchronize");
+  await expect(page).toHaveURL(/component=upper/);
+  await expect(scrub).toHaveValue("2.75");
+  await map
+    .getByRole("button", { name: "Back to Camshaft", exact: true })
+    .click();
+  await expect(layer).toHaveAttribute("data-route", "valves");
+  await expect(scrub).toHaveValue("2.75");
+});
