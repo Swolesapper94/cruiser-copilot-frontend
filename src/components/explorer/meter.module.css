@@ -1,0 +1,274 @@
+.meter {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.meter button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+.meter select {
+  font-size: 14px;
+  background: #1b4142;
+  color: #f5fffa;
+  min-width: 0;
+  border: 1px solid #608482;
+  border-radius: 8px;
+  padding: 9px 7px;
+}
+.picker,
+.console,
+.leads,
+.switches,
+.pose,
+.links,
+.pages,
+.guess > div,
+.dial,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.picker {
+  padding: 3px 18px 14px;
+}
+.picker select {
+  flex: 1;
+}
+.meter .picker button,
+.meter .guess button:first-child {
+  background: #a5e5cf;
+  color: #102f2d;
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  border-top: 1px solid #305553;
+}
+.instrument {
+  background: #091e23;
+  min-width: 0;
+}
+.console {
+  padding: 14px 14px 0;
+  gap: 10px;
+}
+.display {
+  flex: 1;
+  min-height: 76px;
+  background: #cce2cc;
+  color: #11332c;
+  padding: 8px 13px;
+  border-radius: 8px;
+  box-shadow: inset 1px 2px 5px #03282b48;
+  font-family: var(--font-mono);
+}
+.display small,
+.key {
+  font: 600 11px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.display strong {
+  display: block;
+  line-height: 1.25;
+  font-size: clamp(18px, 2.25vw, 24px);
+  margin-top: 5px;
+}
+.display strong[data-empty="true"] {
+  font-size: 14px;
+}
+.dial {
+  flex-direction: column;
+  gap: 4px;
+}
+.dial button {
+  width: 60px;
+}
+.meter button[aria-pressed="true"] {
+  color: #aefcd5;
+  border-color: #88e5c4;
+  background: #24514d;
+}
+.leads {
+  padding: 9px 14px;
+  justify-content: flex-start;
+}
+.leads button:last-child {
+  margin-left: auto;
+}
+.leads i {
+  width: 12px;
+  height: 12px;
+  background: #ee4f44;
+  border-radius: 50%;
+  border: 1px solid #ffe2dc;
+}
+.leads i[data-lead="1"] {
+  background: #12171d;
+  border-color: #aab8bc;
+}
+.field {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(245px, 33vh, 340px);
+  background:
+    radial-gradient(#6baaa030 0.9px, transparent 1px) center/16px 16px,
+    radial-gradient(ellipse, #214349, transparent 75%);
+}
+.model {
+  position: absolute;
+  inset: 15% 14%;
+}
+.canvas,
+.canvas canvas,
+.field > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.canvas {
+  filter: drop-shadow(0 10px 10px #051a20);
+}
+.field .pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 39px;
+  height: 38px;
+  background: #153a3f;
+  border: 1px solid #9fc6bd;
+  box-shadow: 0 2px 6px #08161785;
+  border-radius: 22px;
+  font: 600 13px var(--font-mono);
+  padding: 0 8px;
+}
+.field .pin[data-lead="1"] {
+  background: #151b22;
+  border: 2px solid #e5f1ef;
+  color: white;
+}
+.field .pin[data-lead="0"] {
+  background: #b23128;
+  border: 2px solid #ffb9a6;
+  color: white;
+}
+.pose,
+.switches {
+  padding: 7px 14px;
+}
+.pose span {
+  margin-right: auto;
+  font-size: 11px;
+  color: #a5bebb;
+}
+.switches {
+  padding-bottom: 14px;
+  flex-wrap: wrap;
+}
+.switches button:last-child {
+  margin-left: auto;
+}
+.side {
+  padding: 18px;
+  min-width: 0;
+}
+.side p {
+  color: #cbdedb;
+  margin: 8px 0 12px;
+}
+.side h3 {
+  font-size: 17px;
+  margin-top: 7px;
+}
+.key {
+  margin: 16px 0 7px;
+  color: #9ddbc8;
+}
+.row {
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid #365556;
+  font-size: 12px;
+}
+.row[data-current="true"] {
+  color: #a5ffd1;
+}
+.row b {
+  text-align: right;
+}
+.guess select {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.links,
+.pages {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 15px;
+}
+.links button {
+  font-size: 12px;
+}
+.pages {
+  font: 500 11px var(--font-mono);
+  color: #aed0c8;
+}
+.pages a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.log p {
+  font: 12px var(--font-mono);
+  margin: 5px 0;
+}
+@media (max-width: 730px) {
+  .work {
+    grid-template-columns: 1fr;
+  }
+  .picker {
+    padding: 0 10px 9px;
+    flex-wrap: wrap;
+  }
+  .picker select,
+  .guess select {
+    font-size: 16px;
+    width: 100%;
+  }
+  .picker select {
+    flex: 1 1 190px;
+  }
+  .picker button {
+    padding: 9px 7px;
+  }
+  .console {
+    padding: 10px 10px 0;
+  }
+  .field {
+    height: clamp(198px, 26dvh, 270px);
+  }
+  .field .pin {
+    font-size: 12px;
+    min-width: 36px;
+    padding: 0 6px;
+  }
+  .pose,
+  .switches,
+  .leads {
+    padding: 5px 9px;
+    gap: 5px;
+  }
+  .leads button,
+  .switches button {
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+  .side {
+    padding: 13px;
+  }
+  .display {
+    padding: 7px 9px;
+  }
+}

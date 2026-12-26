@@ -258,3 +258,16 @@
     font-size: 12px;
   }
 }
+.launch {
+  display: flex;
+  gap: 6px;
+  padding: 10px;
+}
+.launch > button {
+  flex: 1 0 auto;
+  justify-content: center;
+  width: auto;
+  gap: 5px;
+  font-size: 12px;
+  padding: 10px 6px;
+}

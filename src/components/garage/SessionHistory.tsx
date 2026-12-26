@@ -30,12 +30,22 @@ export function SessionHistory() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   return (
-    <section className="space-y-6">
+    <section className="mx-auto max-w-5xl space-y-5">
+      <div className="flex flex-wrap justify-between gap-4 items-center">
+        <div>
+          <p className="label-caps text-practical">Vehicle history</p>
+          <h1 className="mt-2 text-3xl">Garage</h1>
+        </div>
+        <Link
+          className="btn-primary"
+          href={garage.record ? "/#diagnosis" : "/identify"}
+        >
+          Start a new diagnosis
+        </Link>
+      </div>
       <div>
-        <p className="label-caps text-practical">Vehicle history</p>
-        <h1 className="mt-2 text-3xl">Garage</h1>
         <p className="mt-3 text-sm leading-6 text-shop-muted">
-          Resume a case to add work or open a new case for that vehicle.
+          Resume a case to log work or review earlier checks.{" "}
           {garage.cloud
             ? "Your truck and cases are available on your signed-in devices."
             : "Sign in for your private garage. Guest cases are available only in this browser."}
@@ -46,9 +56,7 @@ export function SessionHistory() {
         <ReferenceLibrary vehicle={garage.record.id} />
       )}
       {garage.cloud && <Manuals />}
-      <Link className="btn-primary" href="/">
-        Start a new diagnosis
-      </Link>
+      <h2 className="text-xl">Saved cases</h2>
       {error && (
         <p role="alert" className="text-sm text-danger">
           {error}
@@ -116,7 +124,7 @@ export function SessionHistory() {
         </section>
       ))}
       {!sessions.length && (
-        <p className="panel p-8 text-sm text-shop-muted">
+        <p className="panel p-6 text-sm text-shop-muted">
           No saved sessions{" "}
           {garage.cloud ? "in this garage" : "in this browser"} yet. Your next
           diagnosis will appear here.

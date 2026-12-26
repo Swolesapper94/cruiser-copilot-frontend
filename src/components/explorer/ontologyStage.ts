@@ -72,7 +72,7 @@ function instance(key: string, sources: Hardware[]) {
   }
   const center = bounds.getCenter(new T.Vector3());
   for (const mesh of model.children) mesh.position.sub(center);
-  bounds.translate(center.negate());
+  bounds.translate(center.negate()); // Also maps local probe coordinates into the centred model.
   const pivot = new T.Group();
   pivot.add(model);
   const injector = key === "injectors" || key.startsWith("injectors.");
@@ -101,6 +101,10 @@ function instance(key: string, sources: Hardware[]) {
   return {
     pivot,
     arrange,
+    locate(position: [number, number, number]) {
+      const p = model.localToWorld(new T.Vector3(...position).add(center));
+      return { x: p.x, y: p.y };
+    },
     dispose() {
       materials.forEach((m) => m.dispose());
     },
@@ -109,6 +113,14 @@ function instance(key: string, sources: Hardware[]) {
 
 // One transparent WebGL pass for every visible node. DOM anchors provide
 // the accessible hit zones and exact positions of the corresponding models.
+export type BenchView = {
+  meshes: Hardware[];
+  project: (
+    locate: (position: [number, number, number]) => { x: number; y: number },
+    width: number,
+    height: number,
+  ) => void;
+};
 export function ontologyStage(
   field: HTMLElement,
   renderer: T.WebGLRenderer,
@@ -116,6 +128,7 @@ export function ontologyStage(
   resolve: (key: string) => Hardware[],
   prepare: (camera: T.Camera, fast: boolean, world: T.Scene) => void,
   software: boolean,
+  bench?: BenchView,
 ) {
   const canvas = renderer.domElement;
   const world = new T.Scene();
@@ -169,7 +182,7 @@ export function ontologyStage(
       if (!area.width || !area.height) continue;
       let item = models.get(k);
       if (!item) {
-        const sources = resolve(k);
+        const sources = bench?.meshes ?? resolve(k);
         if (!sources.length) continue;
         item = instance(k, sources);
         world.add(item.pivot);
@@ -186,6 +199,7 @@ export function ontologyStage(
         primary ? pose : orbit,
         depth,
       );
+      bench?.project(item.locate, w, h);
       anchor.dataset.rendered = "true";
     }
     for (const [k, m] of models)

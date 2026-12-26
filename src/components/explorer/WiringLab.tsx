@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import {
   Cable,
+  Gauge,
   ChevronRight,
   Network,
   Pause,
@@ -17,6 +18,8 @@ import type { FuelBook, Profile } from "./fuelBook";
 import { useReducedMotion } from "./useReducedMotion";
 import { diagrams, defaultDiagram, type Branch } from "./circuitData";
 import s from "./wiring.module.css";
+import { Meter } from "./Meter";
+import { stationFor, stations } from "./meterLogic";
 type Props = {
   engineRef: RefObject<ReturnType<typeof scene> | null>;
   profile: Profile;
@@ -24,25 +27,54 @@ type Props = {
   target: string;
   follow: (key: string) => void;
   busy: boolean;
+  initialMeter?: boolean;
+  onClose: () => void;
   cloud: boolean;
 };
 export function WiringLab(props: Props) {
-  const [open, show] = useState(false);
+  const [open, show] = useState<"wire" | "meter" | undefined>(
+    props.initialMeter ? "meter" : undefined,
+  );
   const options = diagrams(props.profile);
-  if (!options.length) return null;
+  const lessons = stations(props.profile);
+  if (!options.length && !lessons.length) return null;
   return (
     <div className={s.launch}>
-      <button type="button" disabled={props.busy} onClick={() => show(true)}>
-        <Cable size={17} /> Wiring diagrams <ChevronRight size={15} />
-      </button>
-      {open && (
-        <Session {...props} options={options} close={() => show(false)} />
+      {!!options.length && (
+        <button
+          type="button"
+          disabled={props.busy}
+          onClick={() => show("wire")}
+        >
+          <Cable size={16} /> Wiring diagrams
+        </button>
+      )}
+      {!!lessons.length && (
+        <button
+          type="button"
+          disabled={props.busy}
+          onClick={() => show("meter")}
+        >
+          <Gauge size={16} /> Multimeter
+        </button>
+      )}
+      {open && !props.busy && (
+        <Session
+          {...props}
+          options={options}
+          meterFirst={open === "meter"}
+          close={() => {
+            show(undefined);
+            props.onClose();
+          }}
+        />
       )}
     </div>
   );
 }
 function Session({
   options,
+  meterFirst,
   cloud,
   target,
   profile,
@@ -50,26 +82,110 @@ function Session({
   engineRef,
   close,
   follow,
-}: Props & { options: Branch[]; close: () => void }) {
-  const [choice, choose] = useState(() => defaultDiagram(options, target).id);
+}: Props & { options: Branch[]; meterFirst: boolean; close: () => void }) {
+  const lessons = stations(profile);
+  const [station, change] = useState(() => stationFor(lessons, target)?.id);
+  const [origin, setOrigin] = useState<string>();
+  const [measuring, setMeter] = useState(meterFirst || !options.length);
+  const lesson = lessons.find((l) => l.id === station) ?? lessons[0];
+  const [choice, choose] = useState(() => defaultDiagram(options, target)?.id);
   const route = options.find((c) => c.id === choice) ?? options[0];
   const [selected, select] = useState(() =>
-    Math.max(
-      0,
-      route.steps.findIndex((s) => s.target === target),
-    ),
+    Math.max(0, route?.steps.findIndex((s) => s.target === target) ?? 0),
   );
   const [gap, openAt] = useState<number>();
   const [orbit, explore] = useState(false);
   const reduced = useReducedMotion();
   const [moving, play] = useState<boolean>();
   const running = moving ?? !reduced;
-  const step = route.steps[selected] ?? route.steps[0];
-  const d = destination(step.target);
+
   const navigate = (key: string) => {
     close();
     follow(key);
   };
+  if (measuring && lesson) {
+    // Return to the point the mechanic tapped. When entering directly,
+    // match the exact socket before any coil shared across start variants.
+    const direct = options.find((c) =>
+      c.steps.some((s) => s.target === lesson.target),
+    );
+    const supply =
+      lesson.id === "superTimer"
+        ? "super-control"
+        : lesson.id === "delayTimer"
+          ? "fixed-control"
+          : undefined;
+    const link =
+      origin === lesson.id
+        ? route
+        : (direct ??
+          (supply
+            ? options.find((c) => c.id === supply)
+            : options.find((b) =>
+                b.steps.some((t) => lesson.related.includes(t.target)),
+              )));
+    const activeKey =
+      origin === lesson.id
+        ? selected
+        : (link?.steps.findIndex((t) =>
+            direct
+              ? t.target === lesson.target
+              : lesson.related.includes(t.target),
+          ) ?? 0);
+    return (
+      <DiagramDialog title="Virtual multimeter" close={close}>
+        <Meter
+          key={lesson.id}
+          lesson={lesson}
+          options={lessons}
+          choose={(id) => {
+            setOrigin(undefined);
+            change(id);
+          }}
+          engineRef={engineRef}
+          profile={profile}
+          book={book}
+          cloud={cloud}
+          close={close}
+          inspect={() => navigate(lesson.target)}
+          diagram={
+            link
+              ? () => {
+                  choose(link.id);
+                  select(activeKey);
+                  openAt(undefined);
+                  setMeter(false);
+                }
+              : undefined
+          }
+          study={() => explore(true)}
+          orbit={
+            orbit ? (
+              <Orbit
+                engineRef={engineRef}
+                modelState=""
+                root={lesson.target}
+                profile={profile}
+                book={book}
+                testKey={"check:" + lesson.check}
+                follow={navigate}
+                close={() => explore(false)}
+              />
+            ) : null
+          }
+        />
+      </DiagramDialog>
+    );
+  }
+  if (!route) return null;
+  const step = route.steps[selected] ?? route.steps[0];
+  const d = destination(step.target);
+  const candidates = lessons.filter(
+    (l) => l.target === step.target || l.related.includes(step.target),
+  );
+  const match =
+    candidates.find((l) => route.steps.some((s) => s.target === l.target)) ??
+    candidates[0];
   if (orbit)
     return (
       <Orbit
@@ -175,6 +291,18 @@ function Session({
             {gap !== undefined ? <RotateCcw size={15} /> : <Unplug size={15} />}
             {gap === undefined ? "Simulate open" : "Restore path"}
           </button>
+          {match && (
+            <button
+              onClick={() => {
+                setOrigin(match.id);
+                change(match.id);
+                openAt(undefined);
+                setMeter(true);
+              }}
+            >
+              <Gauge size={15} /> Test on bench
+            </button>
+          )}
           <button onClick={() => explore(true)}>
             <Network size={15} /> View ontology
           </button>
@@ -199,9 +327,11 @@ function Session({
   );
 }
 function DiagramDialog({
+  title = "Wiring diagrams",
   children,
   close,
 }: {
+  title?: string;
   children: React.ReactNode;
   close: () => void;
 }) {
@@ -217,12 +347,7 @@ function DiagramDialog({
     };
   }, []);
   return (
-    <dialog
-      ref={ref}
-      aria-label="Wiring diagrams"
-      className={s.dialog}
-      onCancel={close}
-    >
+    <dialog ref={ref} aria-label={title} className={s.dialog} onCancel={close}>
       {children}
     </dialog>
   );

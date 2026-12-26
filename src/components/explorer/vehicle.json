@@ -1081,6 +1081,827 @@
         ]
       }
     ],
+    "meter": [
+      {
+        "id": "rotor12",
+        "check": "rotor12",
+        "name": "Alternator · 12 V rotor",
+        "model": "rotor",
+        "target": "alternator.rings",
+        "related": [
+          "alternator.field",
+          "alternator.rotor"
+        ],
+        "requires": [
+          "charging:0"
+        ],
+        "mode": "Ω",
+        "setup": "Cold, isolated rotor. Check between the slip rings, then from a ring to the rotor body.",
+        "rows": [
+          {
+            "pair": [
+              "Ring A",
+              "Ring B"
+            ],
+            "state": "Isolated",
+            "expected": "Continuity"
+          },
+          {
+            "pair": [
+              "Ring A",
+              "Rotor"
+            ],
+            "state": "Isolated",
+            "expected": "Open"
+          },
+          {
+            "pair": [
+              "Ring B",
+              "Rotor"
+            ],
+            "state": "Isolated",
+            "expected": "Open"
+          }
+        ],
+        "faults": [
+          {
+            "name": "Open winding",
+            "why": "The winding should connect the two test points. The meter found no path between them.",
+            "changes": {
+              "0": "Open"
+            }
+          },
+          {
+            "name": "Winding grounded",
+            "why": "The winding has a path to the metal body. It should be isolated from it.",
+            "changes": {
+              "1": "Continuity",
+              "2": "Continuity"
+            }
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-12",
+            "pdfPage": 310
+          }
+        ]
+      },
+      {
+        "id": "rotor24",
+        "check": "rotor24",
+        "name": "Alternator · 24 V rotor",
+        "model": "rotor",
+        "target": "alternator.rings",
+        "related": [
+          "alternator.field",
+          "alternator.rotor"
+        ],
+        "requires": [
+          "charging:1"
+        ],
+        "mode": "Ω",
+        "setup": "Cold, isolated rotor. Check between the slip rings, then from a ring to the rotor body.",
+        "rows": [
+          {
+            "pair": [
+              "Ring A",
+              "Ring B"
+            ],
+            "state": "Isolated",
+            "expected": "Continuity"
+          },
+          {
+            "pair": [
+              "Ring A",
+              "Rotor"
+            ],
+            "state": "Isolated",
+            "expected": "Open"
+          },
+          {
+            "pair": [
+              "Ring B",
+              "Rotor"
+            ],
+            "state": "Isolated",
+            "expected": "Open"
+          }
+        ],
+        "faults": [
+          {
+            "name": "Open winding",
+            "why": "The winding should connect the two test points. The meter found no path between them.",
+            "changes": {
+              "0": "Open"
+            }
+          },
+          {
+            "name": "Winding grounded",
+            "why": "The winding has a path to the metal body. It should be isolated from it.",
+            "changes": {
+              "1": "Continuity",
+              "2": "Continuity"
+            }
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-12",
+            "pdfPage": 310
+          }
+        ]
+      },
+      {
+        "id": "statorTest",
+        "check": "statorTest",
+        "name": "Alternator · stator",
+        "model": "stator",
+        "target": "alternator.windings",
+        "related": [
+          "alternator.frame",
+          "alternator.stator"
+        ],
+        "requires": [
+          "charging:0,1"
+        ],
+        "mode": "Ω",
+        "setup": "Stator disconnected. Check between coil leads, then from each lead to the drive frame.",
+        "rows": [
+          {
+            "pair": [
+              "Lead A",
+              "Lead B"
+            ],
+            "state": "Isolated",
+            "expected": "Continuity"
+          },
+          {
+            "pair": [
+              "Lead A",
+              "Frame"
+            ],
+            "state": "Isolated",
+            "expected": "Open"
+          },
+          {
+            "pair": [
+              "Lead B",
+              "Frame"
+            ],
+            "state": "Isolated",
+            "expected": "Open"
+          }
+        ],
+        "faults": [
+          {
+            "name": "Open winding",
+            "why": "The winding should connect the two test points. The meter found no path between them.",
+            "changes": {
+              "0": "Open"
+            }
+          },
+          {
+            "name": "Winding grounded",
+            "why": "The winding has a path to the metal body. It should be isolated from it.",
+            "changes": {
+              "1": "Continuity",
+              "2": "Continuity"
+            }
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-12",
+            "pdfPage": 310
+          }
+        ]
+      },
+      {
+        "id": "starter12",
+        "name": "Starter relay · conventional",
+        "target": "startControl.plug12",
+        "check": "relay12",
+        "requires": [
+          "cranking:0"
+        ],
+        "related": [
+          "startControl.coil",
+          "startControl.contact",
+          "starter.s"
+        ],
+        "model": "starter",
+        "mode": "Ω",
+        "setup": "Check the isolated coil (ST ↔ E) with command off. Compare B ↔ MG with the simulated command off and on.",
+        "rows": [
+          {
+            "pair": [
+              "ST",
+              "E"
+            ],
+            "state": "Coil off",
+            "expected": "Continuity"
+          },
+          {
+            "pair": [
+              "B",
+              "MG"
+            ],
+            "state": "Coil off",
+            "expected": "Open"
+          },
+          {
+            "pair": [
+              "B",
+              "MG"
+            ],
+            "state": "Coil on",
+            "expected": "Continuity"
+          }
+        ],
+        "faults": [
+          {
+            "name": "Open relay coil",
+            "why": "The coil is open and cannot pull in the contacts. The failed command test alone would not distinguish this from a contact fault.",
+            "changes": {
+              "0": "Open",
+              "2": "Open"
+            }
+          },
+          {
+            "name": "Contacts fail to close",
+            "why": "The coil has continuity, but the isolated contacts stay open under command.",
+            "changes": {
+              "2": "Open"
+            }
+          },
+          {
+            "name": "Contacts stuck closed",
+            "why": "The output has continuity even with the command off. These contacts should be normally open.",
+            "changes": {
+              "1": "Continuity"
+            }
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-26",
+            "pdfPage": 294
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          }
+        ]
+      },
+      {
+        "id": "starter24",
+        "name": "Starter relay · changeover",
+        "target": "startControl.plug24",
+        "check": "relay24",
+        "requires": [
+          "cranking:1"
+        ],
+        "related": [
+          "startControl.coil",
+          "startControl.contact",
+          "changeover.timer"
+        ],
+        "model": "starter",
+        "mode": "Ω",
+        "setup": "Check the isolated coil (ST ↔ E) with command off. Compare B ↔ MG with the simulated command off and on.",
+        "rows": [
+          {
+            "pair": [
+              "ST",
+              "E"
+            ],
+            "state": "Coil off",
+            "expected": "Continuity"
+          },
+          {
+            "pair": [
+              "B",
+              "MG"
+            ],
+            "state": "Coil off",
+            "expected": "Open"
+          },
+          {
+            "pair": [
+              "B",
+              "MG"
+            ],
+            "state": "Coil on",
+            "expected": "Continuity"
+          }
+        ],
+        "faults": [
+          {
+            "name": "Open relay coil",
+            "why": "The coil is open and cannot pull in the contacts. The failed command test alone would not distinguish this from a contact fault.",
+            "changes": {
+              "0": "Open",
+              "2": "Open"
+            }
+          },
+          {
+            "name": "Contacts fail to close",
+            "why": "The coil has continuity, but the isolated contacts stay open under command.",
+            "changes": {
+              "2": "Open"
+            }
+          },
+          {
+            "name": "Contacts stuck closed",
+            "why": "The output has continuity even with the command off. These contacts should be normally open.",
+            "changes": {
+              "1": "Continuity"
+            }
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-26",
+            "pdfPage": 294
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          }
+        ]
+      },
+      {
+        "id": "main",
+        "name": "Super Glow · No. 1 relay",
+        "target": "preheat.main",
+        "check": "superRelay",
+        "requires": [
+          "preheattype:0"
+        ],
+        "related": [],
+        "model": "main",
+        "mode": "Ω",
+        "setup": "Check the isolated coil (g ↔ E) with command off. Compare B ↔ G with the simulated command off and on.",
+        "rows": [
+          {
+            "pair": [
+              "g",
+              "E"
+            ],
+            "state": "Coil off",
+            "expected": "Continuity"
+          },
+          {
+            "pair": [
+              "B",
+              "G"
+            ],
+            "state": "Coil off",
+            "expected": "Open"
+          },
+          {
+            "pair": [
+              "B",
+              "G"
+            ],
+            "state": "Coil on",
+            "expected": "Continuity"
+          }
+        ],
+        "faults": [
+          {
+            "name": "Open relay coil",
+            "why": "The coil is open and cannot pull in the contacts. The failed command test alone would not distinguish this from a contact fault.",
+            "changes": {
+              "0": "Open",
+              "2": "Open"
+            }
+          },
+          {
+            "name": "Contacts fail to close",
+            "why": "The coil has continuity, but the isolated contacts stay open under command.",
+            "changes": {
+              "2": "Open"
+            }
+          },
+          {
+            "name": "Contacts stuck closed",
+            "why": "The output has continuity even with the command off. These contacts should be normally open.",
+            "changes": {
+              "1": "Continuity"
+            }
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-5",
+            "pdfPage": 273
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-6",
+            "pdfPage": 274
+          }
+        ]
+      },
+      {
+        "id": "sub",
+        "name": "Super Glow · No. 2 relay",
+        "target": "preheat.sub",
+        "check": "superRelay",
+        "requires": [
+          "preheattype:0"
+        ],
+        "related": [],
+        "model": "glow",
+        "mode": "Ω",
+        "setup": "Check the isolated coil (g ↔ E) with command off. Compare B ↔ G with the simulated command off and on.",
+        "rows": [
+          {
+            "pair": [
+              "g",
+              "E"
+            ],
+            "state": "Coil off",
+            "expected": "Continuity"
+          },
+          {
+            "pair": [
+              "B",
+              "G"
+            ],
+            "state": "Coil off",
+            "expected": "Open"
+          },
+          {
+            "pair": [
+              "B",
+              "G"
+            ],
+            "state": "Coil on",
+            "expected": "Continuity"
+          }
+        ],
+        "faults": [
+          {
+            "name": "Open relay coil",
+            "why": "The coil is open and cannot pull in the contacts. The failed command test alone would not distinguish this from a contact fault.",
+            "changes": {
+              "0": "Open",
+              "2": "Open"
+            }
+          },
+          {
+            "name": "Contacts fail to close",
+            "why": "The coil has continuity, but the isolated contacts stay open under command.",
+            "changes": {
+              "2": "Open"
+            }
+          },
+          {
+            "name": "Contacts stuck closed",
+            "why": "The output has continuity even with the command off. These contacts should be normally open.",
+            "changes": {
+              "1": "Continuity"
+            }
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-6",
+            "pdfPage": 274
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-2",
+            "pdfPage": 270
+          }
+        ]
+      },
+      {
+        "id": "single",
+        "name": "Fixed delay · glow relay",
+        "target": "preheat.single",
+        "check": "fixedRelay",
+        "requires": [
+          "preheattype:1",
+          "market:1"
+        ],
+        "related": [],
+        "model": "glow",
+        "mode": "Ω",
+        "setup": "Check the isolated coil (g ↔ E) with command off. Compare B ↔ G with the simulated command off and on.",
+        "rows": [
+          {
+            "pair": [
+              "g",
+              "E"
+            ],
+            "state": "Coil off",
+            "expected": "Continuity"
+          },
+          {
+            "pair": [
+              "B",
+              "G"
+            ],
+            "state": "Coil off",
+            "expected": "Open"
+          },
+          {
+            "pair": [
+              "B",
+              "G"
+            ],
+            "state": "Coil on",
+            "expected": "Continuity"
+          }
+        ],
+        "faults": [
+          {
+            "name": "Open relay coil",
+            "why": "The coil is open and cannot pull in the contacts. The failed command test alone would not distinguish this from a contact fault.",
+            "changes": {
+              "0": "Open",
+              "2": "Open"
+            }
+          },
+          {
+            "name": "Contacts fail to close",
+            "why": "The coil has continuity, but the isolated contacts stay open under command.",
+            "changes": {
+              "2": "Open"
+            }
+          },
+          {
+            "name": "Contacts stuck closed",
+            "why": "The output has continuity even with the command off. These contacts should be normally open.",
+            "changes": {
+              "1": "Continuity"
+            }
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-10",
+            "pdfPage": 278
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-6",
+            "pdfPage": 274
+          }
+        ]
+      },
+      {
+        "id": "resistor",
+        "name": "Super Glow · resistor",
+        "model": "resistor",
+        "target": "preheat.resistor",
+        "related": [],
+        "check": "glowResistor",
+        "requires": [
+          "preheattype:0"
+        ],
+        "mode": "Ω",
+        "setup": "Isolated resistor. Check continuity across the two terminals. Toyota gives no resistance value in this check.",
+        "rows": [
+          {
+            "pair": [
+              "A",
+              "B"
+            ],
+            "state": "Isolated",
+            "expected": "Continuity"
+          }
+        ],
+        "faults": [],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-7",
+            "pdfPage": 275
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-2",
+            "pdfPage": 270
+          }
+        ]
+      },
+      {
+        "id": "superTimer",
+        "name": "Super Glow · timer feed",
+        "target": "preheat.connector",
+        "related": [
+          "preheat.super"
+        ],
+        "check": "superTime",
+        "model": "superTimer",
+        "requires": [
+          "preheattype:0"
+        ],
+        "mode": "DC V",
+        "setup": "Timer disconnected. Use the harness face. Black on ground, red on a marked pin. Compare key off with key on or start.",
+        "rows": [
+          {
+            "pair": [
+              "4",
+              "Ground"
+            ],
+            "state": "Key off",
+            "expected": "No voltage"
+          },
+          {
+            "pair": [
+              "4",
+              "Ground"
+            ],
+            "state": "Key on",
+            "expected": "Battery voltage"
+          },
+          {
+            "pair": [
+              "3",
+              "Ground"
+            ],
+            "state": "Key off",
+            "expected": "No voltage"
+          },
+          {
+            "pair": [
+              "3",
+              "Ground"
+            ],
+            "state": "Key on",
+            "expected": "Battery voltage"
+          },
+          {
+            "pair": [
+              "11",
+              "Ground"
+            ],
+            "state": "Key off",
+            "expected": "No voltage"
+          },
+          {
+            "pair": [
+              "11",
+              "Ground"
+            ],
+            "state": "Start",
+            "expected": "Battery voltage"
+          }
+        ],
+        "faults": [
+          {
+            "name": "Ignition feed missing",
+            "why": "Pin 4 lacks the expected supply at key on. This locates the missing signal. Its cause still needs tracing upstream.",
+            "changes": {
+              "1": "No voltage"
+            }
+          },
+          {
+            "name": "Indicator feed missing",
+            "why": "Pin 3 lacks the expected supply at key on. This locates the missing signal. Its cause still needs tracing upstream.",
+            "changes": {
+              "3": "No voltage"
+            }
+          },
+          {
+            "name": "Start feed missing",
+            "why": "Pin 11 lacks the expected supply at start. This locates the missing signal. Its cause still needs tracing upstream.",
+            "changes": {
+              "5": "No voltage"
+            }
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-5",
+            "pdfPage": 273
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-2",
+            "pdfPage": 270
+          }
+        ]
+      },
+      {
+        "id": "delayTimer",
+        "name": "Fixed delay · timer feed",
+        "target": "preheat.connector",
+        "related": [
+          "preheat.fixed"
+        ],
+        "check": "fixedTime",
+        "model": "delayTimer",
+        "requires": [
+          "preheattype:1",
+          "market:1"
+        ],
+        "mode": "DC V",
+        "setup": "Timer disconnected. Use the harness face. Black on ground, red on a marked pin. Compare key off with key on or start.",
+        "rows": [
+          {
+            "pair": [
+              "3",
+              "Ground"
+            ],
+            "state": "Key off",
+            "expected": "No voltage"
+          },
+          {
+            "pair": [
+              "3",
+              "Ground"
+            ],
+            "state": "Key on",
+            "expected": "Battery voltage"
+          },
+          {
+            "pair": [
+              "8",
+              "Ground"
+            ],
+            "state": "Key off",
+            "expected": "No voltage"
+          },
+          {
+            "pair": [
+              "8",
+              "Ground"
+            ],
+            "state": "Key on",
+            "expected": "Battery voltage"
+          },
+          {
+            "pair": [
+              "1",
+              "Ground"
+            ],
+            "state": "Key off",
+            "expected": "No voltage"
+          },
+          {
+            "pair": [
+              "1",
+              "Ground"
+            ],
+            "state": "Start",
+            "expected": "Battery voltage"
+          }
+        ],
+        "faults": [
+          {
+            "name": "Ignition feed missing",
+            "why": "Pin 3 lacks the expected supply at key on. This locates the missing signal. Its cause still needs tracing upstream.",
+            "changes": {
+              "1": "No voltage"
+            }
+          },
+          {
+            "name": "Indicator feed missing",
+            "why": "Pin 8 lacks the expected supply at key on. This locates the missing signal. Its cause still needs tracing upstream.",
+            "changes": {
+              "3": "No voltage"
+            }
+          },
+          {
+            "name": "Start feed missing",
+            "why": "Pin 1 lacks the expected supply at start. This locates the missing signal. Its cause still needs tracing upstream.",
+            "changes": {
+              "5": "No voltage"
+            }
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-10",
+            "pdfPage": 278
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-9",
+            "pdfPage": 277
+          }
+        ]
+      }
+    ],
     "circuits": [
       {
         "id": "lamp",

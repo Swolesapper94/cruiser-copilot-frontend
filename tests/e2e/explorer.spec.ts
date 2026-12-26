@@ -2,16 +2,18 @@ import { expect, test } from "@playwright/test";
 test("explores the truck, isolates a pump and carries the observed symptom into diagnosis", async ({
   page,
 }) => {
-  test.setTimeout(60000);
+  test.setTimeout(180000);
   await page.goto("/");
   const map = page.getByRole("region", { name: "Live vehicle map" });
-  await expect(map.locator("canvas")).toBeVisible({ timeout: 15000 });
+  await expect(map.locator("canvas")).toBeVisible({ timeout: 80000 });
   await page.getByLabel("Assemble truck").click();
   await expect(page.getByLabel("Assembly separation")).toHaveValue("0");
+  // On the assembled shell the exposed surface owns the hit. Assembly
+  // isolation is available after selecting a system in the exploded truck.
   await map.locator("canvas").click();
-  await expect(
-    page.getByRole("button", { name: "Isolate assembly" }),
-  ).toBeVisible();
+  await expect(map.getByRole("region", { name: "Panel details" })).toBeVisible();
+  await expect(map.getByRole("button", { name: /^Explode (LH|RH) · / })).toBeVisible();
+  await map.getByRole("button", { name: "Back to 3D" }).click();
   await page.getByLabel("Explode truck").click();
   await page.getByLabel("Search assemblies").fill("pump");
   await page

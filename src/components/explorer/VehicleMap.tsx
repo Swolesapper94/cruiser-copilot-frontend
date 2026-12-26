@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useRef, useEffect, useMemo, type ReactNode } from "react";
 import {
   ScanLine,
@@ -14,7 +15,9 @@ import {
   Scan,
   ArrowLeft,
   BookOpen,
-  Route,
+  Gauge,
+  Activity,
+  LayoutGrid,
   Tags,
   Truck,
   ImageDown,
@@ -449,6 +452,7 @@ export function VehicleMap({
   initial = null,
   openAssembly = false,
   initialOntology,
+  initialMeter,
   initialMotion,
   initialComponent = null,
   startAssembled = false,
@@ -478,6 +482,7 @@ export function VehicleMap({
   initial?: Part | null;
   openAssembly?: boolean;
   initialOntology?: boolean;
+  initialMeter?: boolean;
   initialMotion?: string;
   initialComponent?: string | null;
   startAssembled?: boolean;
@@ -595,10 +600,12 @@ export function VehicleMap({
   const [section, setSection] = useState(startSection);
   const [component, setComponent] = useState<string | null>(initialComponent);
   const [closeup, setCloseup] = useState(false);
+  const [browseAll, listAll] = useState(false);
   const [query, search] = useState("");
   const [trail, setTrail] = useState<Place[]>([]);
   const [labels, setLabels] = useState(false);
   const [large, enlarge] = useState(false);
+  const [meterEntry, consumeMeter] = useState(initialMeter);
   const [state, setState] = useState("Building the model…");
   const inspector = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -728,6 +735,7 @@ export function VehicleMap({
     inspector.current?.scrollTo({ top: 0 });
   }
   function pick(id: Part) {
+    listAll(false);
     chooseSurface(undefined);
     setPlane(undefined);
     if (!amount && !["grille", "bonnet", "cabin", "wheels"].includes(id))
@@ -895,7 +903,7 @@ export function VehicleMap({
   }, [labels, state, elevation, picked]);
   const view = cut ? "cutaway" : solo && detail === 0 ? "assembled" : null;
   useEffect(() => {
-    if (children || local) return;
+    if (children || session || local) return;
     const url = new URL(window.location.href);
     if (picked) url.searchParams.set("panel", picked.id);
     else url.searchParams.delete("panel");
@@ -913,7 +921,8 @@ export function VehicleMap({
     else url.searchParams.delete("focus");
     if (cylinder) url.searchParams.set("cylinder", String(cylinder));
     else url.searchParams.delete("cylinder");
-    if (view) url.searchParams.set("view", view);
+    if (meterEntry) url.searchParams.set("view", "meter");
+    else if (view) url.searchParams.set("view", view);
     else url.searchParams.delete("view");
     if (active) url.searchParams.set("component", active);
     else url.searchParams.delete("component");
@@ -921,12 +930,14 @@ export function VehicleMap({
       window.history.replaceState(null, "", url);
   }, [
     children,
+    session,
     local,
     selected,
     solo,
     active,
     route,
     together,
+    meterEntry,
     view,
     cylinder,
     sub,
@@ -1101,7 +1112,11 @@ export function VehicleMap({
   );
   return (
     <section aria-label="Live vehicle map" className={styles.explorer}>
-      <aside className={styles.list}>
+      <aside
+        className={styles.list}
+        data-browse={browseAll || !!term}
+        data-detail={solo}
+      >
         {solo && group && selected ? (
           <>
             <button
@@ -1271,16 +1286,28 @@ export function VehicleMap({
           </>
         ) : (
           <>
-            <label>
-              <Search size={16} />
-              <input
-                type="search"
-                placeholder="Find a part"
-                aria-label="Search assemblies"
-                value={query}
-                onChange={(e) => search(e.target.value)}
-              />
-            </label>
+            <div className={styles.find}>
+              <label>
+                <Search size={16} />
+                <input
+                  type="search"
+                  placeholder="Find a part"
+                  aria-label="Search assemblies"
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                />
+              </label>
+              <button
+                aria-expanded={browseAll || !!term}
+                onClick={() => {
+                  listAll(!browseAll && !term);
+                  search("");
+                }}
+              >
+                <LayoutGrid size={15} />
+                {browseAll || term ? "Close" : "Systems"}
+              </button>
+            </div>
             <div className={styles.group}>
               <button
                 aria-pressed={!selected}
@@ -1640,6 +1667,8 @@ export function VehicleMap({
             together ||
             (!!route && engineModes.includes(route))) && (
             <WiringLab
+              initialMeter={meterEntry}
+              onClose={() => consumeMeter(false)}
               cloud={garage.cloud && !local}
               target={target}
               profile={profile}
@@ -2076,91 +2105,25 @@ export function VehicleMap({
                   change={setBody}
                   measuring={!!elevation}
                 />
-                {!elevation && (
-                  <>
-                    <p>
-                      Select a part on the truck or open a system below. Follow
-                      the arrows to see what drives, feeds or supports it.
-                    </p>
-                  </>
-                )}
-                <div className={styles.relations}>
-                  <h4>
-                    <Route size={14} />
-                    Explore a system
-                  </h4>
-                  {(
-                    [
-                      "tank",
-                      "lines",
-                      "filter",
-                      "pump",
-                      "pipes",
-                      "injectors",
-                      "bottom",
-                      "timing",
-                      "oil",
-                      "battery",
-                      "starter",
-                      "startControl",
-                      "changeover",
-                      "alternator",
-                      "glow",
-                      "preheat",
-                      "distribution",
-                      "harness",
-                      ...coachAssemblies,
-                      "headlamp",
-                      "bodyLamps",
-                      "switchgear",
-                      "meters",
-                      "wash",
-                      "blower",
-                      "heater",
-                      "cooler",
-                      "compressor",
-                      "climate",
-                      "accessory",
-                      "doorPack",
-                      "earth",
-                      "frontRide",
-                      "rearRide",
-                      "steerPump",
-                      "steerBox",
-                      "pedal",
-                      "vacuum",
-                      "bias",
-                      "frontBrake",
-                      "rearDisc",
-                      "rearDrum",
-                      "manual",
-                      "automatic",
-                      "transfer",
-                      "rearDiff",
-                      "locks",
-                      "frontAxle",
-                      "knuckle",
-                      "hub",
-                      "valvetrain",
-                      "turbo",
-                      "radiator",
-                      "brakes",
-                    ] as const
-                  ).map((id) => (
-                    <button
-                      key={id}
-                      onClick={() => jump(id, null)}
-                      aria-label={"Explore " + systems[id].name}
-                    >
-                      <PartIcon group={id} />
-                      <span className={styles.verb}>
-                        <b>{systems[id].name}</b>
-                        {systems[id].parts.length} component groups
+                {!elevation && !session && (
+                  <div className={styles.shortcuts}>
+                    <h4>Practice</h4>
+                    <Link href="/?assembly=bottom&trace=running">
+                      <Activity size={18} />
+                      <span>
+                        <b>Running 1HD-T</b>Inspect a cycle or solve a fault
                       </span>
                       <ChevronRight size={15} />
-                    </button>
-                  ))}
-                </div>
+                    </Link>
+                    <Link href="/?assembly=alternator&view=meter">
+                      <Gauge size={18} />
+                      <span>
+                        <b>Virtual multimeter</b>Test relays and circuits
+                      </span>
+                      <ChevronRight size={15} />
+                    </Link>
+                  </div>
+                )}
               </>
             )}
           </div>

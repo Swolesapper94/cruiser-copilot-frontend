@@ -41,7 +41,11 @@ import { makePump } from "./pumpModel";
 import { outlets, type PumpId } from "./pumpParts";
 import { lesson } from "./training";
 import type { FuelBook } from "./fuelBook";
-import { componentMeshes, ontologyStage } from "./ontologyStage";
+import {
+  componentMeshes,
+  ontologyStage,
+  type BenchView,
+} from "./ontologyStage";
 import { destination, systems, partDetail } from "./graph";
 import type { Part } from "./parts";
 export function scene(
@@ -1173,6 +1177,7 @@ export function scene(
     field: HTMLElement,
     profile: Profile,
     cylinder: number,
+    bench?: BenchView,
   ) {
     tooltip.hidden = true;
     // The ontology borrows geometry, but its instances need rest transforms.
@@ -1214,6 +1219,7 @@ export function scene(
       },
       shading.prepare,
       software,
+      bench,
     );
     network = stage;
     return {

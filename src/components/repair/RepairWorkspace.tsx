@@ -87,7 +87,7 @@ export function RepairWorkspace({ procedureId, sessionId }: RepairWorkspaceProps
   const gates = session?.update.safetyGates ?? procedure.safetyGates;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-5xl space-y-4">
       {sessionId ? (
         <Link className="btn-ghost !px-0" href={`/diagnose/${sessionId}`}>
           <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -97,7 +97,10 @@ export function RepairWorkspace({ procedureId, sessionId }: RepairWorkspaceProps
 
       <SafetyGateBanner gates={gates} />
 
-      <VehicleStage focus={procedure.procedure.visualFocus} />
+      <details className="panel overflow-hidden">
+        <summary className="cursor-pointer p-4 text-sm font-semibold">Locate the work area</summary>
+        <VehicleStage focus={procedure.procedure.visualFocus} />
+      </details>
 
       <RepairChecklist
         procedure={procedure.procedure}

@@ -1,8 +1,8 @@
-import { Box, History, BookOpenCheck } from "lucide-react";
+import { BookOpenCheck } from "lucide-react";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
-import { Owner } from "@/components/records/Owner";
+import { Navigation } from "@/components/Navigation";
 import { Disclaimer } from "@/components/Disclaimer";
 
 export const metadata: Metadata = {
@@ -21,56 +21,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <div className="mx-auto flex min-h-dvh w-full max-w-[1680px] flex-col px-4 pb-16 pt-5 sm:px-7">
-          <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#292b29] pb-5">
-            <div className="flex items-center gap-3">
-              <span
-                className="grid h-9 w-9 place-items-center rounded-lg border border-[#5b4a33] bg-[#191712] font-mono text-xs font-bold text-practical"
-                aria-hidden
-              >
-                CC
-              </span>
-              <div>
-                <p className="text-base font-semibold tracking-tight">
-                  Cruiser Copilot
-                </p>
-                <p className="font-mono text-[10px] uppercase tracking-[.12em] text-shop-muted">
-                  Vehicle diagnostics
-                </p>
-              </div>
-            </div>
-            <nav
-              className="flex flex-wrap items-center gap-4 text-xs text-shop-muted"
-              aria-label="Main navigation"
-            >
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1.5 hover:text-shop-text"
-              >
-                <Box size={15} aria-hidden="true" />
-                3D explorer
-              </Link>
-              <Link
-                href="/garage"
-                className="inline-flex items-center gap-1.5 hover:text-shop-text"
-              >
-                <History size={15} aria-hidden="true" />
-                Garage · Saved sessions
-              </Link>
-              <Link
-                href="/review"
-                className="inline-flex items-center gap-1.5 hover:text-shop-text"
-              >
-                <BookOpenCheck size={15} aria-hidden="true" />
-                Evidence review
-              </Link>
-              <Owner />
-            </nav>
-          </header>
-
+        <div className="mx-auto flex min-h-dvh w-full max-w-[1680px] flex-col px-2.5 pb-7 sm:px-6">
+          <Navigation />
           <main className="flex-1">{children}</main>
 
           <Disclaimer />
+          <Link
+            href="/review"
+            className="mt-3 self-end flex items-center gap-2 text-xs text-shop-muted hover:text-shop-text"
+          >
+            <BookOpenCheck size={14} /> Evidence review
+          </Link>
         </div>
       </body>
     </html>

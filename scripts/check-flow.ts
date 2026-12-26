@@ -1,4 +1,10 @@
 import {
+  stations,
+  sample,
+  stationFor,
+} from "../src/components/explorer/meterLogic";
+import { meterModel } from "../src/components/explorer/meterModels";
+import {
   diagrams,
   defaultDiagram,
 } from "../src/components/explorer/circuitData";
@@ -625,4 +631,63 @@ assert(
   neighbourhood("fault:super-switch", { preheattype: "0" }).Tests.some(
     (e) => e.key === "check:glowResistor",
   ),
+);
+
+const bench = stations({});
+assert.equal(bench.length, 11);
+assert(!stations({ charging: "1" }).some((t) => t.id === "rotor12"));
+assert(!stations({ preheattype: "1" }).some((t) => t.id === "main"));
+assert(!stations({ market: "0" }).some((t) => t.id === "delayTimer"));
+assert(!stations({ cranking: "0" }).some((t) => t.id === "starter24"));
+assert(!stations({ engine: "1" }).length);
+assert(!stations({ chassis: "2" }).length);
+for (const lesson of bench) {
+  const item = meterModel(lesson.model);
+  assert(item.tracks.length > 0);
+  for (const row of lesson.rows) {
+    const pair: [string, string] = [row.pair[0], row.pair[1]];
+    for (const terminal of pair)
+      assert(item.pins.some((p) => p.name === terminal));
+    assert.equal(
+      sample(lesson, pair, lesson.mode, row.state).value,
+      row.expected,
+    );
+    const reversed: [string, string] = [pair[1], pair[0]];
+    assert.equal(
+      sample(lesson, reversed, lesson.mode, row.state).value,
+      lesson.mode === "Ω" ? row.expected : undefined,
+    );
+    assert.equal(
+      sample(lesson, pair, lesson.mode === "Ω" ? "DC V" : "Ω", row.state).value,
+      undefined,
+    );
+  }
+  item.dispose();
+  for (const [i, f] of lesson.faults.entries()) {
+    assert(
+      lesson.rows.some(
+        (r) =>
+          sample(lesson, [r.pair[0], r.pair[1]], lesson.mode, r.state, i)
+            .value !== r.expected,
+      ),
+      f.name,
+    );
+  }
+}
+const conventional = stationFor(bench, "startControl.plug12");
+assert.equal(
+  sample(conventional, ["ST", "E"], "Ω", "Coil on").value,
+  undefined,
+);
+assert.equal(
+  sample(conventional, ["B", "E"], "Ω", "Coil off").value,
+  undefined,
+);
+assert.equal(
+  sample(conventional, ["B", "MG"], "Ω", "Coil on", 1).value,
+  "Open",
+);
+assert.equal(
+  sample(conventional, ["ST", "E"], "Ω", "Coil off", 1).value,
+  "Continuity",
 );

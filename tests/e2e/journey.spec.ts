@@ -92,6 +92,9 @@ test.describe("Cruiser Copilot MVP journey", () => {
     await answer(page, /eventually start/, "Yes, after long cranking");
     await answer(page, /smoke/i, "White");
 
+    await page.getByRole("button", { name: "Review recommended test" }).click();
+    await expect(questionCard).toBeHidden();
+
     // 3. Ranked hypotheses, explicitly not probabilities.
     const hypotheses = page.getByRole("region", {
       name: "Ranked possibilities",
@@ -140,6 +143,11 @@ test.describe("Cruiser Copilot MVP journey", () => {
     await expect(page).toHaveURL(currentSessionUrl);
 
     // 8. A measurement is stored but explicitly not interpreted.
+    await page
+      .getByRole("navigation", { name: "Case views" })
+      .getByRole("button", { name: "Evidence" })
+      .click();
+    await expect(page.getByText(/Specification locked/i).first()).toBeVisible();
     const evidence = page.getByRole("region", { name: "Add evidence" });
     await evidence.getByRole("tab", { name: /Measurement/ }).click();
     await evidence.getByLabel(/^Value/).fill("0.9");

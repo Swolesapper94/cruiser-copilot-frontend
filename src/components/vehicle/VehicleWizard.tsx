@@ -57,7 +57,7 @@ const STEPS: StepDefinition[] = [
     id: "modelName",
     eyebrow: "Vehicle family",
     title: "What are we working on?",
-    help: "The current evidence catalog is tuned for Toyota Land Cruisers. More platforms can use the same vehicle schema.",
+    help: "Choose your vehicle, then identify the series and engine. You can skip details you’re unsure about.",
     focus: "front-three-quarter",
     targetLabel: "Whole vehicle",
     optional: false,

@@ -10,7 +10,7 @@ interface MissingDetailsFormProps {
   onSubmit: (patch: Record<string, unknown>) => void;
 }
 
-const FIELD_LABELS: Record<string, string> = {
+export const FIELD_LABELS: Record<string, string> = {
   series: "Series",
   modelCode: "Model code",
   productionYear: "Production year",

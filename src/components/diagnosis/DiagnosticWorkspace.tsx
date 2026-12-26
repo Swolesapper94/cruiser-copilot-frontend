@@ -2,7 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { WorkshopLog } from "../garage/WorkshopLog";
-import { Sparkles } from "lucide-react";
+import {
+  Sparkles,
+  ClipboardCheck,
+  Paperclip,
+  History,
+  ChartNoAxesColumn,
+  ArrowRight,
+} from "lucide-react";
 import { CitationList } from "@/components/diagnosis/CitationList";
 import { ConflictWarning } from "@/components/diagnosis/ConflictWarning";
 import { HypothesisList } from "@/components/diagnosis/HypothesisList";
@@ -24,13 +31,29 @@ import { VisualDiagnosis } from "./VisualDiagnosis";
 import { InspectionPath, ComponentMark } from "./InspectionPath";
 import type { WorkshopAction, VisualFocus } from "@/types";
 
+const views = [
+  ["Checks", ClipboardCheck],
+  ["Results", ChartNoAxesColumn],
+  ["Evidence", Paperclip],
+  ["History", History],
+] as const;
+type CaseView = (typeof views)[number][0];
+
 export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
   const assembly = useSearchParams().get("assembly");
   const [payload, setPayload] = useState<SessionPayload | null>(null);
   const [selection, setSelection] = useState({ target: "", revision: 0 });
   const focusPart = selection.target ? destination(selection.target) : null;
   const [browse, setBrowse] = useState(false);
-  const [history, setHistory] = useState(false);
+  const [view, setView] = useState<CaseView>("Checks");
+  const changeView = (next: CaseView) => {
+    setView(next);
+    const bar = document.getElementById("case-start");
+    if (bar && bar.getBoundingClientRect().top <= 0) {
+      bar.scrollIntoView({ block: "start" });
+    }
+  };
+  const history = view === "History";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -108,8 +131,8 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
         No further interview questions
       </h2>
       <p className="mt-1 text-sm text-shop-muted">
-        Review the current assessment and any blocking conditions before
-        continuing. You can add evidence or download a handoff report.
+        Open Results to review possible causes and any limits on testing. Use
+        Evidence to add an observation or measurement.
       </p>
     </section>
   );
@@ -132,23 +155,17 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
           Download handoff report
         </button>
       </div>
-      <nav
-        className="flex gap-2 border-b border-shop-line"
-        aria-label="Case views"
-      >
-        {["Diagnosis", "Vehicle history"].map((label, i) => (
+      <div id="case-start" className="!my-0" aria-hidden="true" />
+      <nav id="case-views" className="case-views" aria-label="Case views">
+        {views.map(([name, Icon]) => (
           <button
-            key={label}
-            aria-pressed={history === Boolean(i)}
-            className={
-              "border-b-2 px-3 pb-3 text-sm font-semibold " +
-              (history === Boolean(i)
-                ? "border-practical text-practical"
-                : "border-transparent text-shop-muted")
-            }
-            onClick={() => setHistory(Boolean(i))}
+            key={name}
+            aria-pressed={view === name}
+            aria-label={name === "History" ? "Vehicle history" : name}
+            onClick={() => changeView(name)}
           >
-            {label}
+            <Icon size={17} aria-hidden />
+            {name}
           </button>
         ))}
       </nav>
@@ -158,7 +175,12 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
             openPart={(target) => {
               setSelection((s) => ({ target, revision: s.revision + 1 }));
               setBrowse(!!visual);
-              setHistory(false);
+              changeView("Checks");
+              requestAnimationFrame(() =>
+                document
+                  .querySelector('[aria-label="Live vehicle map"]')
+                  ?.scrollIntoView({ block: "start" }),
+              );
             }}
             key={session.id}
             session={session}
@@ -167,177 +189,208 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
         )}
       </div>
       <div hidden={history} className="space-y-5">
-        {visual && (
-          <button className="btn-secondary" onClick={() => setBrowse(!browse)}>
-            {browse ? "Return to visual diagnosis" : "Browse full truck"}
-          </button>
-        )}
-        {visual && !browse && update.guide ? (
-          <>
-            <VisualDiagnosis
-              key={session.id}
-              session={session}
-              guide={update.guide}
-              route={visual}
-              save={saveMark}
-              busy={busy}
-              error={error}
-              fit={(v) =>
-                run(() =>
-                  api.patchVehicle(session.id, { acsdConfiguration: v }),
-                )
-              }
-            />
-            {interview}
-          </>
-        ) : (
-          <>
-            <ProgressRail progress={update.progress} />
-            {confirmStart && interview}
-            {update.guide &&
-              !visual &&
-              (decision ? (
-                interview
-              ) : (
-                <InspectionPath
-                  key={update.guide.id}
-                  guide={update.guide}
-                  session={session}
-                  busy={busy}
-                  save={saveMark}
-                  inspect={(target) => {
-                    setSelection((v) => ({ target, revision: v.revision + 1 }));
-                    requestAnimationFrame(() =>
-                      document
-                        .querySelector('[aria-label="Live vehicle map"]')
-                        ?.scrollIntoView({ block: "start" }),
-                    );
-                  }}
-                  recheck={(value) =>
-                    void run(() =>
-                      api.answer(
-                        sessionId,
-                        "cranking-speed",
-                        value,
-                        "Cranking speed confirmed on recheck",
-                      ),
-                    )
-                  }
-                />
-              ))}
-
-            {session.vehicle.series === "80" &&
-            session.vehicle.engineCode === "1HD-T" ? (
-              <Explorer
-                key={selection.revision}
-                session={session}
-                renderMark={(target) => (
-                  <ComponentMark
-                    key={target}
-                    target={target}
-                    session={session}
-                    save={saveMark}
-                    busy={busy}
-                  />
-                )}
-                initial={
-                  focusPart?.assembly ??
-                  ids.find((id) => id === assembly) ??
-                  null
-                }
-                openAssembly={!!focusPart}
-                initialComponent={focusPart?.id}
-              >
-                {!decision && !confirmStart && interview}
-              </Explorer>
-            ) : (
-              <div className="grid gap-5 lg:grid-cols-2">
-                {" "}
-                {interview}
-                <VehicleStage
-                  focus={focus}
-                  caption={session.complaint || undefined}
-                />
-              </div>
-            )}
-          </>
-        )}
         <SafetyGateBanner gates={update.safetyGates} />
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-          <div>
-            {update.recommendedTest ? (
-              <RecommendedTestCard
-                test={update.recommendedTest}
-                sessionId={sessionId}
-                blocked={update.specificationLocked}
+        <div hidden={view !== "Checks"} className="space-y-4">
+          {update.recommendedTest && (
+            <button
+              className="btn-secondary"
+              onClick={() => changeView("Results")}
+            >
+              Review recommended test <ArrowRight size={15} aria-hidden />
+            </button>
+          )}
+          {visual && (
+            <button
+              className="btn-secondary"
+              onClick={() => setBrowse(!browse)}
+            >
+              {browse ? "Return to visual diagnosis" : "Browse full truck"}
+            </button>
+          )}
+
+          {visual && !browse && update.guide ? (
+            <>
+              <VisualDiagnosis
+                key={session.id}
+                session={session}
+                guide={update.guide}
+                route={visual}
+                save={saveMark}
+                busy={busy}
+                error={error}
+                fit={(v) =>
+                  run(() =>
+                    api.patchVehicle(session.id, { acsdConfiguration: v }),
+                  )
+                }
               />
-            ) : (
-              <section className="panel p-5">
-                <p className="mt-2 text-sm text-shop-muted">
-                  Not enough is known yet to recommend a test that would be
-                  worth your time. Answer a few more questions first.
-                </p>
+              {interview}
+            </>
+          ) : (
+            <>
+              {confirmStart && interview}
+              {update.guide &&
+                !visual &&
+                (decision ? (
+                  interview
+                ) : (
+                  <InspectionPath
+                    key={update.guide.id}
+                    guide={update.guide}
+                    session={session}
+                    busy={busy}
+                    save={saveMark}
+                    inspect={(target) => {
+                      setSelection((v) => ({
+                        target,
+                        revision: v.revision + 1,
+                      }));
+                      requestAnimationFrame(() =>
+                        document
+                          .querySelector('[aria-label="Live vehicle map"]')
+                          ?.scrollIntoView({ block: "start" }),
+                      );
+                    }}
+                    recheck={(value) =>
+                      void run(() =>
+                        api.answer(
+                          sessionId,
+                          "cranking-speed",
+                          value,
+                          "Cranking speed confirmed on recheck",
+                        ),
+                      )
+                    }
+                  />
+                ))}
+
+              {session.vehicle.series === "80" &&
+              session.vehicle.engineCode === "1HD-T" ? (
+                <>
+                  {(!decision || visual) && !confirmStart && interview}
+                  <ProgressRail progress={update.progress} />
+                  <Explorer
+                    key={selection.revision}
+                    session={session}
+                    renderMark={(target) => (
+                      <ComponentMark
+                        key={target}
+                        target={target}
+                        session={session}
+                        save={saveMark}
+                        busy={busy}
+                      />
+                    )}
+                    initial={
+                      focusPart?.assembly ??
+                      ids.find((id) => id === assembly) ??
+                      null
+                    }
+                    openAssembly={!!focusPart}
+                    initialComponent={focusPart?.id}
+                  />
+                </>
+              ) : (
+                <div className="grid gap-5 lg:grid-cols-2">
+                  <div className="space-y-4">
+                    {!confirmStart && (!decision || visual) && interview}
+                    <ProgressRail progress={update.progress} />
+                  </div>
+                  <VehicleStage
+                    focus={focus}
+                    caption={session.complaint || undefined}
+                  />
+                </div>
+              )}
+            </>
+          )}
+        </div>
+        <div hidden={view !== "Results"} className="space-y-5">
+          <div
+            id="results"
+            className="grid gap-6 lg:grid-cols-2 lg:items-start"
+          >
+            <div>
+              {update.recommendedTest ? (
+                <RecommendedTestCard
+                  test={update.recommendedTest}
+                  sessionId={sessionId}
+                  blocked={update.specificationLocked}
+                />
+              ) : (
+                <section className="panel p-5">
+                  <p className="mt-2 text-sm text-shop-muted">
+                    Not enough is known yet to recommend a test that would be
+                    worth your time. Answer a few more questions first.
+                  </p>
+                </section>
+              )}
+            </div>
+            <HypothesisList hypotheses={update.hypotheses} />
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-[.95fr_1.05fr] lg:items-start">
+            <div className="space-y-6">
+              <section className="panel p-5" aria-label="Summary">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <h2 className="text-base font-semibold">Where this stands</h2>
+                  <span className="label-caps">
+                    {update.explanationSource === "model"
+                      ? "AI-explained"
+                      : "Scripted"}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm text-shop-muted">{update.summary}</p>
+                {update.explanation ? (
+                  <p className="mt-3 rounded-lg border border-shop-line bg-shop-deep p-3 text-sm text-shop-muted">
+                    {update.explanation}
+                  </p>
+                ) : null}
+                <button
+                  type="button"
+                  className="btn-secondary mt-4"
+                  disabled={busy}
+                  onClick={() => void run(() => api.analyze(sessionId))}
+                >
+                  <Sparkles className="h-4 w-4" aria-hidden />
+                  Explain in plain language
+                </button>
               </section>
-            )}
+            </div>
+            <div className="space-y-6">
+              <ConflictWarning
+                conflicts={update.sourceConflicts}
+                citations={update.citations}
+              />
+            </div>
           </div>
-          <HypothesisList hypotheses={update.hypotheses} />
+
+          <CitationList citations={update.citations} />
         </div>
+        <div hidden={view !== "Evidence"}>
+          <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+            <div className="space-y-6">
+              <EvidenceUploader
+                evidence={session.evidence}
+                busy={busy}
+                onSubmit={(item) =>
+                  void run(() => api.addEvidence(sessionId, item))
+                }
+              />
+            </div>
 
-        <div className="grid gap-6 lg:grid-cols-[.95fr_1.05fr] lg:items-start">
-          <div className="space-y-6">
-            <section className="panel p-5" aria-label="Summary">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <h2 className="text-base font-semibold">Where this stands</h2>
-                <span className="label-caps">
-                  {update.explanationSource === "model"
-                    ? "AI-explained"
-                    : "Scripted"}
-                </span>
-              </div>
-              <p className="mt-2 text-sm text-shop-muted">{update.summary}</p>
-              {update.explanation ? (
-                <p className="mt-3 rounded-lg border border-shop-line bg-shop-deep p-3 text-sm text-shop-muted">
-                  {update.explanation}
-                </p>
-              ) : null}
-              <button
-                type="button"
-                className="btn-secondary mt-4"
-                disabled={busy}
-                onClick={() => void run(() => api.analyze(sessionId))}
-              >
-                <Sparkles className="h-4 w-4" aria-hidden />
-                Explain in plain language
-              </button>
-            </section>
-
-            <EvidenceUploader
-              evidence={session.evidence}
-              busy={busy}
-              onSubmit={(item) =>
-                void run(() => api.addEvidence(sessionId, item))
-              }
-            />
-          </div>
-
-          <div className="space-y-6">
-            <MissingDetailsForm
-              vehicle={session.vehicle}
-              missingFields={update.vehicleStatus.missingFields}
-              busy={busy}
-              onSubmit={(patch) =>
-                void run(() => api.patchVehicle(sessionId, patch))
-              }
-            />
-
-            <ConflictWarning
-              conflicts={update.sourceConflicts}
-              citations={update.citations}
-            />
+            <div className="space-y-6">
+              <MissingDetailsForm
+                vehicle={session.vehicle}
+                missingFields={update.vehicleStatus.missingFields}
+                busy={busy}
+                onSubmit={(patch) =>
+                  void run(() => api.patchVehicle(sessionId, patch))
+                }
+              />
+            </div>
           </div>
         </div>
-
-        <CitationList citations={update.citations} />
       </div>
 
       <details className="panel p-5">

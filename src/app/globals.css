@@ -19,11 +19,7 @@
 
   body {
     @apply bg-shop-void text-shop-text antialiased;
-    background-image:
-      linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px),
-      theme("backgroundImage.shop-floor");
-    background-size: 32px 32px, 32px 32px, auto;
+    background: #101b1b;
     min-height: 100dvh;
   }
 
@@ -222,4 +218,59 @@
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
+}
+
+.vehicle-title {display:flex;align-items:center;gap:16px;margin:0 0 13px}
+.vehicle-title h1 {font-size:20px;color:#e9f1ef;letter-spacing:-.035em}
+.vehicle-title h1 span {font-weight:450;color:#bed0cb}
+.vehicle-title>span {font:500 12px var(--font-mono);color:#a6c8c0}
+.vehicle-title small {font-size:12px;color:#afc1bc}
+.vehicle-title a {display:flex;align-items:center;gap:7px;margin-left:auto;font-size:13px;font-weight:600;border-radius:8px;border:1px solid #546d67;padding:8px 13px;color:#eefff9}
+.vehicle-title a:hover {background:#274742}
+@media(max-width:1000px){.vehicle-title small {display:none}}
+@media(max-width:740px){
+ .vehicle-title{gap:6px;justify-content:space-between;margin:0 3px 10px}
+ .vehicle-title h1{font-size:16px}
+ .vehicle-title>span {font-size:11px}
+ .vehicle-title a {display:none}
+}
+@media(max-width:375px){.vehicle-title>span{display:none}}
+@media(max-width:1023px){
+ .intake-shell {min-height:0}
+ .intake-visual {order:2}
+ .question-panel {min-height:0;padding:20px}
+ .question-progress{padding-bottom:14px}
+ .question-copy,.answer-list{margin-top:18px}
+ .question-copy h1 {font-size:23px;margin-top:6px}
+ .question-copy>p:last-child{margin-top:7px}
+ .question-footer {padding-top:16px}
+}
+
+.case-views {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 5px;
+  border-block: 1px solid #314441;
+  background: #101d1c;
+  padding: 6px 0;
+}
+.case-views button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 7px;
+  color: #c2d3ce;
+  font-size: 14px;
+  font-weight: 550;
+  border-radius: 8px;
+}
+.case-views button:hover { background:#1a312d }
+.case-views button[aria-pressed=true] { color:#bcf6e2; background:#20413a }
+#case-views ~ div :is([aria-label="Live vehicle map"],button,input,select,textarea) { scroll-margin-top: 65px }
+@media(max-width:600px){
+  .case-views button { flex-direction:column; gap:2px; font-size:12px }
 }

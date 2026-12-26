@@ -453,3 +453,11 @@ Choose **Visual diagnosis · Cranks but won’t start** on the home page. The sh
 Follow a projected marker or the checklist to the engine bay, exploded assembly, ontology or linked test. The installed view locates an assembly when the detailed part only exists in the exploded model. Colors describe observations at a location. They do not identify a failed part. The server provides route membership, applicability and progress. **Show all checks** also lets you preview bypassed items. Use the equipment section to record verified ACSD fitment for this case. Signed-in manual links open private RM172E pages. The signed-out view uses public page locators.
 
 The renderer reuses the existing WebGL context and a separate picking layer for the highlighted systems. With WebGL disabled, the checklist and labelled ontology still work. Run `npm run test:e2e -- visual-diagnosis.spec.ts` against a local backend to check both entry paths, observation history, variant filtering and navigation.
+
+### Electrical training
+
+Choose **Practice → Virtual multimeter** or [open the conventional starter relay](http://127.0.0.1:3000/?assembly=startControl&component=plug12&view=meter). Pick a station. To practice from symptoms, choose **Blind fault** before placing the leads. Select a lead and tap a terminal on the model or its label. Use **Log** to compare the same pair under different switch conditions. **Check diagnosis** grades a selection. **Reveal** ends the blind attempt with an explanation. The log is temporary and the exercise does not add observations to a real case.
+
+The bench uses the backend's exported `motion.meter` rows. They define the variant, source pages, test condition, terminal pair and qualitative outcome. Faults are simulations. Unsupported pairs give no result. A cold rotor range can appear with a matching private reference. Pin locations are illustrative. Verify the installed equipment before applying a procedure. Never check resistance on an energized circuit.
+
+[Site review and mobile comparison](docs/UX_REVIEW.md)

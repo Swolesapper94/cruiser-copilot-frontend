@@ -1208,3 +1208,40 @@ body:has(.expanded) {
 @media (max-width:850px) {
   .inspector[data-operation] { order:-1; }
 }
+
+.find>button {display:none}
+.shortcuts {display:grid;gap:7px;margin-top:15px}
+.shortcuts a,.symptom {display:flex;align-items:center;gap:10px;color:#1d4941;border:1px solid #ccdad3;background:white;border-radius:9px;text-align:left;padding:10px 11px;font-size:13px;font-weight:600}
+.shortcuts a:hover,.symptom:hover,.symptom[aria-pressed=true]{background:#e0f0e9;border-color:#80a99b}
+.shortcuts a>svg:last-child,.symptom svg{margin-left:auto}
+.shortcuts a>span{font-size:12px;font-weight:400;color:#536b64}
+.shortcuts b {display:block;font-weight:650;font-size:14px;color:#1c463f}
+.shortcuts h4{margin-bottom:2px}
+.start {background:#f2f6f3;scroll-margin-top:12px}
+.start h3 {display:flex;gap:8px;align-items:center;font-weight:650;color:#183d36}
+@media(min-width:851px) {
+ .explorer {height:clamp(580px,calc(100dvh - 150px),1050px)}
+ .find label {margin:12px}
+ .info,.start {padding:17px}
+}
+@media(max-width:850px){
+ .find {display:flex;padding:9px;gap:8px}
+ .find label {margin:0;flex:1;min-width:0}
+ .find input,.start select,.start textarea {font-size:16px}
+ .find>button {display:flex;gap:5px;font-weight:600;align-items:center;padding:0 11px;border-radius:8px;border:1px solid var(--border);font-size:13px}
+ .find>button[aria-expanded=true]{color:white;background:#193b38}
+ .list[data-browse=true] .group {display:grid;grid-template-columns:1fr 1fr;max-height:46dvh;align-items:start}
+ .list[data-browse=true] .group button {white-space:normal;text-align:left;padding:9px;min-height:44px;line-height:1.25}
+ .list[data-browse=true] .group div {min-width:0}
+ .list[data-browse=true] .group svg {flex-shrink:0}
+ .list[data-detail=true] {display:flex;flex-direction:row;gap:4px;padding:6px 0 6px 6px}
+ .list[data-detail=true] .back {padding:7px 9px;flex-shrink:0;max-width:90px;line-height:1.1;font-size:12px;text-align:left}
+ .list[data-detail=true] .back svg {flex-shrink:0}
+ .list[data-detail=true] .group {padding:0 6px}
+ .inspector[data-operation] {order:0}
+ .shortcuts {grid-template-columns:1fr 1fr}
+ .shortcuts h4{grid-column:1/-1}
+ .shortcuts a{align-items:flex-start;flex-direction:column;gap:4px}
+ .shortcuts a>svg:last-child{display:none}
+ .shortcuts b{font-size:13px}
+}

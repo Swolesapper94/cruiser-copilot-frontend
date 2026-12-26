@@ -55,6 +55,7 @@ function StartCase({
     );
   return (
     <form
+      id="diagnosis"
       ref={form}
       className={styles.start}
       onSubmit={async (e) => {
@@ -105,6 +106,16 @@ function StartCase({
         <Stethoscope size={18} />
         Start a diagnosis
       </h3>
+      {!visual && (
+        <button
+          className={styles.symptom}
+          type="button"
+          aria-pressed={symptom === noStart}
+          onClick={() => setSymptom(noStart)}
+        >
+          Cranks but won’t start <ArrowRight size={14} />
+        </button>
+      )}
       <label>
         Vehicle model
         <select
@@ -190,6 +201,7 @@ export function Explorer(props: {
   initial?: Part | null;
   openAssembly?: boolean;
   initialOntology?: boolean;
+  initialMeter?: boolean;
   initialMotion?: string;
   initialComponent?: string | null;
   startAssembled?: boolean;
@@ -204,15 +216,22 @@ export function Explorer(props: {
   return (
     <VehicleMap
       {...props}
-      renderCase={(part, component, garage) => (
-        <StartCase
-          key={(garage.record?.id ?? "generic") + String(props.initialNoStart)}
-          visual={props.initialNoStart}
-          garage={garage}
-          part={part}
-          component={component}
-        />
-      )}
+      renderCase={
+        props.session
+          ? undefined
+          : (part, component, garage) => (
+              <StartCase
+                key={
+                  (garage.record?.id ?? "generic") +
+                  String(props.initialNoStart)
+                }
+                visual={props.initialNoStart}
+                garage={garage}
+                part={part}
+                component={component}
+              />
+            )
+      }
     />
   );
 }
