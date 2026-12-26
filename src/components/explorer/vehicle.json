@@ -87,6 +87,10 @@
       {
         "relation": "Timed to",
         "target": "engine.crank"
+      },
+      {
+        "relation": "Driven by",
+        "target": "timing.pumpGear"
       }
     ],
     "pump.feed": [
@@ -391,6 +395,14 @@
       {
         "relation": "Turns",
         "target": "engine.pulley"
+      },
+      {
+        "relation": "Explore crank train",
+        "target": "bottom.crank"
+      },
+      {
+        "relation": "Drives",
+        "target": "timing.crankGear"
       }
     ],
     "tank.pickup": [
@@ -529,6 +541,10 @@
       {
         "relation": "Drive",
         "target": "engine.crank"
+      },
+      {
+        "relation": "Cooled by",
+        "target": "oil.jets"
       }
     ],
     "injectors.seat": [
@@ -709,6 +725,10 @@
       {
         "relation": "Same cylinder as",
         "target": "valvetrain.exhaust1"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "bottom.piston1"
       }
     ],
     "pipes.clamps": [
@@ -761,6 +781,10 @@
       {
         "relation": "Same cylinder as",
         "target": "valvetrain.exhaust2"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "bottom.piston2"
       }
     ],
     "pipes.line3": [
@@ -787,6 +811,10 @@
       {
         "relation": "Same cylinder as",
         "target": "valvetrain.exhaust3"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "bottom.piston3"
       }
     ],
     "pipes.line4": [
@@ -813,6 +841,10 @@
       {
         "relation": "Same cylinder as",
         "target": "valvetrain.exhaust4"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "bottom.piston4"
       }
     ],
     "pipes.line5": [
@@ -839,6 +871,10 @@
       {
         "relation": "Same cylinder as",
         "target": "valvetrain.exhaust5"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "bottom.piston5"
       }
     ],
     "pipes.line6": [
@@ -865,6 +901,10 @@
       {
         "relation": "Same cylinder as",
         "target": "valvetrain.exhaust6"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "bottom.piston6"
       }
     ],
     "pipes.washers": [
@@ -1287,6 +1327,10 @@
       {
         "relation": "Driven by",
         "target": "engine.crank"
+      },
+      {
+        "relation": "Explore front drive",
+        "target": "timing.damper"
       }
     ],
     "glow.rail": [
@@ -1351,6 +1395,10 @@
       {
         "relation": "Bolts to",
         "target": "engine.block"
+      },
+      {
+        "relation": "Explore oil circuit",
+        "target": "oil.pan"
       }
     ],
     "turbo.oil": [
@@ -1361,6 +1409,10 @@
       {
         "relation": "Lubricates",
         "target": "turbo.centre"
+      },
+      {
+        "relation": "Draws from",
+        "target": "oil.gallery"
       }
     ],
     "engine.block": [
@@ -1395,6 +1447,10 @@
       {
         "relation": "Sealed below by",
         "target": "engine.sump"
+      },
+      {
+        "relation": "Explore bores",
+        "target": "bottom.block"
       }
     ],
     "turbo.stay": [
@@ -1501,6 +1557,14 @@
       {
         "relation": "Sealed by",
         "target": "valvetrain.camSeal"
+      },
+      {
+        "relation": "Driven by",
+        "target": "timing.upper"
+      },
+      {
+        "relation": "Supplied from",
+        "target": "oil.gallery"
       }
     ],
     "engine.cover": [
@@ -1637,6 +1701,10 @@
       {
         "relation": "Same cylinder as",
         "target": "pipes.line1"
+      },
+      {
+        "relation": "Fills cylinder above",
+        "target": "bottom.piston1"
       }
     ],
     "valvetrain.exhaust1": [
@@ -1667,6 +1735,10 @@
       {
         "relation": "Same cylinder as",
         "target": "pipes.line1"
+      },
+      {
+        "relation": "Vents cylinder above",
+        "target": "bottom.piston1"
       }
     ],
     "valvetrain.guides": [
@@ -1929,6 +2001,10 @@
       {
         "relation": "Same cylinder as",
         "target": "pipes.line2"
+      },
+      {
+        "relation": "Fills cylinder above",
+        "target": "bottom.piston2"
       }
     ],
     "valvetrain.exhaust2": [
@@ -1959,6 +2035,10 @@
       {
         "relation": "Same cylinder as",
         "target": "pipes.line2"
+      },
+      {
+        "relation": "Vents cylinder above",
+        "target": "bottom.piston2"
       }
     ],
     "valvetrain.intake3": [
@@ -1989,6 +2069,10 @@
       {
         "relation": "Same cylinder as",
         "target": "pipes.line3"
+      },
+      {
+        "relation": "Fills cylinder above",
+        "target": "bottom.piston3"
       }
     ],
     "valvetrain.exhaust3": [
@@ -2019,6 +2103,10 @@
       {
         "relation": "Same cylinder as",
         "target": "pipes.line3"
+      },
+      {
+        "relation": "Vents cylinder above",
+        "target": "bottom.piston3"
       }
     ],
     "valvetrain.intake4": [
@@ -2049,6 +2137,10 @@
       {
         "relation": "Same cylinder as",
         "target": "pipes.line4"
+      },
+      {
+        "relation": "Fills cylinder above",
+        "target": "bottom.piston4"
       }
     ],
     "valvetrain.exhaust4": [
@@ -2079,6 +2171,10 @@
       {
         "relation": "Same cylinder as",
         "target": "pipes.line4"
+      },
+      {
+        "relation": "Vents cylinder above",
+        "target": "bottom.piston4"
       }
     ],
     "valvetrain.intake5": [
@@ -2109,6 +2205,10 @@
       {
         "relation": "Same cylinder as",
         "target": "pipes.line5"
+      },
+      {
+        "relation": "Fills cylinder above",
+        "target": "bottom.piston5"
       }
     ],
     "valvetrain.exhaust5": [
@@ -2139,6 +2239,10 @@
       {
         "relation": "Same cylinder as",
         "target": "pipes.line5"
+      },
+      {
+        "relation": "Vents cylinder above",
+        "target": "bottom.piston5"
       }
     ],
     "valvetrain.intake6": [
@@ -2169,6 +2273,10 @@
       {
         "relation": "Same cylinder as",
         "target": "pipes.line6"
+      },
+      {
+        "relation": "Fills cylinder above",
+        "target": "bottom.piston6"
       }
     ],
     "valvetrain.exhaust6": [
@@ -2199,6 +2307,10 @@
       {
         "relation": "Same cylinder as",
         "target": "pipes.line6"
+      },
+      {
+        "relation": "Vents cylinder above",
+        "target": "bottom.piston6"
       }
     ],
     "turbo.water": [
@@ -2253,6 +2365,10 @@
       {
         "relation": "Turns",
         "target": "radiator.water"
+      },
+      {
+        "relation": "Driven from",
+        "target": "timing.damper"
       }
     ],
     "radiator.core": [
@@ -2295,6 +2411,18 @@
       {
         "relation": "Joins to",
         "target": "gearbox.case"
+      },
+      {
+        "relation": "Adjacent to",
+        "target": "bottom.seal"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "bottom.flywheel"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "bottom.plate"
       }
     ],
     "gearbox.transfer": [
@@ -2315,6 +2443,10 @@
       {
         "relation": "Drives",
         "target": "axles.diff"
+      },
+      {
+        "relation": "Drives",
+        "target": "frontAxle.flange"
       }
     ],
     "axles.front": [
@@ -2337,6 +2469,14 @@
       {
         "relation": "Locates front",
         "target": "axles.diff"
+      },
+      {
+        "relation": "Explore front axle",
+        "target": "frontAxle.beam"
+      },
+      {
+        "relation": "Carries",
+        "target": "knuckle.body"
       }
     ],
     "wheels.hub": [
@@ -2351,6 +2491,10 @@
       {
         "relation": "Supports",
         "target": "wheels.rim"
+      },
+      {
+        "relation": "Explore bearings",
+        "target": "hub.barrel"
       }
     ],
     "steering.rods": [
@@ -2361,6 +2505,10 @@
       {
         "relation": "Moved by",
         "target": "steering.arm"
+      },
+      {
+        "relation": "Move",
+        "target": "knuckle.arm"
       }
     ],
     "axles.rear": [
@@ -2405,6 +2553,14 @@
       {
         "relation": "Slowed by",
         "target": "brakes.pads"
+      },
+      {
+        "relation": "Backed by",
+        "target": "knuckle.shield"
+      },
+      {
+        "relation": "Explore mounting",
+        "target": "hub.disc"
       }
     ],
     "brakes.caliper": [
@@ -3275,6 +3431,10 @@
       {
         "relation": "Mounted in",
         "target": "axles.rear"
+      },
+      {
+        "relation": "Explore carrier",
+        "target": "frontAxle.carrier"
       }
     ],
     "wheels.rim": [
@@ -3295,6 +3455,10 @@
       {
         "relation": "Clamp",
         "target": "wheels.rim"
+      },
+      {
+        "relation": "Thread onto",
+        "target": "hub.studs"
       }
     ],
     "brakes.pads": [
@@ -3481,6 +3645,2158 @@
         "target": "bonnet.panel"
       }
     ],
+    "bottom.piston1": [
+      {
+        "relation": "Runs in",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Loads",
+        "target": "bottom.pin"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line1"
+      },
+      {
+        "relation": "Admits via",
+        "target": "valvetrain.intake1"
+      },
+      {
+        "relation": "Exhausts via",
+        "target": "valvetrain.exhaust1"
+      },
+      {
+        "relation": "Cooled by",
+        "target": "oil.jets"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.topRing"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.second"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.oilRing"
+      }
+    ],
+    "bottom.block": [
+      {
+        "relation": "Guides",
+        "target": "bottom.piston1"
+      },
+      {
+        "relation": "Guides",
+        "target": "bottom.piston2"
+      },
+      {
+        "relation": "Guides",
+        "target": "bottom.piston3"
+      },
+      {
+        "relation": "Guides",
+        "target": "bottom.piston4"
+      },
+      {
+        "relation": "Guides",
+        "target": "bottom.piston5"
+      },
+      {
+        "relation": "Guides",
+        "target": "bottom.piston6"
+      },
+      {
+        "relation": "Details",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Locates",
+        "target": "bottom.upper"
+      },
+      {
+        "relation": "Locates",
+        "target": "bottom.thrust"
+      },
+      {
+        "relation": "Mates with",
+        "target": "bottom.bridge"
+      },
+      {
+        "relation": "Locates",
+        "target": "bottom.rear"
+      },
+      {
+        "relation": "Contains",
+        "target": "bottom.topRing"
+      },
+      {
+        "relation": "Lubricated by",
+        "target": "bottom.oilRing"
+      },
+      {
+        "relation": "Supports",
+        "target": "timing.case"
+      },
+      {
+        "relation": "Exchanges heat via",
+        "target": "oil.cooler"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "oil.cover"
+      },
+      {
+        "relation": "Locates",
+        "target": "oil.jets"
+      }
+    ],
+    "bottom.pin": [
+      {
+        "relation": "Connect to",
+        "target": "bottom.piston1"
+      },
+      {
+        "relation": "Connect to",
+        "target": "bottom.piston2"
+      },
+      {
+        "relation": "Connect to",
+        "target": "bottom.piston3"
+      },
+      {
+        "relation": "Connect to",
+        "target": "bottom.piston4"
+      },
+      {
+        "relation": "Connect to",
+        "target": "bottom.piston5"
+      },
+      {
+        "relation": "Connect to",
+        "target": "bottom.piston6"
+      },
+      {
+        "relation": "Pivot in",
+        "target": "bottom.bush"
+      },
+      {
+        "relation": "Secured by",
+        "target": "bottom.clips"
+      },
+      {
+        "relation": "Link",
+        "target": "bottom.rod"
+      }
+    ],
+    "oil.jets": [
+      {
+        "relation": "Cool",
+        "target": "bottom.piston1"
+      },
+      {
+        "relation": "Cool",
+        "target": "bottom.piston2"
+      },
+      {
+        "relation": "Cool",
+        "target": "bottom.piston3"
+      },
+      {
+        "relation": "Cool",
+        "target": "bottom.piston4"
+      },
+      {
+        "relation": "Cool",
+        "target": "bottom.piston5"
+      },
+      {
+        "relation": "Cool",
+        "target": "bottom.piston6"
+      },
+      {
+        "relation": "Fed via",
+        "target": "oil.jetValve"
+      },
+      {
+        "relation": "Mounted in",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Cool",
+        "target": "engine.pistons"
+      }
+    ],
+    "bottom.topRing": [
+      {
+        "relation": "Seal",
+        "target": "bottom.piston1"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston2"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston3"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston4"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston5"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston6"
+      },
+      {
+        "relation": "Seal against",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Above",
+        "target": "bottom.second"
+      }
+    ],
+    "bottom.second": [
+      {
+        "relation": "Seal",
+        "target": "bottom.piston1"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston2"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston3"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston4"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston5"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston6"
+      },
+      {
+        "relation": "Below",
+        "target": "bottom.topRing"
+      },
+      {
+        "relation": "Above",
+        "target": "bottom.oilRing"
+      }
+    ],
+    "bottom.oilRing": [
+      {
+        "relation": "Seal",
+        "target": "bottom.piston1"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston2"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston3"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston4"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston5"
+      },
+      {
+        "relation": "Seal",
+        "target": "bottom.piston6"
+      },
+      {
+        "relation": "Below",
+        "target": "bottom.second"
+      },
+      {
+        "relation": "Wipe",
+        "target": "bottom.block"
+      }
+    ],
+    "bottom.piston2": [
+      {
+        "relation": "Runs in",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Loads",
+        "target": "bottom.pin"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line2"
+      },
+      {
+        "relation": "Admits via",
+        "target": "valvetrain.intake2"
+      },
+      {
+        "relation": "Exhausts via",
+        "target": "valvetrain.exhaust2"
+      },
+      {
+        "relation": "Cooled by",
+        "target": "oil.jets"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.topRing"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.second"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.oilRing"
+      }
+    ],
+    "bottom.piston3": [
+      {
+        "relation": "Runs in",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Loads",
+        "target": "bottom.pin"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line3"
+      },
+      {
+        "relation": "Admits via",
+        "target": "valvetrain.intake3"
+      },
+      {
+        "relation": "Exhausts via",
+        "target": "valvetrain.exhaust3"
+      },
+      {
+        "relation": "Cooled by",
+        "target": "oil.jets"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.topRing"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.second"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.oilRing"
+      }
+    ],
+    "bottom.piston4": [
+      {
+        "relation": "Runs in",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Loads",
+        "target": "bottom.pin"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line4"
+      },
+      {
+        "relation": "Admits via",
+        "target": "valvetrain.intake4"
+      },
+      {
+        "relation": "Exhausts via",
+        "target": "valvetrain.exhaust4"
+      },
+      {
+        "relation": "Cooled by",
+        "target": "oil.jets"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.topRing"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.second"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.oilRing"
+      }
+    ],
+    "bottom.piston5": [
+      {
+        "relation": "Runs in",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Loads",
+        "target": "bottom.pin"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line5"
+      },
+      {
+        "relation": "Admits via",
+        "target": "valvetrain.intake5"
+      },
+      {
+        "relation": "Exhausts via",
+        "target": "valvetrain.exhaust5"
+      },
+      {
+        "relation": "Cooled by",
+        "target": "oil.jets"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.topRing"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.second"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.oilRing"
+      }
+    ],
+    "bottom.piston6": [
+      {
+        "relation": "Runs in",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Loads",
+        "target": "bottom.pin"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line6"
+      },
+      {
+        "relation": "Admits via",
+        "target": "valvetrain.intake6"
+      },
+      {
+        "relation": "Exhausts via",
+        "target": "valvetrain.exhaust6"
+      },
+      {
+        "relation": "Cooled by",
+        "target": "oil.jets"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.topRing"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.second"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.oilRing"
+      }
+    ],
+    "bottom.crank": [
+      {
+        "relation": "Details",
+        "target": "engine.crank"
+      },
+      {
+        "relation": "Turns",
+        "target": "timing.crankGear"
+      },
+      {
+        "relation": "Runs in",
+        "target": "bottom.upper"
+      },
+      {
+        "relation": "Runs in",
+        "target": "bottom.lower"
+      },
+      {
+        "relation": "Located axially by",
+        "target": "bottom.thrust"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "bottom.seal"
+      },
+      {
+        "relation": "Turns",
+        "target": "bottom.flywheel"
+      },
+      {
+        "relation": "Turns",
+        "target": "bottom.plate"
+      },
+      {
+        "relation": "Carries",
+        "target": "bottom.bearing"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "timing.frontSeal"
+      },
+      {
+        "relation": "Drives",
+        "target": "timing.damper"
+      },
+      {
+        "relation": "Drives",
+        "target": "timing.pumpDrive"
+      }
+    ],
+    "timing.crankGear": [
+      {
+        "relation": "Keyed to",
+        "target": "bottom.crank"
+      },
+      {
+        "relation": "Keyed to",
+        "target": "engine.crank"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "timing.idler"
+      },
+      {
+        "relation": "Indexed by",
+        "target": "timing.key"
+      },
+      {
+        "relation": "Behind",
+        "target": "timing.pumpDrive"
+      }
+    ],
+    "bottom.upper": [
+      {
+        "relation": "Seat in",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Support",
+        "target": "bottom.crank"
+      },
+      {
+        "relation": "Fed by",
+        "target": "oil.gallery"
+      },
+      {
+        "relation": "Pair with",
+        "target": "bottom.lower"
+      }
+    ],
+    "oil.gallery": [
+      {
+        "relation": "Feeds",
+        "target": "bottom.upper"
+      },
+      {
+        "relation": "Lubricates",
+        "target": "timing.shaft"
+      },
+      {
+        "relation": "Fed through",
+        "target": "oil.media"
+      },
+      {
+        "relation": "Feeds",
+        "target": "turbo.oil"
+      },
+      {
+        "relation": "Lubricates",
+        "target": "valvetrain.cam"
+      },
+      {
+        "relation": "Supplies",
+        "target": "oil.jetValve"
+      },
+      {
+        "relation": "Monitored by",
+        "target": "oil.sender"
+      },
+      {
+        "relation": "Receives bypass flow from",
+        "target": "oil.filterValve"
+      }
+    ],
+    "bottom.lower": [
+      {
+        "relation": "Support",
+        "target": "bottom.crank"
+      },
+      {
+        "relation": "Pair with",
+        "target": "bottom.upper"
+      },
+      {
+        "relation": "Seated in",
+        "target": "bottom.bridge"
+      }
+    ],
+    "bottom.thrust": [
+      {
+        "relation": "Control end float of",
+        "target": "bottom.crank"
+      },
+      {
+        "relation": "Seat in",
+        "target": "bottom.block"
+      }
+    ],
+    "bottom.bridge": [
+      {
+        "relation": "Holds",
+        "target": "bottom.lower"
+      },
+      {
+        "relation": "Clamps to",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Above",
+        "target": "oil.pan"
+      },
+      {
+        "relation": "Secured by",
+        "target": "bottom.bolts"
+      }
+    ],
+    "oil.pan": [
+      {
+        "relation": "Below",
+        "target": "bottom.bridge"
+      },
+      {
+        "relation": "Details",
+        "target": "engine.sump"
+      },
+      {
+        "relation": "Drains via",
+        "target": "oil.plug"
+      },
+      {
+        "relation": "Supplies",
+        "target": "oil.pickup"
+      },
+      {
+        "relation": "Checked with",
+        "target": "oil.stick"
+      }
+    ],
+    "bottom.bolts": [
+      {
+        "relation": "Clamp",
+        "target": "bottom.bridge"
+      }
+    ],
+    "bottom.rear": [
+      {
+        "relation": "Bolts to",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Holds",
+        "target": "bottom.seal"
+      }
+    ],
+    "bottom.seal": [
+      {
+        "relation": "Seals against",
+        "target": "bottom.crank"
+      },
+      {
+        "relation": "Pressed into",
+        "target": "bottom.rear"
+      },
+      {
+        "relation": "Faces",
+        "target": "gearbox.bell"
+      }
+    ],
+    "bottom.flywheel": [
+      {
+        "relation": "Bolts to",
+        "target": "bottom.crank"
+      },
+      {
+        "relation": "Inside",
+        "target": "gearbox.bell"
+      }
+    ],
+    "bottom.plate": [
+      {
+        "relation": "Bolts to",
+        "target": "bottom.crank"
+      },
+      {
+        "relation": "Inside",
+        "target": "gearbox.bell"
+      }
+    ],
+    "bottom.bush": [
+      {
+        "relation": "Support",
+        "target": "bottom.pin"
+      },
+      {
+        "relation": "Pressed into",
+        "target": "bottom.rod"
+      }
+    ],
+    "bottom.clips": [
+      {
+        "relation": "Retain",
+        "target": "bottom.pin"
+      }
+    ],
+    "bottom.rod": [
+      {
+        "relation": "Carries",
+        "target": "bottom.bush"
+      },
+      {
+        "relation": "Mate with",
+        "target": "bottom.cap"
+      },
+      {
+        "relation": "Pivot on",
+        "target": "bottom.pin"
+      },
+      {
+        "relation": "Locates",
+        "target": "bottom.bearing"
+      },
+      {
+        "relation": "Clamped by",
+        "target": "bottom.rodBolts"
+      }
+    ],
+    "bottom.cap": [
+      {
+        "relation": "Match",
+        "target": "bottom.rod"
+      },
+      {
+        "relation": "Retains",
+        "target": "bottom.bearing"
+      },
+      {
+        "relation": "Held by",
+        "target": "bottom.rodBolts"
+      }
+    ],
+    "bottom.bearing": [
+      {
+        "relation": "Run on",
+        "target": "bottom.crank"
+      },
+      {
+        "relation": "Seat in",
+        "target": "bottom.rod"
+      },
+      {
+        "relation": "Seat in",
+        "target": "bottom.cap"
+      }
+    ],
+    "bottom.rodBolts": [
+      {
+        "relation": "Clamp",
+        "target": "bottom.cap"
+      },
+      {
+        "relation": "Secure",
+        "target": "bottom.rod"
+      }
+    ],
+    "timing.case": [
+      {
+        "relation": "Mounted to",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Contains",
+        "target": "oil.housing"
+      },
+      {
+        "relation": "Supports",
+        "target": "timing.shaft"
+      },
+      {
+        "relation": "Houses",
+        "target": "timing.pumpBearing"
+      },
+      {
+        "relation": "Closed by",
+        "target": "timing.cover"
+      },
+      {
+        "relation": "Supports",
+        "target": "timing.spring"
+      }
+    ],
+    "oil.housing": [
+      {
+        "relation": "Built into",
+        "target": "timing.case"
+      },
+      {
+        "relation": "Draws through",
+        "target": "oil.pickup"
+      },
+      {
+        "relation": "Accepts",
+        "target": "oil.gasket"
+      },
+      {
+        "relation": "Encloses",
+        "target": "oil.outer"
+      },
+      {
+        "relation": "Contains",
+        "target": "oil.relief"
+      },
+      {
+        "relation": "Retains",
+        "target": "oil.spring"
+      }
+    ],
+    "timing.idler": [
+      {
+        "relation": "Driven by",
+        "target": "timing.crankGear"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "timing.pumpGear"
+      },
+      {
+        "relation": "Runs on",
+        "target": "timing.shaft"
+      },
+      {
+        "relation": "Located by",
+        "target": "timing.thrust"
+      }
+    ],
+    "timing.key": [
+      {
+        "relation": "Locates",
+        "target": "timing.crankGear"
+      }
+    ],
+    "timing.pumpGear": [
+      {
+        "relation": "Driven by",
+        "target": "timing.idler"
+      },
+      {
+        "relation": "Drives",
+        "target": "pump.shaft"
+      },
+      {
+        "relation": "Supported by",
+        "target": "timing.pumpBearing"
+      },
+      {
+        "relation": "Turns",
+        "target": "timing.lower"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "timing.pumpSeal"
+      }
+    ],
+    "timing.shaft": [
+      {
+        "relation": "Carries",
+        "target": "timing.idler"
+      },
+      {
+        "relation": "Located in",
+        "target": "timing.case"
+      },
+      {
+        "relation": "Receives oil from",
+        "target": "oil.gallery"
+      },
+      {
+        "relation": "Carries",
+        "target": "timing.thrust"
+      }
+    ],
+    "timing.thrust": [
+      {
+        "relation": "Retains",
+        "target": "timing.idler"
+      },
+      {
+        "relation": "Fastens to",
+        "target": "timing.shaft"
+      }
+    ],
+    "timing.pumpBearing": [
+      {
+        "relation": "Supports",
+        "target": "timing.pumpGear"
+      },
+      {
+        "relation": "Located in",
+        "target": "timing.case"
+      }
+    ],
+    "timing.lower": [
+      {
+        "relation": "Driven by",
+        "target": "timing.pumpGear"
+      },
+      {
+        "relation": "Drives",
+        "target": "timing.belt"
+      }
+    ],
+    "timing.cover": [
+      {
+        "relation": "Closes",
+        "target": "timing.case"
+      },
+      {
+        "relation": "Holds",
+        "target": "timing.frontSeal"
+      },
+      {
+        "relation": "Holds",
+        "target": "timing.pumpSeal"
+      },
+      {
+        "relation": "Behind",
+        "target": "timing.shield"
+      }
+    ],
+    "timing.frontSeal": [
+      {
+        "relation": "Pressed into",
+        "target": "timing.cover"
+      },
+      {
+        "relation": "Seals",
+        "target": "bottom.crank"
+      }
+    ],
+    "timing.pumpSeal": [
+      {
+        "relation": "Pressed into",
+        "target": "timing.cover"
+      },
+      {
+        "relation": "Seals",
+        "target": "timing.pumpGear"
+      }
+    ],
+    "timing.belt": [
+      {
+        "relation": "Driven by",
+        "target": "timing.lower"
+      },
+      {
+        "relation": "Turns",
+        "target": "timing.upper"
+      },
+      {
+        "relation": "Tensioned by",
+        "target": "timing.roller"
+      },
+      {
+        "relation": "Covered by",
+        "target": "timing.shield"
+      }
+    ],
+    "timing.upper": [
+      {
+        "relation": "Turns",
+        "target": "valvetrain.cam"
+      },
+      {
+        "relation": "Driven by",
+        "target": "timing.belt"
+      }
+    ],
+    "timing.roller": [
+      {
+        "relation": "Contacts",
+        "target": "timing.belt"
+      },
+      {
+        "relation": "Loaded by",
+        "target": "timing.spring"
+      }
+    ],
+    "timing.spring": [
+      {
+        "relation": "Pulls",
+        "target": "timing.roller"
+      },
+      {
+        "relation": "Anchored at",
+        "target": "timing.case"
+      }
+    ],
+    "timing.shield": [
+      {
+        "relation": "Protects",
+        "target": "timing.belt"
+      },
+      {
+        "relation": "Outside",
+        "target": "timing.cover"
+      }
+    ],
+    "timing.damper": [
+      {
+        "relation": "Details",
+        "target": "engine.pulley"
+      },
+      {
+        "relation": "Turns with",
+        "target": "bottom.crank"
+      },
+      {
+        "relation": "Drives via belt",
+        "target": "radiator.pulley"
+      }
+    ],
+    "timing.pumpDrive": [
+      {
+        "relation": "Shares crank axis with",
+        "target": "timing.crankGear"
+      },
+      {
+        "relation": "Keyed to",
+        "target": "bottom.crank"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "timing.oilGear"
+      }
+    ],
+    "timing.oilGear": [
+      {
+        "relation": "Driven by",
+        "target": "timing.pumpDrive"
+      },
+      {
+        "relation": "Turns",
+        "target": "oil.drive"
+      }
+    ],
+    "oil.drive": [
+      {
+        "relation": "Driven by",
+        "target": "timing.oilGear"
+      },
+      {
+        "relation": "Drives",
+        "target": "oil.outer"
+      }
+    ],
+    "oil.plug": [
+      {
+        "relation": "Seal",
+        "target": "oil.pan"
+      }
+    ],
+    "oil.pickup": [
+      {
+        "relation": "Draws from",
+        "target": "oil.pan"
+      },
+      {
+        "relation": "Supplies",
+        "target": "oil.housing"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "oil.gasket"
+      }
+    ],
+    "oil.gasket": [
+      {
+        "relation": "Seals",
+        "target": "oil.pickup"
+      },
+      {
+        "relation": "Seats on",
+        "target": "oil.housing"
+      }
+    ],
+    "oil.outer": [
+      {
+        "relation": "Runs in",
+        "target": "oil.housing"
+      },
+      {
+        "relation": "Driven by",
+        "target": "oil.drive"
+      },
+      {
+        "relation": "Delivers oil to",
+        "target": "oil.cooler"
+      }
+    ],
+    "oil.cooler": [
+      {
+        "relation": "Supplied by",
+        "target": "oil.outer"
+      },
+      {
+        "relation": "Feeds",
+        "target": "oil.filter"
+      },
+      {
+        "relation": "Mounted behind",
+        "target": "oil.cover"
+      },
+      {
+        "relation": "Faces water jacket of",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Protected by",
+        "target": "oil.bypass"
+      }
+    ],
+    "oil.relief": [
+      {
+        "relation": "Slides in",
+        "target": "oil.housing"
+      },
+      {
+        "relation": "Loaded by",
+        "target": "oil.spring"
+      }
+    ],
+    "oil.spring": [
+      {
+        "relation": "Loads",
+        "target": "oil.relief"
+      },
+      {
+        "relation": "Seat in",
+        "target": "oil.housing"
+      }
+    ],
+    "oil.filter": [
+      {
+        "relation": "Receives cooled oil from",
+        "target": "oil.cooler"
+      },
+      {
+        "relation": "Contains",
+        "target": "oil.media"
+      },
+      {
+        "relation": "Threads onto",
+        "target": "oil.cover"
+      }
+    ],
+    "oil.cover": [
+      {
+        "relation": "Encloses",
+        "target": "oil.cooler"
+      },
+      {
+        "relation": "Seals to",
+        "target": "bottom.block"
+      },
+      {
+        "relation": "Houses",
+        "target": "oil.bypass"
+      },
+      {
+        "relation": "Contains",
+        "target": "oil.check"
+      },
+      {
+        "relation": "Supports",
+        "target": "oil.filter"
+      },
+      {
+        "relation": "Locates",
+        "target": "oil.stick"
+      }
+    ],
+    "oil.bypass": [
+      {
+        "relation": "Bypasses",
+        "target": "oil.cooler"
+      },
+      {
+        "relation": "Installed in",
+        "target": "oil.cover"
+      }
+    ],
+    "oil.check": [
+      {
+        "relation": "Seats in",
+        "target": "oil.cover"
+      }
+    ],
+    "oil.media": [
+      {
+        "relation": "Inside",
+        "target": "oil.filter"
+      },
+      {
+        "relation": "Supplies",
+        "target": "oil.gallery"
+      },
+      {
+        "relation": "Protected by",
+        "target": "oil.filterValve"
+      }
+    ],
+    "oil.jetValve": [
+      {
+        "relation": "Fed from",
+        "target": "oil.gallery"
+      },
+      {
+        "relation": "Meter flow to",
+        "target": "oil.jets"
+      }
+    ],
+    "oil.sender": [
+      {
+        "relation": "Senses pressure in",
+        "target": "oil.gallery"
+      }
+    ],
+    "oil.stick": [
+      {
+        "relation": "Measures level in",
+        "target": "oil.pan"
+      },
+      {
+        "relation": "Passes through",
+        "target": "oil.cover"
+      }
+    ],
+    "oil.filterValve": [
+      {
+        "relation": "Bypasses",
+        "target": "oil.media"
+      },
+      {
+        "relation": "Discharges to",
+        "target": "oil.gallery"
+      }
+    ],
+    "frontAxle.beam": [
+      {
+        "relation": "Details",
+        "target": "axles.front"
+      },
+      {
+        "relation": "Ends at",
+        "target": "knuckle.ball"
+      },
+      {
+        "relation": "Houses",
+        "target": "frontAxle.carrier"
+      },
+      {
+        "relation": "Houses",
+        "target": "frontAxle.innerSeals"
+      }
+    ],
+    "knuckle.ball": [
+      {
+        "relation": "Part of",
+        "target": "frontAxle.beam"
+      },
+      {
+        "relation": "Wiped by",
+        "target": "knuckle.wiper"
+      },
+      {
+        "relation": "Surrounded by",
+        "target": "knuckle.body"
+      },
+      {
+        "relation": "Locates",
+        "target": "knuckle.top"
+      },
+      {
+        "relation": "Locates",
+        "target": "knuckle.bottom"
+      }
+    ],
+    "frontAxle.carrier": [
+      {
+        "relation": "Bolts to",
+        "target": "frontAxle.beam"
+      },
+      {
+        "relation": "Details",
+        "target": "axles.diff"
+      },
+      {
+        "relation": "Locates",
+        "target": "frontAxle.seal"
+      },
+      {
+        "relation": "Holds",
+        "target": "frontAxle.nose"
+      },
+      {
+        "relation": "Holds",
+        "target": "frontAxle.tail"
+      },
+      {
+        "relation": "Locates",
+        "target": "frontAxle.bearings"
+      },
+      {
+        "relation": "Matched to",
+        "target": "frontAxle.caps"
+      },
+      {
+        "relation": "Accepts",
+        "target": "frontAxle.actuator"
+      }
+    ],
+    "frontAxle.flange": [
+      {
+        "relation": "Driven by",
+        "target": "axles.prop"
+      },
+      {
+        "relation": "Splined to",
+        "target": "frontAxle.pinion"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "frontAxle.seal"
+      }
+    ],
+    "frontAxle.pinion": [
+      {
+        "relation": "Turns with",
+        "target": "frontAxle.flange"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "frontAxle.ring"
+      },
+      {
+        "relation": "Runs in",
+        "target": "frontAxle.nose"
+      },
+      {
+        "relation": "Runs in",
+        "target": "frontAxle.tail"
+      }
+    ],
+    "frontAxle.seal": [
+      {
+        "relation": "Run on",
+        "target": "frontAxle.flange"
+      },
+      {
+        "relation": "Seat in",
+        "target": "frontAxle.carrier"
+      }
+    ],
+    "frontAxle.ring": [
+      {
+        "relation": "Driven by",
+        "target": "frontAxle.pinion"
+      },
+      {
+        "relation": "Turns",
+        "target": "frontAxle.case"
+      }
+    ],
+    "frontAxle.nose": [
+      {
+        "relation": "Supports",
+        "target": "frontAxle.pinion"
+      },
+      {
+        "relation": "Seats in",
+        "target": "frontAxle.carrier"
+      },
+      {
+        "relation": "Located by",
+        "target": "frontAxle.spacer"
+      }
+    ],
+    "frontAxle.tail": [
+      {
+        "relation": "Supports",
+        "target": "frontAxle.pinion"
+      },
+      {
+        "relation": "Seats in",
+        "target": "frontAxle.carrier"
+      },
+      {
+        "relation": "Located by",
+        "target": "frontAxle.spacer"
+      }
+    ],
+    "frontAxle.spacer": [
+      {
+        "relation": "Spaces",
+        "target": "frontAxle.nose"
+      },
+      {
+        "relation": "Spaces",
+        "target": "frontAxle.tail"
+      }
+    ],
+    "frontAxle.case": [
+      {
+        "relation": "Driven by",
+        "target": "frontAxle.ring"
+      },
+      {
+        "relation": "Houses",
+        "target": "frontAxle.sides"
+      },
+      {
+        "relation": "Supported by",
+        "target": "frontAxle.bearings"
+      },
+      {
+        "relation": "Houses",
+        "target": "frontAxle.spiders"
+      },
+      {
+        "relation": "Houses",
+        "target": "frontAxle.extra"
+      },
+      {
+        "relation": "Locked by",
+        "target": "frontAxle.sleeve"
+      }
+    ],
+    "frontAxle.sides": [
+      {
+        "relation": "Turn in",
+        "target": "frontAxle.case"
+      },
+      {
+        "relation": "Drive",
+        "target": "frontAxle.left"
+      },
+      {
+        "relation": "Drive",
+        "target": "frontAxle.right"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "frontAxle.spiders"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "frontAxle.extra"
+      }
+    ],
+    "frontAxle.bearings": [
+      {
+        "relation": "Support",
+        "target": "frontAxle.case"
+      },
+      {
+        "relation": "Seat in",
+        "target": "frontAxle.carrier"
+      },
+      {
+        "relation": "Set by",
+        "target": "frontAxle.adjusters"
+      },
+      {
+        "relation": "Held by",
+        "target": "frontAxle.caps"
+      }
+    ],
+    "frontAxle.adjusters": [
+      {
+        "relation": "Set preload on",
+        "target": "frontAxle.bearings"
+      },
+      {
+        "relation": "Located by",
+        "target": "frontAxle.caps"
+      }
+    ],
+    "frontAxle.caps": [
+      {
+        "relation": "Hold",
+        "target": "frontAxle.adjusters"
+      },
+      {
+        "relation": "Belong to",
+        "target": "frontAxle.carrier"
+      },
+      {
+        "relation": "Retain",
+        "target": "frontAxle.bearings"
+      }
+    ],
+    "frontAxle.left": [
+      {
+        "relation": "Driven by",
+        "target": "frontAxle.sides"
+      },
+      {
+        "relation": "Splined to",
+        "target": "knuckle.race"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "frontAxle.innerSeals"
+      }
+    ],
+    "frontAxle.right": [
+      {
+        "relation": "Driven by",
+        "target": "frontAxle.sides"
+      },
+      {
+        "relation": "Splined to",
+        "target": "knuckle.race"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "frontAxle.innerSeals"
+      }
+    ],
+    "frontAxle.spiders": [
+      {
+        "relation": "Mesh with",
+        "target": "frontAxle.sides"
+      },
+      {
+        "relation": "Supported in",
+        "target": "frontAxle.case"
+      }
+    ],
+    "frontAxle.extra": [
+      {
+        "relation": "Mesh with",
+        "target": "frontAxle.sides"
+      },
+      {
+        "relation": "Supported in",
+        "target": "frontAxle.case"
+      }
+    ],
+    "frontAxle.sleeve": [
+      {
+        "relation": "Engage",
+        "target": "frontAxle.case"
+      },
+      {
+        "relation": "Moved by",
+        "target": "frontAxle.actuator"
+      }
+    ],
+    "frontAxle.actuator": [
+      {
+        "relation": "Shifts",
+        "target": "frontAxle.sleeve"
+      },
+      {
+        "relation": "Mount on",
+        "target": "frontAxle.carrier"
+      }
+    ],
+    "knuckle.race": [
+      {
+        "relation": "Receives drive from",
+        "target": "frontAxle.left"
+      },
+      {
+        "relation": "Receives drive from",
+        "target": "frontAxle.right"
+      },
+      {
+        "relation": "Drives",
+        "target": "knuckle.balls"
+      },
+      {
+        "relation": "Retained by",
+        "target": "knuckle.clips"
+      },
+      {
+        "relation": "Inside",
+        "target": "knuckle.cage"
+      }
+    ],
+    "frontAxle.innerSeals": [
+      {
+        "relation": "Pressed into",
+        "target": "frontAxle.beam"
+      },
+      {
+        "relation": "Seal",
+        "target": "frontAxle.left"
+      },
+      {
+        "relation": "Seal",
+        "target": "frontAxle.right"
+      },
+      {
+        "relation": "Distinct from",
+        "target": "knuckle.wiper"
+      }
+    ],
+    "knuckle.wiper": [
+      {
+        "relation": "Distinct from",
+        "target": "frontAxle.innerSeals"
+      },
+      {
+        "relation": "Contacts",
+        "target": "knuckle.ball"
+      },
+      {
+        "relation": "Shielded by",
+        "target": "knuckle.felt"
+      },
+      {
+        "relation": "Attached to",
+        "target": "knuckle.body"
+      },
+      {
+        "relation": "Held by",
+        "target": "knuckle.retainer"
+      }
+    ],
+    "knuckle.body": [
+      {
+        "relation": "Swivels around",
+        "target": "knuckle.ball"
+      },
+      {
+        "relation": "Pivots on",
+        "target": "axles.front"
+      },
+      {
+        "relation": "Pivots on",
+        "target": "knuckle.top"
+      },
+      {
+        "relation": "Pivots on",
+        "target": "knuckle.bottom"
+      },
+      {
+        "relation": "Carries",
+        "target": "knuckle.cap"
+      },
+      {
+        "relation": "Moved by",
+        "target": "knuckle.arm"
+      },
+      {
+        "relation": "Carries",
+        "target": "knuckle.wiper"
+      },
+      {
+        "relation": "Carries",
+        "target": "knuckle.retainer"
+      },
+      {
+        "relation": "Locates",
+        "target": "knuckle.spindle"
+      }
+    ],
+    "knuckle.top": [
+      {
+        "relation": "Seats on",
+        "target": "knuckle.ball"
+      },
+      {
+        "relation": "Retained by",
+        "target": "knuckle.cap"
+      },
+      {
+        "relation": "Supports",
+        "target": "knuckle.body"
+      },
+      {
+        "relation": "Set by",
+        "target": "knuckle.topShim"
+      }
+    ],
+    "knuckle.cap": [
+      {
+        "relation": "Locates",
+        "target": "knuckle.top"
+      },
+      {
+        "relation": "Bolts to",
+        "target": "knuckle.body"
+      },
+      {
+        "relation": "Seats on",
+        "target": "knuckle.topShim"
+      }
+    ],
+    "knuckle.bottom": [
+      {
+        "relation": "Seats on",
+        "target": "knuckle.ball"
+      },
+      {
+        "relation": "Retained by",
+        "target": "knuckle.arm"
+      },
+      {
+        "relation": "Supports",
+        "target": "knuckle.body"
+      },
+      {
+        "relation": "Set by",
+        "target": "knuckle.lowShim"
+      }
+    ],
+    "knuckle.arm": [
+      {
+        "relation": "Locates",
+        "target": "knuckle.bottom"
+      },
+      {
+        "relation": "Steers",
+        "target": "knuckle.body"
+      },
+      {
+        "relation": "Moved by",
+        "target": "steering.rods"
+      },
+      {
+        "relation": "Seats against",
+        "target": "knuckle.lowShim"
+      }
+    ],
+    "knuckle.topShim": [
+      {
+        "relation": "Under",
+        "target": "knuckle.cap"
+      },
+      {
+        "relation": "Set preload on",
+        "target": "knuckle.top"
+      }
+    ],
+    "knuckle.lowShim": [
+      {
+        "relation": "Above",
+        "target": "knuckle.arm"
+      },
+      {
+        "relation": "Set preload on",
+        "target": "knuckle.bottom"
+      }
+    ],
+    "knuckle.felt": [
+      {
+        "relation": "Protects",
+        "target": "knuckle.wiper"
+      },
+      {
+        "relation": "Held by",
+        "target": "knuckle.retainer"
+      }
+    ],
+    "knuckle.retainer": [
+      {
+        "relation": "Retain",
+        "target": "knuckle.felt"
+      },
+      {
+        "relation": "Retain",
+        "target": "knuckle.wiper"
+      },
+      {
+        "relation": "Fasten to",
+        "target": "knuckle.body"
+      }
+    ],
+    "knuckle.balls": [
+      {
+        "relation": "Run on",
+        "target": "knuckle.race"
+      },
+      {
+        "relation": "Spaced by",
+        "target": "knuckle.cage"
+      },
+      {
+        "relation": "Drive",
+        "target": "knuckle.bell"
+      }
+    ],
+    "knuckle.clips": [
+      {
+        "relation": "Locate",
+        "target": "knuckle.race"
+      }
+    ],
+    "knuckle.cage": [
+      {
+        "relation": "Locates",
+        "target": "knuckle.balls"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "knuckle.race"
+      }
+    ],
+    "knuckle.bell": [
+      {
+        "relation": "Driven by",
+        "target": "knuckle.balls"
+      },
+      {
+        "relation": "Passes through",
+        "target": "knuckle.spindle"
+      },
+      {
+        "relation": "Drives",
+        "target": "hub.flange"
+      },
+      {
+        "relation": "Drives when engaged",
+        "target": "hub.clutch"
+      },
+      {
+        "relation": "Runs in",
+        "target": "knuckle.bush"
+      },
+      {
+        "relation": "Located by",
+        "target": "hub.snap"
+      }
+    ],
+    "knuckle.spindle": [
+      {
+        "relation": "Surrounds",
+        "target": "knuckle.bell"
+      },
+      {
+        "relation": "Mounts to",
+        "target": "knuckle.body"
+      },
+      {
+        "relation": "Carries",
+        "target": "hub.inner"
+      },
+      {
+        "relation": "Carries",
+        "target": "hub.outer"
+      },
+      {
+        "relation": "Holds",
+        "target": "knuckle.bush"
+      },
+      {
+        "relation": "Locates",
+        "target": "knuckle.shield"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "hub.seal"
+      },
+      {
+        "relation": "Carries",
+        "target": "hub.adjust"
+      },
+      {
+        "relation": "Carries",
+        "target": "hub.lock"
+      }
+    ],
+    "hub.flange": [
+      {
+        "relation": "Splined to",
+        "target": "knuckle.bell"
+      },
+      {
+        "relation": "Drives",
+        "target": "hub.barrel"
+      },
+      {
+        "relation": "Mounted with",
+        "target": "hub.cone"
+      },
+      {
+        "relation": "Located by",
+        "target": "hub.snap"
+      },
+      {
+        "relation": "Covered by",
+        "target": "hub.cap"
+      }
+    ],
+    "hub.clutch": [
+      {
+        "relation": "Couples to",
+        "target": "knuckle.bell"
+      },
+      {
+        "relation": "Engages",
+        "target": "hub.barrel"
+      },
+      {
+        "relation": "Controlled by",
+        "target": "hub.dial"
+      },
+      {
+        "relation": "Mounted with",
+        "target": "hub.cone"
+      },
+      {
+        "relation": "Located by",
+        "target": "hub.snap"
+      }
+    ],
+    "hub.inner": [
+      {
+        "relation": "Runs on",
+        "target": "knuckle.spindle"
+      },
+      {
+        "relation": "Runs in",
+        "target": "hub.inCup"
+      }
+    ],
+    "hub.outer": [
+      {
+        "relation": "Runs on",
+        "target": "knuckle.spindle"
+      },
+      {
+        "relation": "Runs in",
+        "target": "hub.outCup"
+      },
+      {
+        "relation": "Loaded via",
+        "target": "hub.washer"
+      }
+    ],
+    "knuckle.bush": [
+      {
+        "relation": "Pressed into",
+        "target": "knuckle.spindle"
+      },
+      {
+        "relation": "Supports",
+        "target": "knuckle.bell"
+      }
+    ],
+    "knuckle.shield": [
+      {
+        "relation": "Bolts at",
+        "target": "knuckle.spindle"
+      },
+      {
+        "relation": "Shields",
+        "target": "brakes.disc"
+      }
+    ],
+    "hub.barrel": [
+      {
+        "relation": "Details",
+        "target": "wheels.hub"
+      },
+      {
+        "relation": "Carries",
+        "target": "hub.disc"
+      },
+      {
+        "relation": "Holds",
+        "target": "hub.studs"
+      },
+      {
+        "relation": "Holds",
+        "target": "hub.seal"
+      },
+      {
+        "relation": "Houses",
+        "target": "hub.inCup"
+      },
+      {
+        "relation": "Houses",
+        "target": "hub.outCup"
+      },
+      {
+        "relation": "Driven by",
+        "target": "hub.flange"
+      },
+      {
+        "relation": "Coupled by",
+        "target": "hub.clutch"
+      }
+    ],
+    "hub.disc": [
+      {
+        "relation": "Bolts to",
+        "target": "hub.barrel"
+      },
+      {
+        "relation": "Details",
+        "target": "brakes.disc"
+      }
+    ],
+    "hub.studs": [
+      {
+        "relation": "Seat in",
+        "target": "hub.barrel"
+      },
+      {
+        "relation": "Engage",
+        "target": "wheels.nuts"
+      }
+    ],
+    "hub.seal": [
+      {
+        "relation": "Pressed into",
+        "target": "hub.barrel"
+      },
+      {
+        "relation": "Runs on",
+        "target": "knuckle.spindle"
+      }
+    ],
+    "hub.inCup": [
+      {
+        "relation": "Supports",
+        "target": "hub.inner"
+      },
+      {
+        "relation": "Seats in",
+        "target": "hub.barrel"
+      }
+    ],
+    "hub.outCup": [
+      {
+        "relation": "Supports",
+        "target": "hub.outer"
+      },
+      {
+        "relation": "Seats in",
+        "target": "hub.barrel"
+      }
+    ],
+    "hub.washer": [
+      {
+        "relation": "Bears on",
+        "target": "hub.outer"
+      },
+      {
+        "relation": "Loaded by",
+        "target": "hub.adjust"
+      }
+    ],
+    "hub.adjust": [
+      {
+        "relation": "Loads",
+        "target": "hub.washer"
+      },
+      {
+        "relation": "Threads onto",
+        "target": "knuckle.spindle"
+      },
+      {
+        "relation": "Locked by",
+        "target": "hub.tab"
+      }
+    ],
+    "hub.tab": [
+      {
+        "relation": "Secures",
+        "target": "hub.adjust"
+      },
+      {
+        "relation": "Trapped by",
+        "target": "hub.lock"
+      }
+    ],
+    "hub.lock": [
+      {
+        "relation": "Traps",
+        "target": "hub.tab"
+      },
+      {
+        "relation": "Threads onto",
+        "target": "knuckle.spindle"
+      }
+    ],
+    "hub.dial": [
+      {
+        "relation": "Selects",
+        "target": "hub.clutch"
+      }
+    ],
+    "hub.cone": [
+      {
+        "relation": "Secure",
+        "target": "hub.flange"
+      },
+      {
+        "relation": "Secure",
+        "target": "hub.clutch"
+      }
+    ],
+    "hub.snap": [
+      {
+        "relation": "Retains",
+        "target": "knuckle.bell"
+      },
+      {
+        "relation": "At",
+        "target": "hub.flange"
+      },
+      {
+        "relation": "At",
+        "target": "hub.clutch"
+      }
+    ],
+    "hub.cap": [
+      {
+        "relation": "Closes",
+        "target": "hub.flange"
+      }
+    ],
     "pump": [
       {
         "relation": "Returns fuel to",
@@ -3493,6 +5809,10 @@
       {
         "relation": "Timed to",
         "target": "engine"
+      },
+      {
+        "relation": "Driven by",
+        "target": "timing"
       },
       {
         "relation": "Draws through",
@@ -3569,6 +5889,10 @@
         "target": "exhaust"
       },
       {
+        "relation": "Draws from",
+        "target": "oil"
+      },
+      {
         "relation": "Shares coolant with",
         "target": "radiator"
       }
@@ -3585,6 +5909,14 @@
       {
         "relation": "Transmits torque to",
         "target": "gearbox"
+      },
+      {
+        "relation": "Explore crank train",
+        "target": "bottom"
+      },
+      {
+        "relation": "Drives",
+        "target": "timing"
       },
       {
         "relation": "Locates",
@@ -3605,6 +5937,10 @@
       {
         "relation": "Explore",
         "target": "valvetrain"
+      },
+      {
+        "relation": "Cooled by",
+        "target": "oil"
       },
       {
         "relation": "Drives by belt",
@@ -3685,6 +6021,10 @@
       {
         "relation": "Same cylinder as",
         "target": "valvetrain"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "bottom"
       }
     ],
     "starter": [
@@ -3737,6 +6077,10 @@
         "target": "turbo"
       },
       {
+        "relation": "Driven from",
+        "target": "timing"
+      },
+      {
         "relation": "Receives air via",
         "target": "grille"
       }
@@ -3759,8 +6103,20 @@
         "target": "radiator"
       },
       {
+        "relation": "Driven by",
+        "target": "timing"
+      },
+      {
+        "relation": "Supplied from",
+        "target": "oil"
+      },
+      {
         "relation": "Same cylinder as",
         "target": "pipes"
+      },
+      {
+        "relation": "Fills cylinder above",
+        "target": "bottom"
       }
     ],
     "grille": [
@@ -3783,6 +6139,10 @@
         "target": "engine"
       },
       {
+        "relation": "Adjacent to",
+        "target": "bottom"
+      },
+      {
         "relation": "Drives",
         "target": "axles"
       },
@@ -3795,6 +6155,10 @@
       {
         "relation": "Driven by",
         "target": "gearbox"
+      },
+      {
+        "relation": "Drives",
+        "target": "frontAxle"
       },
       {
         "relation": "Locates",
@@ -3811,6 +6175,10 @@
       {
         "relation": "Supports",
         "target": "brakes"
+      },
+      {
+        "relation": "Carries",
+        "target": "knuckle"
       }
     ],
     "wheels": [
@@ -3823,6 +6191,10 @@
         "target": "brakes"
       },
       {
+        "relation": "Explore bearings",
+        "target": "hub"
+      },
+      {
         "relation": "Moves within",
         "target": "cabin"
       }
@@ -3831,6 +6203,10 @@
       {
         "relation": "Moves knuckles on",
         "target": "axles"
+      },
+      {
+        "relation": "Move",
+        "target": "knuckle"
       },
       {
         "relation": "Passes through",
@@ -3865,6 +6241,14 @@
         "target": "wheels"
       },
       {
+        "relation": "Backed by",
+        "target": "knuckle"
+      },
+      {
+        "relation": "Explore mounting",
+        "target": "hub"
+      },
+      {
         "relation": "Mounts at",
         "target": "axles"
       }
@@ -3895,6 +6279,126 @@
       {
         "relation": "Behind",
         "target": "grille"
+      }
+    ],
+    "bottom": [
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes"
+      },
+      {
+        "relation": "Admits via",
+        "target": "valvetrain"
+      },
+      {
+        "relation": "Cooled by",
+        "target": "oil"
+      },
+      {
+        "relation": "Details",
+        "target": "engine"
+      },
+      {
+        "relation": "Supports",
+        "target": "timing"
+      },
+      {
+        "relation": "Faces",
+        "target": "gearbox"
+      }
+    ],
+    "oil": [
+      {
+        "relation": "Cool",
+        "target": "bottom"
+      },
+      {
+        "relation": "Cool",
+        "target": "engine"
+      },
+      {
+        "relation": "Lubricates",
+        "target": "timing"
+      },
+      {
+        "relation": "Feeds",
+        "target": "turbo"
+      },
+      {
+        "relation": "Lubricates",
+        "target": "valvetrain"
+      }
+    ],
+    "timing": [
+      {
+        "relation": "Keyed to",
+        "target": "bottom"
+      },
+      {
+        "relation": "Keyed to",
+        "target": "engine"
+      },
+      {
+        "relation": "Contains",
+        "target": "oil"
+      },
+      {
+        "relation": "Drives",
+        "target": "pump"
+      },
+      {
+        "relation": "Turns",
+        "target": "valvetrain"
+      },
+      {
+        "relation": "Drives via belt",
+        "target": "radiator"
+      }
+    ],
+    "frontAxle": [
+      {
+        "relation": "Details",
+        "target": "axles"
+      },
+      {
+        "relation": "Ends at",
+        "target": "knuckle"
+      }
+    ],
+    "knuckle": [
+      {
+        "relation": "Part of",
+        "target": "frontAxle"
+      },
+      {
+        "relation": "Pivots on",
+        "target": "axles"
+      },
+      {
+        "relation": "Moved by",
+        "target": "steering"
+      },
+      {
+        "relation": "Drives",
+        "target": "hub"
+      },
+      {
+        "relation": "Shields",
+        "target": "brakes"
+      }
+    ],
+    "hub": [
+      {
+        "relation": "Splined to",
+        "target": "knuckle"
+      },
+      {
+        "relation": "Details",
+        "target": "wheels"
+      },
+      {
+        "relation": "Details",
+        "target": "brakes"
       }
     ]
   },
@@ -3949,6 +6453,819 @@
           "id": "sump",
           "name": "Oil pan",
           "role": "Collects returning oil below the crankcase."
+        }
+      ]
+    },
+    "bottom": {
+      "name": "Engine bottom end",
+      "scope": "Six throws in three pairs, seven mains and a common bearing cap. Isolate a cylinder to unpack its ring pack and rod. Rear drive options depend on gearbox.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-84",
+          "pdfPage": 95
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-91",
+          "pdfPage": 102
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-104",
+          "pdfPage": 115
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-109",
+          "pdfPage": 120
+        }
+      ],
+      "parts": [
+        {
+          "id": "piston1",
+          "name": "No. 1 piston",
+          "role": "Direct-injection bowl and skirt for cylinder 1. Follow this cylinder to its valves and injection line."
+        },
+        {
+          "id": "piston2",
+          "name": "No. 2 piston",
+          "role": "Direct-injection bowl and skirt for cylinder 2. Follow this cylinder to its valves and injection line."
+        },
+        {
+          "id": "piston3",
+          "name": "No. 3 piston",
+          "role": "Direct-injection bowl and skirt for cylinder 3. Follow this cylinder to its valves and injection line."
+        },
+        {
+          "id": "piston4",
+          "name": "No. 4 piston",
+          "role": "Direct-injection bowl and skirt for cylinder 4. Follow this cylinder to its valves and injection line."
+        },
+        {
+          "id": "piston5",
+          "name": "No. 5 piston",
+          "role": "Direct-injection bowl and skirt for cylinder 5. Follow this cylinder to its valves and injection line."
+        },
+        {
+          "id": "piston6",
+          "name": "No. 6 piston",
+          "role": "Direct-injection bowl and skirt for cylinder 6. Follow this cylinder to its valves and injection line."
+        },
+        {
+          "id": "block",
+          "name": "Cylinder block & bores",
+          "role": "Guides each piston and locates the upper main shells."
+        },
+        {
+          "id": "crank",
+          "name": "Crankshaft & webs",
+          "role": "Joins six offset crankpins to seven main journals. Throws 1 and 6, 2 and 5, 3 and 4 move in pairs."
+        },
+        {
+          "id": "upper",
+          "name": "Upper main shells",
+          "role": "Grooved halves distribute oil from the block to the main journals."
+        },
+        {
+          "id": "lower",
+          "name": "Lower main shells",
+          "role": "The lower halves carry load into the common bearing cap."
+        },
+        {
+          "id": "thrust",
+          "name": "No. 4 thrust washers",
+          "role": "Limit axial movement on both faces of the fourth main journal."
+        },
+        {
+          "id": "bridge",
+          "name": "Main bearing cap",
+          "role": "One lower casting carries the seven main bearing positions. Keep its orientation with the block."
+        },
+        {
+          "id": "bolts",
+          "name": "Main cap bolts",
+          "role": "Clamp the common cap. Check condition and the applicable tightening procedure independently."
+        },
+        {
+          "id": "rear",
+          "name": "Rear seal retainer",
+          "role": "Supports the crank seal concentric with the rear flange."
+        },
+        {
+          "id": "seal",
+          "name": "Rear crank seal",
+          "role": "Separates engine oil from the bell housing. Check the sealing surface and leak origin."
+        },
+        {
+          "id": "flywheel",
+          "name": "Flywheel · manual",
+          "role": "Stores energy and carries the clutch friction surface on a manual transmission."
+        },
+        {
+          "id": "plate",
+          "name": "Drive plate · automatic",
+          "role": "Connects the crank flange to the torque converter on an automatic transmission."
+        },
+        {
+          "id": "topRing",
+          "name": "First compression rings",
+          "role": "Seal combustion gas at the upper groove. Each ring belongs to its own bore."
+        },
+        {
+          "id": "second",
+          "name": "Second compression rings",
+          "role": "Back up gas sealing and help control oil below the first groove."
+        },
+        {
+          "id": "oilRing",
+          "name": "Oil rings & expanders",
+          "role": "Meter oil on the cylinder wall and return excess through the piston."
+        },
+        {
+          "id": "pin",
+          "name": "Piston pins",
+          "role": "Hollow pins pivot in the rod small ends and transfer combustion load."
+        },
+        {
+          "id": "clips",
+          "name": "Pin snap rings",
+          "role": "Retain each pin axially within its piston bosses."
+        },
+        {
+          "id": "bush",
+          "name": "Small-end bushes",
+          "role": "Support the piston pin in each rod. Compare matched diameters."
+        },
+        {
+          "id": "rod",
+          "name": "Connecting rods",
+          "role": "Link each pin to its crankpin. Keep rods, caps and shells identified by cylinder."
+        },
+        {
+          "id": "bearing",
+          "name": "Big-end shells",
+          "role": "Paired shells run on the corresponding crankpin and receive oil through the crank."
+        },
+        {
+          "id": "cap",
+          "name": "Rod caps",
+          "role": "Complete the big-end bore with the original rod. Maintain orientation."
+        },
+        {
+          "id": "rodBolts",
+          "name": "Rod bolts",
+          "role": "Clamp the split big end. Check for reduced diameter at the specified section."
+        }
+      ]
+    },
+    "timing": {
+      "name": "Timing gears & belt",
+      "scope": "Two linked drives. Follow the crank gear through the idler to the injection pump, then the belt up to the cam. Tooth counts and positions are illustrative. Never time the engine from this model.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-32",
+          "pdfPage": 43
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-42",
+          "pdfPage": 53
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-50",
+          "pdfPage": 61
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-40",
+          "pdfPage": 51
+        }
+      ],
+      "parts": [
+        {
+          "id": "case",
+          "name": "Timing gear case",
+          "role": "Carries the oil pump and supports the front drive components."
+        },
+        {
+          "id": "crankGear",
+          "name": "Crankshaft timing gear",
+          "role": "Transfers crank rotation to the gear idler."
+        },
+        {
+          "id": "key",
+          "name": "Crank gear key",
+          "role": "Indexes the timing gear to the nose of the crank."
+        },
+        {
+          "id": "idler",
+          "name": "Timing idler gear",
+          "role": "Relays crank rotation to the injection pump gear. Check both meshes."
+        },
+        {
+          "id": "shaft",
+          "name": "Idler shaft",
+          "role": "Supports the idler bore on a film of oil."
+        },
+        {
+          "id": "thrust",
+          "name": "Idler thrust plate",
+          "role": "Locates the gear axially on its shaft."
+        },
+        {
+          "id": "pumpGear",
+          "name": "Injection pump drive gear",
+          "role": "Drives the rotary pump and lower timing pulley on the same axis."
+        },
+        {
+          "id": "pumpBearing",
+          "name": "Pump gear bearing",
+          "role": "Supports the injection pump drive gear in the front case."
+        },
+        {
+          "id": "cover",
+          "name": "Timing gear cover",
+          "role": "Separates the oil-wet gear train from the dry belt."
+        },
+        {
+          "id": "frontSeal",
+          "name": "Front crank seal",
+          "role": "Retains oil around the crank nose at the front cover."
+        },
+        {
+          "id": "pumpSeal",
+          "name": "Pump drive seal",
+          "role": "Keeps oil away from the lower belt pulley."
+        },
+        {
+          "id": "lower",
+          "name": "No. 2 timing pulley",
+          "role": "Lower toothed pulley turns with the pump drive. It is separate from the accessory pulley."
+        },
+        {
+          "id": "upper",
+          "name": "No. 1 timing pulley",
+          "role": "Upper timing pulley indexes the camshaft."
+        },
+        {
+          "id": "belt",
+          "name": "Toothed timing belt",
+          "role": "Synchronises the upper cam pulley with the lower pump drive pulley."
+        },
+        {
+          "id": "roller",
+          "name": "Belt idler pulley",
+          "role": "Applies tension to the belt span via the pivot and spring. Check the idler revision against build month."
+        },
+        {
+          "id": "spring",
+          "name": "Idler tension spring",
+          "role": "Establishes tension through the idler mechanism during adjustment."
+        },
+        {
+          "id": "shield",
+          "name": "Belt cover & gasket",
+          "role": "Excludes grit and debris from the dry belt path."
+        },
+        {
+          "id": "damper",
+          "name": "Crank accessory pulley",
+          "role": "Drives the external belts. Verify the pulley configuration before selection."
+        },
+        {
+          "id": "pumpDrive",
+          "name": "Oil pump drive shaft gear",
+          "role": "Separate gear keyed to the crank nose ahead of the crank timing gear."
+        },
+        {
+          "id": "oilGear",
+          "name": "Oil pump gear",
+          "role": "Drives the inner pump rotor through the front case."
+        }
+      ]
+    },
+    "oil": {
+      "name": "Lubrication system",
+      "scope": "Follow the suction path, trochoid pump, cooler and full-flow filter to the main gallery. The 80 Series sump profile and the oil passages are simplified.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-2",
+          "pdfPage": 249
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-8",
+          "pdfPage": 255
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-15",
+          "pdfPage": 262
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-20",
+          "pdfPage": 267
+        }
+      ],
+      "parts": [
+        {
+          "id": "pan",
+          "name": "Oil pan",
+          "role": "Collects gravity return oil below the engine. Confirm the deep section and pickup together."
+        },
+        {
+          "id": "plug",
+          "name": "Drain plug & washer",
+          "role": "Seal the drain opening in the deep sump."
+        },
+        {
+          "id": "pickup",
+          "name": "Strainer & suction pipe",
+          "role": "Screens oil drawn from the deep section of the pan. Verify the pickup revision by build date."
+        },
+        {
+          "id": "gasket",
+          "name": "Pickup flange gasket",
+          "role": "Seals the suction joint against air entry."
+        },
+        {
+          "id": "housing",
+          "name": "Pump body & cover",
+          "role": "Forms the rotor recess in the front timing case."
+        },
+        {
+          "id": "drive",
+          "name": "Drive rotor",
+          "role": "Driven through the oil pump gear pair, the lobed rotor moves the outer rotor."
+        },
+        {
+          "id": "outer",
+          "name": "Driven rotor",
+          "role": "Off-centre internal lobes vary the chamber volume to move oil."
+        },
+        {
+          "id": "relief",
+          "name": "Pump relief plunger",
+          "role": "Diverts excess pump output toward the inlet when pressure rises."
+        },
+        {
+          "id": "spring",
+          "name": "Regulator spring & plug",
+          "role": "Hold the pump plunger closed until pressure overcomes spring force."
+        },
+        {
+          "id": "cooler",
+          "name": "Oil cooler core",
+          "role": "Exchanges heat between engine oil and coolant."
+        },
+        {
+          "id": "cover",
+          "name": "Cooler cover & gasket",
+          "role": "Closes the core recess and supports the filter connection."
+        },
+        {
+          "id": "bypass",
+          "name": "Cooler relief valve",
+          "role": "Provides an alternate oil path at the cooler. Distinguish it from the pump regulator."
+        },
+        {
+          "id": "check",
+          "name": "Cover check valve",
+          "role": "Controls flow at the cooler cover. Keep separate from the piston jet valves."
+        },
+        {
+          "id": "filter",
+          "name": "Spin-on oil filter",
+          "role": "Routes oil through a full-flow paper element."
+        },
+        {
+          "id": "media",
+          "name": "Pleated oil element",
+          "role": "Traps particles before oil enters the main feed."
+        },
+        {
+          "id": "gallery",
+          "name": "Main oil gallery",
+          "role": "Distributes pressurised oil through internal drillings. Routing is schematic."
+        },
+        {
+          "id": "sender",
+          "name": "Oil pressure sender",
+          "role": "Senses pressure at the test port. A warning needs independent pressure confirmation."
+        },
+        {
+          "id": "jetValve",
+          "name": "Oil jet check valves",
+          "role": "Open the piston cooling feeds when gallery pressure permits."
+        },
+        {
+          "id": "jets",
+          "name": "Piston cooling jets",
+          "role": "Six directed jets deliver oil beneath the piston crowns."
+        },
+        {
+          "id": "stick",
+          "name": "Dipstick & guide",
+          "role": "Provide a level reference for the fitted sump and guide configuration."
+        },
+        {
+          "id": "filterValve",
+          "name": "Filter bypass",
+          "role": "Allows flow around obstructed media. Bypassed oil can carry particles to the bearings."
+        }
+      ]
+    },
+    "frontAxle": {
+      "name": "Front axle & differential",
+      "scope": "Beam axle and removable differential carrier. The open two-pinion and locking four-pinion layouts are alternatives. Confirm the actual carrier before comparing parts.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-38",
+          "pdfPage": 288
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-41",
+          "pdfPage": 291
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-42",
+          "pdfPage": 292
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-62",
+          "pdfPage": 312
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-64",
+          "pdfPage": 314
+        }
+      ],
+      "parts": [
+        {
+          "id": "beam",
+          "name": "Front axle housing",
+          "role": "Supports the axle ends and contains differential lubricant. Housing offset is schematic."
+        },
+        {
+          "id": "carrier",
+          "name": "Differential carrier",
+          "role": "Supports the pinion and both case bearings inside the removable third member."
+        },
+        {
+          "id": "flange",
+          "name": "Companion flange",
+          "role": "Transfers front propeller shaft torque to the pinion."
+        },
+        {
+          "id": "seal",
+          "name": "Pinion oil seal & slinger",
+          "role": "Contain gear oil where the companion flange enters the carrier."
+        },
+        {
+          "id": "pinion",
+          "name": "Drive pinion",
+          "role": "Turns the ring gear through a right angle. Keep the matched gear pair together."
+        },
+        {
+          "id": "nose",
+          "name": "Front pinion bearing",
+          "role": "Supports the flange end of the drive pinion."
+        },
+        {
+          "id": "tail",
+          "name": "Rear pinion bearing",
+          "role": "Supports the toothed end near the depth setting washer."
+        },
+        {
+          "id": "spacer",
+          "name": "Pinion bearing spacer",
+          "role": "Separates the two pinion bearing cones and affects preload."
+        },
+        {
+          "id": "ring",
+          "name": "Ring gear",
+          "role": "Bolts to the differential case. Check runout separately from tooth backlash."
+        },
+        {
+          "id": "case",
+          "name": "Differential case",
+          "role": "Carries the internal gears between the side bearings."
+        },
+        {
+          "id": "bearings",
+          "name": "Differential side bearings",
+          "role": "Locate the rotating case laterally relative to the pinion."
+        },
+        {
+          "id": "adjusters",
+          "name": "Side adjusters & locks",
+          "role": "Position the case for backlash and side bearing preload."
+        },
+        {
+          "id": "caps",
+          "name": "Side bearing caps",
+          "role": "Retain the matched carrier bearing positions."
+        },
+        {
+          "id": "sides",
+          "name": "Side gears",
+          "role": "The two splined side gears transmit torque to the inner shafts."
+        },
+        {
+          "id": "spiders",
+          "name": "Pinion gears & cross shaft",
+          "role": "Opposed internal gears allow different wheel speeds."
+        },
+        {
+          "id": "extra",
+          "name": "Additional pinions · locking",
+          "role": "A second pair of case pinions is shown for the four-pinion locking reference."
+        },
+        {
+          "id": "sleeve",
+          "name": "Locking sleeve & fork",
+          "role": "Engage a side with the case on the locking type only."
+        },
+        {
+          "id": "actuator",
+          "name": "Lock actuator & switch",
+          "role": "The motor shifts the fork. The switch reports engagement independently."
+        },
+        {
+          "id": "left",
+          "name": "LH inner shaft",
+          "role": "Transmits drive to the left Birfield joint. Identify from the driver’s seating direction."
+        },
+        {
+          "id": "right",
+          "name": "RH inner shaft",
+          "role": "Transmits drive to the right Birfield joint. Compare actual shaft lengths by side."
+        },
+        {
+          "id": "innerSeals",
+          "name": "Axle housing oil seals",
+          "role": "Keep differential oil out of the greased knuckles at both shaft entries."
+        }
+      ]
+    },
+    "knuckle": {
+      "name": "Steering knuckle & Birfield",
+      "scope": "One representative front corner. Pivot shims and bearing pairs belong to their original side and position. The steering arm arrangement varies by side.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-23",
+          "pdfPage": 273
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-26",
+          "pdfPage": 276
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-27",
+          "pdfPage": 277
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-29",
+          "pdfPage": 279
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-30",
+          "pdfPage": 280
+        }
+      ],
+      "parts": [
+        {
+          "id": "ball",
+          "name": "Axle ball end",
+          "role": "Spherical housing end supports the two pivot bearings. Inspect the wiper track."
+        },
+        {
+          "id": "body",
+          "name": "Steering knuckle",
+          "role": "Pivots around the housing ball and supports the spindle."
+        },
+        {
+          "id": "top",
+          "name": "Upper pivot bearing",
+          "role": "Upper tapered bearing and race carry steering loads."
+        },
+        {
+          "id": "bottom",
+          "name": "Lower pivot bearing",
+          "role": "Lower tapered bearing and race support the knuckle at the arm."
+        },
+        {
+          "id": "cap",
+          "name": "Upper bearing cap",
+          "role": "Locates the upper pivot. Check whether the alternate third arm is fitted."
+        },
+        {
+          "id": "arm",
+          "name": "Lower knuckle arm",
+          "role": "Transfers steering linkage motion into the knuckle."
+        },
+        {
+          "id": "topShim",
+          "name": "Upper adjusting shims",
+          "role": "Index the upper stack by side. The two shim packs jointly determine preload."
+        },
+        {
+          "id": "lowShim",
+          "name": "Lower adjusting shims",
+          "role": "Keep the lower stack separate when checking centring and bearing drag."
+        },
+        {
+          "id": "felt",
+          "name": "Felt dust seal",
+          "role": "Excludes grit from the spherical wiping surface."
+        },
+        {
+          "id": "wiper",
+          "name": "Rubber knuckle seal",
+          "role": "Retains grease around the pivoting housing ball."
+        },
+        {
+          "id": "retainer",
+          "name": "Steel ring & retainers",
+          "role": "Clamp the rubber and felt seals against the back of the knuckle."
+        },
+        {
+          "id": "race",
+          "name": "Birfield inner race",
+          "role": "Splines onto the inner shaft and carries the inner tracks."
+        },
+        {
+          "id": "clips",
+          "name": "Inner shaft snap rings",
+          "role": "Retain the inner shaft at the joint. Distinct from the outer hub snap ring."
+        },
+        {
+          "id": "cage",
+          "name": "Birfield ball cage",
+          "role": "Spaces the six balls as the steering angle changes."
+        },
+        {
+          "id": "balls",
+          "name": "Six Birfield balls",
+          "role": "Transfer torque between opposing tracks through steering articulation."
+        },
+        {
+          "id": "bell",
+          "name": "Outer joint & stub shaft",
+          "role": "Integral bell and outer shaft carry torque out through the spindle."
+        },
+        {
+          "id": "spindle",
+          "name": "Knuckle spindle",
+          "role": "Fixed spindle carries the two wheel bearings around the rotating stub."
+        },
+        {
+          "id": "bush",
+          "name": "Spindle bush",
+          "role": "Supports the stub within the spindle. Bush wear can mimic other wheel-end play."
+        },
+        {
+          "id": "shield",
+          "name": "Dust cover & seal",
+          "role": "Backs the disc and seals around the spindle mounting face."
+        }
+      ]
+    },
+    "hub": {
+      "name": "Front hub & bearings",
+      "scope": "One front wheel end. Compare fixed drive flange and manual free-wheel hub in Variants. Confirm which coupling is present on each corner.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-15",
+          "pdfPage": 265
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-18",
+          "pdfPage": 268
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-20",
+          "pdfPage": 270
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-21",
+          "pdfPage": 271
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-6",
+          "pdfPage": 256
+        }
+      ],
+      "parts": [
+        {
+          "id": "barrel",
+          "name": "Wheel hub body",
+          "role": "Carries wheel studs and both bearing cups. Turns around the fixed spindle."
+        },
+        {
+          "id": "disc",
+          "name": "Front rotor",
+          "role": "Fastens behind the wheel hub and runs between the pads."
+        },
+        {
+          "id": "studs",
+          "name": "Wheel studs",
+          "role": "Secure the wheel to the hub flange."
+        },
+        {
+          "id": "seal",
+          "name": "Inner grease seal",
+          "role": "Retains wheel bearing grease at the back of the hub."
+        },
+        {
+          "id": "inner",
+          "name": "Inner bearing cone",
+          "role": "Inboard tapered rollers support the hub behind the wheel flange."
+        },
+        {
+          "id": "inCup",
+          "name": "Inner bearing cup",
+          "role": "Outer race for the inboard roller set. Inspect for pitting and loose seating."
+        },
+        {
+          "id": "outer",
+          "name": "Outer bearing cone",
+          "role": "Outboard rollers support the hub next to the thrust washer."
+        },
+        {
+          "id": "outCup",
+          "name": "Outer bearing cup",
+          "role": "Opposes the inner cup in the hub bore."
+        },
+        {
+          "id": "washer",
+          "name": "Thrust washer",
+          "role": "Transmits adjusting nut load to the outer cone."
+        },
+        {
+          "id": "adjust",
+          "name": "Bearing adjusting nut",
+          "role": "Sets wheel bearing preload. Check drag again after locking."
+        },
+        {
+          "id": "tab",
+          "name": "Lock washer",
+          "role": "Locks the adjusting nut and locknut once the bearing setting is correct."
+        },
+        {
+          "id": "lock",
+          "name": "Spindle locknut",
+          "role": "Secures the bearing adjustment on the threaded spindle."
+        },
+        {
+          "id": "flange",
+          "name": "Fixed drive flange",
+          "role": "Continuously couples the splined outer axle shaft to the hub when fitted."
+        },
+        {
+          "id": "clutch",
+          "name": "Free-wheel clutch & body",
+          "role": "Manual hub alternative with a sliding coupling between shaft and wheel."
+        },
+        {
+          "id": "dial",
+          "name": "Free-wheel selector",
+          "role": "Selects the free or locked position on a manual hub. Independent of differential lock."
+        },
+        {
+          "id": "cone",
+          "name": "Cone washers & fasteners",
+          "role": "Centre and secure the fitted outer coupling on its studs."
+        },
+        {
+          "id": "snap",
+          "name": "Outer shaft snap ring",
+          "role": "Locates the outer shaft at the fitted coupling."
+        },
+        {
+          "id": "cap",
+          "name": "Flange dust cap",
+          "role": "Covers the outer shaft end on the fixed flange version."
         }
       ]
     },

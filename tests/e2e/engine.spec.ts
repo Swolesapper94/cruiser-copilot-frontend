@@ -127,4 +127,43 @@ test("shows owner-only page links and drops reference rows on mismatch", async (
   await dialog.getByRole("button", { name: "Done" }).click();
   await expect(dialog.getByText("Synthetic gap")).toHaveCount(0);
   await expect(dialog.getByText(/Values withheld/)).toBeVisible();
+
+  // Drive the other private manual through the same simulated account.
+  await page.route("**/api/garage/reference/hubDrag", (route) =>
+    route.fulfill({
+      json: {
+        rows: [
+          {
+            check: "hubDrag",
+            kind: "range",
+            id: "demo-drag",
+            values: [1, 2],
+            quantity: "Synthetic bearing drag",
+            unit: "test",
+            sources: ["SA-20"],
+            condition: "Synthetic baseline",
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/?assembly=hub&component=adjust");
+  await map
+    .getByRole("button", { name: /Wheel bearing starting force.*SA-20/ })
+    .click();
+  const axle = page.getByRole("dialog", { name: "Front axle diagnostics" });
+  await expect(axle.getByText("Synthetic bearing drag")).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(axle.getByRole("link", { name: /SA-20/ })).toHaveAttribute(
+    "href",
+    "/api/garage/files/chassis#page=270",
+  );
+  await axle.getByRole("button", { name: "Variants" }).click();
+  await axle
+    .getByRole("combobox", { name: "Chassis", exact: true })
+    .selectOption("2");
+  await axle.getByRole("button", { name: "Done" }).click();
+  await expect(axle.getByText("Synthetic bearing drag")).toHaveCount(0);
+  await expect(axle.getByText(/Values withheld/)).toBeVisible();
 });

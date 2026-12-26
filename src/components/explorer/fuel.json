@@ -1,5 +1,18 @@
 {
   "referenceChecks": [
+    "rodFit",
+    "mainFit",
+    "endFloat",
+    "smallEnd",
+    "runout",
+    "mesh",
+    "idlerFit",
+    "oilPressure",
+    "rotorFit",
+    "pivotDrag",
+    "hubDrag",
+    "ringMesh",
+    "pinionDrag",
     "lash",
     "stem",
     "springLoad",
@@ -21,6 +34,9 @@
   "status": "reference-only",
   "vehicleMatched": false,
   "settings": {
+    "drive": "Engine workshop only. Isolate starting power. If timing is suspect, do not crank or turn the cam and crank independently. Use the applicable factory procedure and marks.",
+    "lube": "Stop safely and switch off for oil pressure loss or knocking. Arrange recovery. A specialist must establish safe oil supply before running any test.",
+    "axle": "Workshop only. Do not drive with unsafe play, steering or braking. Chock and support on rated stands. Never work under a jack alone. Verify locking hardware and preload before service.",
     "machine": "Engine workshop. Keep parts indexed by position. Verify timing and use the specified fixtures before disturbing the camshaft or compressed valve springs.",
     "turbo": "Diesel specialist. Let the turbo cool and isolate the engine. Keep debris clear of open ports. Do not spin the rotor with compressed air.",
     "boost": "Specialist test only. Use the applicable workshop procedure and a regulated gauge. Never reproduce a high-speed test on the road or adjust the wastegate rod.",
@@ -32,6 +48,12 @@
     "clean": "Clean diesel workshop. Keep each needle with its own body and keep each stack identified by cylinder. Protect lapped faces."
   },
   "symptoms": {
+    "pressure": "Oil pressure warning",
+    "turns": "Click or bind on turns",
+    "play": "Wheel or steering play",
+    "whine": "Axle whine",
+    "grease": "Axle oil or grease leak",
+    "engagement": "Front drive engagement",
     "heat": "Overheating",
     "loss": "Coolant loss",
     "warm": "Slow warm-up",
@@ -52,6 +74,14 @@
     "fill": "Difficult filling"
   },
   "options": {
+    "carrier": [
+      "Two-pinion open",
+      "Four-pinion locking"
+    ],
+    "coupling": [
+      "Fixed drive flange",
+      "Manual free-wheel hub"
+    ],
     "model": [
       "HDJ81V-RNMEX",
       "HDJ81V-RNPEX",
@@ -110,6 +140,25 @@
     ]
   },
   "optionalParts": {
+    "transmission:0": [
+      "bottom.flywheel"
+    ],
+    "transmission:1": [
+      "bottom.plate"
+    ],
+    "carrier:1": [
+      "frontAxle.extra",
+      "frontAxle.sleeve",
+      "frontAxle.actuator"
+    ],
+    "coupling:0": [
+      "hub.flange",
+      "hub.cap"
+    ],
+    "coupling:1": [
+      "hub.clutch",
+      "hub.dial"
+    ],
     "tanks:1": [
       "tank.sub",
       "tank.subBands",
@@ -130,6 +179,789 @@
     ]
   },
   "checks": {
+    "bore": {
+      "name": "Bore and piston fit",
+      "setting": "machine",
+      "tool": "Bore gauge and outside micrometer",
+      "observe": "Record both axes and all specified heights by cylinder. Use the 1HD-T skirt datum perpendicular to the pin, then compare the matched bore and skirt.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-93",
+          "pdfPage": 104
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-94",
+          "pdfPage": 105
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-97",
+          "pdfPage": 108
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-98",
+          "pdfPage": 109
+        }
+      ],
+      "requires": []
+    },
+    "rings": {
+      "name": "Ring groove and end gaps",
+      "setting": "machine",
+      "tool": "Feeler gauges and corresponding bore",
+      "observe": "Keep the first, second and oil ring separate. Check groove fit and each ring squared at the specified depth. Recheck bore wear before blaming the ring.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-98",
+          "pdfPage": 109
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-99",
+          "pdfPage": 110
+        }
+      ],
+      "requires": []
+    },
+    "smallEnd": {
+      "name": "Pin and small-end bush fit",
+      "setting": "machine",
+      "tool": "Bore gauge and micrometer",
+      "observe": "Compare the fitted pin with its own bush. Inspect the boss and both retainer grooves. Keep each assembly identified by cylinder.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-100",
+          "pdfPage": 111
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-102",
+          "pdfPage": 113
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-106",
+          "pdfPage": 117
+        }
+      ],
+      "requires": []
+    },
+    "rodFit": {
+      "name": "Connecting rod bearing clearance",
+      "setting": "machine",
+      "tool": "Clearance strip and micrometer",
+      "observe": "Distinguish rod side play from crankpin oil clearance. Verify cap pairing, bolt neck and journal grade. Never rotate the shaft during a strip measurement.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-87",
+          "pdfPage": 98
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-86",
+          "pdfPage": 97
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-100",
+          "pdfPage": 111
+        }
+      ],
+      "requires": []
+    },
+    "mainFit": {
+      "name": "Main bearing clearance",
+      "setting": "machine",
+      "tool": "Calibrated strip and journal record",
+      "observe": "Compare each main in its original position with the correct grade and journal size. Keep standard and reground journals separate. Do not rotate against the strip.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-91",
+          "pdfPage": 102
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-90",
+          "pdfPage": 101
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-109",
+          "pdfPage": 120
+        }
+      ],
+      "requires": []
+    },
+    "endFloat": {
+      "name": "Crankshaft end float",
+      "setting": "machine",
+      "tool": "Dial indicator",
+      "observe": "Measure axial movement independently of journal wear. Inspect both thrust faces at main No. 4 and check the thrust washer seating.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-89",
+          "pdfPage": 100
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-109",
+          "pdfPage": 120
+        }
+      ],
+      "requires": []
+    },
+    "runout": {
+      "name": "Crankshaft runout and journals",
+      "setting": "machine",
+      "tool": "V-blocks, dial indicator and micrometer",
+      "observe": "Check the centre journal for runout. Measure the mains and crankpins for taper and ovality separately. Confirm whether the crank has been reground.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-104",
+          "pdfPage": 115
+        }
+      ],
+      "requires": []
+    },
+    "rearFace": {
+      "name": "Rear flange and seal inspection",
+      "setting": "machine",
+      "tool": "Leak trace and gearbox identification",
+      "observe": "Trace oil to the crank seal, retainer joint or sump. Confirm the installed gearbox and rear plate arrangement before ordering parts.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-84",
+          "pdfPage": 95
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-85",
+          "pdfPage": 96
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-105",
+          "pdfPage": 116
+        }
+      ],
+      "requires": []
+    },
+    "beltWear": {
+      "name": "Belt teeth and edge inspection",
+      "setting": "drive",
+      "tool": "Inspection lamp",
+      "observe": "Distinguish tooth damage from edge fraying. Inspect the cover seal, oil contamination, pulley alignment and debris. Verify the idler revision against build date.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-36",
+          "pdfPage": 47
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-37",
+          "pdfPage": 48
+        }
+      ],
+      "requires": []
+    },
+    "beltPhase": {
+      "name": "Cam and pump pulley phasing",
+      "setting": "drive",
+      "tool": "Factory timing marks and exact procedure",
+      "observe": "Verify crank and both pulley references at the prescribed position using the manual. If marks disagree, stop and resolve the drive timing before checking injection timing.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-40",
+          "pdfPage": 51
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-39",
+          "pdfPage": 50
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-33",
+          "pdfPage": 44
+        }
+      ],
+      "requires": []
+    },
+    "tensioner": {
+      "name": "Belt roller and spring inspection",
+      "setting": "drive",
+      "tool": "Roller inspection and spring gauge",
+      "observe": "Check roller smoothness and pivot travel separately from spring condition. Check free length against the applicable revision. Confirm the force units in the correct supplement.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-37",
+          "pdfPage": 48
+        }
+      ],
+      "requires": []
+    },
+    "mesh": {
+      "name": "Timing gear backlash",
+      "setting": "drive",
+      "tool": "Dial indicator",
+      "observe": "Record each gear mesh separately. Compare crank to idler, idler to injection pump and the separate oil pump pair. Inspect the pump gear bearing and check the gear marks in the manual.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-47",
+          "pdfPage": 58
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-46",
+          "pdfPage": 57
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-50",
+          "pdfPage": 61
+        }
+      ],
+      "requires": []
+    },
+    "idlerFit": {
+      "name": "Idler shaft and thrust clearance",
+      "setting": "drive",
+      "tool": "Bore gauge, micrometer and feeler gauge",
+      "observe": "Subtract shaft diameter from idler bore for radial running clearance. Check movement against the thrust plate separately.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-46",
+          "pdfPage": 57
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-44",
+          "pdfPage": 55
+        }
+      ],
+      "requires": []
+    },
+    "frontOil": {
+      "name": "Front drive leak trace",
+      "setting": "drive",
+      "tool": "Dry inspection and seal track check",
+      "observe": "Distinguish crank nose, pump drive seal and cover joint leakage. Inspect the dry belt compartment for oil before any restart.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-49",
+          "pdfPage": 60
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-42",
+          "pdfPage": 53
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-36",
+          "pdfPage": 47
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-48",
+          "pdfPage": 59
+        }
+      ],
+      "requires": []
+    },
+    "oilFeed": {
+      "name": "Oil level and suction path",
+      "setting": "lube",
+      "tool": "Dipstick and pickup inspection",
+      "observe": "Verify oil condition and level with the correct pan and dipstick. Inspect the screen, pipe, flange gasket and pan clearance. Confirm pickup revision before replacement.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-5",
+          "pdfPage": 252
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-8",
+          "pdfPage": 255
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-14",
+          "pdfPage": 261
+        }
+      ],
+      "requires": []
+    },
+    "oilPressure": {
+      "name": "Engine oil pressure",
+      "setting": "lube",
+      "tool": "Calibrated mechanical pressure gauge",
+      "observe": "Compare gauge pressure at the sender port with the instrument indication. Use the specified warm conditions only after safe oil supply is established. Record speed and oil temperature.",
+      "caution": "Stop the engine immediately for a pressure warning or bearing knock. Do not run it to warm up with suspected starvation.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-5",
+          "pdfPage": 252
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-4",
+          "pdfPage": 251
+        }
+      ],
+      "requires": []
+    },
+    "rotorFit": {
+      "name": "Oil pump rotor clearances",
+      "setting": "lube",
+      "tool": "Straightedge and feeler gauges",
+      "observe": "Measure outer rotor to body, axial side clearance and lobe tip clearance separately. Inspect both rotors and the case for scoring.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-11",
+          "pdfPage": 258
+        }
+      ],
+      "requires": []
+    },
+    "regulator": {
+      "name": "Pump relief valve travel",
+      "setting": "lube",
+      "tool": "Clean valve and matched bore",
+      "observe": "Check the lubricated plunger for free travel in its own bore. Inspect the spring and seat. Keep the cooler and filter valves separate.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-11",
+          "pdfPage": 258
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-12",
+          "pdfPage": 259
+        }
+      ],
+      "requires": []
+    },
+    "coolerFlow": {
+      "name": "Cooler and cover valves",
+      "setting": "lube",
+      "tool": "Core and valve inspection",
+      "observe": "Inspect the core for obstruction and damage. Check the cooler relief and cover check valve independently. Locate contamination on the coolant or oil side.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-17",
+          "pdfPage": 264
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-15",
+          "pdfPage": 262
+        }
+      ],
+      "requires": []
+    },
+    "oilElement": {
+      "name": "Full-flow filter and bypass",
+      "setting": "lube",
+      "tool": "Filter application and debris inspection",
+      "observe": "Confirm the correct spin-on filter, sealing ring and mounting face. Look for metallic particles and restriction. A bypass path can maintain flow with reduced filtration.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-3",
+          "pdfPage": 250
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-7",
+          "pdfPage": 254
+        }
+      ],
+      "requires": []
+    },
+    "jetFlow": {
+      "name": "Piston oil jets and check valves",
+      "setting": "lube",
+      "tool": "Clean inspection bench",
+      "observe": "Check all six jet passages and their check valves for obstruction, distortion and movement. Keep each nozzle identified by bore.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-21",
+          "pdfPage": 268
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "LU-20",
+          "pdfPage": 267
+        }
+      ],
+      "requires": []
+    },
+    "ringMesh": {
+      "name": "Ring gear runout and backlash",
+      "setting": "axle",
+      "tool": "Dial indicator and contact pattern",
+      "observe": "Record runout separately from backlash at multiple positions around the ring. Compare drive and coast contact patterns before assigning a gear fault.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-42",
+          "pdfPage": 292
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-56",
+          "pdfPage": 306
+        }
+      ],
+      "requires": []
+    },
+    "pinionDrag": {
+      "name": "Pinion and total starting torque",
+      "setting": "axle",
+      "tool": "Low-range torque meter",
+      "observe": "Separate pinion starting torque within backlash from the total assembly reading. The manual gives an increment for the total. New-bearing setup uses a different procedure.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-42",
+          "pdfPage": 292
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-43",
+          "pdfPage": 293
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-54",
+          "pdfPage": 304
+        }
+      ],
+      "requires": []
+    },
+    "sidePlay": {
+      "name": "Side gear backlash · two pinions",
+      "setting": "axle",
+      "tool": "Indicator and identified open case",
+      "observe": "Check side gear clearance with a pinion held against its case. Confirm the two-pinion carrier before interpreting this measurement.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-43",
+          "pdfPage": 293
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-62",
+          "pdfPage": 312
+        }
+      ],
+      "requires": [
+        "carrier:0"
+      ]
+    },
+    "lockTravel": {
+      "name": "Differential lock sleeve travel",
+      "setting": "axle",
+      "tool": "Fork and sleeve position check",
+      "observe": "On the locking carrier compare the sleeve positions for free and locked. Check actuator, fork and switch indication independently. Keep the front wheel hubs separate.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-60",
+          "pdfPage": 310
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-61",
+          "pdfPage": 311
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-64",
+          "pdfPage": 314
+        }
+      ],
+      "requires": [
+        "carrier:1"
+      ]
+    },
+    "axleSeal": {
+      "name": "Axle shaft oil seal inspection",
+      "setting": "axle",
+      "tool": "Lubricant trace and shaft land inspection",
+      "observe": "Identify gear oil at the inner shaft and inspect the seal land and housing. Compare with knuckle grease and wheel bearing grease before locating the leak.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-29",
+          "pdfPage": 279
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-23",
+          "pdfPage": 273
+        }
+      ],
+      "requires": []
+    },
+    "noseSeal": {
+      "name": "Companion flange leak trace",
+      "setting": "axle",
+      "tool": "Flange surface inspection",
+      "observe": "Trace seepage to the flange seal or carrier joint. Check the flange track and pinion play before disturbing the nut. Preserve the specified preload procedure.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-34",
+          "pdfPage": 284
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-36",
+          "pdfPage": 286
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-42",
+          "pdfPage": 292
+        }
+      ],
+      "requires": []
+    },
+    "birfield": {
+      "name": "Birfield joint wear",
+      "setting": "axle",
+      "tool": "Clean joint and indexed parts",
+      "observe": "Inspect the outer tracks, six balls, cage windows, inner race and splines together. Verify inner shaft retention. Keep each joint together and marked by side.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-27",
+          "pdfPage": 277
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-26",
+          "pdfPage": 276
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-28",
+          "pdfPage": 278
+        }
+      ],
+      "requires": []
+    },
+    "pivotDrag": {
+      "name": "Steering knuckle preload",
+      "setting": "axle",
+      "tool": "Spring gauge at the specified steering arm point",
+      "observe": "Measure knuckle starting force at the manual assembly stage before the tie rod and seal retainer are attached. Track upper and lower shims separately by side.",
+      "caution": "Wheel bearing starting force uses a different attachment and baseline.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-30",
+          "pdfPage": 280
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-31",
+          "pdfPage": 281
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-25",
+          "pdfPage": 275
+        }
+      ],
+      "requires": []
+    },
+    "swivelSeal": {
+      "name": "Knuckle wiper and ball surface",
+      "setting": "axle",
+      "tool": "Clean surface inspection",
+      "observe": "Check the ball for scoring and rust. Inspect the felt, rubber lip, steel ring and retainer seating. Look for gear oil migration behind the seal set.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-29",
+          "pdfPage": 279
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-31",
+          "pdfPage": 281
+        }
+      ],
+      "requires": []
+    },
+    "spindleFit": {
+      "name": "Spindle bush and bearing races",
+      "setting": "axle",
+      "tool": "Clean spindle, bush and races",
+      "observe": "Inspect the bush and stub running surface. Compare play at the shaft with movement of the hub on its bearings and the whole knuckle on its pivots.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-26",
+          "pdfPage": 276
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-18",
+          "pdfPage": 268
+        }
+      ],
+      "requires": []
+    },
+    "hubDrag": {
+      "name": "Wheel bearing starting force",
+      "setting": "axle",
+      "tool": "Spring gauge at the wheel stud",
+      "observe": "Record frictional drag separately. Compare only the increment over that baseline, then repeat the measurement with the locknut secured.",
+      "caution": "Do not apply this increment as an absolute knuckle preload or a tightening torque.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-20",
+          "pdfPage": 270
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-21",
+          "pdfPage": 271
+        }
+      ],
+      "requires": []
+    },
+    "hubRace": {
+      "name": "Hub cones, cups and seal",
+      "setting": "axle",
+      "tool": "Clean bearing and hub inspection",
+      "observe": "Inspect each cone with its cup for pits, discolouration and roughness. Check the inner seal, stud seating and disc attachment. Isolate brake drag from bearing roughness.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-18",
+          "pdfPage": 268
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-19",
+          "pdfPage": 269
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-15",
+          "pdfPage": 265
+        }
+      ],
+      "requires": []
+    },
+    "fixedDrive": {
+      "name": "Fixed flange retention",
+      "setting": "axle",
+      "tool": "Flange and shaft-end inspection",
+      "observe": "Check spline condition, cone washers, outer snap ring seating and cap on a fixed flange hub.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-21",
+          "pdfPage": 271
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-22",
+          "pdfPage": 272
+        }
+      ],
+      "requires": [
+        "coupling:0"
+      ]
+    },
+    "freeDrive": {
+      "name": "Manual hub clutch movement",
+      "setting": "axle",
+      "tool": "Detached hub inspection",
+      "observe": "Check selector movement separately from clutch sliding and engagement. Verify body, seals and shaft retention against the free-wheel illustration.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-9",
+          "pdfPage": 259
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-13",
+          "pdfPage": 263
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-14",
+          "pdfPage": 264
+        }
+      ],
+      "requires": [
+        "coupling:1"
+      ]
+    },
     "lash": {
       "name": "Cold valve clearance",
       "setting": "machine",
@@ -3202,6 +4034,845 @@
       "supports": "An abnormal bearing, pump leak or slipping drive warrants closer inspection.",
       "alternative": "A thermostat fault or retarded injection timing can also raise temperature.",
       "pumpModes": []
+    },
+    {
+      "id": "bore-scuff",
+      "name": "Bore or piston skirt wear",
+      "parts": [
+        "bottom.block",
+        "bottom.piston1",
+        "bottom.piston2",
+        "bottom.piston3",
+        "bottom.piston4",
+        "bottom.piston5",
+        "bottom.piston6",
+        "engine.pistons",
+        "engine.block"
+      ],
+      "observations": [
+        "oil",
+        "noise",
+        "smoke",
+        "idle"
+      ],
+      "direct": [
+        "bore",
+        "compression"
+      ],
+      "alternatives": [
+        "rings",
+        "jetFlow"
+      ],
+      "supports": "Scoring and excessive matched clearance localise skirt wear.",
+      "alternative": "Poor ring sealing or a restricted cooling jet can produce similar damage.",
+      "pumpModes": []
+    },
+    {
+      "id": "piston-rings",
+      "name": "Ring leakage or oil control loss",
+      "parts": [
+        "bottom.topRing",
+        "bottom.second",
+        "bottom.oilRing",
+        "bottom.piston1",
+        "bottom.piston2",
+        "bottom.piston3",
+        "bottom.piston4",
+        "bottom.piston5",
+        "bottom.piston6"
+      ],
+      "observations": [
+        "oil",
+        "smoke",
+        "start"
+      ],
+      "direct": [
+        "rings"
+      ],
+      "alternatives": [
+        "bore",
+        "compression",
+        "lash"
+      ],
+      "supports": "Large end gaps or groove clearance support a ring fault.",
+      "alternative": "Valve leakage also reduces compression. Check the bore separately.",
+      "pumpModes": []
+    },
+    {
+      "id": "wrist-pin",
+      "name": "Piston pin or bush wear",
+      "parts": [
+        "bottom.pin",
+        "bottom.clips",
+        "bottom.bush",
+        "bottom.rod"
+      ],
+      "observations": [
+        "noise",
+        "service"
+      ],
+      "direct": [
+        "smallEnd"
+      ],
+      "alternatives": [
+        "rodFit"
+      ],
+      "supports": "Loose matched pin fit or damaged retaining grooves support small-end wear.",
+      "alternative": "Check crankpin clearance for a deeper knock.",
+      "pumpModes": []
+    },
+    {
+      "id": "rod-knock",
+      "name": "Big-end bearing distress",
+      "parts": [
+        "bottom.rod",
+        "bottom.cap",
+        "bottom.bearing",
+        "bottom.rodBolts",
+        "bottom.crank"
+      ],
+      "observations": [
+        "noise",
+        "pressure"
+      ],
+      "direct": [
+        "rodFit"
+      ],
+      "alternatives": [
+        "oilPressure",
+        "runout"
+      ],
+      "supports": "Crankpin scoring or abnormal bearing clearance supports a big-end fault.",
+      "alternative": "Oil starvation can damage multiple journals.",
+      "pumpModes": []
+    },
+    {
+      "id": "main-wear",
+      "name": "Main bearing wear or journal distortion",
+      "parts": [
+        "bottom.crank",
+        "bottom.upper",
+        "bottom.lower",
+        "bottom.bridge",
+        "bottom.bolts",
+        "bottom.block",
+        "engine.crank"
+      ],
+      "observations": [
+        "pressure",
+        "noise"
+      ],
+      "direct": [
+        "mainFit",
+        "runout"
+      ],
+      "alternatives": [
+        "rodFit",
+        "oilPressure"
+      ],
+      "supports": "Main shell damage and journal measurements identify the affected station.",
+      "alternative": "Low supply pressure may precede bearing wear.",
+      "pumpModes": []
+    },
+    {
+      "id": "thrust-wear",
+      "name": "Excess crank end float",
+      "parts": [
+        "bottom.thrust",
+        "bottom.crank",
+        "bottom.bridge"
+      ],
+      "observations": [
+        "noise",
+        "service"
+      ],
+      "direct": [
+        "endFloat"
+      ],
+      "alternatives": [
+        "mainFit"
+      ],
+      "supports": "Excess axial travel points to the thrust faces.",
+      "alternative": "Radial bearing clearance requires a different measurement.",
+      "pumpModes": []
+    },
+    {
+      "id": "rear-leak",
+      "name": "Rear flange area oil leak",
+      "parts": [
+        "bottom.seal",
+        "bottom.rear",
+        "bottom.flywheel",
+        "bottom.plate"
+      ],
+      "observations": [
+        "oil",
+        "service"
+      ],
+      "direct": [
+        "rearFace"
+      ],
+      "alternatives": [
+        "oilFeed"
+      ],
+      "supports": "A trace at the rear seal track supports seal leakage.",
+      "alternative": "Pan joint oil can travel along the same edge.",
+      "pumpModes": []
+    },
+    {
+      "id": "belt-shift",
+      "name": "Cam belt wear or lost phase",
+      "parts": [
+        "timing.lower",
+        "timing.upper",
+        "timing.belt",
+        "timing.shield",
+        "valvetrain.cam"
+      ],
+      "observations": [
+        "start",
+        "stop",
+        "power",
+        "service"
+      ],
+      "direct": [
+        "beltPhase",
+        "beltWear"
+      ],
+      "alternatives": [
+        "mesh",
+        "timing"
+      ],
+      "supports": "A damaged belt or inconsistent pulley marks supports a phase error.",
+      "alternative": "Correct belt marks alone cannot confirm pump calibration.",
+      "pumpModes": []
+    },
+    {
+      "id": "belt-tension",
+      "name": "Belt idler binding or spring fatigue",
+      "parts": [
+        "timing.spring",
+        "timing.roller",
+        "timing.belt"
+      ],
+      "observations": [
+        "noise",
+        "service"
+      ],
+      "direct": [
+        "tensioner"
+      ],
+      "alternatives": [
+        "beltWear",
+        "mesh"
+      ],
+      "supports": "A rough roller or damaged spring supports poor belt control.",
+      "alternative": "Gear play can also produce front-end noise.",
+      "pumpModes": []
+    },
+    {
+      "id": "gear-drive",
+      "name": "Timing gear or pump bearing wear",
+      "parts": [
+        "timing.crankGear",
+        "timing.pumpDrive",
+        "timing.oilGear",
+        "timing.key",
+        "timing.pumpGear",
+        "timing.pumpBearing",
+        "timing.idler",
+        "pump.shaft"
+      ],
+      "observations": [
+        "noise",
+        "service",
+        "start"
+      ],
+      "direct": [
+        "mesh"
+      ],
+      "alternatives": [
+        "idlerFit",
+        "timing"
+      ],
+      "supports": "Backlash outside limits or a rough drive bearing supports gear train wear.",
+      "alternative": "Check idler support before attributing wear to gear teeth.",
+      "pumpModes": []
+    },
+    {
+      "id": "idler-play",
+      "name": "Idler shaft wear or end play",
+      "parts": [
+        "timing.idler",
+        "timing.shaft",
+        "timing.thrust"
+      ],
+      "observations": [
+        "noise",
+        "pressure"
+      ],
+      "direct": [
+        "idlerFit"
+      ],
+      "alternatives": [
+        "mesh",
+        "oilPressure"
+      ],
+      "supports": "Excess bore clearance or axial travel identifies the worn interface.",
+      "alternative": "Tooth clearance and bearing noise need separate checks.",
+      "pumpModes": []
+    },
+    {
+      "id": "front-seep",
+      "name": "Timing case or shaft seal leak",
+      "parts": [
+        "timing.frontSeal",
+        "timing.pumpSeal",
+        "timing.cover",
+        "timing.case",
+        "timing.damper",
+        "engine.pulley"
+      ],
+      "observations": [
+        "oil",
+        "service"
+      ],
+      "direct": [
+        "frontOil"
+      ],
+      "alternatives": [
+        "beltWear"
+      ],
+      "supports": "Oil at one shaft land points to a local seal issue.",
+      "alternative": "Check joints above the leak and inspect for belt contamination.",
+      "pumpModes": []
+    },
+    {
+      "id": "pickup-loss",
+      "name": "Low level or restricted pickup",
+      "parts": [
+        "oil.pan",
+        "oil.plug",
+        "oil.pickup",
+        "oil.gasket",
+        "oil.stick",
+        "engine.sump"
+      ],
+      "observations": [
+        "oil",
+        "pressure"
+      ],
+      "direct": [
+        "oilFeed"
+      ],
+      "alternatives": [
+        "oilPressure"
+      ],
+      "supports": "A damaged pickup, leaking flange or clogged screen can interrupt supply.",
+      "alternative": "A normal level does not rule out aeration or pump wear.",
+      "pumpModes": []
+    },
+    {
+      "id": "oil-indication",
+      "name": "Low gallery pressure or indication error",
+      "parts": [
+        "oil.gallery",
+        "oil.sender"
+      ],
+      "observations": [
+        "pressure",
+        "lamp",
+        "noise"
+      ],
+      "direct": [
+        "oilPressure"
+      ],
+      "alternatives": [
+        "oilFeed",
+        "mainFit"
+      ],
+      "supports": "A gauge reading below the applicable limit supports a supply fault.",
+      "alternative": "Normal mechanical pressure directs attention to the sender or circuit.",
+      "pumpModes": []
+    },
+    {
+      "id": "rotor-wear",
+      "name": "Pump rotor or case wear",
+      "parts": [
+        "oil.drive",
+        "oil.outer",
+        "oil.housing"
+      ],
+      "observations": [
+        "pressure",
+        "noise"
+      ],
+      "direct": [
+        "rotorFit"
+      ],
+      "alternatives": [
+        "regulator",
+        "oilFeed"
+      ],
+      "supports": "Worn rotor surfaces and high clearances support internal leakage.",
+      "alternative": "A stuck relief valve can also bleed pressure.",
+      "pumpModes": []
+    },
+    {
+      "id": "pressure-regulator",
+      "name": "Sticking pump regulator",
+      "parts": [
+        "oil.relief",
+        "oil.spring",
+        "oil.housing"
+      ],
+      "observations": [
+        "pressure",
+        "oil"
+      ],
+      "direct": [
+        "regulator"
+      ],
+      "alternatives": [
+        "rotorFit",
+        "oilPressure"
+      ],
+      "supports": "A binding plunger can prevent pressure regulation.",
+      "alternative": "Main bearing leakage can also lower pressure.",
+      "pumpModes": []
+    },
+    {
+      "id": "oil-cooler",
+      "name": "Cooler restriction or stuck cover valve",
+      "parts": [
+        "oil.cover",
+        "oil.cooler",
+        "oil.bypass",
+        "oil.check"
+      ],
+      "observations": [
+        "pressure",
+        "heat",
+        "loss",
+        "oil"
+      ],
+      "direct": [
+        "coolerFlow"
+      ],
+      "alternatives": [
+        "oilElement",
+        "coolantLoss"
+      ],
+      "supports": "Core damage or a sticking valve localises a cooler fault.",
+      "alternative": "Cross-contamination also warrants an independent head sealing check.",
+      "pumpModes": []
+    },
+    {
+      "id": "filter-bypass",
+      "name": "Filter restriction or bypass flow",
+      "parts": [
+        "oil.filter",
+        "oil.media",
+        "oil.filterValve"
+      ],
+      "observations": [
+        "pressure",
+        "oil",
+        "service"
+      ],
+      "direct": [
+        "oilElement"
+      ],
+      "alternatives": [
+        "oilPressure",
+        "coolerFlow"
+      ],
+      "supports": "Debris or restricted media supports a filter issue.",
+      "alternative": "Normal gallery pressure does not establish filtration quality.",
+      "pumpModes": []
+    },
+    {
+      "id": "jet-restriction",
+      "name": "Restricted piston cooling jet",
+      "parts": [
+        "oil.jetValve",
+        "oil.jets"
+      ],
+      "observations": [
+        "noise",
+        "heat",
+        "oil"
+      ],
+      "direct": [
+        "jetFlow"
+      ],
+      "alternatives": [
+        "bore",
+        "oilPressure"
+      ],
+      "supports": "A blocked jet can localise crown heating to one cylinder.",
+      "alternative": "Multiple affected cylinders warrant a common supply check.",
+      "pumpModes": []
+    },
+    {
+      "id": "final-drive",
+      "name": "Ring gear alignment or tooth wear",
+      "parts": [
+        "frontAxle.beam",
+        "frontAxle.carrier",
+        "frontAxle.ring",
+        "frontAxle.case",
+        "frontAxle.bearings",
+        "frontAxle.adjusters",
+        "frontAxle.caps"
+      ],
+      "observations": [
+        "whine",
+        "noise"
+      ],
+      "direct": [
+        "ringMesh"
+      ],
+      "alternatives": [
+        "pinionDrag"
+      ],
+      "supports": "Variable backlash or uneven tooth contact supports alignment error.",
+      "alternative": "A worn pinion bearing can change the tooth pattern.",
+      "pumpModes": []
+    },
+    {
+      "id": "pinion-drag",
+      "name": "Pinion bearing wear or lost preload",
+      "parts": [
+        "frontAxle.pinion",
+        "frontAxle.nose",
+        "frontAxle.tail",
+        "frontAxle.spacer",
+        "frontAxle.flange",
+        "frontAxle.bearings"
+      ],
+      "observations": [
+        "whine",
+        "noise",
+        "service"
+      ],
+      "direct": [
+        "pinionDrag"
+      ],
+      "alternatives": [
+        "ringMesh",
+        "noseSeal"
+      ],
+      "supports": "Abnormal starting torque and rough bearings support a support fault.",
+      "alternative": "Compare the complete carrier reading to isolate side bearing drag.",
+      "pumpModes": []
+    },
+    {
+      "id": "side-wear",
+      "name": "Open differential side gear play",
+      "parts": [
+        "frontAxle.sides",
+        "frontAxle.spiders",
+        "frontAxle.case"
+      ],
+      "observations": [
+        "noise",
+        "service"
+      ],
+      "direct": [
+        "sidePlay"
+      ],
+      "alternatives": [
+        "ringMesh",
+        "birfield"
+      ],
+      "supports": "Excess side gear play can produce a reversal clunk.",
+      "alternative": "A worn axle spline can mimic differential lash.",
+      "pumpModes": []
+    },
+    {
+      "id": "lock-binding",
+      "name": "Lock sleeve or engagement fault",
+      "parts": [
+        "frontAxle.sleeve",
+        "frontAxle.actuator",
+        "frontAxle.extra",
+        "frontAxle.sides",
+        "frontAxle.spiders",
+        "frontAxle.case"
+      ],
+      "observations": [
+        "engagement",
+        "service"
+      ],
+      "direct": [
+        "lockTravel"
+      ],
+      "alternatives": [
+        "ringMesh"
+      ],
+      "supports": "Incomplete sleeve movement supports an engagement fault.",
+      "alternative": "A switch fault can give a false indication.",
+      "pumpModes": []
+    },
+    {
+      "id": "shaft-leak",
+      "name": "Axle oil entering the knuckle",
+      "parts": [
+        "frontAxle.innerSeals",
+        "frontAxle.beam",
+        "frontAxle.left",
+        "frontAxle.right"
+      ],
+      "observations": [
+        "grease",
+        "service"
+      ],
+      "direct": [
+        "axleSeal"
+      ],
+      "alternatives": [
+        "swivelSeal",
+        "hubRace"
+      ],
+      "supports": "Gear oil behind the ball seal suggests migration past the inner seal.",
+      "alternative": "Grease at the outer lip alone does not establish an inner leak.",
+      "pumpModes": []
+    },
+    {
+      "id": "pinion-leak",
+      "name": "Pinion seal leakage",
+      "parts": [
+        "frontAxle.flange",
+        "frontAxle.seal",
+        "frontAxle.carrier"
+      ],
+      "observations": [
+        "grease",
+        "whine"
+      ],
+      "direct": [
+        "noseSeal"
+      ],
+      "alternatives": [
+        "pinionDrag"
+      ],
+      "supports": "Oil on the companion flange track suggests a local leak.",
+      "alternative": "Check carrier joints before disturbing bearing settings.",
+      "pumpModes": []
+    },
+    {
+      "id": "cv-wear",
+      "name": "Birfield track wear or loss of retention",
+      "parts": [
+        "knuckle.race",
+        "knuckle.cage",
+        "knuckle.clips",
+        "knuckle.balls",
+        "knuckle.bell",
+        "frontAxle.left",
+        "frontAxle.right"
+      ],
+      "observations": [
+        "turns",
+        "noise",
+        "engagement"
+      ],
+      "direct": [
+        "birfield"
+      ],
+      "alternatives": [
+        "spindleFit",
+        "sidePlay"
+      ],
+      "supports": "Pitting or fractured cage windows supports joint damage.",
+      "alternative": "Shaft support wear and spline play can also cause clicking.",
+      "pumpModes": []
+    },
+    {
+      "id": "swivel-drag",
+      "name": "Knuckle bearing or shim error",
+      "parts": [
+        "knuckle.body",
+        "knuckle.ball",
+        "knuckle.cap",
+        "knuckle.top",
+        "knuckle.bottom",
+        "knuckle.arm",
+        "knuckle.topShim",
+        "knuckle.lowShim",
+        "steering.rods"
+      ],
+      "observations": [
+        "turns",
+        "play",
+        "service"
+      ],
+      "direct": [
+        "pivotDrag"
+      ],
+      "alternatives": [
+        "hubDrag",
+        "spindleFit"
+      ],
+      "supports": "Wrong starting force with steering disconnected supports a pivot problem.",
+      "alternative": "Wheel hub play is separate from movement of the knuckle.",
+      "pumpModes": []
+    },
+    {
+      "id": "wiper-leak",
+      "name": "Swivel seal or ball surface damage",
+      "parts": [
+        "knuckle.felt",
+        "knuckle.wiper",
+        "knuckle.retainer",
+        "knuckle.ball"
+      ],
+      "observations": [
+        "grease",
+        "service"
+      ],
+      "direct": [
+        "swivelSeal"
+      ],
+      "alternatives": [
+        "axleSeal"
+      ],
+      "supports": "A scored sphere or torn lip supports a wiper leak.",
+      "alternative": "Gear oil may be migrating from inside the axle tube.",
+      "pumpModes": []
+    },
+    {
+      "id": "stub-wear",
+      "name": "Spindle bush or stub wear",
+      "parts": [
+        "knuckle.spindle",
+        "knuckle.bush",
+        "knuckle.shield",
+        "knuckle.bell"
+      ],
+      "observations": [
+        "turns",
+        "play",
+        "noise"
+      ],
+      "direct": [
+        "spindleFit"
+      ],
+      "alternatives": [
+        "birfield",
+        "hubRace"
+      ],
+      "supports": "Movement at the shaft within the spindle supports bush wear.",
+      "alternative": "A loose pivot can move the whole assembly.",
+      "pumpModes": []
+    },
+    {
+      "id": "bearing-drag",
+      "name": "Wheel bearing adjustment error",
+      "parts": [
+        "hub.washer",
+        "hub.adjust",
+        "hub.tab",
+        "hub.lock",
+        "hub.inner",
+        "hub.outer",
+        "wheels.hub"
+      ],
+      "observations": [
+        "play",
+        "heat",
+        "service"
+      ],
+      "direct": [
+        "hubDrag"
+      ],
+      "alternatives": [
+        "pivotDrag",
+        "hubRace"
+      ],
+      "supports": "Excess starting force above baseline supports excessive bearing drag.",
+      "alternative": "Check disc drag and the separate swivel preload.",
+      "pumpModes": []
+    },
+    {
+      "id": "cup-wear",
+      "name": "Damaged bearing race or wheel seal",
+      "parts": [
+        "hub.barrel",
+        "hub.studs",
+        "hub.disc",
+        "hub.inCup",
+        "hub.outCup",
+        "hub.inner",
+        "hub.outer",
+        "hub.seal",
+        "brakes.disc"
+      ],
+      "observations": [
+        "play",
+        "heat",
+        "grease",
+        "noise"
+      ],
+      "direct": [
+        "hubRace"
+      ],
+      "alternatives": [
+        "hubDrag",
+        "axleSeal"
+      ],
+      "supports": "Pitted tracks, discolouration or a failed lip support local damage.",
+      "alternative": "Brake heating can cause similar symptoms.",
+      "pumpModes": []
+    },
+    {
+      "id": "flange-wear",
+      "name": "Loose drive flange or worn splines",
+      "parts": [
+        "hub.flange",
+        "hub.snap",
+        "hub.cone",
+        "hub.cap"
+      ],
+      "observations": [
+        "engagement",
+        "noise",
+        "service"
+      ],
+      "direct": [
+        "fixedDrive"
+      ],
+      "alternatives": [
+        "birfield"
+      ],
+      "supports": "Loose seating or damaged splines support coupling wear.",
+      "alternative": "Check inner shaft retention separately.",
+      "pumpModes": []
+    },
+    {
+      "id": "clutch-wear",
+      "name": "Manual hub fails to engage",
+      "parts": [
+        "hub.clutch",
+        "hub.dial",
+        "hub.cone",
+        "hub.snap"
+      ],
+      "observations": [
+        "engagement",
+        "noise",
+        "service"
+      ],
+      "direct": [
+        "freeDrive"
+      ],
+      "alternatives": [
+        "birfield"
+      ],
+      "supports": "Selector binding or incomplete clutch travel supports a manual hub fault.",
+      "alternative": "Distinguish hub engagement from differential locking.",
+      "pumpModes": []
     }
   ],
   "catalogue": {
@@ -3434,6 +5105,118 @@
     }
   ],
   "routes": [
+    {
+      "name": "Crank to cam",
+      "parts": [
+        "bottom.crank",
+        "timing.crankGear",
+        "timing.idler",
+        "timing.pumpGear",
+        "timing.lower",
+        "timing.belt",
+        "timing.upper",
+        "valvetrain.cam"
+      ]
+    },
+    {
+      "name": "Cylinder 1 load path",
+      "parts": [
+        "bottom.piston1",
+        "bottom.pin",
+        "bottom.bush",
+        "bottom.rod",
+        "bottom.bearing",
+        "bottom.crank",
+        "bottom.upper",
+        "bottom.block"
+      ]
+    },
+    {
+      "name": "Oil supply to mains",
+      "parts": [
+        "oil.pan",
+        "oil.pickup",
+        "oil.housing",
+        "oil.outer",
+        "oil.cooler",
+        "oil.filter",
+        "oil.media",
+        "oil.gallery",
+        "bottom.upper",
+        "bottom.crank"
+      ]
+    },
+    {
+      "name": "Piston cooling",
+      "parts": [
+        "oil.gallery",
+        "oil.jetValve",
+        "oil.jets",
+        "bottom.piston1"
+      ]
+    },
+    {
+      "name": "Turbo lubrication",
+      "parts": [
+        "oil.gallery",
+        "turbo.oil",
+        "turbo.centre",
+        "turbo.drain",
+        "oil.pan"
+      ]
+    },
+    {
+      "name": "Front axle drive",
+      "parts": [
+        "axles.prop",
+        "frontAxle.flange",
+        "frontAxle.pinion",
+        "frontAxle.ring",
+        "frontAxle.case",
+        "frontAxle.spiders",
+        "frontAxle.sides",
+        "frontAxle.left",
+        "knuckle.race",
+        "knuckle.balls",
+        "knuckle.bell"
+      ]
+    },
+    {
+      "name": "Steering pivots",
+      "parts": [
+        "steering.rods",
+        "knuckle.arm",
+        "knuckle.body",
+        "knuckle.top",
+        "knuckle.ball",
+        "frontAxle.beam"
+      ]
+    },
+    {
+      "name": "Wheel bearing adjustment",
+      "parts": [
+        "knuckle.spindle",
+        "hub.inner",
+        "hub.inCup",
+        "hub.barrel",
+        "hub.outCup",
+        "hub.outer",
+        "hub.washer",
+        "hub.adjust",
+        "hub.tab",
+        "hub.lock"
+      ]
+    },
+    {
+      "name": "Axle oil and grease boundaries",
+      "parts": [
+        "frontAxle.innerSeals",
+        "knuckle.ball",
+        "knuckle.wiper",
+        "knuckle.felt",
+        "hub.seal"
+      ]
+    },
     {
       "name": "Valve actuation",
       "parts": [

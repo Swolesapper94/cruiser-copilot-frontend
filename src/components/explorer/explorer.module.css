@@ -849,3 +849,24 @@ body:has(.expanded) {
 .cylinders button:hover {
   border-color: #184d44;
 }
+
+.subassembly {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.subassembly select {
+  font-size: 16px;
+  line-height: 1.35;
+  color: inherit;
+  padding: 8px;
+  border: 1px solid #a9bab8;
+  border-radius: 7px;
+  background: transparent;
+  width: 100%;
+  min-height: 42px;
+}

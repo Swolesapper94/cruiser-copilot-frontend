@@ -33,6 +33,8 @@ import s from "./atlas.module.css";
 const symptomNames: Record<string, string> = fuel.symptoms;
 const labels: Record<Option, string> = {
   model: "Japanese model code",
+  carrier: "Front differential",
+  coupling: "Front hub type",
   engine: "Engine",
   chassis: "Chassis",
   tanks: "Tank layout",
@@ -86,7 +88,7 @@ function PrivateRows({ check }: { check: string }) {
     );
   return (
     <div className={s.rows}>
-      <h4>Private RM172E · Reference only</h4>
+      <h4>Private {checks[check].sources[0].manual} · Reference only</h4>
       {rows.map((r) => (
         <div className={s.row} key={r.id}>
           <div>
@@ -127,10 +129,17 @@ export function FuelPanel({
   const [tab, view] = useState<"modes" | "tests" | "options" | "flow">("modes");
   const previousTab = useRef<typeof tab>("modes");
   const period = holderWindow(profile);
-  const mechanical = /^(valvetrain|engine|turbo|radiator|exhaust)(\.|$)/.test(
-    target,
-  );
-  const label = mechanical ? "Engine & systems" : "Fuel system";
+  const axle = /^(frontAxle|knuckle|hub)(\.|$)/.test(target);
+  const mechanical =
+    axle ||
+    /^(bottom|timing|oil|valvetrain|engine|turbo|radiator|exhaust)(\.|$)/.test(
+      target,
+    );
+  const label = axle
+    ? "Front axle"
+    : mechanical
+      ? "Engine & systems"
+      : "Fuel system";
   const candidate = injectorCandidates(profile);
   const [scope, focus] = useState(target);
   const [query, search] = useState("");
@@ -204,6 +213,9 @@ export function FuelPanel({
   const mode =
     tab === "modes" ? modes.find((m) => m.id === selected?.id) : undefined;
   const check = tab === "tests" && selected ? checks[selected.id] : undefined;
+  const chassisCheck = check
+    ? check.sources[0].printedPage.startsWith("SA-")
+    : axle;
   const cross = fuel.pumpModes.find((p) => p.id === pumpMode);
   const rowList =
     book?.facts.filter(
@@ -279,9 +291,11 @@ export function FuelPanel({
         <ClipboardCheck size={16} />
         {target.startsWith("pump")
           ? "Wider fuel system"
-          : mechanical
-            ? "Engine tests & specs"
-            : "Fuel tests & specs"}
+          : axle
+            ? "Axle tests & specs"
+            : mechanical
+              ? "Engine tests & specs"
+              : "Fuel tests & specs"}
         <ArrowRight size={16} />
       </button>
       <div className={s.shortcuts}>
@@ -392,12 +406,14 @@ export function FuelPanel({
               </header>
               <div role="status" className={s.notice}>
                 {error ||
-                  (profile.engine === "1"
-                    ? "Engine mismatch. Reference diagrams only. All values hidden."
+                  (profile.engine === "1" && !chassisCheck
+                    ? "Engine mismatch. Engine values are hidden."
                     : (mechanical
                         ? cloud
                           ? "Private manual · "
-                          : "RM172E reference · "
+                          : chassisCheck
+                            ? "RM184E reference · "
+                            : "RM172E reference · "
                         : book
                           ? book.facts.length + " fuel records · "
                           : "Use LC80-fuel.json locally for values · ") +
@@ -418,6 +434,8 @@ export function FuelPanel({
                       [
                         "engine",
                         "chassis",
+                        "carrier",
+                        "coupling",
                         "model",
                         "tanks",
                         "heater",
@@ -549,20 +567,34 @@ export function FuelPanel({
                   <h4>Mechanical links · Select a part to inspect</h4>
                   <h2>
                     {mechanical
-                      ? "Air, exhaust and coolant paths"
+                      ? "Power, oil and mechanical paths"
                       : "From tank to cylinder"}
                   </h2>
                   <p>
                     {mechanical
-                      ? "Follow each chain by component. The cold bypass and the warm radiator circuit describe different thermostat states."
+                      ? "Follow each chain by component. These connections describe how the parts work together. Use the matching manual for service order."
                       : "The pump draws through the filter. The two return paths carry excess fuel back to the tank. No electric lift pump or transfer arrangement is assumed."}
                   </p>
-                  {fuel.routes.map((r) => (
-                    <div key={r.name}>
-                      <h3>{r.name}</h3>
-                      <div className={s.chips}>{r.parts.map(part)}</div>
-                    </div>
-                  ))}
+                  {[...fuel.routes]
+                    .sort(
+                      (a, b) =>
+                        Number(
+                          b.parts.some((p) =>
+                            p.startsWith(target.split(".")[0] + "."),
+                          ),
+                        ) -
+                        Number(
+                          a.parts.some((p) =>
+                            p.startsWith(target.split(".")[0] + "."),
+                          ),
+                        ),
+                    )
+                    .map((r) => (
+                      <div key={r.name}>
+                        <h3>{r.name}</h3>
+                        <div className={s.chips}>{r.parts.map(part)}</div>
+                      </div>
+                    ))}
                   <h3>Individual cylinder pipes</h3>
                   <div className={s.chips}>
                     {systems.pipes.parts
@@ -595,9 +627,11 @@ export function FuelPanel({
                       <input
                         type="search"
                         aria-label={
-                          mechanical
-                            ? "Search engine diagnostics"
-                            : "Search fuel diagnostics"
+                          axle
+                            ? "Search axle diagnostics"
+                            : mechanical
+                              ? "Search engine diagnostics"
+                              : "Search fuel diagnostics"
                         }
                         placeholder="Find a test, symptom or page"
                         value={query}
@@ -609,7 +643,11 @@ export function FuelPanel({
                       <div className={s.drop}>
                         <select
                           aria-label={
-                            mechanical ? "Engine component" : "Fuel component"
+                            axle
+                              ? "Axle component"
+                              : mechanical
+                                ? "Engine component"
+                                : "Fuel component"
                           }
                           value={scope}
                           onChange={(e) => {
@@ -627,6 +665,12 @@ export function FuelPanel({
                               "pipes",
                               "injectors",
                               "engine",
+                              "bottom",
+                              "timing",
+                              "oil",
+                              "frontAxle",
+                              "knuckle",
+                              "hub",
                               "valvetrain",
                               "turbo",
                               "radiator",
@@ -654,7 +698,11 @@ export function FuelPanel({
                         </select>
                         <select
                           aria-label={
-                            mechanical ? "Engine symptom" : "Fuel symptom"
+                            axle
+                              ? "Axle symptom"
+                              : mechanical
+                                ? "Engine symptom"
+                                : "Fuel symptom"
                           }
                           value={symptom}
                           onChange={(e) => {
@@ -878,8 +926,7 @@ export function FuelPanel({
                           ) : (
                             <p>
                               Sign in to your private garage to compare the
-                              RM172E figures, or load a matching local
-                              reference.
+                              {check.sources[0].manual} figures.
                             </p>
                           )
                         ) : mechanical ? (

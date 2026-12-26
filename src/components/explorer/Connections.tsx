@@ -40,6 +40,12 @@ import s from "./explorer.module.css";
 
 const icons: Record<Part, LucideIcon> = {
   engine: Cog,
+  bottom: RotateCw,
+  timing: Cog,
+  oil: Droplets,
+  frontAxle: GitFork,
+  knuckle: Settings2,
+  hub: Disc3,
   valvetrain: SlidersHorizontal,
   pump: Gauge,
   injectors: Droplets,
@@ -142,14 +148,20 @@ export function Connections({
   active,
   follow,
   profile = {},
+  cylinder = 0,
 }: {
   group: Part;
   active: string | null;
   follow: Follow;
   profile?: Profile;
+  cylinder?: number;
 }) {
-  const edges = connections(group, active).filter((e) =>
-    available(profile, e.target),
+  const edges = connections(group, active).filter(
+    (e) =>
+      available(profile, e.target) &&
+      (!cylinder ||
+        !/^bottom\.piston[1-6]$/.test(e.target) ||
+        e.target === "bottom.piston" + cylinder),
   );
   return (
     <div className={s.relations}>

@@ -203,7 +203,7 @@ the factory and installed equipment records alone. Select **Explode** to open
 the assembly layout. The private edition supports
 [photographs with clickable parts](docs/MODEL_FIDELITY.md#private-photo-navigation).
 
-The explorer covers 24 assemblies and 222 selectable component groups.
+The explorer covers 30 assemblies and 348 selectable component groups.
 These counts describe the model.
 A group can represent several matching pieces, such as the six piston and
 rod assemblies. Select **Isolate assembly**, choose a group and use **Inspect**
@@ -212,7 +212,9 @@ Movement is for visibility and implies no service sequence.
 
 Open a deep link such as `/?assembly=injectors&component=capsule`.
 To isolate the third cylinder, open `/?assembly=valvetrain&cylinder=3`.
-Each intake and exhaust valve links to the matching injection pipe.
+Each piston and both valves link to the matching injection pipe.
+Use **Inspect together** in the timing, oil and wheel-end assemblies to
+[open a focused view](docs/MODEL_FIDELITY.md#engine-bottom-end-timing-drive-oil-and-front-axle).
 Search also finds interior components. Mechanical links cross assembly
 boundaries and the back link retraces a route. Numbered markers identify
 groups in the list, independently of any Toyota reference numbers. Use

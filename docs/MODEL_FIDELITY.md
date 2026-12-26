@@ -115,6 +115,37 @@ illustrates relationships. Verify casting shape, pipe routing, hardware,
 and fitted variant directly before using them for identification. Use the
 matching workshop procedure for tightening order and test conditions.
 
+### Engine bottom end, timing drive, oil and front axle
+
+The default model represents a 1HD-T and a beam front axle. It cannot
+establish the installed gearbox, shaft length, tooth count, axle ratio,
+timing marks, shim pack or coupling from the model family alone.
+
+| Starting view | What to follow | Manual |
+| --- | --- | --- |
+| [Piston 3](/?assembly=bottom&cylinder=3&component=piston3) | Move from the rings and rod to that cylinder’s valves or pressure line. Select All to see seven main bearings and the No. 4 thrust location. | RM172E EM-84, 89, 106–111 |
+| [Gear train](/?assembly=timing&focus=gears) | Follow the injection pump drive to the lower belt pulley. Compare the separate oil pump drive pair. | RM172E EM-32, 40, 42, 47, 50 |
+| [Oil pump](/?assembly=oil&focus=pump) | Compare body, side and tip clearances. Use System paths to follow oil to the main shells, piston jets or turbo. | RM172E LU-2, 8, 11, 15, 20 |
+| [Differential](/?assembly=frontAxle&focus=differential) | Compare the open two-pinion and locking four-pinion arrangements under Variants. | RM184E SA-41–43, 62, 64 |
+| [Birfield joint](/?assembly=knuckle&focus=birfield) | Follow the cage to the six balls, outer shaft, spindle and wheel hub. Select Pivots & shims for the steering assembly. | RM184E SA-23, 26–31 |
+| [Hub adjustment](/?assembly=hub&focus=preload) | Compare wheel bearing drag with swivel preload. Fixed flange and manual free-wheel hub choices are independent of differential lock. | RM184E SA-6, 15, 20–21, 30 |
+
+**Inspect together** narrows the parts list and model to a set of mating
+pieces. The address bar and in-app Back link retain the selected set. A
+link outside the set opens the appropriate wider view. Unselected variant
+choices show alternatives in the exploded view and a single example when
+assembled. The engine view groups repeated ring, pin, and bearing types.
+Isolating a cylinder retains its number. The knuckle and hub illustrate one
+corner. Verify actual bearing positions, left and right steering arms and
+driveline modifications before comparing specifications.
+
+Catalogue links use the fixed example above. Group 13-01 covers pistons and
+the crank, 13-02 includes the belt and pump gearing, 11-05 covers the block
+and sump, 15-01 through 15-03 cover the oil circuit and 43-01 through 43-03
+include the beam, shafts and hub. Check build month on the pickup and idler.
+Use the factory manual and the marks on the fitted parts for timing.
+Illustrated teeth, shafts, galleries, travel and fasteners are schematic.
+
 ### Lighting and detail
 
 The exterior uses clearcoat, a fine paint texture, transparent glazing

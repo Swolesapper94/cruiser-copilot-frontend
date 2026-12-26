@@ -40,6 +40,12 @@ export function available(profile: Profile, id: string) {
   return !restriction(profile, requirements(id)).conflict;
 }
 export function showValues(profile: Profile, check: string) {
+  // An engine or tank change cannot establish or invalidate a front hub spec.
+  if (checks[check]?.sources[0].printedPage.startsWith("SA-"))
+    return (
+      profile.chassis !== "2" &&
+      !restriction(profile, checks[check].requires).conflict
+    );
   if (profile.engine === "1") return false;
   if (
     profile.tanks === "2" &&

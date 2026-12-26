@@ -48,8 +48,63 @@ import { ids, parts, type Part } from "./parts";
 import styles from "./explorer.module.css";
 import type { scene } from "./scene";
 import type { PumpReference, PumpFact } from "../../types/pump";
-type Place = { group: Part; id: string | null; cylinder: number };
+import { findSubset, subassemblies } from "./subassemblies";
+function ExploreLinks({
+  selected,
+  active,
+  follow,
+}: {
+  selected: Part;
+  active: string | null;
+  follow: Follow;
+}) {
+  const deeper: Part[] = [];
+  if (selected === "engine") {
+    if (!active || ["block", "crank", "pistons"].includes(active))
+      deeper.push("bottom");
+    if (!active || ["pulley", "cover", "crank"].includes(active))
+      deeper.push("timing");
+    if (!active || ["sump", "block"].includes(active)) deeper.push("oil");
+  }
+  if (
+    (selected === "axles" && active !== "rear") ||
+    (selected === "steering" && active === "rods") ||
+    (selected === "wheels" && active === "hub")
+  )
+    deeper.push("frontAxle", "knuckle", "hub");
+  return deeper.map((k) => (
+    <button key={k} className={styles.inspect} onClick={() => follow(k, null)}>
+      <PartIcon group={k} /> Explore {systems[k].name}
+    </button>
+  ));
+}
+type Place = {
+  subset?: string;
+  group: Part;
+  id: string | null;
+  cylinder: number;
+};
 function belongsToPair(id: string | null, n: number) {
+  return (
+    !id ||
+    !n ||
+    [
+      "piston" + n,
+      "topRing",
+      "second",
+      "oilRing",
+      "pin",
+      "clips",
+      "bush",
+      "rod",
+      "cap",
+      "rodBolts",
+      "bearing",
+    ].includes(id) ||
+    belongsToHead(id, n)
+  );
+}
+function belongsToHead(id: string | null, n: number) {
   return (
     !id ||
     !n ||
@@ -78,6 +133,7 @@ export function VehicleMap({
   startAssembled = false,
   startSection = false,
   initialCylinder = 0,
+  initialSubset,
 }: {
   children?: ReactNode;
   session?: DiagnosticSession;
@@ -99,6 +155,7 @@ export function VehicleMap({
   startAssembled?: boolean;
   startSection?: boolean;
   initialCylinder?: number;
+  initialSubset?: string;
 }) {
   const garage = useGarage(local?.truck, session?.vehicle);
   const truck = garage.record;
@@ -159,7 +216,10 @@ export function VehicleMap({
     belongsToPair(initialComponent, initialCylinder) ? initialCylinder : 0,
   );
   const headView = solo && selected === "valvetrain";
-  const cylinder = headView ? station : 0;
+  const bottomView = solo && selected === "bottom";
+  const corner =
+    solo && ["frontAxle", "knuckle", "hub"].includes(selected ?? "");
+  const cylinder = headView || bottomView ? station : 0;
   const [section, setSection] = useState(startSection);
   const [component, setComponent] = useState<string | null>(initialComponent);
   const [closeup, setCloseup] = useState(false);
@@ -172,6 +232,9 @@ export function VehicleMap({
   const host = useRef<HTMLDivElement>(null);
   const engine = useRef<ReturnType<typeof scene> | null>(null);
   const active = solo ? component : null;
+  const [subset, chooseSubset] = useState<string | undefined>(initialSubset);
+  const sub = solo ? findSubset(selected, subset, active) : undefined;
+  const sections = solo && selected ? subassemblies[selected] : undefined;
   const pumpView = solo && selected === "pump";
   const injectorView = solo && selected === "injectors";
   const cut = injectorView && section && detail === 0;
@@ -208,10 +271,16 @@ export function VehicleMap({
     scrollInfo();
   }
   function jump(group: Part, id: string | null) {
+    chooseSubset(
+      group === selected && id && sub?.parts.includes(id) ? sub.id : undefined,
+    );
     select(group);
     const stayInSection = cut && group === "injectors";
     setSection(stayInSection);
-    if (group !== "valvetrain" || !belongsToPair(id, cylinder))
+    if (
+      (group !== "valvetrain" && group !== "bottom") ||
+      !belongsToPair(id, cylinder)
+    )
       chooseStation(0);
     setComponent(id && available(profile, group + "." + id) ? id : null);
     setDetail(stayInSection ? 0 : 100);
@@ -224,11 +293,12 @@ export function VehicleMap({
     if (selected)
       setTrail((t) => [
         ...t.slice(-24),
-        { group: selected, id: active, cylinder },
+        { group: selected, id: active, cylinder, subset: sub?.id },
       ]);
     jump(group, id);
   };
   function whole() {
+    chooseSubset(undefined);
     chooseStation(0);
     setSection(false);
     setComponent(null);
@@ -279,6 +349,7 @@ export function VehicleMap({
       touring,
       cut,
       cylinder,
+      sub?.parts,
     );
   }, [
     selected,
@@ -291,6 +362,7 @@ export function VehicleMap({
     touring,
     cut,
     cylinder,
+    sub,
   ]);
   useEffect(() => {
     engine.current?.labels(labels);
@@ -301,6 +373,8 @@ export function VehicleMap({
     const url = new URL(window.location.href);
     if (solo && selected) url.searchParams.set("assembly", selected);
     else url.searchParams.delete("assembly");
+    if (sub) url.searchParams.set("focus", sub.id);
+    else url.searchParams.delete("focus");
     if (cylinder) url.searchParams.set("cylinder", String(cylinder));
     else url.searchParams.delete("cylinder");
     if (view) url.searchParams.set("view", view);
@@ -309,7 +383,7 @@ export function VehicleMap({
     else url.searchParams.delete("component");
     if (url.href !== window.location.href)
       window.history.replaceState(null, "", url);
-  }, [children, local, selected, solo, active, view, cylinder]);
+  }, [children, local, selected, solo, active, view, cylinder, sub]);
   useEffect(() => {
     if (!large) return;
     const escape = (e: KeyboardEvent) => {
@@ -328,6 +402,8 @@ export function VehicleMap({
   function visitRecord(t: string) {
     const d = destination(t);
     if (!available(profile, t)) {
+      chooseSubset(undefined);
+      chooseStation(0);
       compare(referenceProfile(truck));
       select(d.assembly);
       setComponent(d.id);
@@ -364,6 +440,12 @@ export function VehicleMap({
         "injectors",
         "pump",
         "engine",
+        "bottom",
+        "timing",
+        "oil",
+        "frontAxle",
+        "knuckle",
+        "hub",
         "valvetrain",
         "turbo",
         "radiator",
@@ -424,6 +506,7 @@ export function VehicleMap({
         </details>
       )}
       <Connections
+        cylinder={cylinder}
         group={selected}
         active={active}
         follow={follow}
@@ -448,11 +531,39 @@ export function VehicleMap({
               </button>
               {group.parts.map(
                 ({ id, name }, i) =>
+                  (!sub || sub.parts.includes(id)) &&
                   belongsToPair(id, cylinder) &&
                   available(profile, selected + "." + id) && (
                     <div key={id}>
                       {i === 0 && (
                         <h4>{pumpView ? "Drive & delivery" : "Components"}</h4>
+                      )}
+                      {bottomView && id === "block" && (
+                        <h4>Block &amp; mains</h4>
+                      )}
+                      {bottomView && id === "topRing" && (
+                        <h4>Piston &amp; rod</h4>
+                      )}
+                      {selected === "knuckle" && id === "race" && (
+                        <h4>Birfield joint</h4>
+                      )}
+                      {selected === "knuckle" && id === "spindle" && (
+                        <h4>Spindle</h4>
+                      )}
+                      {selected === "timing" && id === "lower" && (
+                        <h4>Dry belt drive</h4>
+                      )}
+                      {selected === "oil" && id === "housing" && (
+                        <h4>Oil pump</h4>
+                      )}
+                      {selected === "oil" && id === "cooler" && (
+                        <h4>Cooling &amp; filtration</h4>
+                      )}
+                      {selected === "frontAxle" && id === "case" && (
+                        <h4>Differential</h4>
+                      )}
+                      {selected === "hub" && id === "washer" && (
+                        <h4>Preload &amp; locking</h4>
                       )}
                       {headView && id === "shims" && <h4>Valve stack</h4>}
                       {headView && id === "intake1" && <h4>By cylinder</h4>}
@@ -552,13 +663,21 @@ export function VehicleMap({
       </aside>
       <div className={styles.stage + " " + (large ? styles.expanded : "")}>
         <div className={styles.top}>
-          <span>{solo ? title : "Live vehicle map"}</span>
           <span>
-            {pumpView || injectorView || headView
-              ? "RM172E · Not to scale"
-              : solo
-                ? "Schematic"
-                : "Illustrative exterior"}
+            {solo ? (!active && sub ? sub.label : title) : "Live vehicle map"}
+          </span>
+          <span>
+            {corner
+              ? "RM184E · Not to scale"
+              : pumpView ||
+                  injectorView ||
+                  headView ||
+                  bottomView ||
+                  (solo && (selected === "timing" || selected === "oil"))
+                ? "RM172E · Not to scale"
+                : solo
+                  ? "Schematic"
+                  : "Illustrative exterior"}
           </span>
         </div>
         <div ref={host} className={styles.canvas} />
@@ -730,6 +849,7 @@ export function VehicleMap({
               setTrail((t) => t.slice(0, -1));
               jump(previous.group, previous.id);
               chooseStation(previous.cylinder);
+              chooseSubset(previous.subset);
             }}
           >
             <Undo2 size={14} />
@@ -776,13 +896,38 @@ export function VehicleMap({
               <>
                 <h4>{node ? group.name : current[0]}</h4>
                 <h2>{title}</h2>
-                {headView && (
+                {sections && (
+                  <label className={styles.subassembly}>
+                    Inspect together
+                    <select
+                      value={sub?.id ?? ""}
+                      onChange={(e) => {
+                        const key = e.target.value;
+                        chooseSubset(key || undefined);
+                        if (!findSubset(selected, key, active))
+                          setComponent(null);
+                        setCloseup(false);
+                        if (key) setDetail(100);
+                      }}
+                    >
+                      <option value="">Full assembly</option>
+                      {sections.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {(headView || bottomView) && (
                   <div
                     className={styles.cylinders}
                     role="group"
                     aria-label="Isolate a cylinder"
                   >
-                    <h4>Valve pairs · Front to rear</h4>
+                    <h4>
+                      {bottomView ? "Pistons" : "Valve pairs"} · Front to rear
+                    </h4>
                     <div>
                       {[0, 1, 2, 3, 4, 5, 6].map((n) => (
                         <button
@@ -804,13 +949,36 @@ export function VehicleMap({
                     </div>
                     {cylinder > 0 && (
                       <p>
-                        No. {cylinder} · Intake at the front, exhaust at the
-                        rear. The stack is enlarged for inspection.
+                        No. {cylinder} ·{" "}
+                        {bottomView
+                          ? "Piston, rings, pin and matched rod assembly."
+                          : "Intake at the front, exhaust at the rear. The stack is enlarged for inspection."}
                       </p>
                     )}
                   </div>
                 )}
                 <p>{node?.role ?? group.scope}</p>
+                <ExploreLinks
+                  selected={selected}
+                  active={active}
+                  follow={follow}
+                />
+                {solo &&
+                  ((selected === "hub" && !profile.coupling) ||
+                    (selected === "bottom" &&
+                      !profile.transmission &&
+                      !cylinder) ||
+                    (selected === "frontAxle" && !profile.carrier)) && (
+                    <p className={styles.prompt}>
+                      {selected === "bottom"
+                        ? "Flywheel and drive plate"
+                        : selected === "hub"
+                          ? "Fixed flange and free-wheel hub"
+                          : "Open and locking carriers"}{" "}
+                      are alternatives. Use Variants to show the fitted type.
+                      The assembled view shows one example.
+                    </p>
+                  )}
                 {selected === "engine" &&
                   (!active || active === "head" || active === "cover") && (
                     <button
@@ -820,7 +988,14 @@ export function VehicleMap({
                       <Focus size={16} /> Explore head &amp; valves
                     </button>
                   )}
-                {["valvetrain", "turbo", "radiator"].includes(selected) &&
+                {[
+                  "bottom",
+                  "timing",
+                  "oil",
+                  "valvetrain",
+                  "turbo",
+                  "radiator",
+                ].includes(selected) &&
                   (engineMismatch || profile.engine === "1") && (
                     <p className={styles.prompt}>
                       1HD-T comparison only. The selected engine needs its own
@@ -892,6 +1067,12 @@ export function VehicleMap({
                       "pump",
                       "pipes",
                       "injectors",
+                      "bottom",
+                      "timing",
+                      "oil",
+                      "frontAxle",
+                      "knuckle",
+                      "hub",
                       "valvetrain",
                       "turbo",
                       "radiator",

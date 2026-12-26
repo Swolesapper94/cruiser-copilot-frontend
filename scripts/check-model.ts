@@ -311,3 +311,68 @@ assert.equal(
   pumpRows({ transmission: "1", market: "1", bacs: "0" }, fixture).length,
   1,
 );
+
+// Every selectable subset has a visible mesh in both equipment branches.
+// Across a cylinder cut, no neighboring throw can take the selected ID.
+import {
+  subassemblies,
+  findSubset,
+} from "../src/components/explorer/subassemblies";
+for (const assembly of ids) {
+  const subsets = subassemblies[assembly] ?? [];
+  for (const s of subsets) {
+    assert.equal(new Set(s.parts).size, s.parts.length);
+    for (const id of s.parts) {
+      assert(
+        systems[assembly].parts.some((p) => p.id === id),
+        assembly + "." + id,
+      );
+      assert.equal(findSubset(assembly, s.id, id), s);
+    }
+    for (const option of ["0", "1"])
+      assert(
+        s.parts.some((id) =>
+          available({ carrier: option, coupling: option }, assembly + "." + id),
+        ),
+      );
+    assert.equal(findSubset(assembly, s.id, "not-a-component"), undefined);
+  }
+}
+const lower = truck.get("bottom")!.tracks.filter((t) => t.view === "detail");
+for (let n = 1; n <= 6; n++) {
+  const single = lower.filter((t) => t.mesh.userData.station === n);
+  assert.deepEqual(
+    new Set(single.map((t) => t.mesh.name)),
+    new Set([
+      "piston" + n,
+      "pin",
+      "bush",
+      "rod",
+      "cap",
+      "clips",
+      "bearing",
+      "rodBolts",
+      "topRing",
+      "second",
+      "oilRing",
+    ]),
+  );
+  const piston = single.find((t) => t.mesh.name === "piston" + n)!;
+  assert(
+    Math.abs(
+      piston.mesh.geometry.boundingBox!.getCenter(new Vector3()).x -
+        (n - 3.5) * 1.12,
+    ) < 0.002,
+  );
+}
+assert(!available({ carrier: "0" }, "frontAxle.sleeve"));
+assert(available({ carrier: "1", coupling: "0" }, "hub.flange"));
+assert(!available({ carrier: "1", coupling: "0" }, "hub.clutch"));
+assert(!available({ transmission: "1" }, "bottom.flywheel"));
+assert(!available({ transmission: "0" }, "bottom.plate"));
+assert(!showValues({ chassis: "2" }, "hubDrag"));
+assert(showValues({ engine: "1", tanks: "2" }, "hubDrag"));
+assert(!showValues({ engine: "1" }, "oilPressure"));
+console.log(
+  "Checked isolated piston identities, alternate equipment and all inspection subsets.",
+);

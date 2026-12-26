@@ -172,6 +172,7 @@ export function Explorer(props: {
   startAssembled?: boolean;
   startSection?: boolean;
   initialCylinder?: number;
+  initialSubset?: string;
 }) {
   return (
     <VehicleMap

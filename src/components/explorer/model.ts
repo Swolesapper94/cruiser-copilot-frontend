@@ -1,6 +1,21 @@
 import * as T from "three";
 import { applyFinish, finishes, hardware } from "./surfaces";
 import { makeHead } from "./headModel";
+import { makeBottom } from "./bottomModel";
+import { makeTiming } from "./driveModel";
+import { makeOil } from "./oilModel";
+import { makeAxle, makeKnuckle, makeHub } from "./axleModel";
+
+// Only the small installed representations exist at startup.
+export const detailBuilders = {
+  valvetrain: makeHead,
+  bottom: makeBottom,
+  timing: makeTiming,
+  oil: makeOil,
+  frontAxle: makeAxle,
+  knuckle: makeKnuckle,
+  hub: makeHub,
+};
 import { makeInjector } from "./injectorModel";
 import { coachwork } from "./coachwork";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -593,7 +608,30 @@ export function makeTruck(includeDetails = true) {
   for (let j = 0; j < 7; j++)
     box(metal, -1.83 + j * 0.16, 1.153, 0, 0.036, 0.035, 0.125, 0.009);
   finish("valvetrain", -0.08, 1.255, 0.135);
-  if (includeDetails) assemblies.get("valvetrain")!.tracks.push(...makeHead());
+  mark("bridge", 0, 0, 0, "truck");
+  box(metal, -1.35, 0.605, 0, 0.973, 0.062, 0.352, 0.024);
+  finish("bottom", 0.07, -0.08, 0.297);
+  mark("cover", 0, 0, 0, "truck");
+  box(dark, -1.876, 0.854, 0, 0.048, 0.336, 0.34, 0.035);
+  cyl(metal, -1.897, 1.072, 0, 0.097, 0.031, "x");
+  finish("timing", -0.59, 0.661, 0.022);
+  mark("filter", 0, 0, 0, "truck");
+  cyl(trim, -1.448, 0.757, 0.286, 0.067, 0.162, "z");
+  finish("oil", -0.243, 0.194, 0.558);
+  mark("left", 0, 0, 0, "truck");
+  cyl(metal, -1.43, 0.409, 0.39, 0.04, 0.695, "z");
+  mark("right", 0, 0, 0, "truck");
+  cyl(metal, -1.43, 0.409, -0.39, 0.04, 0.695, "z");
+  finish("frontAxle", -0.437, -0.289, 0);
+  mark("body", 0, 0, 0, "truck");
+  for (const s of sides) cyl(dark, -1.43, 0.409, s * 0.727, 0.131, 0.109, "z");
+  finish("knuckle", -0.81, 0.208, 0.48);
+  mark("barrel", 0, 0, 0, "truck");
+  for (const s of sides) cyl(metal, -1.43, 0.409, s * 0.859, 0.091, 0.13, "z");
+  finish("hub", -0.65, 0.331, 0.78);
+  if (includeDetails)
+    for (const [id, build] of Object.entries(detailBuilders))
+      assemblies.get(id as Part)!.tracks.push(...build());
   // Six installed injectors, then a single enlarged axial stack per RM172E
   // FU-18. Mated parts are spaced independently to expose nested features.
   mark("holder", 0, 0, 0, "truck");
