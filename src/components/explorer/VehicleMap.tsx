@@ -40,6 +40,7 @@ import {
 import { PartIcon, Connections, type Follow } from "./Connections";
 import { api } from "@/lib/client/api";
 import { readPrivateKit } from "../records/privateKit";
+import { ReferenceLibrary } from "../garage/ReferenceLibrary";
 import { PhotoViews } from "./PhotoViews";
 import type { PhotoBook } from "../records/photos";
 import { Records } from "../records/Records";
@@ -1503,6 +1504,14 @@ export function VehicleMap({
           importKit={local || garage.cloud ? undefined : importKit}
           kitOpen={!!activeKit?.fuel}
         />
+        {garage.cloud && !local && truck && (
+          <ReferenceLibrary
+            vehicle={truck.id}
+            profile={profile}
+            follow={visitRecord}
+            target={picked ? describePanel(picked, profile).target : target}
+          />
+        )}
         {session?.actions
           ?.filter(
             (a) =>

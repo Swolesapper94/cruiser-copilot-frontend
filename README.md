@@ -324,3 +324,23 @@ New diagnostic cases send a complaint and selected vehicle information to
 the API. Guest case access depends on a separate token held in this
 browser. Signed-in cases are associated with the owner on the server. Keep private vehicle imports, source documents and photographs
 out of the repository and deployment inputs.
+
+### Private photo and diagram references
+
+With a provisioned truck selected, open **Garage → Reference library**.
+Choose **Linked references** on a 3D panel, assembly or component for
+its matching photographs and drawings. **Assembly references** offers
+broader context when no exact link exists. Search a part name, callout,
+or candidate part number with or without its hyphen. Use the selectable
+code list for small labels on mobile. Only mapped codes link straight to
+a 3D part. Other codes show candidates alongside the diagram's links.
+
+The one-way Drive snapshot is scoped to the existing owner vehicle ID.
+Keep the snapshot and media in the private API store, outside both source
+repositories and deployment bundles. The authenticated index endpoint
+is `GET /api/garage/atlas`. The client validates the index, keeps it in
+memory, then requests each selected image from a same-origin authenticated
+route. Only explicit clicks open original Drive links. New Drive files
+require a reviewed refresh. The garage has no Google refresh token.
+Reference links never write service events, fitted equipment or factory
+specifications. Run `npm run check:records` to test with synthetic fixtures.

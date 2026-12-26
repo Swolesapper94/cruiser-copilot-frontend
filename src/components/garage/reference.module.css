@@ -1,0 +1,420 @@
+.launch {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  gap: 12px;
+  color: #edf5ed;
+  background: #173a36;
+  padding: 14px 18px;
+  font-size: 14px;
+  line-height: 1.45;
+  border-radius: 10px;
+}
+aside .launch {
+  border-radius: 0;
+}
+.launch:hover {
+  background: #225049;
+}
+.launch span {
+  flex: 1;
+}
+.launch small,
+.node small,
+.list small {
+  display: block;
+  font-size: 11px;
+}
+.launch small {
+  color: #adcebf;
+}
+.dialog {
+  width: min(1360px, 96vw);
+  height: min(910px, 94dvh);
+  margin: auto;
+  max-width: 100vw;
+  max-height: 100dvh;
+  overflow: hidden;
+  border: 1px solid #56665f;
+  border-radius: 16px;
+  background: #f4f6f2;
+  color: #172e2c;
+  color-scheme: light;
+  font: 14px/1.4 var(--font-sans);
+  padding: 0;
+  box-shadow: 0 24px 90px #0814114d;
+  --line: #d7dfdb;
+  --green: #15554a;
+}
+.dialog::backdrop {
+  background: #080f10b8;
+}
+.layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.dialog button,
+.dialog select,
+.search {
+  background: white;
+  color: #25433c;
+  border-radius: 7px;
+  min-height: 35px;
+  border: 1px solid #cbd6d0;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.dialog :is(button, select):hover {
+  border-color: #779e94;
+  background: #e5eee9;
+}
+.dialog :focus-visible {
+  outline: 2px solid #dc811f;
+}
+.dialog button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.dialog button[aria-pressed="true"] {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+.dialog select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+  display: block;
+}
+.header,
+.tools,
+.filters,
+.bar,
+.actions,
+.dialog a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.header,
+.tools,
+.bar,
+.actions {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.header {
+  background: #142f2c;
+  color: white;
+}
+.header strong {
+  flex: 1;
+  font-size: 16px;
+}
+.dialog a {
+  color: var(--green);
+  font-weight: 650;
+  font-size: 13px;
+  gap: 4px;
+}
+.dialog .header a {
+  color: #d3e8dd;
+  margin-right: 10px;
+}
+.header button {
+  background: transparent;
+  color: white;
+  border-color: #5a706b;
+}
+.header button:hover {
+  color: var(--green);
+}
+.tools,
+.filters {
+  flex-wrap: wrap;
+}
+.search {
+  justify-content: flex-start;
+  flex: 1;
+  min-width: 180px;
+  max-width: 440px;
+}
+.search input {
+  min-width: 0;
+  flex: 1;
+  background: white;
+  color: #172e2c;
+  outline: 0;
+  font-weight: 450;
+}
+.search:focus-within {
+  border-color: #dc811f;
+}
+.body {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+}
+.results {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  min-height: 0;
+}
+.results > span,
+.actions span,
+.notes h3 {
+  font-size: 11px;
+  font-weight: 700;
+  color: #4c665d;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.results > span {
+  padding: 14px 16px;
+}
+.dialog .results select {
+  display: none;
+}
+.list,
+.notes,
+.image,
+.viewer {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.list {
+  padding: 0 8px;
+}
+.dialog .list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  border-color: transparent;
+  background: transparent;
+  line-height: 1.3;
+  margin-bottom: 3px;
+}
+.list small,
+.node small {
+  opacity: 0.79;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+.viewer,
+.visual {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.viewer {
+  background: white;
+}
+.bar strong {
+  font-size: 16px;
+  flex: 1;
+  text-align: center;
+}
+.bar button {
+  font-size: 21px;
+  line-height: 1;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 295px;
+  flex: 1;
+  min-height: 0;
+}
+.actions {
+  gap: 5px;
+  padding: 8px;
+}
+.actions span {
+  flex: 1;
+  letter-spacing: 0.02em;
+}
+.actions button {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.image {
+  flex: 1;
+  background: #dce3de;
+  display: flex;
+  align-items: safe center;
+}
+.canvas {
+  position: relative;
+  flex: none;
+}
+.canvas img {
+  width: 100%;
+  display: block;
+  height: auto;
+}
+.canvas svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.canvas rect {
+  fill: #00a58026;
+  stroke: #00675499;
+  stroke-width: 0.75;
+  cursor: pointer;
+}
+.canvas rect:hover,
+.canvas rect[data-active="true"] {
+  stroke: #d75000;
+  stroke-width: 1.4;
+  fill: #ffbc3470;
+}
+.notes {
+  padding: 16px;
+  border-left: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+}
+.notes p,
+.notes a {
+  margin: 8px 0 14px;
+}
+.notes label {
+  font-weight: 600;
+}
+.notes select {
+  margin-top: 6px;
+  width: 100%;
+}
+.notes h3 {
+  margin: 18px 0 9px;
+}
+.warning {
+  color: #944506;
+}
+.match {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid #bbd4ca;
+  background: #f2f7f5;
+  border-radius: 9px;
+}
+.part {
+  font-size: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+.part b {
+  font: 600 13px var(--font-mono);
+  color: var(--green);
+}
+.dialog .node,
+.dialog .cross {
+  margin: 6px 0;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+.node svg {
+  flex-shrink: 0;
+}
+.dialog .cross {
+  background: #e6eee6;
+  margin-top: 16px;
+}
+.empty {
+  padding: 24px;
+}
+@media (max-width: 1060px) {
+  .body {
+    display: flex;
+    flex-direction: column;
+  }
+  .results {
+    border: 0;
+    background: #e8eee9;
+    padding: 8px 12px;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .results > span {
+    padding: 0;
+  }
+  .list {
+    display: none;
+  }
+  .dialog .results select {
+    display: block;
+    flex: 1;
+    min-width: 0;
+  }
+  .viewer {
+    flex: 1;
+  }
+}
+@media (max-width: 730px) {
+  .dialog {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .split {
+    display: block;
+  }
+  .tools,
+  .bar,
+  .header {
+    padding: 8px;
+    gap: 6px;
+  }
+  .header strong,
+  .bar strong {
+    font-size: 14px;
+  }
+  .tools select {
+    max-width: 43%;
+  }
+  .search {
+    min-width: 130px;
+  }
+  .filters {
+    gap: 5px;
+  }
+  .filters button {
+    font-size: 12px;
+    min-height: 31px;
+    padding: 4px 8px;
+  }
+  .visual {
+    height: clamp(265px, 44dvh, 520px);
+  }
+  .notes {
+    overflow: visible;
+    padding: 12px 14px 36px;
+    border: 0;
+  }
+  .actions span {
+    font-size: 10px;
+  }
+}
+.dialog .list button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+.dialog .list button[aria-pressed="false"]:hover {
+  background: #e1ebe6;
+}

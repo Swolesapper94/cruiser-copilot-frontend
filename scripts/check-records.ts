@@ -159,3 +159,90 @@ for (const update of [
   assert.throws(() =>
     readPhotos({ ...pack, views: [{ ...view, ...update }] }, photographed),
   );
+
+// Synthetic catalogue records only. The private index is never a build input.
+import {
+  referenceIndex,
+  related,
+  matchScope,
+  searchable as searchReference,
+  calloutIndex,
+  targetURL,
+} from "../src/components/garage/referenceIndex";
+const shared = {
+  title: "Door",
+  url: "https://drive.google.com/example",
+  groups: ["g"],
+  note: "Example",
+  targets: ["rearDoor.shell"],
+};
+const sample = {
+  schema: 1,
+  vehicle: "demo",
+  collection: shared.url,
+  items: [
+    {
+      ...shared,
+      id: "pic",
+      category: "Cabin",
+      kind: "photo",
+      asset: "a".repeat(64) + ".webp",
+    },
+    {
+      ...shared,
+      id: "page",
+      category: "Drawing",
+      kind: "diagram",
+      asset: "b".repeat(64) + ".gif",
+      width: 100,
+      height: 100,
+      page: 1,
+      period: "check_build_month",
+      callouts: [
+        {
+          code: "ABC",
+          target: "rearDoor.shell",
+          boxes: [[1, 2, 23, 13]],
+          candidates: [
+            {
+              part_number: "DEMO-123",
+              period: "unknown",
+              application: "Example",
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+const [picture, sheet] = referenceIndex.parse(sample).items;
+assert(sheet.kind === "diagram");
+assert(
+  related(sheet, picture) && related(picture, sheet) && !related(sheet, sheet),
+);
+assert(
+  matchScope(picture, "rearDoor") && matchScope(picture, "rearDoor.shell"),
+);
+assert(!matchScope(picture, "rearDoor.skin") && !matchScope(picture, "rear"));
+assert(searchReference(sheet).includes("demo123"));
+assert.equal(calloutIndex(sheet, "demo123"), 0);
+assert.equal(calloutIndex(sheet, "unlisted"), -1);
+assert.equal(
+  targetURL(sheet.callouts[0].target!),
+  "/?assembly=rearDoor&component=shell",
+);
+for (const change of [
+  { asset: "../owner.json" },
+  { asset: "javascript:alert(1)" },
+  { url: "https://drive.google.com.example.org/" },
+  { targets: ["rearDoor.fake"] },
+  { targets: ["toString"] },
+]) {
+  assert(
+    !referenceIndex.safeParse({ ...sample, items: [{ ...picture, ...change }] })
+      .success,
+  );
+}
+console.log(
+  "Verified private reference matching, image paths, links and catalogue search.",
+);

@@ -1,4 +1,5 @@
 "use client";
+import { ReferenceLibrary } from "./ReferenceLibrary";
 import { Manuals } from "../records/Owner";
 import { Records } from "../records/Records";
 import { useGarage } from "../records/useGarage";
@@ -41,6 +42,9 @@ export function SessionHistory() {
         </p>
       </div>
       <Records garage={garage} standalone />
+      {garage.cloud && garage.record && (
+        <ReferenceLibrary vehicle={garage.record.id} />
+      )}
       {garage.cloud && <Manuals />}
       <Link className="btn-primary" href="/">
         Start a new diagnosis
