@@ -110,7 +110,8 @@ export function hardware(pump = false) {
 }
 
 const trim = {
-  enamel: [0x651d29, 0.343, 0.5],
+  demister: [0x664531, 0.52, 0.35],
+  enamel: [0x661b28, 0.305, 0.46],
   edge: [0x23080c, 0.43, 0.19],
   black: [0x151616, 0.53, 0.08],
   rubber: [0x202020, 0.79, 0],
@@ -139,7 +140,7 @@ export function exterior(finish: Trim) {
       ? new T.MeshPhysicalMaterial({
           ...params,
           clearcoat: 0.91,
-          clearcoatRoughness: 0.135,
+          clearcoatRoughness: 0.105,
           ior: 1.51,
         })
       : new T.MeshStandardMaterial(params);

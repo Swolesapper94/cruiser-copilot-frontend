@@ -957,3 +957,111 @@ body:has(.expanded) {
   background: #184d44;
   color: white;
 }
+
+.top .dimensionButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -6px;
+  padding: 7px 10px;
+  border: 1px solid #bdcec6;
+  border-radius: 8px;
+  background: #fffffff0;
+  color: #17483d;
+  font: 600 12px/1 system-ui;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.top .dimensionButton:hover {
+  background: #e5f0eb;
+}
+.stage[data-elevation] .canvas {
+  inset: 48px 55px 124px 12px;
+}
+.elevationControls {
+  display: grid;
+  align-items: center;
+  width: min(340px, 95%);
+  justify-items: center;
+  gap: 5px;
+  pointer-events: auto;
+  font-variant-numeric: tabular-nums;
+}
+.bodyChoice {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font: 600 12px/1.4 system-ui;
+  color: #123e33;
+  border: 1px solid #c2d3ca;
+  background: #fffffff2;
+  padding: 7px;
+  border-radius: 7px;
+}
+.bodyInfo {
+  margin: 12px 0;
+  font-size: 12px;
+  color: #214c40;
+}
+.bodyInfo small {
+  color: #586c65;
+  display: block;
+  font: 11px/1.45 system-ui;
+}
+.bodyInfo summary {
+  cursor: pointer;
+  padding: 7px 0;
+  color: #1a624e;
+  font-weight: 600;
+}
+.bodyInfo summary svg {
+  display: inline;
+  vertical-align: -2px;
+  margin: 0 6px 0 2px;
+}
+.bodyInfo dl {
+  font-variant-numeric: tabular-nums;
+}
+.bodyInfo dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px solid #e4e8e5;
+}
+.bodyInfo dd {
+  font-weight: 600;
+  text-align: right;
+}
+.info .bodyInfo p {
+  font: 12px/1.45 system-ui;
+  margin: 8px 0;
+}
+.bodyInfo a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #186353;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-bottom: 8px;
+}
+.bodyInfo a svg {
+  flex-shrink: 0;
+}
+@media (max-width: 850px) {
+  .stage[data-elevation] .canvas {
+    inset: 39px 32px 102px 0;
+  }
+  .top .dimensionButton {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  .elevationControls {
+    gap: 4px;
+  }
+  .elevationControls .bodyChoice {
+    padding: 5px 4px;
+    font-size: 11px;
+  }
+}

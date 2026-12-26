@@ -1,3 +1,5 @@
+import { fitBody } from "./fitBody";
+import { bodies, defaultBody, type BodyKey } from "./dimensions";
 import { coachBuilders } from "./coachModels";
 import { bodyBuilders } from "./bodyModels";
 import { makeBattery, makeHarness } from "./wiringModel";
@@ -74,12 +76,13 @@ const trim = 0x263438,
   orange = 0xe27c29,
   red = 0xae3926;
 export type Track = {
+  option?: "carrier" | "oval" | "letters" | "steel" | "alloy";
   kit?: "standard" | "touring";
   mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
   travel: T.Vector3;
   view: "both" | "truck" | "detail";
 };
-export function makeTruck(includeDetails = true) {
+export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   const brass = 0xc58d48,
     copper = 0xc17c49;
   const assemblies = new Map<Part, { tracks: Track[]; offset: T.Vector3 }>();
@@ -2280,6 +2283,7 @@ export function makeTruck(includeDetails = true) {
   for (let i = -2; i < 3; i++)
     box(dark, 0.412 + i * 0.048, 0.555, 0.289, 0.013, 0.327, 0.022, 0.005);
   finish("gearbox", 0.352, 0.496, 0.303);
+  fitBody(assemblies, bodies[body]);
   if (includeDetails)
     for (const [id, build] of Object.entries(detailBuilders))
       assemblies.get(id as Part)!.tracks.push(...build());

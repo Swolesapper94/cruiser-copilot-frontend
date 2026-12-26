@@ -10,6 +10,8 @@ export default async function HomePage({
     view?: string;
     cylinder?: string;
     focus?: string;
+    shell?: string;
+    elevation?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -25,8 +27,8 @@ export default async function HomePage({
           <span className="text-shop-muted"> / 80 Series</span>
         </h1>
         <span className="text-xs text-shop-muted">
-          HDJ80 / HDJ81 · 1HD-T reference · Illustrative geometry · {ids.length}{" "}
-          assemblies ·{" "}
+          HDJ80 / HDJ81 · 1HD-T reference · Reference dimensions · Illustrative
+          parts · {ids.length} assemblies ·{" "}
           {Object.values(systems).reduce((sum, a) => sum + a.parts.length, 0)}{" "}
           component groups
         </span>
@@ -34,6 +36,8 @@ export default async function HomePage({
       <Explorer
         initial={assembly}
         initialSubset={query.focus}
+        initialBody={query.shell}
+        initialElevation={query.elevation}
         openAssembly={!!assembly}
         initialComponent={component}
         startAssembled={!!assembly && query.view === "assembled"}

@@ -1,3 +1,11 @@
+import { fitBody, installed } from "./fitBody";
+import {
+  bodies,
+  defaultBody,
+  type BodyKey,
+  type Elevation,
+} from "./dimensions";
+import { alignElevation, drawDimensions } from "./elevation";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import {
@@ -24,6 +32,12 @@ export function scene(
   pickComponent: (id: string) => void,
 ) {
   const items = makeTruck(false);
+  let reference: BodyKey = defaultBody;
+  let elevation: Elevation | undefined;
+  const rulers = document.createElement("canvas");
+  rulers.style.cssText =
+    "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+  rulers.setAttribute("aria-hidden", "true");
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
 
   const canvas = renderer.domElement;
@@ -72,6 +86,12 @@ export function scene(
     world.add(mesh);
     mesh.castShadow = !mesh.material.transparent;
   }
+  // Occluded underfloor metals pick up less light from the studio.
+  // Restore the full finish as soon as components are separated.
+  const surfaceLight = new WeakMap<
+    T.Material,
+    { color: T.Color; environment: number }
+  >();
   const shading = contactShading(renderer, world);
   for (const { mesh } of truckTracks) shading.include(mesh);
   // Keep both expensive injector sections out of the whole-truck build.
@@ -278,6 +298,16 @@ export function scene(
   function draw(fast = false) {
     shading.prepare(camera, fast);
     renderer.render(world, camera);
+    if (elevation)
+      drawDimensions(
+        rulers,
+        ortho,
+        bodies[reference],
+        elevation,
+        host.clientWidth,
+        host.clientHeight,
+        2,
+      );
     const placed: { x: number; y: number }[] = [];
     markers.forEach((m, i) => {
       const tag = labels[i],
@@ -322,6 +352,18 @@ export function scene(
     if (!shown.length) return;
     const w = Math.max(1, host.clientWidth),
       h = Math.max(1, host.clientHeight);
+    if (elevation) {
+      alignElevation(
+        ortho,
+        controls.target,
+        bodies[reference],
+        elevation,
+        w,
+        h,
+      );
+      requestDraw();
+      return;
+    }
     const aspect = w / h;
     camera.updateMatrixWorld();
     const projection = new T.Box3();
@@ -366,8 +408,12 @@ export function scene(
     requestDraw();
   }
   function reset() {
-    camera = !solo && amount < 0.05 ? perspective : ortho;
+    camera = !solo && !elevation && amount < 0.05 ? perspective : ortho;
     controls.object = camera;
+    if (elevation) {
+      fit();
+      return;
+    }
     camera.zoom = 1;
     const direction = outletFace()
       ? new T.Vector3(12, 0, 0)
@@ -489,11 +535,25 @@ export function scene(
     cutaway = false,
     cylinder = 0,
     subset?: string[],
+    body: BodyKey = defaultBody,
+    plane?: Elevation,
   ) {
+    const next = !isolate && percent === 0 ? plane : undefined;
+    const layoutChanged = next !== elevation;
+    if (reference !== body) fitBody(items, bodies[body]);
+    reference = body;
+    elevation = next;
+    controls.enabled = !elevation;
+    if (elevation) {
+      if (!rulers.isConnected) host.append(rulers);
+    } else rulers.remove();
+    canvas.style.cursor = elevation ? "default" : "";
+
     const cut = isolate && id === "injectors" && !closeup && cutaway;
     const pair =
       (id === "valvetrain" || id === "bottom") && isolate ? cylinder : 0;
     const changed =
+      layoutChanged ||
       station !== pair ||
       section !== cut ||
       solo !== isolate ||
@@ -574,7 +634,8 @@ export function scene(
           }
         : profile;
     for (const [key, { tracks, offset }] of items) {
-      for (const { mesh, travel, view, kit } of tracks) {
+      for (const track of tracks) {
+        const { mesh, travel, view } = track;
         const node = key + "." + mesh.name;
         // When two mutually exclusive interfaces coincide, show one illustrative
         // assembly until the slider separates the alternatives.
@@ -586,7 +647,7 @@ export function scene(
           (!pair || mesh.userData.station === pair) &&
           (mesh.userData.section === undefined ||
             mesh.userData.section === section) &&
-          (!kit || kit === (touring ? "touring" : "standard")) &&
+          installed(track, bodies[reference], !elevation && touring) &&
           available(example, node) &&
           (solo
             ? view !== "truck" && (!focus || mesh.name === focus)
@@ -633,6 +694,21 @@ export function scene(
               amount *
               0.329;
         }
+        if (
+          view !== "detail" &&
+          ["exhaust", "chassis", "axles", "tank", "gearbox"].includes(key)
+        ) {
+          const m = mesh.material;
+          if (!surfaceLight.has(m))
+            surfaceLight.set(m, {
+              color: m.color.clone(),
+              environment: m.envMapIntensity,
+            });
+          const original = surfaceLight.get(m)!;
+          const illumination = solo ? 1 : Math.min(1, 0.35 + amount * 2);
+          m.color.copy(original.color).multiplyScalar(illumination);
+          m.envMapIntensity = original.environment * illumination;
+        }
         const highlight = solo ? mesh.name === active && !focus : key === id;
         mesh.material.emissive.setHex(highlight ? 0xb74806 : 0);
       }
@@ -661,6 +737,10 @@ export function scene(
     shadow.material.opacity = 1 - amount * 0.68;
     grid.position.y = -0.59 * amount - 0.017;
     shadow.position.y = -0.004 - amount * 0.44;
+    if (!pumpView()) {
+      pump.root.position.y -= 0.087;
+      pump.root.position.z -= 0.018;
+    }
     pump.root.updateMatrixWorld(true);
     shadowBounds();
     buildLabels();
@@ -739,12 +819,26 @@ export function scene(
       h = Math.max(1, host.clientHeight);
     const ratio = Math.min(3200 / Math.max(w, h), Math.sqrt(7500000 / (w * h)));
     const previousDensity = renderer.getPixelRatio();
-    const name = ["lc80", selected, active].filter(Boolean).join("-") + ".png";
+    const name =
+      ["lc80", ...(elevation ? [reference, elevation] : [selected, active])]
+        .filter(Boolean)
+        .join("-") + ".png";
     try {
       renderer.setDrawingBufferSize(w, h, ratio);
       renderer.setClearColor(0xf0f1ee, 1);
       draw();
-      canvas.toBlob((blob) => {
+      let output = canvas;
+      if (elevation) {
+        const dims = document.createElement("canvas");
+        drawDimensions(dims, ortho, bodies[reference], elevation, w, h, ratio);
+        output = document.createElement("canvas");
+        output.width = canvas.width;
+        output.height = canvas.height;
+        const context = output.getContext("2d")!;
+        context.drawImage(canvas, 0, 0);
+        context.drawImage(dims, 0, 0);
+      }
+      output.toBlob((blob) => {
         if (!blob) return;
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -779,6 +873,7 @@ export function scene(
     update,
     reset,
     zoom: (factor: number) => {
+      if (elevation) return;
       camera.zoom = T.MathUtils.clamp(camera.zoom * factor, 0.56, 12);
       camera.updateProjectionMatrix();
       draw();
@@ -806,6 +901,7 @@ export function scene(
       shadow.material.dispose();
       shadow.geometry.dispose();
       renderer.dispose();
+      rulers.remove();
       canvas.remove();
       tags.forEach((tag) => tag.remove());
     },

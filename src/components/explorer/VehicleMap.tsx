@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useEffect, useMemo, type ReactNode } from "react";
 import {
+  Ruler,
   Box,
   Layers,
   RotateCcw,
@@ -20,6 +21,13 @@ import {
   Minimize2,
   Undo2,
 } from "lucide-react";
+import {
+  defaultBody,
+  readBody,
+  readElevation,
+  type Elevation,
+} from "./dimensions";
+import { ReferenceData, ElevationControls } from "./BodyReference";
 import { PartIcon, Connections, type Follow } from "./Connections";
 import { api } from "@/lib/client/api";
 import { readPrivateKit } from "../records/privateKit";
@@ -427,6 +435,8 @@ export function VehicleMap({
   startSection = false,
   initialCylinder = 0,
   initialSubset,
+  initialBody,
+  initialElevation,
 }: {
   children?: ReactNode;
   session?: DiagnosticSession;
@@ -449,6 +459,8 @@ export function VehicleMap({
   startSection?: boolean;
   initialCylinder?: number;
   initialSubset?: string;
+  initialBody?: string;
+  initialElevation?: string;
 }) {
   const garage = useGarage(local?.truck, session?.vehicle);
   const truck = garage.record;
@@ -502,6 +514,11 @@ export function VehicleMap({
   const [appearance, setTouring] = useState<boolean>();
   const touring = appearance ?? !!(local?.photos || garage.library);
   const [solo, isolate] = useState(openAssembly);
+  const [body, setBody] = useState(() => readBody(initialBody));
+  const [plane, setPlane] = useState<Elevation | undefined>(() =>
+    !initial ? readElevation(initialElevation) : undefined,
+  );
+  const elevation = !solo && amount === 0 ? plane : undefined;
   const [detail, setDetail] = useState(
     startAssembled || startSection ? 0 : 100,
   );
@@ -598,6 +615,7 @@ export function VehicleMap({
   const cut = injectorView && section && detail === 0;
   const position = solo ? detail : amount;
   function change(value: number) {
+    setPlane(undefined);
     setSection(false);
     if (solo) setDetail(value);
     else setAmount(value);
@@ -614,6 +632,7 @@ export function VehicleMap({
     inspector.current?.scrollTo({ top: 0 });
   }
   function pick(id: Part) {
+    setPlane(undefined);
     if (!amount && !["grille", "bonnet", "cabin", "wheels"].includes(id))
       setAmount(78);
     select(id);
@@ -629,6 +648,7 @@ export function VehicleMap({
     scrollInfo();
   }
   function jump(group: Part, id: string | null) {
+    setPlane(undefined);
     chooseSubset(
       group === selected && id && sub?.parts.includes(id) ? sub.id : undefined,
     );
@@ -656,6 +676,7 @@ export function VehicleMap({
     jump(group, id);
   };
   function whole() {
+    setPlane(undefined);
     chooseSubset(undefined);
     chooseStation(0);
     setSection(false);
@@ -674,6 +695,7 @@ export function VehicleMap({
         engine.current = scene(
           host.current,
           (id) => {
+            setPlane(undefined);
             select(id);
             setTrail([]);
             search("");
@@ -708,6 +730,8 @@ export function VehicleMap({
       cut,
       cylinder,
       sub?.parts,
+      body,
+      elevation,
     );
   }, [
     selected,
@@ -721,14 +745,20 @@ export function VehicleMap({
     cut,
     cylinder,
     sub,
+    body,
+    elevation,
   ]);
   useEffect(() => {
-    engine.current?.labels(labels);
-  }, [labels, state]);
+    engine.current?.labels(labels && !elevation);
+  }, [labels, state, elevation]);
   const view = cut ? "cutaway" : solo && detail === 0 ? "assembled" : null;
   useEffect(() => {
     if (children || local) return;
     const url = new URL(window.location.href);
+    if (body !== defaultBody || elevation) url.searchParams.set("shell", body);
+    else url.searchParams.delete("shell");
+    if (elevation) url.searchParams.set("elevation", elevation);
+    else url.searchParams.delete("elevation");
     if (solo && selected) url.searchParams.set("assembly", selected);
     else url.searchParams.delete("assembly");
     if (sub) url.searchParams.set("focus", sub.id);
@@ -741,7 +771,18 @@ export function VehicleMap({
     else url.searchParams.delete("component");
     if (url.href !== window.location.href)
       window.history.replaceState(null, "", url);
-  }, [children, local, selected, solo, active, view, cylinder, sub]);
+  }, [
+    children,
+    local,
+    selected,
+    solo,
+    active,
+    view,
+    cylinder,
+    sub,
+    body,
+    elevation,
+  ]);
   useEffect(() => {
     if (!large) return;
     const escape = (e: KeyboardEvent) => {
@@ -758,6 +799,7 @@ export function VehicleMap({
       : [];
   const linked = [...new Set(hits.flatMap((e) => e.targets))];
   function visitRecord(t: string) {
+    setPlane(undefined);
     const d = destination(t);
     if (!available(profile, t)) {
       chooseSubset(undefined);
@@ -1101,28 +1143,65 @@ export function VehicleMap({
           </>
         )}
       </aside>
-      <div className={styles.stage + " " + (large ? styles.expanded : "")}>
+      <div
+        data-elevation={elevation}
+        className={styles.stage + " " + (large ? styles.expanded : "")}
+      >
         <div className={styles.top}>
           <span>
-            {solo ? (!active && sub ? sub.label : title) : "Live vehicle map"}
+            {elevation
+              ? "Stock dimensions · mm"
+              : solo
+                ? !active && sub
+                  ? sub.label
+                  : title
+                : "Live vehicle map"}
           </span>
-          <span>
-            {corner
-              ? "RM184E · Not to scale"
-              : solo &&
-                  selected &&
-                  (electrical(selected) || coachSystem(selected))
-                ? group?.sources[0].manual + " · Not to scale"
-                : pumpView ||
-                    injectorView ||
-                    headView ||
-                    bottomView ||
-                    (solo && (selected === "timing" || selected === "oil"))
-                  ? "RM172E · Not to scale"
-                  : solo
-                    ? "Schematic"
-                    : "Illustrative exterior"}
-          </span>
+          {!solo ? (
+            <button
+              className={styles.dimensionButton}
+              onClick={() => {
+                if (elevation) {
+                  setPlane(undefined);
+                  return;
+                }
+                whole();
+                select(null);
+                setAmount(0);
+                setPlane("side");
+              }}
+            >
+              {elevation ? (
+                <>
+                  <Box size={14} />
+                  Back to 3D
+                </>
+              ) : (
+                <>
+                  <Ruler size={14} />
+                  Dimensions
+                </>
+              )}
+            </button>
+          ) : (
+            <span>
+              {corner
+                ? "RM184E · Not to scale"
+                : solo &&
+                    selected &&
+                    (electrical(selected) || coachSystem(selected))
+                  ? group?.sources[0].manual + " · Not to scale"
+                  : pumpView ||
+                      injectorView ||
+                      headView ||
+                      bottomView ||
+                      (solo && (selected === "timing" || selected === "oil"))
+                    ? "RM172E · Not to scale"
+                    : solo
+                      ? "Schematic"
+                      : "Illustrative exterior"}
+            </span>
+          )}
         </div>
         <div ref={host} className={styles.canvas} />
         {state && <span className={styles.canvas}>{state}</span>}
@@ -1151,15 +1230,17 @@ export function VehicleMap({
           >
             {large ? <Minimize2 /> : <Maximize2 />}
           </button>
-          <button
-            title="Show component markers"
-            aria-label="Toggle part markers"
-            aria-pressed={labels}
-            disabled={closeup}
-            onClick={() => setLabels(!labels)}
-          >
-            <Tags />
-          </button>
+          {!elevation && (
+            <button
+              title="Show component markers"
+              aria-label="Toggle part markers"
+              aria-pressed={labels}
+              disabled={closeup}
+              onClick={() => setLabels(!labels)}
+            >
+              <Tags />
+            </button>
+          )}
           <button
             title="Save high-resolution PNG"
             disabled={!!state}
@@ -1168,74 +1249,89 @@ export function VehicleMap({
           >
             <ImageDown />
           </button>
-          <button
-            title="Zoom in"
-            aria-label="Zoom in"
-            onClick={() => engine.current?.zoom(1.22)}
-          >
-            <Plus />
-          </button>
-          <button
-            title="Zoom out"
-            aria-label="Zoom out"
-            onClick={() => engine.current?.zoom(1 / 1.22)}
-          >
-            <Minus />
-          </button>
-          <button
-            title="Reset view"
-            aria-label="Reset view"
-            onClick={() => engine.current?.reset()}
-          >
-            <RotateCcw />
-          </button>
+          {!elevation && (
+            <>
+              <button
+                title="Zoom in"
+                aria-label="Zoom in"
+                onClick={() => engine.current?.zoom(1.22)}
+              >
+                <Plus />
+              </button>
+              <button
+                title="Zoom out"
+                aria-label="Zoom out"
+                onClick={() => engine.current?.zoom(1 / 1.22)}
+              >
+                <Minus />
+              </button>
+              <button
+                title="Reset view"
+                aria-label="Reset view"
+                onClick={() => engine.current?.reset()}
+              >
+                <RotateCcw />
+              </button>
+            </>
+          )}
         </div>
         <div className={styles.bottom}>
-          <span>
-            {cut && !closeup
-              ? "FU-18 · Section through the holder and nozzle"
-              : pumpView &&
-                  closeup &&
-                  (component === "head" || component === "delivery")
-                ? "FU-41 · Outlet positions A–F · Drag to rotate"
-                : closeup
-                  ? "Drag to rotate · Scroll to zoom"
-                  : "Drag to rotate · Select a part · Scroll to zoom"}
-          </span>
-          {(!solo || truck?.entries.some((e) => e.kind === "photo")) && (
-            <div className={styles.look}>
-              {truck && (
-                <PhotoViews
-                  key={truck.id}
-                  truck={truck}
-                  initial={activeKit?.photos ?? local?.photos}
-                  follow={visitRecord}
-                />
-              )}
-              {!solo && (
-                <div
-                  className={styles.paintOptions}
-                  role="group"
-                  aria-label="Illustrative exterior styles"
-                  title="Appearance only. Does not set installed equipment."
-                >
-                  <button
-                    aria-pressed={!touring}
-                    onClick={() => setTouring(false)}
-                  >
-                    Classic
-                  </button>
-                  <button
-                    aria-pressed={touring}
-                    onClick={() => setTouring(true)}
-                  >
-                    Touring
-                  </button>
+          {elevation ? (
+            <ElevationControls
+              body={body}
+              change={setBody}
+              plane={elevation}
+              choose={setPlane}
+            />
+          ) : (
+            <>
+              <span>
+                {cut && !closeup
+                  ? "FU-18 · Section through the holder and nozzle"
+                  : pumpView &&
+                      closeup &&
+                      (component === "head" || component === "delivery")
+                    ? "FU-41 · Outlet positions A–F · Drag to rotate"
+                    : closeup
+                      ? "Drag to rotate · Scroll to zoom"
+                      : "Drag to rotate · Select a part · Scroll to zoom"}
+              </span>
+              {(!solo || truck?.entries.some((e) => e.kind === "photo")) && (
+                <div className={styles.look}>
+                  {truck && (
+                    <PhotoViews
+                      key={truck.id}
+                      truck={truck}
+                      initial={activeKit?.photos ?? local?.photos}
+                      follow={visitRecord}
+                    />
+                  )}
+                  {!solo && (
+                    <div
+                      className={styles.paintOptions}
+                      role="group"
+                      aria-label="Illustrative exterior styles"
+                      title="Appearance only. Does not set installed equipment."
+                    >
+                      <button
+                        aria-pressed={!touring}
+                        onClick={() => setTouring(false)}
+                      >
+                        Classic
+                      </button>
+                      <button
+                        aria-pressed={touring}
+                        onClick={() => setTouring(true)}
+                      >
+                        Touring
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
+            </>
           )}
-          {showSlider && (
+          {showSlider && !elevation && (
             <div
               className={styles.slider}
               data-labeled={solo}
@@ -1650,10 +1746,19 @@ export function VehicleMap({
               <>
                 <h4>Vehicle overview</h4>
                 <h2>Land Cruiser 80</h2>
-                <p>
-                  Select a part on the truck or open a system below. Follow the
-                  arrows to see what drives, feeds or supports it.
-                </p>
+                <ReferenceData
+                  body={body}
+                  change={setBody}
+                  measuring={!!elevation}
+                />
+                {!elevation && (
+                  <>
+                    <p>
+                      Select a part on the truck or open a system below. Follow
+                      the arrows to see what drives, feeds or supports it.
+                    </p>
+                  </>
+                )}
                 <div className={styles.relations}>
                   <h4>
                     <Route size={14} />

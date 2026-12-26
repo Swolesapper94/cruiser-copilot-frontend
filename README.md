@@ -203,6 +203,12 @@ the factory and installed equipment records alone. Select **Explode** to open
 the assembly layout. The private edition supports
 [photographs with clickable parts](docs/MODEL_FIDELITY.md#private-photo-navigation).
 
+**Dimensions** opens a [stock body comparison](/?shell=jp92&elevation=side)
+for eight HDJ80 and HDJ81V references. Switch between side, front and rear,
+check the linked sources and use the image button to save a dimensioned PNG.
+The [model notes](docs/MODEL_FIDELITY.md#body-dimensions) distinguish published
+values, estimates and illustrative panel surfaces.
+
 The explorer covers 76 assemblies and 1,205 selectable component groups.
 These counts describe the model.
 A group can represent several matching pieces, such as the six piston and
@@ -263,8 +269,8 @@ npm run check:model
 ```
 
 The model check verifies mesh coverage, finite geometry, independent
-separation tracks, pump names and link destinations. It cannot certify
-measurements. See [model fidelity and reference capture](docs/MODEL_FIDELITY.md).
+separation tracks, pump names, link destinations and assembled mesh bounds
+for each stock reference. It cannot certify panel geometry. See [model fidelity and reference capture](docs/MODEL_FIDELITY.md).
 
 The private truck edition accepts the combined fuel book or the older
 pump-only book. The older file omits fuel tables outside the pump.

@@ -101,9 +101,9 @@ export function contactMap() {
   }
   patch(0.18, -0.05, 3.02, 1.44, 0.39);
   patch(0, 0, 2.89, 1.15, 0.71);
-  for (const x of [-1.43, 1.43]) {
+  for (const x of [-1.425, 1.425]) {
     patch(x, 0, 1.18, 1.14, 0.54);
-    for (const z of [-0.881, 0.881]) {
+    for (const z of [-0.795, 0.795]) {
       patch(x, z, 0.623, 0.43, 0.68);
       patch(x, z, 0.29, 0.22, 0.92);
       patch(x, z, 0.18, 0.18, 0.96);

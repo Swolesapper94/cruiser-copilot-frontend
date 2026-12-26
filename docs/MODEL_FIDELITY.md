@@ -4,13 +4,13 @@
 
 Zoom, anti-aliasing and a larger export improve the picture immediately.
 Reading a bolt pattern, seeing inside a housing or measuring a shaft requires
-geometry that contains those features. The current viewer uses original,
-unitless geometry. The manuals establish relationships and selected reference
-points. Never take measurements from the model.
+geometry that contains those features. The stock vehicle has a metric exterior envelope and axle locations. Local
+component views use independent illustrative geometry. Use a matched service
+drawing or the actual truck for repair and fabrication dimensions.
 
 | View | Working reference | What a higher-fidelity version needs |
 | --- | --- | --- |
-| Complete truck | Assembly positions and a representative 80 Series exterior | Confirmed variant, stock or modified stance, square side, front, back and corner photographs, wheelbase and track measurements |
+| Complete truck | Reference-specific length, width, height, wheelbase, tracks and tyres | Confirmed variant, stock or modified stance, square side, front, back and corner photographs, wheelbase and track measurements |
 | Chassis and driveline | RM184E frame datums, transmission and transfer-case families | Transmission and axle codes, steering side, transfer type, suspension changes and measured mount locations |
 | Engine bay | RM172E engine, fuel, cooling, charging and starting sections | Top and both side views with visible hose paths, wiring, accessory brackets and engine mounts |
 | Pump | VE component groups and outlet locations | Fitted pump tag, matched Toyota and pump-maker part listings, calibration sheet and measured interfaces |
@@ -26,6 +26,51 @@ in the list also separates a closed truck. Both looks use the same component
 IDs. The roof basket, front bar, decals and wheels are illustrations. Changing
 the appearance has no effect on the selected variant, diagnostic engine or
 factory and fitted records.
+
+### Body dimensions
+
+Select **Dimensions** above the truck. Choose the market and grade, then
+**Side**, **Front** or **Rear**. These views use parallel projection. The
+image button saves the model with dimension lines. **Back to 3D** restores
+the previous exterior style. The initial example is the August 1992 Japan
+VX. A reference is a public comparison and cannot set fitted equipment,
+choose a diagnostic engine, or identify a specific truck.
+
+All distances are in millimetres. Wheelbase is 2850 across the examples.
+The 1995 UK entry carries that value and both track widths forward from
+1992 as estimates. The other Japanese entries draw on a secondary catalogue
+for track, nominal tyre and grade information. **≈** marks estimates.
+Length includes the rear spare on the carrier example. Width excludes
+mirrors. Stock height excludes a touring rack.
+
+| Reference | Engine | Length × width × height | Front / rear track | Front / rear overhang | Sources |
+| --- | --- | --- | --- | --- | --- |
+| [HDJ81V · Japan VX · 1989](/?shell=jp89&elevation=side) | 1HD-T | 4820 × 1900 × 1900 | 1575 / 1580 | ≈ 790 / ≈ 1180 | [Toyota Japan · S-HDJ81V-RNMEX](https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60013935/), [Drom · track and tyre](https://www.drom.ru/catalog/toyota/land_cruiser/40319/) |
+| [HDJ81V · Japan VX Limited · 1991](/?shell=jp91&elevation=side) | 1HD-T | 4820 × 1900 × 1900 | 1575 / 1580 | ≈ 790 / ≈ 1180 | [Drom · without carrier](https://www.drom.ru/catalog/toyota/land_cruiser/40311/), [Drom · rear spare version](https://www.drom.ru/catalog/toyota/land_cruiser/40310/) |
+| [HDJ81V · Japan VX Limited · 1991 · rear spare](/?shell=jp91spare&elevation=side) | 1HD-T | 4970 × 1900 × 1900 | 1575 / 1580 | ≈ 790 / ≈ 1330 | [Drom · rear spare version](https://www.drom.ru/catalog/toyota/land_cruiser/40310/), [Drom · without carrier](https://www.drom.ru/catalog/toyota/land_cruiser/40311/) |
+| [HDJ81V · Japan VX · Aug 1992](/?shell=jp92&elevation=side) | 1HD-T | 4820 × 1930 × 1860 | 1595 / 1600 | ≈ 810 / ≈ 1160 | [Drom · S-HDJ81V VX automatic](https://www.drom.ru/catalog/toyota/land_cruiser/40295/), [Drom · VX manual](https://www.drom.ru/catalog/toyota/land_cruiser/40294/) |
+| [HDJ81V · Japan VX · 1995](/?shell=jp95&elevation=side) | 1HD-FT | 4820 × 1930 × 1860 | 1595 / 1600 | ≈ 810 / ≈ 1160 | [Drom · KC-HDJ81V VX](https://www.drom.ru/catalog/toyota/land_cruiser/118321/) |
+| [HDJ80 · UK VX · 1990](/?shell=uk90&elevation=side) | 1HD-T | 4780 × 1900 × 1890 | 1575 / 1580 | 790 / 1140 | [Toyota UK · launch pack, pp. 9, 11](https://media.toyota.co.uk/wp-content/uploads/sites/5/pdf/Land-Cruiser-VX-UK-launch-pack-1990.pdf#page=9) |
+| [HDJ80 · UK VX · 1992](/?shell=uk92&elevation=side) | 1HD-T | 4780 × 1900 × 1890 | 1595 / 1600 | 810 / 1120 | [Toyota UK · update, pp. 14, 16](https://media.toyota.co.uk/wp-content/uploads/sites/5/pdf/Land-Cruiser-VX-midlife-change-pack-1992.pdf#page=14) |
+| [HDJ80 · UK VX / GS diesel · 1995](/?shell=uk95&elevation=side) | 1HD-FT | 4820 × 1930 × 1890 | ≈ 1595 / ≈ 1600 | ≈ 810 / ≈ 1160 | [Toyota UK · VX and GS, p. 5](https://media.toyota.co.uk/wp-content/uploads/sites/5/pdf/Land-Cruiser-VX-MC-GS-UK-launch-info.pdf#page=5) |
+
+The UK packs give different overhangs at the same overall length. The
+Japanese split uses the corresponding UK front location and allocates
+the balance to the rear. Changing the spare moves the rear limit by
+150 mm without stretching the roof or moving either axle.
+
+The original mesh is fitted to these dimensions from its undeformed
+vertices on every change. The rims and tyres use their own radial mapping.
+The nominal tyre size gives an unloaded diameter. Suspension sag, panel
+curvature, glass openings, bumpers, wheel designs, lamps, grille treatments
+and accessories remain illustrative. No tooling surfaces or body repair
+jig coordinates are implied. The 1995 1HD-FT entries compare exteriors
+only. The exploded engine remains the 1HD-T reference.
+
+For a closer match, use the model code and build month, a side-on image
+with both hubs visible, square front and rear images, tyre markings and
+vertical hub-centre-to-arch measurements on level ground. Keep identifiers
+and photos in the private garage.
 
 ### Inspecting the 1HD-T pump
 

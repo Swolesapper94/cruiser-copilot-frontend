@@ -597,3 +597,88 @@ assert.equal(catalogueReference("frontDoor", "reg").label, "67-54");
 assert.equal(catalogueReference("rearDoor", "reg").label, "67-57");
 assert.equal(catalogueReference("rearDoor", "fixed").label, "67-55");
 assert.equal(catalogueReference("seals", "slider").label, "61-52");
+
+// Measure the actual selected meshes, independently of the dimension overlay.
+import { Box3 } from "three";
+import {
+  bodies,
+  bodyKeys,
+  defaultBody,
+  readBody,
+  readElevation,
+  wheelbase,
+} from "../src/components/explorer/dimensions";
+import { fitBody, installed } from "../src/components/explorer/fitBody";
+assert.equal(readBody("__proto__"), defaultBody);
+assert.equal(readElevation("oblique"), undefined);
+assert.equal(bodies.jp91spare.length - bodies.jp91.length, 150);
+assert.equal(bodies.uk90.length, bodies.uk92.length);
+assert.equal(bodies.uk92.frontOverhang - bodies.uk90.frontOverhang, 20);
+const stock = makeTruck(false);
+const sample = stock
+  .get("cabin")!
+  .tracks.find((t) => t.mesh.name === "arches")!
+  .mesh.geometry.getAttribute("position");
+const baseline = sample.array.slice();
+for (const key of [...bodyKeys, defaultBody]) {
+  const b = bodies[key];
+  fitBody(stock, b);
+  const shell = new Box3(),
+    wheels = Array.from({ length: 4 }, () => new Box3());
+  const installedOptions = new Set<string>();
+  for (const [group, { tracks }] of stock) {
+    for (const t of tracks) {
+      if (t.view === "detail" || !installed(t, b, false)) continue;
+      if (t.option) installedOptions.add(t.option);
+      if (group === "cabin" && t.mesh.name === "mirrors") continue;
+      const geom = t.mesh.geometry;
+      shell.union(geom.boundingBox!);
+      if (group !== "wheels" || t.mesh.name !== "tyre") continue;
+      const p = geom.getAttribute("position"),
+        vertex = new Vector3();
+      for (let i = 0; i < p.count; ++i) {
+        vertex.fromBufferAttribute(p, i);
+        wheels[Number(vertex.x > 0) * 2 + Number(vertex.z > 0)].expandByPoint(
+          vertex,
+        );
+      }
+    }
+  }
+  const mm = (metres: number, target: number, what: string) =>
+    assert(
+      Math.abs(metres * 1000 - target) < 0.65,
+      key + " " + what + " " + metres * 1000 + " vs " + target,
+    );
+  mm(shell.min.x, -wheelbase / 2 - b.frontOverhang, "nose");
+  mm(shell.max.x - shell.min.x, b.length, "length");
+  mm(shell.max.z, b.width / 2, "width left");
+  mm(shell.min.z, -b.width / 2, "width right");
+  mm(shell.max.y, b.height, "roof");
+  wheels.forEach((wheel, i) => {
+    const center = wheel.getCenter(new Vector3());
+    mm(center.x, ((i < 2 ? -1 : 1) * wheelbase) / 2, "wheel centre");
+    mm(
+      center.z,
+      ((i % 2 ? 1 : -1) * (i < 2 ? b.frontTrack : b.rearTrack)) / 2,
+      "track",
+    );
+    mm(wheel.min.y, 0, "contact");
+    mm(wheel.max.y, b.diameter, "tyre diameter");
+  });
+  assert.deepEqual(
+    installedOptions,
+    new Set([
+      b.wheel,
+      b.facelift ? "oval" : "letters",
+      ...(b.spare ? ["carrier"] : []),
+    ]),
+  );
+}
+assert.deepEqual(
+  sample.array,
+  baseline,
+  "cycle through body references without drift",
+);
+console.log(
+  bodyKeys.length + " body references checked against the assembled geometry.",
+);
