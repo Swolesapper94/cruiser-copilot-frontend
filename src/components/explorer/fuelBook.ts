@@ -55,6 +55,25 @@ export function linkedEquipment(profile: Profile, id: string) {
     available(profile, id) && (id === assembly || available(profile, assembly))
   );
 }
+export const electrical = (target: string) =>
+  [
+    "battery",
+    "starter",
+    "startControl",
+    "changeover",
+    "alternator",
+    "glow",
+    "preheat",
+    "distribution",
+    "harness",
+  ].includes(target.split(".")[0]);
+export function circuitRoutes(profile: Profile) {
+  return fuel.routes.filter(
+    (r) =>
+      r.parts.some(electrical) &&
+      r.parts.every((p) => linkedEquipment(profile, p)),
+  );
+}
 export function showValues(profile: Profile, check: string) {
   if (
     profile.rearcarrier === "3" &&
@@ -62,6 +81,12 @@ export function showValues(profile: Profile, check: string) {
   )
     return false;
   const page = checks[check]?.sources[0].printedPage;
+  if (/^(ST|CH)-/.test(page))
+    return (
+      profile.engine !== "1" &&
+      profile.chassis !== "2" &&
+      !restriction(profile, checks[check].requires).conflict
+    );
   if (page?.startsWith("BR-") && profile.brakebuild === "1") return false;
   if (page?.startsWith("SR-") && profile.assist === "2") return false;
   if (/^(SA|TF|AT|MT|SR|BR)-/.test(page))

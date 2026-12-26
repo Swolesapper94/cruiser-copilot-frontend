@@ -289,3 +289,33 @@ inspection even where they form one casting. Revised or converted systems,
 including ABS hydraulic units, need their own verified reference. A lift
 can change caster and rear brake proportioning. Refer safety-critical
 assessment to a qualified workshop.
+
+## Electrical explorer
+
+Choose **Trace a circuit** in an electrical assembly and step along the
+named connections. The steps follow the component graph. They can include
+mechanical motion, heat and control signals. Selecting a part or a variant
+does not record a repair or certify the truck's wiring.
+
+- Open `/?assembly=starter&focus=reduction` to follow torque from the
+  armature through the idler to the clutch. Use `/?assembly=startControl`
+  for key and relay operation, and `/?assembly=changeover` for the
+  switched 24 V example. Verify both battery connections and the tags.
+- Open `/?assembly=alternator&focus=brush` to compare two brush designs.
+  Set rated output and charging voltage separately in **Variants**.
+  A 24 V starting system can have 12 V charging.
+- Open `/?assembly=glow&focus=bank` to inspect six positions, or use
+  **Plug cross-section** to follow a heater to the cylinder head. Compare
+  the Super Glow and fixed-delay controls in `/?assembly=preheat`.
+- Open `/?assembly=distribution` for branch protection and
+  `/?assembly=harness&focus=connector` for the wire, crimp, terminal,
+  seals, housing and mating pins. The loom, conductor colours and connector
+  cavities illustrate construction. Use the vehicle's electrical wiring
+  diagram for routing, pin identification and safe measurements.
+
+Exploded views separate some integral elements to explain their function.
+Tooth counts, coil turns, clearances, post orientation and case shapes
+are representative. The closed examples select one arrangement when
+alternatives occupy the same space. RM172E and early RM184E references
+require independent model and equipment checks. Use a qualified workshop
+for high-current circuits, battery handling and starter bench tests.

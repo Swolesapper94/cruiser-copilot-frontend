@@ -21,6 +21,11 @@ export const catalogueGroup: Record<Part, string> = {
   tank: "7751",
   turbo: "1701",
   exhaust: "1702",
+  startControl: "8401",
+  changeover: "8401",
+  preheat: "8401",
+  distribution: "8202",
+  harness: "8202",
   battery: "8201",
   starter: "1904",
   alternator: "1903",
@@ -52,6 +57,10 @@ export const catalogueGroup: Record<Part, string> = {
   bonnet: "5353",
 };
 const otherGroup: Record<string, string> = {
+  "changeover.second": "8201",
+  "changeover.cables": "8201",
+  "starter.s": "8202",
+  "alternator.belts": "1605",
   "vacuum.hose": "4703",
   "steerPump.inlet": "4503",
   "steerPump.outlet": "4503",

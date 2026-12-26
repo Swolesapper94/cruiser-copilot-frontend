@@ -14,6 +14,7 @@ import { injectorCandidates } from "./catalogue";
 import fuel from "./fuel.json";
 import {
   linkedEquipment,
+  electrical,
   checks,
   format,
   optionKeys,
@@ -32,6 +33,12 @@ import s from "./atlas.module.css";
 
 const symptomNames: Record<string, string> = fuel.symptoms;
 const labels: Record<Option, string> = {
+  cranking: "Starting circuit",
+  charging: "Alternator voltage",
+  celltype: "Battery construction",
+  outputclass: "Alternator rating",
+  brushstyle: "Alternator brush design",
+  preheattype: "Preheat design",
   trim: "Suspension height",
   tyreclass: "Tyre group",
   frontbar: "Front stabilizer",
@@ -144,13 +151,16 @@ export function FuelPanel({
   const previousTab = useRef<typeof tab>("modes");
   const period = holderWindow(profile);
   const axle = /^(frontAxle|knuckle|hub)(\.|$)/.test(target);
-  const running = /^(frontRide|rearRide)(\.|$)/.test(target)
-    ? "Suspension"
-    : /^(steerPump|steerBox)(\.|$)/.test(target)
-      ? "Steering"
-      : /^(pedal|vacuum|bias|frontBrake|rearDisc|rearDrum)(\.|$)/.test(target)
-        ? "Brake"
-        : "";
+  const electric = electrical(target);
+  const running = electric
+    ? "Electrical"
+    : /^(frontRide|rearRide)(\.|$)/.test(target)
+      ? "Suspension"
+      : /^(steerPump|steerBox)(\.|$)/.test(target)
+        ? "Steering"
+        : /^(pedal|vacuum|bias|frontBrake|rearDisc|rearDrum)(\.|$)/.test(target)
+          ? "Brake"
+          : "";
   const scoped =
     !!running ||
     /^(manual|automatic|transfer|rearDiff|locks)(\.|$)/.test(target);
@@ -247,7 +257,7 @@ export function FuelPanel({
   const check = tab === "tests" && selected ? checks[selected.id] : undefined;
   const chassisCheck = check
     ? check.sources[0].manual === "RM184E"
-    : axle || scoped;
+    : axle || (scoped && !electric);
   const cross = fuel.pumpModes.find((p) => p.id === pumpMode);
   const rowList =
     book?.facts.filter(
@@ -469,6 +479,12 @@ export function FuelPanel({
                       [
                         "engine",
                         "chassis",
+                        "cranking",
+                        "charging",
+                        "outputclass",
+                        "brushstyle",
+                        "preheattype",
+                        "celltype",
                         "trim",
                         "tyreclass",
                         "frontbar",
@@ -503,6 +519,9 @@ export function FuelPanel({
                         <select
                           disabled={
                             (k === "engine" && engineLocked) ||
+                            (k === "outputclass" &&
+                              !!profile.charging &&
+                              profile.charging !== "0") ||
                             (k === "manualcode" &&
                               profile.transmission === "1") ||
                             (k === "autocode" && profile.transmission === "0")
@@ -512,13 +531,15 @@ export function FuelPanel({
                             configure({
                               ...profile,
                               [k]: e.target.value,
-                              ...(k === "transmission"
-                                ? { manualcode: "", autocode: "" }
-                                : e.target.value && k === "manualcode"
-                                  ? { transmission: "0", autocode: "" }
-                                  : e.target.value && k === "autocode"
-                                    ? { transmission: "1", manualcode: "" }
-                                    : {}),
+                              ...(k === "charging"
+                                ? { outputclass: "" }
+                                : k === "transmission"
+                                  ? { manualcode: "", autocode: "" }
+                                  : e.target.value && k === "manualcode"
+                                    ? { transmission: "0", autocode: "" }
+                                    : e.target.value && k === "autocode"
+                                      ? { transmission: "1", manualcode: "" }
+                                      : {}),
                             })
                           }
                         >
@@ -545,7 +566,15 @@ export function FuelPanel({
                       />
                     </label>
                   </div>
-                  {running ? (
+                  {electric ? (
+                    <div className={s.warn}>
+                      Identify the starter and alternator from their own labels.
+                      A 24 V start changeover can coexist with 12 V charging.
+                      Confirm the preheat timer and relay layout separately.
+                      Harness colours and cavities are illustrative. Use the
+                      matching wiring diagram for the actual truck.
+                    </div>
+                  ) : running ? (
                     <div className={s.warn}>
                       These drawings cover the early RM184E layout. Confirm the
                       installed hardware separately. A lift changes the
@@ -644,7 +673,7 @@ export function FuelPanel({
                 </article>
               ) : tab === "flow" ? (
                 <article className={s.article}>
-                  <h4>Mechanical links · Select a part to inspect</h4>
+                  <h4>System links · Select a part to inspect</h4>
                   <h2>
                     {running
                       ? label + " paths"
@@ -661,12 +690,14 @@ export function FuelPanel({
                     .filter(
                       (r) =>
                         r.parts.every((p) => linkedEquipment(profile, p)) &&
-                        (!running ||
-                          r.parts.some((p) =>
-                            /^(frontRide|rearRide|steerPump|steerBox|pedal|vacuum|bias|frontBrake|rearDisc|rearDrum)\./.test(
-                              p,
-                            ),
-                          )),
+                        (electric
+                          ? r.parts.some(electrical)
+                          : !running ||
+                            r.parts.some((p) =>
+                              /^(frontRide|rearRide|steerPump|steerBox|pedal|vacuum|bias|frontBrake|rearDisc|rearDrum)\./.test(
+                                p,
+                              ),
+                            )),
                     )
                     .sort(
                       (a, b) =>
@@ -768,6 +799,15 @@ export function FuelPanel({
                               "bottom",
                               "timing",
                               "oil",
+                              "battery",
+                              "starter",
+                              "startControl",
+                              "changeover",
+                              "alternator",
+                              "glow",
+                              "preheat",
+                              "distribution",
+                              "harness",
                               "frontRide",
                               "rearRide",
                               "steerPump",
@@ -1018,7 +1058,7 @@ export function FuelPanel({
                             transmission test.
                           </p>
                         ) : restriction(profile, check.requires).pending &&
-                          /^(AT|MT|TF|SA|SR|BR)-/.test(
+                          /^(AT|MT|TF|SA|SR|BR|ST|CH)-/.test(
                             check.sources[0].printedPage,
                           ) &&
                           fuel.referenceChecks.includes(selected.id) ? (

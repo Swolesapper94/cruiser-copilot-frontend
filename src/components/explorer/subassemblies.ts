@@ -20,6 +20,129 @@ const group = (
 // Inspection subsets keep the parent graph identities and the original travel
 // for each rigid part. Every subset includes non-optional pieces.
 export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
+  battery: [
+    group(
+      "cells",
+      "Case & cell groups",
+      "case lid caps plates separators bridges posts",
+    ),
+    group("mount", "Tray & tie-down", "case tray clamp hooks"),
+    group(
+      "leads",
+      "Clamps & earths",
+      "posts positive negative boot feed ground bond",
+    ),
+  ],
+  starter: [
+    group(
+      "switch",
+      "Magnetic switch",
+      "switch b s contacts plunger ball return shaft",
+    ),
+    group(
+      "armature",
+      "Armature & field",
+      "armature windings commutator front rear field",
+    ),
+    group(
+      "brush",
+      "Brush pack",
+      "brushes carbon springs commutator cap bolts rear",
+    ),
+    group(
+      "reduction",
+      "Reduction train",
+      "armature idler rollers washer clutch shaft",
+    ),
+    group(
+      "pinion",
+      "Overrunning clutch & pinion",
+      "shaft spring clutch nose buffer retainer pinion collar",
+    ),
+  ],
+  startControl: [
+    group("key", "Ignition switch", "key switch run start"),
+    group("permission", "Start permission", "start neutral manual coil"),
+    group(
+      "relay",
+      "Starter relay",
+      "coil armature contact plug12 plug24 cover bracket",
+    ),
+  ],
+  changeover: [
+    group(
+      "power",
+      "Switched battery & relay",
+      "second cables studs relay coil stlink",
+    ),
+    group("warning", "Timer & warning", "timer socket hold holder"),
+  ],
+  alternator: [
+    group(
+      "belt",
+      "Drive & front bearing",
+      "belts pulley nut frame front retainer",
+    ),
+    group(
+      "field",
+      "Claw rotor & stator",
+      "stator windings rotor field rings front rear",
+    ),
+    group(
+      "rectifier",
+      "Rectifier & terminals",
+      "end insulators seal rectifier diodes output bush condenser",
+    ),
+    group(
+      "brush",
+      "Brush pack & regulator",
+      "rings regulator holder brushA brushB springs shield",
+    ),
+    group("signal", "Signal terminals", "regulator sense ign lamp cover"),
+  ],
+  glow: [
+    group(
+      "bank",
+      "Six-cylinder bank",
+      "plug1 plug2 plug3 plug4 plug5 plug6 rail nuts",
+    ),
+    group(
+      "section",
+      "Inside one plug",
+      "stem insulator bodies seat element tips",
+    ),
+  ],
+  preheat: [
+    group(
+      "super",
+      "Super Glow control",
+      "super sensor main sub feedback indicator connector",
+      "preheat.super",
+    ),
+    group(
+      "delay",
+      "Fixed delay control",
+      "fixed single indicator connector",
+      "preheat.fixed",
+    ),
+  ],
+  distribution: [
+    group(
+      "links",
+      "Engine bay links",
+      "block cover sockets junction main am1 am2 glow",
+    ),
+    group("fuses", "Cabin branches", "panel bus chg ign engine gauge"),
+  ],
+  harness: [
+    group("cowl", "Cowl & earths", "trunk wrap clips grommet dash earth lamp"),
+    group("engine", "Engine branches", "trunk reg trigger glow charge stop"),
+    group(
+      "connector",
+      "Sealed connector",
+      "shell lock seal terminal crimp wire mate",
+    ),
+  ],
   frontRide: [
     group("coil", "Coil & travel stop", "tower stop coil seat"),
     group("shock", "Damper & mounts", "shock rod top foot"),

@@ -870,3 +870,67 @@ body:has(.expanded) {
   width: 100%;
   min-height: 42px;
 }
+
+.trace {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #c7d8d2;
+  border-radius: 9px;
+  background: #f1f7f4;
+  color: #1e4842;
+}
+.trace .subassembly {
+  margin: 0;
+}
+.trace > button {
+  padding: 8px 0;
+  display: flex;
+  gap: 5px;
+  background: none;
+  border: none;
+  text-align: left;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+  width: 100%;
+}
+.trace > button:hover {
+  text-decoration: underline;
+}
+.trace > button + button {
+  border-top: 1px solid #d3e0da;
+}
+.trace > button svg {
+  flex-shrink: 0;
+}
+.trace small {
+  color: #556d66;
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+@media (pointer: fine) {
+  .trace select {
+    font-size: 14px;
+  }
+}
+.traceProgress {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+  gap: 4px;
+  margin-top: 9px;
+}
+.traceProgress button {
+  padding: 0;
+  height: 40px;
+  font-size: 12px;
+  border-radius: 5px;
+  background: white;
+  color: inherit;
+  border: 1px solid #cbdbd5;
+}
+.traceProgress button[aria-current="step"] {
+  background: #184d44;
+  color: white;
+}

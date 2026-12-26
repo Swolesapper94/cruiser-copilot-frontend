@@ -244,6 +244,7 @@ console.log(
 import {
   available,
   linkedEquipment,
+  circuitRoutes,
   holderWindow,
   pumpRows,
   showValues,
@@ -443,3 +444,35 @@ assert(!showValues({ engine: "1" }, "vacBlade"));
 assert(showValues({ engine: "1", brakebuild: "0" }, "frontRotor"));
 assert(!linkedEquipment({ loadvalve: "1" }, "bias.spring"));
 assert.equal(catalogueReference("vacuum", "gear").label, "19-05");
+
+// A switched starter may coexist with a 12 V charging circuit.
+const mixed = {
+  cranking: "1",
+  charging: "0",
+  transmission: "1",
+  preheattype: "1",
+  brushstyle: "1",
+};
+assert(!available(mixed, "preheat.sub"));
+assert(!available(mixed, "alternator.brushA"));
+assert(!linkedEquipment({ cranking: "0" }, "changeover.timer"));
+assert(showValues(mixed, "motor24") && showValues(mixed, "charge12"));
+assert(!showValues(mixed, "motor12") && !showValues(mixed, "charge24"));
+assert(!showValues({ engine: "1" }, "motor24"));
+assert(!showValues({ chassis: "2" }, "charge12"));
+assert.equal(circuitRoutes({}).length, 20);
+const traced = circuitRoutes(mixed).map((r) => r.name);
+for (const name of [
+  "Crank request · automatic",
+  "Field current · B",
+  "Changeover command",
+  "Fixed-delay command",
+])
+  assert(traced.includes(name), name);
+for (const name of [
+  "Crank request · manual",
+  "Field current · A",
+  "Conventional relay power",
+  "Super Glow command",
+])
+  assert(!traced.includes(name), name);

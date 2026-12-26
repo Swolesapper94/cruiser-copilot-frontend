@@ -13,6 +13,11 @@ const palette = {
   copper: 0xae6435,
   seal: 0x292b28,
   coating: 0x295a56,
+  live: 0xa03224,
+  ivory: 0xd3cab1,
+  slate: 0x374c69,
+  amber: 0xcd852a,
+  resin: 0x22272c,
 };
 export type Finish = keyof typeof palette;
 type Point = [number, number];
@@ -36,7 +41,12 @@ export function machining(assembly: string) {
       rgb = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) color.toArray(rgb, i * 3);
     geo.setAttribute("color", new T.BufferAttribute(rgb, 3));
-    applyFinish(geo, finishes[finish]);
+    applyFinish(
+      geo,
+      finish in finishes
+        ? finishes[finish as keyof typeof finishes]
+        : finishes.plastic,
+    );
     pieces.push(geo);
   };
   function group(name: string, dy = 0, dx = 0, dz = 0, station = 0) {

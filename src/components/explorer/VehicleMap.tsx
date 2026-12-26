@@ -35,9 +35,11 @@ import {
 import type { DiagnosticSession } from "../../types";
 import { systems, partDetail, destination } from "./graph";
 import { catalogueReference } from "./catalogue";
+import { CircuitTrace } from "./CircuitTrace";
 import { FuelPanel } from "./FuelPanel";
 import {
   available,
+  electrical,
   requirements,
   type FuelBook,
   type Profile,
@@ -65,7 +67,28 @@ const brakeChoice: Choice = {
   label: "Brake design",
   values: ["Compare", "Early", "Revised"],
 };
+const startingChoice: Choice = {
+  key: "cranking",
+  label: "Starter",
+  values: ["Compare", "12 V", "24 V switch"],
+};
+const heatChoice: Choice = {
+  key: "preheattype",
+  label: "Preheat",
+  values: ["Compare", "Super Glow", "Fixed delay"],
+};
 const hardwareChoices: Partial<Record<Part, Choice>> = {
+  starter: startingChoice,
+  startControl: startingChoice,
+  changeover: startingChoice,
+  battery: startingChoice,
+  glow: heatChoice,
+  preheat: heatChoice,
+  alternator: {
+    key: "brushstyle",
+    label: "Brush holder",
+    values: ["Compare", "Type A", "Type B"],
+  },
   frontRide: {
     key: "frontbar",
     label: "Front stabilizer",
@@ -147,6 +170,17 @@ function ExploreLinks({
   if (selected === "transfer") deeper.push("rearDiff", "locks");
   if (selected === "rearDiff" || selected === "frontAxle") deeper.push("locks");
   if (selected === "locks") deeper.push("transfer", "frontAxle", "rearDiff");
+  if (selected === "battery")
+    deeper.push("distribution", "changeover", "harness");
+  if (selected === "starter") deeper.push("startControl", "changeover");
+  if (selected === "startControl") deeper.push("starter", "changeover");
+  if (selected === "changeover") deeper.push("battery", "startControl");
+  if (selected === "glow") deeper.push("preheat");
+  if (selected === "preheat") deeper.push("glow", "distribution");
+  if (selected === "harness")
+    deeper.push("distribution", "alternator", "startControl", "preheat");
+  if (selected === "distribution" || selected === "alternator")
+    deeper.push("harness", "battery");
   return deeper.map((k) => (
     <button key={k} className={styles.inspect} onClick={() => follow(k, null)}>
       <PartIcon group={k} /> Explore {systems[k].name}
@@ -562,6 +596,15 @@ export function VehicleMap({
         "bottom",
         "timing",
         "oil",
+        "battery",
+        "starter",
+        "startControl",
+        "changeover",
+        "alternator",
+        "glow",
+        "preheat",
+        "distribution",
+        "harness",
         "frontRide",
         "rearRide",
         "steerPump",
@@ -665,6 +708,24 @@ export function VehicleMap({
                     <div key={id}>
                       {i === 0 && (
                         <h4>{pumpView ? "Drive & delivery" : "Components"}</h4>
+                      )}
+                      {selected === "starter" && id === "shaft" && (
+                        <h4>Reduction drive</h4>
+                      )}
+                      {selected === "starter" && id === "field" && (
+                        <h4>Motor & brushes</h4>
+                      )}
+                      {selected === "alternator" && id === "end" && (
+                        <h4>Rectification</h4>
+                      )}
+                      {selected === "alternator" && id === "regulator" && (
+                        <h4>Regulation</h4>
+                      )}
+                      {selected === "glow" && id === "plug1" && (
+                        <h4>Cylinder stations</h4>
+                      )}
+                      {selected === "harness" && id === "shell" && (
+                        <h4>Connector detail</h4>
                       )}
                       {bottomView && id === "block" && (
                         <h4>Block &amp; mains</h4>
@@ -829,15 +890,17 @@ export function VehicleMap({
           <span>
             {corner
               ? "RM184E · Not to scale"
-              : pumpView ||
-                  injectorView ||
-                  headView ||
-                  bottomView ||
-                  (solo && (selected === "timing" || selected === "oil"))
-                ? "RM172E · Not to scale"
-                : solo
-                  ? "Schematic"
-                  : "Illustrative exterior"}
+              : solo && selected && electrical(selected)
+                ? group?.sources[0].manual + " · Not to scale"
+                : pumpView ||
+                    injectorView ||
+                    headView ||
+                    bottomView ||
+                    (solo && (selected === "timing" || selected === "oil"))
+                  ? "RM172E · Not to scale"
+                  : solo
+                    ? "Schematic"
+                    : "Illustrative exterior"}
           </span>
         </div>
         <div ref={host} className={styles.canvas} />
@@ -1096,6 +1159,13 @@ export function VehicleMap({
                     </div>
                   </div>
                 )}
+                {solo && (
+                  <CircuitTrace
+                    target={target}
+                    profile={profile}
+                    follow={follow}
+                  />
+                )}
                 {sections && (
                   <label className={styles.subassembly}>
                     Inspect together
@@ -1164,7 +1234,25 @@ export function VehicleMap({
                   </div>
                 )}
                 <p>{node?.role ?? group.scope}</p>
-                {solo && quick && selected && (
+                {solo && selected && electrical(selected) && (
+                  <p className={styles.prompt}>
+                    {!available(profile, selected) ||
+                    profile.engine === "1" ||
+                    profile.chassis === "2"
+                      ? "Comparison only. The selected configuration needs a matching electrical diagram."
+                      : selected === "glow"
+                        ? "The enlarged plug shows internal construction. The six numbered stations link to individual cylinders."
+                        : selected === "alternator"
+                          ? "Confirm voltage, rated current and brush design independently."
+                          : selected === "preheat"
+                            ? "Super Glow and fixed delay are alternatives. Lamp duration alone cannot establish heater operation."
+                            : selected === "distribution" ||
+                                selected === "harness"
+                              ? "Illustrative colours, positions and connector faces. Confirm routing and pin assignments from a matching wiring diagram."
+                              : "Battery count does not identify starting voltage. Verify the motor tag and changeover equipment."}
+                  </p>
+                )}
+                {solo && quick && selected && !electrical(selected) && (
                   <p className={styles.prompt}>
                     {!available(profile, selected) ||
                     (profile.brakebuild === "1" &&
@@ -1339,6 +1427,15 @@ export function VehicleMap({
                       "bottom",
                       "timing",
                       "oil",
+                      "battery",
+                      "starter",
+                      "startControl",
+                      "changeover",
+                      "alternator",
+                      "glow",
+                      "preheat",
+                      "distribution",
+                      "harness",
                       "frontRide",
                       "rearRide",
                       "steerPump",
@@ -1360,7 +1457,6 @@ export function VehicleMap({
                       "valvetrain",
                       "turbo",
                       "radiator",
-                      "starter",
                       "brakes",
                     ] as const
                   ).map((id) => (

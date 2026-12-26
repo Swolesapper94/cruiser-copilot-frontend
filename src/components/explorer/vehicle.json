@@ -243,6 +243,10 @@
       {
         "relation": "Powered via switch by",
         "target": "battery.posts"
+      },
+      {
+        "relation": "Fed via",
+        "target": "harness.stop"
       }
     ],
     "injectors.holder": [
@@ -453,8 +457,20 @@
         "target": "glow.rail"
       },
       {
+        "relation": "Connect to",
+        "target": "battery.bridges"
+      },
+      {
         "relation": "Located by",
         "target": "battery.lid"
+      },
+      {
+        "relation": "Feeds",
+        "target": "battery.positive"
+      },
+      {
+        "relation": "Returns through",
+        "target": "battery.negative"
       }
     ],
     "injectors.nozzle": [
@@ -523,6 +539,10 @@
       {
         "relation": "Bolts to",
         "target": "engine.block"
+      },
+      {
+        "relation": "Locates",
+        "target": "glow.seat"
       }
     ],
     "engine.pistons": [
@@ -729,6 +749,10 @@
       {
         "relation": "Same cylinder as",
         "target": "bottom.piston1"
+      },
+      {
+        "relation": "Preheated by",
+        "target": "glow.plug1"
       }
     ],
     "pipes.clamps": [
@@ -785,6 +809,10 @@
       {
         "relation": "Same cylinder as",
         "target": "bottom.piston2"
+      },
+      {
+        "relation": "Preheated by",
+        "target": "glow.plug2"
       }
     ],
     "pipes.line3": [
@@ -815,6 +843,10 @@
       {
         "relation": "Same cylinder as",
         "target": "bottom.piston3"
+      },
+      {
+        "relation": "Preheated by",
+        "target": "glow.plug3"
       }
     ],
     "pipes.line4": [
@@ -845,6 +877,10 @@
       {
         "relation": "Same cylinder as",
         "target": "bottom.piston4"
+      },
+      {
+        "relation": "Preheated by",
+        "target": "glow.plug4"
       }
     ],
     "pipes.line5": [
@@ -875,6 +911,10 @@
       {
         "relation": "Same cylinder as",
         "target": "bottom.piston5"
+      },
+      {
+        "relation": "Preheated by",
+        "target": "glow.plug5"
       }
     ],
     "pipes.line6": [
@@ -905,6 +945,10 @@
       {
         "relation": "Same cylinder as",
         "target": "bottom.piston6"
+      },
+      {
+        "relation": "Preheated by",
+        "target": "glow.plug6"
       }
     ],
     "pipes.washers": [
@@ -1277,8 +1321,24 @@
         "target": "engine.crank"
       },
       {
+        "relation": "Loaded by",
+        "target": "starter.buffer"
+      },
+      {
         "relation": "Driven by",
         "target": "starter.clutch"
+      },
+      {
+        "relation": "Meshes on manual with",
+        "target": "bottom.flywheel"
+      },
+      {
+        "relation": "Meshes on automatic with",
+        "target": "bottom.plate"
+      },
+      {
+        "relation": "Retained by",
+        "target": "starter.collar"
       }
     ],
     "starter.switch": [
@@ -1287,12 +1347,16 @@
         "target": "battery.posts"
       },
       {
-        "relation": "Engages",
-        "target": "starter.clutch"
+        "relation": "Fed by",
+        "target": "starter.b"
       },
       {
-        "relation": "Energises",
-        "target": "starter.field"
+        "relation": "Triggered by",
+        "target": "starter.s"
+      },
+      {
+        "relation": "Pulls",
+        "target": "starter.plunger"
       }
     ],
     "alternator.rectifier": [
@@ -1301,8 +1365,24 @@
         "target": "battery.posts"
       },
       {
-        "relation": "Takes AC from",
-        "target": "alternator.frame"
+        "relation": "Rectifies AC from",
+        "target": "alternator.windings"
+      },
+      {
+        "relation": "Isolated by",
+        "target": "alternator.insulators"
+      },
+      {
+        "relation": "Bolts to",
+        "target": "alternator.end"
+      },
+      {
+        "relation": "Feeds",
+        "target": "alternator.output"
+      },
+      {
+        "relation": "Contains",
+        "target": "alternator.diodes"
       }
     ],
     "alternator.pulley": [
@@ -1311,8 +1391,16 @@
         "target": "engine.pulley"
       },
       {
+        "relation": "Driven by",
+        "target": "alternator.belts"
+      },
+      {
         "relation": "Drives",
         "target": "alternator.rotor"
+      },
+      {
+        "relation": "Retained by",
+        "target": "alternator.nut"
       }
     ],
     "engine.pulley": [
@@ -1331,6 +1419,10 @@
       {
         "relation": "Explore front drive",
         "target": "timing.damper"
+      },
+      {
+        "relation": "Drives",
+        "target": "alternator.belts"
       }
     ],
     "glow.rail": [
@@ -1339,8 +1431,44 @@
         "target": "battery.posts"
       },
       {
-        "relation": "Powers",
-        "target": "glow.tips"
+        "relation": "Powered by",
+        "target": "harness.glow"
+      },
+      {
+        "relation": "Held by",
+        "target": "glow.nuts"
+      },
+      {
+        "relation": "Feeds",
+        "target": "glow.stem"
+      },
+      {
+        "relation": "Monitored by",
+        "target": "preheat.feedback"
+      },
+      {
+        "relation": "Feeds",
+        "target": "glow.plug1"
+      },
+      {
+        "relation": "Feeds",
+        "target": "glow.plug2"
+      },
+      {
+        "relation": "Feeds",
+        "target": "glow.plug3"
+      },
+      {
+        "relation": "Feeds",
+        "target": "glow.plug4"
+      },
+      {
+        "relation": "Feeds",
+        "target": "glow.plug5"
+      },
+      {
+        "relation": "Feeds",
+        "target": "glow.plug6"
       }
     ],
     "glow.bodies": [
@@ -1349,8 +1477,36 @@
         "target": "engine.head"
       },
       {
+        "relation": "Includes",
+        "target": "glow.seat"
+      },
+      {
         "relation": "Support",
         "target": "glow.tips"
+      },
+      {
+        "relation": "Used by",
+        "target": "glow.plug1"
+      },
+      {
+        "relation": "Used by",
+        "target": "glow.plug2"
+      },
+      {
+        "relation": "Used by",
+        "target": "glow.plug3"
+      },
+      {
+        "relation": "Used by",
+        "target": "glow.plug4"
+      },
+      {
+        "relation": "Used by",
+        "target": "glow.plug5"
+      },
+      {
+        "relation": "Used by",
+        "target": "glow.plug6"
       }
     ],
     "turbo.elbow": [
@@ -1451,6 +1607,18 @@
       {
         "relation": "Explore bores",
         "target": "bottom.block"
+      },
+      {
+        "relation": "Returns via",
+        "target": "battery.ground"
+      },
+      {
+        "relation": "Locates",
+        "target": "starter.nose"
+      },
+      {
+        "relation": "Supports",
+        "target": "alternator.frame"
       }
     ],
     "turbo.stay": [
@@ -2737,6 +2905,10 @@
       {
         "relation": "Supports",
         "target": "bias.frame"
+      },
+      {
+        "relation": "Supports",
+        "target": "battery.tray"
       }
     ],
     "cabin.shell": [
@@ -3343,136 +3515,6 @@
         "target": "exhaust.silencer"
       }
     ],
-    "battery.case": [
-      {
-        "relation": "Closed by",
-        "target": "battery.lid"
-      },
-      {
-        "relation": "Held by",
-        "target": "battery.clamp"
-      }
-    ],
-    "battery.lid": [
-      {
-        "relation": "Seals",
-        "target": "battery.case"
-      },
-      {
-        "relation": "Locates",
-        "target": "battery.posts"
-      }
-    ],
-    "battery.clamp": [
-      {
-        "relation": "Secures",
-        "target": "battery.case"
-      }
-    ],
-    "starter.field": [
-      {
-        "relation": "Surrounds",
-        "target": "starter.armature"
-      },
-      {
-        "relation": "Switched by",
-        "target": "starter.switch"
-      }
-    ],
-    "starter.armature": [
-      {
-        "relation": "Runs within",
-        "target": "starter.field"
-      },
-      {
-        "relation": "Fed via",
-        "target": "starter.brushes"
-      },
-      {
-        "relation": "Drives",
-        "target": "starter.idler"
-      }
-    ],
-    "starter.brushes": [
-      {
-        "relation": "Supply",
-        "target": "starter.armature"
-      }
-    ],
-    "starter.idler": [
-      {
-        "relation": "Driven by",
-        "target": "starter.armature"
-      },
-      {
-        "relation": "Drives",
-        "target": "starter.clutch"
-      }
-    ],
-    "starter.clutch": [
-      {
-        "relation": "Driven by",
-        "target": "starter.idler"
-      },
-      {
-        "relation": "Drives",
-        "target": "starter.pinion"
-      },
-      {
-        "relation": "Engaged by",
-        "target": "starter.switch"
-      }
-    ],
-    "alternator.rotor": [
-      {
-        "relation": "Driven by",
-        "target": "alternator.pulley"
-      },
-      {
-        "relation": "Runs in",
-        "target": "alternator.frame"
-      },
-      {
-        "relation": "Controlled by",
-        "target": "alternator.regulator"
-      }
-    ],
-    "alternator.frame": [
-      {
-        "relation": "Surrounds",
-        "target": "alternator.rotor"
-      },
-      {
-        "relation": "Feeds",
-        "target": "alternator.rectifier"
-      }
-    ],
-    "alternator.regulator": [
-      {
-        "relation": "Excites",
-        "target": "alternator.rotor"
-      },
-      {
-        "relation": "Protected by",
-        "target": "alternator.cover"
-      }
-    ],
-    "alternator.cover": [
-      {
-        "relation": "Protects",
-        "target": "alternator.regulator"
-      }
-    ],
-    "glow.tips": [
-      {
-        "relation": "Supplied by",
-        "target": "glow.rail"
-      },
-      {
-        "relation": "Mounted in",
-        "target": "glow.bodies"
-      }
-    ],
     "radiator.tanks": [
       {
         "relation": "Sealed by",
@@ -3857,6 +3899,10 @@
       {
         "relation": "Carries",
         "target": "bottom.oilRing"
+      },
+      {
+        "relation": "Heated by",
+        "target": "glow.plug1"
       }
     ],
     "bottom.block": [
@@ -4143,6 +4189,10 @@
       {
         "relation": "Carries",
         "target": "bottom.oilRing"
+      },
+      {
+        "relation": "Heated by",
+        "target": "glow.plug2"
       }
     ],
     "bottom.piston3": [
@@ -4181,6 +4231,10 @@
       {
         "relation": "Carries",
         "target": "bottom.oilRing"
+      },
+      {
+        "relation": "Heated by",
+        "target": "glow.plug3"
       }
     ],
     "bottom.piston4": [
@@ -4219,6 +4273,10 @@
       {
         "relation": "Carries",
         "target": "bottom.oilRing"
+      },
+      {
+        "relation": "Heated by",
+        "target": "glow.plug4"
       }
     ],
     "bottom.piston5": [
@@ -4257,6 +4315,10 @@
       {
         "relation": "Carries",
         "target": "bottom.oilRing"
+      },
+      {
+        "relation": "Heated by",
+        "target": "glow.plug5"
       }
     ],
     "bottom.piston6": [
@@ -4295,6 +4357,10 @@
       {
         "relation": "Carries",
         "target": "bottom.oilRing"
+      },
+      {
+        "relation": "Heated by",
+        "target": "glow.plug6"
       }
     ],
     "bottom.crank": [
@@ -4529,6 +4595,10 @@
         "target": "gearbox.bell"
       },
       {
+        "relation": "Cranked by",
+        "target": "starter.pinion"
+      },
+      {
         "relation": "Via clutch to",
         "target": "manual.input"
       }
@@ -4541,6 +4611,10 @@
       {
         "relation": "Inside",
         "target": "gearbox.bell"
+      },
+      {
+        "relation": "Cranked by",
+        "target": "starter.pinion"
       },
       {
         "relation": "Turns",
@@ -8561,6 +8635,2054 @@
         "target": "frontBrake.body"
       }
     ],
+    "battery.tray": [
+      {
+        "relation": "Supported through body by",
+        "target": "chassis.rails"
+      },
+      {
+        "relation": "Carries",
+        "target": "battery.case"
+      },
+      {
+        "relation": "Anchors",
+        "target": "battery.hooks"
+      }
+    ],
+    "battery.case": [
+      {
+        "relation": "Rests in",
+        "target": "battery.tray"
+      },
+      {
+        "relation": "Encloses",
+        "target": "battery.plates"
+      },
+      {
+        "relation": "Closed by",
+        "target": "battery.lid"
+      },
+      {
+        "relation": "Restrained by",
+        "target": "battery.clamp"
+      }
+    ],
+    "battery.plates": [
+      {
+        "relation": "Contained in",
+        "target": "battery.case"
+      },
+      {
+        "relation": "Insulated by",
+        "target": "battery.separators"
+      },
+      {
+        "relation": "Linked by",
+        "target": "battery.bridges"
+      }
+    ],
+    "battery.separators": [
+      {
+        "relation": "Separate",
+        "target": "battery.plates"
+      }
+    ],
+    "battery.bridges": [
+      {
+        "relation": "Join",
+        "target": "battery.plates"
+      },
+      {
+        "relation": "Feed",
+        "target": "battery.posts"
+      }
+    ],
+    "battery.lid": [
+      {
+        "relation": "Seals",
+        "target": "battery.case"
+      },
+      {
+        "relation": "Locates",
+        "target": "battery.caps"
+      },
+      {
+        "relation": "Locates",
+        "target": "battery.posts"
+      }
+    ],
+    "battery.caps": [
+      {
+        "relation": "Seat in",
+        "target": "battery.lid"
+      }
+    ],
+    "battery.positive": [
+      {
+        "relation": "Clamps to",
+        "target": "battery.posts"
+      },
+      {
+        "relation": "Protected by",
+        "target": "battery.boot"
+      },
+      {
+        "relation": "Feeds",
+        "target": "battery.feed"
+      },
+      {
+        "relation": "Feeds",
+        "target": "startControl.plug12"
+      },
+      {
+        "relation": "Feeds",
+        "target": "changeover.cables"
+      },
+      {
+        "relation": "Feeds",
+        "target": "distribution.main"
+      },
+      {
+        "relation": "Feeds",
+        "target": "distribution.am2"
+      },
+      {
+        "relation": "Feeds",
+        "target": "distribution.glow"
+      },
+      {
+        "relation": "Charged by",
+        "target": "harness.charge"
+      }
+    ],
+    "battery.negative": [
+      {
+        "relation": "Clamps to",
+        "target": "battery.posts"
+      },
+      {
+        "relation": "Clamps",
+        "target": "battery.ground"
+      }
+    ],
+    "battery.boot": [
+      {
+        "relation": "Shields",
+        "target": "battery.positive"
+      }
+    ],
+    "battery.feed": [
+      {
+        "relation": "Draws from",
+        "target": "battery.positive"
+      },
+      {
+        "relation": "Supplies",
+        "target": "starter.b"
+      }
+    ],
+    "starter.b": [
+      {
+        "relation": "Fed by",
+        "target": "battery.feed"
+      },
+      {
+        "relation": "Supplies",
+        "target": "starter.switch"
+      },
+      {
+        "relation": "Switched by",
+        "target": "starter.contacts"
+      },
+      {
+        "relation": "Fed through",
+        "target": "changeover.cables"
+      }
+    ],
+    "battery.ground": [
+      {
+        "relation": "Returns through",
+        "target": "battery.negative"
+      },
+      {
+        "relation": "Bonds",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Shares return with",
+        "target": "battery.bond"
+      }
+    ],
+    "battery.bond": [
+      {
+        "relation": "Shares return with",
+        "target": "battery.ground"
+      },
+      {
+        "relation": "Bonds",
+        "target": "harness.earth"
+      }
+    ],
+    "harness.earth": [
+      {
+        "relation": "Grounded by",
+        "target": "battery.bond"
+      },
+      {
+        "relation": "Grounds",
+        "target": "harness.dash"
+      }
+    ],
+    "battery.clamp": [
+      {
+        "relation": "Secures",
+        "target": "battery.case"
+      },
+      {
+        "relation": "Pulled by",
+        "target": "battery.hooks"
+      }
+    ],
+    "battery.hooks": [
+      {
+        "relation": "Hook into",
+        "target": "battery.tray"
+      },
+      {
+        "relation": "Retain",
+        "target": "battery.clamp"
+      }
+    ],
+    "starter.s": [
+      {
+        "relation": "Commands",
+        "target": "starter.switch"
+      },
+      {
+        "relation": "Receives command from",
+        "target": "harness.trigger"
+      }
+    ],
+    "harness.trigger": [
+      {
+        "relation": "Commands",
+        "target": "starter.s"
+      },
+      {
+        "relation": "Switched by",
+        "target": "startControl.contact"
+      },
+      {
+        "relation": "Branches from",
+        "target": "harness.trunk"
+      }
+    ],
+    "starter.contacts": [
+      {
+        "relation": "Switch",
+        "target": "starter.b"
+      },
+      {
+        "relation": "Energise",
+        "target": "starter.field"
+      },
+      {
+        "relation": "Closed by",
+        "target": "starter.plunger"
+      }
+    ],
+    "starter.field": [
+      {
+        "relation": "Fed through",
+        "target": "starter.contacts"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "starter.armature"
+      },
+      {
+        "relation": "Locates",
+        "target": "starter.brushes"
+      },
+      {
+        "relation": "Feeds",
+        "target": "starter.carbon"
+      }
+    ],
+    "starter.plunger": [
+      {
+        "relation": "Drawn into",
+        "target": "starter.switch"
+      },
+      {
+        "relation": "Closes",
+        "target": "starter.contacts"
+      },
+      {
+        "relation": "Returned by",
+        "target": "starter.return"
+      },
+      {
+        "relation": "Pushes",
+        "target": "starter.ball"
+      }
+    ],
+    "starter.return": [
+      {
+        "relation": "Retracts",
+        "target": "starter.plunger"
+      }
+    ],
+    "starter.ball": [
+      {
+        "relation": "Loaded by",
+        "target": "starter.plunger"
+      },
+      {
+        "relation": "Pushes",
+        "target": "starter.shaft"
+      }
+    ],
+    "starter.shaft": [
+      {
+        "relation": "Moved by",
+        "target": "starter.ball"
+      },
+      {
+        "relation": "Guides",
+        "target": "starter.spring"
+      },
+      {
+        "relation": "Supports",
+        "target": "starter.clutch"
+      },
+      {
+        "relation": "Runs in",
+        "target": "starter.nose"
+      }
+    ],
+    "starter.spring": [
+      {
+        "relation": "Surrounds",
+        "target": "starter.shaft"
+      },
+      {
+        "relation": "Loads",
+        "target": "starter.clutch"
+      }
+    ],
+    "starter.clutch": [
+      {
+        "relation": "Loaded by",
+        "target": "starter.spring"
+      },
+      {
+        "relation": "Runs on",
+        "target": "starter.shaft"
+      },
+      {
+        "relation": "Drives",
+        "target": "starter.pinion"
+      },
+      {
+        "relation": "Driven by",
+        "target": "starter.idler"
+      }
+    ],
+    "starter.nose": [
+      {
+        "relation": "Supports",
+        "target": "starter.shaft"
+      },
+      {
+        "relation": "Mounted to",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Carries",
+        "target": "starter.rollers"
+      },
+      {
+        "relation": "Locates",
+        "target": "starter.front"
+      },
+      {
+        "relation": "Receives",
+        "target": "starter.bolts"
+      }
+    ],
+    "starter.buffer": [
+      {
+        "relation": "Loads",
+        "target": "starter.pinion"
+      },
+      {
+        "relation": "Held by",
+        "target": "starter.retainer"
+      }
+    ],
+    "starter.retainer": [
+      {
+        "relation": "Captures",
+        "target": "starter.buffer"
+      }
+    ],
+    "starter.collar": [
+      {
+        "relation": "Limit",
+        "target": "starter.pinion"
+      }
+    ],
+    "starter.idler": [
+      {
+        "relation": "Drives",
+        "target": "starter.clutch"
+      },
+      {
+        "relation": "Turns on",
+        "target": "starter.rollers"
+      },
+      {
+        "relation": "Located by",
+        "target": "starter.washer"
+      },
+      {
+        "relation": "Driven by",
+        "target": "starter.armature"
+      }
+    ],
+    "starter.rollers": [
+      {
+        "relation": "Support",
+        "target": "starter.idler"
+      },
+      {
+        "relation": "Carried by",
+        "target": "starter.nose"
+      }
+    ],
+    "starter.washer": [
+      {
+        "relation": "Locates",
+        "target": "starter.idler"
+      }
+    ],
+    "starter.armature": [
+      {
+        "relation": "Runs within",
+        "target": "starter.field"
+      },
+      {
+        "relation": "Drives",
+        "target": "starter.idler"
+      },
+      {
+        "relation": "Carries",
+        "target": "starter.windings"
+      },
+      {
+        "relation": "Runs in",
+        "target": "starter.front"
+      },
+      {
+        "relation": "Runs in",
+        "target": "starter.rear"
+      }
+    ],
+    "starter.windings": [
+      {
+        "relation": "Turn",
+        "target": "starter.armature"
+      },
+      {
+        "relation": "Fed by",
+        "target": "starter.commutator"
+      }
+    ],
+    "starter.commutator": [
+      {
+        "relation": "Feed",
+        "target": "starter.windings"
+      },
+      {
+        "relation": "Fed by",
+        "target": "starter.carbon"
+      }
+    ],
+    "starter.front": [
+      {
+        "relation": "Supports",
+        "target": "starter.armature"
+      },
+      {
+        "relation": "Seated in",
+        "target": "starter.nose"
+      }
+    ],
+    "starter.rear": [
+      {
+        "relation": "Supports",
+        "target": "starter.armature"
+      },
+      {
+        "relation": "Seated in",
+        "target": "starter.cap"
+      }
+    ],
+    "starter.cap": [
+      {
+        "relation": "Locates",
+        "target": "starter.rear"
+      },
+      {
+        "relation": "Covers",
+        "target": "starter.brushes"
+      },
+      {
+        "relation": "Held by",
+        "target": "starter.bolts"
+      }
+    ],
+    "starter.brushes": [
+      {
+        "relation": "Located against",
+        "target": "starter.field"
+      },
+      {
+        "relation": "Guides",
+        "target": "starter.carbon"
+      },
+      {
+        "relation": "Protected by",
+        "target": "starter.cap"
+      }
+    ],
+    "starter.carbon": [
+      {
+        "relation": "Slide in",
+        "target": "starter.brushes"
+      },
+      {
+        "relation": "Contact",
+        "target": "starter.commutator"
+      },
+      {
+        "relation": "Connected to",
+        "target": "starter.field"
+      },
+      {
+        "relation": "Pressed by",
+        "target": "starter.springs"
+      }
+    ],
+    "starter.springs": [
+      {
+        "relation": "Load",
+        "target": "starter.carbon"
+      }
+    ],
+    "starter.bolts": [
+      {
+        "relation": "Clamp",
+        "target": "starter.cap"
+      },
+      {
+        "relation": "Anchor in",
+        "target": "starter.nose"
+      }
+    ],
+    "startControl.key": [
+      {
+        "relation": "Turns",
+        "target": "startControl.switch"
+      }
+    ],
+    "startControl.switch": [
+      {
+        "relation": "Turned by",
+        "target": "startControl.key"
+      },
+      {
+        "relation": "Supplied by",
+        "target": "distribution.am1"
+      },
+      {
+        "relation": "Selects",
+        "target": "startControl.run"
+      },
+      {
+        "relation": "Selects",
+        "target": "startControl.start"
+      },
+      {
+        "relation": "Connected via",
+        "target": "harness.dash"
+      }
+    ],
+    "distribution.am1": [
+      {
+        "relation": "Supplies",
+        "target": "startControl.switch"
+      },
+      {
+        "relation": "Draws from",
+        "target": "distribution.junction"
+      }
+    ],
+    "startControl.run": [
+      {
+        "relation": "Selected by",
+        "target": "startControl.switch"
+      },
+      {
+        "relation": "Feed",
+        "target": "distribution.ign"
+      },
+      {
+        "relation": "Powered by",
+        "target": "distribution.am2"
+      },
+      {
+        "relation": "Supplies",
+        "target": "distribution.engine"
+      },
+      {
+        "relation": "Supplies",
+        "target": "distribution.gauge"
+      }
+    ],
+    "distribution.ign": [
+      {
+        "relation": "Switched by",
+        "target": "startControl.run"
+      },
+      {
+        "relation": "Supplies",
+        "target": "alternator.ign"
+      },
+      {
+        "relation": "Supplies",
+        "target": "preheat.indicator"
+      },
+      {
+        "relation": "Located in",
+        "target": "distribution.panel"
+      },
+      {
+        "relation": "Supplies",
+        "target": "harness.lamp"
+      }
+    ],
+    "startControl.start": [
+      {
+        "relation": "Selected by",
+        "target": "startControl.switch"
+      },
+      {
+        "relation": "Requests via",
+        "target": "startControl.neutral"
+      },
+      {
+        "relation": "Requests via",
+        "target": "startControl.manual"
+      }
+    ],
+    "startControl.neutral": [
+      {
+        "relation": "Receives request from",
+        "target": "startControl.start"
+      },
+      {
+        "relation": "Located at",
+        "target": "automatic.case"
+      },
+      {
+        "relation": "Permits",
+        "target": "startControl.coil"
+      }
+    ],
+    "automatic.case": [
+      {
+        "relation": "Carries",
+        "target": "startControl.neutral"
+      },
+      {
+        "relation": "Anchors",
+        "target": "automatic.b0"
+      },
+      {
+        "relation": "Anchors",
+        "target": "automatic.f2"
+      },
+      {
+        "relation": "Details",
+        "target": "gearbox.case"
+      },
+      {
+        "relation": "Locates",
+        "target": "automatic.pump"
+      },
+      {
+        "relation": "Feeds through",
+        "target": "automatic.valve"
+      },
+      {
+        "relation": "Carries",
+        "target": "automatic.pan"
+      },
+      {
+        "relation": "Monitored by",
+        "target": "automatic.sender"
+      }
+    ],
+    "startControl.coil": [
+      {
+        "relation": "Enabled by",
+        "target": "startControl.neutral"
+      },
+      {
+        "relation": "Triggered by",
+        "target": "startControl.manual"
+      },
+      {
+        "relation": "Pulls",
+        "target": "startControl.armature"
+      },
+      {
+        "relation": "Housed in",
+        "target": "startControl.cover"
+      },
+      {
+        "relation": "Coordinated by",
+        "target": "changeover.socket"
+      }
+    ],
+    "startControl.manual": [
+      {
+        "relation": "Receives request from",
+        "target": "startControl.start"
+      },
+      {
+        "relation": "Commands",
+        "target": "startControl.coil"
+      }
+    ],
+    "startControl.armature": [
+      {
+        "relation": "Pulled by",
+        "target": "startControl.coil"
+      },
+      {
+        "relation": "Closes",
+        "target": "startControl.contact"
+      }
+    ],
+    "startControl.contact": [
+      {
+        "relation": "Closed by",
+        "target": "startControl.armature"
+      },
+      {
+        "relation": "Feeds",
+        "target": "harness.trigger"
+      },
+      {
+        "relation": "Connected by",
+        "target": "startControl.plug12"
+      },
+      {
+        "relation": "Connected by",
+        "target": "startControl.plug24"
+      }
+    ],
+    "startControl.plug12": [
+      {
+        "relation": "Connect to",
+        "target": "startControl.contact"
+      },
+      {
+        "relation": "Draw from",
+        "target": "battery.positive"
+      }
+    ],
+    "startControl.plug24": [
+      {
+        "relation": "Connect to",
+        "target": "startControl.contact"
+      },
+      {
+        "relation": "Fed via",
+        "target": "changeover.stlink"
+      }
+    ],
+    "changeover.stlink": [
+      {
+        "relation": "Feeds",
+        "target": "startControl.plug24"
+      },
+      {
+        "relation": "Fed by",
+        "target": "changeover.second"
+      }
+    ],
+    "startControl.cover": [
+      {
+        "relation": "Encloses",
+        "target": "startControl.coil"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "startControl.bracket"
+      }
+    ],
+    "startControl.bracket": [
+      {
+        "relation": "Supports",
+        "target": "startControl.cover"
+      }
+    ],
+    "changeover.second": [
+      {
+        "relation": "Switched by",
+        "target": "changeover.relay"
+      },
+      {
+        "relation": "Feeds through",
+        "target": "changeover.cables"
+      },
+      {
+        "relation": "Supplies",
+        "target": "changeover.stlink"
+      }
+    ],
+    "changeover.relay": [
+      {
+        "relation": "Reconfigures",
+        "target": "changeover.second"
+      },
+      {
+        "relation": "Switch",
+        "target": "changeover.cables"
+      },
+      {
+        "relation": "Carries",
+        "target": "changeover.studs"
+      },
+      {
+        "relation": "Actuated by",
+        "target": "changeover.coil"
+      },
+      {
+        "relation": "Monitored by",
+        "target": "changeover.hold"
+      }
+    ],
+    "changeover.cables": [
+      {
+        "relation": "Connect to",
+        "target": "changeover.second"
+      },
+      {
+        "relation": "Link to",
+        "target": "battery.positive"
+      },
+      {
+        "relation": "Supply",
+        "target": "starter.b"
+      },
+      {
+        "relation": "Switched by",
+        "target": "changeover.relay"
+      },
+      {
+        "relation": "Bolted to",
+        "target": "changeover.studs"
+      }
+    ],
+    "changeover.studs": [
+      {
+        "relation": "Mounted on",
+        "target": "changeover.relay"
+      },
+      {
+        "relation": "Terminate",
+        "target": "changeover.cables"
+      }
+    ],
+    "changeover.coil": [
+      {
+        "relation": "Operates",
+        "target": "changeover.relay"
+      },
+      {
+        "relation": "Commanded by",
+        "target": "changeover.timer"
+      }
+    ],
+    "changeover.timer": [
+      {
+        "relation": "Controls",
+        "target": "changeover.coil"
+      },
+      {
+        "relation": "Plugs into",
+        "target": "changeover.socket"
+      }
+    ],
+    "changeover.socket": [
+      {
+        "relation": "Connects",
+        "target": "changeover.timer"
+      },
+      {
+        "relation": "Fed via",
+        "target": "distribution.gauge"
+      },
+      {
+        "relation": "Coordinates",
+        "target": "startControl.coil"
+      }
+    ],
+    "distribution.gauge": [
+      {
+        "relation": "Supplies",
+        "target": "changeover.socket"
+      },
+      {
+        "relation": "Switched by",
+        "target": "startControl.run"
+      },
+      {
+        "relation": "Located in",
+        "target": "distribution.panel"
+      }
+    ],
+    "changeover.hold": [
+      {
+        "relation": "Monitors",
+        "target": "changeover.relay"
+      },
+      {
+        "relation": "Shares warning circuit with",
+        "target": "alternator.lamp"
+      },
+      {
+        "relation": "Plugs into",
+        "target": "changeover.holder"
+      }
+    ],
+    "alternator.lamp": [
+      {
+        "relation": "Shares warning circuit with",
+        "target": "changeover.hold"
+      },
+      {
+        "relation": "Driven by",
+        "target": "alternator.regulator"
+      },
+      {
+        "relation": "Signals",
+        "target": "harness.lamp"
+      },
+      {
+        "relation": "Signals",
+        "target": "preheat.super"
+      },
+      {
+        "relation": "Signals",
+        "target": "preheat.fixed"
+      },
+      {
+        "relation": "Connected by",
+        "target": "harness.reg"
+      }
+    ],
+    "changeover.holder": [
+      {
+        "relation": "Connects",
+        "target": "changeover.hold"
+      },
+      {
+        "relation": "Part of",
+        "target": "harness.dash"
+      }
+    ],
+    "harness.dash": [
+      {
+        "relation": "Carries",
+        "target": "changeover.holder"
+      },
+      {
+        "relation": "Carries",
+        "target": "preheat.connector"
+      },
+      {
+        "relation": "Feeds",
+        "target": "distribution.panel"
+      },
+      {
+        "relation": "Passes through",
+        "target": "harness.grommet"
+      },
+      {
+        "relation": "Joins",
+        "target": "harness.trunk"
+      },
+      {
+        "relation": "Connects to",
+        "target": "startControl.switch"
+      },
+      {
+        "relation": "Contains",
+        "target": "harness.lamp"
+      },
+      {
+        "relation": "Returns through",
+        "target": "harness.earth"
+      }
+    ],
+    "alternator.belts": [
+      {
+        "relation": "Drive",
+        "target": "alternator.pulley"
+      },
+      {
+        "relation": "Driven by",
+        "target": "engine.pulley"
+      }
+    ],
+    "alternator.rotor": [
+      {
+        "relation": "Driven by",
+        "target": "alternator.pulley"
+      },
+      {
+        "relation": "Runs in",
+        "target": "alternator.front"
+      },
+      {
+        "relation": "Induces AC in",
+        "target": "alternator.windings"
+      },
+      {
+        "relation": "Excited by",
+        "target": "alternator.field"
+      },
+      {
+        "relation": "Carries",
+        "target": "alternator.rings"
+      },
+      {
+        "relation": "Runs in",
+        "target": "alternator.rear"
+      }
+    ],
+    "alternator.nut": [
+      {
+        "relation": "Secures",
+        "target": "alternator.pulley"
+      }
+    ],
+    "alternator.frame": [
+      {
+        "relation": "Mounted to",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Locates",
+        "target": "alternator.front"
+      },
+      {
+        "relation": "Carries",
+        "target": "alternator.stator"
+      }
+    ],
+    "alternator.front": [
+      {
+        "relation": "Seated in",
+        "target": "alternator.frame"
+      },
+      {
+        "relation": "Supports",
+        "target": "alternator.rotor"
+      },
+      {
+        "relation": "Secured by",
+        "target": "alternator.retainer"
+      }
+    ],
+    "alternator.retainer": [
+      {
+        "relation": "Retains",
+        "target": "alternator.front"
+      }
+    ],
+    "alternator.stator": [
+      {
+        "relation": "Carried by",
+        "target": "alternator.frame"
+      },
+      {
+        "relation": "Locates",
+        "target": "alternator.windings"
+      }
+    ],
+    "alternator.windings": [
+      {
+        "relation": "Wound through",
+        "target": "alternator.stator"
+      },
+      {
+        "relation": "Induced by",
+        "target": "alternator.rotor"
+      },
+      {
+        "relation": "Feed",
+        "target": "alternator.rectifier"
+      }
+    ],
+    "alternator.field": [
+      {
+        "relation": "Magnetises",
+        "target": "alternator.rotor"
+      },
+      {
+        "relation": "Fed by",
+        "target": "alternator.rings"
+      }
+    ],
+    "alternator.rings": [
+      {
+        "relation": "Supply",
+        "target": "alternator.field"
+      },
+      {
+        "relation": "Turn with",
+        "target": "alternator.rotor"
+      },
+      {
+        "relation": "Fed by",
+        "target": "alternator.brushA"
+      },
+      {
+        "relation": "Fed by",
+        "target": "alternator.brushB"
+      }
+    ],
+    "alternator.rear": [
+      {
+        "relation": "Supports",
+        "target": "alternator.rotor"
+      },
+      {
+        "relation": "Located by",
+        "target": "alternator.end"
+      }
+    ],
+    "alternator.end": [
+      {
+        "relation": "Supports",
+        "target": "alternator.rear"
+      },
+      {
+        "relation": "Locates",
+        "target": "alternator.insulators"
+      },
+      {
+        "relation": "Carries",
+        "target": "alternator.seal"
+      },
+      {
+        "relation": "Carries",
+        "target": "alternator.rectifier"
+      },
+      {
+        "relation": "Supports",
+        "target": "alternator.holder"
+      },
+      {
+        "relation": "Carries",
+        "target": "alternator.cover"
+      }
+    ],
+    "alternator.insulators": [
+      {
+        "relation": "Seat in",
+        "target": "alternator.end"
+      },
+      {
+        "relation": "Isolate",
+        "target": "alternator.rectifier"
+      }
+    ],
+    "alternator.seal": [
+      {
+        "relation": "Seats against",
+        "target": "alternator.end"
+      }
+    ],
+    "alternator.output": [
+      {
+        "relation": "Fed by",
+        "target": "alternator.rectifier"
+      },
+      {
+        "relation": "Supplies",
+        "target": "harness.charge"
+      },
+      {
+        "relation": "Isolated by",
+        "target": "alternator.bush"
+      },
+      {
+        "relation": "Filtered by",
+        "target": "alternator.condenser"
+      }
+    ],
+    "alternator.diodes": [
+      {
+        "relation": "Part of",
+        "target": "alternator.rectifier"
+      }
+    ],
+    "alternator.regulator": [
+      {
+        "relation": "Connects to",
+        "target": "alternator.holder"
+      },
+      {
+        "relation": "Under",
+        "target": "alternator.cover"
+      },
+      {
+        "relation": "Senses via",
+        "target": "alternator.sense"
+      },
+      {
+        "relation": "Powered via",
+        "target": "alternator.ign"
+      },
+      {
+        "relation": "Signals via",
+        "target": "alternator.lamp"
+      }
+    ],
+    "alternator.holder": [
+      {
+        "relation": "Controlled by",
+        "target": "alternator.regulator"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "alternator.end"
+      },
+      {
+        "relation": "Carries",
+        "target": "alternator.brushA"
+      },
+      {
+        "relation": "Guides",
+        "target": "alternator.brushB"
+      },
+      {
+        "relation": "Protected by",
+        "target": "alternator.shield"
+      }
+    ],
+    "alternator.brushA": [
+      {
+        "relation": "Part of",
+        "target": "alternator.holder"
+      },
+      {
+        "relation": "Contact",
+        "target": "alternator.rings"
+      }
+    ],
+    "alternator.brushB": [
+      {
+        "relation": "Slide in",
+        "target": "alternator.holder"
+      },
+      {
+        "relation": "Contact",
+        "target": "alternator.rings"
+      },
+      {
+        "relation": "Pressed by",
+        "target": "alternator.springs"
+      }
+    ],
+    "alternator.springs": [
+      {
+        "relation": "Load",
+        "target": "alternator.brushB"
+      }
+    ],
+    "alternator.shield": [
+      {
+        "relation": "Shields",
+        "target": "alternator.holder"
+      }
+    ],
+    "alternator.cover": [
+      {
+        "relation": "Fastens to",
+        "target": "alternator.end"
+      },
+      {
+        "relation": "Protects",
+        "target": "alternator.regulator"
+      }
+    ],
+    "harness.charge": [
+      {
+        "relation": "Fed by",
+        "target": "alternator.output"
+      },
+      {
+        "relation": "Charges",
+        "target": "battery.positive"
+      }
+    ],
+    "alternator.bush": [
+      {
+        "relation": "Insulates",
+        "target": "alternator.output"
+      }
+    ],
+    "alternator.condenser": [
+      {
+        "relation": "Connected to",
+        "target": "alternator.output"
+      }
+    ],
+    "alternator.sense": [
+      {
+        "relation": "Reference for",
+        "target": "alternator.regulator"
+      },
+      {
+        "relation": "Fed through",
+        "target": "distribution.chg"
+      },
+      {
+        "relation": "Connected by",
+        "target": "harness.reg"
+      }
+    ],
+    "distribution.chg": [
+      {
+        "relation": "Supplies",
+        "target": "alternator.sense"
+      },
+      {
+        "relation": "Supplied by",
+        "target": "distribution.junction"
+      }
+    ],
+    "alternator.ign": [
+      {
+        "relation": "Enables",
+        "target": "alternator.regulator"
+      },
+      {
+        "relation": "Fed through",
+        "target": "distribution.ign"
+      },
+      {
+        "relation": "Connected by",
+        "target": "harness.reg"
+      }
+    ],
+    "harness.lamp": [
+      {
+        "relation": "Indicated by",
+        "target": "alternator.lamp"
+      },
+      {
+        "relation": "Part of",
+        "target": "harness.dash"
+      },
+      {
+        "relation": "Fed by",
+        "target": "distribution.ign"
+      }
+    ],
+    "harness.glow": [
+      {
+        "relation": "Supplies",
+        "target": "glow.rail"
+      },
+      {
+        "relation": "Powered by",
+        "target": "preheat.main"
+      },
+      {
+        "relation": "Powered by",
+        "target": "preheat.sub"
+      },
+      {
+        "relation": "Powered by",
+        "target": "preheat.single"
+      },
+      {
+        "relation": "Routed along",
+        "target": "harness.trunk"
+      }
+    ],
+    "glow.nuts": [
+      {
+        "relation": "Clamp",
+        "target": "glow.rail"
+      }
+    ],
+    "glow.stem": [
+      {
+        "relation": "Contacts",
+        "target": "glow.rail"
+      },
+      {
+        "relation": "Insulated by",
+        "target": "glow.insulator"
+      },
+      {
+        "relation": "Feeds",
+        "target": "glow.element"
+      }
+    ],
+    "glow.insulator": [
+      {
+        "relation": "Isolates",
+        "target": "glow.stem"
+      }
+    ],
+    "glow.seat": [
+      {
+        "relation": "Part of",
+        "target": "glow.bodies"
+      },
+      {
+        "relation": "Seats in",
+        "target": "engine.head"
+      }
+    ],
+    "glow.element": [
+      {
+        "relation": "Fed by",
+        "target": "glow.stem"
+      },
+      {
+        "relation": "Heats",
+        "target": "glow.tips"
+      }
+    ],
+    "glow.tips": [
+      {
+        "relation": "Heated by",
+        "target": "glow.element"
+      },
+      {
+        "relation": "Supported by",
+        "target": "glow.bodies"
+      },
+      {
+        "relation": "Heat",
+        "target": "glow.plug1"
+      },
+      {
+        "relation": "Heat",
+        "target": "glow.plug2"
+      },
+      {
+        "relation": "Heat",
+        "target": "glow.plug3"
+      },
+      {
+        "relation": "Heat",
+        "target": "glow.plug4"
+      },
+      {
+        "relation": "Heat",
+        "target": "glow.plug5"
+      },
+      {
+        "relation": "Heat",
+        "target": "glow.plug6"
+      }
+    ],
+    "preheat.super": [
+      {
+        "relation": "Powered via",
+        "target": "distribution.engine"
+      },
+      {
+        "relation": "Monitors",
+        "target": "alternator.lamp"
+      },
+      {
+        "relation": "Drives",
+        "target": "preheat.indicator"
+      },
+      {
+        "relation": "Uses",
+        "target": "preheat.connector"
+      },
+      {
+        "relation": "Reads",
+        "target": "preheat.sensor"
+      },
+      {
+        "relation": "Commands",
+        "target": "preheat.main"
+      },
+      {
+        "relation": "Monitors via",
+        "target": "preheat.feedback"
+      },
+      {
+        "relation": "Commands",
+        "target": "preheat.sub"
+      }
+    ],
+    "distribution.engine": [
+      {
+        "relation": "Supplies",
+        "target": "preheat.super"
+      },
+      {
+        "relation": "Supplies",
+        "target": "preheat.fixed"
+      },
+      {
+        "relation": "Switched by",
+        "target": "startControl.run"
+      },
+      {
+        "relation": "Located in",
+        "target": "distribution.panel"
+      }
+    ],
+    "preheat.indicator": [
+      {
+        "relation": "Controlled by",
+        "target": "preheat.super"
+      },
+      {
+        "relation": "Controlled by",
+        "target": "preheat.fixed"
+      },
+      {
+        "relation": "Fed by",
+        "target": "distribution.ign"
+      }
+    ],
+    "preheat.fixed": [
+      {
+        "relation": "Powered via",
+        "target": "distribution.engine"
+      },
+      {
+        "relation": "Monitors",
+        "target": "alternator.lamp"
+      },
+      {
+        "relation": "Drives",
+        "target": "preheat.indicator"
+      },
+      {
+        "relation": "Uses",
+        "target": "preheat.connector"
+      },
+      {
+        "relation": "Commands",
+        "target": "preheat.single"
+      }
+    ],
+    "preheat.connector": [
+      {
+        "relation": "Connects to",
+        "target": "preheat.super"
+      },
+      {
+        "relation": "Connects to",
+        "target": "preheat.fixed"
+      },
+      {
+        "relation": "Joins",
+        "target": "harness.dash"
+      }
+    ],
+    "preheat.sensor": [
+      {
+        "relation": "Reports to",
+        "target": "preheat.super"
+      }
+    ],
+    "preheat.main": [
+      {
+        "relation": "Controlled by",
+        "target": "preheat.super"
+      },
+      {
+        "relation": "Power from",
+        "target": "distribution.glow"
+      },
+      {
+        "relation": "Feeds",
+        "target": "harness.glow"
+      }
+    ],
+    "distribution.glow": [
+      {
+        "relation": "Supplies",
+        "target": "preheat.main"
+      },
+      {
+        "relation": "Supplies",
+        "target": "preheat.sub"
+      },
+      {
+        "relation": "Supplies",
+        "target": "preheat.single"
+      },
+      {
+        "relation": "Draws from",
+        "target": "battery.positive"
+      }
+    ],
+    "preheat.feedback": [
+      {
+        "relation": "Reports to",
+        "target": "preheat.super"
+      },
+      {
+        "relation": "Samples",
+        "target": "glow.rail"
+      }
+    ],
+    "preheat.sub": [
+      {
+        "relation": "Controlled by",
+        "target": "preheat.super"
+      },
+      {
+        "relation": "Power from",
+        "target": "distribution.glow"
+      },
+      {
+        "relation": "Feeds",
+        "target": "harness.glow"
+      }
+    ],
+    "preheat.single": [
+      {
+        "relation": "Controlled by",
+        "target": "preheat.fixed"
+      },
+      {
+        "relation": "Power from",
+        "target": "distribution.glow"
+      },
+      {
+        "relation": "Feeds",
+        "target": "harness.glow"
+      }
+    ],
+    "distribution.main": [
+      {
+        "relation": "Draws from",
+        "target": "battery.positive"
+      },
+      {
+        "relation": "Feeds",
+        "target": "distribution.junction"
+      }
+    ],
+    "distribution.junction": [
+      {
+        "relation": "Supplied by",
+        "target": "distribution.main"
+      },
+      {
+        "relation": "Supplies",
+        "target": "distribution.am1"
+      },
+      {
+        "relation": "Feeds",
+        "target": "distribution.chg"
+      }
+    ],
+    "distribution.am2": [
+      {
+        "relation": "Supplies",
+        "target": "startControl.run"
+      },
+      {
+        "relation": "Draws from",
+        "target": "battery.positive"
+      }
+    ],
+    "distribution.panel": [
+      {
+        "relation": "Holds",
+        "target": "distribution.ign"
+      },
+      {
+        "relation": "Holds",
+        "target": "distribution.engine"
+      },
+      {
+        "relation": "Holds",
+        "target": "distribution.gauge"
+      },
+      {
+        "relation": "Connected to",
+        "target": "harness.dash"
+      },
+      {
+        "relation": "Supports",
+        "target": "distribution.bus"
+      }
+    ],
+    "distribution.block": [
+      {
+        "relation": "Connected to",
+        "target": "harness.trunk"
+      },
+      {
+        "relation": "Closed by",
+        "target": "distribution.cover"
+      },
+      {
+        "relation": "Locates",
+        "target": "distribution.sockets"
+      }
+    ],
+    "harness.trunk": [
+      {
+        "relation": "Serves",
+        "target": "distribution.block"
+      },
+      {
+        "relation": "Wrapped by",
+        "target": "harness.wrap"
+      },
+      {
+        "relation": "Retained by",
+        "target": "harness.clips"
+      },
+      {
+        "relation": "Passes through",
+        "target": "harness.grommet"
+      },
+      {
+        "relation": "Joins",
+        "target": "harness.dash"
+      },
+      {
+        "relation": "Includes",
+        "target": "harness.reg"
+      },
+      {
+        "relation": "Includes",
+        "target": "harness.trigger"
+      },
+      {
+        "relation": "Routes",
+        "target": "harness.glow"
+      },
+      {
+        "relation": "Includes",
+        "target": "harness.stop"
+      },
+      {
+        "relation": "Uses",
+        "target": "harness.shell"
+      }
+    ],
+    "distribution.cover": [
+      {
+        "relation": "Clips to",
+        "target": "distribution.block"
+      }
+    ],
+    "distribution.sockets": [
+      {
+        "relation": "Fit into",
+        "target": "distribution.block"
+      }
+    ],
+    "distribution.bus": [
+      {
+        "relation": "Located behind",
+        "target": "distribution.panel"
+      }
+    ],
+    "harness.wrap": [
+      {
+        "relation": "Protects",
+        "target": "harness.trunk"
+      }
+    ],
+    "harness.clips": [
+      {
+        "relation": "Secure",
+        "target": "harness.trunk"
+      }
+    ],
+    "harness.grommet": [
+      {
+        "relation": "Protects",
+        "target": "harness.trunk"
+      },
+      {
+        "relation": "Protects",
+        "target": "harness.dash"
+      }
+    ],
+    "harness.reg": [
+      {
+        "relation": "Branches from",
+        "target": "harness.trunk"
+      },
+      {
+        "relation": "Connects",
+        "target": "alternator.ign"
+      },
+      {
+        "relation": "Connects",
+        "target": "alternator.sense"
+      },
+      {
+        "relation": "Connects",
+        "target": "alternator.lamp"
+      }
+    ],
+    "harness.stop": [
+      {
+        "relation": "Branches from",
+        "target": "harness.trunk"
+      },
+      {
+        "relation": "Supplies",
+        "target": "pump.solenoid"
+      }
+    ],
+    "harness.shell": [
+      {
+        "relation": "Terminates in",
+        "target": "harness.trunk"
+      },
+      {
+        "relation": "Carries",
+        "target": "harness.lock"
+      },
+      {
+        "relation": "Locates",
+        "target": "harness.seal"
+      },
+      {
+        "relation": "Holds",
+        "target": "harness.terminal"
+      },
+      {
+        "relation": "Locks to",
+        "target": "harness.mate"
+      }
+    ],
+    "harness.lock": [
+      {
+        "relation": "Clips to",
+        "target": "harness.shell"
+      }
+    ],
+    "harness.seal": [
+      {
+        "relation": "Seat in",
+        "target": "harness.shell"
+      },
+      {
+        "relation": "Seal around",
+        "target": "harness.wire"
+      }
+    ],
+    "harness.terminal": [
+      {
+        "relation": "Latch into",
+        "target": "harness.shell"
+      },
+      {
+        "relation": "Includes",
+        "target": "harness.crimp"
+      },
+      {
+        "relation": "Receive",
+        "target": "harness.mate"
+      }
+    ],
+    "harness.crimp": [
+      {
+        "relation": "Part of",
+        "target": "harness.terminal"
+      },
+      {
+        "relation": "Grip",
+        "target": "harness.wire"
+      }
+    ],
+    "harness.wire": [
+      {
+        "relation": "Held by",
+        "target": "harness.crimp"
+      },
+      {
+        "relation": "Pass through",
+        "target": "harness.seal"
+      }
+    ],
+    "harness.mate": [
+      {
+        "relation": "Mate with",
+        "target": "harness.terminal"
+      },
+      {
+        "relation": "Locks to",
+        "target": "harness.shell"
+      }
+    ],
+    "glow.plug1": [
+      {
+        "relation": "Fed by",
+        "target": "glow.rail"
+      },
+      {
+        "relation": "Uses shell design",
+        "target": "glow.bodies"
+      },
+      {
+        "relation": "Heated at",
+        "target": "glow.tips"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line1"
+      },
+      {
+        "relation": "Above",
+        "target": "bottom.piston1"
+      }
+    ],
+    "glow.plug2": [
+      {
+        "relation": "Fed by",
+        "target": "glow.rail"
+      },
+      {
+        "relation": "Uses shell design",
+        "target": "glow.bodies"
+      },
+      {
+        "relation": "Heated at",
+        "target": "glow.tips"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line2"
+      },
+      {
+        "relation": "Above",
+        "target": "bottom.piston2"
+      }
+    ],
+    "glow.plug3": [
+      {
+        "relation": "Fed by",
+        "target": "glow.rail"
+      },
+      {
+        "relation": "Uses shell design",
+        "target": "glow.bodies"
+      },
+      {
+        "relation": "Heated at",
+        "target": "glow.tips"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line3"
+      },
+      {
+        "relation": "Above",
+        "target": "bottom.piston3"
+      }
+    ],
+    "glow.plug4": [
+      {
+        "relation": "Fed by",
+        "target": "glow.rail"
+      },
+      {
+        "relation": "Uses shell design",
+        "target": "glow.bodies"
+      },
+      {
+        "relation": "Heated at",
+        "target": "glow.tips"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line4"
+      },
+      {
+        "relation": "Above",
+        "target": "bottom.piston4"
+      }
+    ],
+    "glow.plug5": [
+      {
+        "relation": "Fed by",
+        "target": "glow.rail"
+      },
+      {
+        "relation": "Uses shell design",
+        "target": "glow.bodies"
+      },
+      {
+        "relation": "Heated at",
+        "target": "glow.tips"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line5"
+      },
+      {
+        "relation": "Above",
+        "target": "bottom.piston5"
+      }
+    ],
+    "glow.plug6": [
+      {
+        "relation": "Fed by",
+        "target": "glow.rail"
+      },
+      {
+        "relation": "Uses shell design",
+        "target": "glow.bodies"
+      },
+      {
+        "relation": "Heated at",
+        "target": "glow.tips"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes.line6"
+      },
+      {
+        "relation": "Above",
+        "target": "bottom.piston6"
+      }
+    ],
     "manual.case": [
       {
         "relation": "Details",
@@ -9325,36 +11447,6 @@
       {
         "relation": "Applied by",
         "target": "automatic.valve"
-      }
-    ],
-    "automatic.case": [
-      {
-        "relation": "Anchors",
-        "target": "automatic.b0"
-      },
-      {
-        "relation": "Anchors",
-        "target": "automatic.f2"
-      },
-      {
-        "relation": "Details",
-        "target": "gearbox.case"
-      },
-      {
-        "relation": "Locates",
-        "target": "automatic.pump"
-      },
-      {
-        "relation": "Feeds through",
-        "target": "automatic.valve"
-      },
-      {
-        "relation": "Carries",
-        "target": "automatic.pan"
-      },
-      {
-        "relation": "Monitored by",
-        "target": "automatic.sender"
       }
     ],
     "automatic.intermediate": [
@@ -10669,6 +12761,10 @@
       {
         "relation": "Powered via switch by",
         "target": "battery"
+      },
+      {
+        "relation": "Fed via",
+        "target": "harness"
       }
     ],
     "injectors": [
@@ -10781,6 +12877,10 @@
       {
         "relation": "Drives by belt",
         "target": "alternator"
+      },
+      {
+        "relation": "Returns via",
+        "target": "battery"
       }
     ],
     "tank": [
@@ -10821,6 +12921,30 @@
       {
         "relation": "Supplies via relay",
         "target": "glow"
+      },
+      {
+        "relation": "Supported through body by",
+        "target": "chassis"
+      },
+      {
+        "relation": "Feeds",
+        "target": "startControl"
+      },
+      {
+        "relation": "Feeds",
+        "target": "changeover"
+      },
+      {
+        "relation": "Feeds",
+        "target": "distribution"
+      },
+      {
+        "relation": "Charged by",
+        "target": "harness"
+      },
+      {
+        "relation": "Bonds",
+        "target": "engine"
       }
     ],
     "lines": [
@@ -10861,6 +12985,10 @@
       {
         "relation": "Same cylinder as",
         "target": "bottom"
+      },
+      {
+        "relation": "Preheated by",
+        "target": "glow"
       }
     ],
     "starter": [
@@ -10869,8 +12997,20 @@
         "target": "engine"
       },
       {
+        "relation": "Meshes on manual with",
+        "target": "bottom"
+      },
+      {
         "relation": "Draws from",
         "target": "battery"
+      },
+      {
+        "relation": "Fed through",
+        "target": "changeover"
+      },
+      {
+        "relation": "Receives command from",
+        "target": "harness"
       }
     ],
     "alternator": [
@@ -10881,6 +13021,22 @@
       {
         "relation": "Belt driven by",
         "target": "engine"
+      },
+      {
+        "relation": "Shares warning circuit with",
+        "target": "changeover"
+      },
+      {
+        "relation": "Signals",
+        "target": "harness"
+      },
+      {
+        "relation": "Signals",
+        "target": "preheat"
+      },
+      {
+        "relation": "Fed through",
+        "target": "distribution"
       }
     ],
     "glow": [
@@ -10889,8 +13045,24 @@
         "target": "battery"
       },
       {
+        "relation": "Powered by",
+        "target": "harness"
+      },
+      {
+        "relation": "Monitored by",
+        "target": "preheat"
+      },
+      {
         "relation": "Seated in",
         "target": "engine"
+      },
+      {
+        "relation": "Same cylinder as",
+        "target": "pipes"
+      },
+      {
+        "relation": "Above",
+        "target": "bottom"
       }
     ],
     "exhaust": [
@@ -11123,6 +13295,10 @@
         "target": "bias"
       },
       {
+        "relation": "Supports",
+        "target": "battery"
+      },
+      {
         "relation": "Support",
         "target": "gearbox"
       }
@@ -11191,6 +13367,10 @@
         "target": "oil"
       },
       {
+        "relation": "Heated by",
+        "target": "glow"
+      },
+      {
         "relation": "Details",
         "target": "engine"
       },
@@ -11201,6 +13381,10 @@
       {
         "relation": "Faces",
         "target": "gearbox"
+      },
+      {
+        "relation": "Cranked by",
+        "target": "starter"
       },
       {
         "relation": "Via clutch to",
@@ -11553,6 +13737,154 @@
         "target": "locks"
       }
     ],
+    "harness": [
+      {
+        "relation": "Grounded by",
+        "target": "battery"
+      },
+      {
+        "relation": "Commands",
+        "target": "starter"
+      },
+      {
+        "relation": "Switched by",
+        "target": "startControl"
+      },
+      {
+        "relation": "Carries",
+        "target": "changeover"
+      },
+      {
+        "relation": "Carries",
+        "target": "preheat"
+      },
+      {
+        "relation": "Feeds",
+        "target": "distribution"
+      },
+      {
+        "relation": "Fed by",
+        "target": "alternator"
+      },
+      {
+        "relation": "Supplies",
+        "target": "glow"
+      },
+      {
+        "relation": "Supplies",
+        "target": "pump"
+      }
+    ],
+    "startControl": [
+      {
+        "relation": "Supplied by",
+        "target": "distribution"
+      },
+      {
+        "relation": "Connected via",
+        "target": "harness"
+      },
+      {
+        "relation": "Located at",
+        "target": "automatic"
+      },
+      {
+        "relation": "Coordinated by",
+        "target": "changeover"
+      },
+      {
+        "relation": "Draw from",
+        "target": "battery"
+      }
+    ],
+    "distribution": [
+      {
+        "relation": "Supplies",
+        "target": "startControl"
+      },
+      {
+        "relation": "Supplies",
+        "target": "alternator"
+      },
+      {
+        "relation": "Supplies",
+        "target": "preheat"
+      },
+      {
+        "relation": "Supplies",
+        "target": "harness"
+      },
+      {
+        "relation": "Supplies",
+        "target": "changeover"
+      },
+      {
+        "relation": "Draws from",
+        "target": "battery"
+      }
+    ],
+    "automatic": [
+      {
+        "relation": "Carries",
+        "target": "startControl"
+      },
+      {
+        "relation": "Details",
+        "target": "gearbox"
+      },
+      {
+        "relation": "Bolts to",
+        "target": "bottom"
+      },
+      {
+        "relation": "Drives",
+        "target": "transfer"
+      }
+    ],
+    "changeover": [
+      {
+        "relation": "Feeds",
+        "target": "startControl"
+      },
+      {
+        "relation": "Link to",
+        "target": "battery"
+      },
+      {
+        "relation": "Supply",
+        "target": "starter"
+      },
+      {
+        "relation": "Fed via",
+        "target": "distribution"
+      },
+      {
+        "relation": "Shares warning circuit with",
+        "target": "alternator"
+      },
+      {
+        "relation": "Part of",
+        "target": "harness"
+      }
+    ],
+    "preheat": [
+      {
+        "relation": "Powered via",
+        "target": "distribution"
+      },
+      {
+        "relation": "Monitors",
+        "target": "alternator"
+      },
+      {
+        "relation": "Joins",
+        "target": "harness"
+      },
+      {
+        "relation": "Samples",
+        "target": "glow"
+      }
+    ],
     "manual": [
       {
         "relation": "Details",
@@ -11561,20 +13893,6 @@
       {
         "relation": "Via clutch from",
         "target": "bottom"
-      },
-      {
-        "relation": "Drives",
-        "target": "transfer"
-      }
-    ],
-    "automatic": [
-      {
-        "relation": "Bolts to",
-        "target": "bottom"
-      },
-      {
-        "relation": "Housed in",
-        "target": "gearbox"
       },
       {
         "relation": "Drives",
@@ -15916,8 +18234,116 @@
       ]
     },
     "battery": {
-      "name": "Battery",
-      "scope": "One battery shown. Verify battery count and starting voltage on the truck.",
+      "name": "Battery & cables",
+      "scope": "Representative flooded battery and cable ends. Confirm post orientation, case code, chemistry and interconnection. A second battery may be auxiliary, parallel or part of a starting changeover.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-5",
+          "pdfPage": 303
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-13",
+          "pdfPage": 281
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-14",
+          "pdfPage": 282
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-11",
+          "pdfPage": 564
+        }
+      ],
+      "parts": [
+        {
+          "id": "tray",
+          "name": "Battery tray",
+          "role": "Supports the case above the body panel."
+        },
+        {
+          "id": "case",
+          "name": "Battery case",
+          "role": "Six isolated compartments shown in a single serviceable 12 V example."
+        },
+        {
+          "id": "plates",
+          "name": "Plate packs",
+          "role": "Alternating plates exchange charge through the electrolyte. Internal view for identification only."
+        },
+        {
+          "id": "separators",
+          "name": "Cell separators",
+          "role": "Porous barriers keep opposite plates apart."
+        },
+        {
+          "id": "bridges",
+          "name": "Intercell straps",
+          "role": "Join successive cell groups in series inside the battery."
+        },
+        {
+          "id": "lid",
+          "name": "Top cover",
+          "role": "Locates the posts and vent ports."
+        },
+        {
+          "id": "caps",
+          "name": "Cell vent caps",
+          "role": "Serviceable type shown. Never open sealed or maintenance-free batteries."
+        },
+        {
+          "id": "posts",
+          "name": "Terminal posts",
+          "role": "Lead posts conduct current to both cable clamps. Check polarity marks rather than cable colour."
+        },
+        {
+          "id": "positive",
+          "name": "Positive clamp",
+          "role": "High-current feed to the starter and protected distribution branches."
+        },
+        {
+          "id": "negative",
+          "name": "Negative clamp",
+          "role": "Return connection. A changeover bank must be identified before interpreting a ground reading."
+        },
+        {
+          "id": "boot",
+          "name": "Positive terminal cover",
+          "role": "Insulates the live clamp from tools and bodywork."
+        },
+        {
+          "id": "feed",
+          "name": "Starter supply cable",
+          "role": "Insulated heavy cable with crimped ring lug. Routing depends on the battery arrangement."
+        },
+        {
+          "id": "ground",
+          "name": "Engine return cable",
+          "role": "Carries motor current back to the battery."
+        },
+        {
+          "id": "bond",
+          "name": "Body bonding strap",
+          "role": "Flexible braided link maintains a common reference across moving mounts."
+        },
+        {
+          "id": "clamp",
+          "name": "Hold-down",
+          "role": "Captures the case without bearing on the vent caps."
+        },
+        {
+          "id": "hooks",
+          "name": "J bolts and nuts",
+          "role": "Tension the retaining bar at each end."
+        }
+      ]
+    },
+    "starter": {
+      "name": "Starter motor",
+      "scope": "Offset reduction starter with a magnetic switch, intermediate gear and overrunning clutch. Check the voltage stamp before comparing performance.",
       "sources": [
         {
           "manual": "RM172E",
@@ -15928,34 +18354,214 @@
           "manual": "RM172E",
           "printedPage": "ST-14",
           "pdfPage": 282
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-15",
+          "pdfPage": 283
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-16",
+          "pdfPage": 284
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-17",
+          "pdfPage": 285
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-18",
+          "pdfPage": 286
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-19",
+          "pdfPage": 287
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-20",
+          "pdfPage": 288
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-21",
+          "pdfPage": 289
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-22",
+          "pdfPage": 290
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-23",
+          "pdfPage": 291
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-24",
+          "pdfPage": 292
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-25",
+          "pdfPage": 293
         }
       ],
       "parts": [
         {
-          "id": "case",
-          "name": "Battery case",
-          "role": "Contains the cell pack."
+          "id": "switch",
+          "name": "Magnetic switch",
+          "role": "Pull-in and hold-in circuits operate the plunger. A click alone cannot establish motor current."
         },
         {
-          "id": "lid",
-          "name": "Top cover",
-          "role": "Locates the terminal posts."
+          "id": "b",
+          "name": "Terminal 30",
+          "role": "Battery supply stud. Live even when the key is out."
         },
         {
-          "id": "posts",
-          "name": "Terminal posts",
-          "role": "Connect the battery to the starting and charging circuits."
+          "id": "s",
+          "name": "Terminal 50",
+          "role": "Crank command input at the magnetic switch."
         },
         {
-          "id": "clamp",
-          "name": "Hold-down",
-          "role": "Restrains the battery in its tray."
+          "id": "contacts",
+          "name": "Contact bridge and studs",
+          "role": "Carry motor current when the plunger closes the bridge."
+        },
+        {
+          "id": "plunger",
+          "name": "Switch plunger",
+          "role": "Moves the drive and closes the high-current contact bridge."
+        },
+        {
+          "id": "return",
+          "name": "Return spring",
+          "role": "Returns the drive after the crank request ends."
+        },
+        {
+          "id": "ball",
+          "name": "Steel thrust ball",
+          "role": "Transfers plunger load into the clutch shaft."
+        },
+        {
+          "id": "shaft",
+          "name": "Clutch shaft",
+          "role": "Supports axial movement of the drive inside the nose."
+        },
+        {
+          "id": "spring",
+          "name": "Clutch compression spring",
+          "role": "Loads the clutch on its shaft."
+        },
+        {
+          "id": "clutch",
+          "name": "Overrunning clutch",
+          "role": "Transfers torque during cranking and allows overrun when the engine fires."
+        },
+        {
+          "id": "nose",
+          "name": "Starter housing",
+          "role": "Locates the parallel drive axes relative to the ring gear."
+        },
+        {
+          "id": "buffer",
+          "name": "Pinion compression spring",
+          "role": "Cushions the pinion as the teeth engage."
+        },
+        {
+          "id": "retainer",
+          "name": "Spring retainer",
+          "role": "Supports the pinion-side spring."
+        },
+        {
+          "id": "pinion",
+          "name": "Pinion gear",
+          "role": "Meshes with the engine ring gear."
+        },
+        {
+          "id": "collar",
+          "name": "Stop collar and snap ring",
+          "role": "Limit pinion travel on the shaft."
+        },
+        {
+          "id": "idler",
+          "name": "Idler gear",
+          "role": "Transfers speed and torque from the armature gear to the larger clutch gear."
+        },
+        {
+          "id": "rollers",
+          "name": "Idler needle rollers",
+          "role": "Support the idler independently of the clutch shaft."
+        },
+        {
+          "id": "washer",
+          "name": "Idler thrust washer",
+          "role": "Controls the axial contact face at the gear."
+        },
+        {
+          "id": "field",
+          "name": "Field frame and coils",
+          "role": "Stationary windings surround the rotating core."
+        },
+        {
+          "id": "armature",
+          "name": "Armature core and shaft",
+          "role": "Rotating laminated core carries the windings and integral drive gear."
+        },
+        {
+          "id": "windings",
+          "name": "Armature windings",
+          "role": "Copper conductors pass through core slots and terminate on the commutator."
+        },
+        {
+          "id": "commutator",
+          "name": "Commutator segments",
+          "role": "Insulated copper bars switch armature current as the shaft turns."
+        },
+        {
+          "id": "front",
+          "name": "Front armature bearing",
+          "role": "Carries the drive end of the shaft."
+        },
+        {
+          "id": "rear",
+          "name": "Rear armature bearing",
+          "role": "Supports the commutator end."
+        },
+        {
+          "id": "brushes",
+          "name": "Brush holder",
+          "role": "Keeps the positive and negative brush circuits insulated."
+        },
+        {
+          "id": "carbon",
+          "name": "Four carbon brushes",
+          "role": "Sliding contacts transfer current between the holder and commutator."
+        },
+        {
+          "id": "springs",
+          "name": "Brush springs",
+          "role": "Maintain brush pressure through wear."
+        },
+        {
+          "id": "cap",
+          "name": "End cover and felt washer",
+          "role": "Closes the commutator end and supports its bearing."
+        },
+        {
+          "id": "bolts",
+          "name": "Through bolts and seals",
+          "role": "Clamp the frame, end cover and housing."
         }
       ]
     },
-    "starter": {
-      "name": "Starter motor",
-      "scope": "Reduction starter. A click can occur with insufficient current at the motor.",
+    "startControl": {
+      "name": "Start request & relay",
+      "scope": "Follow the key request separately from the heavy motor feed. The automatic path includes a neutral start switch. The manual path represents the direct branch drawn in ST-13 and ST-14.",
       "sources": [
         {
           "manual": "RM172E",
@@ -15964,95 +18570,827 @@
         },
         {
           "manual": "RM172E",
-          "printedPage": "ST-15",
-          "pdfPage": 283
+          "printedPage": "ST-14",
+          "pdfPage": 282
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-26",
+          "pdfPage": 294
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-11",
+          "pdfPage": 564
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-12",
+          "pdfPage": 565
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-13",
+          "pdfPage": 566
         }
       ],
       "parts": [
         {
-          "id": "switch",
-          "name": "Magnetic switch",
-          "role": "Operates the drive mechanism and motor contacts."
+          "id": "key",
+          "name": "Ignition lock barrel",
+          "role": "Mechanical drive into the electrical switch."
         },
         {
-          "id": "field",
-          "name": "Field frame",
-          "role": "Carries the windings around the armature."
+          "id": "switch",
+          "name": "Starter switch",
+          "role": "Selects run and start contacts. Confirm the fitted switch and harness."
+        },
+        {
+          "id": "run",
+          "name": "Ignition contacts",
+          "role": "Supply the run circuits independently of the momentary request."
+        },
+        {
+          "id": "start",
+          "name": "Start contacts",
+          "role": "Momentary ST request. Observe normal key operation only."
+        },
+        {
+          "id": "neutral",
+          "name": "Automatic neutral start switch",
+          "role": "Permits the starter request in the specified selector positions. Never bypass the interlock."
+        },
+        {
+          "id": "manual",
+          "name": "Manual start branch",
+          "role": "Direct command branch in the reference drawing. Check local interlocks and modifications."
+        },
+        {
+          "id": "coil",
+          "name": "Starter relay coil",
+          "role": "ST and E operate the relay independently of its B and MG path."
         },
         {
           "id": "armature",
-          "name": "Armature",
-          "role": "Produces rotation inside the field frame."
+          "name": "Relay armature",
+          "role": "Moves the power contact as the coil operates."
         },
         {
-          "id": "brushes",
-          "name": "Brush holder",
-          "role": "Maintains electrical contact with the commutator."
+          "id": "contact",
+          "name": "Relay power contact",
+          "role": "Passes the magnetic switch command through the B and MG path."
         },
         {
-          "id": "idler",
-          "name": "Idler gear",
-          "role": "Transfers armature rotation to the clutch drive."
+          "id": "plug12",
+          "name": "12 V starter relay leads",
+          "role": "Two paired leads in the conventional ST-26 example."
         },
         {
-          "id": "clutch",
-          "name": "Starter clutch",
-          "role": "Transmits cranking torque and allows the running engine to overrun the drive."
+          "id": "plug24",
+          "name": "24 V starter relay leads",
+          "role": "Separate lead layout for the switchover installation. Relay control voltage must be identified independently."
         },
         {
-          "id": "pinion",
-          "name": "Pinion & housing",
-          "role": "Engages the engine ring gear during starting."
+          "id": "cover",
+          "name": "Starter relay case",
+          "role": "Seals the mechanism against contamination."
+        },
+        {
+          "id": "bracket",
+          "name": "Relay mounting bracket",
+          "role": "Restrains the relay and loom near the left engine bay on the reference vehicle."
+        }
+      ]
+    },
+    "changeover": {
+      "name": "24 V start changeover",
+      "scope": "HDJ80 24 V starter option. The timer, power relay and hold warning relay perform different functions. A 24 V starter does not establish a 24 V charging or glow system. Never bridge or manually energise the changeover.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-14",
+          "pdfPage": 282
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-26",
+          "pdfPage": 294
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-28",
+          "pdfPage": 296
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-29",
+          "pdfPage": 297
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-30",
+          "pdfPage": 298
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-11",
+          "pdfPage": 564
+        }
+      ],
+      "parts": [
+        {
+          "id": "second",
+          "name": "Switched battery",
+          "role": "Second starting battery in the reference changeover circuit. Do not infer its return path from the case position."
+        },
+        {
+          "id": "cables",
+          "name": "Changeover power cables",
+          "role": "Separate battery and starter paths carry high current."
+        },
+        {
+          "id": "relay",
+          "name": "Voltage converter relay",
+          "role": "Power switching assembly changes the battery connections for starting."
+        },
+        {
+          "id": "studs",
+          "name": "Insulated main studs",
+          "role": "Separate the heavy current terminals from the metal shell."
+        },
+        {
+          "id": "coil",
+          "name": "Changeover control coil",
+          "role": "Actuates the relay independently of the heavy contacts."
+        },
+        {
+          "id": "timer",
+          "name": "Voltage converter timer",
+          "role": "Monitors key state and coordinates the changeover. Confirm passenger-side cowl location."
+        },
+        {
+          "id": "socket",
+          "name": "Timer harness connector",
+          "role": "ST-28 identifies the harness-side view. Verify the lock and orientation before identifying a cavity."
+        },
+        {
+          "id": "stlink",
+          "name": "Starter relay fusible link",
+          "role": "Protection in the starter relay supply on the changeover circuit."
+        },
+        {
+          "id": "hold",
+          "name": "24 V hold warning relay",
+          "role": "Separate warning relay on the driver side. Confirm it before attributing a warning to the alternator."
+        },
+        {
+          "id": "holder",
+          "name": "Hold relay socket",
+          "role": "Locates the warning circuit terminals."
         }
       ]
     },
     "alternator": {
       "name": "Alternator",
-      "scope": "Common elements of the two charging-system variants. Confirm the fitted regulator and brush holder.",
+      "scope": "IC-regulated alternator. CH-8 distinguishes Type A and Type B rear hardware. Record the nameplate voltage and current separately from the starter and brush style.",
       "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-2",
+          "pdfPage": 300
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-3",
+          "pdfPage": 301
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-5",
+          "pdfPage": 303
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-6",
+          "pdfPage": 304
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-7",
+          "pdfPage": 305
+        },
         {
           "manual": "RM172E",
           "printedPage": "CH-8",
           "pdfPage": 306
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-9",
+          "pdfPage": 307
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-10",
+          "pdfPage": 308
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-11",
+          "pdfPage": 309
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-12",
+          "pdfPage": 310
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-13",
+          "pdfPage": 311
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-14",
+          "pdfPage": 312
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-15",
+          "pdfPage": 313
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-16",
+          "pdfPage": 314
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-17",
+          "pdfPage": 315
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-18",
+          "pdfPage": 316
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-19",
+          "pdfPage": 317
         }
       ],
       "parts": [
         {
+          "id": "belts",
+          "name": "Matched drive belts",
+          "role": "Paired drive transfers crankshaft power. Check the specified span and belt age."
+        },
+        {
           "id": "pulley",
-          "name": "Drive pulley",
-          "role": "Receives rotation from the engine belt."
+          "name": "Twin groove pulley",
+          "role": "Drives the rotor through its shaft."
+        },
+        {
+          "id": "nut",
+          "name": "Pulley locknut",
+          "role": "Retains the pulley against the drive end."
         },
         {
           "id": "frame",
-          "name": "Drive frame & stator",
-          "role": "Holds the stationary windings and front bearing."
+          "name": "Drive end frame",
+          "role": "Vented casting locates the bearing and supports the stator."
+        },
+        {
+          "id": "front",
+          "name": "Front ball bearing",
+          "role": "Carries belt loads."
+        },
+        {
+          "id": "retainer",
+          "name": "Bearing retainer",
+          "role": "Keeps the front bearing in its seat."
+        },
+        {
+          "id": "stator",
+          "name": "Stator laminations",
+          "role": "The slotted stationary core and windings are serviced with the drive frame in CH-12."
+        },
+        {
+          "id": "windings",
+          "name": "Three-phase windings",
+          "role": "Stationary conductors produce AC as the rotor field sweeps the slots."
         },
         {
           "id": "rotor",
-          "name": "Field rotor",
-          "role": "Produces a rotating magnetic field within the stator."
+          "name": "Claw pole rotor",
+          "role": "Interleaved pole fingers carry the rotating field around the shaft."
+        },
+        {
+          "id": "field",
+          "name": "Field winding",
+          "role": "Rotor current sets magnetic strength."
+        },
+        {
+          "id": "rings",
+          "name": "Slip rings",
+          "role": "Continuous copper tracks feed the field through the brushes."
+        },
+        {
+          "id": "rear",
+          "name": "Rear ball bearing",
+          "role": "Supports the slip-ring end of the shaft."
+        },
+        {
+          "id": "end",
+          "name": "Rectifier end frame",
+          "role": "Vented casting and bearing seat underneath the rectifier."
+        },
+        {
+          "id": "insulators",
+          "name": "Four rubber insulators",
+          "role": "Protect phase connections through the end frame."
+        },
+        {
+          "id": "seal",
+          "name": "Type A seal plate",
+          "role": "Separate Type A part under the rectifier holder."
         },
         {
           "id": "rectifier",
-          "name": "Rectifier & rear frame",
-          "role": "Converts the stator output to DC."
+          "name": "Rectifier holder",
+          "role": "Conducts rectified current to the insulated output terminal."
+        },
+        {
+          "id": "diodes",
+          "name": "Positive and negative diode banks",
+          "role": "Opposed rectifier paths convert the stator output to DC."
         },
         {
           "id": "regulator",
-          "name": "Regulator & brushes",
-          "role": "Controls rotor field current through the slip rings."
+          "name": "IC regulator",
+          "role": "Modulates field current using the sense and ignition feeds."
+        },
+        {
+          "id": "holder",
+          "name": "Brush holder",
+          "role": "Positions two brushes over the slip rings. Confirm service type at the rear frame."
+        },
+        {
+          "id": "brushA",
+          "name": "Type A brush cartridge",
+          "role": "Brushes and holder are serviced together on this version."
+        },
+        {
+          "id": "brushB",
+          "name": "Type B carbon brushes",
+          "role": "Individual brushes with flexible leads."
+        },
+        {
+          "id": "springs",
+          "name": "Type B brush springs",
+          "role": "Apply pressure to the individual Type B brushes."
+        },
+        {
+          "id": "shield",
+          "name": "Type A holder cover",
+          "role": "Small brush holder cover under the rear end cover."
         },
         {
           "id": "cover",
-          "name": "Rear cover",
-          "role": "Protects the rectifier and regulator."
+          "name": "Rear end cover",
+          "role": "Protects the regulator and rectifier. Vent slots allow airflow."
+        },
+        {
+          "id": "output",
+          "name": "B output stud",
+          "role": "Insulated heavy DC connection to the charge lead."
+        },
+        {
+          "id": "bush",
+          "name": "Terminal insulator",
+          "role": "Isolates B from the grounded housing."
+        },
+        {
+          "id": "condenser",
+          "name": "Suppression condenser",
+          "role": "HDJ lead and case near the rear cover. Identify connections before removal."
+        },
+        {
+          "id": "sense",
+          "name": "S sense terminal",
+          "role": "Samples protected battery voltage."
+        },
+        {
+          "id": "ign",
+          "name": "IG supply terminal",
+          "role": "Ignition-switched regulator input."
+        },
+        {
+          "id": "lamp",
+          "name": "L warning terminal",
+          "role": "Shared charging status signal. Compare the lamp and preheat timer before condemning either."
         }
       ]
     },
     "glow": {
       "name": "Glow plugs",
-      "scope": "Six plugs shown. Relay and timer configuration vary with market.",
+      "scope": "Six separate cold-start heater stations. One representative plug is separated into terminal, insulator, shell and heater for inspection. The internal section is illustrative and is not a rebuild procedure.",
       "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-2",
+          "pdfPage": 270
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-7",
+          "pdfPage": 275
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-9",
+          "pdfPage": 277
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-10",
+          "pdfPage": 278
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-14",
+          "pdfPage": 25
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-15",
+          "pdfPage": 26
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-16",
+          "pdfPage": 27
+        }
+      ],
+      "parts": [
+        {
+          "id": "rail",
+          "name": "Connecting bar",
+          "role": "Links the six glow plug terminals. Check the feed joint separately from individual plug continuity."
+        },
+        {
+          "id": "nuts",
+          "name": "Terminal nuts and washers",
+          "role": "Secure the connecting bar to the insulated stems."
+        },
+        {
+          "id": "stem",
+          "name": "Insulated terminal stem",
+          "role": "Conducts current into the heater element."
+        },
+        {
+          "id": "insulator",
+          "name": "Terminal insulator",
+          "role": "Keeps the live stem isolated from the grounded shell."
+        },
+        {
+          "id": "bodies",
+          "name": "Threaded plug bodies",
+          "role": "Seat in the cylinder head and provide the return path."
+        },
+        {
+          "id": "seat",
+          "name": "Taper seat",
+          "role": "Locates the heater in the head and seals combustion pressure."
+        },
+        {
+          "id": "element",
+          "name": "Heater winding",
+          "role": "Representative internal resistive element. Do not energise a loose plug."
+        },
+        {
+          "id": "tips",
+          "name": "Heater tips",
+          "role": "Sheathed pipes project into each combustion chamber. Avoid impact and contamination."
+        },
+        {
+          "id": "plug1",
+          "name": "Cylinder 1 glow plug",
+          "role": "Heater station 1 of six. Compare its isolated result with the other five and with fuel delivery at this cylinder."
+        },
+        {
+          "id": "plug2",
+          "name": "Cylinder 2 glow plug",
+          "role": "Heater station 2 of six. Compare its isolated result with the other five and with fuel delivery at this cylinder."
+        },
+        {
+          "id": "plug3",
+          "name": "Cylinder 3 glow plug",
+          "role": "Heater station 3 of six. Compare its isolated result with the other five and with fuel delivery at this cylinder."
+        },
+        {
+          "id": "plug4",
+          "name": "Cylinder 4 glow plug",
+          "role": "Heater station 4 of six. Compare its isolated result with the other five and with fuel delivery at this cylinder."
+        },
+        {
+          "id": "plug5",
+          "name": "Cylinder 5 glow plug",
+          "role": "Heater station 5 of six. Compare its isolated result with the other five and with fuel delivery at this cylinder."
+        },
+        {
+          "id": "plug6",
+          "name": "Cylinder 6 glow plug",
+          "role": "Heater station 6 of six. Compare its isolated result with the other five and with fuel delivery at this cylinder."
+        }
+      ]
+    },
+    "preheat": {
+      "name": "Preheat controls",
+      "scope": "Compare Super Glow for Europe and Australia with the fixed-delay HDJ80 circuit for other markets. Confirm timer and relays on an HDJ81V or a converted engine.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-2",
+          "pdfPage": 270
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-3",
+          "pdfPage": 271
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-4",
+          "pdfPage": 272
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-5",
+          "pdfPage": 273
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-6",
+          "pdfPage": 274
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-7",
+          "pdfPage": 275
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-8",
+          "pdfPage": 276
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-9",
+          "pdfPage": 277
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-10",
+          "pdfPage": 278
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-14",
+          "pdfPage": 25
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-11",
+          "pdfPage": 564
+        }
+      ],
+      "parts": [
+        {
+          "id": "super",
+          "name": "Super Glow timer",
+          "role": "Controls two relay branches and the glow indicator using temperature and operating state."
+        },
+        {
+          "id": "fixed",
+          "name": "Fixed-delay timer",
+          "role": "One glow relay in the ST-9 HDJ80 circuit. Indication and heating intervals differ."
+        },
+        {
+          "id": "connector",
+          "name": "Timer harness plug",
+          "role": "Compare the connector lock and viewing side with the applicable timer diagram."
+        },
+        {
+          "id": "sensor",
+          "name": "Water temperature sensor",
+          "role": "Temperature input to the Super Glow timer. Confirm the specific sender against ST-8."
+        },
+        {
+          "id": "main",
+          "name": "No. 1 glow relay",
+          "role": "Main Super Glow heating path."
+        },
+        {
+          "id": "feedback",
+          "name": "Super Glow monitoring link",
+          "role": "Small protected branch at the plug rail in ST-2."
+        },
+        {
+          "id": "sub",
+          "name": "No. 2 glow relay",
+          "role": "Second Super Glow feed. The resistor drawn for other chassis must not be assumed on an HDJ80."
+        },
+        {
+          "id": "single",
+          "name": "Fixed-delay glow relay",
+          "role": "Single heavy relay in the fixed-delay circuit."
+        },
+        {
+          "id": "indicator",
+          "name": "Glow indicator",
+          "role": "Lamp timing is not a direct rail-voltage measurement."
+        }
+      ]
+    },
+    "distribution": {
+      "name": "Fuses & power distribution",
+      "scope": "Diesel power distribution laid out by function. Fuse block, links and relay block are physically separate. Verify actual lid legend, market and fuse type. Positions and colours here are illustrative.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-7",
+          "pdfPage": 560
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-8",
+          "pdfPage": 561
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-9",
+          "pdfPage": 562
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-11",
+          "pdfPage": 564
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-12",
+          "pdfPage": 565
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-3",
+          "pdfPage": 301
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-5",
+          "pdfPage": 303
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-2",
+          "pdfPage": 270
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-9",
+          "pdfPage": 277
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-14",
+          "pdfPage": 282
+        }
+      ],
+      "parts": [
+        {
+          "id": "main",
+          "name": "Main fusible link",
+          "role": "Protects the primary body feed. Confirm the diagram branch for the actual starting configuration."
+        },
+        {
+          "id": "junction",
+          "name": "Power junction",
+          "role": "Distributes protected power into separate branches."
+        },
+        {
+          "id": "am1",
+          "name": "AM1 protection",
+          "role": "Feed to the starter switch circuit. Follow the matching diesel diagram."
+        },
+        {
+          "id": "am2",
+          "name": "AM2 switch feed",
+          "role": "Second switch feed to the ignition contacts."
+        },
+        {
+          "id": "glow",
+          "name": "Glow fusible link",
+          "role": "Separate high-current protection for the heater circuit."
+        },
+        {
+          "id": "chg",
+          "name": "Charge sense fuse",
+          "role": "Protected S sense branch, independent of the high-current B lead."
+        },
+        {
+          "id": "ign",
+          "name": "IGN fuse",
+          "role": "Switched feed shared by the regulator and indicator circuits."
+        },
+        {
+          "id": "engine",
+          "name": "ENGINE fuse",
+          "role": "Power supply branch for the preheat controller."
+        },
+        {
+          "id": "gauge",
+          "name": "GAUGE fuse",
+          "role": "Instrument supply and changeover timer branch where fitted."
+        },
+        {
+          "id": "block",
+          "name": "Engine bay relay block",
+          "role": "Houses separate relay and protected branches. Confirm the diesel lid legend."
+        },
+        {
+          "id": "cover",
+          "name": "Relay block cover",
+          "role": "Protects the cavities and carries the fitted legend."
+        },
+        {
+          "id": "sockets",
+          "name": "Relay sockets",
+          "role": "Spring contacts retain relay blades."
+        },
+        {
+          "id": "panel",
+          "name": "Cabin fuse block",
+          "role": "Interior low-current branch protection."
+        },
+        {
+          "id": "bus",
+          "name": "Fuse bus strips",
+          "role": "Separate conductors on the reverse of the block. Do not assume all cavities are common."
+        }
+      ]
+    },
+    "harness": {
+      "name": "Wiring harnesses",
+      "scope": "Functional loom map with a representative sealed connector. Routing, branch lengths, insulation colours and cavities are illustrative. Use the matching market and build wiring diagram for connector IDs and pin numbers.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-2",
+          "pdfPage": 555
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-3",
+          "pdfPage": 556
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-4",
+          "pdfPage": 557
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-5",
+          "pdfPage": 558
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-6",
+          "pdfPage": 559
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-7",
+          "pdfPage": 560
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-11",
+          "pdfPage": 564
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "CH-3",
+          "pdfPage": 301
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-14",
+          "pdfPage": 282
+        },
         {
           "manual": "RM172E",
           "printedPage": "ST-2",
@@ -16066,19 +19404,99 @@
       ],
       "parts": [
         {
-          "id": "tips",
-          "name": "Heater tips",
-          "role": "Provide local heat for a cold start."
+          "id": "trunk",
+          "name": "Engine bay harness",
+          "role": "Protected bundle between the cowl, engine branches and relay block."
         },
         {
-          "id": "bodies",
-          "name": "Plug bodies",
-          "role": "Thread into the head and provide an electrical return."
+          "id": "wrap",
+          "name": "Split conduit and tape",
+          "role": "Corrugated covering protects the bundle against contact and heat."
         },
         {
-          "id": "rail",
-          "name": "Connecting bar",
-          "role": "Distributes the preheat supply to the plug terminals."
+          "id": "clips",
+          "name": "Harness clips",
+          "role": "Keep branches clear of vibration, belts and hot surfaces."
+        },
+        {
+          "id": "grommet",
+          "name": "Firewall grommet",
+          "role": "Seals the cowl passage and prevents chafing at the sheet metal."
+        },
+        {
+          "id": "dash",
+          "name": "Instrument panel loom",
+          "role": "Connects switch, warning lamp and timer branches."
+        },
+        {
+          "id": "lamp",
+          "name": "Discharge warning lamp",
+          "role": "Indicates a charging circuit condition. Compare key-on and running states."
+        },
+        {
+          "id": "earth",
+          "name": "Body earth eyelet",
+          "role": "Bolted return at the body. Inspect the eyelet, crimp and mating surface separately."
+        },
+        {
+          "id": "charge",
+          "name": "B charge cable",
+          "role": "Heavy charging path to the battery junction. Check joints independently of voltage sense."
+        },
+        {
+          "id": "reg",
+          "name": "Regulator branch",
+          "role": "Small-signal connector for the regulator. Confirm plug orientation against the actual wiring diagram."
+        },
+        {
+          "id": "trigger",
+          "name": "Terminal 50 lead",
+          "role": "Crank command lead between the relay and magnetic switch."
+        },
+        {
+          "id": "glow",
+          "name": "Glow rail lead",
+          "role": "High-current insulated branch terminating at the connecting bar."
+        },
+        {
+          "id": "stop",
+          "name": "Fuel stop solenoid branch",
+          "role": "Check an electrical stop fault separately from cranking and preheat. Verify the solenoid voltage independently."
+        },
+        {
+          "id": "shell",
+          "name": "Connector housing",
+          "role": "Representative keyed female shell. This example does not identify a specific vehicle pinout."
+        },
+        {
+          "id": "lock",
+          "name": "Secondary lock",
+          "role": "Limits terminal back-out after insertion."
+        },
+        {
+          "id": "seal",
+          "name": "Wire seals",
+          "role": "Individual seals limit water ingress behind the terminals."
+        },
+        {
+          "id": "terminal",
+          "name": "Female terminals",
+          "role": "Folded spring receptacles contact their mating pins."
+        },
+        {
+          "id": "crimp",
+          "name": "Conductor and insulation crimps",
+          "role": "Separate conductor grip from strain support."
+        },
+        {
+          "id": "wire",
+          "name": "Stranded conductors",
+          "role": "Strands can fail inside apparently intact insulation."
+        },
+        {
+          "id": "mate",
+          "name": "Mating connector and pins",
+          "role": "Key and latch alignment must agree before connecting."
         }
       ]
     },

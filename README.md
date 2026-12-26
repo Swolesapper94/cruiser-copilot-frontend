@@ -203,7 +203,7 @@ the factory and installed equipment records alone. Select **Explode** to open
 the assembly layout. The private edition supports
 [photographs with clickable parts](docs/MODEL_FIDELITY.md#private-photo-navigation).
 
-The explorer covers 45 assemblies and 686 selectable component groups.
+The explorer covers 50 assemblies and 820 selectable component groups.
 These counts describe the model.
 A group can represent several matching pieces, such as the six piston and
 rod assemblies. Select **Isolate assembly**, choose a group and use **Inspect**

@@ -1,3 +1,12 @@
+import { makeBattery, makeHarness } from "./wiringModel";
+import { makeStarter, makeAlternator } from "./electricMotorModel";
+import {
+  makeStartControl,
+  makeChangeover,
+  makeGlow,
+  makePreheat,
+  makeDistribution,
+} from "./electricControls";
 import { makeFrontRide, makeRearRide } from "./suspensionModel";
 import { makeSteerPump, makeSteerBox, makeVacuum } from "./hydraulicModel";
 import { makePedal, makeBias } from "./assistModel";
@@ -15,6 +24,15 @@ import { makeAxle, makeKnuckle, makeHub } from "./axleModel";
 
 // Only the small installed representations exist at startup.
 export const detailBuilders = {
+  battery: makeBattery,
+  starter: makeStarter,
+  startControl: makeStartControl,
+  changeover: makeChangeover,
+  alternator: makeAlternator,
+  glow: makeGlow,
+  preheat: makePreheat,
+  distribution: makeDistribution,
+  harness: makeHarness,
   frontRide: makeFrontRide,
   rearRide: makeRearRide,
   steerPump: makeSteerPump,
@@ -190,7 +208,7 @@ export function makeTruck(includeDetails = true) {
       tracks.push({
         mesh,
         travel: new T.Vector3(...batch.travel),
-        view: batch.view,
+        view: Object.hasOwn(detailBuilders, id) ? "truck" : batch.view,
       });
     }
     assemblies.set(id, { tracks, offset: new T.Vector3(...offset) });
@@ -696,9 +714,34 @@ export function makeTruck(includeDetails = true) {
   mark("drum", 0, 0, 0, "truck");
   cyl(metal, 1.43, 0.41, -0.753, 0.137, 0.059, "z");
   finish("rearDrum", 0.277, -0.378, -0.46);
-  if (includeDetails)
-    for (const [id, build] of Object.entries(detailBuilders))
-      assemblies.get(id as Part)!.tracks.push(...build());
+  mark("key", 0, 0, 0, "truck");
+  cyl(metal, -0.28, 1.203, 0.479, 0.039, 0.109, "x");
+  finish("startControl", 0.24, 1.376, 1.12);
+  mark("second", 0, 0, 0, "truck");
+  box(trim, -1.824, 0.91, -0.663, 0.372, 0.282, 0.276, 0.017);
+  box(dark, -1.824, 1.057, -0.663, 0.384, 0.046, 0.283);
+  for (const s of [-1, 1])
+    cyl(metal, -1.824 + 0.128 * s, 1.102, -0.692, 0.025, 0.063);
+  finish("changeover", -1.31, 0.738, -1.164);
+  mark("connector", 0, 0, 0, "truck");
+  box(trim, -0.726, 1.021, -0.573, 0.129, 0.084, 0.128);
+  finish("preheat", 0.117, 1.375, -0.467);
+  mark("block", 0, 0, 0, "truck");
+  box(trim, -1.489, 1.062, 0.667, 0.224, 0.131, 0.171, 0.012);
+  box(dark, -1.489, 1.139, 0.667, 0.237, 0.038, 0.183, 0.007);
+  finish("distribution", -0.821, 1.212, 1.106);
+  mark("trunk", 0, 0, 0, "truck");
+  pipe(
+    rubber,
+    0.016,
+    [-1.771, 1.048, 0.641],
+    [-1.382, 1.089, 0.558],
+    [-0.937, 1.093, 0.459],
+    [-0.804, 1.151, 0.218],
+    [-0.888, 1.061, -0.524],
+    [-1.662, 0.981, -0.528],
+  );
+  finish("harness", -0.22, 1.369, -0.219);
   // Six installed injectors, then a single enlarged axial stack per RM172E
   // FU-18. Mated parts are spaced independently to expose nested features.
   mark("holder", 0, 0, 0, "truck");
@@ -2059,5 +2102,8 @@ export function makeTruck(includeDetails = true) {
   for (let i = -2; i < 3; i++)
     box(dark, 0.412 + i * 0.048, 0.555, 0.289, 0.013, 0.327, 0.022, 0.005);
   finish("gearbox", 0.352, 0.496, 0.303);
+  if (includeDetails)
+    for (const [id, build] of Object.entries(detailBuilders))
+      assemblies.get(id as Part)!.tracks.push(...build());
   return assemblies;
 }
