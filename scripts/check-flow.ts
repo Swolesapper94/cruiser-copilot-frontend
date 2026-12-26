@@ -2,7 +2,16 @@ import assert from "node:assert/strict";
 import { Box3 } from "three";
 import type { PumpFact } from "../src/types/pump";
 import type { VisualRoute, WorkshopAction } from "../src/types";
-import { makeTruck } from "../src/components/explorer/model";
+import { makePump } from "../src/components/explorer/pumpModel";
+import {
+  routes,
+  optionsFor,
+  timeline,
+  illustratedProfile,
+} from "../src/components/explorer/motion";
+import { neighbourhood } from "../src/components/explorer/network";
+import { linkedEquipment } from "../src/components/explorer/fuelBook";
+import { detailBuilders, makeTruck } from "../src/components/explorer/model";
 import {
   connections,
   destination,
@@ -11,6 +20,7 @@ import {
 import { flowGeometry } from "../src/components/explorer/flowPainter";
 import {
   cylinders,
+  order,
   fillEnd,
   interval,
   segments,
@@ -76,7 +86,18 @@ const fake: PumpFact = {
   sources: ["A-11"],
   values: ["6-5-4-3-2-1 / fixture"],
 };
-assert.deepEqual(referenceOrder([fake]), [...cylinders].reverse());
+assert.deepEqual(order, [1, 4, 2, 6, 3, 5]);
+assert.deepEqual(
+  order.map(
+    (_, i) => pulseAt(fillEnd + interval * (i + 0.5), order, 0, evidence)?.n,
+  ),
+  order,
+);
+assert.equal(referenceOrder([fake]), undefined);
+assert.deepEqual(
+  referenceOrder([{ ...fake, values: ["1–4–2–6–3–5 / fixture"] }]),
+  order,
+);
 assert.equal(referenceOrder(), undefined);
 for (const patch of [
   { values: ["2-2-3-4-5-6"] },
@@ -141,5 +162,49 @@ assert(
   pulse(fuelEvidence(undefined, [...marks, mark(pipeKey(4), "reopened")])),
 );
 console.log(
-  "Fuel geometry, six cylinder links, manual fallback and evidence playback checked.",
+  "Fuel geometry, six cylinder links, injection order and evidence playback checked.",
+);
+
+for (const assembly of new Set(routes.map((r) => r.assembly))) {
+  const models =
+    assembly === "pump"
+      ? makePump(true).tracks
+      : detailBuilders[assembly as keyof typeof detailBuilders]();
+  for (const r of optionsFor(assembly, {})) {
+    const sample = illustratedProfile({}, r);
+    assert(optionsFor(assembly, sample).includes(r));
+    for (const target of timeline(r).flat()) {
+      assert(linkedEquipment(sample, target), target);
+      assert(
+        models.some((t) => t.mesh.name === destination(target).id),
+        target,
+      );
+    }
+  }
+  for (const t of models) t.mesh.geometry.dispose();
+}
+assert.equal(optionsFor("manual", { manualcode: "2" }).length, 0);
+assert.equal(optionsFor("automatic", { autocode: "1" }).length, 0);
+assert.equal(optionsFor("transfer", { transfercase: "2" }).length, 0);
+assert.equal(optionsFor("starter", { cranking: "2" }).length, 0);
+assert.equal(optionsFor("alternator", { charging: "2" }).length, 0);
+assert.deepEqual(
+  optionsFor("transfer", { transfercase: "1" }).map((r) => r.id),
+  ["two", "four", "low-part"],
+);
+assert.deepEqual(
+  optionsFor("transfer", { transfercase: "0" }).map((r) => r.id),
+  ["high-full", "low-full"],
+);
+for (const [i, n] of order.entries()) {
+  const next = (engine: string) =>
+    neighbourhood(pipeKey(n), { engine }).Links.find(
+      (e) => e.verb === "Next injection on 1HD-T",
+    );
+  assert.equal(next("0")?.key, pipeKey(order[(i + 1) % order.length]));
+  assert.equal(next("1"), undefined);
+}
+console.log(
+  routes.length,
+  "animated paths matched component meshes and variant filters.",
 );

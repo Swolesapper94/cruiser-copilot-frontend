@@ -1,3 +1,4 @@
+import type { Layout, Point } from "./motion";
 import { diagnosticOverlay, type DiagnosticView } from "./diagnosticOverlay";
 import {
   describePanel,
@@ -336,10 +337,31 @@ export function scene(
         draw(reduced);
       });
   }
+  let layer: { ids: Set<string>; layout: Layout } | undefined;
+  function projectLayer() {
+    if (!layer || !solo || !selected) return;
+    const boxes = new Map<string, T.Box3>();
+    for (const mesh of shown) {
+      const key = selected + "." + mesh.name;
+      if (!layer.ids.has(key)) continue;
+      if (!boxes.has(key)) boxes.set(key, new T.Box3());
+      boxes.get(key)!.expandByObject(mesh);
+    }
+    const points = new Map<string, Point>();
+    for (const [key, box] of boxes) {
+      const p = box.getCenter(new T.Vector3()).project(camera);
+      points.set(key, {
+        x: ((p.x + 1) * host.clientWidth) / 2,
+        y: ((1 - p.y) * host.clientHeight) / 2,
+      });
+    }
+    layer.layout(points);
+  }
   function draw(fast = false) {
     if (network) return;
     shading.prepare(camera, fast);
     renderer.render(world, camera);
+    if (layer) projectLayer();
     if (diagnosis) overlay?.paint(diagnosis, renderer, world, camera);
     if (elevation)
       drawDimensions(
@@ -1110,6 +1132,16 @@ export function scene(
   reset();
   return {
     mountOntology,
+    trace(canvas: HTMLCanvasElement, ids: string[], layout: Layout) {
+      host.append(canvas);
+      const current = { ids: new Set(ids), layout };
+      layer = current;
+      projectLayer();
+      return () => {
+        if (layer === current) layer = undefined;
+        canvas.remove();
+      };
+    },
     diagnose(view: DiagnosticView, profile: Profile) {
       update(
         null,

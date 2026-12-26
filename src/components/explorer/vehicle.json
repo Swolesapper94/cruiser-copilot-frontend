@@ -1,4 +1,1069 @@
 {
+  "motion": {
+    "version": 1,
+    "routes": [
+      {
+        "id": "charge",
+        "assembly": "alternator",
+        "name": "Generate and rectify",
+        "domain": "induction",
+        "detail": "The belt turns the magnetised rotor. The stator windings generate AC and the rectifier supplies DC at B+.",
+        "requires": [
+          "brushstyle:0,1",
+          "charging:0,1"
+        ],
+        "paths": [
+          [
+            "alternator.belts",
+            "alternator.pulley",
+            "alternator.rotor",
+            "alternator.windings",
+            "alternator.rectifier",
+            "alternator.output"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-2",
+            "pdfPage": 300
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-8",
+            "pdfPage": 306
+          }
+        ]
+      },
+      {
+        "id": "excite-a",
+        "assembly": "alternator",
+        "name": "Field control · Type A",
+        "domain": "electrical",
+        "detail": "The regulator controls field current through the brush cartridge and slip rings. The field magnetises the rotor.",
+        "requires": [
+          "brushstyle:0",
+          "charging:0,1"
+        ],
+        "paths": [
+          [
+            "alternator.regulator",
+            "alternator.holder",
+            "alternator.brushA",
+            "alternator.rings",
+            "alternator.field",
+            "alternator.rotor"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-8",
+            "pdfPage": 306
+          }
+        ]
+      },
+      {
+        "id": "excite-b",
+        "assembly": "alternator",
+        "name": "Field control · Type B",
+        "domain": "electrical",
+        "detail": "Individual brushes contact the slip rings to feed the rotating field. The regulator controls excitation.",
+        "requires": [
+          "brushstyle:1",
+          "charging:0,1"
+        ],
+        "paths": [
+          [
+            "alternator.regulator",
+            "alternator.holder",
+            "alternator.brushB",
+            "alternator.rings",
+            "alternator.field",
+            "alternator.rotor"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-8",
+            "pdfPage": 306
+          }
+        ]
+      },
+      {
+        "id": "engage",
+        "assembly": "starter",
+        "name": "Start signal",
+        "domain": "electrical",
+        "detail": "The S terminal energises the magnetic switch. Plunger movement closes the main contacts. The control circuit and motor feed are separate.",
+        "requires": [
+          "cranking:0,1"
+        ],
+        "paths": [
+          [
+            "starter.s",
+            "starter.switch",
+            "starter.plunger",
+            "starter.contacts"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          }
+        ]
+      },
+      {
+        "id": "current",
+        "assembly": "starter",
+        "name": "Motor current",
+        "domain": "electrical",
+        "detail": "With the contacts closed, the B terminal supplies the field and the brushes feed the armature windings through the commutator.",
+        "requires": [
+          "cranking:0,1"
+        ],
+        "paths": [
+          [
+            "starter.b",
+            "starter.contacts",
+            "starter.field",
+            "starter.carbon",
+            "starter.commutator",
+            "starter.windings"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          }
+        ]
+      },
+      {
+        "id": "crank",
+        "assembly": "starter",
+        "name": "Reduction drive",
+        "domain": "torque",
+        "detail": "The armature drives the idler, overrunning clutch and pinion. The clutch allows the engine to overrun the starter.",
+        "requires": [
+          "cranking:0,1"
+        ],
+        "paths": [
+          [
+            "starter.armature",
+            "starter.idler",
+            "starter.clutch",
+            "starter.pinion"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-15",
+            "pdfPage": 283
+          }
+        ]
+      },
+      {
+        "id": "cam",
+        "assembly": "pump",
+        "name": "Distributor drive",
+        "domain": "torque",
+        "detail": "The shaft drives the face cam over the rollers. Its lift strokes the rotating distributor plunger.",
+        "requires": [
+          "engine:0"
+        ],
+        "paths": [
+          [
+            "pump.shaft",
+            "pump.cam",
+            "pump.plunger"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "FU-3",
+            "pdfPage": 142
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "FU-31",
+            "pdfPage": 170
+          }
+        ]
+      },
+      {
+        "id": "meter",
+        "assembly": "pump",
+        "name": "Charge and distribute",
+        "domain": "diesel",
+        "detail": "The feed pump pressurises the housing. With fuel admitted, the plunger distributes each charge through the head and a delivery valve.",
+        "requires": [
+          "engine:0"
+        ],
+        "paths": [
+          [
+            "pump.feed",
+            "pump.body",
+            "pump.plunger",
+            "pump.head",
+            "pump.delivery"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "FU-2",
+            "pdfPage": 141
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "FU-3",
+            "pdfPage": 142
+          }
+        ]
+      },
+      {
+        "id": "first",
+        "assembly": "manual",
+        "name": "First gear",
+        "domain": "torque",
+        "detail": "The countershaft drives first gear. The engaged sleeve locks it to the hub on the mainshaft.",
+        "requires": [
+          "transmission:0",
+          "manualcode:0"
+        ],
+        "paths": [
+          [
+            "manual.input",
+            "manual.counter",
+            "manual.first",
+            "manual.sleeve1",
+            "manual.hub1",
+            "manual.output"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-3",
+            "pdfPage": 47
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-12",
+            "pdfPage": 56
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-13",
+            "pdfPage": 57
+          }
+        ]
+      },
+      {
+        "id": "second",
+        "assembly": "manual",
+        "name": "Second gear",
+        "domain": "torque",
+        "detail": "The first and second sleeve selects second gear and couples it to the output through the same hub.",
+        "requires": [
+          "transmission:0",
+          "manualcode:0"
+        ],
+        "paths": [
+          [
+            "manual.input",
+            "manual.counter",
+            "manual.second",
+            "manual.sleeve1",
+            "manual.hub1",
+            "manual.output"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-3",
+            "pdfPage": 47
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-12",
+            "pdfPage": 56
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-13",
+            "pdfPage": 57
+          }
+        ]
+      },
+      {
+        "id": "third",
+        "assembly": "manual",
+        "name": "Third gear",
+        "domain": "torque",
+        "detail": "The third and fourth hub couples the driven third gear to the mainshaft.",
+        "requires": [
+          "transmission:0",
+          "manualcode:0"
+        ],
+        "paths": [
+          [
+            "manual.input",
+            "manual.counter",
+            "manual.third",
+            "manual.hub2",
+            "manual.output"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-3",
+            "pdfPage": 47
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-12",
+            "pdfPage": 56
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-13",
+            "pdfPage": 57
+          }
+        ]
+      },
+      {
+        "id": "direct",
+        "assembly": "manual",
+        "name": "Fourth · direct drive",
+        "domain": "torque",
+        "detail": "The selected hub couples input to output directly. The countershaft can still turn without transmitting the output torque.",
+        "requires": [
+          "transmission:0",
+          "manualcode:0"
+        ],
+        "paths": [
+          [
+            "manual.input",
+            "manual.hub2",
+            "manual.output"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-3",
+            "pdfPage": 47
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-12",
+            "pdfPage": 56
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-13",
+            "pdfPage": 57
+          }
+        ]
+      },
+      {
+        "id": "fifth",
+        "assembly": "manual",
+        "name": "Fifth gear",
+        "domain": "torque",
+        "detail": "The fifth gear sleeve couples the driven gear to the output on the five-speed reference.",
+        "requires": [
+          "transmission:0",
+          "manualcode:0"
+        ],
+        "paths": [
+          [
+            "manual.input",
+            "manual.counter",
+            "manual.fifth",
+            "manual.hub3",
+            "manual.output"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-3",
+            "pdfPage": 47
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-12",
+            "pdfPage": 56
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-13",
+            "pdfPage": 57
+          }
+        ]
+      },
+      {
+        "id": "fluid",
+        "assembly": "automatic",
+        "name": "Converter · unlocked",
+        "domain": "torque",
+        "detail": "Oil transfers torque from impeller to turbine. The turbine drives the input shaft with slip.",
+        "requires": [
+          "transmission:1",
+          "autocode:0"
+        ],
+        "paths": [
+          [
+            "automatic.converter",
+            "automatic.turbine",
+            "automatic.input"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-3",
+            "pdfPage": 103
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-4",
+            "pdfPage": 104
+          }
+        ]
+      },
+      {
+        "id": "locked",
+        "assembly": "automatic",
+        "name": "Converter · lockup applied",
+        "domain": "torque",
+        "detail": "An applied lockup clutch couples the converter shell to the input. This view ends before the planetary gear train.",
+        "requires": [
+          "transmission:1",
+          "autocode:0"
+        ],
+        "paths": [
+          [
+            "automatic.converter",
+            "automatic.lockup",
+            "automatic.input"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-3",
+            "pdfPage": 103
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-4",
+            "pdfPage": 104
+          }
+        ]
+      },
+      {
+        "id": "oil",
+        "assembly": "automatic",
+        "name": "Front pump drive",
+        "domain": "torque",
+        "detail": "The engine turns the converter shell and pump drive, supplying hydraulic pressure even with the turbine stationary.",
+        "requires": [
+          "transmission:1",
+          "autocode:0"
+        ],
+        "paths": [
+          [
+            "automatic.converter",
+            "automatic.pump"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-3",
+            "pdfPage": 103
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-4",
+            "pdfPage": 104
+          }
+        ]
+      },
+      {
+        "id": "high-full",
+        "assembly": "transfer",
+        "name": "HF2A · high range",
+        "domain": "torque",
+        "detail": "With the centre differential open, the high path drives the carrier. Its gears feed both outputs and allow different speeds.",
+        "requires": [
+          "transfercase:0"
+        ],
+        "paths": [
+          [
+            "transfer.input",
+            "transfer.inputGear",
+            "transfer.idler",
+            "transfer.high",
+            "transfer.range",
+            "transfer.hub",
+            "transfer.carrier",
+            "transfer.spider",
+            "transfer.frontSide",
+            "transfer.front"
+          ],
+          [
+            "transfer.input",
+            "transfer.inputGear",
+            "transfer.idler",
+            "transfer.high",
+            "transfer.range",
+            "transfer.hub",
+            "transfer.carrier",
+            "transfer.spider",
+            "transfer.rearSide",
+            "transfer.rear"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "TF-4",
+            "pdfPage": 153
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "TF-12",
+            "pdfPage": 161
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "TF-16",
+            "pdfPage": 165
+          }
+        ]
+      },
+      {
+        "id": "low-full",
+        "assembly": "transfer",
+        "name": "HF2A · reduction",
+        "domain": "torque",
+        "detail": "The low sleeve couples the reduction gear on the idler to drive the carrier. Both outputs are shown. Centre lock actuation depends on equipment.",
+        "requires": [
+          "transfercase:0"
+        ],
+        "paths": [
+          [
+            "transfer.input",
+            "transfer.inputGear",
+            "transfer.idler",
+            "transfer.lowSleeve",
+            "transfer.idlerLow",
+            "transfer.carrier",
+            "transfer.spider",
+            "transfer.frontSide",
+            "transfer.front"
+          ],
+          [
+            "transfer.input",
+            "transfer.inputGear",
+            "transfer.idler",
+            "transfer.lowSleeve",
+            "transfer.idlerLow",
+            "transfer.carrier",
+            "transfer.spider",
+            "transfer.rearSide",
+            "transfer.rear"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "TF-4",
+            "pdfPage": 153
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "TF-12",
+            "pdfPage": 161
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "TF-16",
+            "pdfPage": 165
+          }
+        ]
+      },
+      {
+        "id": "two",
+        "assembly": "transfer",
+        "name": "HF1A · 2H",
+        "domain": "torque",
+        "detail": "The high path drives the rear output. The front engagement dog is disengaged.",
+        "requires": [
+          "transfercase:1"
+        ],
+        "paths": [
+          [
+            "transfer.input",
+            "transfer.inputGear",
+            "transfer.idler",
+            "transfer.high",
+            "transfer.range",
+            "transfer.hub",
+            "transfer.solid",
+            "transfer.rear"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "TF-49",
+            "pdfPage": 198
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "TF-63",
+            "pdfPage": 212
+          }
+        ]
+      },
+      {
+        "id": "four",
+        "assembly": "transfer",
+        "name": "HF1A · 4H",
+        "domain": "torque",
+        "detail": "The dog couples the front drive hub to the solid output. Front and rear outputs are mechanically linked.",
+        "requires": [
+          "transfercase:1"
+        ],
+        "paths": [
+          [
+            "transfer.input",
+            "transfer.inputGear",
+            "transfer.idler",
+            "transfer.high",
+            "transfer.range",
+            "transfer.hub",
+            "transfer.solid",
+            "transfer.rear"
+          ],
+          [
+            "transfer.input",
+            "transfer.inputGear",
+            "transfer.idler",
+            "transfer.high",
+            "transfer.range",
+            "transfer.hub",
+            "transfer.solid",
+            "transfer.dog",
+            "transfer.driveHub",
+            "transfer.front"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "TF-49",
+            "pdfPage": 198
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "TF-63",
+            "pdfPage": 212
+          }
+        ]
+      },
+      {
+        "id": "low-part",
+        "assembly": "transfer",
+        "name": "HF1A · 4L",
+        "domain": "torque",
+        "detail": "The low gear and engaged dog drive both outputs through a solid shaft. This transfer has no centre differential.",
+        "requires": [
+          "transfercase:1"
+        ],
+        "paths": [
+          [
+            "transfer.input",
+            "transfer.inputGear",
+            "transfer.idler",
+            "transfer.low",
+            "transfer.range",
+            "transfer.hub",
+            "transfer.solid",
+            "transfer.rear"
+          ],
+          [
+            "transfer.input",
+            "transfer.inputGear",
+            "transfer.idler",
+            "transfer.low",
+            "transfer.range",
+            "transfer.hub",
+            "transfer.solid",
+            "transfer.dog",
+            "transfer.driveHub",
+            "transfer.front"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "TF-49",
+            "pdfPage": 198
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "TF-63",
+            "pdfPage": 212
+          }
+        ]
+      }
+    ],
+    "fuel": {
+      "engine": "1HD-T",
+      "order": [
+        1,
+        4,
+        2,
+        6,
+        3,
+        5
+      ],
+      "stops": [
+        {
+          "key": "tank",
+          "name": "Tank",
+          "target": "tank.pickup",
+          "related": [
+            "tank.shell",
+            "tank.screen"
+          ],
+          "parts": [
+            "tank.screen",
+            "tank.pickup"
+          ],
+          "text": "The pickup draws diesel through the strainer in the main tank."
+        },
+        {
+          "key": "main",
+          "name": "Supply line",
+          "target": "lines.main",
+          "related": [
+            "lines.inlet"
+          ],
+          "parts": [
+            "lines.main",
+            "lines.inlet"
+          ],
+          "text": "Suction from the pump draws fuel forward through the chassis pipe and flexible inlet hose."
+        },
+        {
+          "key": "filter",
+          "name": "Filter",
+          "target": "filter.media",
+          "related": [
+            "filter.head",
+            "filter.can",
+            "filter.primer"
+          ],
+          "parts": [
+            "filter.head",
+            "filter.media",
+            "filter.primer"
+          ],
+          "text": "Fuel crosses the filter element before it reaches the pump. The hand primer helps fill this circuit after servicing."
+        },
+        {
+          "key": "clean",
+          "name": "Clean feed",
+          "target": "lines.clean",
+          "related": [
+            "lines.union"
+          ],
+          "parts": [
+            "lines.clean",
+            "lines.union",
+            "pump.feed"
+          ],
+          "text": "The clean hose carries filtered fuel to the pump inlet union and internal feed pump."
+        },
+        {
+          "key": "pump",
+          "name": "Injection pump",
+          "target": "pump.plunger",
+          "related": [
+            "pump.body",
+            "pump.delivery",
+            "pump.shaft",
+            "pump.cam"
+          ],
+          "parts": [
+            "pump.feed",
+            "pump.solenoid",
+            "pump.plunger",
+            "pump.head",
+            "pump.delivery"
+          ],
+          "text": "The plunger pressurizes a metered charge. The distributor routes each pulse to a single delivery valve."
+        }
+      ],
+      "branches": [
+        {
+          "cylinder": 1,
+          "piston": "bottom.piston1",
+          "glow": "glow.plug1",
+          "intake": "valvetrain.intake1",
+          "exhaust": "valvetrain.exhaust1",
+          "key": "pipes.line1",
+          "name": "Injector 1",
+          "target": "pipes.line1",
+          "related": [
+            "injectors.holder"
+          ],
+          "parts": [
+            "pipes.line1",
+            "pipes.unions",
+            "injectors.holder",
+            "injectors.needle",
+            "injectors.nozzle",
+            "bottom.piston1",
+            "glow.plug1"
+          ],
+          "text": "The individual steel pipe carries a pressure pulse to the holder. The nozzle needle lifts when opening pressure is reached. The injector drawing is shared across all six cylinders."
+        },
+        {
+          "cylinder": 2,
+          "piston": "bottom.piston2",
+          "glow": "glow.plug2",
+          "intake": "valvetrain.intake2",
+          "exhaust": "valvetrain.exhaust2",
+          "key": "pipes.line2",
+          "name": "Injector 2",
+          "target": "pipes.line2",
+          "related": [
+            "injectors.holder"
+          ],
+          "parts": [
+            "pipes.line2",
+            "pipes.unions",
+            "injectors.holder",
+            "injectors.needle",
+            "injectors.nozzle",
+            "bottom.piston2",
+            "glow.plug2"
+          ],
+          "text": "The individual steel pipe carries a pressure pulse to the holder. The nozzle needle lifts when opening pressure is reached. The injector drawing is shared across all six cylinders."
+        },
+        {
+          "cylinder": 3,
+          "piston": "bottom.piston3",
+          "glow": "glow.plug3",
+          "intake": "valvetrain.intake3",
+          "exhaust": "valvetrain.exhaust3",
+          "key": "pipes.line3",
+          "name": "Injector 3",
+          "target": "pipes.line3",
+          "related": [
+            "injectors.holder"
+          ],
+          "parts": [
+            "pipes.line3",
+            "pipes.unions",
+            "injectors.holder",
+            "injectors.needle",
+            "injectors.nozzle",
+            "bottom.piston3",
+            "glow.plug3"
+          ],
+          "text": "The individual steel pipe carries a pressure pulse to the holder. The nozzle needle lifts when opening pressure is reached. The injector drawing is shared across all six cylinders."
+        },
+        {
+          "cylinder": 4,
+          "piston": "bottom.piston4",
+          "glow": "glow.plug4",
+          "intake": "valvetrain.intake4",
+          "exhaust": "valvetrain.exhaust4",
+          "key": "pipes.line4",
+          "name": "Injector 4",
+          "target": "pipes.line4",
+          "related": [
+            "injectors.holder"
+          ],
+          "parts": [
+            "pipes.line4",
+            "pipes.unions",
+            "injectors.holder",
+            "injectors.needle",
+            "injectors.nozzle",
+            "bottom.piston4",
+            "glow.plug4"
+          ],
+          "text": "The individual steel pipe carries a pressure pulse to the holder. The nozzle needle lifts when opening pressure is reached. The injector drawing is shared across all six cylinders."
+        },
+        {
+          "cylinder": 5,
+          "piston": "bottom.piston5",
+          "glow": "glow.plug5",
+          "intake": "valvetrain.intake5",
+          "exhaust": "valvetrain.exhaust5",
+          "key": "pipes.line5",
+          "name": "Injector 5",
+          "target": "pipes.line5",
+          "related": [
+            "injectors.holder"
+          ],
+          "parts": [
+            "pipes.line5",
+            "pipes.unions",
+            "injectors.holder",
+            "injectors.needle",
+            "injectors.nozzle",
+            "bottom.piston5",
+            "glow.plug5"
+          ],
+          "text": "The individual steel pipe carries a pressure pulse to the holder. The nozzle needle lifts when opening pressure is reached. The injector drawing is shared across all six cylinders."
+        },
+        {
+          "cylinder": 6,
+          "piston": "bottom.piston6",
+          "glow": "glow.plug6",
+          "intake": "valvetrain.intake6",
+          "exhaust": "valvetrain.exhaust6",
+          "key": "pipes.line6",
+          "name": "Injector 6",
+          "target": "pipes.line6",
+          "related": [
+            "injectors.holder"
+          ],
+          "parts": [
+            "pipes.line6",
+            "pipes.unions",
+            "injectors.holder",
+            "injectors.needle",
+            "injectors.nozzle",
+            "bottom.piston6",
+            "glow.plug6"
+          ],
+          "text": "The individual steel pipe carries a pressure pulse to the holder. The nozzle needle lifts when opening pressure is reached. The injector drawing is shared across all six cylinders."
+        }
+      ],
+      "supply": [
+        "tank.screen",
+        "tank.pickup",
+        "lines.main",
+        "lines.inlet",
+        "filter.head",
+        "filter.media",
+        "filter.head",
+        "lines.clean",
+        "lines.union",
+        "pump.feed",
+        "pump.body",
+        "pump.plunger",
+        "pump.head",
+        "pump.delivery"
+      ],
+      "delivery": [
+        [
+          "pump.delivery",
+          "pipes.line1",
+          "injectors.holder",
+          "injectors.nozzle"
+        ],
+        [
+          "pump.delivery",
+          "pipes.line2",
+          "injectors.holder",
+          "injectors.nozzle"
+        ],
+        [
+          "pump.delivery",
+          "pipes.line3",
+          "injectors.holder",
+          "injectors.nozzle"
+        ],
+        [
+          "pump.delivery",
+          "pipes.line4",
+          "injectors.holder",
+          "injectors.nozzle"
+        ],
+        [
+          "pump.delivery",
+          "pipes.line5",
+          "injectors.holder",
+          "injectors.nozzle"
+        ],
+        [
+          "pump.delivery",
+          "pipes.line6",
+          "injectors.holder",
+          "injectors.nozzle"
+        ]
+      ],
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-3",
+          "pdfPage": 14
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-3",
+          "pdfPage": 320
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-11",
+          "pdfPage": 328
+        }
+      ]
+    }
+  },
   "recordModel": {
     "version": "cruiser.record.1",
     "families": [
@@ -103,6 +1168,10 @@
         "target": "pump.body"
       },
       {
+        "relation": "Driven by",
+        "target": "pump.shaft"
+      },
+      {
         "relation": "Supplies",
         "target": "pump.timer"
       },
@@ -129,6 +1198,10 @@
       {
         "relation": "Runs on",
         "target": "pump.rollers"
+      },
+      {
+        "relation": "Turned by",
+        "target": "pump.shaft"
       },
       {
         "relation": "Drives",
@@ -207,6 +1280,10 @@
     ],
     "pump.timer": [
       {
+        "relation": "Supported by",
+        "target": "pump.body"
+      },
+      {
         "relation": "Moves",
         "target": "pump.rollers"
       },
@@ -257,6 +1334,10 @@
       {
         "relation": "Supplied by",
         "target": "pump.delivery"
+      },
+      {
+        "relation": "Supplies pressurised fuel to",
+        "target": "injectors.nozzle"
       },
       {
         "relation": "Drains through",
@@ -478,6 +1559,10 @@
       }
     ],
     "injectors.nozzle": [
+      {
+        "relation": "Fed through",
+        "target": "injectors.holder"
+      },
       {
         "relation": "Located by",
         "target": "engine.head"
@@ -763,7 +1848,7 @@
         "target": "bottom.piston1"
       },
       {
-        "relation": "Preheated by",
+        "relation": "Same cylinder as",
         "target": "glow.plug1"
       }
     ],
@@ -823,7 +1908,7 @@
         "target": "bottom.piston2"
       },
       {
-        "relation": "Preheated by",
+        "relation": "Same cylinder as",
         "target": "glow.plug2"
       }
     ],
@@ -857,7 +1942,7 @@
         "target": "bottom.piston3"
       },
       {
-        "relation": "Preheated by",
+        "relation": "Same cylinder as",
         "target": "glow.plug3"
       }
     ],
@@ -891,7 +1976,7 @@
         "target": "bottom.piston4"
       },
       {
-        "relation": "Preheated by",
+        "relation": "Same cylinder as",
         "target": "glow.plug4"
       }
     ],
@@ -925,7 +2010,7 @@
         "target": "bottom.piston5"
       },
       {
-        "relation": "Preheated by",
+        "relation": "Same cylinder as",
         "target": "glow.plug5"
       }
     ],
@@ -959,7 +2044,7 @@
         "target": "bottom.piston6"
       },
       {
-        "relation": "Preheated by",
+        "relation": "Same cylinder as",
         "target": "glow.plug6"
       }
     ],
@@ -16137,6 +17222,10 @@
       {
         "relation": "Runs on",
         "target": "manual.needles"
+      },
+      {
+        "relation": "Coupled in third by",
+        "target": "manual.hub2"
       }
     ],
     "manual.ring3": [
@@ -16169,6 +17258,10 @@
       {
         "relation": "Indexes",
         "target": "manual.fourth"
+      },
+      {
+        "relation": "Selects third on",
+        "target": "manual.third"
       }
     ],
     "manual.forks": [
@@ -16219,6 +17312,10 @@
       {
         "relation": "Runs on",
         "target": "manual.needles"
+      },
+      {
+        "relation": "Coupled in second by",
+        "target": "manual.sleeve1"
       }
     ],
     "manual.ring2": [
@@ -16287,6 +17384,14 @@
       {
         "relation": "Loaded by",
         "target": "manual.keys"
+      },
+      {
+        "relation": "Selects first on",
+        "target": "manual.first"
+      },
+      {
+        "relation": "Selects second on",
+        "target": "manual.second"
       }
     ],
     "manual.ring1": [
@@ -16315,6 +17420,10 @@
       {
         "relation": "Runs on",
         "target": "manual.needles"
+      },
+      {
+        "relation": "Coupled in first by",
+        "target": "manual.sleeve1"
       }
     ],
     "manual.needles": [
@@ -16351,6 +17460,10 @@
       {
         "relation": "Seats",
         "target": "manual.ring5"
+      },
+      {
+        "relation": "Coupled in fifth by",
+        "target": "manual.hub3"
       }
     ],
     "manual.plate": [
@@ -16417,6 +17530,10 @@
       {
         "relation": "Moved by",
         "target": "manual.forks"
+      },
+      {
+        "relation": "Selects fifth on",
+        "target": "manual.fifth"
       }
     ],
     "manual.reverse": [
@@ -18289,7 +19406,7 @@
         "target": "bottom"
       },
       {
-        "relation": "Preheated by",
+        "relation": "Same cylinder as",
         "target": "glow"
       }
     ],
@@ -23537,6 +24654,11 @@
           "manual": "RM172E",
           "printedPage": "FU-32",
           "pdfPage": 171
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-2",
+          "pdfPage": 141
         }
       ],
       "parts": [

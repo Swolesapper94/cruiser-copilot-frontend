@@ -2,75 +2,17 @@ import type { DiagnosticSession, VisualRoute } from "@/types";
 import type { PumpFact } from "@/types/pump";
 import type { Pin, PinTone } from "./diagnosticOverlay";
 
-export const cylinders = [1, 2, 3, 4, 5, 6];
-export const pipeKey = (n: number) => "pipes.line" + n;
-export const stops = [
-  {
-    key: "tank",
-    name: "Tank",
-    target: "tank.pickup",
-    related: ["tank.shell", "tank.screen"],
-    parts: ["tank.screen", "tank.pickup"],
-    text: "The pickup draws diesel through the strainer in the main tank.",
-  },
-  {
-    key: "main",
-    name: "Supply line",
-    target: "lines.main",
-    related: ["lines.inlet"],
-    parts: ["lines.main", "lines.inlet"],
-    text: "Suction from the pump draws fuel forward through the chassis pipe and flexible inlet hose.",
-  },
-  {
-    key: "filter",
-    name: "Filter",
-    target: "filter.media",
-    related: ["filter.head", "filter.can", "filter.primer"],
-    parts: ["filter.head", "filter.media", "filter.primer"],
-    text: "Fuel crosses the filter element before it reaches the pump. The hand primer helps fill this circuit after servicing.",
-  },
-  {
-    key: "clean",
-    name: "Clean feed",
-    target: "lines.clean",
-    related: ["lines.union"],
-    parts: ["lines.clean", "lines.union", "pump.feed"],
-    text: "The clean hose carries filtered fuel to the pump inlet union and internal feed pump.",
-  },
-  {
-    key: "pump",
-    name: "Injection pump",
-    target: "pump.plunger",
-    related: ["pump.body", "pump.delivery"],
-    parts: [
-      "pump.feed",
-      "pump.solenoid",
-      "pump.plunger",
-      "pump.head",
-      "pump.delivery",
-    ],
-    text: "The plunger pressurizes a metered charge. The distributor routes each pulse to a single delivery valve.",
-  },
-];
-export function branch(n: number) {
-  return {
-    key: pipeKey(n),
-    name: "Injector " + n,
-    target: pipeKey(n),
-    related: ["injectors.holder"],
-    parts: [
-      pipeKey(n),
-      "pipes.unions",
-      "injectors.holder",
-      "injectors.needle",
-      "injectors.nozzle",
-    ],
-    text: "The individual steel pipe carries a pressure pulse to the holder. The nozzle needle lifts when opening pressure is reached. The injector drawing is shared across all six cylinders.",
-  };
-}
-export const segments = [...stops, ...cylinders.map(branch)];
-// Public playback sweeps by cylinder number. Only a validated, signed-in
-// manual may set the reference injection order. Never map ports by position.
+import graph from "./vehicle.json";
+
+// The backend supplies event order and part identity separately. Always use
+// physical sequence for layout and the engine sequence for playback.
+const { branches, order, stops } = graph.motion.fuel;
+export { order, stops };
+export const cylinders = branches.map((b) => b.cylinder);
+export const pipeKey = (n: number) => branches[n - 1].target;
+export const segments = [...stops, ...branches];
+// A private book may verify the reference and unlock its source link. It
+// cannot override engine identity or reorder a trace as login completes.
 export function referenceOrder(facts?: PumpFact[]) {
   const row = facts?.find(
     (f) =>
@@ -82,12 +24,15 @@ export function referenceOrder(facts?: PumpFact[]) {
       f.sources.includes("A-11"),
   );
   if (!row || typeof row.values[0] !== "string") return;
-  const order = row.values[0]
+  const verified = row.values[0]
     .split("/")[0]
     .trim()
     .split(/\s*[-–]\s*/)
     .map(Number);
-  if (order.length === 6 && cylinders.every((n) => order.includes(n)))
+  if (
+    verified.length === order.length &&
+    order.every((n, i) => verified[i] === n)
+  )
     return order;
 }
 const weight: Record<PinTone, number> = {

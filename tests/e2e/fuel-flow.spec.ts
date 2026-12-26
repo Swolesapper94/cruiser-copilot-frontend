@@ -29,6 +29,13 @@ test("the public fuel tour selects a physical line and opens its ontology", asyn
   const slider = pane.getByRole("slider");
   await expect.poll(() => slider.inputValue()).not.toBe("0");
   await pause.click();
+  for (const [i, n] of [1, 4, 2, 6, 3, 5].entries()) {
+    await slider.fill(String((542 + i * 124) / 100));
+    await expect(button("Follow cylinder " + n)).toHaveAttribute(
+      "data-lit",
+      "true",
+    );
+  }
   await slider.fill("1.05");
   await expect(slider).toHaveValue("1.05");
   await button("Follow cylinder 4").click();

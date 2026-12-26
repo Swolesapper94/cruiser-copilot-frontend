@@ -1,0 +1,134 @@
+.start {
+  background: #e9f0ed;
+  padding: 12px 16px 0;
+}
+.start button,
+.row,
+.top,
+.panel button,
+.steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.start button {
+  color: #1c5146;
+  font-weight: 650;
+  font-size: 13px;
+  background: #fff;
+  border: 1px solid #acc6bc;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 7px;
+}
+.start button:hover {
+  border-color: #21614d;
+  background: #f8fdfa;
+}
+.start button svg:last-child,
+.top button,
+.row small,
+.part svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.panel {
+  padding: 12px 15px;
+  background: #112c2e;
+  color: #e9faf5;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.panel button {
+  min-height: 30px;
+  min-width: 30px;
+  border-radius: 6px;
+  border: 1px solid #44605e;
+  background: #213f40;
+  color: #ddf3ec;
+  font-weight: 600;
+  padding: 5px;
+}
+.panel button:hover {
+  border-color: #99e2ce;
+}
+.top {
+  font: 600 11px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #a3e5cf;
+  justify-content: flex-start;
+}
+.panel select {
+  width: 100%;
+  display: block;
+  background: #e4f2eb;
+  color: #17392f;
+  padding: 9px 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  margin: 8px 0;
+}
+.row {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.row button {
+  min-width: 34px;
+}
+.panel .play {
+  background: #96e5cb;
+  color: #0b3432;
+}
+.steps {
+  margin: 9px 0;
+  gap: 3px;
+}
+.steps button {
+  min-width: 0;
+  flex: 1;
+  font: 600 11px var(--font-mono);
+  border-radius: 4px;
+  padding: 3px;
+}
+.steps button[data-past="true"] {
+  background: #31665c;
+}
+.steps button[aria-pressed="true"] {
+  background: #ffcf88;
+  color: #362709;
+  border-color: #ffd39a;
+}
+.part button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  justify-content: space-between;
+  border: 0;
+  padding: 3px 0;
+  font-size: 14px;
+}
+.part button span {
+  text-decoration: underline;
+  text-decoration-color: #759993;
+  text-underline-offset: 3px;
+}
+.panel p {
+  color: #d1e2df;
+  font-size: 12px;
+  margin: 7px 0;
+}
+.panel small {
+  color: #a6c7c1;
+  font-size: 11px;
+}
+@media (max-width: 850px) {
+  .panel select {
+    font-size: 16px;
+  }
+  .panel button {
+    min-height: 34px;
+  }
+}

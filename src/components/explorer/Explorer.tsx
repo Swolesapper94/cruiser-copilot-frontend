@@ -190,6 +190,7 @@ export function Explorer(props: {
   initial?: Part | null;
   openAssembly?: boolean;
   initialOntology?: boolean;
+  initialMotion?: string;
   initialComponent?: string | null;
   startAssembled?: boolean;
   startSection?: boolean;

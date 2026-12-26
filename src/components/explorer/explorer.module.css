@@ -1204,3 +1204,7 @@ body:has(.expanded) {
     min-height: 31px;
   }
 }
+
+@media (max-width:850px) {
+  .inspector[data-operation] { order:-1; }
+}

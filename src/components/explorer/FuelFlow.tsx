@@ -5,7 +5,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type ComponentProps,
 } from "react";
 import {
@@ -39,10 +38,12 @@ import {
   fuelEvidence,
   pulseAt,
   referenceOrder,
+  order,
   segments,
   stops,
   tones,
 } from "./flowState";
+import { useReducedMotion } from "./useReducedMotion";
 import { painter, stageTitle } from "./flowPainter";
 import type { scene } from "./scene";
 import s from "./flow.module.css";
@@ -58,21 +59,12 @@ type Props = Pick<
   | "follow"
 >;
 const profile = { engine: "0" };
-const motion = () => window.matchMedia("(prefers-reduced-motion: reduce)");
-function subscribe(fn: () => void) {
-  const q = motion();
-  q.addEventListener("change", fn);
-  return () => q.removeEventListener("change", fn);
-}
-const reduced = () => motion().matches;
-const server = () => true;
-
 export function FuelFlow(props: Props) {
   const { engineRef, modelState, profile, session, caseGuide, follow } = props;
   const account = useAccount();
   const book = account.phase === "signed" ? account.library?.fuel : undefined;
   const manual = useMemo(() => referenceOrder(book?.pumpFacts), [book]);
-  const order = manual ?? cylinders;
+
   const evidence = useMemo(
     () => fuelEvidence(caseGuide?.visual, session?.actions),
     [caseGuide?.visual, session?.actions],
@@ -86,7 +78,7 @@ export function FuelFlow(props: Props) {
   const root = node || selected.target;
   const [speed, rate] = useState(1);
   const [running, play] = useState<boolean>();
-  const reduce = useSyncExternalStore(subscribe, reduced, server);
+  const reduce = useReducedMotion();
   const playing = (running ?? !reduce) && !leak && !modelState;
   const canvas = useRef<HTMLCanvasElement>(null);
   const time = useRef(0);
@@ -176,7 +168,7 @@ export function FuelFlow(props: Props) {
       cancelAnimationFrame(frame);
       redraw.current = () => {};
     };
-  }, [evidence, order, single, playing, speed, bay, leak]);
+  }, [evidence, single, playing, speed, bay, leak]);
 
   const tone = index < 5 ? evidence.circuit[index] : evidence.steel[index - 5];
   return (
@@ -318,10 +310,10 @@ export function FuelFlow(props: Props) {
               rel="noreferrer"
             >
               <BookOpen size={14} />
-              RM172E · A-11 · Slowed sequence
+              1HD-T injection order · RM172E A-11
             </a>
           ) : (
-            <small>Illustrative tour in cylinder number order</small>
+            <small>1HD-T injection order · RM172E EM-3</small>
           )}
         </div>
         <div

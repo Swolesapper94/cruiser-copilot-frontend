@@ -70,6 +70,8 @@ import {
 import { PumpPanel } from "./PumpPanel";
 import type { PumpId } from "./pumpParts";
 import { ids, parts, type Part } from "./parts";
+import { MotionPlayer } from "./MotionPlayer";
+import { optionsFor, illustratedProfile } from "./motion";
 import styles from "./explorer.module.css";
 import type { scene } from "./scene";
 import type { PumpReference, PumpFact } from "../../types/pump";
@@ -444,6 +446,7 @@ export function VehicleMap({
   initial = null,
   openAssembly = false,
   initialOntology,
+  initialMotion,
   initialComponent = null,
   startAssembled = false,
   startSection = false,
@@ -472,6 +475,7 @@ export function VehicleMap({
   initial?: Part | null;
   openAssembly?: boolean;
   initialOntology?: boolean;
+  initialMotion?: string;
   initialComponent?: string | null;
   startAssembled?: boolean;
   startSection?: boolean;
@@ -594,6 +598,18 @@ export function VehicleMap({
   const active = solo ? component : null;
   const [subset, chooseSubset] = useState<string | undefined>(initialSubset);
   const sub = solo ? findSubset(selected, subset, active) : undefined;
+  const [motion, setMotion] = useState(initialMotion ?? "");
+  const routes =
+    solo && selected && !sub && !closeup ? optionsFor(selected, profile) : [];
+  const route = routes.find((r) => r.id === motion);
+  const example = useMemo(
+    () => illustratedProfile(profile, route),
+    [profile, route],
+  );
+  function chooseRoute(id: string) {
+    setMotion(id);
+    if (id) setComponent(null);
+  }
   const quick = selected ? hardwareChoices[selected] : undefined;
   const switchKey =
     quick?.key ??
@@ -766,7 +782,7 @@ export function VehicleMap({
       solo,
       active,
       closeup,
-      profile,
+      example,
       touring,
       cut,
       cylinder,
@@ -785,7 +801,7 @@ export function VehicleMap({
     state,
     active,
     closeup,
-    profile,
+    example,
     touring,
     cut,
     cylinder,
@@ -814,6 +830,8 @@ export function VehicleMap({
     else url.searchParams.delete("elevation");
     if (solo && selected) url.searchParams.set("assembly", selected);
     else url.searchParams.delete("assembly");
+    if (route) url.searchParams.set("trace", route.id);
+    else url.searchParams.delete("trace");
     if (sub) url.searchParams.set("focus", sub.id);
     else url.searchParams.delete("focus");
     if (cylinder) url.searchParams.set("cylinder", String(cylinder));
@@ -830,6 +848,7 @@ export function VehicleMap({
     selected,
     solo,
     active,
+    route,
     view,
     cylinder,
     sub,
@@ -1498,7 +1517,21 @@ export function VehicleMap({
           )}
         </div>
       </div>
-      <aside className={styles.inspector} ref={inspector}>
+      <aside
+        className={styles.inspector}
+        ref={inspector}
+        data-operation={routes.length > 0 || undefined}
+      >
+        {routes.length > 0 && (
+          <MotionPlayer
+            choices={routes}
+            route={route}
+            setRoute={chooseRoute}
+            engineRef={engine}
+            inspect={(key) => setComponent(destination(key).id)}
+            busy={!!state}
+          />
+        )}
         {previous && (
           <button
             className={styles.trail}
@@ -1527,7 +1560,7 @@ export function VehicleMap({
             }
             initialOpen={initialOntology}
             root={focusKey}
-            profile={profile}
+            profile={example}
             follow={visitRecord}
             book={trainingBook}
             cylinder={cylinder}

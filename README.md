@@ -35,9 +35,19 @@ The player supports pause, scrub, restart, speed changes and reduced motion.
   injector geometry. Internal passages and bends are illustrative. The trace
   represents supply and delivery only. It cannot measure pressure, identify
   pump outlets or verify the equipment fitted to a specific vehicle.
-- The public tour visits cylinders by number. A signed-in garage with a valid
-  RM172E A-11 reference uses that sequence in slow motion. Manual values stay
-  in the private library.
+- Every tour uses the 1HD-T injection order **1 → 4 → 2 → 6 → 3 → 5**
+  (RM172E EM-3, A-3 and A-11). Physical labels count from the front.
+  The backend exports the sequence. A matching private reference unlocks
+  the source link. Signing in cannot change playback order.
+- The operation layer in the 3D explorer keeps assembly separation, part
+  selection and ontology navigation available. Choose **Animate operation**
+  in a complete exploded assembly or use `/?assembly=alternator&trace=charge`.
+  Routes use projected part centers and abstract functional links. Playback
+  timing is educational. The equipment profile filters compatible illustrations.
+  A comparison never changes the vehicle record.
+- The backend exports the public graph with `npx tsx src/scripts/export-explorer.ts
+  <frontend-explorer-directory>`. Run `npm run check:flow` to check the
+  routes, cylinder sequence, equipment filters and selectable meshes.
 - During a case, the server's current check and results color the circuit.
   Shared results apply to the group. A visual mark on one delivery line applies
   only to that line. A delivery hold suppresses pulses without inferring the

@@ -1,6 +1,7 @@
 import { connections, destination, incoming, systems } from "./graph";
 import { checks, linkedEquipment, restriction, type Profile } from "./fuelBook";
 import fuel from "./fuel.json";
+import graph from "./vehicle.json";
 import { faults } from "./training";
 export type Joint = { from: string; to: string; verb: string };
 export type Edge = {
@@ -106,6 +107,23 @@ export function neighbourhood(key: string, profile: Profile, cylinder = 0) {
     const d = destination(key);
     for (const e of connections(d.assembly, d.id))
       add("Links", e.target, e.relation);
+    // Temporal neighbours are separate from physical joints and never
+    // interpreted as a pipe-to-pipe fuel connection.
+    const { order, branches } = graph.motion.fuel;
+    const line = branches.find((b) => b.target === key);
+    if (line && (!profile.engine || profile.engine === "0") && !cylinder) {
+      const i = order.indexOf(line.cylinder);
+      add(
+        "Links",
+        branches[order[(i + 1) % order.length] - 1].target,
+        "Next injection on 1HD-T",
+      );
+      add(
+        "Links",
+        branches[order[(i + order.length - 1) % order.length] - 1].target,
+        "Previous injection on 1HD-T",
+      );
+    }
     for (const e of incoming(key)) add("Links", e.origin, e.relation, true);
     if (d.id) add("Parts", d.assembly, "Part of");
     for (const p of systems[d.assembly].parts)

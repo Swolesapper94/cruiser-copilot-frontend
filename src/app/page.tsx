@@ -1,5 +1,5 @@
 import { FuelFlowDemo } from "@/components/explorer/FuelFlow";
-import { Route, ScanLine } from "lucide-react";
+import { Route, ScanLine, PlayCircle } from "lucide-react";
 import Link from "next/link";
 import { Explorer } from "@/components/explorer/Explorer";
 import { ids } from "@/components/explorer/parts";
@@ -12,6 +12,7 @@ export default async function HomePage({
     assembly?: string;
     component?: string;
     view?: string;
+    trace?: string;
     cylinder?: string;
     focus?: string;
     shell?: string;
@@ -37,6 +38,33 @@ export default async function HomePage({
           <Route size={15} />
           Fuel flow
         </Link>
+        <details className="relative" key={query.trace}>
+          <summary className="btn-secondary !py-2 !text-xs cursor-pointer">
+            <PlayCircle size={15} />
+            Animated systems
+          </summary>
+          <nav
+            aria-label="Animated systems"
+            className="absolute z-30 top-full mt-1 right-0 min-w-40 rounded-xl border border-shop-line bg-shop-raised p-1 shadow-xl"
+          >
+            {[
+              ["alternator", "charge", "Alternator"],
+              ["starter", "engage", "Starter"],
+              ["manual", "first", "H151F manual"],
+              ["automatic", "fluid", "A442F automatic"],
+              ["transfer", "high-full", "Transfer case"],
+              ["pump", "cam", "Injection pump"],
+            ].map(([group, id, name]) => (
+              <Link
+                key={group}
+                href={"/?assembly=" + group + "&trace=" + id}
+                className="block rounded-lg px-3 py-2 text-sm hover:bg-shop-panel"
+              >
+                {name}
+              </Link>
+            ))}
+          </nav>
+        </details>
         <Link
           href="/?symptom=no-start"
           scroll={false}
@@ -53,8 +81,10 @@ export default async function HomePage({
         </span>
       </div>
       <Explorer
+        key={query.trace}
         initialNoStart={query.symptom === "no-start"}
         initial={assembly}
+        initialMotion={query.trace}
         initialOntology={!!assembly && query.view === "ontology"}
         initialSubset={query.focus}
         initialPanel={query.panel}
