@@ -1,3 +1,11 @@
+import {
+  describePanel,
+  viewDirection,
+  panelTravel,
+  type PanelPick,
+  type ExteriorKit,
+  touringKit,
+} from "./exteriorPanels";
 import { fitBody, installed } from "./fitBody";
 import {
   bodies,
@@ -30,10 +38,14 @@ export function scene(
   host: HTMLDivElement,
   choose: (p: Part) => void,
   pickComponent: (id: string) => void,
+  pickSurface?: (item: PanelPick) => void,
 ) {
   const items = makeTruck(false);
   let reference: BodyKey = defaultBody;
   let elevation: Elevation | undefined;
+  let picked: PanelPick | undefined;
+  let appliedProfile: Profile = {};
+  let fromTap = false;
   const rulers = document.createElement("canvas");
   rulers.style.cssText =
     "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
@@ -179,6 +191,16 @@ export function scene(
   );
   guide.computeLineDistances();
   world.add(guide);
+  const panelGuide = new T.Line(
+    new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3()]),
+    new T.LineDashedMaterial({
+      color: 0x58776d,
+      dashSize: 0.055,
+      gapSize: 0.043,
+    }),
+  );
+  panelGuide.visible = false;
+  world.add(panelGuide);
   const grid = new T.GridHelper(15, 30, 0x939f9b, 0xbec9c6);
   grid.material.transparent = true;
   grid.material.opacity = 0.43;
@@ -389,7 +411,8 @@ export function scene(
       camera.aspect = aspect;
       const reach = Math.max(size.y, size.x / aspect) / 2;
       distance =
-        (reach * 1.053) / Math.tan(T.MathUtils.degToRad(camera.fov / 2)) +
+        (reach * (panelGuide.visible ? 1.155 : 1.053)) /
+          Math.tan(T.MathUtils.degToRad(camera.fov / 2)) +
         size.z * 0.35;
       controls.minDistance = 0.56;
       controls.maxDistance = distance * 2;
@@ -415,111 +438,114 @@ export function scene(
       return;
     }
     camera.zoom = 1;
-    const direction = outletFace()
-      ? new T.Vector3(12, 0, 0)
-      : pumpView()
-        ? amount < 0.2
-          ? new T.Vector3(8.25, 4.45, 10)
-          : new T.Vector3(6.55, 4.8, 10)
-        : solo &&
-            (coachSystem(selected ?? "") ||
-              bodySystem(selected ?? "") ||
-              selected === "preheat" ||
-              selected === "glow" ||
-              selected === "distribution" ||
-              selected === "battery" ||
-              selected === "harness" ||
-              selected === "changeover" ||
-              selected === "startControl")
-          ? new T.Vector3(
-              coachSystem(selected ?? "") ||
-                selected === "glow" ||
-                selected === "meters" ||
-                selected === "accessory"
-                ? 2.4
-                : 4.61,
-              coachSystem(selected ?? "") && selected !== "mounts"
-                ? 2.61
-                : selected === "mounts"
-                  ? 6
-                  : selected === "distribution" || selected === "battery"
-                    ? 5.6
-                    : 3.63,
-              10,
-            )
+    const direction = picked
+      ? new T.Vector3(...viewDirection(picked))
+      : outletFace()
+        ? new T.Vector3(12, 0, 0)
+        : pumpView()
+          ? amount < 0.2
+            ? new T.Vector3(8.25, 4.45, 10)
+            : new T.Vector3(6.55, 4.8, 10)
           : solo &&
-              (selected === "manual" ||
-                selected === "automatic" ||
-                selected === "transfer")
-            ? new T.Vector3(focus ? 9 : 5.15, focus ? 3 : 3.95, 10)
+              (coachSystem(selected ?? "") ||
+                bodySystem(selected ?? "") ||
+                selected === "preheat" ||
+                selected === "glow" ||
+                selected === "distribution" ||
+                selected === "battery" ||
+                selected === "harness" ||
+                selected === "changeover" ||
+                selected === "startControl")
+            ? new T.Vector3(
+                coachSystem(selected ?? "") ||
+                  selected === "glow" ||
+                  selected === "meters" ||
+                  selected === "accessory"
+                  ? 2.4
+                  : 4.61,
+                coachSystem(selected ?? "") && selected !== "mounts"
+                  ? 2.61
+                  : selected === "mounts"
+                    ? 6
+                    : selected === "distribution" || selected === "battery"
+                      ? 5.6
+                      : 3.63,
+                10,
+              )
             : solo &&
-                (selected === "frontRide" ||
-                  selected === "rearRide" ||
-                  selected === "steerBox" ||
-                  selected === "bias")
-              ? new T.Vector3(3.3, 3.4, 10)
+                (selected === "manual" ||
+                  selected === "automatic" ||
+                  selected === "transfer")
+              ? new T.Vector3(focus ? 9 : 5.15, focus ? 3 : 3.95, 10)
               : solo &&
-                  (selected === "frontBrake" ||
-                    selected === "rearDisc" ||
-                    selected === "rearDrum")
-                ? new T.Vector3(focus ? 10 : 7.7, 3.38, 10)
+                  (selected === "frontRide" ||
+                    selected === "rearRide" ||
+                    selected === "steerBox" ||
+                    selected === "bias")
+                ? new T.Vector3(3.3, 3.4, 10)
                 : solo &&
-                    (selected === "vacuum" ||
-                      selected === "steerPump" ||
-                      selected === "pedal")
-                  ? new T.Vector3(6.52, 3.4, 10)
-                  : solo && selected === "rearDiff"
-                    ? new T.Vector3(5.5, 4.19, 10)
-                    : solo && selected === "locks"
-                      ? new T.Vector3(3.7, 3.4, 10)
-                      : solo && selected === "bottom"
-                        ? new T.Vector3(
-                            station ? 9 : 4,
-                            station ? 2.1 : 4.1,
-                            11,
-                          )
-                        : solo && selected === "timing"
-                          ? new T.Vector3(3.2, 2.1, 11)
-                          : solo && selected === "oil"
-                            ? new T.Vector3(4, 3.6, 10)
-                            : solo && selected === "frontAxle"
-                              ? new T.Vector3(5, 4.33, 11)
-                              : solo &&
-                                  (selected === "knuckle" || selected === "hub")
-                                ? new T.Vector3(5.8, 3.1, 10)
-                                : solo && selected === "valvetrain"
-                                  ? station
-                                    ? new T.Vector3(-2, 1.53, 10)
-                                    : new T.Vector3(
-                                        -3.8,
-                                        amount > 0.15 ? 3 : 5.6,
-                                        10,
-                                      )
-                                  : solo && selected === "injectors"
-                                    ? section
-                                      ? new T.Vector3(-0.65, 1, 10)
-                                      : focus
-                                        ? new T.Vector3(-8, 5.4, 10)
-                                        : new T.Vector3(-5.7, 5.35, 10)
-                                    : solo &&
-                                        (selected === "wheels" ||
-                                          selected === "brakes")
-                                      ? new T.Vector3(-12, 4, 4.3)
-                                      : solo && selected === "radiator"
-                                        ? new T.Vector3(5.4, 3, 11)
-                                        : solo &&
-                                            (selected === "starter" ||
-                                              selected === "alternator")
-                                          ? new T.Vector3(
-                                              amount < 0.5 ? 6.4 : 4.7,
-                                              3.38,
-                                              10,
-                                            )
-                                          : solo && selected === "turbo"
-                                            ? new T.Vector3(-7.5, 4, -10)
-                                            : !solo && amount < 0.05
-                                              ? new T.Vector3(-9.2, 2.13, 10)
-                                              : new T.Vector3(-6.7, 4.26, 9);
+                    (selected === "frontBrake" ||
+                      selected === "rearDisc" ||
+                      selected === "rearDrum")
+                  ? new T.Vector3(focus ? 10 : 7.7, 3.38, 10)
+                  : solo &&
+                      (selected === "vacuum" ||
+                        selected === "steerPump" ||
+                        selected === "pedal")
+                    ? new T.Vector3(6.52, 3.4, 10)
+                    : solo && selected === "rearDiff"
+                      ? new T.Vector3(5.5, 4.19, 10)
+                      : solo && selected === "locks"
+                        ? new T.Vector3(3.7, 3.4, 10)
+                        : solo && selected === "bottom"
+                          ? new T.Vector3(
+                              station ? 9 : 4,
+                              station ? 2.1 : 4.1,
+                              11,
+                            )
+                          : solo && selected === "timing"
+                            ? new T.Vector3(3.2, 2.1, 11)
+                            : solo && selected === "oil"
+                              ? new T.Vector3(4, 3.6, 10)
+                              : solo && selected === "frontAxle"
+                                ? new T.Vector3(5, 4.33, 11)
+                                : solo &&
+                                    (selected === "knuckle" ||
+                                      selected === "hub")
+                                  ? new T.Vector3(5.8, 3.1, 10)
+                                  : solo && selected === "valvetrain"
+                                    ? station
+                                      ? new T.Vector3(-2, 1.53, 10)
+                                      : new T.Vector3(
+                                          -3.8,
+                                          amount > 0.15 ? 3 : 5.6,
+                                          10,
+                                        )
+                                    : solo && selected === "injectors"
+                                      ? section
+                                        ? new T.Vector3(-0.65, 1, 10)
+                                        : focus
+                                          ? new T.Vector3(-8, 5.4, 10)
+                                          : new T.Vector3(-5.7, 5.35, 10)
+                                      : solo &&
+                                          (selected === "wheels" ||
+                                            selected === "brakes")
+                                        ? new T.Vector3(-12, 4, 4.3)
+                                        : solo && selected === "radiator"
+                                          ? new T.Vector3(5.4, 3, 11)
+                                          : solo &&
+                                              (selected === "starter" ||
+                                                selected === "alternator")
+                                            ? new T.Vector3(
+                                                amount < 0.5 ? 6.4 : 4.7,
+                                                3.38,
+                                                10,
+                                              )
+                                            : solo && selected === "turbo"
+                                              ? new T.Vector3(-7.5, 4, -10)
+                                              : !solo && amount < 0.05
+                                                ? new T.Vector3(-9.2, 2.13, 10)
+                                                : new T.Vector3(-6.7, 4.26, 9);
     camera.position.copy(controls.target).add(direction);
     camera.lookAt(controls.target);
     fit();
@@ -537,9 +563,21 @@ export function scene(
     subset?: string[],
     body: BodyKey = defaultBody,
     plane?: Elevation,
+    surface?: PanelPick,
+    kit: ExteriorKit = touringKit,
+    detached = false,
   ) {
     const next = !isolate && percent === 0 ? plane : undefined;
-    const layoutChanged = next !== elevation;
+    const selectedSurface =
+      !isolate && percent === 0 && !next ? surface : undefined;
+    const layoutChanged =
+      next !== elevation ||
+      (!fromTap &&
+        (selectedSurface?.id !== picked?.id ||
+          selectedSurface?.side !== picked?.side));
+    fromTap = false;
+    picked = selectedSurface;
+    appliedProfile = profile;
     if (reference !== body) fitBody(items, bodies[body]);
     reference = body;
     elevation = next;
@@ -571,6 +609,7 @@ export function scene(
     amount = percent / 100;
     tooltip.hidden = true;
     shown.length = 0;
+    const separated = new T.Box3();
     const bodyOptions: Partial<Record<Part, keyof Profile>> = {
       frontDoor: "windows",
       rearDoor: "windows",
@@ -647,7 +686,7 @@ export function scene(
           (!pair || mesh.userData.station === pair) &&
           (mesh.userData.section === undefined ||
             mesh.userData.section === section) &&
-          installed(track, bodies[reference], !elevation && touring) &&
+          installed(track, bodies[reference], !elevation && touring, kit) &&
           available(example, node) &&
           (solo
             ? view !== "truck" && (!focus || mesh.name === focus)
@@ -710,10 +749,30 @@ export function scene(
           m.envMapIntensity = original.environment * illumination;
         }
         const highlight = solo ? mesh.name === active && !focus : key === id;
-        mesh.material.emissive.setHex(highlight ? 0xb74806 : 0);
+        const region = mesh.userData.panel as PanelPick | undefined;
+        const marked =
+          picked &&
+          region &&
+          picked.id === region.id &&
+          picked.side === region.side;
+        if (marked && picked && detached) {
+          separated.union(mesh.geometry.boundingBox!);
+          mesh.position.set(...panelTravel(picked));
+        }
+        mesh.material.emissive.setHex(
+          marked && !detached ? 0x783204 : highlight ? 0xb74806 : 0,
+        );
       }
     }
 
+    panelGuide.visible = !!picked && !separated.isEmpty();
+    if (picked && panelGuide.visible) {
+      const start = separated.getCenter(new T.Vector3());
+      const finish = start.clone().add(new T.Vector3(...panelTravel(picked)));
+      panelGuide.geometry.setFromPoints([start, finish]);
+      panelGuide.geometry.computeBoundingSphere();
+      panelGuide.computeLineDistances();
+    }
     const level = pumpView() ? (detailed ??= pumpLevel(true)) : overview;
     if (pump !== level) {
       world.remove(pump.root);
@@ -773,7 +832,10 @@ export function scene(
     const p = hit(e);
     if (p) {
       if (solo) pickComponent(p.name);
-      else choose(assemblyOf(p));
+      else if (pickSurface && p.userData.panel && !amount && !elevation) {
+        fromTap = true;
+        pickSurface(p.userData.panel);
+      } else choose(assemblyOf(p));
     }
   };
   canvas.onpointerleave = () => {
@@ -789,9 +851,12 @@ export function scene(
     tooltip.hidden = !p;
     if (!p) return;
     const id = assemblyOf(p);
-    tooltip.textContent = solo
-      ? (partDetail(id, p.name)?.name ?? p.name)
-      : systems[id].name;
+    tooltip.textContent =
+      p.userData.panel && !solo && !amount && !elevation
+        ? describePanel(p.userData.panel, appliedProfile).label
+        : solo
+          ? (partDetail(id, p.name)?.name ?? p.name)
+          : systems[id].name;
     tooltip.style.left =
       Math.max(
         2,
@@ -820,7 +885,18 @@ export function scene(
     const ratio = Math.min(3200 / Math.max(w, h), Math.sqrt(7500000 / (w * h)));
     const previousDensity = renderer.getPixelRatio();
     const name =
-      ["lc80", ...(elevation ? [reference, elevation] : [selected, active])]
+      [
+        "lc80",
+        ...(elevation
+          ? [reference, elevation]
+          : picked
+            ? [
+                reference,
+                picked.id,
+                picked.side === 0 ? "" : picked.side > 0 ? "LH" : "RH",
+              ]
+            : [selected, active]),
+      ]
         .filter(Boolean)
         .join("-") + ".png";
     try {
@@ -893,6 +969,8 @@ export function scene(
       detailed?.dispose();
       guide.geometry.dispose();
       guide.material.dispose();
+      panelGuide.geometry.dispose();
+      panelGuide.material.dispose();
       grid.dispose();
       light.shadow.dispose();
       shading.dispose();

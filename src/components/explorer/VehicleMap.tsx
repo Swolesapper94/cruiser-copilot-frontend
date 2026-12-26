@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useEffect, useMemo, type ReactNode } from "react";
 import {
+  ScanLine,
   Ruler,
   Box,
   Layers,
@@ -28,6 +29,14 @@ import {
   type Elevation,
 } from "./dimensions";
 import { ReferenceData, ElevationControls } from "./BodyReference";
+import { PanelDetails, PanelControls } from "./PanelControls";
+import {
+  readPanel,
+  panelPick,
+  describePanel,
+  touringKit,
+  type PanelPick,
+} from "./exteriorPanels";
 import { PartIcon, Connections, type Follow } from "./Connections";
 import { api } from "@/lib/client/api";
 import { readPrivateKit } from "../records/privateKit";
@@ -436,6 +445,8 @@ export function VehicleMap({
   initialCylinder = 0,
   initialSubset,
   initialBody,
+  initialPanel,
+  initialSide,
   initialElevation,
 }: {
   children?: ReactNode;
@@ -460,6 +471,8 @@ export function VehicleMap({
   initialCylinder?: number;
   initialSubset?: string;
   initialBody?: string;
+  initialPanel?: string;
+  initialSide?: string;
   initialElevation?: string;
 }) {
   const garage = useGarage(local?.truck, session?.vehicle);
@@ -519,6 +532,15 @@ export function VehicleMap({
     !initial ? readElevation(initialElevation) : undefined,
   );
   const elevation = !solo && amount === 0 ? plane : undefined;
+  const [surface, chooseSurface] = useState<PanelPick | undefined>(() => {
+    const id = readPanel(initialPanel);
+    if (id && !initial && !readElevation(initialElevation))
+      return panelPick(id, initialSide === "rh" ? -1 : 1);
+  });
+  const [detachedSurface, detach] = useState<PanelPick>();
+  const detached = !!surface && surface === detachedSurface;
+  const [exteriorKit, setExteriorKit] = useState(touringKit);
+  const picked = !elevation && !solo && !amount ? surface : undefined;
   const [detail, setDetail] = useState(
     startAssembled || startSection ? 0 : 100,
   );
@@ -615,6 +637,7 @@ export function VehicleMap({
   const cut = injectorView && section && detail === 0;
   const position = solo ? detail : amount;
   function change(value: number) {
+    chooseSurface(undefined);
     setPlane(undefined);
     setSection(false);
     if (solo) setDetail(value);
@@ -632,6 +655,7 @@ export function VehicleMap({
     inspector.current?.scrollTo({ top: 0 });
   }
   function pick(id: Part) {
+    chooseSurface(undefined);
     setPlane(undefined);
     if (!amount && !["grille", "bonnet", "cabin", "wheels"].includes(id))
       setAmount(78);
@@ -676,6 +700,7 @@ export function VehicleMap({
     jump(group, id);
   };
   function whole() {
+    chooseSurface(undefined);
     setPlane(undefined);
     chooseSubset(undefined);
     chooseStation(0);
@@ -696,6 +721,7 @@ export function VehicleMap({
           host.current,
           (id) => {
             setPlane(undefined);
+            chooseSurface(undefined);
             select(id);
             setTrail([]);
             search("");
@@ -703,6 +729,13 @@ export function VehicleMap({
           },
           (id) => {
             setComponent(id);
+            scrollInfo();
+          },
+          (hit) => {
+            select(null);
+            chooseSurface(hit);
+            search("");
+            setTrail([]);
             scrollInfo();
           },
         );
@@ -732,6 +765,9 @@ export function VehicleMap({
       sub?.parts,
       body,
       elevation,
+      picked,
+      exteriorKit,
+      detached,
     );
   }, [
     selected,
@@ -747,14 +783,21 @@ export function VehicleMap({
     sub,
     body,
     elevation,
+    picked,
+    exteriorKit,
+    detached,
   ]);
   useEffect(() => {
-    engine.current?.labels(labels && !elevation);
-  }, [labels, state, elevation]);
+    engine.current?.labels(labels && !elevation && !picked);
+  }, [labels, state, elevation, picked]);
   const view = cut ? "cutaway" : solo && detail === 0 ? "assembled" : null;
   useEffect(() => {
     if (children || local) return;
     const url = new URL(window.location.href);
+    if (picked) url.searchParams.set("panel", picked.id);
+    else url.searchParams.delete("panel");
+    if (picked?.side === -1) url.searchParams.set("side", "rh");
+    else url.searchParams.delete("side");
     if (body !== defaultBody || elevation) url.searchParams.set("shell", body);
     else url.searchParams.delete("shell");
     if (elevation) url.searchParams.set("elevation", elevation);
@@ -782,6 +825,7 @@ export function VehicleMap({
     sub,
     body,
     elevation,
+    picked,
   ]);
   useEffect(() => {
     if (!large) return;
@@ -799,6 +843,7 @@ export function VehicleMap({
       : [];
   const linked = [...new Set(hits.flatMap((e) => e.targets))];
   function visitRecord(t: string) {
+    chooseSurface(undefined);
     setPlane(undefined);
     const d = destination(t);
     if (!available(profile, t)) {
@@ -951,7 +996,17 @@ export function VehicleMap({
       <aside className={styles.list}>
         {solo && group && selected ? (
           <>
-            <button className={styles.back} onClick={whole}>
+            <button
+              className={styles.back}
+              onClick={() => {
+                whole();
+                if (surface) {
+                  setAmount(0);
+                  select(null);
+                  chooseSurface(surface);
+                }
+              }}
+            >
               <ArrowLeft size={15} />
               Show whole truck
             </button>
@@ -1144,45 +1199,74 @@ export function VehicleMap({
         )}
       </aside>
       <div
+        data-panel={picked?.id}
         data-elevation={elevation}
         className={styles.stage + " " + (large ? styles.expanded : "")}
       >
         <div className={styles.top}>
           <span>
-            {elevation
-              ? "Stock dimensions · mm"
-              : solo
-                ? !active && sub
-                  ? sub.label
-                  : title
-                : "Live vehicle map"}
+            {picked
+              ? "Panels"
+              : elevation
+                ? "Stock dimensions · mm"
+                : solo
+                  ? !active && sub
+                    ? sub.label
+                    : title
+                  : "Live vehicle map"}
           </span>
           {!solo ? (
-            <button
-              className={styles.dimensionButton}
-              onClick={() => {
-                if (elevation) {
-                  setPlane(undefined);
-                  return;
-                }
-                whole();
-                select(null);
-                setAmount(0);
-                setPlane("side");
-              }}
-            >
-              {elevation ? (
-                <>
-                  <Box size={14} />
-                  Back to 3D
-                </>
-              ) : (
-                <>
-                  <Ruler size={14} />
-                  Dimensions
-                </>
+            <div className={styles.viewModes}>
+              {!elevation && (
+                <button
+                  className={styles.dimensionButton}
+                  aria-pressed={!!picked}
+                  onClick={() => {
+                    whole();
+                    select(null);
+                    setAmount(0);
+                    if (!picked) chooseSurface(panelPick("frontSkin", 1));
+                  }}
+                >
+                  {picked ? (
+                    <>
+                      <Box size={14} />
+                      Back to 3D
+                    </>
+                  ) : (
+                    <>
+                      <ScanLine size={14} />
+                      Panels
+                    </>
+                  )}
+                </button>
               )}
-            </button>
+              <button
+                className={styles.dimensionButton}
+                onClick={() => {
+                  if (elevation) {
+                    setPlane(undefined);
+                    return;
+                  }
+                  whole();
+                  select(null);
+                  setAmount(0);
+                  setPlane("side");
+                }}
+              >
+                {elevation ? (
+                  <>
+                    <Box size={14} />
+                    Back to 3D
+                  </>
+                ) : (
+                  <>
+                    <Ruler size={14} />
+                    Dimensions
+                  </>
+                )}
+              </button>
+            </div>
           ) : (
             <span>
               {corner
@@ -1234,8 +1318,8 @@ export function VehicleMap({
             <button
               title="Show component markers"
               aria-label="Toggle part markers"
-              aria-pressed={labels}
-              disabled={closeup}
+              aria-pressed={labels && !picked}
+              disabled={closeup || !!picked}
               onClick={() => setLabels(!labels)}
             >
               <Tags />
@@ -1285,17 +1369,31 @@ export function VehicleMap({
             />
           ) : (
             <>
-              <span>
-                {cut && !closeup
-                  ? "FU-18 · Section through the holder and nozzle"
-                  : pumpView &&
-                      closeup &&
-                      (component === "head" || component === "delivery")
-                    ? "FU-41 · Outlet positions A–F · Drag to rotate"
-                    : closeup
-                      ? "Drag to rotate · Scroll to zoom"
-                      : "Drag to rotate · Select a part · Scroll to zoom"}
-              </span>
+              {picked ? (
+                <PanelControls
+                  pick={picked}
+                  profile={profile}
+                  choose={chooseSurface}
+                  detached={detached}
+                  toggle={() => detach(detached ? undefined : picked)}
+                  open={() => {
+                    const { enabled, part } = describePanel(picked, profile);
+                    if (enabled) jump(part.assembly, part.id);
+                  }}
+                />
+              ) : (
+                <span>
+                  {cut && !closeup
+                    ? "FU-18 · Section through the holder and nozzle"
+                    : pumpView &&
+                        closeup &&
+                        (component === "head" || component === "delivery")
+                      ? "FU-41 · Outlet positions A–F · Drag to rotate"
+                      : closeup
+                        ? "Drag to rotate · Scroll to zoom"
+                        : "Drag to rotate · Select a part · Scroll to zoom"}
+                </span>
+              )}
               {(!solo || truck?.entries.some((e) => e.kind === "photo")) && (
                 <div className={styles.look}>
                   {truck && (
@@ -1331,7 +1429,7 @@ export function VehicleMap({
               )}
             </>
           )}
-          {showSlider && !elevation && (
+          {showSlider && !elevation && !picked && (
             <div
               className={styles.slider}
               data-labeled={solo}
@@ -1432,7 +1530,15 @@ export function VehicleMap({
           </PumpPanel>
         ) : (
           <div className={styles.info}>
-            {current && group && selected ? (
+            {picked ? (
+              <PanelDetails
+                pick={picked}
+                profile={profile}
+                kit={exteriorKit}
+                setKit={setExteriorKit}
+                touring={touring}
+              />
+            ) : current && group && selected ? (
               <>
                 <h4>{node ? group.name : current[0]}</h4>
                 <h2>{title}</h2>

@@ -12,6 +12,8 @@ export default async function HomePage({
     focus?: string;
     shell?: string;
     elevation?: string;
+    panel?: string;
+    side?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -36,6 +38,8 @@ export default async function HomePage({
       <Explorer
         initial={assembly}
         initialSubset={query.focus}
+        initialPanel={query.panel}
+        initialSide={query.side}
         initialBody={query.shell}
         initialElevation={query.elevation}
         openAssembly={!!assembly}

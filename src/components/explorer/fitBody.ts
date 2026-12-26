@@ -1,3 +1,4 @@
+import { touringKit, type ExteriorKit } from "./exteriorPanels";
 import type { BufferGeometry } from "three";
 import type { Track } from "./model";
 import { stations, type BodyReference } from "./dimensions";
@@ -158,12 +159,24 @@ export function fitBody(items: AssemblyMap, b: BodyReference) {
       geo.computeBoundingSphere();
     }
 }
-export function installed(track: Track, b: BodyReference, touring: boolean) {
-  if (track.kit && track.kit !== (touring ? "touring" : "standard"))
-    return false;
+export function installed(
+  track: Track,
+  b: BodyReference,
+  touring: boolean,
+  kit: ExteriorKit = touringKit,
+) {
+  const trim =
+    touring &&
+    (track.mesh.name === "steps"
+      ? kit.perforated
+      : track.mesh.name === "bumper"
+        ? kit.bar
+        : true);
+
+  if (track.kit && track.kit !== (trim ? "touring" : "standard")) return false;
   switch (track.option) {
     case "carrier":
-      return !!b.spare;
+      return touring ? kit.spare : !!b.spare;
     case "oval":
       return !!b.facelift;
     case "letters":

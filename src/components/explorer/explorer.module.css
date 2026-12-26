@@ -1065,3 +1065,124 @@ body:has(.expanded) {
     font-size: 11px;
   }
 }
+
+.viewModes,
+.surfaceControls > div,
+.surfaceControls .enterPanel,
+.surfaceDetails label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.surfaceControls {
+  pointer-events: auto;
+  width: min(94%, 340px);
+  display: grid;
+  gap: 6px;
+}
+.surfaceControls .bodyChoice {
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+.surfaceControls .enterPanel {
+  background: #163f38;
+  color: white;
+  border-radius: 8px;
+  min-height: 34px;
+  font: 600 12px system-ui;
+  justify-content: center;
+  cursor: pointer;
+  padding: 5px 8px;
+}
+.surfaceControls .enterPanel:hover {
+  background: #26594d;
+}
+.surfaceControls .enterPanel:disabled {
+  background: #56645e;
+  cursor: default;
+}
+.surfaceDetails fieldset {
+  margin-top: 12px;
+  padding: 10px 12px 5px;
+  border: 1px solid #d5e0da;
+  border-radius: 8px;
+}
+.surfaceDetails legend {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 4px;
+}
+.surfaceDetails label {
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 28px;
+}
+.surfaceDetails input {
+  accent-color: #175345;
+}
+.stage[data-panel] .canvas {
+  inset: 9% 34px 21% 0;
+}
+@media (max-width: 850px) {
+  .stage[data-panel] .canvas {
+    inset: 12% 34px 32% 0;
+  }
+  .surfaceControls {
+    gap: 4px;
+  }
+  .surfaceControls .bodyChoice {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  .surfaceControls .enterPanel {
+    min-height: 30px;
+  }
+}
+@media (max-width: 430px) {
+  .top:has(.viewModes) {
+    align-items: flex-start;
+  }
+  .viewModes {
+    gap: 3px;
+  }
+  .top .dimensionButton {
+    padding: 7px 6px;
+    gap: 4px;
+  }
+  .top:has(.viewModes button:nth-child(2)) span:first-child {
+    letter-spacing: 0.04em;
+  }
+}
+@media (max-width: 385px) {
+  .top:has(.viewModes button:nth-child(2)) span:first-child {
+    font-size: 0;
+  }
+}
+
+.surfaceActions .enterPanel {
+  flex: 1;
+}
+.surfaceActions .pullPanel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 33px;
+  padding: 4px 10px;
+  background: white;
+  border: 1px solid #b8c8bf;
+  border-radius: 8px;
+  font: 600 12px system-ui;
+  cursor: pointer;
+}
+.surfaceActions .pullPanel[aria-pressed="true"] {
+  color: #184d43;
+  background: #d9e8e0;
+}
+@media (max-width: 425px) {
+  .surfaceControls .enterPanel,
+  .surfaceActions .pullPanel {
+    font-size: 11px;
+    min-height: 31px;
+  }
+}

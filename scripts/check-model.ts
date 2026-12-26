@@ -682,3 +682,90 @@ assert.deepEqual(
 console.log(
   bodyKeys.length + " body references checked against the assembled geometry.",
 );
+
+// Panel identity survives batching, mirrored geometry, shell changes and trim.
+import {
+  panelIds,
+  panelPick,
+  describePanel,
+  paired,
+  panelTravel,
+  type PanelPick,
+  readPanel,
+} from "../src/components/explorer/exteriorPanels";
+assert.equal(readPanel("toString"), undefined);
+const areas = [...stock.values()].flatMap(({ tracks }) => tracks);
+for (const touring of [true, false]) {
+  const visible = areas.filter(
+    (t) => t.view !== "detail" && installed(t, bodies.jp92, touring),
+  );
+  const keys = new Set(
+    visible.flatMap((t) => {
+      const p = t.mesh.userData.panel as PanelPick | undefined;
+      return p ? [p.id + "/" + p.side] : [];
+    }),
+  );
+  for (const id of panelIds) {
+    for (const s of paired(id) ? [-1, 1] : [0]) {
+      const pick = panelPick(id, s);
+      assert(
+        keys.has(id + "/" + s),
+        id +
+          " side " +
+          s +
+          " missing from " +
+          (touring ? "touring" : "classic"),
+      );
+      const { part, target, enabled } = describePanel(pick, {});
+      assert(
+        enabled &&
+          part.id &&
+          systems[part.assembly].parts.some((p) => p.id === part.id),
+        target,
+      );
+      assert(connections(part.assembly, part.id).length, target);
+      assert(panelTravel(pick).some((v) => v !== 0));
+    }
+  }
+}
+assert.equal(
+  describePanel(panelPick("backGlass", 0), { gateType: "1" }).target,
+  "swingGate.glass",
+);
+assert.equal(
+  describePanel(panelPick("quarterGlass", 1), { quarterType: "1" }).target,
+  "seals.slider",
+);
+assert.equal(
+  describePanel(panelPick("frontFlare", 1), { extension: "0" }).enabled,
+  false,
+);
+for (const s of [-1, 1]) {
+  const panels = areas.filter((t) => t.mesh.userData.panel?.side === s);
+  for (const t of panels) {
+    const box = t.mesh.geometry.boundingBox!;
+    assert(
+      s * box.getCenter(new Vector3()).z > 0,
+      t.mesh.name + " incorrect side",
+    );
+  }
+}
+for (const t of areas) {
+  if (
+    t.option === "carrier" ||
+    (["steps", "bumper"].includes(t.mesh.name) && t.kit === "touring")
+  ) {
+    assert(installed(t, bodies.jp92, true));
+    assert(
+      !installed(t, bodies.jp92, true, {
+        perforated: false,
+        bar: false,
+        spare: false,
+      }),
+    );
+  }
+}
+console.log(
+  panelIds.length +
+    " exterior selections mapped to individual components and verified for each side.",
+);

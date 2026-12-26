@@ -111,7 +111,10 @@ export function hardware(pump = false) {
 
 const trim = {
   demister: [0x664531, 0.52, 0.35],
-  enamel: [0x661b28, 0.305, 0.46],
+  enamel: [0x771b29, 0.268, 0.43],
+  stepPlate: [0x212224, 0.68, 0.14],
+  visor: [0x17151b, 0.148, 0.33],
+  moulding: [0x544f47, 0.345, 0.44],
   edge: [0x23080c, 0.43, 0.19],
   black: [0x151616, 0.53, 0.08],
   rubber: [0x202020, 0.79, 0],
@@ -148,11 +151,23 @@ export function exterior(finish: Trim) {
   if (finish === "enamel") return detail(mat, "paint", 1.75);
   if (finish === "rubber" || finish === "tread" || finish === "fabric")
     return detail(mat, "rubber", 1);
-  if (finish === "glass" || finish === "tint" || finish === "lens") {
+  if (
+    finish === "visor" ||
+    finish === "glass" ||
+    finish === "tint" ||
+    finish === "lens"
+  ) {
     mat.transparent = true;
     mat.depthWrite = false;
     mat.forceSinglePass = true;
-    mat.opacity = finish === "lens" ? 0.18 : finish === "tint" ? 0.915 : 0.709;
+    mat.opacity =
+      finish === "visor"
+        ? 0.72
+        : finish === "lens"
+          ? 0.18
+          : finish === "tint"
+            ? 0.915
+            : 0.709;
     mat.customProgramCacheKey = () => "glazing";
     mat.onBeforeCompile = (program) => {
       program.fragmentShader = program.fragmentShader.replace(

@@ -174,6 +174,8 @@ export function Explorer(props: {
   initialCylinder?: number;
   initialSubset?: string;
   initialBody?: string;
+  initialPanel?: string;
+  initialSide?: string;
   initialElevation?: string;
 }) {
   return (

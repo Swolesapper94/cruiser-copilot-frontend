@@ -27,6 +27,38 @@ IDs. The roof basket, front bar, decals and wheels are illustrations. Changing
 the appearance has no effect on the selected variant, diagnostic engine or
 factory and fitted records.
 
+### Picking exterior panels
+
+Open a [right quarter panel](/?panel=quarter&side=rh), a [door skin](/?panel=frontSkin)
+or the [bonnet](/?panel=bonnet). Click a visible surface directly on the assembled
+truck or choose **Panels** for the keyboard and touch controls. The highlight
+identifies the exact mesh. **Separate** moves that skin or fitting away from
+the body with a guide line. **Refit** returns it. **Explode** follows the
+component into its existing assembly with its inspection links and tests.
+**Show whole truck** returns to the selected surface. A side label follows
+the direction of travel. Many exploded examples represent both sides.
+
+There are 33 exterior selections. Each mesh batch retains its surface identity
+and side, even when neighbouring sections share paint and a parent assembly.
+The rear passenger door pane and cargo glass have separate destinations.
+Where a swing-out closure or sliding quarter window has been selected, links
+respect the selected hardware. The exterior still illustrates a split gate.
+An excluded component cannot be opened through the panel control.
+
+**Touring** adds a rack, wind deflectors and dark road wheels. In the panel
+inspector, compare front protection, a silver external spare and perforated or
+ribbed steps independently. These switches are temporary visual comparisons.
+They never determine the actual installed equipment or the stock dimensions.
+
+The rear flare contour uses landmarks from overlapping views projected
+onto a local side plane and resampled around the axle. The model mirrors the
+profile across the vehicle. Local triangulation cannot establish metric depth
+for smooth reflective paint or hidden metal. Window radii, returns, tread,
+door recesses and trim profiles are modelled details. Pulling a surface away
+is an inspection aid. Exploded diagrams retain their own illustrative scale.
+No source photos, catalogue artwork, camera tracks or owner identifiers are
+included in the public model.
+
 ### Body dimensions
 
 Select **Dimensions** above the truck. Choose the market and grade, then

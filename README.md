@@ -203,6 +203,11 @@ the factory and installed equipment records alone. Select **Explode** to open
 the assembly layout. The private edition supports
 [photographs with clickable parts](docs/MODEL_FIDELITY.md#private-photo-navigation).
 
+Select **Panels** or tap a surface on the assembled truck to inspect one of
+33 [exterior selections](docs/MODEL_FIDELITY.md#picking-exterior-panels). Use
+**Separate** to lift out the surface and **Explode** to reach its component.
+For example, open the [right rear quarter](/?panel=quarter&side=rh).
+
 **Dimensions** opens a [stock body comparison](/?shell=jp92&elevation=side)
 for eight HDJ80 and HDJ81V references. Switch between side, front and rear,
 check the linked sources and use the image button to save a dimensioned PNG.
