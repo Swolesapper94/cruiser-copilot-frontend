@@ -26,6 +26,7 @@ test("traces the front door latch from either release through to the pillar", as
   await trace.selectOption({ label: "Front outside release" });
   const compare = page.getByRole("combobox", { name: "Compare shared parts" });
   await compare.selectOption({ label: "Front inside release" });
+  await expect(page.getByText(/Both paths use these parts/)).toBeVisible();
   await btn(/^Shared part · Lock and release links/).click();
   await expect(page).toHaveURL(/assembly=frontDoor&component=rods/);
   await btn(/^Follow Front inside release/).click();

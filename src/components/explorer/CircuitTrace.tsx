@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Cable } from "lucide-react";
+import { ChevronLeft, ChevronRight, Cable, Route } from "lucide-react";
 import { connections, destination, systems } from "./graph";
 import {
   electrical,
@@ -75,7 +75,8 @@ export function CircuitTrace({
   return (
     <div className={styles.trace}>
       <label className={styles.subassembly}>
-        <Cable size={16} /> {body ? "Trace a body path" : "Trace a circuit"}
+        {body ? <Route size={16} /> : <Cable size={16} />}{" "}
+        {body ? "Trace a body path" : "Trace a circuit"}
         <select
           value={route?.name ?? ""}
           onChange={(e) => {
@@ -135,8 +136,9 @@ export function CircuitTrace({
               {second && (
                 <div className={styles.shared}>
                   <small>
-                    Shared in the reference model. Check actual wiring before
-                    assuming a common fault.
+                    {body
+                      ? "Both paths use these parts in the reference model. Check the fitted hardware before assuming a common fault."
+                      : "Shared in the reference model. Check actual wiring before assuming a common fault."}
                   </small>
                   {shared(second.parts).map((k) => (
                     <button
