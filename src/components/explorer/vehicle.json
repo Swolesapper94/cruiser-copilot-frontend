@@ -497,7 +497,7 @@
         "assembly": "turbo",
         "name": "Turbine & compressor",
         "domain": "induction",
-        "detail": "Exhaust spins the turbine. Its shaft turns the compressor. Boost can open the wastegate and bypass part of the exhaust. Rotor speed is illustrative.",
+        "detail": "Exhaust drives the turbine and compressor on one shaft. Compressor pressure moves the actuator, diverting some exhaust past the turbine.",
         "requires": [
           "engine:0"
         ],
@@ -508,6 +508,17 @@
             "turbo.rotor",
             "turbo.compressor",
             "turbo.intake"
+          ],
+          [
+            "turbo.compressor",
+            "turbo.signal",
+            "turbo.actuator",
+            "turbo.gate"
+          ],
+          [
+            "turbo.turbine",
+            "turbo.gate",
+            "turbo.elbow"
           ]
         ],
         "sources": [
@@ -1083,6 +1094,64 @@
         "cam",
         "boost",
         "synchronize"
+      ],
+      "simulations": [
+        {
+          "mode": "drag",
+          "label": "Injector stuck closed",
+          "target": "injectors.needle",
+          "perCylinder": true
+        },
+        {
+          "mode": "boost-control",
+          "label": "Wastegate stuck open",
+          "target": "turbo.gate",
+          "perCylinder": false
+        },
+        {
+          "mode": "rotor-contact",
+          "label": "Seized turbo shaft",
+          "target": "turbo.rotor",
+          "perCylinder": false
+        }
+      ],
+      "combustion": [
+        [
+          "pipes.line1",
+          "bottom.piston1",
+          "valvetrain.exhaust1",
+          "turbo.manifold"
+        ],
+        [
+          "pipes.line2",
+          "bottom.piston2",
+          "valvetrain.exhaust2",
+          "turbo.manifold"
+        ],
+        [
+          "pipes.line3",
+          "bottom.piston3",
+          "valvetrain.exhaust3",
+          "turbo.manifold"
+        ],
+        [
+          "pipes.line4",
+          "bottom.piston4",
+          "valvetrain.exhaust4",
+          "turbo.manifold"
+        ],
+        [
+          "pipes.line5",
+          "bottom.piston5",
+          "valvetrain.exhaust5",
+          "turbo.manifold"
+        ],
+        [
+          "pipes.line6",
+          "bottom.piston6",
+          "valvetrain.exhaust6",
+          "turbo.manifold"
+        ]
       ],
       "timing": [
         "bottom.crank",

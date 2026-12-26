@@ -1,8 +1,16 @@
 import * as T from "three";
-import { camHeight, centres, injection, radians, turboAt } from "./engineCycle";
+import {
+  camHeight,
+  centres,
+  injection,
+  turboAt,
+  type EngineFrame,
+  exhaustPulse,
+} from "./engineCycle";
 import { exposedPart, mechanism } from "./kinematics";
 import { routes } from "./motion";
 
+import { turboSection } from "./turboSection";
 import type { Part } from "./parts";
 import { linkedEquipment, type Profile } from "./fuelBook";
 
@@ -38,8 +46,8 @@ function cloud(parent: T.Object3D, count: number, color: number, size: number) {
     },
   };
 }
-function mist(d: Dust, at: number, n: number) {
-  const { spray } = injection(at, n);
+function mist(d: Dust, at: number, n: number, frame: EngineFrame) {
+  const { spray } = injection(at, n, frame.miss);
   d.points.visible = spray > 0.001;
   if (!d.points.visible) return;
   for (let i = 0; i < d.count; i++) {
@@ -59,7 +67,7 @@ export function cues(
   small = false,
 ) {
   const clouds: Dust[] = [];
-  const animate: ((t: number, n: number) => void)[] = [];
+  const animate: ((t: number, n: number, frame: EngineFrame) => void)[] = [];
   if (part === "injectors") {
     const nozzle = meshes.find((m) => m.name === "nozzle");
     if (nozzle) {
@@ -67,43 +75,85 @@ export function cues(
       d.points.position.copy(nozzle.position);
       d.points.position.x -= 1.623;
       clouds.push(d);
-      animate.push((t, n) => mist(d, t, n));
+      animate.push((t, n, frame) => mist(d, t, n, frame));
     }
   }
   if (part === "turbo") {
-    for (const s of [-1, 1]) {
-      const cover = meshes.find(
-        (m) => m.name === (s < 0 ? "compressor" : "turbine"),
-      );
-      const d = cloud(
-        root,
-        small ? 32 : 86,
-        s < 0 ? 0x008b9e : 0xe66a25,
-        small ? 2.1 : 2.9,
-      );
+    // Follow each volute in its own coordinates. Exhaust enters at the
+    // periphery then leaves axially. Air takes the reverse route on the
+    // compressor side. Neither stream passes through the centre housing.
+    const offset = (name: string) =>
+      meshes.find((m) => m.name === name)?.position.x ?? 0;
+    const cold = -1.513 + offset("compressor"),
+      hot = -1.207 + offset("turbine");
+    type Point = [number, number, number];
+    function stream(name: string, color: number, points: Point[]) {
+      const bypass = name === "bypass",
+        air = name === "air";
+      const d = cloud(root, small ? 50 : 164, color, small ? 2.1 : 3.1);
+      d.points.name = name;
       clouds.push(d);
-      const reach = 0.128 + Math.abs(cover?.position.x ?? 0);
-      animate.push((t) => {
-        const { angle, flow } = turboAt(t);
-        for (let i = 0; i < d.count; i++) {
-          const f = (i * 0.75487766 + (angle / radians) * 0.73) % 1;
-          const r = 0.027 + 0.032 * ((i * 0.73) % 1),
-            a = i * 2.399963 + f * 4;
+      const path = new T.CatmullRomCurve3(
+        points.map(([x, y, z]) => new T.Vector3(x, 0.99 + y, -0.527 + z)),
+      );
+      const center = new T.Vector3();
+      animate.push((t, _, frame) => {
+        const strength = air
+          ? 0.26 + frame.speed
+          : frame.flow * (bypass ? frame.bypass : 1 - 0.74 * frame.bypass);
+        d.points.visible = strength > 0.008;
+        if (!d.points.visible) return;
+        d.points.material.opacity = Math.min(0.93, 0.26 + strength * 0.97);
+        const count = Math.min(d.count, Math.ceil(d.count * (0.26 + strength)));
+        d.points.geometry.setDrawRange(0, count);
+        for (let i = 0; i < count; i++) {
+          const f = (i * 0.75487766 + t * (air ? 0.82 : 1.15)) % 1;
+          path.getPointAt(f, center);
+          const a = i * 2.399963 + f * 4,
+            r = 0.009 + 0.019 * ((i * 0.73) % 1);
           d.pos.setXYZ(
             i,
-            -1.36 + s * (0.171 + (reach + 0.205) * (s < 0 ? 1 - f : f)),
-            0.99 + r * Math.sin(a),
-            -0.527 + r * Math.cos(a),
+            center.x + 0.48 * r * Math.sin(a * 3),
+            center.y + r * Math.sin(a),
+            center.z + r * Math.cos(a),
           );
         }
-        d.points.material.opacity = 0.55 + flow * 0.44;
         d.pos.needsUpdate = true;
       });
     }
+    stream("air", 0x009fb7, [
+      [cold - 0.28, 0, 0.035],
+      [cold - 0.144, 0, 0.035],
+      [-1.57, -0.022, 0.055],
+      [-1.54, -0.07, 0.044],
+      [cold, -0.117, -0.053],
+      [cold, -0.012, -0.14],
+      [cold, 0.12, -0.086],
+      [cold, 0.147, 0.012],
+      [cold, 0.147, 0.22],
+    ]);
+    stream("exhaust", 0xe9691a, [
+      [hot, 0.19, 0.145],
+      [hot, 0.022, 0.145],
+      [hot, -0.104, 0.1],
+      [hot, -0.136, -0.03],
+      [-1.18, -0.077, -0.057],
+      [-1.123, -0.038, 0.009],
+      [hot + 0.167, -0.021, 0.03],
+      [hot + 0.263, -0.022, 0.029],
+    ]);
+    stream("bypass", 0xfaae27, [
+      [hot, 0.19, 0.145],
+      [hot, 0.09, 0.145],
+      [hot + 0.078, 0.038, 0.12],
+      [hot + 0.13, -0.049, 0.108],
+      [hot + 0.179, -0.04, 0.067],
+      [hot + 0.26, -0.011, 0.02],
+    ]);
   }
   return {
-    set(t: number, n: number) {
-      for (const f of animate) f(t, n);
+    set(t: number, n: number, frame = turboAt(t)) {
+      for (const f of animate) f(t, n, frame);
     },
     dispose() {
       for (const d of clouds) d.dispose();
@@ -125,24 +175,7 @@ export function engineStage(
     drives: Drive[] = [],
     effects: { cue: ReturnType<typeof cues>; n: number }[] = [];
   const owned: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>[] = [];
-  const sections: T.BufferGeometry[] = [];
-  // Retain the rear of each scroll and both pipe necks. Use an index
-  // on a private copy so the full turbo and ontology keep both walls.
-  function section(g: T.BufferGeometry) {
-    const cut = g.clone(),
-      position = cut.attributes.position,
-      faces: number[] = [];
-    for (let i = 0; i < position.count; i += 3) {
-      const z =
-        (position.getZ(i) + position.getZ(i + 1) + position.getZ(i + 2)) / 3;
-      const y =
-        (position.getY(i) + position.getY(i + 1) + position.getY(i + 2)) / 3;
-      if (z < -0.527 || y > 1.1) faces.push(i, i + 1, i + 2);
-    }
-    cut.setIndex(faces);
-    sections.push(cut);
-    return cut;
-  }
+  let restoreSection: (() => void) | undefined;
   function unit(
     part: Part,
     include: (name: string) => boolean,
@@ -155,14 +188,7 @@ export function engineStage(
     for (const { mesh: m, travel } of source(part)) {
       if (!include(m.name) || !linkedEquipment(profile, part + "." + m.name))
         continue;
-      const sliced =
-        part === "turbo" &&
-        open &&
-        ["compressor", "turbine", "centre"].includes(m.name);
-      const child = new T.Mesh(
-        sliced ? section(m.geometry) : m.geometry,
-        m.material,
-      );
+      const child = new T.Mesh(m.geometry, m.material);
       if (m.material instanceof T.MeshStandardMaterial)
         m.material.emissive.setHex(0);
       child.userData = {
@@ -179,6 +205,7 @@ export function engineStage(
       meshes.push(child);
     }
     const route = routes.find((r) => r.assembly === part)!;
+    if (part === "turbo") restoreSection = turboSection(members, open);
     drives.push(mechanism(route, members));
     if (part === "turbo" || part === "injectors")
       effects.push({ cue: cues(group, part, members, true), n });
@@ -234,7 +261,8 @@ export function engineStage(
       ["rotor", "centre", "turbine", "compressor", "gate", "actuator"].includes(
         name,
       ) ||
-      (!open && ["shield", "signal"].includes(name)),
+      name === "signal" ||
+      (!open && name === "shield"),
     amount * 0.58,
   );
   turbo.scale.setScalar(3.35);
@@ -250,6 +278,7 @@ export function engineStage(
   // Reference runners and delivery pipes identify the linked cylinder.
   // Their bends and the pump-end fan-out are illustrative.
   const pipes: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>[] = [];
+  const runners: typeof pipes = [];
   function tube(
     part: Part,
     id: string,
@@ -344,32 +373,39 @@ export function engineStage(
       ),
     );
     const port = deck + 0.22 + amount * 3.8;
-    tube(
-      "turbo",
-      "manifold",
-      [
-        v(x + 0.253, port, 0.04),
-        v(x + 0.253, port, 0.47),
-        v(x + 0.253, port - 0.235, 0.87 + amount * 0.65),
-      ],
-      0.093,
-      0x975c40,
-      i + 1,
+    runners.push(
+      tube(
+        "turbo",
+        "manifold",
+        [
+          v(x + 0.253, port, 0.04),
+          v(x + 0.253, port, 0.47),
+          v(x + 0.253, port - 0.235, 0.87 + amount * 0.65),
+        ],
+        0.093,
+        0x975c40,
+        i + 1,
+      ),
     );
   }
   const collector = deck - 0.015 + amount * 3.8;
   const neck = (s: number) =>
     turbo.localToWorld(
-      v(-1.36 + s * (0.153 + 0.406 * amount * 0.58), 1.137, -0.355),
+      v(
+        -1.36 + s * (0.153 + 0.406 * amount * 0.58),
+        s > 0 ? 1.149 : 1.137,
+        s > 0 ? -0.382 : -0.355,
+      ),
     );
   tube(
     "turbo",
     "manifold",
     [
       v(-2.55, collector, 0.87 + amount * 0.65),
-      v(2.36, collector, 0.87 + amount * 0.65),
-      v(shaft.x + 0.5, collector, 0.87 + amount * 0.65),
-      neck(1).add(v(0, 0.16, 0.25)),
+      v(2.38, collector, 0.87 + amount * 0.65),
+      v(3.053, collector, 0.87 + amount * 0.65),
+      v(3.12, collector, 1.41 + amount * 0.65),
+      neck(1).add(v(0, 0.42, 0)),
       neck(1),
     ],
     0.129,
@@ -380,7 +416,7 @@ export function engineStage(
     "intake",
     [
       neck(-1),
-      shaft.clone().add(v(-0.51, 0.84, 0.81)),
+      neck(-1).add(v(0, 0.19, 0.29)),
       v(1.38, collector + 0.92, 1.86 + amount),
       v(1.25, collector + 2.01, 0.04),
       v(0.62, collector + 1.86, -1.29),
@@ -405,9 +441,15 @@ export function engineStage(
   return {
     root,
     meshes,
-    set(t: number) {
-      for (const drive of drives) drive.set(t);
-      effects.forEach(({ cue, n }) => cue.set(t, n));
+    set(t: number, frame = turboAt(t)) {
+      for (const drive of drives) drive.set(t, 1, frame);
+      effects.forEach(({ cue, n }) => cue.set(t, n, frame));
+      runners.forEach((m, i) =>
+        m.material.emissive
+          .setRGB(0.8, 0.137, 0.015)
+          .multiplyScalar(exhaustPulse(t, i + 1, frame.miss) * frame.load),
+      );
+      // A jammed needle does not stop the distributor sending a pressure pulse.
       pipes.forEach((pipe, i) =>
         pipe.material.emissive
           .setRGB(0.018, 0.59, 0.76)
@@ -421,7 +463,7 @@ export function engineStage(
         m.geometry.dispose();
         m.material.dispose();
       }
-      for (const cut of sections) cut.dispose();
+      restoreSection?.();
       root.removeFromParent();
     },
   };

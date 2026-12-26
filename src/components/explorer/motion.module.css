@@ -237,3 +237,91 @@
     font-size: 9px;
   }
 }
+
+.bench {
+  border-top: 1px solid #385654;
+  margin-top: 10px;
+  padding-top: 9px;
+}
+.loads,
+.gauges,
+.sim {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.loads small {
+  margin-right: 6px;
+}
+.loads button {
+  flex: 1;
+  font-size: 12px;
+  min-height: 27px;
+  padding: 3px;
+}
+.loads button[aria-pressed="true"] {
+  background: #246754;
+  border-color: #7ad3b4;
+}
+.gauges {
+  gap: 12px;
+  margin: 9px 0 3px;
+}
+.gauges span {
+  font: 500 10px var(--font-mono);
+  color: #c3e6df;
+  flex: 1;
+  white-space: nowrap;
+}
+.gauges i {
+  display: block;
+  margin: 5px 0 2px;
+  border-radius: 3px;
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    var(--meter, #98dccc) var(--gauge, 0%),
+    #3a5756 var(--gauge, 0%)
+  );
+}
+.gauges span:nth-child(2) {
+  --meter: #6ecded;
+}
+.gauges span:last-child {
+  --meter: #ffc273;
+}
+.sim select {
+  min-width: 0;
+  padding: 6px 4px;
+  background: #1a393b;
+  border: 1px solid #658581;
+  color: #ebf9f6;
+  font-size: 12px;
+}
+.sim select + select {
+  width: 74px;
+  flex-shrink: 0;
+}
+.bench p {
+  color: #fcd7b4;
+  margin-top: 0;
+}
+.panel .restore {
+  width: 100%;
+  margin-top: 6px;
+  background: transparent;
+  font-size: 12px;
+  color: #c4e8dc;
+}
+.strip > span[data-missed="true"],
+.steps button[data-miss="true"] {
+  border-color: #d1523e;
+  background: #ffddd2;
+  color: #852616;
+}
+.steps button[data-miss="true"][aria-pressed="true"] {
+  outline: 2px solid #ffa790;
+}
+.strip > span[data-missed="true"]:after {
+  background: #bf4830;
+}

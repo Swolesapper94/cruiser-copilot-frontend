@@ -205,7 +205,7 @@ export function Ontology(props: Props) {
   );
 }
 type Place = { key: string; layer?: Layer; page: number; joint?: Joint };
-function Orbit({
+export function Orbit({
   engineRef,
   modelState,
   testKey,
@@ -229,7 +229,17 @@ function Orbit({
   const [expanded, enlarge] = useState(false);
   const [stack, setStack] = useState<Place[]>([
     { key: root, page: 0 },
-    ...(testKey ? [{ key: testKey, page: 0 }] : []),
+    ...(testKey
+      ? [
+          {
+            key: testKey,
+            page: 0,
+            layer: testKey.startsWith("fault:")
+              ? ("Tests" as const)
+              : undefined,
+          },
+        ]
+      : []),
   ]);
   const here = stack[stack.length - 1],
     id = here.key;

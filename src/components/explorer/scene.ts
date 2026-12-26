@@ -1,5 +1,7 @@
 import { engineStage, cues } from "./engineStage";
-import { firing } from "./engineCycle";
+import { firing, turboAt } from "./engineCycle";
+import { chambers } from "./chambers";
+import { turboSection } from "./turboSection";
 import { mechanism, exposedPart } from "./kinematics";
 import type { Layout, Point, Route } from "./motion";
 import { diagnosticOverlay, type DiagnosticView } from "./diagnosticOverlay";
@@ -311,6 +313,9 @@ export function scene(
   let combination: ReturnType<typeof engineStage> | undefined;
   let effects: ReturnType<typeof cues> | undefined;
   let nozzle = 0;
+  let engineFrame = turboAt(0);
+  let heat: ReturnType<typeof chambers> | undefined;
+  let restoreTurbo: (() => void) | undefined;
   function releaseStage() {
     drive?.reset();
     drive = undefined;
@@ -318,6 +323,10 @@ export function scene(
     combination = undefined;
     effects?.dispose();
     effects = undefined;
+    heat?.dispose();
+    heat = undefined;
+    restoreTurbo?.();
+    restoreTurbo = undefined;
   }
   let phase = 0,
     playing = false;
@@ -388,9 +397,10 @@ export function scene(
     if (network) return;
     if (drive) {
       const station = nozzle || firing[Math.round(phase) % firing.length];
-      drive.set(phase, station);
-      combination?.set(phase);
-      effects?.set(phase, station);
+      drive.set(phase, station, engineFrame);
+      heat?.set(phase, engineFrame);
+      combination?.set(phase, engineFrame);
+      effects?.set(phase, station, engineFrame);
       if (!fast || !software) renderer.shadowMap.needsUpdate = true;
     }
     shading.prepare(camera, fast);
@@ -640,7 +650,17 @@ export function scene(
                                                     10,
                                                   )
                                                 : solo && selected === "turbo"
-                                                  ? new T.Vector3(-7.5, 4, -10)
+                                                  ? effects
+                                                    ? new T.Vector3(
+                                                        -3.5,
+                                                        1.8,
+                                                        10,
+                                                      )
+                                                    : new T.Vector3(
+                                                        -7.5,
+                                                        4,
+                                                        -10,
+                                                      )
                                                   : !solo && amount < 0.05
                                                     ? new T.Vector3(
                                                         -9.2,
@@ -746,7 +766,9 @@ export function scene(
     exposed = false,
     together = false,
   ) {
-    const switchStage = !!combination !== together;
+    const switchStage =
+      !!combination !== together ||
+      (id === "turbo" && !!restoreTurbo !== !!route);
     releaseStage();
     const modeChanged =
       diagnosis?.mode !== view?.mode ||
@@ -936,13 +958,8 @@ export function scene(
           for (const m of shown)
             if (m.name === "belts") m.position.copy(pulley.position);
       }
-      if (id === "turbo" && exposed) {
-        for (const m of shown) {
-          if (["compressor", "turbine"].includes(m.name)) m.position.x *= 1.62;
-          if (m.name === "gate" || m.name === "actuator")
-            m.position.set(0, -amount * 0.59, 0);
-        }
-      }
+      if (id === "turbo") restoreTurbo = turboSection(shown, exposed);
+      if (id === "bottom" && exposed) heat = chambers(world, shown);
       drive = mechanism(route, shown);
       if (together && id === "bottom") {
         loadDetails("valvetrain");
@@ -1224,7 +1241,8 @@ export function scene(
   reset();
   return {
     mountOntology,
-    operate(at: number, running: boolean, n = 0) {
+    operate(at: number, running: boolean, n = 0, frame = turboAt(at)) {
+      engineFrame = frame;
       nozzle = n;
       phase = at;
       playing = running;

@@ -621,7 +621,6 @@ export function VehicleMap({
   }, [playable, profile, motion]);
   function motionSeparation(assembly: Part | null) {
     if (assembly === "alternator" || assembly === "automatic") return 62;
-    if (assembly === "turbo") return 37;
     return assembly === "pump" ? 40 : 0;
   }
   function switchMode(
@@ -1636,6 +1635,8 @@ export function VehicleMap({
       >
         {routes.length > 0 && (
           <MotionPlayer
+            profile={example}
+            book={trainingBook}
             choices={routes}
             route={route}
             exposed={exposed}

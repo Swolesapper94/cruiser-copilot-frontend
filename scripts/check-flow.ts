@@ -8,6 +8,10 @@ import {
   centres,
   camHeight,
   turboAt,
+  operatingPoint,
+  combustion,
+  exhaustPulse,
+  simulations,
 } from "../src/components/explorer/engineCycle";
 import { engineStage } from "../src/components/explorer/engineStage";
 import assert from "node:assert/strict";
@@ -188,7 +192,7 @@ for (const assembly of new Set(routes.map((r) => r.assembly))) {
       : assembly === "injectors"
         ? makeInjector(true)
         : assembly === "turbo"
-          ? truck.get("turbo")!.tracks
+          ? truck.get("turbo")!.tracks.filter((t) => t.view !== "truck")
           : detailBuilders[assembly as keyof typeof detailBuilders]();
   for (const r of optionsFor(assembly, {})) {
     const sample = illustratedProfile({}, r);
@@ -262,9 +266,31 @@ for (const assembly of new Set(routes.map((r) => r.assembly))) {
       }
     } else if (assembly === "turbo") {
       const bearing = new Vector3(-1.36, 0.99, -0.527);
+      // Test the mesh itself, not only the chosen mathematical pivot.
+      // Both backing discs must be concentric before and after body fitting.
+      const rotorVertices = part("rotor").geometry.attributes.position;
+      const hubs = [-1.513, -1.207].map((x) => {
+        const rim = new Box3();
+        for (let i = 0; i < rotorVertices.count; i++) {
+          const vertex = new Vector3().fromBufferAttribute(rotorVertices, i);
+          if (Math.abs(vertex.x - x) < 0.008) rim.expandByPoint(vertex);
+        }
+        const hub = rim.getCenter(new Vector3());
+        assert(hub.distanceTo(new Vector3(x, bearing.y, bearing.z)) < 0.0001);
+        assert(Math.abs(rim.getSize(new Vector3()).y - 0.194) < 0.0001);
+        return hub;
+      });
       for (const time of [0, 0.7, 3, 7, 14]) {
         motion.set(time);
         const rotor = part("rotor");
+        for (const hub of hubs)
+          assert(
+            hub
+              .clone()
+              .applyQuaternion(rotor.quaternion)
+              .add(rotor.position)
+              .distanceTo(hub) < 0.0001,
+          );
         near(
           bearing
             .clone()
@@ -277,7 +303,34 @@ for (const assembly of new Set(routes.map((r) => r.assembly))) {
         near(part("turbine").rotation.x, 0);
         near(part("gate").rotation.z, turboAt(time).gate);
       }
-      assert(turboAt(7).gate > 0 && turboAt(0).gate === 0);
+      // Compare the free shaft under load and in fault scenarios at the
+      // same crank angles. Pressure, not elapsed time, must drive the gate.
+      const high = operatingPoint(1);
+      const light = operatingPoint(0.26);
+      const stuck = operatingPoint(1, "boost-control");
+      const locked = operatingPoint(1, "rotor-contact");
+      const pin = new Vector3(-1.199, 0.861, -0.386);
+      for (let j = 0; j <= 240; j++) {
+        const t = j / 20;
+        const state = high.at(t);
+        assert(state.angle < high.at(t + 0.001).angle);
+        near(state.speed, high.at(t + 6).speed);
+        assert(light.at(t).gate === 0 && state.gate > 0);
+        assert(
+          light.at(t).boost < state.boost && state.boost > stuck.at(t).boost,
+        );
+        assert.equal(locked.at(t).speed, 0);
+        assert.equal(locked.at(t).boost, 0);
+        for (const f of [state, locked.at(t), stuck.at(t)]) {
+          motion.set(t, 1, f);
+          near(part("rotor").rotation.x, f.angle);
+          near(part("gate").rotation.z, f.gate);
+          const rod = meshes.find((m) => m.userData.drive === "pushrod")!;
+          const tip = (m: typeof rod) =>
+            pin.clone().applyQuaternion(m.quaternion).add(m.position);
+          near(tip(rod).distanceTo(tip(part("gate"))), 0);
+        }
+      }
     } else if (assembly === "injectors") {
       for (const [index, n] of order.entries()) {
         for (const deg of [-18, -6, 3, 20]) {
@@ -385,7 +438,7 @@ const source = {
   injectors: makeInjector(true),
   valvetrain: detailBuilders.valvetrain(),
   timing: detailBuilders.timing(),
-  turbo: truck.get("turbo")!.tracks,
+  turbo: truck.get("turbo")!.tracks.filter((t) => t.view !== "truck"),
 };
 for (const open of [true, false]) {
   const stage = engineStage(
@@ -426,6 +479,22 @@ for (const open of [true, false]) {
       0,
     );
   }
+  for (const [i, n] of order.entries()) {
+    const stop = operatingPoint(0.65, "drag", n);
+    for (const [j, other] of order.entries()) {
+      const t = j + 0.025,
+        state = stop.at(t);
+      stage.set(t, state);
+      const nozzle = stage.meshes.find(
+        (m) => m.name === "needle" && m.userData.cylinder === other,
+      )!;
+      assert.equal(nozzle.position.x > 0, n !== other);
+      assert.equal(combustion(t, other, state.miss) > 0, n !== other);
+    }
+    assert(exhaustPulse(i + 1.7, n, n) < exhaustPulse(i + 1.7, n));
+    assert(stop.at(i + 2).speed < turboAt(i + 2).speed);
+    assert(stop.at(i + 2).boost < turboAt(i + 2).boost);
+  }
   stage.dispose();
 }
 for (const id of [
@@ -462,3 +531,12 @@ console.log(
   routes.length,
   "animated paths matched component meshes and variant filters.",
 );
+
+for (const { mode, target } of simulations) {
+  assert(
+    neighbourhood(target, { engine: "0" }).Faults.some(
+      (edge) => edge.key === "fault:" + mode,
+    ),
+  );
+  assert(neighbourhood("fault:" + mode, { engine: "0" }).Tests.length > 0);
+}

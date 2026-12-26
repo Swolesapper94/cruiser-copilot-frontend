@@ -1522,17 +1522,34 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
       z = -0.527,
       c = s < 0 ? metal : 0x835841;
     mark(s < 0 ? "compressor" : "turbine", s * 0.406);
-    ring(c, x, y, z, 0.126, 0.056);
-    sleeve(c, x + s * 0.048, y, z, 0.13, 0.069, 0.076);
+    // The wheel tip radius is .096. Keep both the scroll bore and the
+    // axial shroud clear of the vanes, including at the backing plate.
+    ring(c, x, y, z, 0.147, 0.044);
+    sleeve(c, x + s * 0.048, y, z, 0.133, 0.103, 0.086);
     sleeve(c, x + s * 0.129, y, z, 0.087, 0.068, 0.095);
     ring(bright, x + s * 0.174, y, z, 0.085, 0.006);
-    pipe(
-      c,
-      0.051,
-      [x, y + 0.075, z - 0.091],
-      [x, y + 0.139, z - 0.018],
-      [x, y + 0.147, z + 0.169],
-    );
+    if (s < 0) {
+      // Air exits tangentially along +Z. The turbine receives gas
+      // tangentially downwards on the near side of the same shaft.
+      pipe(
+        c,
+        0.048,
+        [x, y + 0.079, z - 0.111],
+        [x, y + 0.143, z - 0.025],
+        [x, y + 0.147, z + 0.169],
+      );
+      ring(metal, x, y + 0.147, z + 0.148, 0.052, 0.005, "z");
+      sleeve(c, x, y + 0.147, z + 0.172, 0.058, 0.039, 0.035, "z", 32);
+    } else {
+      pipe(
+        c,
+        0.046,
+        [x, y - 0.064, z + 0.128],
+        [x, y + 0.028, z + 0.145],
+        [x, y + 0.152, z + 0.145],
+      );
+      sleeve(c, x, y + 0.146, z + 0.145, 0.063, 0.04, 0.026, "y", 8);
+    }
     for (let i = 0; i < 8; i++)
       cyl(
         dark,
@@ -1544,8 +1561,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
         "x",
         6,
       );
-    ring(metal, x, y + 0.147, z + 0.148, 0.052, 0.005, "z");
-    sleeve(c, x, y + 0.147, z + 0.172, 0.058, 0.039, 0.035, "z", 32);
+
     mark("rotor");
     cyl(dark, x, y, z, 0.097, 0.014, "x");
     cyl(bright, x + s * 0.086, y, z, 0.026, 0.034, "x", 6);
@@ -1557,7 +1573,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
         indices: number[] = [];
       for (let step = 0; step <= 9; step++) {
         const u = step / 9,
-          theta = t + s * 0.56 * u;
+          theta = t + (s < 0 ? 0.73 * u : -0.49 * u * u);
         for (const edge of [0, 1]) {
           const radius = 0.023 + edge * (0.073 - 0.052 * u * u);
           pos.push(
@@ -1589,7 +1605,14 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
       const faces = blade.toNonIndexed();
       faces.computeVertexNormals();
       blade.dispose();
-      add(faces, s < 0 ? bright : 0xc58d48, x, y, z);
+      // One contrasting vane makes rotation legible at low frame rates.
+      add(
+        faces,
+        i === 0 ? (s < 0 ? 0x198ca1 : 0xffdb8c) : s < 0 ? bright : 0xc58d48,
+        x,
+        y,
+        z,
+      );
     }
   }
   cyl(brass, -1.36, 0.99, -0.527, 0.023, 0.506, "x");
@@ -1597,6 +1620,8 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   sleeve(dark, -1.36, 0.99, -0.527, 0.089, 0.028, 0.2);
   for (const s of sides)
     ring(metal, -1.36 + s * 0.089, 0.99, -0.527, 0.094, 0.012);
+  for (const s of sides)
+    sleeve(brass, -1.36 + s * 0.068, 0.99, -0.527, 0.037, 0.024, 0.047);
   // Feed flange and the two short tubes on the water side, TC-9.
   for (const dx of [-0.051, 0.051]) {
     sleeve(metal, -1.36 + dx, 0.99, -0.526, 0.104, 0.087, 0.024, "x", 32);
@@ -1607,27 +1632,35 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   pipe(
     hot,
     0.046,
-    [-1.76, 1.176, -0.339],
-    [-1.527, 1.195, -0.351],
-    [-1.209, 1.178, -0.349],
-    [-0.948, 1.16, -0.34],
+    [-1.76, 1.223, -0.519],
+    [-1.527, 1.238, -0.532],
+    [-1.209, 1.234, -0.516],
+    [-0.948, 1.222, -0.518],
   );
   for (let i = 0; i < 6; i++) {
     const x = -1.75 + i * 0.16;
-    box(hot, x, 1.062, -0.295, 0.141, 0.109, 0.026, 0.012);
-    sleeve(dark, x, 1.061, -0.277, 0.042, 0.031, 0.014, "z", 22);
+    box(hot, x, 1.332, -0.45, 0.141, 0.109, 0.026, 0.012);
+    sleeve(dark, x, 1.332, -0.432, 0.042, 0.031, 0.014, "z", 22);
     for (const sign of sides)
-      cyl(metal, x + sign * 0.055, 1.062, -0.315, 0.011, 0.022, "z", 6);
+      cyl(metal, x + sign * 0.055, 1.332, -0.47, 0.011, 0.022, "z", 6);
     pipe(
       hot,
       0.037,
-      [x, 1.061, -0.296],
-      [x, 1.078, -0.337],
-      [x, 1.114, -0.349],
-      [x, 1.163 + 0.016 * Math.sin(i * 0.7), -0.342],
+      [x, 1.332, -0.45],
+      [x, 1.322, -0.5],
+      [x, 1.285, -0.519],
+      [x, 1.223 + 0.014 * Math.sin(i * 0.7), -0.519],
     );
   }
-  sleeve(hot, -1.207, 1.151, -0.36, 0.076, 0.035, 0.041, "z", 8);
+  pipe(
+    hot,
+    0.046,
+    [-1.207, 1.234, -0.516],
+    [-1.207, 1.226, -0.418],
+    [-1.207, 1.192, -0.382],
+    [-1.207, 1.154, -0.382],
+  );
+  sleeve(hot, -1.207, 1.161, -0.382, 0.072, 0.035, 0.032, "y", 8);
   mark("elbow", 0.783, -0.051, 0.086);
   sleeve(hot, -1.016, 0.99, -0.527, 0.114, 0.062, 0.039);
   flange(-0.992, 0.99, -0.527, 0.094, 4, 0.011);
@@ -1659,7 +1692,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   cyl(dark, -1.423, 0.861, -0.386, 0.046, 0.025, "x", 28);
   box(dark, -1.477, 0.907, -0.44, 0.024, 0.122, 0.103, 0.006);
   mark("actuator", -0.292, -0.374, 0.239, "both", undefined, "pushrod");
-  cyl(bright, -1.302, 0.861, -0.386, 0.009, 0.228, "x", 18);
+  cyl(bright, -1.329, 0.861, -0.386, 0.009, 0.283, "x", 18);
   cyl(metal, -1.241, 0.861, -0.386, 0.016, 0.033, "x", 6);
   box(metal, -1.199, 0.862, -0.386, 0.056, 0.029, 0.022, 0.007);
   sleeve(dark, -1.2, 0.861, -0.378, 0.018, 0.008, 0.017, "z", 20);
@@ -1669,9 +1702,10 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     rubber,
     0.009,
     [-1.596, 0.861, -0.386],
-    [-1.652, 0.878, -0.39],
-    [-1.636, 1.019, -0.415],
-    [-1.562, 1.112, -0.432],
+    [-1.727, 0.872, -0.406],
+    [-1.769, 1.052, -0.421],
+    [-1.693, 1.113, -0.428],
+    [-1.555, 1.124, -0.418],
   );
   crimp(signal, 0.058, 0.01);
   crimp(signal, 0.947, 0.01);
@@ -1683,10 +1717,10 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     dark,
     0.011,
     [-1.199, 0.966, -0.426],
-    [-1.151, 0.969, -0.457],
-    [-1.097, 0.964, -0.468],
+    [-1.151, 0.956, -0.414],
+    [-1.097, 0.946, -0.417],
   );
-  cyl(hot, -1.092, 0.965, -0.468, 0.035, 0.015, "x", 24);
+  cyl(hot, -1.092, 0.946, -0.417, 0.026, 0.015, "x", 24);
   mark("shield", 0.193, 0.664, -0.142);
   // Formed partial shields leave the exhaust and oil paths visible.
   const skin = new T.CylinderGeometry(
@@ -1726,10 +1760,14 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     dark,
     0.052,
     [-1.513, 1.137, -0.358],
-    [-1.57, 1.245, -0.317],
-    [-1.826, 1.248, -0.285],
-    [-1.852, 1.202, -0.19],
+    [-1.56, 1.164, -0.262],
+    [-1.773, 1.169, -0.248],
+    [-1.836, 1.163, -0.181],
+    [-1.836, 1.163, -0.112],
   );
+  sleeve(dark, -1.836, 1.163, -0.105, 0.055, 0.043, 0.055, "z", 32);
+  ring(metal, -1.836, 1.163, -0.113, 0.056, 0.004, "z");
+  cyl(trim, -1.836, 1.163, -0.132, 0.044, 0.005, "z", 32);
   for (const z of [-0.352, -0.318])
     ring(bright, -1.513, 1.137, z, 0.053, 0.005, "z");
   mark("water", 0, 0.322, -0.302);
@@ -1780,6 +1818,17 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   crimp(drain, 0.923, 0.026);
   sleeve(metal, -1.282, 0.594, -0.236, 0.046, 0.021, 0.025, "z", 26);
   finish("turbo", -0.11, 0.81, -0.941);
+  // Body fitting is a piecewise deformation for the vehicle overview.
+  // Preserve the original rigid drawing for the engine, service and ontology
+  // views. Fitting the shaft changes its centreline and makes it orbit.
+  const turboTracks = assemblies.get("turbo")!.tracks;
+  for (const track of turboTracks.slice()) {
+    track.view = "detail";
+    const mesh = track.mesh.clone();
+    mesh.geometry = track.mesh.geometry.clone();
+    mesh.material = hardware();
+    turboTracks.push({ ...track, mesh, view: "truck" });
+  }
   mark("down", -0.59, 0.18);
   pipe(
     dark,

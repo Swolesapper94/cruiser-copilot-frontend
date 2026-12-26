@@ -187,3 +187,67 @@ test("Open in 3D follows the camshaft to the timing pulley without resetting the
   await expect(layer).toHaveAttribute("data-route", "valves");
   await expect(scrub).toHaveValue("2.75");
 });
+
+test("turbo load and failure training keep the crank, linked checks and garage independent", async ({
+  page,
+}) => {
+  test.setTimeout(255000);
+  const issues: string[] = [];
+  page.on("pageerror", (e) => issues.push(e.message));
+  page.on("request", (r) => {
+    if (r.method() === "POST" && /api\/(sessions|garage)/.test(r.url()))
+      issues.push("Unexpected write");
+  });
+  page.on("console", (m) => {
+    if (/Shader Error|VALIDATE_STATUS/.test(m.text())) issues.push(m.text());
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?assembly=turbo&trace=boost");
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const btn = (name: string) => map.getByRole("button", { name, exact: true });
+  const choose = map.getByLabel("Simulated fault");
+  const mode = map.getByLabel("Operating mode");
+  const crank = map.getByLabel("Mechanism position");
+  const layer = map.locator("canvas[data-route]");
+  await expect(layer).toHaveAttribute("data-route", "boost", {
+    timeout: 90000,
+  });
+  await expect(map.getByLabel("Assembly separation")).toHaveValue("0");
+  await btn("High").click();
+  await expect(map.getByText("Bypass open")).toBeVisible();
+  await btn("Light").click();
+  await expect(map.getByText("Gate closed")).toBeVisible();
+  await choose.selectOption("boost-control");
+  await expect(map.getByText("Gate stuck open", { exact: true })).toBeVisible();
+  await btn("Fault & tests").click();
+  const dialog = page.getByRole("dialog", { name: "Component ontology" });
+  await expect(dialog.getByText("Wastegate actuator travel")).toBeVisible();
+  await btn("Close ontology").click();
+  await choose.selectOption("rotor-contact");
+  await crank.fill("2.5");
+  await expect(map.getByText("Shaft stopped")).toBeVisible();
+  await mode.selectOption("running");
+  await expect(crank).toHaveValue("2.5");
+  await expect(choose).toHaveValue("rotor-contact");
+  await choose.selectOption("drag");
+  await map.getByLabel("Affected cylinder").selectOption("4");
+  await expect(map.locator("[data-stroke]").nth(3)).toContainText("Miss");
+  await expect(map.locator("[data-missed=true]")).toHaveCount(1);
+  await btn("Inspect injector 4").click();
+  await expect(map.getByText("No. 4 · Stuck closed")).toBeVisible();
+  await btn("Fault & tests").click();
+  await dialog.getByRole("button", { name: /Needle free return/ }).click();
+  await expect(dialog.getByText(/gravity return/i)).toBeVisible();
+  await btn("Close ontology").click();
+  await btn("Restore healthy engine").click();
+  await expect(map.getByText("No. 4 · Main lift")).toBeVisible();
+  await btn("View running engine").click();
+  await expect(crank).toHaveValue("1.025");
+  await expect(map.locator("[data-stroke]").nth(3)).toContainText("Power");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  expect(issues).toEqual([]);
+});

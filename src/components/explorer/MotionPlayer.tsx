@@ -1,7 +1,9 @@
 "use client";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useMemo, useEffect, useRef, useState, type RefObject } from "react";
 import {
   ChevronRight,
+  Network,
+  RotateCcw,
   Layers,
   Settings2,
   Pause,
@@ -19,13 +21,19 @@ import {
   degrees,
   firing,
   injection,
-  turboAt,
+  operatingPoint,
+  simulations,
 } from "./engineCycle";
 import { engineModes, timeline, pathPainter, type Route } from "./motion";
 import { useReducedMotion } from "./useReducedMotion";
 import s from "./motion.module.css";
 
+import { Orbit } from "./Ontology";
+import type { Profile, FuelBook } from "./fuelBook";
+const loads = [0.26, 0.65, 1];
 type Props = {
+  profile: Profile;
+  book?: FuelBook;
   choices: Route[];
   route?: Route;
   setRoute: (id: string) => void;
@@ -60,6 +68,8 @@ export function MotionPlayer(props: Props) {
 function Panel({
   route,
   choices,
+  profile,
+  book,
   setRoute,
   engineRef,
   inspect,
@@ -75,6 +85,17 @@ function Panel({
   const [speed, rate] = useState(1);
   const cycle = coupled(route.id);
   const [nozzle, setNozzle] = useState(0);
+  const [fault, setFault] = useState("");
+  const [load, setLoad] = useState(loads[1]);
+  const [cylinder, setCylinder] = useState(1);
+  const [diagnosing, setDiagnosing] = useState(false);
+  const example = simulations.find((s) => s.mode === fault);
+  const point = useMemo(
+    () => operatingPoint(load, fault, cylinder),
+    [load, fault, cylinder],
+  );
+  const travel = useRef({ point, offset: 0 });
+  const gauges = useRef<HTMLDivElement>(null);
   const channels = timeline(route);
   const steps = cycle
     ? firing.map((n, i) => {
@@ -99,6 +120,21 @@ function Panel({
   useEffect(() => {
     if (busy || !engineRef.current) return;
     const engine = engineRef.current;
+    // Changing the example or load must not teleport the shaft mid-turn.
+    const prior = travel.current;
+    if (prior.point !== point) {
+      const t = time.current;
+      travel.current = {
+        point,
+        offset: prior.offset + prior.point.at(t).angle - point.at(t).angle,
+      };
+    }
+    function operate(play: boolean) {
+      const t = time.current;
+      const state = point.at(t);
+      state.angle += travel.current.offset;
+      engine!.operate(t, play, nozzle, state);
+    }
     const canvas = document.createElement("canvas");
     canvas.style.cssText =
       "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
@@ -138,7 +174,11 @@ function Panel({
         tiles.forEach(({ tile, value }, i) => {
           const a = cycleAt(at, i + 1);
           const index = Math.floor(a / 180);
-          const stroke = ["Power", "Exhaust", "Intake", "Compress"][index];
+          const missed = point.miss === i + 1 && index === 0;
+          const stroke = missed
+            ? "Miss"
+            : ["Power", "Exhaust", "Intake", "Compress"][index];
+          tile.dataset.missed = String(missed);
           if (value.textContent !== stroke) {
             value.textContent = stroke;
             tile.dataset.stroke = String(index);
@@ -147,28 +187,50 @@ function Panel({
         });
       if (reading.current) {
         const n = nozzle || firing[Math.round(at) % 6];
-        const inj = injection(at, n);
-        const turbo = turboAt(time.current);
+        const inj = injection(at, n, point.miss);
+        const turbo = point.at(time.current);
+        if (gauges.current) {
+          const values = [turbo.speed, turbo.boost, turbo.bypass];
+          for (let i = 0; i < 3; i++) {
+            const meter = gauges.current.children[i] as HTMLElement;
+            meter.style.setProperty(
+              "--gauge",
+              Math.min(100, values[i] * 100) + "%",
+            );
+          }
+        }
         const info =
           route.id === "needle"
             ? "No. " +
               n +
               " · " +
-              (inj.second > 0
-                ? "Main lift"
-                : inj.lift > 0
-                  ? "Pre-lift"
-                  : "Seated")
+              (point.miss === n
+                ? "Stuck closed"
+                : inj.second > 0
+                  ? "Main lift"
+                  : inj.lift > 0
+                    ? "Pre-lift"
+                    : "Seated")
             : route.id === "boost"
-              ? (turbo.gate > 0.02 ? "Bypass open" : "Gate closed") +
-                " · " +
-                (turbo.flow > 0.66 ? "High" : "Light") +
-                " load"
+              ? turbo.speed === 0
+                ? "Shaft stopped"
+                : turbo.bypass === 1
+                  ? "Gate stuck open"
+                  : turbo.bypass > 0.01
+                    ? "Bypass open"
+                    : "Gate closed"
               : "Cam " + Math.floor((at * degrees) / 2) + "°";
         if (info !== reading.current.textContent)
           reading.current.textContent = info;
       }
-      painter?.draw((at * count) / total);
+      if (painter) {
+        const frame = point.at(time.current);
+        painter.draw((at * count) / total, {
+          stopped: frame.speed === 0,
+          gateOpen: frame.bypass > 0.01,
+          needleClosed: point.miss === (nozzle || firing[Math.round(at) % 6]),
+        });
+      }
     }
     function tick(now: number) {
       if (
@@ -176,8 +238,17 @@ function Panel({
         !document.hidden &&
         !document.querySelector("dialog[open]")
       ) {
-        time.current += (speed * Math.min(120, now - previous)) / 1450;
-        engine.operate(time.current, true, nozzle);
+        // Slow briefly across the missing torque impulse, keeping every
+        // mechanically connected part on the same crank clock.
+        const missedAngle = point.miss
+          ? cycleAt(time.current, point.miss)
+          : 180;
+        const coast =
+          missedAngle < 180
+            ? 1 - 0.29 * Math.sin((missedAngle * Math.PI) / 180) ** 2
+            : 1;
+        time.current += (speed * coast * Math.min(120, now - previous)) / 1450;
+        operate(true);
       }
       previous = now;
       frame = requestAnimationFrame(tick);
@@ -198,10 +269,10 @@ function Panel({
     );
     if (together) canvas.parentElement?.append(strip);
     refresh.current = () => {
-      engine.operate(time.current, false, nozzle);
+      operate(false);
       paint();
     };
-    engine.operate(time.current, playing, nozzle);
+    operate(playing);
     if (playing) frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
@@ -221,6 +292,7 @@ function Panel({
     together,
     count,
     nozzle,
+    point,
     inspect,
   ]);
   function seek(at: number) {
@@ -229,180 +301,309 @@ function Panel({
     time.current = base + (at < 0 ? total - 1 : at % total);
     refresh.current();
   }
+  function stopInjector(n: number) {
+    setNozzle(n);
+    setCylinder(n);
+    seek(firing.indexOf(n) + 3 / degrees);
+  }
+  function changeFault(id: string) {
+    setFault(id);
+    if (id === "drag") stopInjector(nozzle || firing[selected]);
+    if (id && !exposed) toggle();
+  }
+  function inspectExample(key: string) {
+    play(false);
+    if (key.startsWith("injectors.") && point.miss) setNozzle(point.miss);
+    inspect(key);
+  }
   return (
-    <section className={s.panel} aria-label="Operation trace">
-      <div className={s.top}>
-        <Settings2 size={15} />
-        {cycle ? "1HD-T · Four-stroke cycle" : "Mechanism"}
-        <button
-          title="Close animation"
-          aria-label="Close trace"
-          onClick={() => setRoute("")}
-        >
-          <X size={15} />
-        </button>
-      </div>
-      <select
-        aria-label="Operating mode"
-        value={together ? "running" : route.id}
-        onChange={(e) => setRoute(e.target.value)}
-      >
-        {cycle && <option value="running">Running engine</option>}
-        {(cycle
-          ? [...engineModes, ...choices.filter((r) => !coupled(r.id))]
-          : choices
-        ).map((r) => (
-          <option key={r.id} value={r.id}>
-            {r.name}
-          </option>
-        ))}
-      </select>
-      <div className={s.row}>
-        <button aria-label="Previous stage" onClick={() => seek(selected - 1)}>
-          <StepBack size={15} />
-        </button>
-        <button
-          className={s.play}
-          aria-label={playing ? "Pause operation" : "Play operation"}
-          onClick={() => play(!playing)}
-        >
-          {playing ? <Pause size={16} /> : <Play size={16} />}
-        </button>
-        <button aria-label="Next stage" onClick={() => seek(selected + 1)}>
-          <StepForward size={15} />
-        </button>
-        <button
-          aria-label="Operation speed"
-          onClick={() => rate(speed === 2 ? 0.5 : speed * 2)}
-        >
-          {speed}×
-        </button>
-        <small>
-          <span ref={readout} />
-        </small>
-      </div>
-      <input
-        className={s.scrub}
-        ref={slider}
-        type="range"
-        min={0}
-        max={total - 0.001}
-        defaultValue={0}
-        step={0.001}
-        aria-label="Mechanism position"
-        onChange={(e) => seek(e.target.valueAsNumber)}
-      />
-      {cycle && (
-        <div className={s.reading}>
-          <small>Firing order</small>
-          <span ref={reading} />
+    <>
+      <section className={s.panel} aria-label="Operation trace">
+        <div className={s.top}>
+          <Settings2 size={15} />
+          {cycle ? "1HD-T · Four-stroke cycle" : "Mechanism"}
+          <button
+            title="Close animation"
+            aria-label="Close trace"
+            onClick={() => setRoute("")}
+          >
+            <X size={15} />
+          </button>
         </div>
-      )}
-      <div className={s.steps} role="group" aria-label="Operation stages">
-        {steps.map((stage, i) => (
+        <select
+          aria-label="Operating mode"
+          value={together ? "running" : route.id}
+          onChange={(e) => setRoute(e.target.value)}
+        >
+          {cycle && <option value="running">Running engine</option>}
+          {(cycle
+            ? [...engineModes, ...choices.filter((r) => !coupled(r.id))]
+            : choices
+          ).map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.name}
+            </option>
+          ))}
+        </select>
+        <div className={s.row}>
           <button
-            key={i}
-            aria-label={
-              "Stage " +
-              (i + 1) +
-              " · " +
-              stage.map((id) => destination(id).name).join(" and ")
-            }
-            aria-pressed={i === selected}
-            data-past={i < selected}
-            onClick={() => seek(i)}
+            aria-label="Previous stage"
+            onClick={() => seek(selected - 1)}
           >
-            {cycle ? firing[i] : i + 1}
+            <StepBack size={15} />
           </button>
-        ))}
-      </div>
-      {route.id === "needle" && (
-        <>
-          <select
-            aria-label="Injector cylinder"
-            value={nozzle}
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              setNozzle(n);
-              if (n) seek(firing.indexOf(n));
-            }}
+          <button
+            className={s.play}
+            aria-label={playing ? "Pause operation" : "Play operation"}
+            onClick={() => play(!playing)}
           >
-            <option value="0">Follow all six injectors</option>
-            {[1, 2, 3, 4, 5, 6].map((n) => (
-              <option key={n} value={n}>
-                Injector {n}
-              </option>
-            ))}
-          </select>
-          <div className={s.tools}>
-            {[
-              ["Pre-lift", -6],
-              ["Main lift", 3],
-              ["Reseat", 20],
-            ].map(([label, a]) => (
-              <button
-                key={label}
-                onClick={() =>
-                  seek(
-                    ((nozzle
-                      ? firing.indexOf(nozzle)
-                      : Math.round(time.current)) +
-                      Number(a) / degrees +
-                      6) %
-                      6,
-                  )
-                }
-              >
-                {label}
-              </button>
-            ))}
+            {playing ? <Pause size={16} /> : <Play size={16} />}
+          </button>
+          <button aria-label="Next stage" onClick={() => seek(selected + 1)}>
+            <StepForward size={15} />
+          </button>
+          <button
+            aria-label="Operation speed"
+            onClick={() => rate(speed === 2 ? 0.5 : speed * 2)}
+          >
+            {speed}×
+          </button>
+          <small>
+            <span ref={readout} />
+          </small>
+        </div>
+        <input
+          className={s.scrub}
+          ref={slider}
+          type="range"
+          min={0}
+          max={total - 0.001}
+          defaultValue={0}
+          step={0.001}
+          aria-label="Mechanism position"
+          onChange={(e) => seek(e.target.valueAsNumber)}
+        />
+        {cycle && (
+          <div className={s.reading}>
+            <small>Firing order</small>
+            <span ref={reading} />
           </div>
-        </>
-      )}
-      <div className={s.part}>
-        {steps[selected].map((key) => (
-          <button
-            key={key}
-            onClick={() => {
-              play(false);
-              inspect(key);
-            }}
-            title="Select part for ontology"
-          >
-            <span>{destination(key).name}</span>
-            <ChevronRight size={15} />
+        )}
+        <div className={s.steps} role="group" aria-label="Operation stages">
+          {steps.map((stage, i) => (
+            <button
+              key={i}
+              aria-label={
+                "Stage " +
+                (i + 1) +
+                " · " +
+                stage.map((id) => destination(id).name).join(" and ")
+              }
+              aria-pressed={i === selected}
+              data-miss={cycle && point.miss === firing[i]}
+              data-past={i < selected}
+              onClick={() => seek(i)}
+            >
+              {cycle ? firing[i] : i + 1}
+            </button>
+          ))}
+        </div>
+        {route.id === "needle" && (
+          <>
+            <select
+              aria-label="Injector cylinder"
+              value={nozzle}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                setNozzle(n);
+                if (n) seek(firing.indexOf(n));
+              }}
+            >
+              <option value="0">Follow all six injectors</option>
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <option key={n} value={n}>
+                  Injector {n}
+                </option>
+              ))}
+            </select>
+            <div className={s.tools}>
+              {[
+                ["Pre-lift", -6],
+                ["Main lift", 3],
+                ["Reseat", 20],
+              ].map(([label, a]) => (
+                <button
+                  key={label}
+                  onClick={() =>
+                    seek(
+                      ((nozzle
+                        ? firing.indexOf(nozzle)
+                        : Math.round(time.current)) +
+                        Number(a) / degrees +
+                        6) %
+                        6,
+                    )
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {cycle && (
+          <div className={s.bench} aria-label="Engine simulation" role="group">
+            <div
+              className={s.loads}
+              role="group"
+              aria-label="Simulated engine load"
+            >
+              <small>Load</small>
+              {(["Light", "Cruise", "High"] as const).map((label, i) => (
+                <button
+                  key={label}
+                  aria-pressed={load === loads[i]}
+                  onClick={() => setLoad(loads[i])}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div
+              className={s.gauges}
+              ref={gauges}
+              aria-label="Relative turbo response"
+            >
+              {["Shaft speed", "Boost", "Bypass"].map((label) => (
+                <span key={label}>
+                  {label}
+                  <i />
+                </span>
+              ))}
+            </div>
+            <div className={s.sim}>
+              <select
+                aria-label="Simulated fault"
+                value={fault}
+                onChange={(e) => changeFault(e.target.value)}
+              >
+                <option value="">Simulate a fault…</option>
+                {simulations.map((item) => (
+                  <option key={item.mode} value={item.mode}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+              {example?.perCylinder && (
+                <select
+                  aria-label="Affected cylinder"
+                  value={cylinder}
+                  onChange={(e) => stopInjector(Number(e.target.value))}
+                >
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <option value={n} key={n}>
+                      No. {n}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+            {example && (
+              <>
+                <p role="status">
+                  {example.perCylinder
+                    ? "No. " +
+                      cylinder +
+                      " gets a pressure pulse, but the needle stays seated. The crank carries the piston through a missed power stroke."
+                    : example.mode === "boost-control"
+                      ? "Exhaust bypasses the turbine even at light load. Both wheels slow and boost falls."
+                      : "Both wheels are stationary. The engine still pumps air, with no boost from the compressor."}
+                </p>
+                <div className={s.tools}>
+                  <button onClick={() => inspectExample(example.target)}>
+                    Inspect{" "}
+                    {example.perCylinder
+                      ? "injector " + cylinder
+                      : example.mode === "boost-control"
+                        ? "gate"
+                        : "shaft"}
+                  </button>
+                  <button
+                    onClick={() => {
+                      play(false);
+                      setDiagnosing(true);
+                    }}
+                  >
+                    <Network size={14} /> Fault &amp; tests
+                  </button>
+                </div>
+                <button className={s.restore} onClick={() => changeFault("")}>
+                  <RotateCcw size={13} /> Restore healthy engine
+                </button>
+              </>
+            )}
+          </div>
+        )}
+        <div className={s.part}>
+          {steps[selected].map((key) => (
+            <button
+              key={key}
+              onClick={() => {
+                play(false);
+                inspect(key);
+              }}
+              title="Select part for ontology"
+            >
+              <span>{destination(key).name}</span>
+              <ChevronRight size={15} />
+            </button>
+          ))}
+        </div>
+        <div className={s.tools}>
+          <button aria-pressed={exposed} onClick={toggle}>
+            <Layers size={14} />
+            {exposed ? "Show housings" : "Expose drive"}
           </button>
-        ))}
-      </div>
-      <div className={s.tools}>
-        <button aria-pressed={exposed} onClick={toggle}>
-          <Layers size={14} />
-          {exposed ? "Show housings" : "Expose drive"}
-        </button>
-        {canTrace && (
-          <button aria-pressed={trace} onClick={() => showTrace((v) => !v)}>
-            <RouteIcon size={14} />
-            {trace ? "Hide trace" : "Show trace"}
+          {canTrace && (
+            <button aria-pressed={trace} onClick={() => showTrace((v) => !v)}>
+              <RouteIcon size={14} />
+              {trace ? "Hide trace" : "Show trace"}
+            </button>
+          )}
+        </div>
+        {cycle && !together && (
+          <button className={s.back} onClick={() => setRoute("running")}>
+            View running engine <ChevronRight size={15} />
           </button>
         )}
-      </div>
-      {cycle && !together && (
-        <button className={s.back} onClick={() => setRoute("running")}>
-          View running engine <ChevronRight size={15} />
-        </button>
+        <p>
+          {together
+            ? "Amber shows combustion. Orange marks exhaust and blue shows intake air at the turbo. Select hardware to inspect it at this crank angle."
+            : route.detail}
+        </p>
+        <small>
+          {route.sources[0].manual} ·{" "}
+          {together
+            ? "EM · FU · TC"
+            : route.sources.map((s) => s.printedPage).join(" / ")}{" "}
+          ·{" "}
+          {cycle
+            ? "Illustrative timing and relative gauges"
+            : "Illustrative motion"}
+        </small>
+      </section>
+      {diagnosing && example && (
+        <Orbit
+          engineRef={engineRef}
+          modelState=""
+          root={example.target}
+          profile={profile}
+          book={book}
+          testKey={"fault:" + example.mode}
+          close={() => setDiagnosing(false)}
+          follow={inspectExample}
+        />
       )}
-      <p>
-        {together
-          ? "Amber marks the power stroke. Select moving hardware to inspect it at this crank angle. Turbo speed varies with simulated load. Pipe bends and timing are illustrative."
-          : route.detail}
-      </p>
-      <small>
-        {route.sources[0].manual} ·{" "}
-        {together
-          ? "EM · FU · TC"
-          : route.sources.map((s) => s.printedPage).join(" / ")}{" "}
-        · Illustrative motion
-      </small>
-    </section>
+    </>
   );
 }

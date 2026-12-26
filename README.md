@@ -54,10 +54,20 @@ The player supports pause, scrub, restart, speed changes and reduced motion.
 - `engineCycle.ts` derives crank, cam and distributor angles from the public
   cycle and firing order. `engineStage.ts` aligns the original part geometry
   and uses six instances of the same injector. The two wheels share a turbo
-  shaft with its own illustrative load sweep. The cylinder strip shows ideal
+  shaft driven by exhaust pulses and regulated by a pressure-actuated bypass. The cylinder strip shows ideal
   180° strokes. Actual valve motion overlaps at gas exchange. Lobe shape,
   injection windows, needle lift, spray and pipe bends are illustrative.
   The drawing makes no cylinder assignment for the lettered pump outlets.
+- In [Turbine & compressor](https://cruiser-copilot.vercel.app/?assembly=turbo&trace=boost),
+  compare **Light**, **Cruise** and **High**. Each setting shows a settled
+  operating point. The bars show relative shaft speed, boost and bypass.
+  The model uses illustrative inertia, pressure response and wastegate travel.
+  These values cannot be used to set boost or diagnose the actual truck.
+- **Simulate a fault** offers a jammed injector on any cylinder, an open
+  wastegate or a seized turbo shaft. A closed needle still receives a pressure
+  pulse. The chamber misses its burn and the subsequent exhaust pulse weakens.
+  **Fault & tests** opens the existing checks and alternatives. **Restore healthy
+  engine** compares at the same crank angle. Simulation never records evidence.
 - Open `/?assembly=bottom&trace=cycle` for the 720° crank cycle. The order
   comes from the backend. Each button jumps to a cylinder's firing TDC.
   The crank throws drive the pins and rods through the full stroke.

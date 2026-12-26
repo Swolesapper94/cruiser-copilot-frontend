@@ -84,14 +84,31 @@ export function pathPainter(canvas: HTMLCanvasElement, route: Route) {
     ctx.lineWidth = width;
     ctx.stroke();
   }
-  function draw(time: number) {
+  function draw(
+    time: number,
+    state?: { stopped: boolean; gateOpen: boolean; needleClosed: boolean },
+  ) {
     ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
     if (keys.some((k) => !coords.has(k))) return;
     const step = Math.floor(time),
       progress = time - step;
     const drawn = new Set<string>();
     const heads: Point[] = [];
+    const enabled = new Set<string>();
     for (const { from, to, i } of edges) {
+      if (state) {
+        // The dashed overlay must agree with the moving hardware.
+        if (state.needleClosed && route.id === "needle" && i >= 2) continue;
+        if (route.id === "boost") {
+          const exhaust = from === "turbo.manifold";
+          const bypass =
+            from === "turbo.gate" ||
+            (from === "turbo.turbine" && to === "turbo.gate");
+          if (bypass ? !state.gateOpen : !exhaust && state.stopped) continue;
+        }
+      }
+      enabled.add(from);
+      enabled.add(to);
       if (drawn.has(from + to)) continue;
       drawn.add(from + to);
       const a = coords.get(from)!,
@@ -138,6 +155,7 @@ export function pathPainter(canvas: HTMLCanvasElement, route: Route) {
     }
     for (const [i, stage] of stages.entries())
       for (const id of stage) {
+        if (!enabled.has(id)) continue;
         const p = coords.get(id)!;
         if (step === i) dot(p, 13 + progress * 6, "#fcb95648", "#e97a1a", 2);
         dot(p, i === step ? 6 : 4, i === step ? "#ed7711" : ink, "#ffffff", 2);

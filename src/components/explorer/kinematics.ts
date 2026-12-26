@@ -5,6 +5,8 @@ import {
   valveLift,
   pumpAngle,
   turboAt,
+  type EngineFrame,
+  combustion,
   injection,
   beltPoint,
   centres,
@@ -48,7 +50,6 @@ const covers: Record<string, string[]> = {
     "oilGear",
   ],
   turbo: [
-    "centre",
     "oil",
     "water",
     "shield",
@@ -171,7 +172,12 @@ export function mechanism(route: Route, meshes: Mesh[]) {
       mesh.position.x += x * c + y * s;
       mesh.position.y += y * c - x * s;
     }
-    function pose(t: number, lifts: number[], nozzle: number) {
+    function pose(
+      t: number,
+      lifts: number[],
+      nozzle: number,
+      frame: EngineFrame,
+    ) {
       reset();
       const angle = t * turn * 0.56;
       const p = mesh.position;
@@ -190,9 +196,9 @@ export function mechanism(route: Route, meshes: Mesh[]) {
           } else {
             p.y += next.p - start.p;
             if (light && tint) {
-              const since = ((t % 6) - hot + 6) % 6;
-              light.r += 0.53 * (1 - smooth(0, 1.5, since));
-              light.g += 0.145 * (1 - smooth(0, 1.5, since));
+              const heat = combustion(t, station, frame.miss);
+              light.r += 0.51 * heat;
+              light.g += 0.128 * heat;
             }
           }
           break;
@@ -260,7 +266,7 @@ export function mechanism(route: Route, meshes: Mesh[]) {
           break;
         }
         case "injectors": {
-          const pulse = injection(t, userData.cylinder || nozzle);
+          const pulse = injection(t, userData.cylinder || nozzle, frame.miss);
           if (name === "needle" || name === "pin") p.x += pulse.lift;
           if (name === "spring") compress(-0.039, pulse.lift, 0.546);
           if (drive === "pressurePin") p.x += pulse.second;
@@ -268,12 +274,17 @@ export function mechanism(route: Route, meshes: Mesh[]) {
           break;
         }
         case "turbo": {
-          const turbo = turboAt(t);
+          const turbo = frame;
           if (name === "rotor") spin(turbo.angle, 0.99, -0.527);
           if (name === "gate") spinZ(turbo.gate, -1.199, 0.963);
           if (drive === "pushrod") {
-            p.x += 0.102 * Math.sin(turbo.gate);
-            p.y += 0.102 * (1 - Math.cos(turbo.gate));
+            // Keep the clevis on the lever pin and the inner end in the
+            // diaphragm guide throughout the arc.
+            const dx = 0.102 * Math.sin(turbo.gate),
+              dy = 0.102 * (1 - Math.cos(turbo.gate));
+            spinZ(Math.atan2(dy, 0.224 + dx), -1.199, 0.861);
+            p.x += dx;
+            p.y += dy;
           }
           break;
         }
@@ -414,11 +425,11 @@ export function mechanism(route: Route, meshes: Mesh[]) {
   });
   const lifts: number[] = [];
   return {
-    set(t: number, nozzle = 1) {
+    set(t: number, nozzle = 1, frame = turboAt(t)) {
       if (route.assembly === "valvetrain")
         for (let i = 0; i < 12; i++)
           lifts[i] = valveLift(t, 1 + Math.floor(i / 2), i % 2 === 0);
-      for (const p of poses) p.pose(t, lifts, nozzle);
+      for (const p of poses) p.pose(t, lifts, nozzle, frame);
     },
     reset() {
       for (const p of poses) p.reset();
