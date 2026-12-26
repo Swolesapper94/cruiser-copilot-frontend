@@ -1,0 +1,238 @@
+import { test, expect, type Page } from "@playwright/test";
+
+async function bench(page: Page, url: string) {
+  test.setTimeout(240_000);
+  const issues: string[] = [];
+  page.on("pageerror", (e) => issues.push(e.message));
+  page.on("request", (r) => {
+    if (r.method() !== "GET" && /api\/(sessions|garage)/.test(r.url()))
+      issues.push("Unexpected write");
+  });
+  page.on("console", (m) => {
+    if (/Shader Error|VALIDATE_STATUS/.test(m.text())) issues.push(m.text());
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?" + url);
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const btn = (name: string) => map.getByRole("button", { name, exact: true });
+  const dialog = page.getByRole("dialog", { name: "Component ontology" });
+  const check = async () => {
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    expect(issues).toEqual([]);
+  };
+  return { map, btn, dialog, check };
+}
+
+test("blind practice can be solved from the engine traces without changing the truck", async ({
+  page,
+}) => {
+  const { map, btn, dialog, check } = await bench(
+    page,
+    "assembly=bottom&trace=running",
+  );
+  const layer = map.locator("canvas[data-route]");
+  await expect(layer).toHaveAttribute("data-route", "running", {
+    timeout: 90000,
+  });
+  await btn("Blind practice").click();
+  const scope = map.getByRole("group", { name: "Virtual instruments" });
+  const exercise = map.getByRole("group", { name: "Diagnostic practice" });
+  await expect(exercise).toContainText("Unknown fault");
+  await expect(map.getByLabel("Simulated fault")).toHaveCount(0);
+  await expect(map.getByLabel("Affected cylinder")).toHaveCount(0);
+  await expect(btn("Fault & tests")).toHaveCount(0);
+  await expect(btn("Check diagnosis")).toBeDisabled();
+  await scope.getByRole("button", { name: "Needle", exact: true }).click();
+  await btn("Inspect needle on cylinder 4").click();
+  await expect(layer).toHaveAttribute("data-route", "needle", {
+    timeout: 30000,
+  });
+  await expect(map.getByLabel("Mechanism position")).toHaveValue("1.025");
+  await expect(exercise).toContainText("Unknown fault");
+  await expect(
+    map.getByText(/Stuck closed|Gate stuck open|Shaft stopped/, {
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  await btn("Compression check").click();
+  await expect(
+    dialog.getByText("Compression as an alternative").first(),
+  ).toBeVisible();
+  await btn("Close ontology").click();
+  const mismatch = () =>
+    scope
+      .locator("button[aria-label^='Inspect needle'] svg:first-of-type")
+      .evaluateAll(
+        (rows) =>
+          rows.findIndex(
+            (r) =>
+              r.children[0]?.getAttribute("d") !==
+              r.children[1]?.getAttribute("d"),
+          ) + 1,
+      );
+  const missed = await mismatch();
+  const speed = await map
+    .getByLabel("Relative turbo response")
+    .locator("span")
+    .first()
+    .evaluate((n) =>
+      parseFloat((n as HTMLElement).style.getPropertyValue("--gauge")),
+    );
+  const fault = missed
+    ? "drag"
+    : speed === 0
+      ? "rotor-contact"
+      : "boost-control";
+  const guess = map.getByLabel("Your diagnosis");
+  await guess.selectOption(
+    fault === "boost-control" ? "rotor-contact" : "boost-control",
+  );
+  await btn("Check diagnosis").click();
+  await expect(exercise).toContainText("Try again");
+  await guess.selectOption(fault);
+  if (missed)
+    await map.getByLabel("Your cylinder").selectOption(String(missed));
+  await btn("Check diagnosis").click();
+  await expect(exercise).toContainText("Correct diagnosis");
+  await btn("Compare healthy").click();
+  await expect(map.getByLabel("Mechanism position")).toHaveValue("1.025");
+  expect(await mismatch()).toBe(0);
+  await btn("Show fault").click();
+  expect(await mismatch()).toBe(missed);
+  await btn("Fault & tests").click();
+  await expect(dialog).toBeVisible();
+  await btn("Close ontology").click();
+  await btn("Next case").click();
+  await expect(exercise).toContainText("Unknown fault");
+  await expect(guess).toHaveValue("");
+  await btn("Reveal").click();
+  await expect(exercise).toContainText("Answer revealed");
+  await btn("End practice").click();
+  await expect(map.getByLabel("Simulated fault")).toHaveValue("");
+  await check();
+});
+
+test("circuit path traces stop at a simulated break and link to the source parts", async ({
+  page,
+}) => {
+  const { btn, dialog, check } = await bench(
+    page,
+    "assembly=alternator&component=lamp",
+  );
+  await expect(btn("Wiring diagrams")).toBeEnabled({ timeout: 90000 });
+  await btn("Wiring diagrams").click();
+  const diagram = page.getByRole("dialog", { name: "Wiring diagrams" });
+  const branch = diagram.getByLabel("Wiring branch");
+  const field = diagram.getByRole("group", { name: "Documented circuit path" });
+  const pick = (key: string) =>
+    field
+      .locator('[data-model="' + key + '"]')
+      .locator("..")
+      .click();
+  await expect(branch).toHaveValue("lamp");
+  await expect(diagram.getByRole("link")).toHaveCount(0);
+  await expect(diagram).toContainText("CH-3");
+  await expect(field.locator("canvas")).toBeVisible();
+  await expect(field).toHaveAttribute("data-moving", "false");
+  await btn("Play circuit trace").click();
+  await expect(field).toHaveAttribute("data-moving", "true");
+  await btn("Pause circuit trace").click();
+  await pick("distribution.chg");
+  await btn("Simulate open").click();
+  await expect(field.locator("[data-beyond=true]")).toHaveCount(1);
+  await expect(diagram).toContainText("Downstream voltage is unknown");
+  await diagram.getByRole("button", { name: "View ontology" }).click();
+  await expect(dialog).toContainText("CHG");
+  await btn("Close ontology").click();
+  await btn("Restore path").click();
+  await expect(field.locator("[data-beyond=true]")).toHaveCount(0);
+  await branch.selectOption("fuel-cut");
+  await expect(diagram).toContainText("W/G 4");
+  await expect(field).toContainText("IG4 · 10");
+  await pick("pump.solenoid");
+  await expect(diagram).toContainText("F11 · 3 → 2");
+  expect(await diagram.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(
+    true,
+  );
+  await btn("Open in 3D").click();
+  await expect(diagram).toHaveCount(0);
+  await expect(page).toHaveURL(/assembly=pump.*component=solenoid/);
+  await check();
+});
+
+test("manual references use the owner endpoint, and diagrams never fetch the private PDFs", async ({
+  page,
+}) => {
+  await page.route("**/api/garage", (r) =>
+    r.fulfill({
+      json: {
+        signedIn: true,
+        history: [],
+        until: Date.now() + 600000,
+        version: "demo",
+        fleet: { active: "", trucks: [], cases: {} },
+      },
+    }),
+  );
+  await page.route("**/api/garage/library", (r) =>
+    r.fulfill({ json: { photos: { vehicle: "fixture" } } }),
+  );
+  const reads: string[] = [];
+  await page.route("**/api/garage/files/**", (r) => {
+    reads.push(r.request().url());
+    return r.abort();
+  });
+  const { btn, check } = await bench(
+    page,
+    "assembly=alternator&component=lamp",
+  );
+  await expect(btn("Wiring diagrams")).toBeEnabled({ timeout: 90000 });
+  await btn("Wiring diagrams").click();
+  const diagram = page.getByRole("dialog", { name: "Wiring diagrams" });
+  const branch = diagram.getByLabel("Wiring branch");
+  await expect(diagram.getByRole("link", { name: /CH-3/ })).toHaveAttribute(
+    "href",
+    "/api/garage/files/engine#page=301",
+  );
+  const ids = await branch
+    .locator("option")
+    .evaluateAll((o) => o.map((n) => (n as HTMLOptionElement).value));
+  expect(ids).toHaveLength(16);
+  for (const id of ids) {
+    await branch.selectOption(id);
+    await expect(diagram.locator("canvas")).toBeVisible();
+    expect(await diagram.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(
+      true,
+    );
+  }
+  await branch.selectOption("super-resistor");
+  await diagram
+    .locator('[data-model="preheat.resistor"]')
+    .locator("..")
+    .click();
+  await expect(
+    diagram.getByRole("heading", { name: "Glow plug resistor" }),
+  ).toBeVisible();
+  await expect(diagram.getByRole("link", { name: /ST-7/ })).toHaveAttribute(
+    "href",
+    "/api/garage/files/engine#page=275",
+  );
+  await branch.selectOption("fixed-control");
+  await expect(diagram).toContainText("IG1");
+  await expect(diagram.locator('[data-model="preheat.resistor"]')).toHaveCount(
+    0,
+  );
+  await branch.selectOption("fuel-cut");
+  await expect(diagram.getByRole("link", { name: /W\/G 4/ })).toHaveAttribute(
+    "href",
+    "/api/garage/files/chassis#page=1001",
+  );
+  await page.keyboard.press("Escape");
+  await expect(diagram).toHaveCount(0);
+  expect(reads).toEqual([]);
+  await check();
+});

@@ -293,7 +293,7 @@ export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
     group(
       "super",
       "Super Glow control",
-      "super sensor main sub feedback indicator connector",
+      "super sensor main sub resistor feedback indicator connector",
       "preheat.super",
     ),
     group(

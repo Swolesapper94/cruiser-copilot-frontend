@@ -325,3 +325,12 @@
 .strip > span[data-missed="true"]:after {
   background: #bf4830;
 }
+.answer {
+  display: block;
+  margin: 9px 0 3px;
+  color: #ffcc8b;
+}
+.tools button[aria-expanded="true"] {
+  border-color: #8ce1c2;
+  color: #b2f4df;
+}

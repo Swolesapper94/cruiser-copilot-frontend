@@ -79,17 +79,20 @@ export function exhaustPulse(t: number, n: number, miss = 0) {
     smooth(155, 193, a) * (1 - smooth(194, 348, a)) * (miss === n ? 0.08 : 1)
   );
 }
+export function turbinePulse(t: number, n: number, miss: number, load: number) {
+  return exhaustPulse(t, n, miss) * (0.17 + 0.83 * load);
+}
 export function operatingPoint(load = 0.65, fault = "", cylinder = 1) {
   const miss = fault === "drag" ? cylinder : 0;
   const stuck = fault === "boost-control",
     locked = fault === "rotor-contact";
   const samples = 60,
     count = samples * period;
-  const energy = Array.from(
-    { length: count },
-    (_, i) =>
-      firing.reduce((sum, n) => sum + exhaustPulse(i / samples, n, miss), 0) *
-      (0.17 + 0.83 * load),
+  const energy = Array.from({ length: count }, (_, i) =>
+    firing.reduce(
+      (sum, n) => sum + turbinePulse(i / samples, n, miss, load),
+      0,
+    ),
   );
   // Settle a periodic solution first. Interpolation and integrated shaft
   // travel make pause, backwards seeking and switching views reproducible.

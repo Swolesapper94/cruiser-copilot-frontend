@@ -1081,6 +1081,726 @@
         ]
       }
     ],
+    "circuits": [
+      {
+        "id": "lamp",
+        "name": "Charge warning lamp",
+        "scope": "HDJ80 · IC regulator",
+        "condition": "Key ON, engine stopped. The CHG fuse is between the warning lamp and L.",
+        "requires": [
+          "engine:0",
+          "charging:0"
+        ],
+        "steps": [
+          {
+            "target": "distribution.am2",
+            "label": "Switch feed",
+            "mark": "AM2"
+          },
+          {
+            "target": "startControl.run",
+            "label": "Ignition",
+            "mark": "IG2"
+          },
+          {
+            "target": "distribution.ign",
+            "label": "IGN fuse",
+            "mark": "7.5 A"
+          },
+          {
+            "target": "harness.lamp",
+            "label": "Warning lamp",
+            "mark": "Discharge"
+          },
+          {
+            "target": "distribution.chg",
+            "label": "CHG fuse",
+            "mark": "7.5 A"
+          },
+          {
+            "target": "alternator.lamp",
+            "label": "Alternator",
+            "mark": "L"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-2",
+            "pdfPage": 300
+          }
+        ]
+      },
+      {
+        "id": "sense",
+        "name": "Regulator sense",
+        "scope": "HDJ80 · IC regulator",
+        "condition": "Battery reference for the IC regulator. Follow S separately from the lamp and output leads.",
+        "requires": [
+          "engine:0",
+          "charging:0"
+        ],
+        "steps": [
+          {
+            "target": "battery.positive",
+            "label": "Battery",
+            "mark": "Positive"
+          },
+          {
+            "target": "distribution.am1",
+            "label": "AM1 links",
+            "mark": "1.25B · 50 A"
+          },
+          {
+            "target": "alternator.sense",
+            "label": "Sense input",
+            "mark": "S"
+          },
+          {
+            "target": "alternator.regulator",
+            "label": "IC regulator",
+            "mark": "S input"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          }
+        ]
+      },
+      {
+        "id": "run",
+        "name": "Regulator ignition",
+        "scope": "HDJ80 · IC regulator",
+        "condition": "Key ON. The switched supply and the battery sense input have different paths.",
+        "requires": [
+          "engine:0",
+          "charging:0"
+        ],
+        "steps": [
+          {
+            "target": "battery.positive",
+            "label": "Battery",
+            "mark": "Positive"
+          },
+          {
+            "target": "distribution.am1",
+            "label": "AM1 links",
+            "mark": "1.25B · 50 A"
+          },
+          {
+            "target": "distribution.am2",
+            "label": "Switch feed",
+            "mark": "AM2"
+          },
+          {
+            "target": "startControl.run",
+            "label": "Ignition",
+            "mark": "IG2"
+          },
+          {
+            "target": "distribution.ign",
+            "label": "IGN fuse",
+            "mark": "7.5 A"
+          },
+          {
+            "target": "alternator.ign",
+            "label": "Alternator",
+            "mark": "IG"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          }
+        ]
+      },
+      {
+        "id": "output",
+        "name": "Charging output",
+        "scope": "HDJ80 · IC regulator",
+        "condition": "Charging direction when the alternator is supplying the battery. B is a separate high-current lead.",
+        "requires": [
+          "engine:0",
+          "charging:0"
+        ],
+        "steps": [
+          {
+            "target": "alternator.output",
+            "label": "Output stud",
+            "mark": "B"
+          },
+          {
+            "target": "harness.charge",
+            "label": "Output lead",
+            "mark": "B lead"
+          },
+          {
+            "target": "distribution.main",
+            "label": "MAIN link",
+            "mark": "2.0L"
+          },
+          {
+            "target": "battery.positive",
+            "label": "Battery",
+            "mark": "Positive"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          }
+        ]
+      },
+      {
+        "id": "fuel-cut",
+        "name": "Fuel-cut solenoid",
+        "scope": "80 series · diesel · sheet 4",
+        "condition": "Ignition feed and engine-block return from the station-wagon drawing. Confirm F11 on the fitted loom.",
+        "requires": [
+          "engine:0",
+          "volts:0"
+        ],
+        "steps": [
+          {
+            "target": "startControl.run",
+            "label": "Ignition",
+            "mark": "I14 · 4 (IG2)"
+          },
+          {
+            "target": "distribution.ign",
+            "label": "IGN fuse",
+            "mark": "F26 · 7.5 A"
+          },
+          {
+            "target": "harness.stop",
+            "label": "Fuel-cut feed",
+            "mark": "IG4 · 10 (B-L)"
+          },
+          {
+            "target": "pump.solenoid",
+            "label": "Fuel cut",
+            "mark": "F11 · 3 → 2"
+          },
+          {
+            "target": "engine.block",
+            "label": "Block ground",
+            "mark": "EC · BR"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "WG-4",
+            "pdfPage": 1001
+          }
+        ]
+      },
+      {
+        "id": "auto",
+        "name": "Start request · automatic",
+        "scope": "HDJ80 · automatic",
+        "condition": "START position. This branch ends at the relay coil. The motor feed is separate.",
+        "requires": [
+          "engine:0",
+          "transmission:1",
+          "cranking:0,1"
+        ],
+        "steps": [
+          {
+            "target": "startControl.switch",
+            "label": "Starter switch",
+            "mark": "AM1"
+          },
+          {
+            "target": "startControl.start",
+            "label": "Start contacts",
+            "mark": "ST1"
+          },
+          {
+            "target": "startControl.neutral",
+            "label": "Neutral start",
+            "mark": "Interlock"
+          },
+          {
+            "target": "startControl.coil",
+            "label": "Relay coil",
+            "mark": "ST"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          }
+        ]
+      },
+      {
+        "id": "manual",
+        "name": "Start request · manual",
+        "scope": "HDJ80 · manual",
+        "condition": "START position. This branch ends at the relay coil. The motor feed is separate.",
+        "requires": [
+          "engine:0",
+          "transmission:0",
+          "cranking:0,1"
+        ],
+        "steps": [
+          {
+            "target": "startControl.switch",
+            "label": "Starter switch",
+            "mark": "AM1"
+          },
+          {
+            "target": "startControl.start",
+            "label": "Start contacts",
+            "mark": "ST1"
+          },
+          {
+            "target": "startControl.manual",
+            "label": "Manual branch",
+            "mark": "Direct on drawing"
+          },
+          {
+            "target": "startControl.coil",
+            "label": "Relay coil",
+            "mark": "ST"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          }
+        ]
+      },
+      {
+        "id": "relay",
+        "name": "Starter relay output",
+        "scope": "HDJ80 · without converter timer",
+        "condition": "Selected path with the relay contacts closed. Terminal 30 has a separate battery feed.",
+        "requires": [
+          "engine:0",
+          "cranking:0"
+        ],
+        "steps": [
+          {
+            "target": "battery.positive",
+            "label": "Battery",
+            "mark": "Positive"
+          },
+          {
+            "target": "distribution.main",
+            "label": "MAIN link",
+            "mark": "2.0L"
+          },
+          {
+            "target": "startControl.plug12",
+            "label": "Relay input",
+            "mark": "B"
+          },
+          {
+            "target": "startControl.contact",
+            "label": "Relay contacts",
+            "mark": "B → MG"
+          },
+          {
+            "target": "harness.trigger",
+            "label": "Trigger lead",
+            "mark": "MG → 50"
+          },
+          {
+            "target": "starter.s",
+            "label": "Starter switch",
+            "mark": "Terminal 50"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          }
+        ]
+      },
+      {
+        "id": "changeover",
+        "name": "Switchover relay output",
+        "scope": "HDJ80 · with converter timer",
+        "condition": "Selected path with the relay contacts closed. The relay supply uses the ST link. This is not the changeover sequence.",
+        "requires": [
+          "engine:0",
+          "cranking:1"
+        ],
+        "steps": [
+          {
+            "target": "changeover.second",
+            "label": "Second battery",
+            "mark": "1+ side"
+          },
+          {
+            "target": "changeover.stlink",
+            "label": "ST link",
+            "mark": "0.5 G"
+          },
+          {
+            "target": "startControl.plug24",
+            "label": "Relay input",
+            "mark": "B"
+          },
+          {
+            "target": "startControl.contact",
+            "label": "Relay contacts",
+            "mark": "B → MG"
+          },
+          {
+            "target": "harness.trigger",
+            "label": "Trigger lead",
+            "mark": "MG → 50"
+          },
+          {
+            "target": "starter.s",
+            "label": "Starter switch",
+            "mark": "Terminal 50"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          }
+        ]
+      },
+      {
+        "id": "timer",
+        "name": "Converter timer feed",
+        "scope": "HDJ80 · with converter timer",
+        "condition": "Key ON. Only the IG1 supply to the timer is shown. Never bridge the changeover circuit.",
+        "requires": [
+          "engine:0",
+          "cranking:1"
+        ],
+        "steps": [
+          {
+            "target": "startControl.run",
+            "label": "Ignition",
+            "mark": "IG1"
+          },
+          {
+            "target": "distribution.gauge",
+            "label": "GAUGE fuse",
+            "mark": "10 A"
+          },
+          {
+            "target": "changeover.socket",
+            "label": "Timer connector",
+            "mark": "2"
+          },
+          {
+            "target": "changeover.timer",
+            "label": "Converter timer",
+            "mark": "IG1 input"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          }
+        ]
+      },
+      {
+        "id": "super",
+        "name": "Super Glow · main feed",
+        "scope": "HDJ80 · Europe or Australia",
+        "condition": "No. 1 relay closed. This branch shows the main feed only. Lamp timing cannot establish rail voltage.",
+        "requires": [
+          "engine:0",
+          "preheattype:0"
+        ],
+        "steps": [
+          {
+            "target": "battery.positive",
+            "label": "Battery",
+            "mark": "Positive"
+          },
+          {
+            "target": "distribution.glow",
+            "label": "GLOW link",
+            "mark": "1.25B"
+          },
+          {
+            "target": "preheat.main",
+            "label": "No. 1 relay",
+            "mark": "B → G"
+          },
+          {
+            "target": "harness.glow",
+            "label": "Plug supply",
+            "mark": "G lead"
+          },
+          {
+            "target": "glow.rail",
+            "label": "Plug rail",
+            "mark": "Parallel feed"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-2",
+            "pdfPage": 270
+          }
+        ]
+      },
+      {
+        "id": "super-resistor",
+        "name": "Super Glow · resistor feed",
+        "scope": "HDJ80 · Europe or Australia",
+        "condition": "No. 2 relay closed. The resistor is in series with this feed. The No. 1 branch connects directly to the rail.",
+        "requires": [
+          "engine:0",
+          "preheattype:0"
+        ],
+        "steps": [
+          {
+            "target": "battery.positive",
+            "label": "Battery",
+            "mark": "Positive"
+          },
+          {
+            "target": "distribution.glow",
+            "label": "GLOW link",
+            "mark": "1.25B"
+          },
+          {
+            "target": "preheat.sub",
+            "label": "No. 2 relay",
+            "mark": "B → G"
+          },
+          {
+            "target": "preheat.resistor",
+            "label": "Glow resistor",
+            "mark": "Series"
+          },
+          {
+            "target": "harness.glow",
+            "label": "Plug supply",
+            "mark": "G lead"
+          },
+          {
+            "target": "glow.rail",
+            "label": "Plug rail",
+            "mark": "Parallel feed"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-2",
+            "pdfPage": 270
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-7",
+            "pdfPage": 275
+          }
+        ]
+      },
+      {
+        "id": "super-feedback",
+        "name": "Super Glow · rail feedback",
+        "scope": "HDJ80 · Europe or Australia",
+        "condition": "The protected branch connects the plug rail to timer terminal 6. The main feed reaches the rail separately.",
+        "requires": [
+          "engine:0",
+          "preheattype:0"
+        ],
+        "steps": [
+          {
+            "target": "glow.rail",
+            "label": "Plug rail",
+            "mark": "Feedback tap"
+          },
+          {
+            "target": "preheat.feedback",
+            "label": "GLOW PLUG link",
+            "mark": "0.3 P"
+          },
+          {
+            "target": "preheat.super",
+            "label": "Timer input",
+            "mark": "6"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-2",
+            "pdfPage": 270
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-5",
+            "pdfPage": 273
+          }
+        ]
+      },
+      {
+        "id": "super-control",
+        "name": "Super Glow · timer input",
+        "scope": "HDJ80 · Europe or Australia",
+        "condition": "Key ON. The IGN feed reaches terminal 4. The indicator has a separate ENGINE fuse.",
+        "requires": [
+          "engine:0",
+          "preheattype:0"
+        ],
+        "steps": [
+          {
+            "target": "distribution.am2",
+            "label": "Switch feed",
+            "mark": "AM2"
+          },
+          {
+            "target": "startControl.run",
+            "label": "Ignition",
+            "mark": "IG2"
+          },
+          {
+            "target": "distribution.ign",
+            "label": "IGN fuse",
+            "mark": "7.5 A"
+          },
+          {
+            "target": "preheat.super",
+            "label": "Timer supply",
+            "mark": "4"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-2",
+            "pdfPage": 270
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-5",
+            "pdfPage": 273
+          }
+        ]
+      },
+      {
+        "id": "fixed",
+        "name": "Fixed-delay glow feed",
+        "scope": "HDJ80 · outside Europe and Australia",
+        "condition": "Single relay closed. The plug supply is separate from the indicator.",
+        "requires": [
+          "engine:0",
+          "preheattype:1",
+          "market:1"
+        ],
+        "steps": [
+          {
+            "target": "battery.positive",
+            "label": "Battery",
+            "mark": "Positive"
+          },
+          {
+            "target": "distribution.glow",
+            "label": "GLOW link",
+            "mark": "1.25B"
+          },
+          {
+            "target": "preheat.single",
+            "label": "Glow relay",
+            "mark": "B → G"
+          },
+          {
+            "target": "harness.glow",
+            "label": "Plug supply",
+            "mark": "G lead"
+          },
+          {
+            "target": "glow.rail",
+            "label": "Plug rail",
+            "mark": "Parallel feed"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-9",
+            "pdfPage": 277
+          }
+        ]
+      },
+      {
+        "id": "fixed-control",
+        "name": "Fixed-delay timer input",
+        "scope": "HDJ80 · outside Europe and Australia",
+        "condition": "Key ON. IGN supplies the timer at 3. ENGINE supplies the separate lamp circuit in this drawing.",
+        "requires": [
+          "engine:0",
+          "preheattype:1",
+          "market:1"
+        ],
+        "steps": [
+          {
+            "target": "startControl.run",
+            "label": "Ignition",
+            "mark": "IG1"
+          },
+          {
+            "target": "distribution.ign",
+            "label": "IGN fuse",
+            "mark": "7.5 A"
+          },
+          {
+            "target": "preheat.fixed",
+            "label": "Timer supply",
+            "mark": "3"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-9",
+            "pdfPage": 277
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-10",
+            "pdfPage": 278
+          }
+        ]
+      }
+    ],
     "running": {
       "engine": "1HD-T",
       "degrees": 720,
@@ -1869,6 +2589,10 @@
       {
         "relation": "Powered via switch by",
         "target": "battery.posts"
+      },
+      {
+        "relation": "Returns to EC on W/G 4",
+        "target": "engine.block"
       },
       {
         "relation": "Fed via",
@@ -3277,6 +4001,10 @@
       {
         "relation": "Supports",
         "target": "alternator.frame"
+      },
+      {
+        "relation": "Ground for fuel cut on W/G 4",
+        "target": "pump.solenoid"
       },
       {
         "relation": "Bonded via",
@@ -10617,8 +11345,8 @@
         "target": "distribution.main"
       },
       {
-        "relation": "Feeds",
-        "target": "distribution.am2"
+        "relation": "Supplies AM1 branch",
+        "target": "distribution.am1"
       },
       {
         "relation": "Feeds",
@@ -11111,8 +11839,20 @@
         "target": "startControl.switch"
       },
       {
+        "relation": "Supplies sense input",
+        "target": "alternator.sense"
+      },
+      {
         "relation": "Draws from",
         "target": "distribution.junction"
+      },
+      {
+        "relation": "Feeds switch",
+        "target": "distribution.am2"
+      },
+      {
+        "relation": "Protected branch from",
+        "target": "battery.positive"
       }
     ],
     "startControl.run": [
@@ -11148,7 +11888,15 @@
       },
       {
         "relation": "Supplies",
-        "target": "preheat.indicator"
+        "target": "preheat.super"
+      },
+      {
+        "relation": "Supplies",
+        "target": "preheat.fixed"
+      },
+      {
+        "relation": "Feeds fuel cut via",
+        "target": "harness.stop"
       },
       {
         "relation": "Located in",
@@ -11289,6 +12037,10 @@
       {
         "relation": "Draw from",
         "target": "battery.positive"
+      },
+      {
+        "relation": "Supplied via",
+        "target": "distribution.main"
       }
     ],
     "startControl.plug24": [
@@ -11435,6 +12187,10 @@
         "target": "changeover.socket"
       },
       {
+        "relation": "Feeds indicator in W/G 4",
+        "target": "preheat.indicator"
+      },
+      {
         "relation": "Switched by",
         "target": "startControl.run"
       },
@@ -11467,8 +12223,8 @@
         "target": "alternator.regulator"
       },
       {
-        "relation": "Signals",
-        "target": "harness.lamp"
+        "relation": "Connected through",
+        "target": "distribution.chg"
       },
       {
         "relation": "Signals",
@@ -11847,6 +12603,10 @@
         "target": "alternator.output"
       },
       {
+        "relation": "Protected by",
+        "target": "distribution.main"
+      },
+      {
         "relation": "Charges",
         "target": "battery.positive"
       }
@@ -11870,21 +12630,11 @@
       },
       {
         "relation": "Fed through",
-        "target": "distribution.chg"
+        "target": "distribution.am1"
       },
       {
         "relation": "Connected by",
         "target": "harness.reg"
-      }
-    ],
-    "distribution.chg": [
-      {
-        "relation": "Supplies",
-        "target": "alternator.sense"
-      },
-      {
-        "relation": "Supplied by",
-        "target": "distribution.junction"
       }
     ],
     "alternator.ign": [
@@ -11901,22 +12651,14 @@
         "target": "harness.reg"
       }
     ],
-    "harness.lamp": [
+    "distribution.chg": [
       {
-        "relation": "Indicated by",
+        "relation": "Connects to L",
         "target": "alternator.lamp"
       },
       {
-        "relation": "Part of",
-        "target": "harness.dash"
-      },
-      {
-        "relation": "Fed by",
-        "target": "distribution.ign"
-      },
-      {
-        "relation": "Displays through",
-        "target": "meters.warning"
+        "relation": "In series with",
+        "target": "harness.lamp"
       }
     ],
     "harness.glow": [
@@ -11929,8 +12671,8 @@
         "target": "preheat.main"
       },
       {
-        "relation": "Powered by",
-        "target": "preheat.sub"
+        "relation": "Second stage via",
+        "target": "preheat.resistor"
       },
       {
         "relation": "Powered by",
@@ -12024,7 +12766,7 @@
     "preheat.super": [
       {
         "relation": "Powered via",
-        "target": "distribution.engine"
+        "target": "distribution.ign"
       },
       {
         "relation": "Monitors",
@@ -12055,24 +12797,6 @@
         "target": "preheat.sub"
       }
     ],
-    "distribution.engine": [
-      {
-        "relation": "Supplies",
-        "target": "preheat.super"
-      },
-      {
-        "relation": "Supplies",
-        "target": "preheat.fixed"
-      },
-      {
-        "relation": "Switched by",
-        "target": "startControl.run"
-      },
-      {
-        "relation": "Located in",
-        "target": "distribution.panel"
-      }
-    ],
     "preheat.indicator": [
       {
         "relation": "Controlled by",
@@ -12083,14 +12807,18 @@
         "target": "preheat.fixed"
       },
       {
-        "relation": "Fed by",
-        "target": "distribution.ign"
+        "relation": "Fed via ST-2 / ST-9",
+        "target": "distribution.engine"
+      },
+      {
+        "relation": "Fed via W/G 4",
+        "target": "distribution.gauge"
       }
     ],
     "preheat.fixed": [
       {
         "relation": "Powered via",
-        "target": "distribution.engine"
+        "target": "distribution.ign"
       },
       {
         "relation": "Monitors",
@@ -12181,6 +12909,16 @@
         "target": "distribution.glow"
       },
       {
+        "relation": "Feeds through",
+        "target": "preheat.resistor"
+      }
+    ],
+    "preheat.resistor": [
+      {
+        "relation": "Supplied by",
+        "target": "preheat.sub"
+      },
+      {
         "relation": "Feeds",
         "target": "harness.glow"
       }
@@ -12199,6 +12937,20 @@
         "target": "harness.glow"
       }
     ],
+    "distribution.engine": [
+      {
+        "relation": "Feeds indicator in ST-2 / ST-9",
+        "target": "preheat.indicator"
+      },
+      {
+        "relation": "Switched by",
+        "target": "startControl.run"
+      },
+      {
+        "relation": "Located in",
+        "target": "distribution.panel"
+      }
+    ],
     "distribution.main": [
       {
         "relation": "Draws from",
@@ -12207,6 +12959,14 @@
       {
         "relation": "Feeds",
         "target": "distribution.junction"
+      },
+      {
+        "relation": "Feeds relay via",
+        "target": "startControl.plug12"
+      },
+      {
+        "relation": "Protects output lead",
+        "target": "harness.charge"
       }
     ],
     "distribution.junction": [
@@ -12217,10 +12977,6 @@
       {
         "relation": "Supplies",
         "target": "distribution.am1"
-      },
-      {
-        "relation": "Feeds",
-        "target": "distribution.chg"
       },
       {
         "relation": "Feeds",
@@ -12245,8 +13001,40 @@
         "target": "startControl.run"
       },
       {
-        "relation": "Draws from",
-        "target": "battery.positive"
+        "relation": "Supplied via",
+        "target": "distribution.am1"
+      }
+    ],
+    "harness.stop": [
+      {
+        "relation": "Fed through",
+        "target": "distribution.ign"
+      },
+      {
+        "relation": "Branches from",
+        "target": "harness.trunk"
+      },
+      {
+        "relation": "Supplies",
+        "target": "pump.solenoid"
+      }
+    ],
+    "harness.lamp": [
+      {
+        "relation": "Returns via",
+        "target": "distribution.chg"
+      },
+      {
+        "relation": "Part of",
+        "target": "harness.dash"
+      },
+      {
+        "relation": "Fed by",
+        "target": "distribution.ign"
+      },
+      {
+        "relation": "Displays through",
+        "target": "meters.warning"
       }
     ],
     "distribution.panel": [
@@ -12383,16 +13171,6 @@
       {
         "relation": "Connects",
         "target": "alternator.lamp"
-      }
-    ],
-    "harness.stop": [
-      {
-        "relation": "Branches from",
-        "target": "harness.trunk"
-      },
-      {
-        "relation": "Supplies",
-        "target": "pump.solenoid"
       }
     ],
     "harness.shell": [
@@ -19991,16 +20769,16 @@
         "target": "changeover"
       },
       {
-        "relation": "Signals",
-        "target": "harness"
+        "relation": "Connected through",
+        "target": "distribution"
       },
       {
         "relation": "Signals",
         "target": "preheat"
       },
       {
-        "relation": "Fed through",
-        "target": "distribution"
+        "relation": "Connected by",
+        "target": "harness"
       }
     ],
     "glow": [
@@ -20911,24 +21689,24 @@
         "target": "startControl"
       },
       {
-        "relation": "Supplies",
+        "relation": "Supplies sense input",
         "target": "alternator"
+      },
+      {
+        "relation": "Protected branch from",
+        "target": "battery"
       },
       {
         "relation": "Supplies",
         "target": "preheat"
       },
       {
-        "relation": "Supplies",
+        "relation": "Feeds fuel cut via",
         "target": "harness"
       },
       {
         "relation": "Supplies",
         "target": "changeover"
-      },
-      {
-        "relation": "Draws from",
-        "target": "battery"
       },
       {
         "relation": "Feeds",
@@ -26977,7 +27755,12 @@
         {
           "id": "sub",
           "name": "No. 2 glow relay",
-          "role": "Second Super Glow feed. The resistor drawn for other chassis must not be assumed on an HDJ80."
+          "role": "The HDJ80 Super Glow drawing shows the No. 2 relay supplying the rail through the glow plug resistor."
+        },
+        {
+          "id": "resistor",
+          "name": "Glow plug resistor",
+          "role": "In series with the No. 2 relay output on the HDJ80 Super Glow circuit. The No. 1 output feeds the rail directly. See RM172E ST-2 and ST-7."
         },
         {
           "id": "single",
@@ -27074,8 +27857,8 @@
         },
         {
           "id": "chg",
-          "name": "Charge sense fuse",
-          "role": "Protected S sense branch, independent of the high-current B lead."
+          "name": "CHG warning-lamp fuse",
+          "role": "RM172E CH-3 places this fuse between the discharge warning lamp and alternator L. The S input uses the AM1 branch."
         },
         {
           "id": "ign",
@@ -27085,12 +27868,12 @@
         {
           "id": "engine",
           "name": "ENGINE fuse",
-          "role": "Power supply branch for the preheat controller."
+          "role": "Supplies the glow indicator on the HDJ80 ST-2 and ST-9 diagrams. Check the applicable market sheet."
         },
         {
           "id": "gauge",
           "name": "GAUGE fuse",
-          "role": "Instrument supply and changeover timer branch where fitted."
+          "role": "Instrument and changeover timer supply where fitted. The station-wagon wiring sheet 4 also shows a glow indicator supply here."
         },
         {
           "id": "block",

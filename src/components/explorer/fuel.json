@@ -632,6 +632,7 @@
       "preheat.super",
       "preheat.main",
       "preheat.sub",
+      "preheat.resistor",
       "preheat.feedback",
       "preheat.sensor"
     ],
@@ -3856,7 +3857,7 @@
       "name": "Super Glow relay branches",
       "setting": "power",
       "tool": "Relay and rail record",
-      "observe": "Distinguish No. 1 and No. 2 relay control, contacts and rail feedback. Confirm the HDJ80 diagram before identifying a resistor.",
+      "observe": "Distinguish the direct No. 1 feed from the No. 2 feed through the glow plug resistor. Check rail feedback separately.",
       "caution": "",
       "sources": [
         {
@@ -3873,6 +3874,28 @@
           "manual": "RM172E",
           "printedPage": "ST-6",
           "pdfPage": 274
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-7",
+          "pdfPage": 275
+        }
+      ],
+      "requires": [
+        "preheattype:0"
+      ]
+    },
+    "glowResistor": {
+      "name": "Glow plug resistor continuity",
+      "setting": "benchE",
+      "tool": "Isolated continuity report",
+      "observe": "On the HDJ80 Super Glow circuit, check continuity between the isolated resistor terminals. An open resistor interrupts the No. 2 feed. ST-7 specifies continuity only.",
+      "caution": "Isolate electrical power before resistance testing. Never bypass the resistor.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "ST-2",
+          "pdfPage": 270
         },
         {
           "manual": "RM172E",
@@ -13052,6 +13075,7 @@
       "parts": [
         "preheat.main",
         "preheat.sub",
+        "preheat.resistor",
         "preheat.feedback",
         "preheat.super"
       ],
@@ -13060,7 +13084,8 @@
         "smoke"
       ],
       "direct": [
-        "superRelay"
+        "superRelay",
+        "glowResistor"
       ],
       "alternatives": [
         "superTime",
@@ -16644,6 +16669,7 @@
         "alternator.rectifier",
         "alternator.output",
         "harness.charge",
+        "distribution.main",
         "battery.positive"
       ]
     },
@@ -16651,9 +16677,7 @@
       "name": "Regulator sense",
       "parts": [
         "battery.positive",
-        "distribution.main",
-        "distribution.junction",
-        "distribution.chg",
+        "distribution.am1",
         "alternator.sense",
         "alternator.regulator"
       ]
@@ -16664,6 +16688,7 @@
         "startControl.run",
         "distribution.ign",
         "harness.lamp",
+        "distribution.chg",
         "alternator.lamp",
         "alternator.regulator"
       ]
@@ -16705,6 +16730,7 @@
       "parts": [
         "distribution.glow",
         "preheat.sub",
+        "preheat.resistor",
         "harness.glow",
         "glow.rail",
         "preheat.feedback",
@@ -16714,7 +16740,7 @@
     {
       "name": "Fixed-delay command",
       "parts": [
-        "distribution.engine",
+        "distribution.ign",
         "preheat.fixed",
         "preheat.single",
         "harness.glow",

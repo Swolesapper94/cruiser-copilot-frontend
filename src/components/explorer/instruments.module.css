@@ -1,0 +1,144 @@
+.scope,
+.case {
+  border: 1px solid #44615e;
+  border-radius: 9px;
+  padding: 10px;
+  margin-top: 10px;
+  background: #0b2426;
+}
+.head,
+.group,
+.guess,
+.refs,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.head {
+  font: 600 11px var(--font-mono);
+  color: #a6e6ce;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.head span,
+.head button {
+  margin-left: auto;
+}
+.head span {
+  color: #b9cfca;
+}
+.group {
+  margin-top: 7px;
+}
+.group button,
+.refs button {
+  flex: 1;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.group button[aria-pressed="true"] {
+  color: #0b332d;
+  background: #9ae7cf;
+}
+.group button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.scope .legend {
+  margin: 10px 0 6px;
+  font-size: 10px;
+  gap: 12px;
+  color: #c6dcd8;
+}
+.legend span::before {
+  display: inline-block;
+  width: 13px;
+  border-top: 2px solid #88e6c4;
+  vertical-align: middle;
+  margin-right: 4px;
+  content: "";
+}
+.legend span + span::before {
+  border-top: 2px dashed #a0b5bf;
+}
+.chart {
+  position: relative;
+  padding: 2px 0;
+  margin-bottom: 7px;
+}
+.chart button {
+  border: 0;
+  border-bottom: 1px solid #254649;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  display: grid;
+  grid-template-columns: 40px 1fr 12px;
+  gap: 4px;
+  width: 100%;
+  min-height: 29px;
+  font: 600 11px var(--font-mono);
+  text-align: left;
+}
+.chart button:hover {
+  background: #153a3a;
+}
+.chart button svg:first-of-type {
+  width: 100%;
+  height: 25px;
+  background: repeating-linear-gradient(
+    90deg,
+    #305253 0 1px,
+    transparent 1px 16.6667%
+  );
+}
+.chart path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.base {
+  stroke: #99b4c1;
+  stroke-dasharray: 3 3;
+}
+.live {
+  stroke: #88e6c4;
+}
+.chart i {
+  position: absolute;
+  pointer-events: none;
+  top: 1px;
+  bottom: 0;
+  left: calc(44px + (100% - 60px) * var(--at, 0));
+  width: 1px;
+  background: #ffc177;
+}
+.chart i::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -3px;
+  border: 4px solid transparent;
+  border-top-color: #ffc177;
+}
+.refs {
+  margin: 8px 0;
+}
+.scope small {
+  display: block;
+  line-height: 1.35;
+}
+.case {
+  border-color: #69968e;
+}
+.case .guess select {
+  min-width: 0;
+  font-size: 12px;
+  margin: 2px 0;
+}
+.guess select + select {
+  width: 72px;
+  flex-shrink: 0;
+}

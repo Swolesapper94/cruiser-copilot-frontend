@@ -1,0 +1,260 @@
+.launch {
+  padding: 10px 15px;
+  background: #e9f0ed;
+}
+.launch > button,
+.dialog button,
+.dialog header,
+.picker,
+.caption,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.launch > button {
+  width: 100%;
+  padding: 9px 10px;
+  color: #1c5146;
+  font-size: 13px;
+  font-weight: 650;
+  border: 1px solid #aac6bc;
+  background: white;
+  border-radius: 7px;
+}
+.launch > button svg:last-child {
+  margin-left: auto;
+}
+.dialog {
+  width: min(880px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+  margin: auto;
+  border: 1px solid #385e5c;
+  background: #102c2e;
+  color: #ecf6f2;
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 14px 70px #061b2188;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  color-scheme: dark;
+}
+.dialog::backdrop {
+  background: #071919ab;
+  backdrop-filter: blur(4px);
+}
+.dialog header,
+.caption {
+  justify-content: space-between;
+}
+.dialog header {
+  padding: 16px 20px 10px;
+}
+.dialog h2,
+.dialog h3 {
+  margin: 0;
+  color: #f7fdfa;
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.dialog header small,
+.label {
+  font: 600 11px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #96dfc8;
+}
+.dialog button {
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid #517674;
+  background: #1b4040;
+  color: #edfff9;
+  font-weight: 600;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.dialog button:hover,
+.launch > button:hover {
+  border-color: #6ec7ad;
+}
+.picker,
+.caption {
+  padding: 0 20px 11px;
+}
+.picker select {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #668786;
+  background: #194142;
+  color: #f3fbf8;
+  font-size: 15px;
+  border-radius: 8px;
+  padding: 8px;
+}
+.caption {
+  font-size: 12px;
+  flex-wrap: wrap;
+  color: #c4dfdb;
+}
+.caption > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font: 500 11px var(--font-mono);
+}
+.caption a {
+  color: #a9f7dc;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.field {
+  position: relative;
+  background:
+    radial-gradient(#72918c32 0.85px, transparent 1px) center/16px 16px,
+    #0b1c20;
+  isolation: isolate;
+}
+.field > svg,
+.viewport,
+.viewport canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.viewport {
+  z-index: 2;
+  filter: drop-shadow(0 4px 5px #02111999);
+}
+.field path {
+  fill: none;
+  stroke: #426764;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+.field path.pulse {
+  stroke: #91efcb;
+  stroke-width: 5px;
+  stroke-linecap: round;
+  stroke-dasharray: 1 15;
+  animation: current 1.25s linear infinite;
+}
+.field[data-moving="false"] path.pulse {
+  animation-play-state: paused;
+}
+@keyframes current {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+.field button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  padding: 8px 2px;
+  gap: 1px;
+  background: #183236;
+  min-height: 120px;
+  line-height: 1.2;
+}
+.field button[aria-pressed="true"] {
+  border-color: #9aead0;
+  background: #1d4444;
+  box-shadow: 0 0 0 2px #8bdcbd26;
+}
+.field button b {
+  position: absolute;
+  top: 6px;
+  left: 7px;
+  color: #b9f9e4;
+  font: 600 11px var(--font-mono);
+}
+.field .part {
+  width: 78px;
+  height: 63px;
+  display: block;
+  margin: 0 auto 6px;
+}
+.field small {
+  color: #bbd6d3;
+  font: 500 11px var(--font-mono);
+}
+.field button[data-open="true"] {
+  border-color: #ffb58e;
+  background: #50342e;
+}
+.field button[data-open="true"] b {
+  font-size: 16px;
+  color: #ffb58e;
+}
+.field button[data-beyond="true"] {
+  border-style: dashed;
+  color: #a7c0bb;
+}
+.dialog article,
+.dialog footer {
+  padding: 14px 20px;
+}
+.dialog h3 {
+  font-size: 18px;
+  margin-top: 5px;
+}
+.dialog p {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #cbe0dc;
+  margin: 4px 0 10px;
+}
+.actions {
+  flex-wrap: wrap;
+}
+.actions button:last-child {
+  margin-left: auto;
+  background: #9fe3cb;
+  color: #123328;
+}
+.dialog .open {
+  margin-top: 10px;
+  color: #ffca95;
+}
+.dialog footer {
+  border-top: 1px solid #426462;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #a0bfbf;
+}
+@media (max-width: 600px) {
+  .dialog header,
+  .dialog article,
+  .dialog footer {
+    padding: 12px;
+  }
+  .caption,
+  .picker {
+    padding: 0 12px 9px;
+  }
+  .field button {
+    min-height: 107px;
+    font-size: 12px;
+  }
+  .field .part {
+    width: 67px;
+    height: 50px;
+  }
+  .field small {
+    font-size: 10px;
+  }
+  .picker select {
+    font-size: 16px;
+  }
+  .actions button {
+    flex: 1 1 auto;
+    font-size: 12px;
+  }
+}

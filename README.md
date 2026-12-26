@@ -68,6 +68,25 @@ The player supports pause, scrub, restart, speed changes and reduced motion.
   pulse. The chamber misses its burn and the subsequent exhaust pulse weakens.
   **Fault & tests** opens the existing checks and alternatives. **Restore healthy
   engine** compares at the same crank angle. Simulation never records evidence.
+- In [Running 1HD-T](https://cruiser-copilot.vercel.app/?assembly=bottom&trace=running),
+  open **Instruments**. The six burn, needle and exhaust traces use the same
+  720° clock and cylinder functions as the 3D model. The boost row tracks the
+  shared turbo. The dashed reference is a healthy simulation at the same load.
+  Select a row to pause and inspect the part. The check buttons open the
+  diagnostic ontology. Pressure readings and exhaust temperatures are unavailable.
+- **Blind practice** selects one of the three training faults above. Change
+  load, inspect parts and select a diagnosis, including the cylinder when
+  relevant. Retry, reveal, compare with healthy operation or start another
+  exercise. A practice session is local to the running engine views. Leaving
+  those views ends it. Practice has no effect on the saved vehicle or cases.
+- [Wiring diagrams](https://cruiser-copilot.vercel.app/?assembly=alternator&component=lamp)
+  redraw selected branches from RM172E CH and ST and RM184E W/G 4. Check
+  equipment, market and the stated operating condition first. Unknown options
+  leave reference alternatives available. Signed-in owners can open their
+  manual at the cited page. The dots follow schematic order. **Simulate open**
+  interrupts the trace at the selected point and leaves downstream voltage
+  unknown. The diagrams cannot establish fitted harness routing or HDJ81V
+  applicability. Never infer a wire colour or pin number from a model.
 - Open `/?assembly=bottom&trace=cycle` for the 720° crank cycle. The order
   comes from the backend. Each button jumps to a cylinder's firing TDC.
   The crank throws drive the pins and rods through the full stroke.
@@ -284,7 +303,7 @@ check the linked sources and use the image button to save a dimensioned PNG.
 The [model notes](docs/MODEL_FIDELITY.md#body-dimensions) distinguish published
 values, estimates and illustrative panel surfaces.
 
-The explorer covers 76 assemblies and 1,205 selectable component groups.
+The explorer covers 76 assemblies and 1,206 selectable component groups.
 These counts describe the model.
 A group can represent several matching pieces, such as the six piston and
 rod assemblies. Select **Isolate assembly**, choose a group and use **Inspect**

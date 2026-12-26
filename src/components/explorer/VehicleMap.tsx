@@ -55,6 +55,7 @@ import {
 import type { DiagnosticSession } from "../../types";
 import { systems, partDetail, destination } from "./graph";
 import { catalogueReference, mountCandidate } from "./catalogue";
+import { WiringLab } from "./WiringLab";
 import { CircuitTrace } from "./CircuitTrace";
 import { FuelPanel } from "./FuelPanel";
 import {
@@ -1633,6 +1634,21 @@ export function VehicleMap({
         ref={inspector}
         data-operation={routes.length > 0 || undefined}
       >
+        {solo &&
+          (electrical(target) ||
+            selected === "pump" ||
+            together ||
+            (!!route && engineModes.includes(route))) && (
+            <WiringLab
+              cloud={garage.cloud && !local}
+              target={target}
+              profile={profile}
+              engineRef={engine}
+              follow={visitRecord}
+              busy={!!state}
+              book={trainingBook}
+            />
+          )}
         {routes.length > 0 && (
           <MotionPlayer
             profile={example}

@@ -312,6 +312,17 @@ export function makePreheat() {
   for (const s of [-1, 1])
     box("ivory", 0.7 + s * 0.217, 0.134, 0, 0.138, 0.178, 0.146);
   group("feedback", -0.794, 0.746);
+  // ST-2 and ST-7 identify the two terminals on the No. 2 branch.
+  // This is a schematic study, independent of the installed position.
+  box("casting", 0.732, -0.641, 0, 0.48, 0.092, 0.229, 0.022);
+  box("ivory", 0.732, -0.565, 0, 0.38, 0.094, 0.198, 0.024);
+  for (const side of [-1, 1]) {
+    const x = 0.732 + side * 0.12;
+    sleeve("brass", x, -0.48, 0.031, 0, 0.168);
+    sleeve("steel", x, -0.51, 0.072, 0.033, 0.023);
+    sleeve("brass", x, -0.464, 0.055, 0.032, 0.06, "y", 0, 6);
+  }
+  group("resistor", -0.676, 0.5);
   return tracks;
 }
 
@@ -370,6 +381,14 @@ export function makeDistribution() {
     const large = i < 4,
       x = (large ? -1.709 : 0.442) + (i % 4) * 0.408,
       z = large ? 0.282 : -0.091;
+    if (key === "am2") {
+      // RM172E CH-3 labels a feed at the switch, not an extra fuse.
+      box("brass", x, 0.16, z, 0.146, 0.305, 0.037);
+      sleeve("brass", x, 0.312, 0.079, 0, 0.166, "y", z);
+      sleeve("resin", x, 0.465, 0.064, 0, 0.195, "y", z);
+      group(key, 0.377, -0.485, 0.451);
+      continue;
+    }
     for (const s of [-1, 1])
       box("brass", x + s * 0.086, 0.112, z, 0.056, 0.266, 0.052);
     box(
@@ -379,8 +398,8 @@ export function makeDistribution() {
           "ivory",
           "slate",
           "coating",
-          "amber",
-          "live",
+          "weave",
+          "weave",
           "slate",
           "ivory",
         ] as const

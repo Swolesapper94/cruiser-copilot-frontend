@@ -2,6 +2,8 @@
 import { useMemo, useEffect, useRef, useState, type RefObject } from "react";
 import {
   ChevronRight,
+  Activity,
+  GraduationCap,
   Network,
   RotateCcw,
   Layers,
@@ -28,6 +30,8 @@ import { engineModes, timeline, pathPainter, type Route } from "./motion";
 import { useReducedMotion } from "./useReducedMotion";
 import s from "./motion.module.css";
 
+import { Instruments, PracticeDesk, type Practice } from "./Instruments";
+import { mystery, correctAnswer } from "./instrumentSignals";
 import { Orbit } from "./Ontology";
 import type { Profile, FuelBook } from "./fuelBook";
 const loads = [0.26, 0.65, 1];
@@ -88,11 +92,16 @@ function Panel({
   const [fault, setFault] = useState("");
   const [load, setLoad] = useState(loads[1]);
   const [cylinder, setCylinder] = useState(1);
-  const [diagnosing, setDiagnosing] = useState(false);
+  const [study, studyPart] = useState<{ target: string; key: string }>();
+  const [practice, practiceMode] = useState<Practice>();
+  const [compare, compareRun] = useState(false);
+  const [expanded, expand] = useState(false);
+  const blind = practice === "blind";
+  const cursor = useRef<HTMLDivElement>(null);
   const example = simulations.find((s) => s.mode === fault);
   const point = useMemo(
-    () => operatingPoint(load, fault, cylinder),
-    [load, fault, cylinder],
+    () => operatingPoint(load, compare ? "" : fault, cylinder),
+    [load, fault, cylinder, compare],
   );
   const travel = useRef({ point, offset: 0 });
   const gauges = useRef<HTMLDivElement>(null);
@@ -159,6 +168,7 @@ function Panel({
       frame = 0;
     function paint() {
       const at = time.current % total;
+      cursor.current?.style.setProperty("--at", String(at / total));
       if (slider.current) slider.current.value = String(at);
       if (readout.current)
         readout.current.textContent = cycle
@@ -204,7 +214,7 @@ function Panel({
             ? "No. " +
               n +
               " · " +
-              (point.miss === n
+              (point.miss === n && !blind
                 ? "Stuck closed"
                 : inj.second > 0
                   ? "Main lift"
@@ -212,9 +222,9 @@ function Panel({
                     ? "Pre-lift"
                     : "Seated")
             : route.id === "boost"
-              ? turbo.speed === 0
+              ? turbo.speed === 0 && !blind
                 ? "Shaft stopped"
-                : turbo.bypass === 1
+                : turbo.bypass === 1 && !blind
                   ? "Gate stuck open"
                   : turbo.bypass > 0.01
                     ? "Bypass open"
@@ -293,6 +303,8 @@ function Panel({
     count,
     nozzle,
     point,
+    blind,
+    expanded,
     inspect,
   ]);
   function seek(at: number) {
@@ -311,9 +323,30 @@ function Panel({
     if (id === "drag") stopInjector(nozzle || firing[selected]);
     if (id && !exposed) toggle();
   }
+  function newCase() {
+    const next = mystery(practice ? fault : "");
+    setFault(next.fault);
+    setCylinder(next.cylinder);
+    setNozzle(0);
+    practiceMode("blind");
+    compareRun(false);
+    expand(true);
+    time.current = 0;
+    if (!together) setRoute("running");
+    else if (!exposed) toggle();
+    play(!reduced);
+  }
+  function endCase() {
+    practiceMode(undefined);
+    compareRun(false);
+    setFault("");
+    setNozzle(0);
+    setCylinder(1);
+  }
   function inspectExample(key: string) {
     play(false);
-    if (key.startsWith("injectors.") && point.miss) setNozzle(point.miss);
+    if (!blind && key.startsWith("injectors.") && point.miss)
+      setNozzle(point.miss);
     inspect(key);
   }
   return (
@@ -400,7 +433,7 @@ function Panel({
                 stage.map((id) => destination(id).name).join(" and ")
               }
               aria-pressed={i === selected}
-              data-miss={cycle && point.miss === firing[i]}
+              data-miss={cycle && !blind && point.miss === firing[i]}
               data-past={i < selected}
               onClick={() => seek(i)}
             >
@@ -481,44 +514,94 @@ function Panel({
                 </span>
               ))}
             </div>
-            <div className={s.sim}>
-              <select
-                aria-label="Simulated fault"
-                value={fault}
-                onChange={(e) => changeFault(e.target.value)}
+            <div className={s.tools}>
+              <button
+                aria-expanded={expanded}
+                onClick={() => expand((v) => !v)}
               >
-                <option value="">Simulate a fault…</option>
-                {simulations.map((item) => (
-                  <option key={item.mode} value={item.mode}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-              {example?.perCylinder && (
+                <Activity size={14} /> Instruments
+              </button>
+              {!practice && (
+                <button onClick={newCase}>
+                  <GraduationCap size={15} /> Blind practice
+                </button>
+              )}
+            </div>
+            {practice && (
+              <PracticeDesk
+                stage={practice}
+                key={practice}
+                compare={compare}
+                onGuess={(guess) => {
+                  const correct = correctAnswer({ fault, cylinder }, guess);
+                  if (correct) {
+                    play(false);
+                    practiceMode("correct");
+                  }
+                  return correct;
+                }}
+                reveal={() => {
+                  play(false);
+                  practiceMode("revealed");
+                }}
+                flip={() => {
+                  play(false);
+                  compareRun((v) => !v);
+                }}
+                next={newCase}
+                exit={endCase}
+              />
+            )}
+            {!practice && (
+              <div className={s.sim}>
                 <select
-                  aria-label="Affected cylinder"
-                  value={cylinder}
-                  onChange={(e) => stopInjector(Number(e.target.value))}
+                  aria-label="Simulated fault"
+                  value={fault}
+                  onChange={(e) => changeFault(e.target.value)}
                 >
-                  {[1, 2, 3, 4, 5, 6].map((n) => (
-                    <option value={n} key={n}>
-                      No. {n}
+                  <option value="">Simulate a fault…</option>
+                  {simulations.map((item) => (
+                    <option key={item.mode} value={item.mode}>
+                      {item.label}
                     </option>
                   ))}
                 </select>
-              )}
-            </div>
-            {example && (
+                {example?.perCylinder && (
+                  <select
+                    aria-label="Affected cylinder"
+                    value={cylinder}
+                    onChange={(e) => stopInjector(Number(e.target.value))}
+                  >
+                    {[1, 2, 3, 4, 5, 6].map((n) => (
+                      <option value={n} key={n}>
+                        No. {n}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )}
+            {example && !blind && (
               <>
-                <p role="status">
-                  {example.perCylinder
-                    ? "No. " +
-                      cylinder +
-                      " gets a pressure pulse, but the needle stays seated. The crank carries the piston through a missed power stroke."
-                    : example.mode === "boost-control"
-                      ? "Exhaust bypasses the turbine even at light load. Both wheels slow and boost falls."
-                      : "Both wheels are stationary. The engine still pumps air, with no boost from the compressor."}
-                </p>
+                {practice && (
+                  <strong className={s.answer}>
+                    {compare
+                      ? "Healthy comparison"
+                      : example.label +
+                        (example.perCylinder ? " · No. " + cylinder : "")}
+                  </strong>
+                )}
+                {!compare && (
+                  <p role="status">
+                    {example.perCylinder
+                      ? "No. " +
+                        cylinder +
+                        " gets a pressure pulse, but the needle stays seated. The crank carries the piston through a missed power stroke."
+                      : example.mode === "boost-control"
+                        ? "Exhaust bypasses the turbine even at light load. Both wheels slow and boost falls."
+                        : "Both wheels are stationary. The engine still pumps air, with no boost from the compressor."}
+                  </p>
+                )}
                 <div className={s.tools}>
                   <button onClick={() => inspectExample(example.target)}>
                     Inspect{" "}
@@ -531,16 +614,41 @@ function Panel({
                   <button
                     onClick={() => {
                       play(false);
-                      setDiagnosing(true);
+                      studyPart({
+                        target: example.target,
+                        key: "fault:" + example.mode,
+                      });
                     }}
                   >
                     <Network size={14} /> Fault &amp; tests
                   </button>
                 </div>
-                <button className={s.restore} onClick={() => changeFault("")}>
-                  <RotateCcw size={13} /> Restore healthy engine
-                </button>
+                {practice ? (
+                  <button className={s.restore} onClick={endCase}>
+                    End practice
+                  </button>
+                ) : (
+                  <button className={s.restore} onClick={() => changeFault("")}>
+                    <RotateCcw size={13} /> Restore healthy engine
+                  </button>
+                )}
               </>
+            )}
+            {expanded && (
+              <Instruments
+                run={point}
+                cursor={cursor}
+                inspect={(target, n, at) => {
+                  if (at !== undefined) seek(at);
+                  else play(false);
+                  if (target.startsWith("injectors.")) setNozzle(n);
+                  inspect(target);
+                }}
+                check={(check, target) => {
+                  play(false);
+                  studyPart({ key: "check:" + check, target });
+                }}
+              />
             )}
           </div>
         )}
@@ -592,15 +700,15 @@ function Panel({
             : "Illustrative motion"}
         </small>
       </section>
-      {diagnosing && example && (
+      {study && (
         <Orbit
           engineRef={engineRef}
           modelState=""
-          root={example.target}
+          root={study.target}
           profile={profile}
           book={book}
-          testKey={"fault:" + example.mode}
-          close={() => setDiagnosing(false)}
+          testKey={study.key}
+          close={() => studyPart(undefined)}
           follow={inspectExample}
         />
       )}

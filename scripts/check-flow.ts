@@ -1,3 +1,15 @@
+import {
+  diagrams,
+  defaultDiagram,
+} from "../src/components/explorer/circuitData";
+import {
+  channels,
+  mystery,
+  correctAnswer,
+  eventFor,
+  signal,
+  traces,
+} from "../src/components/explorer/instrumentSignals";
 import { makeInjector } from "../src/components/explorer/injectorModel";
 import {
   valveLift,
@@ -540,3 +552,77 @@ for (const { mode, target } of simulations) {
   );
   assert(neighbourhood("fault:" + mode, { engine: "0" }).Tests.length > 0);
 }
+
+const electricalPaths = diagrams({});
+assert.equal(electricalPaths.length, 16);
+assert.equal(defaultDiagram(electricalPaths, "pump.solenoid").id, "fuel-cut");
+assert.equal(defaultDiagram(electricalPaths, "alternator.sense").id, "sense");
+for (const c of electricalPaths) {
+  for (const s of c.steps) {
+    const d = destination(s.target);
+    assert(partDetail(d.assembly, d.id), s.target);
+  }
+}
+assert(!diagrams({ transmission: "0" }).some((c) => c.id === "auto"));
+assert(!diagrams({ transmission: "1" }).some((c) => c.id === "manual"));
+assert(!diagrams({ preheattype: "1" }).some((c) => c.id.startsWith("super")));
+assert(!diagrams({ charging: "1" }).some((c) => c.id === "lamp"));
+assert(!diagrams({ engine: "1" }).length);
+assert(!diagrams({ chassis: "2" }).length);
+for (const [i, example] of simulations.entries()) {
+  const result = mystery("", () => (i + 0.5) / simulations.length);
+  assert.equal(result.fault, example.mode);
+  assert(correctAnswer(result, result));
+  assert(
+    !correctAnswer(
+      result,
+      mystery(result.fault, () => 0),
+    ),
+  );
+  const point = operatingPoint(0.65, example.mode, 3);
+  assert.notEqual(
+    traces(point, "Burn")[6].path,
+    traces(point, "Burn")[6].reference,
+  );
+}
+for (let n = 1; n <= 6; n++) {
+  const example = { fault: "drag", cylinder: n };
+  assert(!correctAnswer(example, { ...example, cylinder: (n % 6) + 1 }));
+  const picks = [0, (n - 0.5) / 6];
+  assert.deepEqual(
+    mystery("", () => picks.shift()!),
+    example,
+  );
+  const missed = operatingPoint(0.65, example.fault, n);
+  for (const channel of channels) {
+    const { time, target } = eventFor(channel, n);
+    assert(time >= 0 && time < 6 && destination(target).id);
+    assert(
+      signal(operatingPoint(), channel, n, time) >
+        signal(missed, channel, n, time),
+    );
+    const rows = traces(missed, channel);
+    assert.deepEqual(
+      rows.filter((r) => r.n && r.path !== r.reference).map((r) => r.n),
+      [n],
+    );
+    assert(
+      traces(operatingPoint(), channel).every((r) => r.path === r.reference),
+    );
+  }
+}
+assert.equal(
+  defaultDiagram(electricalPaths, "preheat.resistor").id,
+  "super-resistor",
+);
+assert(!linkedEquipment({ preheattype: "1" }, "preheat.resistor"));
+assert(
+  neighbourhood("preheat.resistor", { preheattype: "0" }).Faults.some(
+    (e) => e.key === "fault:super-switch",
+  ),
+);
+assert(
+  neighbourhood("fault:super-switch", { preheattype: "0" }).Tests.some(
+    (e) => e.key === "check:glowResistor",
+  ),
+);
