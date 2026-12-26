@@ -70,6 +70,7 @@ import {
 import { PumpPanel } from "./PumpPanel";
 import type { PumpId } from "./pumpParts";
 import { ids, parts, type Part } from "./parts";
+import { engineModes } from "./motion";
 import { MotionPlayer } from "./MotionPlayer";
 import { optionsFor, illustratedProfile } from "./motion";
 import styles from "./explorer.module.css";
@@ -604,20 +605,46 @@ export function VehicleMap({
   const [subset, chooseSubset] = useState<string | undefined>(initialSubset);
   const sub = solo ? findSubset(selected, subset, active) : undefined;
   const [motion, setMotion] = useState(initialMotion ?? "");
-  const routes =
-    solo && selected && !sub && !closeup && !cylinder
-      ? optionsFor(selected, profile)
-      : [];
-  const route = routes.find((r) => r.id === motion);
-  const example = useMemo(
-    () => illustratedProfile(profile, route),
-    [profile, route],
-  );
+  const playable = solo && !sub && !closeup && !cylinder ? selected : null;
+  const { routes, route, together, example } = useMemo(() => {
+    const routes = playable ? optionsFor(playable, profile) : [];
+    const route = routes.find(
+      (r) => r.id === (motion === "running" ? "cycle" : motion),
+    );
+    return {
+      routes,
+      route,
+      together: motion === "running" && !!route,
+      example: illustratedProfile(profile, route),
+    };
+  }, [playable, profile, motion]);
   function motionSeparation(assembly: Part | null) {
     if (assembly === "alternator" || assembly === "automatic") return 62;
+    if (assembly === "turbo") return 37;
     return assembly === "pump" ? 40 : 0;
   }
+  function switchMode(id: string, part: string | null = null) {
+    const mode = engineModes.find(
+      (r) => r.id === (id === "running" ? "cycle" : id),
+    );
+    if (!mode) return;
+    const assembly = mode.assembly as Part;
+    if (!optionsFor(assembly, profile).includes(mode)) return;
+    select(assembly);
+    setMotion(id);
+    setComponent(part);
+    chooseStation(0);
+    chooseSubset(undefined);
+    setCloseup(false);
+    setSection(assembly === "injectors");
+    setExposed(true);
+    setDetail(motionSeparation(assembly));
+    setTrail([]);
+    search("");
+  }
   function chooseRoute(id: string) {
+    if (id === "running" || engineModes.some((m) => m.id === id))
+      return switchMode(id);
     if (id && !route) {
       setDetail(motionSeparation(selected));
       setExposed(true);
@@ -673,7 +700,9 @@ export function VehicleMap({
   }
   const pumpView = solo && selected === "pump";
   const injectorView = solo && selected === "injectors";
-  const cut = injectorView && section && detail === 0;
+  const cut =
+    injectorView &&
+    (route?.id === "needle" ? exposed : section && detail === 0);
   const position = solo ? detail : amount;
   function change(value: number) {
     chooseSurface(undefined);
@@ -811,6 +840,7 @@ export function VehicleMap({
       undefined,
       route,
       exposed,
+      together,
     );
   }, [
     selected,
@@ -832,6 +862,7 @@ export function VehicleMap({
     trainingBook,
     route,
     exposed,
+    together,
   ]);
   useEffect(() => {
     engine.current?.labels(labels && !elevation && !picked);
@@ -850,7 +881,7 @@ export function VehicleMap({
     else url.searchParams.delete("elevation");
     if (solo && selected) url.searchParams.set("assembly", selected);
     else url.searchParams.delete("assembly");
-    if (route) url.searchParams.set("trace", route.id);
+    if (route) url.searchParams.set("trace", together ? "running" : route.id);
     else url.searchParams.delete("trace");
     if (sub) url.searchParams.set("focus", sub.id);
     else url.searchParams.delete("focus");
@@ -869,6 +900,7 @@ export function VehicleMap({
     solo,
     active,
     route,
+    together,
     view,
     cylinder,
     sub,
@@ -1060,124 +1092,156 @@ export function VehicleMap({
               <ArrowLeft size={15} />
               Show whole truck
             </button>
-            <div className={styles.group} key={selected}>
-              <button aria-pressed={!active} onClick={() => reveal(null)}>
-                <PartIcon group={selected} />
-                {group.name}
-                <ChevronRight size={14} />
-              </button>
-              {group.parts.map(
-                ({ id, name }, i) =>
-                  (!sub || sub.parts.includes(id)) &&
-                  belongsToPair(id, cylinder) &&
-                  available(profile, selected + "." + id) && (
-                    <div key={id}>
-                      {i === 0 && (
-                        <h4>{pumpView ? "Drive & delivery" : "Components"}</h4>
-                      )}
-                      {selected === "starter" && id === "shaft" && (
-                        <h4>Reduction drive</h4>
-                      )}
-                      {selected === "starter" && id === "field" && (
-                        <h4>Motor & brushes</h4>
-                      )}
-                      {selected === "alternator" && id === "end" && (
-                        <h4>Rectification</h4>
-                      )}
-                      {selected === "alternator" && id === "regulator" && (
-                        <h4>Regulation</h4>
-                      )}
-                      {selected === "glow" && id === "plug1" && (
-                        <h4>Cylinder stations</h4>
-                      )}
-                      {selected === "harness" && id === "shell" && (
-                        <h4>Connector detail</h4>
-                      )}
-                      {bottomView && id === "block" && (
-                        <h4>Block &amp; mains</h4>
-                      )}
-                      {bottomView && id === "topRing" && (
-                        <h4>Piston &amp; rod</h4>
-                      )}
-                      {selected === "knuckle" && id === "race" && (
-                        <h4>Birfield joint</h4>
-                      )}
-                      {selected === "knuckle" && id === "spindle" && (
-                        <h4>Spindle</h4>
-                      )}
-                      {selected === "timing" && id === "lower" && (
-                        <h4>Dry belt drive</h4>
-                      )}
-                      {selected === "oil" && id === "housing" && (
-                        <h4>Oil pump</h4>
-                      )}
-                      {selected === "oil" && id === "cooler" && (
-                        <h4>Cooling &amp; filtration</h4>
-                      )}
-                      {selected === "manual" && id === "counter" && (
-                        <h4>Countershaft &amp; reverse</h4>
-                      )}
-                      {selected === "automatic" && id === "od" && (
-                        <h4>Overdrive</h4>
-                      )}
-                      {selected === "automatic" && id === "c1" && (
-                        <h4>Main train</h4>
-                      )}
-                      {selected === "automatic" && id === "valve" && (
-                        <h4>Hydraulics</h4>
-                      )}
-                      {selected === "transfer" && id === "carrier" && (
-                        <h4>Full-time drive</h4>
-                      )}
-                      {selected === "transfer" && id === "low" && (
-                        <h4>Part-time drive</h4>
-                      )}
-                      {selected === "rearDiff" && id === "ring" && (
-                        <h4>Ring &amp; carrier</h4>
-                      )}
-                      {selected === "locks" && id === "knob" && (
-                        <h4>Axle controls</h4>
-                      )}
-                      {selected === "frontAxle" && id === "case" && (
-                        <h4>Differential</h4>
-                      )}
-                      {selected === "hub" && id === "washer" && (
-                        <h4>Preload &amp; locking</h4>
-                      )}
-                      {headView && id === "shims" && <h4>Valve stack</h4>}
-                      {headView && id === "intake1" && <h4>By cylinder</h4>}
-                      {pumpView && id === "timer" && (
-                        <h4>Control &amp; timing</h4>
-                      )}
-                      <button
-                        aria-label={
-                          String(i + 1).padStart(2, "0") +
-                          " " +
-                          name +
-                          (requirements(selected + "." + id).length
-                            ? " · Conditional equipment"
-                            : "")
-                        }
-                        title={
-                          lesson(selected + "." + id, profile, trainingBook)
-                            .hint
-                        }
-                        aria-pressed={active === id}
-                        onClick={() => reveal(id)}
-                      >
-                        <PartIcon group={selected} id={id} />
-                        <span className={styles.number}>
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        {name}
-                        {requirements(selected + "." + id).length > 0 && (
-                          <span title="Conditional equipment"> ◇</span>
+            {together ? (
+              <div className={styles.group}>
+                <button
+                  aria-pressed={true}
+                  onClick={() => engine.current?.reset()}
+                >
+                  <PartIcon group="bottom" />
+                  Running 1HD-T
+                </button>
+                <h4>Inspect a mechanism</h4>
+                {engineModes.map((r) => (
+                  <button key={r.id} onClick={() => switchMode(r.id)}>
+                    <PartIcon group={r.assembly as Part} />
+                    {systems[r.assembly as Part].name}
+                    <ChevronRight size={14} />
+                  </button>
+                ))}
+                <h4>Front to rear</h4>
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <button
+                    key={n}
+                    onClick={() => switchMode("cycle", "piston" + n)}
+                  >
+                    <PartIcon group="bottom" id={"piston" + n} />
+                    No. {n} piston
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className={styles.group} key={selected}>
+                <button aria-pressed={!active} onClick={() => reveal(null)}>
+                  <PartIcon group={selected} />
+                  {group.name}
+                  <ChevronRight size={14} />
+                </button>
+                {group.parts.map(
+                  ({ id, name }, i) =>
+                    (!sub || sub.parts.includes(id)) &&
+                    belongsToPair(id, cylinder) &&
+                    available(profile, selected + "." + id) && (
+                      <div key={id}>
+                        {i === 0 && (
+                          <h4>
+                            {pumpView ? "Drive & delivery" : "Components"}
+                          </h4>
                         )}
-                      </button>
-                    </div>
-                  ),
-              )}
-            </div>
+                        {selected === "starter" && id === "shaft" && (
+                          <h4>Reduction drive</h4>
+                        )}
+                        {selected === "starter" && id === "field" && (
+                          <h4>Motor & brushes</h4>
+                        )}
+                        {selected === "alternator" && id === "end" && (
+                          <h4>Rectification</h4>
+                        )}
+                        {selected === "alternator" && id === "regulator" && (
+                          <h4>Regulation</h4>
+                        )}
+                        {selected === "glow" && id === "plug1" && (
+                          <h4>Cylinder stations</h4>
+                        )}
+                        {selected === "harness" && id === "shell" && (
+                          <h4>Connector detail</h4>
+                        )}
+                        {bottomView && id === "block" && (
+                          <h4>Block &amp; mains</h4>
+                        )}
+                        {bottomView && id === "topRing" && (
+                          <h4>Piston &amp; rod</h4>
+                        )}
+                        {selected === "knuckle" && id === "race" && (
+                          <h4>Birfield joint</h4>
+                        )}
+                        {selected === "knuckle" && id === "spindle" && (
+                          <h4>Spindle</h4>
+                        )}
+                        {selected === "timing" && id === "lower" && (
+                          <h4>Dry belt drive</h4>
+                        )}
+                        {selected === "oil" && id === "housing" && (
+                          <h4>Oil pump</h4>
+                        )}
+                        {selected === "oil" && id === "cooler" && (
+                          <h4>Cooling &amp; filtration</h4>
+                        )}
+                        {selected === "manual" && id === "counter" && (
+                          <h4>Countershaft &amp; reverse</h4>
+                        )}
+                        {selected === "automatic" && id === "od" && (
+                          <h4>Overdrive</h4>
+                        )}
+                        {selected === "automatic" && id === "c1" && (
+                          <h4>Main train</h4>
+                        )}
+                        {selected === "automatic" && id === "valve" && (
+                          <h4>Hydraulics</h4>
+                        )}
+                        {selected === "transfer" && id === "carrier" && (
+                          <h4>Full-time drive</h4>
+                        )}
+                        {selected === "transfer" && id === "low" && (
+                          <h4>Part-time drive</h4>
+                        )}
+                        {selected === "rearDiff" && id === "ring" && (
+                          <h4>Ring &amp; carrier</h4>
+                        )}
+                        {selected === "locks" && id === "knob" && (
+                          <h4>Axle controls</h4>
+                        )}
+                        {selected === "frontAxle" && id === "case" && (
+                          <h4>Differential</h4>
+                        )}
+                        {selected === "hub" && id === "washer" && (
+                          <h4>Preload &amp; locking</h4>
+                        )}
+                        {headView && id === "shims" && <h4>Valve stack</h4>}
+                        {headView && id === "intake1" && <h4>By cylinder</h4>}
+                        {pumpView && id === "timer" && (
+                          <h4>Control &amp; timing</h4>
+                        )}
+                        <button
+                          aria-label={
+                            String(i + 1).padStart(2, "0") +
+                            " " +
+                            name +
+                            (requirements(selected + "." + id).length
+                              ? " · Conditional equipment"
+                              : "")
+                          }
+                          title={
+                            lesson(selected + "." + id, profile, trainingBook)
+                              .hint
+                          }
+                          aria-pressed={active === id}
+                          onClick={() => reveal(id)}
+                        >
+                          <PartIcon group={selected} id={id} />
+                          <span className={styles.number}>
+                            {String(i + 1).padStart(2, "0")}
+                          </span>
+                          {name}
+                          {requirements(selected + "." + id).length > 0 && (
+                            <span title="Conditional equipment"> ◇</span>
+                          )}
+                        </button>
+                      </div>
+                    ),
+                )}
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -1263,15 +1327,17 @@ export function VehicleMap({
       >
         <div className={styles.top}>
           <span>
-            {picked
-              ? "Panels"
-              : elevation
-                ? "Stock dimensions · mm"
-                : solo
-                  ? !active && sub
-                    ? sub.label
-                    : title
-                  : "Live vehicle map"}
+            {together
+              ? "1HD-T · Inline six"
+              : picked
+                ? "Panels"
+                : elevation
+                  ? "Stock dimensions · mm"
+                  : solo
+                    ? !active && sub
+                      ? sub.label
+                      : title
+                    : "Live vehicle map"}
           </span>
           {!solo ? (
             <div className={styles.viewModes}>
@@ -1503,7 +1569,7 @@ export function VehicleMap({
                 <Box />
                 {solo && "Assemble"}
               </button>
-              {injectorView && (
+              {injectorView && !route && (
                 <button
                   className={styles.assemble}
                   aria-pressed={cut}
@@ -1550,7 +1616,15 @@ export function VehicleMap({
             toggle={() => setExposed((v) => !v)}
             setRoute={chooseRoute}
             engineRef={engine}
-            inspect={(key) => setComponent(destination(key).id)}
+            together={together}
+            inspect={(key) => {
+              const d = destination(key);
+              if (together || selected !== d.assembly) {
+                const mode = engineModes.find((r) => r.assembly === d.assembly);
+                if (mode) switchMode(mode.id, d.id);
+                else follow(d.assembly, d.id);
+              } else setComponent(d.id);
+            }}
             busy={!!state}
           />
         )}

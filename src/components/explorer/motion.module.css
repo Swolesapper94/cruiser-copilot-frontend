@@ -156,3 +156,84 @@
 .row small {
   font-variant-numeric: tabular-nums;
 }
+.reading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 600 11px var(--font-mono);
+  color: #ffcf88;
+}
+.panel .back {
+  margin-top: 8px;
+  width: 100%;
+  color: #b3f6de;
+  background: #15463e;
+  border-color: #468373;
+}
+.strip {
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  bottom: 5%;
+  transform: translateX(-50%);
+  display: flex;
+  width: min(90%, 548px);
+  gap: 5px;
+}
+.strip > span {
+  background: #fffefbe8;
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+  align-items: center;
+  text-align: center;
+  padding: 6px 1px 8px;
+  border: 1px solid #b2c0bb;
+  border-radius: 6px;
+  color: #1a3736;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.strip b {
+  font: 600 10px var(--font-mono);
+  color: #647774;
+}
+.strip > span:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--progress);
+  height: 3px;
+  background: #657778;
+}
+.strip > span[data-stroke="0"] {
+  background: #fff3d9;
+  border-color: #d4ab68;
+}
+.strip > span[data-stroke="0"]:after {
+  background: #d47312;
+}
+.strip > span[data-stroke="2"]:after {
+  background: #009980;
+}
+.strip > span[data-stroke="3"]:after {
+  background: #467ab3;
+}
+@media (max-width: 850px) {
+  .strip {
+    gap: 2px;
+    bottom: 0%;
+    width: 98%;
+  }
+  .strip > span {
+    font-size: 9px;
+    padding: 4px 0 6px;
+  }
+  .strip b {
+    font-size: 9px;
+  }
+}

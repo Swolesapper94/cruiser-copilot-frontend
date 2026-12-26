@@ -96,6 +96,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
       view: Track["view"];
       pieces: T.BufferGeometry[];
       cylinder?: number;
+      drive?: string;
     }
   >();
   let pieces: T.BufferGeometry[] = [];
@@ -106,10 +107,18 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     z = 0,
     view: Track["view"] = "both",
     cylinder?: number,
+    drive?: string,
   ) {
-    const key = [name, x, y, z, view, cylinder].join("/");
+    const key = [name, x, y, z, view, cylinder, drive].join("/");
     if (!batches.has(key))
-      batches.set(key, { name, travel: [x, y, z], view, pieces: [], cylinder });
+      batches.set(key, {
+        name,
+        travel: [x, y, z],
+        view,
+        pieces: [],
+        cylinder,
+        drive,
+      });
     pieces = batches.get(key)!.pieces;
   }
   function add(
@@ -220,6 +229,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
       const mesh = new T.Mesh(g, hardware());
       mesh.name = batch.name;
       mesh.userData.assembly = id;
+      if (batch.drive) mesh.userData.drive = batch.drive;
       if (batch.cylinder) mesh.userData.cylinder = batch.cylinder;
       tracks.push({
         mesh,
@@ -1538,6 +1548,8 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     sleeve(c, x, y + 0.147, z + 0.172, 0.058, 0.039, 0.035, "z", 32);
     mark("rotor");
     cyl(dark, x, y, z, 0.097, 0.014, "x");
+    cyl(bright, x + s * 0.086, y, z, 0.026, 0.034, "x", 6);
+    box(orange, x + s * 0.104, y + 0.012, z, 0.003, 0.019, 0.007, 0.001);
     for (let i = 0; i < 11; i++) {
       const t = alpha(i, 11);
       // Curved vanes taper along the shaft, away from the backing disc.
@@ -1577,7 +1589,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
       const faces = blade.toNonIndexed();
       faces.computeVertexNormals();
       blade.dispose();
-      add(faces, bright, x, y, z);
+      add(faces, s < 0 ? bright : 0xc58d48, x, y, z);
     }
   }
   cyl(brass, -1.36, 0.99, -0.527, 0.023, 0.506, "x");
@@ -1645,11 +1657,13 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   for (const x of [-1.59, -1.484, -1.468, -1.431])
     ring(bright, x, 0.861, -0.386, 0.068, 0.005);
   cyl(dark, -1.423, 0.861, -0.386, 0.046, 0.025, "x", 28);
+  box(dark, -1.477, 0.907, -0.44, 0.024, 0.122, 0.103, 0.006);
+  mark("actuator", -0.292, -0.374, 0.239, "both", undefined, "pushrod");
   cyl(bright, -1.302, 0.861, -0.386, 0.009, 0.228, "x", 18);
   cyl(metal, -1.241, 0.861, -0.386, 0.016, 0.033, "x", 6);
   box(metal, -1.199, 0.862, -0.386, 0.056, 0.029, 0.022, 0.007);
   sleeve(dark, -1.2, 0.861, -0.378, 0.018, 0.008, 0.017, "z", 20);
-  box(dark, -1.477, 0.907, -0.44, 0.024, 0.122, 0.103, 0.006);
+
   mark("signal", -0.643, -0.311, 0.113);
   const signal = pipe(
     rubber,

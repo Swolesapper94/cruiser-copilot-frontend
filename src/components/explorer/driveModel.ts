@@ -1,3 +1,4 @@
+import { centres, beltPoint, teeth } from "./engineCycle";
 import * as T from "three";
 import { machining } from "./machining";
 
@@ -17,11 +18,8 @@ export function makeTiming() {
     plate,
     hole,
   } = machining("timing");
-  const c = [-0.84, -1.13],
-    i = [0.091, -0.721],
-    p = [1.068, 0.26],
-    o = [-1.776, -0.875],
-    u = [-0.25, 2.48];
+  const { crankGear: c, idler: i, lower: p, upper: u } = centres,
+    o = [-1.776, -0.875];
   function casting(front: boolean) {
     const shape = new T.Shape();
     shape.moveTo(-2.31, -0.73);
@@ -123,8 +121,7 @@ export function makeTiming() {
     group(key, 0.91, 2.008, 0.513);
   }
   // Equal-radius toothed pulleys share the two external belt tangents.
-  const a = Math.atan2(u[1] - p[1], u[0] - p[0]),
-    length = Math.hypot(u[1] - p[1], u[0] - p[0]);
+  const a = Math.atan2(u[1] - p[1], u[0] - p[0]);
   const belt = new T.Shape(),
     inside = new T.Path();
   function loop(shape: T.Path, r: number) {
@@ -136,33 +133,31 @@ export function makeTiming() {
   loop(inside, 0.666);
   belt.holes.push(inside);
   plate(belt, "seal", 0, 0, 0.859, 0.235, "z", 0.002);
-  for (const [x, y, begin] of [
-    [p[0], p[1], a - 1.5 * Math.PI],
-    [u[0], u[1], a - 0.5 * Math.PI],
-  ]) {
-    for (let k = 0; k < 18; k++) {
-      const t = begin + ((k + 0.5) * Math.PI) / 18;
-      put(
-        new T.BoxGeometry(0.05, 0.047, 0.23).rotateZ(t),
-        "oxide",
-        x + 0.651 * Math.cos(t),
-        y + 0.651 * Math.sin(t),
-        0.859,
-      );
-    }
-  }
-  for (const s of [-1, 1])
-    for (let k = 0; k < 24; k++) {
-      const d = (length * (k + 0.5)) / 24;
-      put(
-        new T.BoxGeometry(0.048, 0.052, 0.228).rotateZ(a),
-        "oxide",
-        p[0] + d * Math.cos(a) + s * 0.649 * Math.sin(a),
-        p[1] + d * Math.sin(a) - s * 0.649 * Math.cos(a),
-        0.859,
-      );
-    }
   group("belt", 0.834, 4.668, 1.35);
+  // Individual teeth run around both arcs and straight sections. The
+  // backing is a continuous loop, with six printed registration marks.
+  for (let k = 0; k < teeth; k++) {
+    const d = beltPoint(0, k / teeth);
+    const c = Math.cos(d.angle),
+      s = Math.sin(d.angle);
+    put(
+      new T.BoxGeometry(0.046, 0.051, 0.23).rotateZ(d.angle),
+      "oxide",
+      d.x - 0.041 * c,
+      d.y - 0.041 * s,
+      0.859,
+    );
+    if (k % 14 === 0)
+      put(
+        new T.BoxGeometry(0.06, 0.035, 0.243).rotateZ(d.angle),
+        "ivory",
+        d.x,
+        d.y,
+        0.859,
+      );
+    group("belt", 0.834, 4.668, 1.35);
+    tracks.at(-1)!.mesh.userData.beltMark = k / teeth;
+  }
   const rx = -0.424,
     ry = 0.875;
   sleeve("oxide", rx, ry, 0.281, 0.074, 0.32, "z", 0.853);

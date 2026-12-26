@@ -1,3 +1,4 @@
+import { lobePhase, outline, camHeight } from "./engineCycle";
 import * as T from "three";
 import { machining, tau } from "./machining";
 // RM172E EM-19/20, 54, 59–61, 74. X follows the single cam from the
@@ -90,7 +91,7 @@ export function makeHead() {
   }
   // End saddles and narrow webs between lifter bores support the seven caps.
   const journals = Array.from({ length: 7 }, (_, i) => (i - 3) * 1.12);
-  const yCam = 1.573;
+  const yCam = camHeight;
   for (const x of journals) {
     box("casting", x, 0.954, 0, 0.16, 0.616, 1.14, 0.035);
     box("casting", x, 1.338, 0, 0.187, 0.195, 0.912, 0.036);
@@ -132,23 +133,20 @@ export function makeHead() {
   sleeve("casting", -3.301, 0.616, 0.245, 0.182, 0.217, "x", -1.575);
   sleeve("steel", -3.409, 0.616, 0.265, 0.182, 0.055, "x", -1.575);
   group("inlet", 0.18, 0, -0.721);
-  // Cam nose and bearing surfaces are integral to the shaft. This is a
-  // static reference pose, with clearance between every lobe and shim.
+  // One integral shaft. The contact solver uses this same contour.
   sleeve("oxide", -0.122, yCam, 0.098, 0, 7.218, "x");
   for (const [i, x] of journals.entries())
     sleeve("polished", x, yCam, i === 0 ? 0.161 : 0.136, 0, 0.202, "x");
   for (const [i, x] of stations.entries()) {
     const shape = new T.Shape();
-    const phase =
-      (i % 2 === 0 ? -1 : 1) * (0.41 + 0.13 * (Math.floor(i / 2) % 3));
-    for (let k = 0; k <= 54; k++) {
-      const angle = (tau * k) / 54;
-      const r =
-        0.211 + 0.101 * Math.pow(Math.max(0, Math.cos(angle - phase)), 3);
-      const p = Math.sin(angle) * r,
-        q = Math.cos(angle) * r;
-      if (k === 0) shape.moveTo(p, q);
-      else shape.lineTo(p, q);
+    const phase = lobePhase(1 + Math.floor(i / 2), i % 2 === 0);
+    const c = Math.cos(phase),
+      s = Math.sin(phase);
+    for (const [k, { p, q }] of outline.entries()) {
+      const u = p * c + q * s,
+        v = q * c - p * s;
+      if (k === 0) shape.moveTo(u, v);
+      else shape.lineTo(u, v);
     }
     shape.closePath();
     put(
@@ -241,7 +239,10 @@ export function makeHead() {
   for (const [j, x] of stations.entries()) {
     const intake = j % 2 === 0,
       n = 1 + Math.floor(j / 2);
-    const stack = (name: string, y: number, z = 0) => group(name, y, 0, z, n);
+    const stack = (name: string, y: number, z = 0) => {
+      group(name, y, 0, z, n);
+      tracks.at(-1)!.mesh.userData.valve = intake ? "intake" : "exhaust";
+    };
     const r = intake ? 0.207 : 0.179;
     turn(intake ? "polished" : "steel", x, 0, [
       [0, -0.01],

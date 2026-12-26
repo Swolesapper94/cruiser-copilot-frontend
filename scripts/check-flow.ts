@@ -1,3 +1,15 @@
+import { makeInjector } from "../src/components/explorer/injectorModel";
+import {
+  valveLift,
+  injection,
+  crankAngle,
+  camAngle,
+  pumpAngle,
+  centres,
+  camHeight,
+  turboAt,
+} from "../src/components/explorer/engineCycle";
+import { engineStage } from "../src/components/explorer/engineStage";
 import assert from "node:assert/strict";
 import { mechanism, exposedPart } from "../src/components/explorer/kinematics";
 import { crankStation } from "../src/components/explorer/crankGeometry";
@@ -173,7 +185,11 @@ for (const assembly of new Set(routes.map((r) => r.assembly))) {
   const models =
     assembly === "pump"
       ? makePump(true).tracks
-      : detailBuilders[assembly as keyof typeof detailBuilders]();
+      : assembly === "injectors"
+        ? makeInjector(true)
+        : assembly === "turbo"
+          ? truck.get("turbo")!.tracks
+          : detailBuilders[assembly as keyof typeof detailBuilders]();
   for (const r of optionsFor(assembly, {})) {
     const sample = illustratedProfile({}, r);
     assert(optionsFor(assembly, sample).includes(r));
@@ -197,12 +213,12 @@ for (const assembly of new Set(routes.map((r) => r.assembly))) {
         return m.matrix.toArray();
       });
     const initial = matrices();
-    motion.set(0.41);
+    motion.set(assembly === "injectors" ? 0 : 0.41);
     const posed = matrices();
     assert(posed.flat().every(Number.isFinite), r.id);
     assert.notDeepEqual(initial, posed, r.id);
     motion.set(3.25);
-    motion.set(0.41);
+    motion.set(assembly === "injectors" ? 0 : 0.41);
     assert.deepEqual(matrices(), posed, r.id + " seek");
     if (assembly === "bottom") {
       assert.deepEqual(
@@ -232,6 +248,79 @@ for (const assembly of new Set(routes.map((r) => r.assembly))) {
           if (i % 24 === 0 && n === order[(i / 24) % 6]) {
             near(point(small, "pin").y, crankStation(1, 0).p);
             assert(part("piston" + n).material.emissive.r > 0.5);
+          }
+        }
+      }
+    } else if (assembly === "timing") {
+      for (let step = 0; step <= 48; step++) {
+        const t = step / 8;
+        motion.set(t);
+        near(part("crankGear").rotation.z, -crankAngle(t));
+        near(part("idler").rotation.z, (crankAngle(t) * 22) / 39);
+        near(part("lower").rotation.z, -pumpAngle(t));
+        near(part("upper").rotation.z, -camAngle(t));
+      }
+    } else if (assembly === "turbo") {
+      const bearing = new Vector3(-1.36, 0.99, -0.527);
+      for (const time of [0, 0.7, 3, 7, 14]) {
+        motion.set(time);
+        const rotor = part("rotor");
+        near(
+          bearing
+            .clone()
+            .applyQuaternion(rotor.quaternion)
+            .add(rotor.position)
+            .distanceTo(bearing),
+          0,
+        );
+        near(part("compressor").rotation.x, 0);
+        near(part("turbine").rotation.x, 0);
+        near(part("gate").rotation.z, turboAt(time).gate);
+      }
+      assert(turboAt(7).gate > 0 && turboAt(0).gate === 0);
+    } else if (assembly === "injectors") {
+      for (const [index, n] of order.entries()) {
+        for (const deg of [-18, -6, 3, 20]) {
+          const t = index + deg / 120;
+          motion.set(t, n);
+          const travel = injection(t, n);
+          near(part("needle").position.x, travel.lift);
+          near(part("pin").position.x, travel.lift);
+          near(
+            part("spring").position.x - 0.039 * part("spring").scale.x,
+            -0.039,
+          );
+          near(
+            meshes.find((m) => m.userData.drive === "pressurePin")!.position.x,
+            travel.second,
+          );
+          assert.equal(travel.second > 0, deg === 3);
+          assert.equal(travel.spray > 0, deg === -6 || deg === 3);
+        }
+      }
+    } else if (assembly === "valvetrain") {
+      for (let step = 0; step <= 144; step++) {
+        const t = step / 24;
+        motion.set(t);
+        near(part("cam").rotation.x, crankAngle(t) / 2);
+        for (const [i, n] of order.entries()) {
+          for (const intake of [true, false]) {
+            const lift = valveLift(t, n, intake),
+              name = intake ? "intake" : "exhaust";
+            near(part(name + n).position.y, -lift);
+            const spring = meshes.find(
+              (m) =>
+                m.name === "springs" &&
+                m.userData.station === n &&
+                m.userData.valve === name,
+            )!;
+            near(0.741 * spring.scale.y + spring.position.y, 0.741);
+            near(1.1 * spring.scale.y + spring.position.y, 1.1 - lift);
+            near(part("seats", n).position.y, 0);
+            if (t === i) near(lift, 0);
+            const angle = ((t - i + 6) % 6) * 120;
+            if (Math.abs(angle - (intake ? 450 : 270)) < 0.0001)
+              assert(lift > 0.09);
           }
         }
       }
@@ -278,7 +367,7 @@ for (const assembly of new Set(routes.map((r) => r.assembly))) {
     assert.deepEqual(matrices(), initial, r.id + " reset");
     for (const { mesh, travel } of models) mesh.position.copy(travel);
     const open = mechanism(r, meshes);
-    open.set(0.41);
+    open.set(assembly === "injectors" ? 0 : 0.41);
     for (const [i, { mesh, travel }] of models.entries()) {
       near(mesh.position.x - travel.x, posed[i][12]);
       near(mesh.position.y - travel.y, posed[i][13]);
@@ -289,6 +378,65 @@ for (const assembly of new Set(routes.map((r) => r.assembly))) {
   }
   for (const t of models) t.mesh.geometry.dispose();
 }
+// Check the shared installation frame without coupling its transforms to
+// the isolated drawings. Both pulleys must be concentric with their shafts.
+const source = {
+  pump: makePump(true).tracks,
+  injectors: makeInjector(true),
+  valvetrain: detailBuilders.valvetrain(),
+  timing: detailBuilders.timing(),
+  turbo: truck.get("turbo")!.tracks,
+};
+for (const open of [true, false]) {
+  const stage = engineStage(
+    (key) => source[key as keyof typeof source],
+    { engine: "0" },
+    0,
+    open,
+  );
+  assert.equal(stage.meshes.filter((m) => m.name === "needle").length, 6);
+  for (const [i, n] of order.entries()) {
+    stage.set(i);
+    stage.root.updateMatrixWorld(true);
+    for (const m of stage.meshes) {
+      assert(m.matrixWorld.elements.every(Number.isFinite));
+      assert(partDetail(m.userData.assembly, m.name));
+      if (m.name === "needle")
+        assert.equal(m.position.x > 0, m.userData.cylinder === n);
+    }
+    const at = (id: string) => stage.meshes.find((m) => m.name === id)!;
+    const spindle = stage.meshes.find(
+      (m) => m.userData.assembly === "pump" && m.name === "shaft",
+    )!;
+    const timing = (id: keyof typeof centres) =>
+      at(id)
+        .localToWorld(new Vector3(...centres[id], 0))
+        .setX(0);
+    near(timing("crankGear").length(), 0);
+    near(
+      timing("upper").distanceTo(
+        at("cam")
+          .localToWorld(new Vector3(0, camHeight, 0))
+          .setX(0),
+      ),
+      0,
+    );
+    near(
+      timing("lower").distanceTo(spindle.localToWorld(new Vector3()).setX(0)),
+      0,
+    );
+  }
+  stage.dispose();
+}
+for (const id of [
+  "valvetrain",
+  "bottom",
+  "turbo",
+  "timing",
+  "injectors",
+  "pump",
+])
+  assert.equal(optionsFor(id, { engine: "1" }).length, 0);
 assert.equal(optionsFor("manual", { manualcode: "2" }).length, 0);
 assert.equal(optionsFor("automatic", { autocode: "1" }).length, 0);
 assert.equal(optionsFor("transfer", { transfercase: "2" }).length, 0);

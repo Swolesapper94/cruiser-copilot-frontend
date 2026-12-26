@@ -127,7 +127,7 @@ for (const section of [false, true]) {
   const tracks = makeInjector(section);
   const meshes = tracks.map((t) => t.mesh);
   assert.deepEqual(
-    meshes.map((m) => m.name).sort(),
+    [...new Set(meshes.map((m) => m.name))].sort(),
     systems.injectors.parts.map((p) => p.id).sort(),
   );
   const front = (x: number) =>
@@ -157,7 +157,9 @@ for (const section of [false, true]) {
     "holder",
   ]) {
     const t = tracks.find((t) => t.mesh.name === id)!;
-    const box = t.mesh.geometry.boundingBox!;
+    const box = t.mesh.geometry.boundingBox!.clone();
+    for (const m of meshes)
+      if (m.name === id) box.union(m.geometry.boundingBox!);
     assert(
       box.min.x + t.travel.x > end,
       "Overlapping injector component in exploded view: " + id,

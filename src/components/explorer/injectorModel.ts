@@ -287,19 +287,50 @@ export function makeInjector(section = false): Track[] {
   bush("polished", -0.021, 0.011, 0.099, 0.029);
   end("shim", -0.921);
   turn("steel", [
-    [-0.55, 0],
-    [-0.55, 0.019],
+    [-0.541, 0],
+    [-0.541, 0.019],
     [-0.534, 0.022],
-    [0.011, 0.022],
-    [0.011, 0.09],
-    [0.02, 0.102],
-    [0.52, 0.102],
-    [0.534, 0.097],
-    [0.534, 0.053],
-    [0.437, 0.053],
-    [0.437, 0],
+    [0.037, 0.022],
+    [0.037, 0.07],
+    [0.058, 0.07],
+    [0.058, 0],
   ]);
-  bush("oxide", 0.082, 0.455, 0.103, 0.098);
+  end("capsule", -0.14);
+  tracks.at(-1)!.mesh.userData.drive = "pressurePin";
+  // The capsule is one service item. In section, show its internal
+  // second stage under the very same ontology ID.
+  const second = Array.from({ length: 145 }, (_, i) => {
+    const f = i / 144,
+      theta = tau * 8 * f;
+    return new T.Vector3(
+      0.071 + 0.351 * f,
+      0.057 * Math.cos(theta),
+      0.057 * Math.sin(theta),
+    );
+  });
+  put(
+    new T.TubeGeometry(new T.CatmullRomCurve3(second), 168, 0.013, 8),
+    "polished",
+  );
+  end("capsule", -0.14);
+  tracks.at(-1)!.mesh.userData.drive = "secondSpring";
+  turn(
+    "steel",
+    [
+      [0.011, 0.025],
+      [0.011, 0.09],
+      [0.02, 0.102],
+      [0.52, 0.102],
+      [0.534, 0.097],
+      [0.534, 0.053],
+      [0.437, 0.053],
+      [0.437, 0.079],
+      [0.034, 0.079],
+      [0.034, 0.025],
+    ],
+    true,
+  );
+  bush("oxide", 0.082, 0.455, 0.103, 0.098, true);
   for (const x of [0.041, 0.068, 0.465, 0.495])
     arc("polished", x, 0.102, 0.003);
   end("capsule", -0.14);

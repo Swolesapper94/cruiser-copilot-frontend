@@ -1,3 +1,14 @@
+import {
+  crankAngle,
+  camAngle,
+  camHeight,
+  valveLift,
+  pumpAngle,
+  turboAt,
+  injection,
+  beltPoint,
+  centres,
+} from "./engineCycle";
 import { Vector3, type Mesh, type MeshStandardMaterial } from "three";
 import type { Route } from "./motion";
 import { crankStation } from "./crankGeometry";
@@ -14,6 +25,41 @@ const covers: Record<string, string[]> = {
     "rear",
     "seal",
   ],
+  valvetrain: [
+    "casting",
+    "caps",
+    "gasket",
+    "bolts",
+    "inlet",
+    "camSeal",
+    "thrust",
+    "bearings",
+    "guides",
+    "seals",
+  ],
+  timing: [
+    "case",
+    "cover",
+    "shield",
+    "frontSeal",
+    "pumpSeal",
+    "damper",
+    "pumpDrive",
+    "oilGear",
+  ],
+  turbo: [
+    "centre",
+    "oil",
+    "water",
+    "shield",
+    "stay",
+    "drain",
+    "manifold",
+    "elbow",
+    "intake",
+    "signal",
+  ],
+  injectors: ["clamp", "bolt", "washer"],
   manual: ["case", "plate", "detent", "front", "rear", "lays", "pump"],
   transfer: [
     "case",
@@ -118,13 +164,20 @@ export function mechanism(route: Route, meshes: Mesh[]) {
       mesh.scale.x = 1 - stroke / length;
       mesh.position.x += anchor * (1 - mesh.scale.x);
     }
-    function pose(t: number) {
+    function spinZ(a: number, x: number, y: number) {
+      mesh.rotation.z = a;
+      const c = 1 - Math.cos(a),
+        s = Math.sin(a);
+      mesh.position.x += x * c + y * s;
+      mesh.position.y += y * c - x * s;
+    }
+    function pose(t: number, lifts: number[], nozzle: number) {
       reset();
       const angle = t * turn * 0.56;
       const p = mesh.position;
       switch (assembly) {
         case "bottom": {
-          const crank = (t * turn) / 3;
+          const crank = crankAngle(t);
           if (!start) {
             if (["crank", "flywheel", "plate"].includes(name)) spin(crank);
             break;
@@ -195,8 +248,55 @@ export function mechanism(route: Route, meshes: Mesh[]) {
           if (name === "return") compress(-0.024, stroke, 0.406);
           break;
         }
+        case "valvetrain": {
+          if (name === "cam") spin(camAngle(t), camHeight);
+          if (!userData.valve) break;
+          const drop =
+            lifts[2 * (station - 1) + (userData.valve === "intake" ? 0 : 1)];
+          if (name === "springs") {
+            mesh.scale.y = 1 - drop / 0.359;
+            p.y += 0.741 * (1 - mesh.scale.y);
+          } else if (!["seats", "seals", "guides"].includes(name)) p.y -= drop;
+          break;
+        }
+        case "injectors": {
+          const pulse = injection(t, userData.cylinder || nozzle);
+          if (name === "needle" || name === "pin") p.x += pulse.lift;
+          if (name === "spring") compress(-0.039, pulse.lift, 0.546);
+          if (drive === "pressurePin") p.x += pulse.second;
+          if (drive === "secondSpring") compress(0.422, pulse.second, 0.351);
+          break;
+        }
+        case "turbo": {
+          const turbo = turboAt(t);
+          if (name === "rotor") spin(turbo.angle, 0.99, -0.527);
+          if (name === "gate") spinZ(turbo.gate, -1.199, 0.963);
+          if (drive === "pushrod") {
+            p.x += 0.102 * Math.sin(turbo.gate);
+            p.y += 0.102 * (1 - Math.cos(turbo.gate));
+          }
+          break;
+        }
+        case "timing": {
+          // Model faces forward. Its local Z axis points out of the engine.
+          if (name === "crankGear" || name === "key")
+            spinZ(-crankAngle(t), ...centres.crankGear);
+          if (name === "idler")
+            spinZ((crankAngle(t) * 22) / 39, ...centres.idler);
+          if (name === "pumpGear" || name === "lower")
+            spinZ(-pumpAngle(t), ...centres.lower);
+          if (name === "upper") spinZ(-camAngle(t), ...centres.upper);
+          if (userData.beltMark !== undefined) {
+            const b = beltPoint(0, userData.beltMark),
+              c = beltPoint(t, userData.beltMark);
+            spinZ(c.angle - b.angle, b.x, b.y);
+            p.x += c.x - b.x;
+            p.y += c.y - b.y;
+          }
+          break;
+        }
         case "pump": {
-          const a = (t * turn) / 6,
+          const a = pumpAngle(t),
             lift = 0.035 * (1 + Math.cos(a * 6)) - 0.038;
           if (
             name === "shaft" ||
@@ -312,9 +412,13 @@ export function mechanism(route: Route, meshes: Mesh[]) {
     }
     return { pose, reset };
   });
+  const lifts: number[] = [];
   return {
-    set(t: number) {
-      for (const p of poses) p.pose(t);
+    set(t: number, nozzle = 1) {
+      if (route.assembly === "valvetrain")
+        for (let i = 0; i < 12; i++)
+          lifts[i] = valveLift(t, 1 + Math.floor(i / 2), i % 2 === 0);
+      for (const p of poses) p.pose(t, lifts, nozzle);
     },
     reset() {
       for (const p of poses) p.reset();

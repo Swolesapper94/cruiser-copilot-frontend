@@ -44,6 +44,20 @@ The player supports pause, scrub, restart, speed changes and reduced motion.
   to scrub, the lower slider to separate the assembly, and **Show housings**
   to bring the covers back. **Show trace** adds the functional path on
   supported systems. Reduced-motion users start paused.
+- Open [Running 1HD-T](https://cruiser-copilot.vercel.app/?assembly=bottom&trace=running) from **Animated systems**.
+  Pause, choose a cylinder in firing order, then use the mode selector to
+  inspect the crank, valves, timing drive, pump, injectors or turbo at that
+  angle. Selecting hardware in the running cutaway opens its detail assembly.
+  Select **View ontology** to inspect links. **View running engine** restores
+  the joined drawing. In the injector section choose one cylinder or follow
+  all six, then step through **Pre-lift**, **Main lift** and **Reseat**.
+- `engineCycle.ts` derives crank, cam and distributor angles from the public
+  cycle and firing order. `engineStage.ts` aligns the original part geometry
+  and uses six instances of the same injector. The two wheels share a turbo
+  shaft with its own illustrative load sweep. The cylinder strip shows ideal
+  180° strokes. Actual valve motion overlaps at gas exchange. Lobe shape,
+  injection windows, needle lift, spray and pipe bends are illustrative.
+  The drawing makes no cylinder assignment for the lettered pump outlets.
 - Open `/?assembly=bottom&trace=cycle` for the 720° crank cycle. The order
   comes from the backend. Each button jumps to a cylinder's firing TDC.
   The crank throws drive the pins and rods through the full stroke.

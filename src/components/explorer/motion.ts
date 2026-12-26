@@ -3,6 +3,9 @@ import { restriction, type Profile } from "./fuelBook";
 
 export type Route = (typeof graph.motion.routes)[number];
 export const routes = graph.motion.routes;
+export const engineModes = graph.motion.running.modes.map((id) =>
+  routes.find((r) => r.id === id)!,
+);
 export function optionsFor(assembly: string, profile: Profile) {
   return routes.filter(
     (r) =>

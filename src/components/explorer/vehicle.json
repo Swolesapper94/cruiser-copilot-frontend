@@ -325,6 +325,247 @@
         ]
       },
       {
+        "id": "valves",
+        "assembly": "valvetrain",
+        "name": "Camshaft & valves",
+        "domain": "torque",
+        "detail": "The cam turns once per two crank revolutions. Each lobe pushes a shim and bucket down. The spring closes the valve as the lobe rolls away.",
+        "requires": [
+          "engine:0"
+        ],
+        "paths": [
+          [
+            "valvetrain.cam",
+            "valvetrain.shims",
+            "valvetrain.lifters",
+            "valvetrain.intake1",
+            "valvetrain.springs",
+            "valvetrain.retainers"
+          ],
+          [
+            "valvetrain.cam",
+            "valvetrain.shims",
+            "valvetrain.lifters",
+            "valvetrain.exhaust1",
+            "valvetrain.springs",
+            "valvetrain.retainers"
+          ],
+          [
+            "valvetrain.cam",
+            "valvetrain.shims",
+            "valvetrain.lifters",
+            "valvetrain.intake2",
+            "valvetrain.springs",
+            "valvetrain.retainers"
+          ],
+          [
+            "valvetrain.cam",
+            "valvetrain.shims",
+            "valvetrain.lifters",
+            "valvetrain.exhaust2",
+            "valvetrain.springs",
+            "valvetrain.retainers"
+          ],
+          [
+            "valvetrain.cam",
+            "valvetrain.shims",
+            "valvetrain.lifters",
+            "valvetrain.intake3",
+            "valvetrain.springs",
+            "valvetrain.retainers"
+          ],
+          [
+            "valvetrain.cam",
+            "valvetrain.shims",
+            "valvetrain.lifters",
+            "valvetrain.exhaust3",
+            "valvetrain.springs",
+            "valvetrain.retainers"
+          ],
+          [
+            "valvetrain.cam",
+            "valvetrain.shims",
+            "valvetrain.lifters",
+            "valvetrain.intake4",
+            "valvetrain.springs",
+            "valvetrain.retainers"
+          ],
+          [
+            "valvetrain.cam",
+            "valvetrain.shims",
+            "valvetrain.lifters",
+            "valvetrain.exhaust4",
+            "valvetrain.springs",
+            "valvetrain.retainers"
+          ],
+          [
+            "valvetrain.cam",
+            "valvetrain.shims",
+            "valvetrain.lifters",
+            "valvetrain.intake5",
+            "valvetrain.springs",
+            "valvetrain.retainers"
+          ],
+          [
+            "valvetrain.cam",
+            "valvetrain.shims",
+            "valvetrain.lifters",
+            "valvetrain.exhaust5",
+            "valvetrain.springs",
+            "valvetrain.retainers"
+          ],
+          [
+            "valvetrain.cam",
+            "valvetrain.shims",
+            "valvetrain.lifters",
+            "valvetrain.intake6",
+            "valvetrain.springs",
+            "valvetrain.retainers"
+          ],
+          [
+            "valvetrain.cam",
+            "valvetrain.shims",
+            "valvetrain.lifters",
+            "valvetrain.exhaust6",
+            "valvetrain.springs",
+            "valvetrain.retainers"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "EM-19",
+            "pdfPage": 30
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "EM-54",
+            "pdfPage": 65
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "EM-74",
+            "pdfPage": 85
+          }
+        ]
+      },
+      {
+        "id": "needle",
+        "assembly": "injectors",
+        "name": "Two-stage injector",
+        "domain": "diesel",
+        "detail": "Fuel pressure lifts the needle against the first spring. The second stage allows more lift before the needle reseats. Travel and spray are enlarged.",
+        "requires": [
+          "engine:0"
+        ],
+        "paths": [
+          [
+            "injectors.holder",
+            "injectors.nozzle",
+            "injectors.needle",
+            "injectors.pin",
+            "injectors.spring",
+            "injectors.shim",
+            "injectors.capsule"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "FU-18",
+            "pdfPage": 157
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "FU-19",
+            "pdfPage": 158
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "FU-22",
+            "pdfPage": 161
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "FU-23",
+            "pdfPage": 162
+          }
+        ]
+      },
+      {
+        "id": "boost",
+        "assembly": "turbo",
+        "name": "Turbine & compressor",
+        "domain": "induction",
+        "detail": "Exhaust spins the turbine. Its shaft turns the compressor. Boost can open the wastegate and bypass part of the exhaust. Rotor speed is illustrative.",
+        "requires": [
+          "engine:0"
+        ],
+        "paths": [
+          [
+            "turbo.manifold",
+            "turbo.turbine",
+            "turbo.rotor",
+            "turbo.compressor",
+            "turbo.intake"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "TC-2",
+            "pdfPage": 126
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "TC-3",
+            "pdfPage": 127
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "TC-9",
+            "pdfPage": 133
+          }
+        ]
+      },
+      {
+        "id": "synchronize",
+        "assembly": "timing",
+        "name": "Timing gears & belt",
+        "domain": "torque",
+        "detail": "The crank gear drives the pump gear through the idler. The two belt pulleys carry that half-speed rotation to the overhead cam.",
+        "requires": [
+          "engine:0"
+        ],
+        "paths": [
+          [
+            "timing.crankGear",
+            "timing.idler",
+            "timing.pumpGear",
+            "timing.lower",
+            "timing.belt",
+            "timing.upper"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "EM-32",
+            "pdfPage": 43
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "EM-40",
+            "pdfPage": 51
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "EM-42",
+            "pdfPage": 53
+          }
+        ]
+      },
+      {
         "id": "first",
         "assembly": "manual",
         "name": "First gear",
@@ -829,6 +1070,175 @@
         ]
       }
     ],
+    "running": {
+      "engine": "1HD-T",
+      "degrees": 720,
+      "eventDegrees": 120,
+      "camTurns": 1,
+      "pumpTurns": 1,
+      "modes": [
+        "cycle",
+        "valves",
+        "needle",
+        "cam",
+        "boost",
+        "synchronize"
+      ],
+      "timing": [
+        "bottom.crank",
+        "timing.crankGear",
+        "timing.idler",
+        "timing.pumpGear",
+        "timing.lower",
+        "timing.belt",
+        "timing.upper",
+        "valvetrain.cam"
+      ],
+      "pump": [
+        "timing.pumpGear",
+        "pump.shaft",
+        "pump.cam",
+        "pump.plunger"
+      ],
+      "exhaust": [
+        [
+          "valvetrain.exhaust1",
+          "turbo.manifold",
+          "turbo.turbine",
+          "turbo.rotor"
+        ],
+        [
+          "valvetrain.exhaust2",
+          "turbo.manifold",
+          "turbo.turbine",
+          "turbo.rotor"
+        ],
+        [
+          "valvetrain.exhaust3",
+          "turbo.manifold",
+          "turbo.turbine",
+          "turbo.rotor"
+        ],
+        [
+          "valvetrain.exhaust4",
+          "turbo.manifold",
+          "turbo.turbine",
+          "turbo.rotor"
+        ],
+        [
+          "valvetrain.exhaust5",
+          "turbo.manifold",
+          "turbo.turbine",
+          "turbo.rotor"
+        ],
+        [
+          "valvetrain.exhaust6",
+          "turbo.manifold",
+          "turbo.turbine",
+          "turbo.rotor"
+        ]
+      ],
+      "induction": [
+        [
+          "turbo.rotor",
+          "turbo.compressor",
+          "turbo.intake",
+          "valvetrain.inlet",
+          "valvetrain.intake1"
+        ],
+        [
+          "turbo.rotor",
+          "turbo.compressor",
+          "turbo.intake",
+          "valvetrain.inlet",
+          "valvetrain.intake2"
+        ],
+        [
+          "turbo.rotor",
+          "turbo.compressor",
+          "turbo.intake",
+          "valvetrain.inlet",
+          "valvetrain.intake3"
+        ],
+        [
+          "turbo.rotor",
+          "turbo.compressor",
+          "turbo.intake",
+          "valvetrain.inlet",
+          "valvetrain.intake4"
+        ],
+        [
+          "turbo.rotor",
+          "turbo.compressor",
+          "turbo.intake",
+          "valvetrain.inlet",
+          "valvetrain.intake5"
+        ],
+        [
+          "turbo.rotor",
+          "turbo.compressor",
+          "turbo.intake",
+          "valvetrain.inlet",
+          "valvetrain.intake6"
+        ]
+      ],
+      "injection": [
+        [
+          "pump.delivery",
+          "pipes.line1",
+          "injectors.holder",
+          "injectors.nozzle",
+          "injectors.needle",
+          "injectors.pin",
+          "injectors.spring"
+        ],
+        [
+          "pump.delivery",
+          "pipes.line2",
+          "injectors.holder",
+          "injectors.nozzle",
+          "injectors.needle",
+          "injectors.pin",
+          "injectors.spring"
+        ],
+        [
+          "pump.delivery",
+          "pipes.line3",
+          "injectors.holder",
+          "injectors.nozzle",
+          "injectors.needle",
+          "injectors.pin",
+          "injectors.spring"
+        ],
+        [
+          "pump.delivery",
+          "pipes.line4",
+          "injectors.holder",
+          "injectors.nozzle",
+          "injectors.needle",
+          "injectors.pin",
+          "injectors.spring"
+        ],
+        [
+          "pump.delivery",
+          "pipes.line5",
+          "injectors.holder",
+          "injectors.nozzle",
+          "injectors.needle",
+          "injectors.pin",
+          "injectors.spring"
+        ],
+        [
+          "pump.delivery",
+          "pipes.line6",
+          "injectors.holder",
+          "injectors.nozzle",
+          "injectors.needle",
+          "injectors.pin",
+          "injectors.spring"
+        ]
+      ]
+    },
     "fuel": {
       "engine": "1HD-T",
       "order": [

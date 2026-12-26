@@ -83,3 +83,74 @@ test("a complete crank cycle remains inspectable with reduced motion", async ({
     page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   ).resolves.toBe(true);
 });
+
+test("the running engine keeps one crank position through all six detail views and the ontology", async ({
+  page,
+}) => {
+  test.setTimeout(270000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("request", (r) => {
+    if (
+      /api\/garage\/(files|library|atlas)|drive\.google/.test(r.url()) ||
+      (r.method() === "POST" && r.url().includes("/api/sessions"))
+    )
+      errors.push("Unexpected record access");
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?assembly=bottom&trace=running");
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const layer = map.locator("canvas[data-route]");
+  const btn = (name: string) => map.getByRole("button", { name, exact: true });
+  const select = map.getByRole("combobox", { name: "Operating mode" });
+  const scrub = map.getByRole("slider", { name: "Mechanism position" });
+  await expect(layer).toHaveAttribute("data-route", "running", {
+    timeout: 90000,
+  });
+  await scrub.fill("2");
+  await expect(map.getByText("240° / 720°")).toBeVisible();
+  await expect(map.locator("[data-stroke]")).toHaveCount(6);
+  await expect(map.locator("[data-stroke]").nth(1)).toContainText("Power");
+  for (const id of [
+    "valves",
+    "synchronize",
+    "cam",
+    "boost",
+    "cycle",
+    "needle",
+  ]) {
+    await select.selectOption(id);
+    await expect(layer).toHaveAttribute("data-route", id, { timeout: 30000 });
+    await expect(scrub).toHaveValue("2");
+  }
+  await map
+    .getByRole("combobox", { name: "Injector cylinder" })
+    .selectOption("4");
+  await btn("Pre-lift").click();
+  await expect(map.getByText("No. 4 · Pre-lift")).toBeVisible();
+  await btn("Main lift").click();
+  await expect(map.getByText("No. 4 · Main lift")).toBeVisible();
+  await btn("Reseat").click();
+  await expect(map.getByText("No. 4 · Seated")).toBeVisible();
+  await btn("Needle").click();
+  await btn("View ontology").click();
+  const dlg = page.getByRole("dialog", { name: "Component ontology" });
+  await expect(dlg.locator("canvas[data-models]")).toHaveAttribute(
+    "data-models",
+    /injectors.needle/,
+    { timeout: 60000 },
+  );
+  await dlg.getByRole("button", { name: "Close ontology" }).click();
+  const phase = await scrub.inputValue();
+  await btn("View running engine").click();
+  await expect(layer).toHaveAttribute("data-route", "running");
+  await expect(scrub).toHaveValue(phase);
+  await btn("Explode components").click();
+  await expect(map.getByLabel("Assembly separation")).toHaveValue("100");
+  await expect(scrub).toHaveValue(phase);
+  await btn("Assemble components").click();
+  await expect(
+    page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).resolves.toBe(true);
+  expect(errors).toEqual([]);
+});

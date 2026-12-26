@@ -45,10 +45,15 @@ export default async function HomePage({
           </summary>
           <nav
             aria-label="Animated systems"
-            className="absolute z-30 top-full mt-1 right-0 min-w-40 rounded-xl border border-shop-line bg-shop-raised p-1 shadow-xl"
+            className="absolute z-30 top-full mt-1 right-0 min-w-44 max-h-[65vh] overflow-auto rounded-xl border border-shop-line bg-shop-raised p-1 shadow-xl"
           >
             {[
+              ["bottom", "running", "Running 1HD-T"],
               ["bottom", "cycle", "Pistons & crank"],
+              ["valvetrain", "valves", "Valvetrain"],
+              ["injectors", "needle", "Injectors"],
+              ["turbo", "boost", "Turbocharger"],
+              ["timing", "synchronize", "Timing drive"],
               ["alternator", "charge", "Alternator"],
               ["starter", "engage", "Starter"],
               ["manual", "first", "H151F manual"],
