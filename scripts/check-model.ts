@@ -243,6 +243,7 @@ console.log(
 // Variant choices narrow reference rows without proving fitment.
 import {
   available,
+  linkedEquipment,
   holderWindow,
   pumpRows,
   showValues,
@@ -411,3 +412,8 @@ assert(!showValues({ autocode: "2" }, "autoLag"));
 assert(showValues({ transmission: "1", autocode: "0", tanks: "2" }, "autoLag"));
 assert(!available({ pto: "0" }, "transfer.pto"));
 assert(available({ carrier: "1", rearcarrier: "0" }, "locks.frontSwitch"));
+
+assert(linkedEquipment({ transmission: "0" }, "manual.output"));
+assert(!linkedEquipment({ transmission: "0" }, "automatic.output"));
+assert(linkedEquipment({ transmission: "1" }, "automatic.output"));
+assert(!linkedEquipment({ transmission: "1" }, "manual.output"));

@@ -33,7 +33,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { available, type Profile } from "./fuelBook";
+import { available, linkedEquipment, type Profile } from "./fuelBook";
 import { connections, destination, systems } from "./graph";
 import type { Part } from "./parts";
 import s from "./explorer.module.css";
@@ -163,7 +163,9 @@ export function Connections({
 }) {
   const edges = connections(group, active).filter(
     (e) =>
-      available(profile, e.target) &&
+      (e.target.startsWith(group + ".")
+        ? available(profile, e.target)
+        : linkedEquipment(profile, e.target)) &&
       (!cylinder ||
         !/^bottom\.piston[1-6]$/.test(e.target) ||
         e.target === "bottom.piston" + cylinder),

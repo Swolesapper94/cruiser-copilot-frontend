@@ -39,6 +39,8 @@ test("traces first gear and requires the correct manual before comparing the rin
   await btn(/Splined to.*Mainshaft/).click();
   await btn(/Drives.*Transfer input shaft/).click();
   await expect(page).toHaveURL(/assembly=transfer&component=input/);
+  await expect(btn(/Receives manual drive/)).toBeVisible();
+  await expect(btn(/Receives automatic drive/)).toHaveCount(0);
 });
 test("separates converter lock-up from the automatic forward clutch", async ({
   page,

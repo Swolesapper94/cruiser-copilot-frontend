@@ -496,6 +496,8 @@ export function scene(
           (solo
             ? view !== "truck" && (!focus || mesh.name === focus)
             : view !== "detail" &&
+              available(profile, key) &&
+              !restriction(profile, requirements(key)).pending &&
               !restriction(profile, requirements(node)).pending);
         if (!mesh.visible) continue;
         mesh.receiveShadow = true;

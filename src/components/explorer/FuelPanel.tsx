@@ -14,6 +14,7 @@ import { injectorCandidates } from "./catalogue";
 import fuel from "./fuel.json";
 import {
   available,
+  linkedEquipment,
   checks,
   format,
   optionKeys,
@@ -165,7 +166,7 @@ export function FuelPanel({
     m.parts.some((p) => !part || p === part || p.startsWith(part + "."));
   const modes = fuel.modes.filter(
     (m) =>
-      m.parts.some((p) => available(profile, p)) &&
+      m.parts.some((p) => linkedEquipment(profile, p)) &&
       m.direct.some(
         (id) => !restriction(profile, checks[id].requires).conflict,
       ),
@@ -250,7 +251,7 @@ export function FuelPanel({
     pick(checkId);
     search("");
     narrow("");
-    focus(localCount ? target : "");
+    focus(localCount || driveline ? target : "");
     fail("");
     inspect("");
     toggle(true);
@@ -271,7 +272,7 @@ export function FuelPanel({
     return data;
   }
   function part(p: string) {
-    if (!available(profile, p)) return null;
+    if (!linkedEquipment(profile, p)) return null;
     const { assembly, id, name } = destination(p);
     return (
       <button
@@ -610,11 +611,7 @@ export function FuelPanel({
                   </p>
                   {fuel.routes
                     .filter((r) =>
-                      r.parts.every(
-                        (p) =>
-                          available(profile, p) &&
-                          available(profile, p.split(".")[0]),
-                      ),
+                      r.parts.every((p) => linkedEquipment(profile, p)),
                     )
                     .sort(
                       (a, b) =>
@@ -732,7 +729,7 @@ export function FuelPanel({
                               {systems[g].parts
                                 .filter(
                                   (p) =>
-                                    available(profile, g + "." + p.id) &&
+                                    linkedEquipment(profile, g + "." + p.id) &&
                                     modes.some((m) =>
                                       m.parts.includes(g + "." + p.id),
                                     ),
@@ -780,7 +777,11 @@ export function FuelPanel({
                       {selected && (
                         <select
                           className={s.compact}
-                          aria-label="Choose fuel result"
+                          aria-label={
+                            mechanical
+                              ? "Choose diagnostic result"
+                              : "Choose fuel result"
+                          }
                           value={selected.id}
                           onChange={(e) => pick(e.target.value)}
                         >
@@ -809,13 +810,20 @@ export function FuelPanel({
                     {!selected ? (
                       <>
                         <h2>No matches</h2>
+                        {driveline && !localCount && (
+                          <p>
+                            There are no matching checks for the selected
+                            equipment. Review Variants or the relevant workshop
+                            supplement.
+                          </p>
+                        )}
                         <button className={s.jump} onClick={() => jump(tab)}>
                           Show all results
                         </button>
                       </>
                     ) : mode ? (
                       <>
-                        <h4>{limited || "Fuel system"} · Possible cause</h4>
+                        <h4>{limited || label} · Possible cause</h4>
                         <h2>{mode.name}</h2>
                         <div className={s.chips}>
                           {mode.observations.map((id) => (

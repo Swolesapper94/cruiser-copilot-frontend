@@ -47,6 +47,14 @@ export function restriction(profile: Profile, rules: string[]) {
 export function available(profile: Profile, id: string) {
   return !restriction(profile, requirements(id)).conflict;
 }
+// Keep the manual and automatic drawings accessible for explicit comparisons.
+// A link from a different assembly must also match the selected gearbox.
+export function linkedEquipment(profile: Profile, id: string) {
+  const [assembly] = id.split(".");
+  return (
+    available(profile, id) && (id === assembly || available(profile, assembly))
+  );
+}
 export function showValues(profile: Profile, check: string) {
   if (profile.rearcarrier === "3" && check.startsWith("rear")) return false;
   if (/^(SA|TF|AT|MT)-/.test(checks[check]?.sources[0].printedPage))
