@@ -78,11 +78,11 @@ inspected alongside the shell. The bracket positions, filter internals,
 tank contours, hose routes and options require confirmation on the vehicle.
 The [body shell](/?assembly=cabin) divides the closures, exterior fittings,
 glazing and interior into 17 selectable groups. Left and right pairs can
-share one group. Several assemblies such as the transmission and exhaust
-remain at housing or functional-route level.
+share one group. The shared transmission envelope opens into separate manual, automatic
+and transfer views. The exhaust remains a functional route.
 
-**Parts catalogue** opens a fixed Japanese HDJ81V-RNPEX reference for each
-assembly. Diagram codes identify part families. The links carry no garage
+**Parts catalogue** uses fixed Japanese examples. The manual transmission uses
+HDJ81V-RNMEX and the other groups use HDJ81V-RNPEX. Diagram codes identify part families. The links carry no garage
 information. Public photographs used to compare exterior forms include the
 [early holder](https://partsouq.com/en/search/all?q=2360017010),
 [clamp](https://partsouq.com/en/search/all?q=2369517010),
@@ -145,6 +145,35 @@ and sump, 15-01 through 15-03 cover the oil circuit and 43-01 through 43-03
 include the beam, shafts and hub. Check build month on the pickup and idler.
 Use the factory manual and the marks on the fitted parts for timing.
 Illustrated teeth, shafts, galleries, travel and fasteners are schematic.
+
+### Driveline and locks
+
+Choose **Inspect together** for one of 24 component sets. **System paths**
+connects the selected assembly to adjacent components. Follow the fork from
+the rear dog sleeve, for example, to compare the shaft that moves it with
+the switch that reports its position.
+
+| View | Compare | RM184E |
+| --- | --- | --- |
+| [H151F](/?assembly=manual&focus=synchro) | First and second synchro sets, sliding sleeve, keys and needle cages | MT-3, 13, 27, 33 |
+| [Early A442F](/?assembly=automatic&focus=overdrive) | C0 direct coupling and B0 brake with sun, planets, annulus and one-way clutch | AT-3–7 |
+| [Transfer](/?assembly=transfer&focus=split) | HF2A full-time centre differential or HF1A part-time coupling | TF-2, 4, 20, 49, 65 |
+| [Rear carrier](/?assembly=rearDiff) | Two-pinion open, clutch limited slip or four-pinion locker | SA-101–103, 124–131 |
+| [Lock controls](/?assembly=locks&focus=rear) | Transfer command and feedback, ECU inputs, front rack or rear fork shaft | TF-89–92, SA-133–144 |
+
+**Compare** shows alternative hardware separated in the exploded view.
+Closing the assembly shows one example. **Variants** filters the comparison
+only in the current tab. Verify the transmission and axle plate fields, case
+markings, transfer controls and fitted axle actuators before using a chart.
+The H140F, H150F, A440F, later controls, viscous units and conversions need
+their own matching reference for detailed work. These options do not load
+additional gearbox models.
+
+The castings are cut away to expose moving members. Helices, hypoid flanks,
+clearances, passages and pin layouts are illustrative. The lock controls
+are arranged for inspection. Use the source diagrams for wiring and
+a qualified workshop for testing. Secure the vehicle independently of
+Park and driveline locks. Transfer neutral can allow the vehicle to roll.
 
 ### Lighting and detail
 

@@ -1,5 +1,16 @@
 {
   "referenceChecks": [
+    "syncFit",
+    "autoLag",
+    "fullIdler",
+    "fullHigh",
+    "partGears",
+    "centreMotor",
+    "rearMesh",
+    "rearPreload",
+    "rearOpen",
+    "rearLocked",
+    "rearLsd",
     "rodFit",
     "mainFit",
     "endFloat",
@@ -34,6 +45,8 @@
   "status": "reference-only",
   "vehicleMatched": false,
   "settings": {
+    "trans": "Transmission specialist. Secure the vehicle independently of Park and transfer position. Support heavy assemblies and isolate power before inspection. No improvised stall, pressure or live wheel tests.",
+    "locking": "Workshop only. Chock and support the vehicle independently of driveline locks. Never test locked on a high-grip road, bypass interlocks or power actuator pins directly.",
     "drive": "Engine workshop only. Isolate starting power. If timing is suspect, do not crank or turn the cam and crank independently. Use the applicable factory procedure and marks.",
     "lube": "Stop safely and switch off for oil pressure loss or knocking. Arrange recovery. A specialist must establish safe oil supply before running any test.",
     "axle": "Workshop only. Do not drive with unsafe play, steering or braking. Chock and support on rated stands. Never work under a jack alone. Verify locking hardware and preload before service.",
@@ -48,6 +61,10 @@
     "clean": "Clean diesel workshop. Keep each needle with its own body and keep each stack identified by cylinder. Protect lapped faces."
   },
   "symptoms": {
+    "shift": "Gear clash or jumps out",
+    "delay": "Delayed drive or slip",
+    "range": "Range selection",
+    "lock": "Lock will not engage or release",
     "pressure": "Oil pressure warning",
     "turns": "Click or bind on turns",
     "play": "Wheel or steering play",
@@ -74,6 +91,32 @@
     "fill": "Difficult filling"
   },
   "options": {
+    "manualcode": [
+      "H151F · five-speed",
+      "H150F · comparison",
+      "H140F · four-speed comparison",
+      "Other manual"
+    ],
+    "autocode": [
+      "A442F · early hydraulic",
+      "A440F · comparison",
+      "Later controls / other automatic"
+    ],
+    "transfercase": [
+      "HF2A · full-time",
+      "HF1A · part-time",
+      "Viscous / other transfer"
+    ],
+    "rearcarrier": [
+      "Two-pinion open",
+      "Clutch LSD",
+      "Four-pinion locking",
+      "Other / modified rear"
+    ],
+    "pto": [
+      "No PTO",
+      "PTO drive fitted"
+    ],
     "carrier": [
       "Two-pinion open",
       "Four-pinion locking"
@@ -140,13 +183,64 @@
     ]
   },
   "optionalParts": {
+    "transfercase:0": [
+      "transfer.idlerLow",
+      "transfer.lowSleeve",
+      "transfer.carrier",
+      "transfer.spider",
+      "transfer.frontSide",
+      "transfer.rearSide",
+      "transfer.centre",
+      "locks.button",
+      "locks.range",
+      "locks.relay",
+      "locks.motor"
+    ],
+    "transfercase:1": [
+      "transfer.solid",
+      "transfer.low",
+      "transfer.dog"
+    ],
+    "pto:1": [
+      "transfer.pto"
+    ],
+    "rearcarrier:0": [
+      "rearDiff.shaft"
+    ],
+    "rearcarrier:1": [
+      "rearDiff.lsdSpider",
+      "rearDiff.clutches",
+      "rearDiff.springs",
+      "rearDiff.shims"
+    ],
+    "rearcarrier:2": [
+      "rearDiff.cross",
+      "rearDiff.extra",
+      "rearDiff.plates",
+      "rearDiff.fork",
+      "rearDiff.sleeve",
+      "locks.rear",
+      "locks.shaft",
+      "locks.cover",
+      "locks.guard",
+      "locks.tube",
+      "locks.rearSwitch"
+    ],
+    "rearcarrier:0,1": [
+      "rearDiff.adjust"
+    ],
     "transmission:0": [
-      "bottom.flywheel"
+      "bottom.flywheel",
+      "manual"
     ],
     "transmission:1": [
-      "bottom.plate"
+      "bottom.plate",
+      "automatic"
     ],
     "carrier:1": [
+      "locks.front",
+      "locks.pinion",
+      "locks.frontSwitch",
       "frontAxle.extra",
       "frontAxle.sleeve",
       "frontAxle.actuator"
@@ -179,6 +273,796 @@
     ]
   },
   "checks": {
+    "syncFit": {
+      "name": "H151F synchro braking and gap",
+      "setting": "trans",
+      "tool": "Feeler gauges and matched gear",
+      "observe": "Check braking action and ring-back clearance at its own spline end. Separate the first and second sets from third.",
+      "caution": "Do not transfer H151F figures to the H150F or H140F.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-33",
+          "pdfPage": 77
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-27",
+          "pdfPage": 71
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-3",
+          "pdfPage": 47
+        }
+      ],
+      "requires": [
+        "transmission:0",
+        "manualcode:0"
+      ]
+    },
+    "railFit": {
+      "name": "Fork and sleeve fit",
+      "setting": "trans",
+      "tool": "Feeler gauges and rail inspection",
+      "observe": "Compare each fork pad to its own sleeve groove. Check detent seating, interlock position and full travel.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-33",
+          "pdfPage": 77
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-21",
+          "pdfPage": 65
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-51",
+          "pdfPage": 95
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-13",
+          "pdfPage": 57
+        }
+      ],
+      "requires": [
+        "transmission:0"
+      ]
+    },
+    "gearFit": {
+      "name": "Gear float and shaft support",
+      "setting": "trans",
+      "tool": "Dial indicator and feelers",
+      "observe": "Map end float and radial play by gear. Inspect each cage, journal, input spline and support bearing separately.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-32",
+          "pdfPage": 76
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-4",
+          "pdfPage": 48
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-13",
+          "pdfPage": 57
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-27",
+          "pdfPage": 71
+        }
+      ],
+      "requires": [
+        "transmission:0"
+      ]
+    },
+    "gearOil": {
+      "name": "Gearbox oil supply",
+      "setting": "trans",
+      "tool": "Straightedge and gauges",
+      "observe": "Identify debris, inspect rotor faces, then compare rotor tip clearance with the cover procedure.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-43",
+          "pdfPage": 87
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-44",
+          "pdfPage": 88
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-45",
+          "pdfPage": 89
+        }
+      ],
+      "requires": [
+        "transmission:0"
+      ]
+    },
+    "atBase": {
+      "name": "Fluid and external controls",
+      "setting": "trans",
+      "tool": "Fluid record and cable inspection",
+      "observe": "Identify the box and control type. Check fluid condition and level by the applicable procedure, range linkage and cable seating.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-3",
+          "pdfPage": 103
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-12",
+          "pdfPage": 112
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-13",
+          "pdfPage": 113
+        }
+      ],
+      "requires": [
+        "transmission:1"
+      ]
+    },
+    "autoLag": {
+      "name": "Drive and reverse time lag",
+      "setting": "trans",
+      "tool": "Workshop time-lag report",
+      "observe": "Compare averaged neutral-to-drive and neutral-to-reverse delays separately at the prescribed idle and fluid temperature. Both limits are strict.",
+      "caution": "Secure against roll even in Park. Transfer neutral disconnects the wheels.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-15",
+          "pdfPage": 115
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-3",
+          "pdfPage": 103
+        }
+      ],
+      "requires": [
+        "transmission:1",
+        "autocode:0"
+      ]
+    },
+    "lineTest": {
+      "name": "Line pressure and feed paths",
+      "setting": "trans",
+      "tool": "Specialist hydraulic test report",
+      "observe": "Compare pressure by range and load to the correct chart. A common deficit calls for a supply and regulator check before condemning a clutch.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-16",
+          "pdfPage": 116
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-17",
+          "pdfPage": 117
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-7",
+          "pdfPage": 107
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-31",
+          "pdfPage": 131
+        }
+      ],
+      "requires": [
+        "transmission:1",
+        "autocode:0"
+      ]
+    },
+    "atElements": {
+      "name": "Planetary and apply chart",
+      "setting": "trans",
+      "tool": "Range and symptom record",
+      "observe": "Compare affected ranges against applied clutches, brakes and one-way reactions. Verify support and gear damage separately from hydraulic slip.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-4",
+          "pdfPage": 104
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-5",
+          "pdfPage": 105
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-6",
+          "pdfPage": 106
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-15",
+          "pdfPage": 115
+        }
+      ],
+      "requires": [
+        "transmission:1",
+        "autocode:0"
+      ]
+    },
+    "atSignal": {
+      "name": "Shift signal and governor",
+      "setting": "trans",
+      "tool": "Calibrated governor report",
+      "observe": "Compare speed signal pressure and cable position with shift schedule for the engine and market. Check body seals and spool freedom.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-18",
+          "pdfPage": 118
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-13",
+          "pdfPage": 113
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-31",
+          "pdfPage": 131
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-26",
+          "pdfPage": 126
+        }
+      ],
+      "requires": [
+        "transmission:1",
+        "autocode:0"
+      ]
+    },
+    "atHeat": {
+      "name": "Converter and temperature warning",
+      "setting": "trans",
+      "tool": "Temperature and speed records",
+      "observe": "Distinguish measured heat and converter slip from sender or warning circuit trouble. Check fluid condition first.",
+      "caution": "Stop safely for a temperature warning. Do not provoke slip.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-8",
+          "pdfPage": 108
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-29",
+          "pdfPage": 129
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-12",
+          "pdfPage": 112
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-3",
+          "pdfPage": 103
+        }
+      ],
+      "requires": [
+        "transmission:1"
+      ]
+    },
+    "rangeCheck": {
+      "name": "Transfer selection and travel",
+      "setting": "trans",
+      "tool": "Linkage and detent inspection",
+      "observe": "Identify HF1A or HF2A by hardware. Trace range travel separately from the No. 2 fork. Check dog edges and detents.",
+      "caution": "Do not rely on Park with transfer in neutral.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-2",
+          "pdfPage": 151
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-4",
+          "pdfPage": 153
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-49",
+          "pdfPage": 198
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-7",
+          "pdfPage": 156
+        }
+      ],
+      "requires": []
+    },
+    "inputCheck": {
+      "name": "Input and idler support",
+      "setting": "trans",
+      "tool": "Bearing and spline inspection",
+      "observe": "Check input splines, bearing seats, idler cones and the fitted PTO arrangement. Record which shaft shows play.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-12",
+          "pdfPage": 161
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-16",
+          "pdfPage": 165
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-59",
+          "pdfPage": 208
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-63",
+          "pdfPage": 212
+        }
+      ],
+      "requires": []
+    },
+    "fullIdler": {
+      "name": "HF2A idler low gear fit",
+      "setting": "trans",
+      "tool": "Feeler gauges and dial indicator",
+      "observe": "Check idler low gear thrust and oil clearance separately. Inspect the cage and both running surfaces.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-16",
+          "pdfPage": 165
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-17",
+          "pdfPage": 166
+        }
+      ],
+      "requires": [
+        "transfercase:0"
+      ]
+    },
+    "fullHigh": {
+      "name": "HF2A high gear and centre case",
+      "setting": "trans",
+      "tool": "Feeler gauges and dial indicator",
+      "observe": "Record high gear float and oil clearance at the centre assembly. Inspect pinions, side gears and thrust faces for binding.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-20",
+          "pdfPage": 169
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-23",
+          "pdfPage": 172
+        }
+      ],
+      "requires": [
+        "transfercase:0"
+      ]
+    },
+    "partGears": {
+      "name": "HF1A output gear fit",
+      "setting": "trans",
+      "tool": "Feeler gauges and dial indicator",
+      "observe": "Compare high and low gear thrust separately on the part-time shaft. Inspect journal fit and needle cages.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-65",
+          "pdfPage": 214
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-66",
+          "pdfPage": 215
+        }
+      ],
+      "requires": [
+        "transfercase:1"
+      ]
+    },
+    "tfOil": {
+      "name": "Extension seals and pump",
+      "setting": "trans",
+      "tool": "Oil sample and rotor inspection",
+      "observe": "Identify the leaking extension. Check flange journals and the rear pump drive, pickup, relief seat and speedometer gear.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-29",
+          "pdfPage": 178
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-33",
+          "pdfPage": 182
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-34",
+          "pdfPage": 183
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-71",
+          "pdfPage": 220
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-75",
+          "pdfPage": 224
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-76",
+          "pdfPage": 225
+        }
+      ],
+      "requires": []
+    },
+    "rearMesh": {
+      "name": "Rear runout and backlash",
+      "setting": "axle",
+      "tool": "Dial indicator and contact pattern",
+      "observe": "Separate flange runout from ring runout. Record backlash at multiple positions with pinion held and compare tooth contact on both faces.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-102",
+          "pdfPage": 352
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-103",
+          "pdfPage": 353
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-118",
+          "pdfPage": 368
+        }
+      ],
+      "requires": []
+    },
+    "rearPreload": {
+      "name": "Rear pinion starting torque",
+      "setting": "axle",
+      "tool": "Low-range torque meter",
+      "observe": "Record pinion starting resistance within ring backlash before total preload. Inspect seal journal, spacer and opposed bearings.",
+      "caution": "Inspection only. Do not tighten the nut to chase a reading.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-102",
+          "pdfPage": 352
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-103",
+          "pdfPage": 353
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-101",
+          "pdfPage": 351
+        }
+      ],
+      "requires": []
+    },
+    "rearOpen": {
+      "name": "Two-pinion preload and gears",
+      "setting": "axle",
+      "tool": "Torque meter and indicator",
+      "observe": "Compare total resistance to the pinion-only reading. Check spider shaft, side gear movement and thrust washers.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-103",
+          "pdfPage": 353
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-124",
+          "pdfPage": 374
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-125",
+          "pdfPage": 375
+        }
+      ],
+      "requires": [
+        "rearcarrier:0"
+      ]
+    },
+    "rearLocked": {
+      "name": "Locking carrier preload and gears",
+      "setting": "axle",
+      "tool": "Torque meter and indicator",
+      "observe": "Measure added case drag and check plate washers, pinion shafts and gear play on the four-pinion carrier.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-103",
+          "pdfPage": 353
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-126",
+          "pdfPage": 376
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-128",
+          "pdfPage": 378
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-101",
+          "pdfPage": 351
+        }
+      ],
+      "requires": [
+        "rearcarrier:2"
+      ]
+    },
+    "rearLsd": {
+      "name": "LSD friction and spring stack",
+      "setting": "axle",
+      "tool": "Micrometer, rule and torque meter",
+      "observe": "Keep left and right packs indexed. Inspect contact faces, plate thickness and unloaded spring length. Check oil suitability before attributing chatter to wear.",
+      "caution": "Dimensions are references. Confirm the installed LSD design.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-129",
+          "pdfPage": 379
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-130",
+          "pdfPage": 380
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-131",
+          "pdfPage": 381
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-103",
+          "pdfPage": 353
+        }
+      ],
+      "requires": [
+        "rearcarrier:1"
+      ]
+    },
+    "centreMotor": {
+      "name": "Centre lock relay and motor",
+      "setting": "locking",
+      "tool": "Isolated meter and connector diagram",
+      "observe": "Separate button and low-range requests from relay output and indicator return. Check the isolated motor winding per the connector face.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-89",
+          "pdfPage": 238
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-90",
+          "pdfPage": 239
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-91",
+          "pdfPage": 240
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-92",
+          "pdfPage": 241
+        }
+      ],
+      "requires": [
+        "transfercase:0"
+      ]
+    },
+    "partDrive": {
+      "name": "HF1A front drive engagement",
+      "setting": "locking",
+      "tool": "Sleeve and hub inspection",
+      "observe": "Confirm front coupling travel and indicator switch state. Check the wheel-end hub type separately.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-49",
+          "pdfPage": 198
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-71",
+          "pdfPage": 220
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-74",
+          "pdfPage": 223
+        }
+      ],
+      "requires": [
+        "transfercase:1"
+      ]
+    },
+    "lockCommand": {
+      "name": "Lock request and interlocks",
+      "setting": "locking",
+      "tool": "Wiring diagram and switch record",
+      "observe": "Compare selector positions and speed input with the ECU diagram. Check for 4WD on part-time or centre lock on full-time before tracing axle commands.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-133",
+          "pdfPage": 383
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-134",
+          "pdfPage": 384
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-135",
+          "pdfPage": 385
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-136",
+          "pdfPage": 386
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-137",
+          "pdfPage": 387
+        }
+      ],
+      "requires": []
+    },
+    "lockReturn": {
+      "name": "Indicator and position feedback",
+      "setting": "locking",
+      "tool": "Connector and continuity report",
+      "observe": "Separate the initial lamp check, a flashing request and steady feedback. Compare switch continuity to actual fork travel.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-135",
+          "pdfPage": 385
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-136",
+          "pdfPage": 386
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-144",
+          "pdfPage": 394
+        }
+      ],
+      "requires": []
+    },
+    "rearTravel": {
+      "name": "Rear actuator and fork travel",
+      "setting": "locking",
+      "tool": "Mechanical inspection and circuit diagram",
+      "observe": "Check connectors, tube and protector. Inspect the shaft attachment, sleeve dogs and actual fork position against switch feedback.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-121",
+          "pdfPage": 371
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-141",
+          "pdfPage": 391
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-142",
+          "pdfPage": 392
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-143",
+          "pdfPage": 393
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-144",
+          "pdfPage": 394
+        }
+      ],
+      "requires": [
+        "rearcarrier:2"
+      ]
+    },
+    "frontTravel": {
+      "name": "Front rack and pinion indexing",
+      "setting": "locking",
+      "tool": "Index marks and rack inspection",
+      "observe": "Compare actuator pinion marks and rack position, tube, seal and indicator switch. Check the axle connector independently.",
+      "caution": "",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-139",
+          "pdfPage": 389
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-140",
+          "pdfPage": 390
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-144",
+          "pdfPage": 394
+        }
+      ],
+      "requires": [
+        "carrier:1"
+      ]
+    },
     "bore": {
       "name": "Bore and piston fit",
       "setting": "machine",
@@ -4873,6 +5757,808 @@
       "supports": "Selector binding or incomplete clutch travel supports a manual hub fault.",
       "alternative": "Distinguish hub engagement from differential locking.",
       "pumpModes": []
+    },
+    {
+      "id": "low-clash",
+      "name": "First or second gear clash",
+      "parts": [
+        "manual.first",
+        "manual.second",
+        "manual.ring1",
+        "manual.ring2",
+        "manual.hub1",
+        "manual.sleeve1",
+        "manual.keys"
+      ],
+      "observations": [
+        "shift",
+        "service"
+      ],
+      "direct": [
+        "syncFit"
+      ],
+      "alternatives": [
+        "railFit",
+        "gearFit"
+      ],
+      "supports": "Poor braking at one cone and excess sleeve play localise the clash.",
+      "alternative": "Difficulty across all gears warrants a clutch release check.",
+      "pumpModes": []
+    },
+    {
+      "id": "direct-clash",
+      "name": "Third or direct fourth balks",
+      "parts": [
+        "manual.third",
+        "manual.fourth",
+        "manual.ring3",
+        "manual.hub2",
+        "manual.input"
+      ],
+      "observations": [
+        "shift",
+        "noise"
+      ],
+      "direct": [
+        "railFit",
+        "gearFit"
+      ],
+      "alternatives": [
+        "syncFit"
+      ],
+      "supports": "The two ratios share the No. 2 sleeve. Separate cone damage from restricted travel.",
+      "alternative": "Inspect the input spline and pilot if several ratios drag.",
+      "pumpModes": []
+    },
+    {
+      "id": "overdrive-drop",
+      "name": "Fifth jumps out",
+      "parts": [
+        "manual.hub3",
+        "manual.ring5",
+        "manual.fifth",
+        "manual.rear",
+        "manual.plate"
+      ],
+      "observations": [
+        "shift",
+        "whine"
+      ],
+      "direct": [
+        "gearFit",
+        "railFit"
+      ],
+      "alternatives": [
+        "gearOil"
+      ],
+      "supports": "Excess float and rounded engagement teeth can shorten engagement.",
+      "alternative": "Check fork travel before blaming fifth.",
+      "pumpModes": []
+    },
+    {
+      "id": "reverse-select",
+      "name": "Reverse selection binds",
+      "parts": [
+        "manual.reverse",
+        "manual.hub4",
+        "manual.idler",
+        "manual.forks",
+        "manual.detent"
+      ],
+      "observations": [
+        "shift",
+        "service"
+      ],
+      "direct": [
+        "railFit"
+      ],
+      "alternatives": [
+        "gearFit"
+      ],
+      "supports": "Restricted rail movement or damaged idler teeth fit reverse-only trouble.",
+      "alternative": "Check release drag if other selections also clash.",
+      "pumpModes": []
+    },
+    {
+      "id": "manual-whine",
+      "name": "Load-sensitive shaft noise",
+      "parts": [
+        "manual.case",
+        "manual.front",
+        "manual.pilot",
+        "manual.input",
+        "manual.counter",
+        "manual.output",
+        "manual.lays",
+        "manual.rear",
+        "manual.plate",
+        "manual.needles"
+      ],
+      "observations": [
+        "whine",
+        "noise"
+      ],
+      "direct": [
+        "gearFit"
+      ],
+      "alternatives": [
+        "gearOil"
+      ],
+      "supports": "Play at a support and debris on the corresponding journal support wear.",
+      "alternative": "Compare direct fourth with countershaft-driven ratios.",
+      "pumpModes": []
+    },
+    {
+      "id": "manual-feed",
+      "name": "Oil pump or rotor wear",
+      "parts": [
+        "manual.pump",
+        "manual.case",
+        "manual.counter"
+      ],
+      "observations": [
+        "heat",
+        "whine"
+      ],
+      "direct": [
+        "gearOil"
+      ],
+      "alternatives": [
+        "gearFit"
+      ],
+      "supports": "Scored rotors and poor fit support an oil feed problem.",
+      "alternative": "Distinguish transmission debris from transfer oil.",
+      "pumpModes": []
+    },
+    {
+      "id": "converter-slip",
+      "name": "Converter slip or lock-up shudder",
+      "parts": [
+        "automatic.converter",
+        "automatic.stator",
+        "automatic.turbine",
+        "automatic.lockup",
+        "automatic.input",
+        "automatic.sender"
+      ],
+      "observations": [
+        "heat",
+        "delay",
+        "noise"
+      ],
+      "direct": [
+        "atHeat",
+        "atBase"
+      ],
+      "alternatives": [
+        "lineTest"
+      ],
+      "supports": "Temperature and input speed changes during expected coupling support slip.",
+      "alternative": "Check sender and external controls before assigning converter failure.",
+      "pumpModes": []
+    },
+    {
+      "id": "at-feed",
+      "name": "Common hydraulic pressure loss",
+      "parts": [
+        "automatic.pump",
+        "automatic.case",
+        "automatic.valve",
+        "automatic.strainer",
+        "automatic.pan",
+        "automatic.gaskets"
+      ],
+      "observations": [
+        "delay",
+        "heat",
+        "service"
+      ],
+      "direct": [
+        "lineTest",
+        "atBase"
+      ],
+      "alternatives": [
+        "autoLag"
+      ],
+      "supports": "Low pressure across ranges points to a shared supply path.",
+      "alternative": "One affected range suggests a local apply leak.",
+      "pumpModes": []
+    },
+    {
+      "id": "at-forward",
+      "name": "Delayed forward drive",
+      "parts": [
+        "automatic.c1",
+        "automatic.intermediate",
+        "automatic.f0",
+        "automatic.input",
+        "automatic.frontRing"
+      ],
+      "observations": [
+        "delay"
+      ],
+      "direct": [
+        "autoLag"
+      ],
+      "alternatives": [
+        "lineTest",
+        "atElements"
+      ],
+      "supports": "A drive-only delay narrows attention to the front clutch and overdrive one-way path.",
+      "alternative": "Repeatable delay in both directions calls for a line pressure check.",
+      "pumpModes": []
+    },
+    {
+      "id": "at-reverse",
+      "name": "Weak or delayed reverse",
+      "parts": [
+        "automatic.c2",
+        "automatic.b3",
+        "automatic.back",
+        "automatic.shared"
+      ],
+      "observations": [
+        "delay"
+      ],
+      "direct": [
+        "autoLag",
+        "atElements"
+      ],
+      "alternatives": [
+        "lineTest"
+      ],
+      "supports": "Reverse-only lag points toward the rear clutch or first and reverse brake.",
+      "alternative": "Confirm line pressure and manual linkage first.",
+      "pumpModes": []
+    },
+    {
+      "id": "at-overdrive",
+      "name": "Overdrive fails to apply",
+      "parts": [
+        "automatic.od",
+        "automatic.sun",
+        "automatic.annulus",
+        "automatic.b0",
+        "automatic.c0",
+        "automatic.f0"
+      ],
+      "observations": [
+        "shift",
+        "delay",
+        "heat"
+      ],
+      "direct": [
+        "atElements"
+      ],
+      "alternatives": [
+        "atSignal",
+        "lineTest"
+      ],
+      "supports": "Loss of only the overdrive ratio focuses attention on the O/D reaction and direct release.",
+      "alternative": "Identify a missing shift command before opening the drum.",
+      "pumpModes": []
+    },
+    {
+      "id": "at-second",
+      "name": "Second gear slips",
+      "parts": [
+        "automatic.b2",
+        "automatic.shared",
+        "automatic.front",
+        "automatic.c1"
+      ],
+      "observations": [
+        "shift",
+        "delay"
+      ],
+      "direct": [
+        "atElements"
+      ],
+      "alternatives": [
+        "lineTest",
+        "atSignal"
+      ],
+      "supports": "A second-only flare implicates the second brake apply path.",
+      "alternative": "Compare scheduling with an actual slipping ratio.",
+      "pumpModes": []
+    },
+    {
+      "id": "at-planets",
+      "name": "Planetary noise or first gear slip",
+      "parts": [
+        "automatic.f2",
+        "automatic.back",
+        "automatic.backRing",
+        "automatic.front",
+        "automatic.frontRing",
+        "automatic.output",
+        "automatic.case"
+      ],
+      "observations": [
+        "noise",
+        "whine",
+        "delay"
+      ],
+      "direct": [
+        "atElements"
+      ],
+      "alternatives": [
+        "atBase",
+        "lineTest"
+      ],
+      "supports": "First-drive slip with different behaviour in manual low can implicate the rear one-way reaction.",
+      "alternative": "Output-speed whine can originate downstream.",
+      "pumpModes": []
+    },
+    {
+      "id": "at-signal",
+      "name": "Late or erratic shifts",
+      "parts": [
+        "automatic.governor",
+        "automatic.cable",
+        "automatic.valve",
+        "automatic.gaskets"
+      ],
+      "observations": [
+        "shift",
+        "service"
+      ],
+      "direct": [
+        "atSignal"
+      ],
+      "alternatives": [
+        "atBase",
+        "lineTest"
+      ],
+      "supports": "Incorrect speed pressure or cable travel can shift several change points.",
+      "alternative": "Confirm market and control version before using the schedule.",
+      "pumpModes": []
+    },
+    {
+      "id": "tf-support",
+      "name": "Input or idler bearing whine",
+      "parts": [
+        "transfer.case",
+        "transfer.input",
+        "transfer.inputGear",
+        "transfer.pto",
+        "transfer.bearings",
+        "transfer.idler",
+        "transfer.tapers"
+      ],
+      "observations": [
+        "whine",
+        "noise"
+      ],
+      "direct": [
+        "inputCheck"
+      ],
+      "alternatives": [
+        "tfOil"
+      ],
+      "supports": "A rough cone or fretted spline localises drive noise.",
+      "alternative": "Compare transmission output support and pump condition.",
+      "pumpModes": []
+    },
+    {
+      "id": "tf-range",
+      "name": "Incomplete range engagement",
+      "parts": [
+        "transfer.range",
+        "transfer.rangeFork",
+        "transfer.sync",
+        "transfer.hub",
+        "transfer.high",
+        "transfer.needles",
+        "transfer.selector"
+      ],
+      "observations": [
+        "range",
+        "shift",
+        "service"
+      ],
+      "direct": [
+        "rangeCheck"
+      ],
+      "alternatives": [
+        "fullHigh",
+        "partGears"
+      ],
+      "supports": "Restricted travel or worn dogs can prevent full selection.",
+      "alternative": "Distinguish a centre lock complaint from high or low selection.",
+      "pumpModes": []
+    },
+    {
+      "id": "tf-idler",
+      "name": "HF2A low range whine",
+      "parts": [
+        "transfer.idlerLow",
+        "transfer.lowSleeve",
+        "transfer.idler"
+      ],
+      "observations": [
+        "range",
+        "whine"
+      ],
+      "direct": [
+        "fullIdler"
+      ],
+      "alternatives": [
+        "rangeCheck"
+      ],
+      "supports": "Low-only noise and idler play support wear on this gear.",
+      "alternative": "Check the sleeve before attributing noise to the differential.",
+      "pumpModes": []
+    },
+    {
+      "id": "tf-full",
+      "name": "Centre differential bind or high gear wear",
+      "parts": [
+        "transfer.carrier",
+        "transfer.spider",
+        "transfer.frontSide",
+        "transfer.rearSide",
+        "transfer.high",
+        "transfer.needles"
+      ],
+      "observations": [
+        "turns",
+        "whine"
+      ],
+      "direct": [
+        "fullHigh"
+      ],
+      "alternatives": [
+        "centreMotor"
+      ],
+      "supports": "Binding side gears or damaged thrust faces can resist differential action.",
+      "alternative": "First exclude a centre lock that has stayed engaged.",
+      "pumpModes": []
+    },
+    {
+      "id": "tf-part",
+      "name": "HF1A output play",
+      "parts": [
+        "transfer.solid",
+        "transfer.high",
+        "transfer.low",
+        "transfer.needles"
+      ],
+      "observations": [
+        "range",
+        "noise"
+      ],
+      "direct": [
+        "partGears"
+      ],
+      "alternatives": [
+        "inputCheck"
+      ],
+      "supports": "A loose output gear and damaged cage localise part-time range noise.",
+      "alternative": "Check idler support before assigning gear wear.",
+      "pumpModes": []
+    },
+    {
+      "id": "tf-dog",
+      "name": "Part-time front drive unavailable",
+      "parts": [
+        "transfer.dog",
+        "transfer.front",
+        "transfer.driveHub",
+        "transfer.selector",
+        "locks.position"
+      ],
+      "observations": [
+        "engagement",
+        "lamp"
+      ],
+      "direct": [
+        "partDrive"
+      ],
+      "alternatives": [
+        "rangeCheck",
+        "freeDrive"
+      ],
+      "supports": "Incomplete sleeve travel interrupts drive to the front flange.",
+      "alternative": "Check free-wheel hubs where fitted.",
+      "pumpModes": []
+    },
+    {
+      "id": "tf-pump",
+      "name": "Extension leak or oil circulation loss",
+      "parts": [
+        "transfer.front",
+        "transfer.rear",
+        "transfer.pump",
+        "transfer.relief",
+        "transfer.strainer",
+        "transfer.speed",
+        "transfer.seals"
+      ],
+      "observations": [
+        "grease",
+        "heat",
+        "whine"
+      ],
+      "direct": [
+        "tfOil"
+      ],
+      "alternatives": [
+        "inputCheck"
+      ],
+      "supports": "A blocked pickup, damaged rotor or scored journal identifies a local fault.",
+      "alternative": "Trace oil migration and check bearing play.",
+      "pumpModes": []
+    },
+    {
+      "id": "rear-gear",
+      "name": "Rear final drive whine",
+      "parts": [
+        "rearDiff.housing",
+        "rearDiff.pinion",
+        "rearDiff.ring",
+        "rearDiff.case",
+        "rearDiff.bolts",
+        "rearDiff.depth",
+        "rearDiff.cones",
+        "rearDiff.cups",
+        "rearDiff.caps",
+        "rearDiff.adjust"
+      ],
+      "observations": [
+        "whine",
+        "noise",
+        "service"
+      ],
+      "direct": [
+        "rearMesh"
+      ],
+      "alternatives": [
+        "rearPreload"
+      ],
+      "supports": "Changing lash around the ring and uneven contact support mesh or seating trouble.",
+      "alternative": "Compare flange runout and bearing resistance.",
+      "pumpModes": []
+    },
+    {
+      "id": "rear-nose",
+      "name": "Pinion play or flange leak",
+      "parts": [
+        "rearDiff.nut",
+        "rearDiff.flange",
+        "rearDiff.seal",
+        "rearDiff.front",
+        "rearDiff.spacer",
+        "rearDiff.rear",
+        "rearDiff.pinion"
+      ],
+      "observations": [
+        "grease",
+        "whine",
+        "play"
+      ],
+      "direct": [
+        "rearPreload"
+      ],
+      "alternatives": [
+        "rearMesh"
+      ],
+      "supports": "A damaged running face with pinion movement suggests support and seal wear.",
+      "alternative": "Exclude a blocked vent and propeller joint vibration.",
+      "pumpModes": []
+    },
+    {
+      "id": "rear-open",
+      "name": "Open differential lash",
+      "parts": [
+        "rearDiff.shaft",
+        "rearDiff.spiders",
+        "rearDiff.left",
+        "rearDiff.right",
+        "rearDiff.washers",
+        "rearDiff.axle",
+        "rearDiff.adjust"
+      ],
+      "observations": [
+        "turns",
+        "noise"
+      ],
+      "direct": [
+        "rearOpen"
+      ],
+      "alternatives": [
+        "rearMesh"
+      ],
+      "supports": "Shaft wear and excess side play can explain take-up clunk.",
+      "alternative": "Check the propeller shaft and axle splines too.",
+      "pumpModes": []
+    },
+    {
+      "id": "rear-pack",
+      "name": "Limited-slip chatter",
+      "parts": [
+        "rearDiff.lsdSpider",
+        "rearDiff.springs",
+        "rearDiff.shims",
+        "rearDiff.clutches",
+        "rearDiff.washers",
+        "rearDiff.spiders",
+        "rearDiff.left",
+        "rearDiff.right",
+        "rearDiff.adjust"
+      ],
+      "observations": [
+        "turns",
+        "service"
+      ],
+      "direct": [
+        "rearLsd"
+      ],
+      "alternatives": [
+        "rearMesh"
+      ],
+      "supports": "Uneven friction faces or weak separating springs support stack wear.",
+      "alternative": "Wrong lubricant or mismatched tyres can also cause chatter.",
+      "pumpModes": []
+    },
+    {
+      "id": "rear-cross",
+      "name": "Locking carrier gear wear",
+      "parts": [
+        "rearDiff.cross",
+        "rearDiff.extra",
+        "rearDiff.plates",
+        "rearDiff.spiders",
+        "rearDiff.axle",
+        "rearDiff.right",
+        "rearDiff.left",
+        "rearDiff.washers"
+      ],
+      "observations": [
+        "noise",
+        "turns"
+      ],
+      "direct": [
+        "rearLocked"
+      ],
+      "alternatives": [
+        "rearMesh",
+        "rearTravel"
+      ],
+      "supports": "Damage on one cross shaft or excessive side play supports internal wear.",
+      "alternative": "Confirm sleeve release before attributing binding to gears.",
+      "pumpModes": []
+    },
+    {
+      "id": "tf-lock",
+      "name": "Centre lock stays engaged or fails to engage",
+      "parts": [
+        "locks.button",
+        "locks.range",
+        "locks.relay",
+        "locks.motor",
+        "locks.position",
+        "transfer.centre",
+        "transfer.selector",
+        "transfer.driveHub"
+      ],
+      "observations": [
+        "lock",
+        "turns",
+        "lamp"
+      ],
+      "direct": [
+        "centreMotor"
+      ],
+      "alternatives": [
+        "rangeCheck"
+      ],
+      "supports": "Compare transfer motor command, actual sleeve travel and switch return.",
+      "alternative": "Driveline wind-up may delay release. Check tyre matching and range state.",
+      "pumpModes": []
+    },
+    {
+      "id": "interlocks",
+      "name": "Axle lock request inhibited",
+      "parts": [
+        "locks.knob",
+        "locks.ecu",
+        "locks.speed",
+        "locks.loom",
+        "locks.position",
+        "locks.lamps"
+      ],
+      "observations": [
+        "lock",
+        "lamp"
+      ],
+      "direct": [
+        "lockCommand"
+      ],
+      "alternatives": [
+        "lockReturn"
+      ],
+      "supports": "Missing transfer confirmation or implausible speed input can inhibit both axles.",
+      "alternative": "A flashing lamp alone cannot identify motor failure.",
+      "pumpModes": []
+    },
+    {
+      "id": "lock-indication",
+      "name": "Lock feedback disagrees with travel",
+      "parts": [
+        "locks.lamps",
+        "locks.loom",
+        "locks.frontSwitch",
+        "locks.rearSwitch"
+      ],
+      "observations": [
+        "lamp",
+        "lock"
+      ],
+      "direct": [
+        "lockReturn"
+      ],
+      "alternatives": [
+        "lockCommand"
+      ],
+      "supports": "A switch state that disagrees with confirmed travel points to feedback wiring or switch trouble.",
+      "alternative": "Incomplete dog mesh can cause a legitimate flashing indication.",
+      "pumpModes": []
+    },
+    {
+      "id": "lock-rear",
+      "name": "Rear actuator moves without locking",
+      "parts": [
+        "locks.rear",
+        "locks.shaft",
+        "locks.rearSwitch",
+        "locks.cover",
+        "locks.guard",
+        "locks.tube",
+        "rearDiff.sleeve",
+        "rearDiff.fork"
+      ],
+      "observations": [
+        "lock",
+        "lamp",
+        "service"
+      ],
+      "direct": [
+        "rearTravel"
+      ],
+      "alternatives": [
+        "lockCommand",
+        "lockReturn"
+      ],
+      "supports": "Fork bolt movement, sleeve damage or water ingress supports a local rear fault.",
+      "alternative": "Confirm command and interlocks before replacing the unit.",
+      "pumpModes": []
+    },
+    {
+      "id": "lock-front",
+      "name": "Front actuator travel limited",
+      "parts": [
+        "locks.front",
+        "locks.pinion",
+        "locks.frontSwitch",
+        "frontAxle.actuator",
+        "frontAxle.sleeve"
+      ],
+      "observations": [
+        "lock",
+        "lamp",
+        "service"
+      ],
+      "direct": [
+        "frontTravel"
+      ],
+      "alternatives": [
+        "lockCommand",
+        "lockReturn"
+      ],
+      "supports": "A displaced rack or misindexed pinion can limit front travel.",
+      "alternative": "Check front selector availability and rear feedback first.",
+      "pumpModes": []
     }
   ],
   "catalogue": {
@@ -5105,6 +6791,194 @@
     }
   ],
   "routes": [
+    {
+      "name": "H151F · First gear",
+      "parts": [
+        "bottom.flywheel",
+        "manual.input",
+        "manual.counter",
+        "manual.first",
+        "manual.ring1",
+        "manual.hub1",
+        "manual.output",
+        "transfer.input"
+      ]
+    },
+    {
+      "name": "H151F · Direct fourth",
+      "parts": [
+        "manual.input",
+        "manual.fourth",
+        "manual.hub2",
+        "manual.output",
+        "transfer.input"
+      ]
+    },
+    {
+      "name": "A442F · Forward drive",
+      "parts": [
+        "bottom.plate",
+        "automatic.converter",
+        "automatic.turbine",
+        "automatic.input",
+        "automatic.od",
+        "automatic.annulus",
+        "automatic.c1",
+        "automatic.intermediate",
+        "automatic.frontRing",
+        "automatic.front",
+        "automatic.output",
+        "transfer.input"
+      ]
+    },
+    {
+      "name": "A442F · Overdrive reaction",
+      "parts": [
+        "automatic.valve",
+        "automatic.b0",
+        "automatic.sun",
+        "automatic.od",
+        "automatic.annulus"
+      ]
+    },
+    {
+      "name": "A442F · Oil circuit",
+      "parts": [
+        "automatic.pan",
+        "automatic.strainer",
+        "automatic.pump",
+        "automatic.valve",
+        "automatic.c1"
+      ]
+    },
+    {
+      "name": "HF2A · Rear output",
+      "parts": [
+        "transfer.input",
+        "transfer.inputGear",
+        "transfer.idler",
+        "transfer.high",
+        "transfer.range",
+        "transfer.hub",
+        "transfer.carrier",
+        "transfer.spider",
+        "transfer.rearSide",
+        "transfer.rear",
+        "axles.prop",
+        "rearDiff.flange"
+      ]
+    },
+    {
+      "name": "HF1A · Front drive",
+      "parts": [
+        "transfer.solid",
+        "transfer.dog",
+        "transfer.driveHub",
+        "transfer.front",
+        "frontAxle.flange"
+      ]
+    },
+    {
+      "name": "Open rear final drive",
+      "parts": [
+        "transfer.rear",
+        "axles.prop",
+        "rearDiff.flange",
+        "rearDiff.pinion",
+        "rearDiff.ring",
+        "rearDiff.case",
+        "rearDiff.shaft",
+        "rearDiff.spiders",
+        "rearDiff.left",
+        "rearDiff.axle"
+      ]
+    },
+    {
+      "name": "Locking rear final drive",
+      "parts": [
+        "transfer.rear",
+        "axles.prop",
+        "rearDiff.flange",
+        "rearDiff.pinion",
+        "rearDiff.ring",
+        "rearDiff.case",
+        "rearDiff.cross",
+        "rearDiff.spiders",
+        "rearDiff.right",
+        "rearDiff.axle"
+      ]
+    },
+    {
+      "name": "LSD rear final drive",
+      "parts": [
+        "transfer.rear",
+        "axles.prop",
+        "rearDiff.flange",
+        "rearDiff.pinion",
+        "rearDiff.ring",
+        "rearDiff.case",
+        "rearDiff.lsdSpider",
+        "rearDiff.spiders",
+        "rearDiff.right",
+        "rearDiff.axle"
+      ]
+    },
+    {
+      "name": "Rear limited slip",
+      "parts": [
+        "rearDiff.springs",
+        "rearDiff.clutches",
+        "rearDiff.washers",
+        "rearDiff.left",
+        "rearDiff.axle"
+      ]
+    },
+    {
+      "name": "Centre lock",
+      "parts": [
+        "locks.button",
+        "locks.relay",
+        "locks.motor",
+        "transfer.selector",
+        "transfer.centre",
+        "transfer.driveHub",
+        "transfer.front"
+      ]
+    },
+    {
+      "name": "Rear lock command",
+      "parts": [
+        "locks.knob",
+        "locks.ecu",
+        "locks.loom",
+        "locks.rear",
+        "locks.shaft",
+        "rearDiff.fork",
+        "rearDiff.sleeve",
+        "rearDiff.case"
+      ]
+    },
+    {
+      "name": "Rear lock confirmation",
+      "parts": [
+        "rearDiff.fork",
+        "locks.rearSwitch",
+        "locks.lamps"
+      ]
+    },
+    {
+      "name": "Front lock command",
+      "parts": [
+        "locks.knob",
+        "locks.ecu",
+        "locks.loom",
+        "locks.front",
+        "locks.pinion",
+        "frontAxle.sleeve",
+        "locks.frontSwitch",
+        "locks.lamps"
+      ]
+    },
     {
       "name": "Crank to cam",
       "parts": [

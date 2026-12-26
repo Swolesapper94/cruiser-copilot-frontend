@@ -368,39 +368,49 @@ export function scene(
         ? amount < 0.2
           ? new T.Vector3(8.25, 4.45, 10)
           : new T.Vector3(6.55, 4.8, 10)
-        : solo && selected === "bottom"
-          ? new T.Vector3(station ? 9 : 4, station ? 2.1 : 4.1, 11)
-          : solo && selected === "timing"
-            ? new T.Vector3(3.2, 2.1, 11)
-            : solo && selected === "oil"
-              ? new T.Vector3(4, 3.6, 10)
-              : solo && selected === "frontAxle"
-                ? new T.Vector3(5, 4.33, 11)
-                : solo && (selected === "knuckle" || selected === "hub")
-                  ? new T.Vector3(5.8, 3.1, 10)
-                  : solo && selected === "valvetrain"
-                    ? station
-                      ? new T.Vector3(-2, 1.53, 10)
-                      : new T.Vector3(-3.8, amount > 0.15 ? 3 : 5.6, 10)
-                    : solo && selected === "injectors"
-                      ? section
-                        ? new T.Vector3(-0.65, 1, 10)
-                        : focus
-                          ? new T.Vector3(-8, 5.4, 10)
-                          : new T.Vector3(-5.7, 5.35, 10)
-                      : solo && (selected === "wheels" || selected === "brakes")
-                        ? new T.Vector3(-12, 4, 4.3)
-                        : solo && selected === "radiator"
-                          ? new T.Vector3(5.4, 3, 11)
-                          : solo &&
-                              (selected === "starter" ||
-                                selected === "alternator")
-                            ? new T.Vector3(4.9, 4, 10)
-                            : solo && selected === "turbo"
-                              ? new T.Vector3(-7.5, 4, -10)
-                              : !solo && amount < 0.05
-                                ? new T.Vector3(-9.2, 2.13, 10)
-                                : new T.Vector3(-6.7, 4.26, 9);
+        : solo &&
+            (selected === "manual" ||
+              selected === "automatic" ||
+              selected === "transfer")
+          ? new T.Vector3(focus ? 9 : 5.15, focus ? 3 : 3.95, 10)
+          : solo && selected === "rearDiff"
+            ? new T.Vector3(5.5, 4.19, 10)
+            : solo && selected === "locks"
+              ? new T.Vector3(3.7, 3.4, 10)
+              : solo && selected === "bottom"
+                ? new T.Vector3(station ? 9 : 4, station ? 2.1 : 4.1, 11)
+                : solo && selected === "timing"
+                  ? new T.Vector3(3.2, 2.1, 11)
+                  : solo && selected === "oil"
+                    ? new T.Vector3(4, 3.6, 10)
+                    : solo && selected === "frontAxle"
+                      ? new T.Vector3(5, 4.33, 11)
+                      : solo && (selected === "knuckle" || selected === "hub")
+                        ? new T.Vector3(5.8, 3.1, 10)
+                        : solo && selected === "valvetrain"
+                          ? station
+                            ? new T.Vector3(-2, 1.53, 10)
+                            : new T.Vector3(-3.8, amount > 0.15 ? 3 : 5.6, 10)
+                          : solo && selected === "injectors"
+                            ? section
+                              ? new T.Vector3(-0.65, 1, 10)
+                              : focus
+                                ? new T.Vector3(-8, 5.4, 10)
+                                : new T.Vector3(-5.7, 5.35, 10)
+                            : solo &&
+                                (selected === "wheels" || selected === "brakes")
+                              ? new T.Vector3(-12, 4, 4.3)
+                              : solo && selected === "radiator"
+                                ? new T.Vector3(5.4, 3, 11)
+                                : solo &&
+                                    (selected === "starter" ||
+                                      selected === "alternator")
+                                  ? new T.Vector3(4.9, 4, 10)
+                                  : solo && selected === "turbo"
+                                    ? new T.Vector3(-7.5, 4, -10)
+                                    : !solo && amount < 0.05
+                                      ? new T.Vector3(-9.2, 2.13, 10)
+                                      : new T.Vector3(-6.7, 4.26, 9);
     camera.position.copy(controls.target).add(direction);
     camera.lookAt(controls.target);
     fit();
@@ -439,19 +449,35 @@ export function scene(
     tooltip.hidden = true;
     shown.length = 0;
     const option =
-      id === "bottom"
-        ? "transmission"
-        : id === "hub"
-          ? "coupling"
-          : id === "frontAxle"
-            ? "carrier"
-            : null;
+      id === "rearDiff"
+        ? "rearcarrier"
+        : id === "transfer"
+          ? "transfercase"
+          : id === "bottom"
+            ? "transmission"
+            : id === "hub"
+              ? "coupling"
+              : id === "frontAxle"
+                ? "carrier"
+                : null;
+    // An active optional part takes precedence over the example in a closed view.
+    const defaultPart = subset?.includes("clutches")
+      ? "clutches"
+      : subset?.includes("sleeve")
+        ? "sleeve"
+        : "";
+    const choice = (part: string) =>
+      requirements(id + "." + part)
+        .find((r) => r.startsWith(option + ":"))
+        ?.split(":")[1]
+        .split(",")[0];
     const example =
       option && solo && amount < 0.55 && !profile[option]
-        ? (requirements(id + "." + active).find((r) =>
-            r.startsWith(option + ":"),
-          ) ?? option + ":0")
-        : null;
+        ? {
+            ...profile,
+            [option]: choice(active ?? "") ?? choice(defaultPart) ?? "0",
+          }
+        : profile;
     for (const [key, { tracks, offset }] of items) {
       for (const { mesh, travel, view, kit } of tracks) {
         const node = key + "." + mesh.name;
@@ -459,16 +485,14 @@ export function scene(
         // assembly until the slider separates the alternatives.
         mesh.visible =
           (!solo || key === id) &&
-          (!subset || subset.includes(mesh.name)) &&
-          (!example ||
-            !requirements(node).some(
-              (r) => r.startsWith(option + ":") && r !== example,
-            )) &&
+          (!subset ||
+            (subset.includes(mesh.name) &&
+              (!mesh.userData.gear || subset.includes(mesh.userData.gear)))) &&
           (!pair || mesh.userData.station === pair) &&
           (mesh.userData.section === undefined ||
             mesh.userData.section === section) &&
           (!kit || kit === (touring ? "touring" : "standard")) &&
-          available(profile, node) &&
+          available(example, node) &&
           (solo
             ? view !== "truck" && (!focus || mesh.name === focus)
             : view !== "detail" &&
@@ -477,6 +501,25 @@ export function scene(
         mesh.receiveShadow = true;
         shown.push(mesh);
         mesh.position.copy(solo ? travel : offset).multiplyScalar(amount);
+        if (id === "rearDiff" && subset?.includes("sleeve")) {
+          // Keep the exposed shaft ends aligned with the dog clutch in this close-up.
+          if (mesh.name === "axle")
+            mesh.position
+              .set(Math.sign(travel.x) * 1.42, 0, 0)
+              .multiplyScalar(amount);
+          if (mesh.name === "case")
+            mesh.position.set(-0.551, 0.127, 0).multiplyScalar(amount);
+          if (mesh.name === "fork")
+            mesh.position.set(0.456, 0.443, 0).multiplyScalar(amount);
+          if (mesh.name === "sleeve")
+            mesh.position.set(0.027, 0, 0).multiplyScalar(amount);
+        }
+        if (
+          id === "transfer" &&
+          subset?.includes("range") &&
+          mesh.name === "rangeFork"
+        )
+          mesh.position.set(0.567, 0.882, 0).multiplyScalar(amount);
         // Keep a selected pair large enough to inspect. Move the two stacks
         // apart as they open, leaving their assembled spacing untouched.
         if (pair && id === "valvetrain") {

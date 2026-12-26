@@ -3,7 +3,7 @@ import { holderWindow, type Profile } from "./fuelBook";
 
 // Fixed, public Japan example. Never pass the owner's identifiers, actual
 // frame, selected equipment or record values to a third-party catalogue.
-const example = "HDJ81V-RNPEX";
+const autoExample = "HDJ81V-RNPEX";
 export const catalogueGroup: Record<Part, string> = {
   engine: "1104",
   bottom: "1301",
@@ -30,6 +30,11 @@ export const catalogueGroup: Record<Part, string> = {
   brakes: "4705",
   steering: "4505",
   wheels: "4103",
+  manual: "3305",
+  automatic: "3503",
+  transfer: "3601",
+  rearDiff: "4101",
+  locks: "4101",
   gearbox: "3503",
   axles: "4301",
   cabin: "6153",
@@ -38,6 +43,19 @@ export const catalogueGroup: Record<Part, string> = {
 };
 const otherGroup: Record<string, string> = {
   "valvetrain.casting": "1104",
+  "manual.forks": "3307",
+  "manual.detent": "3307",
+  "manual.case": "3302",
+  "automatic.converter": "3502",
+  "automatic.stator": "3502",
+  "automatic.turbine": "3502",
+  "automatic.pump": "3502",
+  "automatic.lockup": "3502",
+  "locks.front": "4301",
+  "locks.pinion": "4301",
+  "locks.motor": "3601",
+  "locks.relay": "3601",
+  "locks.button": "3601",
   "bottom.block": "1105",
   "bottom.bolts": "1105",
   "timing.crankGear": "1301",
@@ -98,6 +116,19 @@ const otherGroup: Record<string, string> = {
 // Illustration callouts identify families. They are not orderable part numbers.
 const callout: Record<string, string> = {
   "engine.head": "11101",
+  "manual.forks": "3307",
+  "manual.detent": "3307",
+  "manual.case": "3302",
+  "automatic.converter": "3502",
+  "automatic.stator": "3502",
+  "automatic.turbine": "3502",
+  "automatic.pump": "3502",
+  "automatic.lockup": "3502",
+  "locks.front": "4301",
+  "locks.pinion": "4301",
+  "locks.motor": "3601",
+  "locks.relay": "3601",
+  "locks.button": "3601",
   "bottom.block": "11401",
   "bottom.crank": "13411",
   "bottom.thrust": "11011",
@@ -244,6 +275,7 @@ function photoReference(group: Part, target: string) {
 }
 
 export function catalogueReference(group: Part, part: string | null) {
+  const example = group === "manual" ? "HDJ81V-RNMEX" : autoExample;
   const target = group + "." + part;
   const id = otherGroup[target] ?? catalogueGroup[group];
   const code =

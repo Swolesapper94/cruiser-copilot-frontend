@@ -26,12 +26,20 @@ export const requirements = (id: string) =>
     .map(([req]) => req);
 function requirement(rule: string) {
   const [key, value] = rule.split(":") as [Option, string];
-  return { key, value, label: fuel.options[key]?.[Number(value)] };
+  return {
+    key,
+    value,
+    label: value
+      .split(",")
+      .map((v) => fuel.options[key]?.[Number(v)])
+      .join(" or "),
+  };
 }
 export function restriction(profile: Profile, rules: string[]) {
   const terms = rules.map(requirement);
   const conflict = terms.some(
-    ({ key, value }) => profile[key] && profile[key] !== value,
+    ({ key, value }) =>
+      profile[key] && !value.split(",").includes(profile[key]),
   );
   const pending = terms.some(({ key }) => !profile[key]);
   return { conflict, pending, label: terms.map((t) => t.label).join(" · ") };
@@ -40,10 +48,12 @@ export function available(profile: Profile, id: string) {
   return !restriction(profile, requirements(id)).conflict;
 }
 export function showValues(profile: Profile, check: string) {
-  // An engine or tank change cannot establish or invalidate a front hub spec.
-  if (checks[check]?.sources[0].printedPage.startsWith("SA-"))
+  if (profile.rearcarrier === "3" && check.startsWith("rear")) return false;
+  if (/^(SA|TF|AT|MT)-/.test(checks[check]?.sources[0].printedPage))
     return (
       profile.chassis !== "2" &&
+      (!/^(AT|MT)-/.test(checks[check].sources[0].printedPage) ||
+        profile.engine !== "1") &&
       !restriction(profile, checks[check].requires).conflict
     );
   if (profile.engine === "1") return false;
@@ -154,6 +164,7 @@ export function format(r: FuelFact) {
     approx: "≈ ",
     reference: "Ref. ",
     minimum: "≥ ",
+    below: "< ",
     maximum: "≤ ",
   };
   return (

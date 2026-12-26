@@ -72,6 +72,13 @@ function ExploreLinks({
     (selected === "wheels" && active === "hub")
   )
     deeper.push("frontAxle", "knuckle", "hub");
+  if (selected === "gearbox") deeper.push("manual", "automatic", "transfer");
+  if (selected === "axles") deeper.push("rearDiff", "locks");
+  if (selected === "manual" || selected === "automatic")
+    deeper.push("transfer");
+  if (selected === "transfer") deeper.push("rearDiff", "locks");
+  if (selected === "rearDiff" || selected === "frontAxle") deeper.push("locks");
+  if (selected === "locks") deeper.push("transfer", "frontAxle", "rearDiff");
   return deeper.map((k) => (
     <button key={k} className={styles.inspect} onClick={() => follow(k, null)}>
       <PartIcon group={k} /> Explore {systems[k].name}
@@ -218,7 +225,17 @@ export function VehicleMap({
   const headView = solo && selected === "valvetrain";
   const bottomView = solo && selected === "bottom";
   const corner =
-    solo && ["frontAxle", "knuckle", "hub"].includes(selected ?? "");
+    solo &&
+    [
+      "manual",
+      "automatic",
+      "transfer",
+      "rearDiff",
+      "locks",
+      "frontAxle",
+      "knuckle",
+      "hub",
+    ].includes(selected ?? "");
   const cylinder = headView || bottomView ? station : 0;
   const [section, setSection] = useState(startSection);
   const [component, setComponent] = useState<string | null>(initialComponent);
@@ -234,7 +251,21 @@ export function VehicleMap({
   const active = solo ? component : null;
   const [subset, chooseSubset] = useState<string | undefined>(initialSubset);
   const sub = solo ? findSubset(selected, subset, active) : undefined;
+  const switchKey =
+    selected === "transfer"
+      ? "transfercase"
+      : selected === "rearDiff"
+        ? "rearcarrier"
+        : null;
   const sections = solo && selected ? subassemblies[selected] : undefined;
+  function configure(p: Profile) {
+    compare(p);
+    if (active && !available(p, selected + "." + active)) reveal(null);
+    setTrail((t) =>
+      t.filter((a) => !a.id || available(p, a.group + "." + a.id)),
+    );
+    if (sub?.variant && !available(p, sub.variant)) chooseSubset(undefined);
+  }
   const pumpView = solo && selected === "pump";
   const injectorView = solo && selected === "injectors";
   const cut = injectorView && section && detail === 0;
@@ -443,6 +474,11 @@ export function VehicleMap({
         "bottom",
         "timing",
         "oil",
+        "manual",
+        "automatic",
+        "transfer",
+        "rearDiff",
+        "locks",
         "frontAxle",
         "knuckle",
         "hub",
@@ -456,13 +492,7 @@ export function VehicleMap({
           target={selected + (active ? "." + active : "")}
           profile={profile}
           engineLocked={engineMismatch}
-          configure={(p) => {
-            compare(p);
-            if (active && !available(p, selected + "." + active)) reveal(null);
-            setTrail((t) =>
-              t.filter((a) => !a.id || available(p, a.group + "." + a.id)),
-            );
-          }}
+          configure={configure}
           follow={follow}
           offline={local?.pump.diagnostics}
           book={book}
@@ -558,6 +588,30 @@ export function VehicleMap({
                       )}
                       {selected === "oil" && id === "cooler" && (
                         <h4>Cooling &amp; filtration</h4>
+                      )}
+                      {selected === "manual" && id === "counter" && (
+                        <h4>Countershaft &amp; reverse</h4>
+                      )}
+                      {selected === "automatic" && id === "od" && (
+                        <h4>Overdrive</h4>
+                      )}
+                      {selected === "automatic" && id === "c1" && (
+                        <h4>Main train</h4>
+                      )}
+                      {selected === "automatic" && id === "valve" && (
+                        <h4>Hydraulics</h4>
+                      )}
+                      {selected === "transfer" && id === "carrier" && (
+                        <h4>Full-time drive</h4>
+                      )}
+                      {selected === "transfer" && id === "low" && (
+                        <h4>Part-time drive</h4>
+                      )}
+                      {selected === "rearDiff" && id === "ring" && (
+                        <h4>Ring &amp; carrier</h4>
+                      )}
+                      {selected === "locks" && id === "knob" && (
+                        <h4>Axle controls</h4>
                       )}
                       {selected === "frontAxle" && id === "case" && (
                         <h4>Differential</h4>
@@ -904,6 +958,39 @@ export function VehicleMap({
               <>
                 <h4>{node ? group.name : current[0]}</h4>
                 <h2>{title}</h2>
+                {solo && switchKey && (
+                  <div
+                    className={styles.cylinders}
+                    role="group"
+                    aria-label="Compare hardware"
+                  >
+                    <h4>
+                      {switchKey === "transfercase"
+                        ? "Transfer type"
+                        : "Rear carrier"}{" "}
+                      · Reference
+                    </h4>
+                    <div>
+                      {(switchKey === "transfercase"
+                        ? ["Compare", "HF2A", "HF1A"]
+                        : ["Compare", "Open", "LSD", "Locker"]
+                      ).map((label, i) => {
+                        const value = i ? String(i - 1) : "";
+                        return (
+                          <button
+                            key={label}
+                            aria-pressed={(profile[switchKey] ?? "") === value}
+                            onClick={() =>
+                              configure({ ...profile, [switchKey]: value })
+                            }
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
                 {sections && (
                   <label className={styles.subassembly}>
                     Inspect together
@@ -915,15 +1002,21 @@ export function VehicleMap({
                         if (!findSubset(selected, key, active))
                           setComponent(null);
                         setCloseup(false);
-                        if (key) setDetail(100);
+                        if (key) {
+                          setDetail(100);
+                        }
                       }}
                     >
                       <option value="">Full assembly</option>
-                      {sections.map((g) => (
-                        <option key={g.id} value={g.id}>
-                          {g.label}
-                        </option>
-                      ))}
+                      {sections
+                        .filter(
+                          (g) => !g.variant || available(profile, g.variant),
+                        )
+                        .map((g) => (
+                          <option key={g.id} value={g.id}>
+                            {g.label}
+                          </option>
+                        ))}
                     </select>
                   </label>
                 )}
@@ -966,6 +1059,44 @@ export function VehicleMap({
                   </div>
                 )}
                 <p>{node?.role ?? group.scope}</p>
+                {solo &&
+                  (selected === "manual" || selected === "automatic") &&
+                  (!available(profile, selected) ||
+                    (selected === "manual"
+                      ? Number(profile.manualcode) > 0
+                      : Number(profile.autocode) > 0)) && (
+                    <p className={styles.prompt}>
+                      Comparison only. This drawing shows the {group.name}. The
+                      selected transmission differs.
+                    </p>
+                  )}
+                {solo &&
+                  (selected === "rearDiff" ||
+                    selected === "transfer" ||
+                    selected === "locks") && (
+                    <p className={styles.prompt}>
+                      {selected === "transfer"
+                        ? profile.transfercase === "2"
+                          ? "Other transfer selected. Only shared reference parts are shown."
+                          : profile.transfercase === "1"
+                            ? "HF1A · Part-time front coupling"
+                            : profile.transfercase === "0"
+                              ? "HF2A · Full-time centre differential"
+                              : "HF2A and HF1A are alternatives. The assembled view shows one example."
+                        : selected === "rearDiff"
+                          ? profile.rearcarrier === "3"
+                            ? "Other carrier selected. Only shared reference parts are shown."
+                            : profile.rearcarrier === "2"
+                              ? "Four-pinion locking carrier"
+                              : profile.rearcarrier === "1"
+                                ? "Clutch limited slip"
+                                : profile.rearcarrier === "0"
+                                  ? "Two-pinion open carrier"
+                                  : "Open, LSD and locking parts are alternatives. The assembled view shows one example."
+                          : "Control locations are arranged for inspection. Compare each axle and the transfer separately."}{" "}
+                      Choose equipment in Variants.
+                    </p>
+                  )}
                 <ExploreLinks
                   selected={selected}
                   active={active}
@@ -1078,6 +1209,11 @@ export function VehicleMap({
                       "bottom",
                       "timing",
                       "oil",
+                      "manual",
+                      "automatic",
+                      "transfer",
+                      "rearDiff",
+                      "locks",
                       "frontAxle",
                       "knuckle",
                       "hub",

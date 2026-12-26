@@ -32,6 +32,11 @@ import s from "./atlas.module.css";
 
 const symptomNames: Record<string, string> = fuel.symptoms;
 const labels: Record<Option, string> = {
+  manualcode: "Manual gearbox code",
+  autocode: "Automatic gearbox version",
+  transfercase: "Transfer type",
+  rearcarrier: "Rear differential",
+  pto: "Power take-off",
   model: "Japanese model code",
   carrier: "Front differential",
   coupling: "Front hub type",
@@ -130,16 +135,22 @@ export function FuelPanel({
   const previousTab = useRef<typeof tab>("modes");
   const period = holderWindow(profile);
   const axle = /^(frontAxle|knuckle|hub)(\.|$)/.test(target);
+  const driveline = /^(manual|automatic|transfer|rearDiff|locks)(\.|$)/.test(
+    target,
+  );
   const mechanical =
+    driveline ||
     axle ||
     /^(bottom|timing|oil|valvetrain|engine|turbo|radiator|exhaust)(\.|$)/.test(
       target,
     );
-  const label = axle
-    ? "Front axle"
-    : mechanical
-      ? "Engine & systems"
-      : "Fuel system";
+  const label = driveline
+    ? "Drivetrain"
+    : axle
+      ? "Front axle"
+      : mechanical
+        ? "Engine & systems"
+        : "Fuel system";
   const candidate = injectorCandidates(profile);
   const [scope, focus] = useState(target);
   const [query, search] = useState("");
@@ -214,8 +225,8 @@ export function FuelPanel({
     tab === "modes" ? modes.find((m) => m.id === selected?.id) : undefined;
   const check = tab === "tests" && selected ? checks[selected.id] : undefined;
   const chassisCheck = check
-    ? check.sources[0].printedPage.startsWith("SA-")
-    : axle;
+    ? check.sources[0].manual === "RM184E"
+    : axle || driveline;
   const cross = fuel.pumpModes.find((p) => p.id === pumpMode);
   const rowList =
     book?.facts.filter(
@@ -291,11 +302,13 @@ export function FuelPanel({
         <ClipboardCheck size={16} />
         {target.startsWith("pump")
           ? "Wider fuel system"
-          : axle
-            ? "Axle tests & specs"
-            : mechanical
-              ? "Engine tests & specs"
-              : "Fuel tests & specs"}
+          : driveline
+            ? "Drivetrain tests & specs"
+            : axle
+              ? "Axle tests & specs"
+              : mechanical
+                ? "Engine tests & specs"
+                : "Fuel tests & specs"}
         <ArrowRight size={16} />
       </button>
       <div className={s.shortcuts}>
@@ -434,13 +447,18 @@ export function FuelPanel({
                       [
                         "engine",
                         "chassis",
+                        "transmission",
+                        "manualcode",
+                        "autocode",
+                        "transfercase",
+                        "pto",
+                        "rearcarrier",
                         "carrier",
                         "coupling",
                         "model",
                         "tanks",
                         "heater",
                         "cluster",
-                        "transmission",
                         "nozzle",
                         "market",
                         "bacs",
@@ -452,10 +470,25 @@ export function FuelPanel({
                       <label key={k}>
                         {labels[k]}
                         <select
-                          disabled={k === "engine" && engineLocked}
+                          disabled={
+                            (k === "engine" && engineLocked) ||
+                            (k === "manualcode" &&
+                              profile.transmission === "1") ||
+                            (k === "autocode" && profile.transmission === "0")
+                          }
                           value={profile[k] ?? ""}
                           onChange={(e) =>
-                            configure({ ...profile, [k]: e.target.value })
+                            configure({
+                              ...profile,
+                              [k]: e.target.value,
+                              ...(k === "transmission"
+                                ? { manualcode: "", autocode: "" }
+                                : e.target.value && k === "manualcode"
+                                  ? { transmission: "0", autocode: "" }
+                                  : e.target.value && k === "autocode"
+                                    ? { transmission: "1", manualcode: "" }
+                                    : {}),
+                            })
                           }
                         >
                           <option value="">Unconfirmed</option>
@@ -575,7 +608,14 @@ export function FuelPanel({
                       ? "Follow each chain by component. These connections describe how the parts work together. Use the matching manual for service order."
                       : "The pump draws through the filter. The two return paths carry excess fuel back to the tank. No electric lift pump or transfer arrangement is assumed."}
                   </p>
-                  {[...fuel.routes]
+                  {fuel.routes
+                    .filter((r) =>
+                      r.parts.every(
+                        (p) =>
+                          available(profile, p) &&
+                          available(profile, p.split(".")[0]),
+                      ),
+                    )
                     .sort(
                       (a, b) =>
                         Number(
@@ -627,11 +667,13 @@ export function FuelPanel({
                       <input
                         type="search"
                         aria-label={
-                          axle
-                            ? "Search axle diagnostics"
-                            : mechanical
-                              ? "Search engine diagnostics"
-                              : "Search fuel diagnostics"
+                          driveline
+                            ? "Search drivetrain diagnostics"
+                            : axle
+                              ? "Search axle diagnostics"
+                              : mechanical
+                                ? "Search engine diagnostics"
+                                : "Search fuel diagnostics"
                         }
                         placeholder="Find a test, symptom or page"
                         value={query}
@@ -643,11 +685,13 @@ export function FuelPanel({
                       <div className={s.drop}>
                         <select
                           aria-label={
-                            axle
-                              ? "Axle component"
-                              : mechanical
-                                ? "Engine component"
-                                : "Fuel component"
+                            driveline
+                              ? "Drivetrain component"
+                              : axle
+                                ? "Axle component"
+                                : mechanical
+                                  ? "Engine component"
+                                  : "Fuel component"
                           }
                           value={scope}
                           onChange={(e) => {
@@ -668,6 +712,11 @@ export function FuelPanel({
                               "bottom",
                               "timing",
                               "oil",
+                              "manual",
+                              "automatic",
+                              "transfer",
+                              "rearDiff",
+                              "locks",
                               "frontAxle",
                               "knuckle",
                               "hub",
@@ -698,11 +747,13 @@ export function FuelPanel({
                         </select>
                         <select
                           aria-label={
-                            axle
-                              ? "Axle symptom"
-                              : mechanical
-                                ? "Engine symptom"
-                                : "Fuel symptom"
+                            driveline
+                              ? "Drivetrain symptom"
+                              : axle
+                                ? "Axle symptom"
+                                : mechanical
+                                  ? "Engine symptom"
+                                  : "Fuel symptom"
                           }
                           value={symptom}
                           onChange={(e) => {
@@ -888,6 +939,13 @@ export function FuelPanel({
                           <p className={s.conditional}>
                             Set the gearbox in Variants before using the manual
                             transmission test.
+                          </p>
+                        ) : restriction(profile, check.requires).pending &&
+                          /^(AT|MT|TF)-/.test(check.sources[0].printedPage) &&
+                          fuel.referenceChecks.includes(selected.id) ? (
+                          <p className={s.conditional}>
+                            Select {restriction(profile, check.requires).label}{" "}
+                            in Variants to compare the private values.
                           </p>
                         ) : rowList.length > 0 ? (
                           <div className={s.rows}>

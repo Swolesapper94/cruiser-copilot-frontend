@@ -1,3 +1,6 @@
+import { makeManual, makeAutomatic } from "./transmissionModel";
+import { makeRear, makeLocks } from "./rearModel";
+import { makeTransfer } from "./transferModel";
 import * as T from "three";
 import { applyFinish, finishes, hardware } from "./surfaces";
 import { makeHead } from "./headModel";
@@ -8,6 +11,11 @@ import { makeAxle, makeKnuckle, makeHub } from "./axleModel";
 
 // Only the small installed representations exist at startup.
 export const detailBuilders = {
+  manual: makeManual,
+  automatic: makeAutomatic,
+  transfer: makeTransfer,
+  rearDiff: makeRear,
+  locks: makeLocks,
   valvetrain: makeHead,
   bottom: makeBottom,
   timing: makeTiming,
@@ -629,6 +637,21 @@ export function makeTruck(includeDetails = true) {
   mark("barrel", 0, 0, 0, "truck");
   for (const s of sides) cyl(metal, -1.43, 0.409, s * 0.859, 0.091, 0.13, "z");
   finish("hub", -0.65, 0.331, 0.78);
+  mark("case", 0, 0, 0, "truck");
+  cyl(metal, -0.322, 0.587, 0, 0.182, 0.381, "x");
+  finish("manual", -0.21, 0.12, -0.385);
+  mark("pan", 0, 0, 0, "truck");
+  box(trim, -0.128, 0.397, 0, 0.544, 0.072, 0.382, 0.022);
+  finish("automatic", -0.193, -0.294, 0.259);
+  mark("rear", 0, 0, 0, "truck");
+  cyl(bright, 0.631, 0.515, 0.08, 0.072, 0.054, "x");
+  finish("transfer", 0.295, 0.212, -0.25);
+  mark("housing", 0, 0, 0, "truck");
+  cyl(metal, 1.345, 0.409, 0.08, 0.155, 0.147, "x");
+  finish("rearDiff", 0.37, -0.535, 0.323);
+  mark("rear", 0, 0, 0, "truck");
+  cyl(metal, 1.335, 0.531, 0.233, 0.054, 0.149, "z");
+  finish("locks", 0.186, -0.244, 0.572);
   if (includeDetails)
     for (const [id, build] of Object.entries(detailBuilders))
       assemblies.get(id as Part)!.tracks.push(...build());

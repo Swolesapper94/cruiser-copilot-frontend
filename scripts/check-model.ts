@@ -150,7 +150,9 @@ for (const section of [false, true]) {
 for (const group of ids) {
   assert.match(
     catalogueReference(group, null).url,
-    /HDJ81V-RNPEX_\d{4}\.html$/,
+    group === "manual"
+      ? /HDJ81V-RNMEX_3305\.html$/
+      : /HDJ81V-RNPEX_\d{4}\.html$/,
   );
 }
 // Preserve the same six physical outlet axes at both levels of detail.
@@ -376,3 +378,36 @@ assert(!showValues({ engine: "1" }, "oilPressure"));
 console.log(
   "Checked isolated piston identities, alternate equipment and all inspection subsets.",
 );
+
+for (const transfercase of ["0", "1", "2"]) {
+  assert.equal(
+    available({ transfercase }, "transfer.centre"),
+    transfercase === "0",
+  );
+  assert.equal(
+    available({ transfercase }, "transfer.dog"),
+    transfercase === "1",
+  );
+  assert.equal(showValues({ transfercase }, "fullIdler"), transfercase === "0");
+  assert.equal(showValues({ transfercase }, "partGears"), transfercase === "1");
+}
+for (const rearcarrier of ["0", "1", "2", "3"]) {
+  const profile = { rearcarrier, carrier: "0" };
+  assert.equal(available(profile, "rearDiff.shaft"), rearcarrier === "0");
+  assert.equal(
+    available(profile, "rearDiff.adjust"),
+    ["0", "1"].includes(rearcarrier),
+  );
+  assert.equal(available(profile, "rearDiff.clutches"), rearcarrier === "1");
+  assert.equal(available(profile, "rearDiff.plates"), rearcarrier === "2");
+  assert.equal(available(profile, "locks.rearSwitch"), rearcarrier === "2");
+  assert(!available(profile, "locks.frontSwitch"));
+  assert.equal(showValues(profile, "rearLsd"), rearcarrier === "1");
+  assert.equal(showValues(profile, "rearMesh"), rearcarrier !== "3");
+}
+assert(!showValues({ manualcode: "1" }, "syncFit"));
+assert(!showValues({ transmission: "0" }, "autoLag"));
+assert(!showValues({ autocode: "2" }, "autoLag"));
+assert(showValues({ transmission: "1", autocode: "0", tanks: "2" }, "autoLag"));
+assert(!available({ pto: "0" }, "transfer.pto"));
+assert(available({ carrier: "1", rearcarrier: "0" }, "locks.frontSwitch"));

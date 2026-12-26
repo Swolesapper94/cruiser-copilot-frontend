@@ -16,51 +16,6 @@ export function makeAxle() {
     rollers,
     radial,
   } = machining("frontAxle");
-  // Teeth follow a tapered, curved path across each face. No ratio is
-  // encoded here. The inspection data comes from the indexed manual.
-  function spiralTeeth(count: number, ring: boolean) {
-    radial(count, (_c, _s, angle) => {
-      const g = new T.BoxGeometry(1, 1, 1, 1, 1, 7);
-      const p = g.attributes.position;
-      for (let k = 0; k < p.count; k++) {
-        const across = p.getX(k),
-          height = p.getY(k),
-          t = p.getZ(k) + 0.5;
-        const a =
-          angle +
-          (ring ? 1 : -1) * (0.117 * t + 0.068 * t * t) +
-          ((across * tau) / count) * (0.418 - 0.19 * height);
-        const radius = ring
-          ? 0.586 + 0.301 * t
-          : 0.184 + 0.079 * t + height * 0.079;
-        if (ring)
-          p.setXYZ(
-            k,
-            -0.215 - 0.077 * t + height * 0.096,
-            Math.cos(a) * radius,
-            Math.sin(a) * radius,
-          );
-        else
-          p.setXYZ(
-            k,
-            Math.cos(a) * radius,
-            py + Math.sin(a) * radius,
-            0.438 + t * 0.261,
-          );
-      }
-      // Local box axes map to tangential, normal and longitudinal axes.
-
-      const index = g.index!;
-      if (!ring)
-        for (let k = 0; k < index.count; k += 3) {
-          const u = index.getX(k);
-          index.setX(k, index.getX(k + 2));
-          index.setX(k + 2, u);
-        }
-      g.computeVertexNormals();
-      put(g, "steel", 0, 0);
-    });
-  }
   for (const s of [-1, 1]) {
     const L = s < 0 ? 2.051 : 3.304;
     sleeve("oxide", s * (0.81 + L * 0.5), 0, 0.293, 0.178, L, "x");
@@ -124,7 +79,7 @@ export function makeAxle() {
     ],
     "z",
   );
-  spiralTeeth(12, false);
+  spiralTeeth({ put, radial }, py, 12, false);
   for (let i = 0; i < 7; i++)
     sleeve("polished", 0, py, 0.152, 0, 0.018, "z", 1.604 + i * 0.03);
   group("pinion", -0.608, -0.416, 1.083);
@@ -149,7 +104,7 @@ export function makeAxle() {
     0,
     64,
   );
-  spiralTeeth(46, true);
+  spiralTeeth({ put, radial }, py, 46, true);
   sleeve("oxide", -0.277, 0, 0.716, 0.416, 0.201, "x");
   fasteners("x", -0.16, 0, 0, 0.518, 10, 0.051);
   group("ring", 0, -1.589);
@@ -600,4 +555,55 @@ export function makeHub() {
   );
   group("cap", 0.697, 4.802);
   return tracks;
+}
+
+// Teeth follow a tapered, curved path across each face. No ratio is
+// encoded here. The inspection data comes from the indexed manual.
+export function spiralTeeth(
+  { put, radial }: Pick<ReturnType<typeof machining>, "put" | "radial">,
+  py: number,
+  count: number,
+  ring: boolean,
+) {
+  radial(count, (_c, _s, angle) => {
+    const g = new T.BoxGeometry(1, 1, 1, 1, 1, 7);
+    const p = g.attributes.position;
+    for (let k = 0; k < p.count; k++) {
+      const across = p.getX(k),
+        height = p.getY(k),
+        t = p.getZ(k) + 0.5;
+      const a =
+        angle +
+        (ring ? 1 : -1) * (0.117 * t + 0.068 * t * t) +
+        ((across * tau) / count) * (0.418 - 0.19 * height);
+      const radius = ring
+        ? 0.586 + 0.301 * t
+        : 0.184 + 0.079 * t + height * 0.079;
+      if (ring)
+        p.setXYZ(
+          k,
+          -0.215 - 0.077 * t + height * 0.096,
+          Math.cos(a) * radius,
+          Math.sin(a) * radius,
+        );
+      else
+        p.setXYZ(
+          k,
+          Math.cos(a) * radius,
+          py + Math.sin(a) * radius,
+          0.438 + t * 0.261,
+        );
+    }
+    // Local box axes map to tangential, normal and longitudinal axes.
+
+    const index = g.index!;
+    if (!ring)
+      for (let k = 0; k < index.count; k += 3) {
+        const u = index.getX(k);
+        index.setX(k, index.getX(k + 2));
+        index.setX(k + 2, u);
+      }
+    g.computeVertexNormals();
+    put(g, "steel", 0, 0);
+  });
 }

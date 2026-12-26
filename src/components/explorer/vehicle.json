@@ -2423,6 +2423,14 @@
       {
         "relation": "Surrounds",
         "target": "bottom.plate"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "manual.input"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "automatic.converter"
       }
     ],
     "gearbox.transfer": [
@@ -2433,6 +2441,10 @@
       {
         "relation": "Driven from",
         "target": "gearbox.case"
+      },
+      {
+        "relation": "Contains",
+        "target": "transfer.case"
       }
     ],
     "axles.prop": [
@@ -2447,6 +2459,14 @@
       {
         "relation": "Drives",
         "target": "frontAxle.flange"
+      },
+      {
+        "relation": "Driven by",
+        "target": "transfer.rear"
+      },
+      {
+        "relation": "Drives",
+        "target": "rearDiff.flange"
       }
     ],
     "axles.front": [
@@ -2519,6 +2539,14 @@
       {
         "relation": "Locates rear",
         "target": "axles.diff"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearDiff.housing"
+      },
+      {
+        "relation": "Houses",
+        "target": "rearDiff.axle"
       }
     ],
     "chassis.springs": [
@@ -2781,6 +2809,14 @@
       {
         "relation": "Outputs to",
         "target": "gearbox.transfer"
+      },
+      {
+        "relation": "Manual layout",
+        "target": "manual.case"
+      },
+      {
+        "relation": "Automatic layout",
+        "target": "automatic.case"
       }
     ],
     "tank.straps": [
@@ -3435,6 +3471,10 @@
       {
         "relation": "Explore carrier",
         "target": "frontAxle.carrier"
+      },
+      {
+        "relation": "Rear layout",
+        "target": "rearDiff.housing"
       }
     ],
     "wheels.rim": [
@@ -4347,6 +4387,10 @@
       {
         "relation": "Inside",
         "target": "gearbox.bell"
+      },
+      {
+        "relation": "Via clutch to",
+        "target": "manual.input"
       }
     ],
     "bottom.plate": [
@@ -4357,6 +4401,10 @@
       {
         "relation": "Inside",
         "target": "gearbox.bell"
+      },
+      {
+        "relation": "Turns",
+        "target": "automatic.converter"
       }
     ],
     "bottom.bush": [
@@ -5003,6 +5051,10 @@
       {
         "relation": "Sealed by",
         "target": "frontAxle.seal"
+      },
+      {
+        "relation": "Via front prop from",
+        "target": "transfer.front"
       }
     ],
     "frontAxle.pinion": [
@@ -5021,6 +5073,10 @@
       {
         "relation": "Runs in",
         "target": "frontAxle.tail"
+      },
+      {
+        "relation": "Check ratio against",
+        "target": "rearDiff.pinion"
       }
     ],
     "frontAxle.seal": [
@@ -5227,6 +5283,14 @@
       {
         "relation": "Moved by",
         "target": "frontAxle.actuator"
+      },
+      {
+        "relation": "Shifted by",
+        "target": "locks.pinion"
+      },
+      {
+        "relation": "Indicated by",
+        "target": "locks.frontSwitch"
       }
     ],
     "frontAxle.actuator": [
@@ -5237,6 +5301,10 @@
       {
         "relation": "Mount on",
         "target": "frontAxle.carrier"
+      },
+      {
+        "relation": "Control path",
+        "target": "locks.front"
       }
     ],
     "knuckle.race": [
@@ -5797,6 +5865,2106 @@
         "target": "hub.flange"
       }
     ],
+    "manual.case": [
+      {
+        "relation": "Details",
+        "target": "gearbox.case"
+      },
+      {
+        "relation": "Holds",
+        "target": "manual.front"
+      },
+      {
+        "relation": "Joins",
+        "target": "manual.plate"
+      },
+      {
+        "relation": "Supports",
+        "target": "manual.lays"
+      },
+      {
+        "relation": "Guides",
+        "target": "manual.forks"
+      },
+      {
+        "relation": "Houses",
+        "target": "manual.pump"
+      }
+    ],
+    "manual.input": [
+      {
+        "relation": "Enters through",
+        "target": "gearbox.bell"
+      },
+      {
+        "relation": "Via clutch from",
+        "target": "bottom.flywheel"
+      },
+      {
+        "relation": "Drives",
+        "target": "manual.counter"
+      },
+      {
+        "relation": "Runs in",
+        "target": "manual.front"
+      },
+      {
+        "relation": "Supports",
+        "target": "manual.pilot"
+      },
+      {
+        "relation": "Coupled by",
+        "target": "manual.hub2"
+      },
+      {
+        "relation": "Cones against",
+        "target": "manual.fourth"
+      }
+    ],
+    "manual.counter": [
+      {
+        "relation": "Driven by",
+        "target": "manual.input"
+      },
+      {
+        "relation": "Drives",
+        "target": "manual.third"
+      },
+      {
+        "relation": "Drives",
+        "target": "manual.second"
+      },
+      {
+        "relation": "Drives",
+        "target": "manual.first"
+      },
+      {
+        "relation": "Drives",
+        "target": "manual.fifth"
+      },
+      {
+        "relation": "Runs in",
+        "target": "manual.lays"
+      },
+      {
+        "relation": "Carries",
+        "target": "manual.hub4"
+      }
+    ],
+    "manual.front": [
+      {
+        "relation": "Supports",
+        "target": "manual.input"
+      },
+      {
+        "relation": "Seats in",
+        "target": "manual.case"
+      }
+    ],
+    "manual.pilot": [
+      {
+        "relation": "Run inside",
+        "target": "manual.input"
+      },
+      {
+        "relation": "Guide",
+        "target": "manual.output"
+      }
+    ],
+    "manual.output": [
+      {
+        "relation": "Runs in",
+        "target": "manual.pilot"
+      },
+      {
+        "relation": "Drives",
+        "target": "transfer.input"
+      },
+      {
+        "relation": "Carries",
+        "target": "manual.hub2"
+      },
+      {
+        "relation": "Carries",
+        "target": "manual.hub1"
+      },
+      {
+        "relation": "Supports",
+        "target": "manual.needles"
+      },
+      {
+        "relation": "Runs in",
+        "target": "manual.rear"
+      },
+      {
+        "relation": "Carries",
+        "target": "manual.hub3"
+      },
+      {
+        "relation": "Reversed by",
+        "target": "manual.idler"
+      }
+    ],
+    "transfer.input": [
+      {
+        "relation": "Receives manual drive",
+        "target": "manual.output"
+      },
+      {
+        "relation": "Receives automatic drive",
+        "target": "automatic.output"
+      },
+      {
+        "relation": "Turns",
+        "target": "transfer.inputGear"
+      },
+      {
+        "relation": "Runs in",
+        "target": "transfer.bearings"
+      },
+      {
+        "relation": "Can drive",
+        "target": "transfer.pto"
+      }
+    ],
+    "manual.third": [
+      {
+        "relation": "Meshes with",
+        "target": "manual.counter"
+      },
+      {
+        "relation": "Seats",
+        "target": "manual.ring3"
+      },
+      {
+        "relation": "Runs on",
+        "target": "manual.needles"
+      }
+    ],
+    "manual.ring3": [
+      {
+        "relation": "Brakes",
+        "target": "manual.third"
+      },
+      {
+        "relation": "Indexed by",
+        "target": "manual.hub2"
+      }
+    ],
+    "manual.hub2": [
+      {
+        "relation": "Indexes",
+        "target": "manual.ring3"
+      },
+      {
+        "relation": "Splined to",
+        "target": "manual.output"
+      },
+      {
+        "relation": "Couples in fourth",
+        "target": "manual.input"
+      },
+      {
+        "relation": "Moved by",
+        "target": "manual.forks"
+      },
+      {
+        "relation": "Indexes",
+        "target": "manual.fourth"
+      }
+    ],
+    "manual.forks": [
+      {
+        "relation": "Select",
+        "target": "manual.hub2"
+      },
+      {
+        "relation": "Select",
+        "target": "manual.sleeve1"
+      },
+      {
+        "relation": "Select",
+        "target": "manual.hub3"
+      },
+      {
+        "relation": "Select",
+        "target": "manual.hub4"
+      },
+      {
+        "relation": "Held by",
+        "target": "manual.detent"
+      },
+      {
+        "relation": "Guided by",
+        "target": "manual.case"
+      }
+    ],
+    "manual.fourth": [
+      {
+        "relation": "Brakes",
+        "target": "manual.input"
+      },
+      {
+        "relation": "Indexes to",
+        "target": "manual.hub2"
+      }
+    ],
+    "manual.second": [
+      {
+        "relation": "Meshes with",
+        "target": "manual.counter"
+      },
+      {
+        "relation": "Seats",
+        "target": "manual.ring2"
+      },
+      {
+        "relation": "Runs on",
+        "target": "manual.needles"
+      }
+    ],
+    "manual.ring2": [
+      {
+        "relation": "Brakes",
+        "target": "manual.second"
+      },
+      {
+        "relation": "Located by",
+        "target": "manual.hub1"
+      },
+      {
+        "relation": "Indexed by",
+        "target": "manual.keys"
+      }
+    ],
+    "manual.hub1": [
+      {
+        "relation": "Indexes",
+        "target": "manual.ring2"
+      },
+      {
+        "relation": "Splined to",
+        "target": "manual.output"
+      },
+      {
+        "relation": "Locates",
+        "target": "manual.keys"
+      },
+      {
+        "relation": "Guides",
+        "target": "manual.sleeve1"
+      },
+      {
+        "relation": "Indexes",
+        "target": "manual.ring1"
+      }
+    ],
+    "manual.keys": [
+      {
+        "relation": "Slide in",
+        "target": "manual.hub1"
+      },
+      {
+        "relation": "Centre",
+        "target": "manual.sleeve1"
+      },
+      {
+        "relation": "Index",
+        "target": "manual.ring1"
+      },
+      {
+        "relation": "Index",
+        "target": "manual.ring2"
+      }
+    ],
+    "manual.sleeve1": [
+      {
+        "relation": "Slides on",
+        "target": "manual.hub1"
+      },
+      {
+        "relation": "Moved by",
+        "target": "manual.forks"
+      },
+      {
+        "relation": "Loaded by",
+        "target": "manual.keys"
+      }
+    ],
+    "manual.ring1": [
+      {
+        "relation": "Indexed by",
+        "target": "manual.keys"
+      },
+      {
+        "relation": "Brakes",
+        "target": "manual.first"
+      },
+      {
+        "relation": "Located by",
+        "target": "manual.hub1"
+      }
+    ],
+    "manual.first": [
+      {
+        "relation": "Seats",
+        "target": "manual.ring1"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "manual.counter"
+      },
+      {
+        "relation": "Runs on",
+        "target": "manual.needles"
+      }
+    ],
+    "manual.needles": [
+      {
+        "relation": "Support",
+        "target": "manual.first"
+      },
+      {
+        "relation": "Run on",
+        "target": "manual.output"
+      },
+      {
+        "relation": "Support",
+        "target": "manual.second"
+      },
+      {
+        "relation": "Support",
+        "target": "manual.third"
+      },
+      {
+        "relation": "Support",
+        "target": "manual.fifth"
+      }
+    ],
+    "manual.fifth": [
+      {
+        "relation": "Runs on",
+        "target": "manual.needles"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "manual.counter"
+      },
+      {
+        "relation": "Seats",
+        "target": "manual.ring5"
+      }
+    ],
+    "manual.plate": [
+      {
+        "relation": "Bolts to",
+        "target": "manual.case"
+      },
+      {
+        "relation": "Retains",
+        "target": "manual.rear"
+      },
+      {
+        "relation": "Locates",
+        "target": "manual.lays"
+      },
+      {
+        "relation": "Supports",
+        "target": "manual.idler"
+      }
+    ],
+    "manual.rear": [
+      {
+        "relation": "Seats in",
+        "target": "manual.plate"
+      },
+      {
+        "relation": "Supports",
+        "target": "manual.output"
+      }
+    ],
+    "manual.lays": [
+      {
+        "relation": "Seat in",
+        "target": "manual.plate"
+      },
+      {
+        "relation": "Support",
+        "target": "manual.counter"
+      },
+      {
+        "relation": "Seat in",
+        "target": "manual.case"
+      }
+    ],
+    "manual.ring5": [
+      {
+        "relation": "Brakes",
+        "target": "manual.fifth"
+      },
+      {
+        "relation": "Indexes to",
+        "target": "manual.hub3"
+      }
+    ],
+    "manual.hub3": [
+      {
+        "relation": "Indexes",
+        "target": "manual.ring5"
+      },
+      {
+        "relation": "Splined to",
+        "target": "manual.output"
+      },
+      {
+        "relation": "Moved by",
+        "target": "manual.forks"
+      }
+    ],
+    "manual.reverse": [
+      {
+        "relation": "Selected by",
+        "target": "manual.hub4"
+      },
+      {
+        "relation": "Drives",
+        "target": "manual.idler"
+      }
+    ],
+    "manual.hub4": [
+      {
+        "relation": "Engages",
+        "target": "manual.reverse"
+      },
+      {
+        "relation": "Couples to",
+        "target": "manual.counter"
+      },
+      {
+        "relation": "Moved by",
+        "target": "manual.forks"
+      }
+    ],
+    "manual.idler": [
+      {
+        "relation": "Driven by",
+        "target": "manual.reverse"
+      },
+      {
+        "relation": "Located by",
+        "target": "manual.plate"
+      },
+      {
+        "relation": "Reverses",
+        "target": "manual.output"
+      }
+    ],
+    "manual.detent": [
+      {
+        "relation": "Locates",
+        "target": "manual.forks"
+      }
+    ],
+    "manual.pump": [
+      {
+        "relation": "Lubricates",
+        "target": "manual.case"
+      }
+    ],
+    "automatic.converter": [
+      {
+        "relation": "Bolts to",
+        "target": "bottom.plate"
+      },
+      {
+        "relation": "Housed in",
+        "target": "gearbox.bell"
+      },
+      {
+        "relation": "Turns",
+        "target": "automatic.pump"
+      },
+      {
+        "relation": "Fluid drives",
+        "target": "automatic.turbine"
+      },
+      {
+        "relation": "Locked by",
+        "target": "automatic.lockup"
+      }
+    ],
+    "automatic.pump": [
+      {
+        "relation": "Driven by",
+        "target": "automatic.converter"
+      },
+      {
+        "relation": "Draws through",
+        "target": "automatic.strainer"
+      },
+      {
+        "relation": "Supplies",
+        "target": "automatic.valve"
+      },
+      {
+        "relation": "Seats in",
+        "target": "automatic.case"
+      }
+    ],
+    "automatic.turbine": [
+      {
+        "relation": "Receives flow from",
+        "target": "automatic.converter"
+      },
+      {
+        "relation": "Returns through",
+        "target": "automatic.stator"
+      },
+      {
+        "relation": "Turns",
+        "target": "automatic.input"
+      }
+    ],
+    "automatic.stator": [
+      {
+        "relation": "Redirects return from",
+        "target": "automatic.turbine"
+      }
+    ],
+    "automatic.input": [
+      {
+        "relation": "Driven by",
+        "target": "automatic.turbine"
+      },
+      {
+        "relation": "Coupled by",
+        "target": "automatic.lockup"
+      },
+      {
+        "relation": "Turns",
+        "target": "automatic.od"
+      }
+    ],
+    "automatic.lockup": [
+      {
+        "relation": "Clamps to",
+        "target": "automatic.converter"
+      },
+      {
+        "relation": "Couples to",
+        "target": "automatic.input"
+      }
+    ],
+    "automatic.strainer": [
+      {
+        "relation": "Feeds",
+        "target": "automatic.pump"
+      },
+      {
+        "relation": "Draws from",
+        "target": "automatic.pan"
+      }
+    ],
+    "automatic.valve": [
+      {
+        "relation": "Fed by",
+        "target": "automatic.pump"
+      },
+      {
+        "relation": "Applies",
+        "target": "automatic.c0"
+      },
+      {
+        "relation": "Applies",
+        "target": "automatic.b0"
+      },
+      {
+        "relation": "Applies",
+        "target": "automatic.c1"
+      },
+      {
+        "relation": "Applies",
+        "target": "automatic.c2"
+      },
+      {
+        "relation": "Applies",
+        "target": "automatic.b2"
+      },
+      {
+        "relation": "Applies",
+        "target": "automatic.b3"
+      },
+      {
+        "relation": "Seals against",
+        "target": "automatic.case"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "automatic.gaskets"
+      },
+      {
+        "relation": "Modulated by",
+        "target": "automatic.cable"
+      },
+      {
+        "relation": "Receives speed signal from",
+        "target": "automatic.governor"
+      }
+    ],
+    "automatic.od": [
+      {
+        "relation": "Driven by",
+        "target": "automatic.input"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "automatic.sun"
+      },
+      {
+        "relation": "Drive",
+        "target": "automatic.annulus"
+      },
+      {
+        "relation": "Coupled by",
+        "target": "automatic.c0"
+      },
+      {
+        "relation": "Restrained by",
+        "target": "automatic.f0"
+      }
+    ],
+    "automatic.sun": [
+      {
+        "relation": "Meshes with",
+        "target": "automatic.od"
+      },
+      {
+        "relation": "Held by",
+        "target": "automatic.b0"
+      },
+      {
+        "relation": "Coupled by",
+        "target": "automatic.c0"
+      },
+      {
+        "relation": "Restrained by",
+        "target": "automatic.f0"
+      }
+    ],
+    "automatic.annulus": [
+      {
+        "relation": "Driven by",
+        "target": "automatic.od"
+      },
+      {
+        "relation": "Feeds",
+        "target": "automatic.c1"
+      },
+      {
+        "relation": "Feeds",
+        "target": "automatic.c2"
+      }
+    ],
+    "automatic.b0": [
+      {
+        "relation": "Holds",
+        "target": "automatic.sun"
+      },
+      {
+        "relation": "Reacts against",
+        "target": "automatic.case"
+      },
+      {
+        "relation": "Applied by",
+        "target": "automatic.valve"
+      }
+    ],
+    "automatic.c0": [
+      {
+        "relation": "Couples",
+        "target": "automatic.sun"
+      },
+      {
+        "relation": "Couples",
+        "target": "automatic.od"
+      },
+      {
+        "relation": "Applied by",
+        "target": "automatic.valve"
+      }
+    ],
+    "automatic.f0": [
+      {
+        "relation": "Acts on",
+        "target": "automatic.sun"
+      },
+      {
+        "relation": "Acts on",
+        "target": "automatic.od"
+      }
+    ],
+    "automatic.c1": [
+      {
+        "relation": "Driven by",
+        "target": "automatic.annulus"
+      },
+      {
+        "relation": "Drives",
+        "target": "automatic.intermediate"
+      },
+      {
+        "relation": "Applied by",
+        "target": "automatic.valve"
+      }
+    ],
+    "automatic.c2": [
+      {
+        "relation": "Driven by",
+        "target": "automatic.annulus"
+      },
+      {
+        "relation": "Drives",
+        "target": "automatic.shared"
+      },
+      {
+        "relation": "Applied by",
+        "target": "automatic.valve"
+      }
+    ],
+    "automatic.case": [
+      {
+        "relation": "Anchors",
+        "target": "automatic.b0"
+      },
+      {
+        "relation": "Anchors",
+        "target": "automatic.f2"
+      },
+      {
+        "relation": "Details",
+        "target": "gearbox.case"
+      },
+      {
+        "relation": "Locates",
+        "target": "automatic.pump"
+      },
+      {
+        "relation": "Feeds through",
+        "target": "automatic.valve"
+      },
+      {
+        "relation": "Carries",
+        "target": "automatic.pan"
+      },
+      {
+        "relation": "Monitored by",
+        "target": "automatic.sender"
+      }
+    ],
+    "automatic.intermediate": [
+      {
+        "relation": "Driven by",
+        "target": "automatic.c1"
+      },
+      {
+        "relation": "Drives",
+        "target": "automatic.frontRing"
+      }
+    ],
+    "automatic.shared": [
+      {
+        "relation": "Driven by",
+        "target": "automatic.c2"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "automatic.front"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "automatic.back"
+      },
+      {
+        "relation": "Held by",
+        "target": "automatic.b2"
+      }
+    ],
+    "automatic.frontRing": [
+      {
+        "relation": "Driven by",
+        "target": "automatic.intermediate"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "automatic.front"
+      }
+    ],
+    "automatic.front": [
+      {
+        "relation": "Mesh with",
+        "target": "automatic.shared"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "automatic.frontRing"
+      },
+      {
+        "relation": "Turns",
+        "target": "automatic.output"
+      }
+    ],
+    "automatic.back": [
+      {
+        "relation": "Mesh with",
+        "target": "automatic.shared"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "automatic.backRing"
+      },
+      {
+        "relation": "Held by",
+        "target": "automatic.b3"
+      },
+      {
+        "relation": "Restrained by",
+        "target": "automatic.f2"
+      }
+    ],
+    "automatic.output": [
+      {
+        "relation": "Driven by",
+        "target": "automatic.front"
+      },
+      {
+        "relation": "Driven by",
+        "target": "automatic.backRing"
+      },
+      {
+        "relation": "Drives",
+        "target": "transfer.input"
+      },
+      {
+        "relation": "Drives",
+        "target": "automatic.governor"
+      }
+    ],
+    "automatic.backRing": [
+      {
+        "relation": "Meshes with",
+        "target": "automatic.back"
+      },
+      {
+        "relation": "Drives",
+        "target": "automatic.output"
+      }
+    ],
+    "automatic.b3": [
+      {
+        "relation": "Holds",
+        "target": "automatic.back"
+      },
+      {
+        "relation": "Applied by",
+        "target": "automatic.valve"
+      }
+    ],
+    "automatic.f2": [
+      {
+        "relation": "Acts on",
+        "target": "automatic.back"
+      },
+      {
+        "relation": "Reacts against",
+        "target": "automatic.case"
+      }
+    ],
+    "automatic.b2": [
+      {
+        "relation": "Holds",
+        "target": "automatic.shared"
+      },
+      {
+        "relation": "Applied by",
+        "target": "automatic.valve"
+      }
+    ],
+    "automatic.gaskets": [
+      {
+        "relation": "Seal",
+        "target": "automatic.valve"
+      }
+    ],
+    "automatic.cable": [
+      {
+        "relation": "Acts on",
+        "target": "automatic.valve"
+      }
+    ],
+    "automatic.governor": [
+      {
+        "relation": "Signals",
+        "target": "automatic.valve"
+      },
+      {
+        "relation": "Driven by",
+        "target": "automatic.output"
+      }
+    ],
+    "automatic.pan": [
+      {
+        "relation": "Supplies",
+        "target": "automatic.strainer"
+      },
+      {
+        "relation": "Seals to",
+        "target": "automatic.case"
+      }
+    ],
+    "automatic.sender": [
+      {
+        "relation": "Monitors fluid at",
+        "target": "automatic.case"
+      }
+    ],
+    "transfer.case": [
+      {
+        "relation": "Details",
+        "target": "gearbox.transfer"
+      },
+      {
+        "relation": "Supports",
+        "target": "transfer.bearings"
+      },
+      {
+        "relation": "Supports",
+        "target": "transfer.tapers"
+      },
+      {
+        "relation": "Guides",
+        "target": "transfer.rangeFork"
+      },
+      {
+        "relation": "Guides",
+        "target": "transfer.selector"
+      },
+      {
+        "relation": "Houses",
+        "target": "transfer.seals"
+      },
+      {
+        "relation": "Houses",
+        "target": "transfer.strainer"
+      }
+    ],
+    "transfer.inputGear": [
+      {
+        "relation": "Driven by",
+        "target": "transfer.input"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "transfer.idler"
+      }
+    ],
+    "transfer.bearings": [
+      {
+        "relation": "Support",
+        "target": "transfer.input"
+      },
+      {
+        "relation": "Seat in",
+        "target": "transfer.case"
+      }
+    ],
+    "transfer.idler": [
+      {
+        "relation": "Driven by",
+        "target": "transfer.inputGear"
+      },
+      {
+        "relation": "Runs in",
+        "target": "transfer.tapers"
+      },
+      {
+        "relation": "Drives",
+        "target": "transfer.high"
+      },
+      {
+        "relation": "Carries",
+        "target": "transfer.idlerLow"
+      },
+      {
+        "relation": "Guides",
+        "target": "transfer.lowSleeve"
+      },
+      {
+        "relation": "Drives",
+        "target": "transfer.low"
+      }
+    ],
+    "transfer.pto": [
+      {
+        "relation": "Splined to",
+        "target": "transfer.input"
+      }
+    ],
+    "transfer.tapers": [
+      {
+        "relation": "Support",
+        "target": "transfer.idler"
+      },
+      {
+        "relation": "Seat in",
+        "target": "transfer.case"
+      }
+    ],
+    "transfer.high": [
+      {
+        "relation": "Driven by",
+        "target": "transfer.idler"
+      },
+      {
+        "relation": "Braked by",
+        "target": "transfer.sync"
+      },
+      {
+        "relation": "Runs on",
+        "target": "transfer.needles"
+      },
+      {
+        "relation": "Selected by",
+        "target": "transfer.range"
+      }
+    ],
+    "transfer.idlerLow": [
+      {
+        "relation": "Runs on",
+        "target": "transfer.idler"
+      },
+      {
+        "relation": "Coupled by",
+        "target": "transfer.lowSleeve"
+      },
+      {
+        "relation": "Drives",
+        "target": "transfer.carrier"
+      }
+    ],
+    "transfer.lowSleeve": [
+      {
+        "relation": "Selects",
+        "target": "transfer.idlerLow"
+      },
+      {
+        "relation": "Slides on",
+        "target": "transfer.idler"
+      },
+      {
+        "relation": "Moved with",
+        "target": "transfer.rangeFork"
+      }
+    ],
+    "transfer.rangeFork": [
+      {
+        "relation": "Positions",
+        "target": "transfer.lowSleeve"
+      },
+      {
+        "relation": "Moves",
+        "target": "transfer.range"
+      },
+      {
+        "relation": "Guided by",
+        "target": "transfer.case"
+      },
+      {
+        "relation": "Positions",
+        "target": "locks.range"
+      }
+    ],
+    "transfer.sync": [
+      {
+        "relation": "Brakes",
+        "target": "transfer.high"
+      },
+      {
+        "relation": "Indexed by",
+        "target": "transfer.hub"
+      }
+    ],
+    "transfer.needles": [
+      {
+        "relation": "Support",
+        "target": "transfer.high"
+      }
+    ],
+    "transfer.hub": [
+      {
+        "relation": "Indexes",
+        "target": "transfer.sync"
+      },
+      {
+        "relation": "Guides",
+        "target": "transfer.range"
+      },
+      {
+        "relation": "Turns",
+        "target": "transfer.carrier"
+      },
+      {
+        "relation": "Turns",
+        "target": "transfer.solid"
+      }
+    ],
+    "transfer.range": [
+      {
+        "relation": "Slides on",
+        "target": "transfer.hub"
+      },
+      {
+        "relation": "Engages",
+        "target": "transfer.high"
+      },
+      {
+        "relation": "Shifted by",
+        "target": "transfer.rangeFork"
+      },
+      {
+        "relation": "Selects",
+        "target": "transfer.low"
+      }
+    ],
+    "transfer.carrier": [
+      {
+        "relation": "Driven by",
+        "target": "transfer.hub"
+      },
+      {
+        "relation": "Carries",
+        "target": "transfer.spider"
+      },
+      {
+        "relation": "Low drive from",
+        "target": "transfer.idlerLow"
+      },
+      {
+        "relation": "Locked by",
+        "target": "transfer.centre"
+      }
+    ],
+    "transfer.spider": [
+      {
+        "relation": "Rotates with",
+        "target": "transfer.carrier"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "transfer.frontSide"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "transfer.rearSide"
+      }
+    ],
+    "transfer.frontSide": [
+      {
+        "relation": "Meshes with",
+        "target": "transfer.spider"
+      },
+      {
+        "relation": "Turns",
+        "target": "transfer.front"
+      }
+    ],
+    "transfer.rearSide": [
+      {
+        "relation": "Meshes with",
+        "target": "transfer.spider"
+      },
+      {
+        "relation": "Turns",
+        "target": "transfer.rear"
+      }
+    ],
+    "transfer.front": [
+      {
+        "relation": "Driven by",
+        "target": "transfer.frontSide"
+      },
+      {
+        "relation": "Carries",
+        "target": "transfer.driveHub"
+      },
+      {
+        "relation": "Via front prop to",
+        "target": "frontAxle.flange"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "transfer.seals"
+      }
+    ],
+    "transfer.rear": [
+      {
+        "relation": "Driven by",
+        "target": "transfer.rearSide"
+      },
+      {
+        "relation": "Driven by",
+        "target": "transfer.solid"
+      },
+      {
+        "relation": "Drives",
+        "target": "axles.prop"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "transfer.seals"
+      },
+      {
+        "relation": "Turns",
+        "target": "transfer.speed"
+      },
+      {
+        "relation": "Turns",
+        "target": "transfer.pump"
+      }
+    ],
+    "transfer.centre": [
+      {
+        "relation": "Locks to",
+        "target": "transfer.carrier"
+      },
+      {
+        "relation": "Engages",
+        "target": "transfer.driveHub"
+      },
+      {
+        "relation": "Moved by",
+        "target": "transfer.selector"
+      }
+    ],
+    "transfer.driveHub": [
+      {
+        "relation": "Coupled by",
+        "target": "transfer.centre"
+      },
+      {
+        "relation": "Coupled by",
+        "target": "transfer.dog"
+      },
+      {
+        "relation": "Splined to",
+        "target": "transfer.front"
+      }
+    ],
+    "transfer.selector": [
+      {
+        "relation": "Shifts",
+        "target": "transfer.centre"
+      },
+      {
+        "relation": "Shifts",
+        "target": "transfer.dog"
+      },
+      {
+        "relation": "Guided by",
+        "target": "transfer.case"
+      },
+      {
+        "relation": "Moved by",
+        "target": "locks.motor"
+      },
+      {
+        "relation": "Indicated by",
+        "target": "locks.position"
+      }
+    ],
+    "transfer.low": [
+      {
+        "relation": "Driven by",
+        "target": "transfer.idler"
+      },
+      {
+        "relation": "Selected by",
+        "target": "transfer.range"
+      },
+      {
+        "relation": "Runs on",
+        "target": "transfer.solid"
+      }
+    ],
+    "transfer.solid": [
+      {
+        "relation": "Supports",
+        "target": "transfer.low"
+      },
+      {
+        "relation": "Driven by",
+        "target": "transfer.hub"
+      },
+      {
+        "relation": "Feeds",
+        "target": "transfer.rear"
+      },
+      {
+        "relation": "Coupled by",
+        "target": "transfer.dog"
+      }
+    ],
+    "transfer.dog": [
+      {
+        "relation": "Locks to",
+        "target": "transfer.solid"
+      },
+      {
+        "relation": "Engages",
+        "target": "transfer.driveHub"
+      },
+      {
+        "relation": "Moved by",
+        "target": "transfer.selector"
+      }
+    ],
+    "transfer.seals": [
+      {
+        "relation": "Seal",
+        "target": "transfer.front"
+      },
+      {
+        "relation": "Seal",
+        "target": "transfer.rear"
+      },
+      {
+        "relation": "Seat in",
+        "target": "transfer.case"
+      }
+    ],
+    "transfer.speed": [
+      {
+        "relation": "Driven by",
+        "target": "transfer.rear"
+      },
+      {
+        "relation": "Speed source for",
+        "target": "locks.speed"
+      }
+    ],
+    "transfer.pump": [
+      {
+        "relation": "Driven by",
+        "target": "transfer.rear"
+      },
+      {
+        "relation": "Draws through",
+        "target": "transfer.strainer"
+      },
+      {
+        "relation": "Regulated by",
+        "target": "transfer.relief"
+      }
+    ],
+    "transfer.strainer": [
+      {
+        "relation": "Feeds",
+        "target": "transfer.pump"
+      },
+      {
+        "relation": "Draws from",
+        "target": "transfer.case"
+      }
+    ],
+    "transfer.relief": [
+      {
+        "relation": "Regulates",
+        "target": "transfer.pump"
+      }
+    ],
+    "rearDiff.housing": [
+      {
+        "relation": "Bolts into",
+        "target": "axles.rear"
+      },
+      {
+        "relation": "Details",
+        "target": "axles.diff"
+      },
+      {
+        "relation": "Houses",
+        "target": "rearDiff.seal"
+      },
+      {
+        "relation": "Holds",
+        "target": "rearDiff.front"
+      },
+      {
+        "relation": "Holds",
+        "target": "rearDiff.rear"
+      },
+      {
+        "relation": "Supports",
+        "target": "rearDiff.cups"
+      },
+      {
+        "relation": "Locates",
+        "target": "rearDiff.caps"
+      },
+      {
+        "relation": "Houses",
+        "target": "rearDiff.fork"
+      }
+    ],
+    "rearDiff.nut": [
+      {
+        "relation": "Clamps",
+        "target": "rearDiff.flange"
+      }
+    ],
+    "rearDiff.flange": [
+      {
+        "relation": "Clamped by",
+        "target": "rearDiff.nut"
+      },
+      {
+        "relation": "Driven by",
+        "target": "axles.prop"
+      },
+      {
+        "relation": "Turns",
+        "target": "rearDiff.pinion"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "rearDiff.seal"
+      }
+    ],
+    "rearDiff.pinion": [
+      {
+        "relation": "Driven by",
+        "target": "rearDiff.flange"
+      },
+      {
+        "relation": "Runs in",
+        "target": "rearDiff.front"
+      },
+      {
+        "relation": "Runs in",
+        "target": "rearDiff.rear"
+      },
+      {
+        "relation": "Drives",
+        "target": "rearDiff.ring"
+      },
+      {
+        "relation": "Check ratio against",
+        "target": "frontAxle.pinion"
+      }
+    ],
+    "rearDiff.seal": [
+      {
+        "relation": "Run on",
+        "target": "rearDiff.flange"
+      },
+      {
+        "relation": "Seat in",
+        "target": "rearDiff.housing"
+      }
+    ],
+    "rearDiff.front": [
+      {
+        "relation": "Supports",
+        "target": "rearDiff.pinion"
+      },
+      {
+        "relation": "Seats in",
+        "target": "rearDiff.housing"
+      },
+      {
+        "relation": "Spaced by",
+        "target": "rearDiff.spacer"
+      }
+    ],
+    "rearDiff.spacer": [
+      {
+        "relation": "Spaces",
+        "target": "rearDiff.front"
+      },
+      {
+        "relation": "Spaces",
+        "target": "rearDiff.rear"
+      }
+    ],
+    "rearDiff.rear": [
+      {
+        "relation": "Spaced by",
+        "target": "rearDiff.spacer"
+      },
+      {
+        "relation": "Supports",
+        "target": "rearDiff.pinion"
+      },
+      {
+        "relation": "Seats in",
+        "target": "rearDiff.housing"
+      },
+      {
+        "relation": "Positioned by",
+        "target": "rearDiff.depth"
+      }
+    ],
+    "rearDiff.depth": [
+      {
+        "relation": "Positions",
+        "target": "rearDiff.rear"
+      }
+    ],
+    "rearDiff.ring": [
+      {
+        "relation": "Driven by",
+        "target": "rearDiff.pinion"
+      },
+      {
+        "relation": "Turns",
+        "target": "rearDiff.case"
+      },
+      {
+        "relation": "Retained by",
+        "target": "rearDiff.bolts"
+      }
+    ],
+    "rearDiff.case": [
+      {
+        "relation": "Driven by",
+        "target": "rearDiff.ring"
+      },
+      {
+        "relation": "Receives",
+        "target": "rearDiff.bolts"
+      },
+      {
+        "relation": "Runs in",
+        "target": "rearDiff.cones"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearDiff.shaft"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearDiff.cross"
+      },
+      {
+        "relation": "Supports",
+        "target": "rearDiff.washers"
+      },
+      {
+        "relation": "Turns",
+        "target": "rearDiff.lsdSpider"
+      },
+      {
+        "relation": "Locked by",
+        "target": "rearDiff.sleeve"
+      }
+    ],
+    "rearDiff.bolts": [
+      {
+        "relation": "Fasten",
+        "target": "rearDiff.ring"
+      },
+      {
+        "relation": "Thread into",
+        "target": "rearDiff.case"
+      }
+    ],
+    "rearDiff.cones": [
+      {
+        "relation": "Support",
+        "target": "rearDiff.case"
+      },
+      {
+        "relation": "Run in",
+        "target": "rearDiff.cups"
+      }
+    ],
+    "rearDiff.cups": [
+      {
+        "relation": "Support",
+        "target": "rearDiff.cones"
+      },
+      {
+        "relation": "Held by",
+        "target": "rearDiff.caps"
+      },
+      {
+        "relation": "Seat in",
+        "target": "rearDiff.housing"
+      },
+      {
+        "relation": "Positioned by",
+        "target": "rearDiff.adjust"
+      },
+      {
+        "relation": "Positioned by",
+        "target": "rearDiff.plates"
+      }
+    ],
+    "rearDiff.caps": [
+      {
+        "relation": "Retain",
+        "target": "rearDiff.cups"
+      },
+      {
+        "relation": "Bolt to",
+        "target": "rearDiff.housing"
+      }
+    ],
+    "rearDiff.adjust": [
+      {
+        "relation": "Position",
+        "target": "rearDiff.cups"
+      }
+    ],
+    "rearDiff.plates": [
+      {
+        "relation": "Position",
+        "target": "rearDiff.cups"
+      }
+    ],
+    "rearDiff.shaft": [
+      {
+        "relation": "Located by",
+        "target": "rearDiff.case"
+      },
+      {
+        "relation": "Supports",
+        "target": "rearDiff.spiders"
+      }
+    ],
+    "rearDiff.spiders": [
+      {
+        "relation": "Run on",
+        "target": "rearDiff.shaft"
+      },
+      {
+        "relation": "Run on",
+        "target": "rearDiff.cross"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "rearDiff.left"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "rearDiff.right"
+      },
+      {
+        "relation": "Run on",
+        "target": "rearDiff.lsdSpider"
+      }
+    ],
+    "rearDiff.cross": [
+      {
+        "relation": "Located by",
+        "target": "rearDiff.case"
+      },
+      {
+        "relation": "Support",
+        "target": "rearDiff.spiders"
+      },
+      {
+        "relation": "Support",
+        "target": "rearDiff.extra"
+      }
+    ],
+    "rearDiff.extra": [
+      {
+        "relation": "Run on",
+        "target": "rearDiff.cross"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "rearDiff.left"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "rearDiff.right"
+      }
+    ],
+    "rearDiff.left": [
+      {
+        "relation": "Meshes with",
+        "target": "rearDiff.spiders"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "rearDiff.extra"
+      },
+      {
+        "relation": "Drives",
+        "target": "rearDiff.axle"
+      },
+      {
+        "relation": "Bears on",
+        "target": "rearDiff.washers"
+      },
+      {
+        "relation": "Biased by",
+        "target": "rearDiff.clutches"
+      }
+    ],
+    "rearDiff.right": [
+      {
+        "relation": "Meshes with",
+        "target": "rearDiff.spiders"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "rearDiff.extra"
+      },
+      {
+        "relation": "Drives",
+        "target": "rearDiff.axle"
+      },
+      {
+        "relation": "Bears on",
+        "target": "rearDiff.washers"
+      },
+      {
+        "relation": "Biased by",
+        "target": "rearDiff.clutches"
+      }
+    ],
+    "rearDiff.axle": [
+      {
+        "relation": "Driven by",
+        "target": "rearDiff.left"
+      },
+      {
+        "relation": "Driven by",
+        "target": "rearDiff.right"
+      },
+      {
+        "relation": "Run inside",
+        "target": "axles.rear"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearDiff.sleeve"
+      }
+    ],
+    "rearDiff.washers": [
+      {
+        "relation": "Support",
+        "target": "rearDiff.left"
+      },
+      {
+        "relation": "Support",
+        "target": "rearDiff.right"
+      },
+      {
+        "relation": "React against",
+        "target": "rearDiff.case"
+      },
+      {
+        "relation": "Separate",
+        "target": "rearDiff.clutches"
+      }
+    ],
+    "rearDiff.lsdSpider": [
+      {
+        "relation": "Driven by",
+        "target": "rearDiff.case"
+      },
+      {
+        "relation": "Supports",
+        "target": "rearDiff.spiders"
+      },
+      {
+        "relation": "Houses",
+        "target": "rearDiff.springs"
+      }
+    ],
+    "rearDiff.clutches": [
+      {
+        "relation": "Alternate with",
+        "target": "rearDiff.washers"
+      },
+      {
+        "relation": "Bias",
+        "target": "rearDiff.left"
+      },
+      {
+        "relation": "Bias",
+        "target": "rearDiff.right"
+      },
+      {
+        "relation": "Loaded by",
+        "target": "rearDiff.springs"
+      },
+      {
+        "relation": "Positioned by",
+        "target": "rearDiff.shims"
+      }
+    ],
+    "rearDiff.springs": [
+      {
+        "relation": "Located in",
+        "target": "rearDiff.lsdSpider"
+      },
+      {
+        "relation": "Preload",
+        "target": "rearDiff.clutches"
+      }
+    ],
+    "rearDiff.shims": [
+      {
+        "relation": "Position",
+        "target": "rearDiff.clutches"
+      }
+    ],
+    "rearDiff.sleeve": [
+      {
+        "relation": "Locks to",
+        "target": "rearDiff.case"
+      },
+      {
+        "relation": "Splined to",
+        "target": "rearDiff.axle"
+      },
+      {
+        "relation": "Shifted by",
+        "target": "rearDiff.fork"
+      }
+    ],
+    "rearDiff.fork": [
+      {
+        "relation": "Moves",
+        "target": "rearDiff.sleeve"
+      },
+      {
+        "relation": "Guided in",
+        "target": "rearDiff.housing"
+      },
+      {
+        "relation": "Driven by",
+        "target": "locks.shaft"
+      },
+      {
+        "relation": "Indicated by",
+        "target": "locks.rearSwitch"
+      }
+    ],
+    "locks.button": [
+      {
+        "relation": "Requests",
+        "target": "locks.relay"
+      }
+    ],
+    "locks.relay": [
+      {
+        "relation": "Commanded by",
+        "target": "locks.button"
+      },
+      {
+        "relation": "Triggered by",
+        "target": "locks.range"
+      },
+      {
+        "relation": "Commands",
+        "target": "locks.motor"
+      }
+    ],
+    "locks.range": [
+      {
+        "relation": "Senses",
+        "target": "transfer.rangeFork"
+      },
+      {
+        "relation": "Signals",
+        "target": "locks.relay"
+      }
+    ],
+    "locks.motor": [
+      {
+        "relation": "Driven by",
+        "target": "locks.relay"
+      },
+      {
+        "relation": "Moves",
+        "target": "transfer.selector"
+      }
+    ],
+    "locks.position": [
+      {
+        "relation": "Senses",
+        "target": "transfer.selector"
+      },
+      {
+        "relation": "Enables",
+        "target": "locks.ecu"
+      },
+      {
+        "relation": "Signals",
+        "target": "locks.lamps"
+      }
+    ],
+    "locks.ecu": [
+      {
+        "relation": "Checks",
+        "target": "locks.position"
+      },
+      {
+        "relation": "Commanded by",
+        "target": "locks.knob"
+      },
+      {
+        "relation": "Connects through",
+        "target": "locks.loom"
+      },
+      {
+        "relation": "Monitors",
+        "target": "locks.speed"
+      }
+    ],
+    "locks.lamps": [
+      {
+        "relation": "Indicate",
+        "target": "locks.position"
+      },
+      {
+        "relation": "Indicate",
+        "target": "locks.rearSwitch"
+      },
+      {
+        "relation": "Indicate",
+        "target": "locks.frontSwitch"
+      }
+    ],
+    "locks.knob": [
+      {
+        "relation": "Requests",
+        "target": "locks.ecu"
+      }
+    ],
+    "locks.loom": [
+      {
+        "relation": "Links",
+        "target": "locks.ecu"
+      },
+      {
+        "relation": "Feeds",
+        "target": "locks.rear"
+      },
+      {
+        "relation": "Feeds",
+        "target": "locks.front"
+      }
+    ],
+    "locks.speed": [
+      {
+        "relation": "Signals",
+        "target": "locks.ecu"
+      },
+      {
+        "relation": "Trace drive to",
+        "target": "transfer.speed"
+      }
+    ],
+    "locks.rear": [
+      {
+        "relation": "Powered through",
+        "target": "locks.loom"
+      },
+      {
+        "relation": "Moves",
+        "target": "locks.shaft"
+      },
+      {
+        "relation": "Guarded by",
+        "target": "locks.guard"
+      },
+      {
+        "relation": "Vented by",
+        "target": "locks.tube"
+      }
+    ],
+    "locks.shaft": [
+      {
+        "relation": "Driven by",
+        "target": "locks.rear"
+      },
+      {
+        "relation": "Moves",
+        "target": "rearDiff.fork"
+      },
+      {
+        "relation": "Behind",
+        "target": "locks.cover"
+      }
+    ],
+    "locks.cover": [
+      {
+        "relation": "Encloses",
+        "target": "locks.shaft"
+      }
+    ],
+    "locks.guard": [
+      {
+        "relation": "Shields",
+        "target": "locks.rear"
+      }
+    ],
+    "locks.tube": [
+      {
+        "relation": "Vents",
+        "target": "locks.rear"
+      }
+    ],
+    "locks.rearSwitch": [
+      {
+        "relation": "Senses",
+        "target": "rearDiff.fork"
+      },
+      {
+        "relation": "Signals",
+        "target": "locks.lamps"
+      }
+    ],
+    "locks.front": [
+      {
+        "relation": "Details",
+        "target": "frontAxle.actuator"
+      },
+      {
+        "relation": "Powered through",
+        "target": "locks.loom"
+      },
+      {
+        "relation": "Drives",
+        "target": "locks.pinion"
+      }
+    ],
+    "locks.pinion": [
+      {
+        "relation": "Driven by",
+        "target": "locks.front"
+      },
+      {
+        "relation": "Shifts via fork",
+        "target": "frontAxle.sleeve"
+      }
+    ],
+    "locks.frontSwitch": [
+      {
+        "relation": "Senses",
+        "target": "frontAxle.sleeve"
+      },
+      {
+        "relation": "Signals",
+        "target": "locks.lamps"
+      }
+    ],
     "pump": [
       {
         "relation": "Returns fuel to",
@@ -6143,8 +8311,20 @@
         "target": "bottom"
       },
       {
+        "relation": "Surrounds",
+        "target": "manual"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "automatic"
+      },
+      {
         "relation": "Drives",
         "target": "axles"
+      },
+      {
+        "relation": "Contains",
+        "target": "transfer"
       },
       {
         "relation": "Supported by",
@@ -6159,6 +8339,14 @@
       {
         "relation": "Drives",
         "target": "frontAxle"
+      },
+      {
+        "relation": "Driven by",
+        "target": "transfer"
+      },
+      {
+        "relation": "Drives",
+        "target": "rearDiff"
       },
       {
         "relation": "Locates",
@@ -6305,6 +8493,14 @@
       {
         "relation": "Faces",
         "target": "gearbox"
+      },
+      {
+        "relation": "Via clutch to",
+        "target": "manual"
+      },
+      {
+        "relation": "Turns",
+        "target": "automatic"
       }
     ],
     "oil": [
@@ -6363,6 +8559,18 @@
       {
         "relation": "Ends at",
         "target": "knuckle"
+      },
+      {
+        "relation": "Via front prop from",
+        "target": "transfer"
+      },
+      {
+        "relation": "Check ratio against",
+        "target": "rearDiff"
+      },
+      {
+        "relation": "Shifted by",
+        "target": "locks"
       }
     ],
     "knuckle": [
@@ -6399,6 +8607,88 @@
       {
         "relation": "Details",
         "target": "brakes"
+      }
+    ],
+    "manual": [
+      {
+        "relation": "Details",
+        "target": "gearbox"
+      },
+      {
+        "relation": "Via clutch from",
+        "target": "bottom"
+      },
+      {
+        "relation": "Drives",
+        "target": "transfer"
+      }
+    ],
+    "transfer": [
+      {
+        "relation": "Receives manual drive",
+        "target": "manual"
+      },
+      {
+        "relation": "Receives automatic drive",
+        "target": "automatic"
+      },
+      {
+        "relation": "Details",
+        "target": "gearbox"
+      },
+      {
+        "relation": "Positions",
+        "target": "locks"
+      },
+      {
+        "relation": "Via front prop to",
+        "target": "frontAxle"
+      },
+      {
+        "relation": "Drives",
+        "target": "axles"
+      }
+    ],
+    "automatic": [
+      {
+        "relation": "Bolts to",
+        "target": "bottom"
+      },
+      {
+        "relation": "Housed in",
+        "target": "gearbox"
+      },
+      {
+        "relation": "Drives",
+        "target": "transfer"
+      }
+    ],
+    "rearDiff": [
+      {
+        "relation": "Bolts into",
+        "target": "axles"
+      },
+      {
+        "relation": "Check ratio against",
+        "target": "frontAxle"
+      },
+      {
+        "relation": "Driven by",
+        "target": "locks"
+      }
+    ],
+    "locks": [
+      {
+        "relation": "Senses",
+        "target": "transfer"
+      },
+      {
+        "relation": "Moves",
+        "target": "rearDiff"
+      },
+      {
+        "relation": "Details",
+        "target": "frontAxle"
       }
     ]
   },
@@ -7266,6 +9556,986 @@
           "id": "cap",
           "name": "Flange dust cap",
           "role": "Covers the outer shaft end on the fixed flange version."
+        }
+      ]
+    },
+    "manual": {
+      "name": "H151F manual",
+      "scope": "1HD-T five-speed reference. H150F has different ratios and ring limits. H140F is a four-speed. Confirm the case code before using clearances.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-3",
+          "pdfPage": 47
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-12",
+          "pdfPage": 56
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-13",
+          "pdfPage": 57
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-27",
+          "pdfPage": 71
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-33",
+          "pdfPage": 77
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-43",
+          "pdfPage": 87
+        }
+      ],
+      "parts": [
+        {
+          "id": "case",
+          "name": "Ribbed transmission case",
+          "role": "Cutaway around the constant-mesh train. The intermediate plate carries the rear supports."
+        },
+        {
+          "id": "input",
+          "name": "Splined input shaft",
+          "role": "Carries clutch torque to the countershaft and the direct-drive coupling."
+        },
+        {
+          "id": "front",
+          "name": "Input bearing",
+          "role": "Locates the input gear at the front wall."
+        },
+        {
+          "id": "pilot",
+          "name": "Output pilot rollers",
+          "role": "Support the output nose inside the input shaft."
+        },
+        {
+          "id": "output",
+          "name": "Mainshaft",
+          "role": "Carries the splined hubs and sends selected torque to the transfer input."
+        },
+        {
+          "id": "third",
+          "name": "Third gear",
+          "role": "Free gear until sleeve No. 2 connects it to the shaft."
+        },
+        {
+          "id": "ring3",
+          "name": "Third synchro ring",
+          "role": "Brakes the third-gear cone before dog engagement."
+        },
+        {
+          "id": "hub2",
+          "name": "No. 2 hub and sleeve",
+          "role": "Selects third or direct fourth through the input dogs."
+        },
+        {
+          "id": "fourth",
+          "name": "Direct-drive synchro ring",
+          "role": "Matches input and mainshaft speed for fourth. There is no separate fourth gear wheel."
+        },
+        {
+          "id": "second",
+          "name": "Second gear",
+          "role": "Runs on the mainshaft until sleeve No. 1 selects second."
+        },
+        {
+          "id": "ring2",
+          "name": "Second synchro set",
+          "role": "Cone and blocking teeth on the second-gear side of the low hub."
+        },
+        {
+          "id": "hub1",
+          "name": "No. 1 clutch hub",
+          "role": "Splined centre of the first and second selector."
+        },
+        {
+          "id": "sleeve1",
+          "name": "No. 1 sliding sleeve",
+          "role": "Internal teeth bridge the hub and selected gear dogs."
+        },
+        {
+          "id": "keys",
+          "name": "Shifting keys and springs",
+          "role": "Spring-loaded inserts centre the sleeve and index the rings."
+        },
+        {
+          "id": "ring1",
+          "name": "First synchro set",
+          "role": "First-gear braking surfaces and blocker teeth. Check separately from third."
+        },
+        {
+          "id": "first",
+          "name": "First gear",
+          "role": "Large driven gear beside the rear support."
+        },
+        {
+          "id": "needles",
+          "name": "Mainshaft needle cages",
+          "role": "Support free gears at their own journals."
+        },
+        {
+          "id": "plate",
+          "name": "Intermediate plate",
+          "role": "Supports the transmission shafts between the main and extension cases."
+        },
+        {
+          "id": "rear",
+          "name": "Mainshaft ball bearing",
+          "role": "Retains the shaft behind first gear."
+        },
+        {
+          "id": "fifth",
+          "name": "Fifth gear",
+          "role": "Overdrive gear beyond the intermediate support on five-speed units."
+        },
+        {
+          "id": "ring5",
+          "name": "Fifth synchro ring",
+          "role": "Cone for the fifth speed engagement."
+        },
+        {
+          "id": "hub3",
+          "name": "No. 3 hub and sleeve",
+          "role": "Couples fifth gear to the mainshaft."
+        },
+        {
+          "id": "counter",
+          "name": "Counter gear cluster",
+          "role": "Stepped helical gear train below the mainshaft."
+        },
+        {
+          "id": "lays",
+          "name": "Countershaft bearings",
+          "role": "Roller supports set the alignment of the constant-mesh pairs."
+        },
+        {
+          "id": "reverse",
+          "name": "Counter reverse gear",
+          "role": "Engages the reverse idler via its own sleeve."
+        },
+        {
+          "id": "hub4",
+          "name": "No. 4 reverse sleeve",
+          "role": "Synchronised reverse selector on the lower train."
+        },
+        {
+          "id": "idler",
+          "name": "Reverse idler and shaft",
+          "role": "The extra mesh reverses rotation."
+        },
+        {
+          "id": "forks",
+          "name": "Shift forks and rails",
+          "role": "Move sleeves along their hub splines."
+        },
+        {
+          "id": "detent",
+          "name": "Detents and interlock pins",
+          "role": "Hold rail positions and inhibit simultaneous selection."
+        },
+        {
+          "id": "pump",
+          "name": "Transmission oil pump",
+          "role": "Rotor set and cover circulate gearbox oil. Distinct from the transfer pump."
+        }
+      ]
+    },
+    "automatic": {
+      "name": "A442F automatic",
+      "scope": "Early 1HD-T hydraulic four-speed reference. A440F overdrive gearing and brake packs differ. Verify control generation and market before applying tests to a later A442F or swap.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-3",
+          "pdfPage": 103
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-4",
+          "pdfPage": 104
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-5",
+          "pdfPage": 105
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-8",
+          "pdfPage": 108
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-30",
+          "pdfPage": 130
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-31",
+          "pdfPage": 131
+        }
+      ],
+      "parts": [
+        {
+          "id": "converter",
+          "name": "Converter cover and impeller",
+          "role": "The drive plate rotates the converter shell and oil pump drive."
+        },
+        {
+          "id": "stator",
+          "name": "Converter stator",
+          "role": "Redirects return flow between turbine and impeller at speed difference."
+        },
+        {
+          "id": "turbine",
+          "name": "Turbine runner",
+          "role": "Bladed output member of the fluid coupling."
+        },
+        {
+          "id": "lockup",
+          "name": "Converter lock-up clutch",
+          "role": "Bypasses converter slip when applied. Independent of all differential locks."
+        },
+        {
+          "id": "pump",
+          "name": "Front oil pump",
+          "role": "Supplies hydraulic flow to the control body through the case."
+        },
+        {
+          "id": "input",
+          "name": "Turbine input shaft",
+          "role": "Drives the overdrive carrier."
+        },
+        {
+          "id": "od",
+          "name": "Overdrive planets and carrier",
+          "role": "Planet pinions orbit the overdrive sun."
+        },
+        {
+          "id": "sun",
+          "name": "O/D sun gear",
+          "role": "Reaction member for overdrive."
+        },
+        {
+          "id": "annulus",
+          "name": "O/D annulus",
+          "role": "Internal teeth carry overdrive output to the main train."
+        },
+        {
+          "id": "c0",
+          "name": "C0 · O/D direct clutch",
+          "role": "Locks the overdrive members together in direct operation."
+        },
+        {
+          "id": "b0",
+          "name": "B0 · O/D brake",
+          "role": "Holds the sun for the overdrive ratio."
+        },
+        {
+          "id": "f0",
+          "name": "F0 · O/D one-way clutch",
+          "role": "Freewheels in one direction and connects sun and carrier in the other."
+        },
+        {
+          "id": "c1",
+          "name": "C1 · Front clutch",
+          "role": "Feeds the intermediate shaft in forward ranges."
+        },
+        {
+          "id": "c2",
+          "name": "C2 · Rear clutch",
+          "role": "Connects input to the main sun member for direct or reverse."
+        },
+        {
+          "id": "intermediate",
+          "name": "Intermediate shaft",
+          "role": "Links the front clutch to the front planetary ring."
+        },
+        {
+          "id": "shared",
+          "name": "Front and rear sun gears",
+          "role": "Different gear diameters on a common reaction member."
+        },
+        {
+          "id": "frontRing",
+          "name": "Front ring gear",
+          "role": "Receives forward clutch drive."
+        },
+        {
+          "id": "front",
+          "name": "Front planets and carrier",
+          "role": "Combines the front ring and sun inputs."
+        },
+        {
+          "id": "back",
+          "name": "Rear planets and carrier",
+          "role": "Reaction member in first and reverse."
+        },
+        {
+          "id": "backRing",
+          "name": "Rear ring gear",
+          "role": "Transfers rear planetary torque to the output."
+        },
+        {
+          "id": "b2",
+          "name": "B2 · Second brake",
+          "role": "Holds the common sun member in second."
+        },
+        {
+          "id": "b3",
+          "name": "B3 · First and reverse brake",
+          "role": "Restrains the rear carrier for reverse and manual low."
+        },
+        {
+          "id": "f2",
+          "name": "F2 · No. 2 one-way clutch",
+          "role": "Rear carrier reaction during first-gear drive. Allows overrun."
+        },
+        {
+          "id": "output",
+          "name": "Output shaft",
+          "role": "Transmits planetary output to the transfer input."
+        },
+        {
+          "id": "case",
+          "name": "Transmission casing",
+          "role": "Sectioned housing locates drums, shafts and hydraulic passages."
+        },
+        {
+          "id": "valve",
+          "name": "Valve body and spools",
+          "role": "Routes line pressure to the apply circuits. Channels are illustrative."
+        },
+        {
+          "id": "governor",
+          "name": "Hydraulic governor",
+          "role": "Develops a road-speed-dependent pressure signal on this version."
+        },
+        {
+          "id": "cable",
+          "name": "Throttle cable and cam",
+          "role": "Mechanical load signal on this hydraulic control layout."
+        },
+        {
+          "id": "gaskets",
+          "name": "Centre support apply seals",
+          "role": "Seal the valve body feeds at the case."
+        },
+        {
+          "id": "strainer",
+          "name": "ATF strainer",
+          "role": "Intercepts debris at the fluid pickup."
+        },
+        {
+          "id": "pan",
+          "name": "Oil pan and magnets",
+          "role": "Fluid reservoir. Keep the character of captured debris in the inspection record."
+        },
+        {
+          "id": "sender",
+          "name": "ATF temperature sensor",
+          "role": "Union-mounted sender for the temperature warning circuit."
+        }
+      ]
+    },
+    "transfer": {
+      "name": "Transfer case",
+      "scope": "Choose HF2A full-time or HF1A part-time. Only HF2A has a centre differential here. Confirm any viscous coupling, conversion, PTO or later extension separately.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-2",
+          "pdfPage": 151
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-4",
+          "pdfPage": 153
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-12",
+          "pdfPage": 161
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-16",
+          "pdfPage": 165
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-20",
+          "pdfPage": 169
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-29",
+          "pdfPage": 178
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-33",
+          "pdfPage": 182
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-49",
+          "pdfPage": 198
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-63",
+          "pdfPage": 212
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-65",
+          "pdfPage": 214
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-71",
+          "pdfPage": 220
+        }
+      ],
+      "parts": [
+        {
+          "id": "case",
+          "name": "Split transfer housing",
+          "role": "Sectioned aluminium case supporting the input, idler and output axes."
+        },
+        {
+          "id": "input",
+          "name": "Transfer input shaft",
+          "role": "Receives the transmission output through a spline."
+        },
+        {
+          "id": "bearings",
+          "name": "Input ball bearings",
+          "role": "Locate both ends of the input train."
+        },
+        {
+          "id": "inputGear",
+          "name": "Input gear",
+          "role": "Feeds the idler on the offset shaft."
+        },
+        {
+          "id": "pto",
+          "name": "Optional PTO drive gear",
+          "role": "Power take-off equipment requires its own matching cover and drive."
+        },
+        {
+          "id": "idler",
+          "name": "Idler gear",
+          "role": "Intermediate reduction member between input and range train."
+        },
+        {
+          "id": "tapers",
+          "name": "Idler taper rollers",
+          "role": "Opposed cones support helical thrust."
+        },
+        {
+          "id": "idlerLow",
+          "name": "HF2A · Idler low gear",
+          "role": "Low ratio gear on its own needle cage on the idler."
+        },
+        {
+          "id": "lowSleeve",
+          "name": "HF2A · Idler sleeve",
+          "role": "Links the idler low gear in the low range path."
+        },
+        {
+          "id": "high",
+          "name": "High-speed output gear",
+          "role": "Runs free on rollers until selected."
+        },
+        {
+          "id": "needles",
+          "name": "High gear needle cage",
+          "role": "Supports the gear on its journal."
+        },
+        {
+          "id": "sync",
+          "name": "High-range synchro ring",
+          "role": "Equalises speed at the high gear dogs."
+        },
+        {
+          "id": "hub",
+          "name": "High and low clutch hub",
+          "role": "Supports the sliding range sleeve."
+        },
+        {
+          "id": "range",
+          "name": "Range sleeve and keys",
+          "role": "Connect the selected high or low path. Transfer neutral interrupts wheel restraint even in Park."
+        },
+        {
+          "id": "rangeFork",
+          "name": "Range fork and detent",
+          "role": "Holds the selected rail position."
+        },
+        {
+          "id": "carrier",
+          "name": "HF2A · Centre differential case",
+          "role": "Transmits selected drive to the differential pinion shaft."
+        },
+        {
+          "id": "spider",
+          "name": "HF2A · Pinions and cross shaft",
+          "role": "Allow difference in front and rear output speeds."
+        },
+        {
+          "id": "frontSide",
+          "name": "HF2A · Front side gear",
+          "role": "Drives the forward output."
+        },
+        {
+          "id": "rearSide",
+          "name": "HF2A · Rear side gear",
+          "role": "Supplies the rear shaft while allowing differential action."
+        },
+        {
+          "id": "centre",
+          "name": "HF2A · Centre lock sleeve",
+          "role": "Bridges the differential and front drive to constrain speed difference."
+        },
+        {
+          "id": "low",
+          "name": "HF1A · Low output gear",
+          "role": "Part-time low gear runs on the output shaft. This arrangement has no centre differential."
+        },
+        {
+          "id": "solid",
+          "name": "HF1A · Output shaft",
+          "role": "Carries range drive directly to the rear."
+        },
+        {
+          "id": "dog",
+          "name": "HF1A · 2WD / 4WD sleeve",
+          "role": "Connects the front output to the main output for four-wheel drive."
+        },
+        {
+          "id": "selector",
+          "name": "No. 2 fork and shaft",
+          "role": "Moves the centre lock or the front drive coupling according to transfer type."
+        },
+        {
+          "id": "driveHub",
+          "name": "Front drive clutch hub",
+          "role": "Splined hub at the front extension."
+        },
+        {
+          "id": "front",
+          "name": "Front output and flange",
+          "role": "Feeds the front propeller shaft."
+        },
+        {
+          "id": "rear",
+          "name": "Rear output and flange",
+          "role": "Feeds the rear propeller shaft."
+        },
+        {
+          "id": "seals",
+          "name": "Extension oil seals",
+          "role": "Retain oil at both flanges."
+        },
+        {
+          "id": "pump",
+          "name": "Rear extension oil pump",
+          "role": "Rotor set driven at the rear output circulates transfer oil."
+        },
+        {
+          "id": "relief",
+          "name": "Relief ball, spring and seat",
+          "role": "Pressure control in the rear extension."
+        },
+        {
+          "id": "strainer",
+          "name": "Transfer strainer",
+          "role": "Screens oil in the case."
+        },
+        {
+          "id": "speed",
+          "name": "Speedometer drive gear",
+          "role": "Transfers rotation to the speedometer drive."
+        }
+      ]
+    },
+    "rearDiff": {
+      "name": "Rear differential",
+      "scope": "Compare two-pinion open, clutch LSD and four-pinion factory locker. Verify the axle code, crown wheel markings and actual carrier. Ratio, bearing setup and shaft details depend on the build.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-97",
+          "pdfPage": 347
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-101",
+          "pdfPage": 351
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-102",
+          "pdfPage": 352
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-103",
+          "pdfPage": 353
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-118",
+          "pdfPage": 368
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-121",
+          "pdfPage": 371
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-124",
+          "pdfPage": 374
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-126",
+          "pdfPage": 376
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-129",
+          "pdfPage": 379
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-131",
+          "pdfPage": 381
+        }
+      ],
+      "parts": [
+        {
+          "id": "housing",
+          "name": "Differential carrier",
+          "role": "Removable housing supports the pinion and differential case."
+        },
+        {
+          "id": "nut",
+          "name": "Pinion nut and washer",
+          "role": "Retain the companion flange on the splines."
+        },
+        {
+          "id": "flange",
+          "name": "Companion flange",
+          "role": "Receives propeller shaft torque."
+        },
+        {
+          "id": "seal",
+          "name": "Deflector and oil seal",
+          "role": "Seal against the flange journal."
+        },
+        {
+          "id": "front",
+          "name": "Front pinion bearing",
+          "role": "Supports the nose nearest the flange."
+        },
+        {
+          "id": "spacer",
+          "name": "Pinion bearing spacer",
+          "role": "Separates the opposed cones. Recheck preload after any disturbance."
+        },
+        {
+          "id": "rear",
+          "name": "Rear pinion bearing",
+          "role": "Inner tapered rollers carry the head load."
+        },
+        {
+          "id": "depth",
+          "name": "Pinion depth washer",
+          "role": "Sets pinion head position relative to the ring centreline."
+        },
+        {
+          "id": "pinion",
+          "name": "Hypoid drive pinion",
+          "role": "Matched with the ring gear. Verify both axle ratios before four-wheel drive."
+        },
+        {
+          "id": "ring",
+          "name": "Crown wheel",
+          "role": "Changes drive direction through the offset hypoid mesh."
+        },
+        {
+          "id": "bolts",
+          "name": "Ring gear bolts",
+          "role": "Clamp the crown wheel to the clean case flange."
+        },
+        {
+          "id": "case",
+          "name": "Differential case",
+          "role": "Windowed cutaway. Case shape and fastening vary with internal package."
+        },
+        {
+          "id": "cones",
+          "name": "Side bearing cones",
+          "role": "Carry case load to the outer races."
+        },
+        {
+          "id": "cups",
+          "name": "Side bearing races",
+          "role": "Seat in the split carrier saddles."
+        },
+        {
+          "id": "caps",
+          "name": "Bearing caps",
+          "role": "Match each cap to its original carrier saddle."
+        },
+        {
+          "id": "adjust",
+          "name": "Threaded adjusters and locks",
+          "role": "Set case position and side preload on two-pinion and LSD layouts."
+        },
+        {
+          "id": "plates",
+          "name": "Locker plate washers",
+          "role": "Selective side washers position the four-pinion locking case."
+        },
+        {
+          "id": "shaft",
+          "name": "Open · Pinion shaft and pin",
+          "role": "Single cross shaft locates the two open differential pinions."
+        },
+        {
+          "id": "cross",
+          "name": "Locker · Pinion shafts",
+          "role": "Crossed support for four pinions in the locking case."
+        },
+        {
+          "id": "spiders",
+          "name": "Differential pinions",
+          "role": "Transfer torque to both side gears and permit unequal wheel speeds."
+        },
+        {
+          "id": "extra",
+          "name": "Locker · Second pinion pair",
+          "role": "Additional pair for the four-pinion locking case."
+        },
+        {
+          "id": "left",
+          "name": "Left side gear",
+          "role": "Splined left axle take-off."
+        },
+        {
+          "id": "right",
+          "name": "Right side gear",
+          "role": "Splined right axle take-off."
+        },
+        {
+          "id": "washers",
+          "name": "Side gear thrust washers",
+          "role": "Separate loaded faces. The LSD uses a repeating stack."
+        },
+        {
+          "id": "axle",
+          "name": "Rear axle shafts",
+          "role": "Transmit side gear torque. Check full or semi-floating outer hardware separately."
+        },
+        {
+          "id": "lsdSpider",
+          "name": "LSD · Spider",
+          "role": "Carries the pinion set and locates the spring retainers."
+        },
+        {
+          "id": "clutches",
+          "name": "LSD · Clutch plates",
+          "role": "Alternating friction stack resists speed difference without a locking motor."
+        },
+        {
+          "id": "springs",
+          "name": "LSD · Springs and retainers",
+          "role": "Supply initial separating load between the side gears."
+        },
+        {
+          "id": "shims",
+          "name": "LSD · Adjusting shims",
+          "role": "Select stack fit separately on each side."
+        },
+        {
+          "id": "sleeve",
+          "name": "Locker · Dog sleeve",
+          "role": "Couples the axle shaft to the rotating differential case when fully engaged."
+        },
+        {
+          "id": "fork",
+          "name": "Locker · Shift fork",
+          "role": "Locates the dog sleeve in its groove."
+        }
+      ]
+    },
+    "locks": {
+      "name": "Lock controls",
+      "scope": "Factory motor-shift and axle-lock circuits shown by function. The transfer circuit is separate. Confirm switch positions, harness and actuators. Aftermarket lockers require their own diagrams.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-4",
+          "pdfPage": 153
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-49",
+          "pdfPage": 198
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-89",
+          "pdfPage": 238
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-90",
+          "pdfPage": 239
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-91",
+          "pdfPage": 240
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-133",
+          "pdfPage": 383
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-134",
+          "pdfPage": 384
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-135",
+          "pdfPage": 385
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-136",
+          "pdfPage": 386
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-141",
+          "pdfPage": 391
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-144",
+          "pdfPage": 394
+        }
+      ],
+      "parts": [
+        {
+          "id": "button",
+          "name": "Centre lock switch",
+          "role": "Requests centre locking on the full-time motor-shift system."
+        },
+        {
+          "id": "range",
+          "name": "Low range signal",
+          "role": "The documented HF2A circuit can request locking in low range."
+        },
+        {
+          "id": "relay",
+          "name": "Centre lock control relay",
+          "role": "Controls the transfer motor independently of the axle lock ECU."
+        },
+        {
+          "id": "motor",
+          "name": "Transfer motor actuator",
+          "role": "Moves the centre lock selector on the full-time system."
+        },
+        {
+          "id": "position",
+          "name": "Transfer position switch",
+          "role": "Confirms centre lock on HF2A or 4WD selection on HF1A."
+        },
+        {
+          "id": "knob",
+          "name": "Axle lock selector",
+          "role": "Requests rear lock or both locks where equipped. Read the actual switch legend."
+        },
+        {
+          "id": "ecu",
+          "name": "4WD control ECU",
+          "role": "Evaluates selector, vehicle speed and transfer state before commanding axle actuators."
+        },
+        {
+          "id": "speed",
+          "name": "Vehicle speed input",
+          "role": "An interlock input. A missing speed signal can mimic actuator trouble."
+        },
+        {
+          "id": "loom",
+          "name": "Actuator harness",
+          "role": "Separate motor feeds and feedback circuits. Check connector orientation against the diagram."
+        },
+        {
+          "id": "rear",
+          "name": "Rear actuator motor",
+          "role": "Drives the rear fork shaft through its reduction housing."
+        },
+        {
+          "id": "shaft",
+          "name": "Rear fork shaft and bolt",
+          "role": "Secures fork movement to actuator travel."
+        },
+        {
+          "id": "cover",
+          "name": "Rear access cover",
+          "role": "Seals the fork shaft attachment opening."
+        },
+        {
+          "id": "guard",
+          "name": "Rear actuator protector",
+          "role": "Guards the external motor against impact."
+        },
+        {
+          "id": "tube",
+          "name": "Rear breather tube",
+          "role": "Vent route above the actuator. Inspect for kinks and contamination."
+        },
+        {
+          "id": "rearSwitch",
+          "name": "Rear indicator switch",
+          "role": "Reports position at the rear differential independently of the motor command."
+        },
+        {
+          "id": "front",
+          "name": "Front actuator",
+          "role": "Front motor and mounting assembly for a locking front carrier."
+        },
+        {
+          "id": "pinion",
+          "name": "Front actuator drive gear",
+          "role": "Transfers actuator movement to the front shift mechanism."
+        },
+        {
+          "id": "frontSwitch",
+          "name": "Front indicator switch",
+          "role": "Reports front lock travel on equipped axles."
+        },
+        {
+          "id": "lamps",
+          "name": "Position indicators",
+          "role": "A flashing request can mean incomplete mesh or an unmet interlock. Verify feedback before diagnosing a motor."
         }
       ]
     },
