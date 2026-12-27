@@ -14,7 +14,7 @@ export function station(truck: TruckRecord, site: string, candidate?: string) {
   const proposed = atSite(truck, site, "proposed").active;
   const mismatch = (value?: string) =>
     !!candidate && !!value && value !== normalizePart(candidate);
-  const disputed = factory.conflict || mismatch(factory.last?.normalized);
+  const disputed = factory.conflict || factory.claims.some((a) => mismatch(a.normalized));
   const changed =
     installed.status === "Verified" && mismatch(installed.last?.normalized);
   return {

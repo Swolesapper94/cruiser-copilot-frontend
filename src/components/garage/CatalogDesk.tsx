@@ -238,7 +238,6 @@ function Review({
   const site = nozzle ? holderSite(n) : mount ? "mounts.two" + side : "";
   const holderState = station(truck, site, build.holder);
   const installed = holderState.installed;
-  const factoryMount = atSite(truck, site, "factory");
   const holder =
     nozzle && c ? injectorSite(d.id, c.labelKey, current.box, n) : undefined;
   const body = mount
@@ -247,10 +246,8 @@ function Review({
         side,
         v.production_month,
         lift || profile.bodyLift === "1",
-        build.mismatch ||
-          build.filter ||
-          installed.conflict ||
-          factoryMount.conflict,
+        build.mismatch || build.filter,
+        truck,
       )
     : undefined;
   const lead = c && nozzle ? catalogueLine(pack, c) : undefined;
@@ -967,6 +964,12 @@ function Review({
                         A7 · {body.reason}. Confirm marks, spacers, repairs and
                         side.
                       </p>
+                    {body.discrepancy && (
+                      <p className={s.warn}>
+                        Verified installation differs from every applicable {side.toLowerCase()} mount row.
+                        Check substitution and stack history. Factory evidence is unchanged.
+                      </p>
+                    )}
                       {body.rows.map((r) => (
                         <p key={r.period + r.application}>
                           {r.part_number} · {r.period} · {r.application}
@@ -1246,17 +1249,18 @@ function Job({
           and set contents. No order or repair recorded.
         </p>
         <p>
-          Factory candidate · {candidate ?? "Withheld"} · {job.sites.length}{" "}
+          Factory candidate · {job.assemblies.every((a) => a.candidate)
+            ? candidate : "Withheld · review each position"} · {job.sites.length}{" "}
           selected
         </p>
         {job.assemblies.map(
-          ({ site, installed, blocker, catalog, proposed }) => (
+          ({ site, installed, blocker, catalog, proposed, candidate: part }) => (
             <div className={s.line} key={site}>
               <strong>
                 {site} · {installed.status} {installed.last?.original}
               </strong>
               <small>
-                Catalog · {catalog} · Order blocked · Service locked
+                Catalog · {catalog} · {part ?? "Withheld"} · Order blocked · Service locked
               </small>
               <p>{blocker}</p>
               {proposed.map((p) => (

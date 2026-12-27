@@ -43,7 +43,13 @@ export function atSite(
   const current = direct.filter(
     (e) => scope === "factory" || e.date === direct[0]?.date,
   );
+  // A newer report does not erase a different factory claim. Reports can
+  // dispute an identity but cannot verify it. A photograph alone is not a claim.
+  const claims = scope === "factory"
+    ? active.filter((e) => e.decision === "reported" || e.decision === "verified")
+    : [];
   const conflict =
+    new Set(claims.map((e) => e.normalized)).size > 1 ||
     current.some((e) => e.decision === "conflicting") ||
     new Set(current.map((e) => e.decision + e.normalized)).size > 1;
   const last = conflict ? undefined : current[0];
@@ -51,6 +57,7 @@ export function atSite(
     history,
     progress,
     active,
+    claims,
     conflict,
     last,
     status: conflict

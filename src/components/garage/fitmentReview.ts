@@ -4,6 +4,8 @@ import {
   referenceProfile,
   type TruckRecord,
 } from "../records/record";
+import { normalizePart } from "../records/locations";
+import { atSite } from "../records/positionHistory";
 import { injectorCandidates } from "../explorer/catalogue";
 import type { Profile } from "../explorer/fuelBook";
 export function baseline(pack: Edition, t: TruckRecord, p: Profile = {}) {
@@ -90,6 +92,7 @@ export function mountReview(
   month?: string,
   lift = false,
   conflict = false,
+  truck?: TruckRecord,
 ) {
   const rows = call.candidates.filter(
     (r) =>
@@ -98,7 +101,20 @@ export function mountReview(
       period(r, month) !== "Excluded",
   );
   const numbers = [...new Set(rows.map((r) => r.part_number))];
-  const reason = conflict
+  const site = "mounts.two" + side;
+  const installed = truck && atSite(truck, site);
+  const factory = truck && atSite(truck, site, "factory");
+  const applicable = new Set(numbers.map(normalizePart));
+  // Only a complete, date-resolved comparison can establish a discrepancy.
+  // A matching installation must never choose a factory row at a changeover.
+  const comparable = !conflict && applicable.size > 0 &&
+    rows.every((r) => period(r, month) !== "Unknown");
+  const factoryConflict = !!factory && (factory.conflict ||
+    (comparable && factory.claims.some((a) => !applicable.has(a.normalized))));
+  const discrepancy = comparable && installed?.status === "Verified" &&
+    !!installed.last && !applicable.has(installed.last.normalized);
+  const blocked = conflict || factoryConflict || !!installed?.conflict;
+  const reason = blocked
     ? "Conflicting evidence"
     : lift
       ? "Body lift or changed stack"
@@ -112,9 +128,11 @@ export function mountReview(
   return {
     rows,
     numbers,
+    factoryConflict,
+    discrepancy,
     candidate:
       !lift &&
-      !conflict &&
+      !blocked &&
       numbers.length === 1 &&
       rows.every((r) => period(r, month) !== "Unknown")
         ? numbers[0]

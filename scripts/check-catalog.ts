@@ -835,6 +835,45 @@ assert.equal(
   atSite(mixed, second.site, "proposed").active[0].decision,
   "purchased",
 );
+
+// Factory claims remain active across dates until explicitly superseded.
+const reported = { ...second, id: "report", date: "2021-01-01",
+  original: "a-2", normalized: "A2", decision: "reported", scope: "factory" } as const;
+const disputedFactory = withAssertion(mixed, reported);
+assert(atSite(disputedFactory, second.site, "factory").conflict);
+assert.equal(station(disputedFactory, second.site, "B").candidate, undefined);
+assert.equal(station(disputedFactory, holderSite(3), "B").candidate, "B");
+const reportOnly = withAssertion(demo, reported);
+assert.equal(atSite(reportOnly, second.site, "factory").status, "Unknown");
+assert.equal(station(reportOnly, second.site, "B").candidate, undefined);
+const reconciledFactory = withAssertion(disputedFactory, {
+  ...reported, id: "resolved", decision: "verified", supersedes: ["built"],
+});
+assert.equal(station(reconciledFactory, second.site, "A-2").candidate, "A-2");
+assert.equal(atSite(reconciledFactory, second.site).status, "Unknown");
+assert.equal(atSite(reconciledFactory, second.site, "factory").history.length, 3);
+
+const rightMount: Assertion = {
+  ...second, field: "lowerMount", site: "mounts.twoRight",
+  original: "sec-ond", normalized: "SECOND",
+};
+const fitted = withAssertion(demo, rightMount);
+const checkRight = (t: typeof demo, month = "1992-01") =>
+  mountReview(mount, "Right", month, false, false, t);
+assert.equal(checkRight(fitted).candidate, undefined);
+assert.equal(checkRight(fitted).discrepancy, false);
+assert.equal(checkRight(fitted, "1991-12").discrepancy, true);
+assert.equal(checkRight(fitted, "1992-02").discrepancy, false);
+assert.equal(checkRight(fitted, "bad").discrepancy, false);
+const changedMount = withAssertion(demo, { ...rightMount, original: "third", normalized: "THIRD" });
+assert.equal(checkRight(changedMount).discrepancy, true);
+assert.match(checkRight(changedMount).reason, /Overlapping/);
+assert.equal(mountReview(mount, "Left", "1992-01", false, false, changedMount).discrepancy, false);
+assert.equal(checkRight(withAssertion(demo, { ...rightMount, decision: "reported" }), "1991-12").discrepancy, false);
+assert.equal(checkRight(withAssertion(demo, { ...rightMount, scope: "factory" }), "1991-12").factoryConflict, true);
+assert.equal(checkRight(withAssertion(demo, { ...rightMount, scope: "proposed", decision: "planned" }), "1991-12").discrepancy, false);
+console.log("PASS factory claims, explicit supersession and verified 5251 comparisons");
+
 const full = Array.from({ length: 2000 }, (_, i) => ({
   ...second,
   id: "entry" + i,
