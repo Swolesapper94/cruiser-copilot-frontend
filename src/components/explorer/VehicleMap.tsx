@@ -34,6 +34,12 @@ import {
 import { ReferenceData, ElevationControls } from "./BodyReference";
 import { useWorkspace } from "./useWorkspace";
 import { Network, PanelRight, X } from "lucide-react";
+import {
+  GarageBar,
+  useGarage as useGarageControls,
+  useGarageCommands,
+} from "../repair/GarageControls";
+import { namedPart } from "../repair/voice";
 import { Ontology, Orbit } from "./Ontology";
 import { lesson } from "./training";
 import { PanelDetails, PanelControls } from "./PanelControls";
@@ -498,6 +504,7 @@ export function VehicleMap({
   initialSide?: string;
   initialElevation?: string;
 }) {
+  const controls = useGarageControls();
   const garage = useGarage(local?.truck, session?.vehicle);
   const truck = garage.record;
   const scope = [
@@ -966,6 +973,52 @@ export function VehicleMap({
   const term = query.trim().toLowerCase();
   const target = selected ? selected + (active ? "." + active : "") : "";
   const focusKey = picked ? describePanel(picked, profile).target : target;
+  useGarageCommands("model", (cmd) => {
+    const part = namedPart(cmd);
+    if (part || cmd === "show pump" || cmd === "show the pump") {
+      setTray(null);
+      jump("pump", part ?? null);
+      return true;
+    }
+    switch (cmd) {
+      case "zoom in":
+        engine.current?.zoom(1.25);
+        break;
+      case "zoom out":
+        engine.current?.zoom(0.8);
+        break;
+      case "reset view":
+        engine.current?.reset();
+        break;
+      case "explode":
+      case "assemble":
+        setCloseup(false);
+        change(cmd === "explode" ? 100 : 0);
+        setTray(null);
+        break;
+      case "open ontology":
+      case "show ontology":
+      case "ontology":
+        if (!focusKey) return false;
+        setTray(null);
+        openGraph(true);
+        break;
+      case "show parts":
+        enlarge(true);
+        setTray("parts");
+        break;
+      case "show truck":
+        setTray(null);
+        whole();
+        break;
+      case "exit full screen":
+        exitWorkspace();
+        break;
+      default:
+        return false;
+    }
+    return true;
+  });
   const hits =
     truck && term
       ? truck.entries.filter((e) => searchable(e).includes(term))
@@ -1128,6 +1181,7 @@ export function VehicleMap({
       ref={workspace}
       className={styles.explorer}
       data-workspace={large || undefined}
+      data-gloves={controls?.gloves || undefined}
       data-tray={large ? tray : undefined}
     >
       {large && (
@@ -1179,7 +1233,7 @@ export function VehicleMap({
           </button>
         </nav>
       )}
-      {large && graphOpen && focusKey && (
+      {graphOpen && focusKey && (
         <Orbit
           root={focusKey}
           engineRef={engine}
@@ -1469,6 +1523,11 @@ export function VehicleMap({
         data-elevation={elevation}
         className={styles.stage}
       >
+        {controls?.listening && (
+          <div className={styles.listening}>
+            <GarageBar compact explorer />
+          </div>
+        )}
         <div className={styles.top}>
           <span>
             {together
@@ -1754,6 +1813,22 @@ export function VehicleMap({
         ref={inspector}
         data-operation={routes.length > 0 || undefined}
       >
+        {pumpView &&
+          !local &&
+          !engineMismatch &&
+          (!profile.engine || profile.engine === "0") && (
+            <div className={styles.workshop}>
+              {!controls?.listening && <GarageBar explorer />}
+              <Link
+                href="/repair/proc-injection-pump-timing?demo=timing"
+                prefetch={false}
+              >
+                <Gauge size={19} />
+                Timing animation
+                <ChevronRight size={17} />
+              </Link>
+            </div>
+          )}
         {solo &&
           (electrical(target) ||
             selected === "pump" ||

@@ -1305,3 +1305,11 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
  .stage .canvas{right:43px}
  .stage .tools{justify-items:center}
 }
+.workshop{padding:10px 14px;display:grid;gap:8px;background:#102826;border-bottom:1px solid #4c6c67}
+.workshop a{display:flex;align-items:center;justify-content:center;background:#bef2de;color:#0b332c;min-height:48px;font-weight:650;border-radius:10px;gap:8px;font-size:15px}
+.listening{position:absolute;z-index:11;left:10px;top:49px}
+.explorer[data-gloves] :is(.dock,.slider,.group,.workshop) :is(button,a){min-height:58px;font-size:16px;touch-action:manipulation}
+.explorer[data-gloves] .tools button{min-height:50px;min-width:50px}
+.explorer[data-gloves] .slider input{height:48px}
+.explorer[data-gloves] .slider input::-webkit-slider-thumb{transform:scale(1.6)}
+@media(max-width:530px){.explorer[data-gloves] .dock button{font-size:13px}.explorer[data-gloves] .slider button{font-size:13px}}

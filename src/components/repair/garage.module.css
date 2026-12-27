@@ -1,0 +1,118 @@
+.bar.bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: none;
+  position: relative;
+  color: #daf4ea;
+  font-size: 14px;
+}
+.bar.bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 11px;
+  background: #193735;
+  color: #e5f4ef;
+  min-height: 48px;
+  min-width: 48px;
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid #4f7069;
+  touch-action: manipulation;
+  font-size: 14px;
+  font-weight: 650;
+}
+.bar.bar button:hover {
+  background: #29574e;
+}
+.bar[data-compact] button {
+  padding: 5px;
+}
+.bar.bar button svg {
+  height: 20px;
+  width: 20px;
+}
+.bar.bar [aria-pressed="true"],
+.bar.bar .start {
+  color: #0a2821;
+  background: #adf0d9;
+}
+.bar.bar [data-live] {
+  background: #ffc970;
+  color: #271702;
+  border-color: #ffd996;
+}
+.bar.bar[data-gloves] button {
+  min-width: 56px;
+  min-height: 58px;
+  font-size: 16px;
+}
+.toast {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  max-width: min(290px, 76vw);
+  width: max-content;
+  z-index: 12;
+  background: #081f1c;
+  color: #edf6f2;
+  padding: 9px 13px;
+  border-radius: 10px;
+  pointer-events: none;
+  box-shadow: 0 4px 18px #0003;
+  font: 600 14px/1.4 system-ui;
+}
+.bar .help {
+  margin: auto;
+  padding: 20px;
+  max-height: 90dvh;
+  width: min(92vw, 440px);
+  background: #102725;
+  color: #deefe9;
+  border: 1px solid #426761;
+  border-radius: 16px;
+  font: 15px/1.45 system-ui;
+  text-align: left;
+  overscroll-behavior: contain;
+}
+.help::backdrop {
+  background: #01100ec9;
+}
+.bar .help h3 {
+  font-weight: 680;
+  font-size: 21px;
+  line-height: 48px;
+  margin: 0;
+}
+.bar .help p {
+  margin: 10px 0;
+  color: #c1d7cf;
+}
+.help dt {
+  color: #83dcc2;
+  font-weight: 600;
+  margin-top: 9px;
+}
+.help dd {
+  margin: 4px 0;
+}
+.bar .help .close {
+  float: right;
+}
+.help .start {
+  width: 100%;
+  margin-top: 10px;
+}
+@media (max-width: 380px) {
+  .bar.bar button {
+    font-size: 13px;
+    gap: 4px;
+    padding: 5px;
+  }
+  .bar.bar[data-gloves] button {
+    font-size: 14px;
+  }
+}

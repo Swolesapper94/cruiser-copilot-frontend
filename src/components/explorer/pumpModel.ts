@@ -613,11 +613,30 @@ export function makePump(detail = true) {
       rod(seal, 1.296, y, z, 0.079, 0.019);
     }
     // Central head plug and plug bolt, retained separately from the six ports.
-    rod(dark, 1.584, 0, 0, 0.267, 0.116);
-    rod(bright, 1.649, 0, 0, 0.234, 0.107, "x", 6);
-    rod(steel, 1.716, 0, 0, 0.138, 0.038);
-    rod(brass, 1.761, 0, 0, 0.099, 0.059, "x", 6);
+    ring(dark, 1.584, 0.267, 0.079, 0.116);
+    const plug = new T.Shape();
+    for (let i = 0; i < 6; i++) {
+      const a = (i * tau) / 6;
+      const x = 0.234 * Math.cos(a),
+        y = 0.234 * Math.sin(a);
+      if (i === 0) plug.moveTo(x, y);
+      else plug.lineTo(x, y);
+    }
+    plug.closePath();
+    bore(plug, 0, 0, 0.079);
+    facePlate(bright, plug, 1.64, 0.058, 0.005);
     group("head", 2.52);
+
+    // RM172E EM-23 and EM-26. Only the small central bolt and its seal
+    // come out for the measuring adapter. The larger head plug stays put.
+    ring(bronze, 1.714, 0.113, 0.073, 0.022);
+    moving("head", 2.52, "gasket");
+    rod(steel, 1.615, 0, 0, 0.061, 0.22);
+    thread(1.515, 0, 0, 0.063, 0.187, 8, 0.006);
+    rod(steel, 1.733, 0, 0, 0.117, 0.016);
+    rod(bright, 1.782, 0, 0, 0.119, 0.082, "x", 6);
+    rim(steel, 1.822, 0, 0, 0.083, 0.005);
+    moving("head", 2.52, "plugBolt");
 
     for (const { y, z } of outlets) {
       rod(bronze, 1.602, y, z, 0.117, 0.044);

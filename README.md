@@ -470,3 +470,17 @@ The bench uses the backend's exported `motion.meter` rows. They define the varia
 - **Practice → Repair guide preview** opens the [read-only pump timing guide](https://cruiser-copilot.vercel.app/repair/proc-injection-pump-timing) without accessing any case. The catalog currently contains this one eight-step guide. Placeholder source records cannot establish a timing value. Use a verified factory procedure matched to the actual equipment before any physical work.
 
 Use the local backend and run `npm run test:e2e -- workspace.spec.ts` to exercise the handoffs with test data. The case tests require a local backend on port 4000 or the localhost URL in `TEST_LOCAL_API`. Only the two read-only flows are designed for production checks.
+
+### Injection pump in the garage
+
+Open [the timing animation](https://cruiser-copilot.vercel.app/repair/proc-injection-pump-timing?demo=timing), or choose **Injection pump → Controls → Timing animation** in the full-screen explorer. The standalone preview starts paused. An applicable diagnostic case also offers the animation within its repair guide.
+
+- **Access → Gauge → Lift → Refit** shows the head plug bolt and seal, the axial adapter and dial, the plunger contact and the new gasket on refit. The dial has no numerical calibration. Scrub to inspect a pose. Dragging or zooming takes over camera control until you tap Reset camera.
+- Tap the dial to open **Installed pump timing**. Tap hardware to find it in **Exploded**, or choose **View ontology**. Select **List** for full-width connections, **Graph** for the 3D view and the relationship above the diagram to return one step. In the guided repair, the head, plunger and timing test can each return you to a specific scene.
+- The hand icon turns on larger controls and opens new ontology views in list mode. Only the glove preference persists in this browser.
+- Tap **Voice → Start listening** to opt in on a supported HTTPS browser. Try “step five”, “show the plunger”, “play animation”, “pause”, “next scene”, “open ontology”, “show list”, “open one” and “stop listening”. “Next step” previews a guide step. Completion and reopening require an explicit tap. Readout uses an installed English voice and turns off recognition to prevent feedback.
+- The browser may process speech remotely. The app sends no audio or transcripts to the backend and stores neither. Listening stops on tab hide, page exit, recognition errors or 60 seconds without a valid command. Some browsers end sessions sooner. Touch navigation remains available.
+
+The inspection references RM172E EM-23, EM-24 and EM-26. This is a partial training animation. Pump housing and pipework are omitted for visibility. It does not demonstrate all access work, crank positioning, BACS or ACSD preparation, adjustment, torque or leak checks. Confirm the exact vehicle, pump variant, verified procedure and all safety prerequisites before physical work. No manual images or private files are bundled.
+
+Run `npm run check:model` for motion and geometry invariants. `npm run test:e2e -- garage-controls.spec.ts` checks the UI with simulated browser recognition events. Physical microphone and OS speech support require separate device testing.

@@ -645,3 +645,41 @@
   opacity: 1;
   color: #15332e;
 }
+.modal .tabs .toggle{margin-left:auto;min-height:42px;gap:5px;padding:6px 10px;border-radius:9px}
+.tabs .toggle+.enlarge{margin-left:0}
+.modal .breadcrumb{border:0;border-bottom:1px solid var(--line);min-height:44px;text-align:left;justify-content:flex-start;padding:8px 16px;background:#142c2c;border-radius:0;color:#d5ede7;font-size:14px;flex:none}
+.modal .breadcrumb svg,.connections button svg{flex-shrink:0}
+.modal .breadcrumb b,.connections em{color:#ffc373;font-weight:600;font-style:normal}
+.modal[data-list] .map :is(.field,.controls){display:none}
+.connections{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 12px 12px;min-height:0}
+.connections button{width:100%;font-size:16px;justify-content:flex-start;gap:12px;min-height:73px;text-align:left;margin-bottom:8px;background:#173332;padding:10px}
+.connections small{display:block;font-size:14px;font-weight:400;line-height:1.35;color:#b0ccc5;margin-top:4px}
+.connections b{background:#b7ebd9;color:#132a23;border-radius:50%;display:grid;place-items:center;width:30px;height:30px;flex:none}
+.connections svg{margin-left:auto}
+.modal[data-gloves] button:not(.satellite){min-height:56px;min-width:54px;font-size:16px;touch-action:manipulation}
+.modal[data-gloves] .insight p{font-size:16px}
+.modal header>div:first-of-type{min-width:0}
+.modal header>div:not(:first-of-type){flex:none}
+.modal header h2{overflow-wrap:anywhere}
+@media(max-width:600px){
+ .modal header{gap:5px;padding:7px}
+ .modal header:has([data-live]) button[aria-label="Return to starting node"]{display:none}
+ .modal header:has([data-live]) small{display:none}
+ .modal[data-gloves] .tabs button{font-size:14px}
+ .modal[data-list] .map{height:clamp(330px,55dvh,490px)}
+ .modal header:has([data-live]) h2{font-size:14px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .modal .body{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(210px,1fr);overflow:hidden}
+ .modal .map{height:100%;min-height:0}
+ .modal .insight{overflow:auto}
+ .modal header{padding:3px 8px}
+ .modal header h2{margin:0;font-size:16px}
+ .modal header small{display:none}
+ .modal .controls,.modal .tabs{padding:4px}
+ .modal .breadcrumb{min-height:38px;padding:4px 12px}
+ .modal .field{margin-bottom:18px}
+}
+@media(max-width:600px){.field .core .caption small{display:none}.modal .map:not(:has(.connections)){min-height:540px}}
+.modal .connections small{font:400 13px/1.45 system-ui;text-transform:none;letter-spacing:0}
+.modal .sceneLink{width:100%;background:#bcf3dc;color:#14332e;font-size:15px;margin:11px 0;min-height:48px}

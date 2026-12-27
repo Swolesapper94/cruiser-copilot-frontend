@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, Wrench } from "lucide-react";
 import { SafetyGateBanner } from "../diagnosis/SafetyGateBanner";
 import { OutcomeRecorder } from "./OutcomeRecorder";
+import { GarageProvider } from "./GarageControls";
 import { RepairChecklist } from "./RepairChecklist";
 import {
   api,
@@ -16,11 +17,15 @@ import s from "./repair.module.css";
 export function RepairWorkspace({
   procedureId,
   sessionId,
+  demo,
 }: {
   procedureId: string;
   sessionId?: string;
+  demo?: boolean;
 }) {
-  const [choice, choose] = useState<string>();
+  const [choice, choose] = useState<string | undefined>(
+    demo ? "step-3-access" : undefined,
+  );
   const [manual, load] = useState<ProcedurePayload>();
   const [payload, store] = useState<SessionPayload>();
   const [busy, pending] = useState(false);
@@ -153,27 +158,30 @@ export function RepairWorkspace({
           {payload.update.guide.visual.message}
         </p>
       )}
-      <RepairChecklist
-        choice={choice}
-        choose={choose}
-        procedure={procedure}
-        citations={manual.citations}
-        session={payload?.session}
-        progress={progress}
-        missing={payload?.update.vehicleStatus.missingFields ?? []}
-        specificationLocked={
-          payload?.update.specificationLocked ?? manual.specificationLocked
-        }
-        busy={busy}
-        notice={notice}
-        error={error}
-        onToggle={(id, done) =>
-          save(
-            () => api.setStep(sessionId!, id, done),
-            done ? "Step saved" : "Step reopened",
-          )
-        }
-      />
+      <GarageProvider>
+        <RepairChecklist
+          demo={demo}
+          choice={choice}
+          choose={choose}
+          procedure={procedure}
+          citations={manual.citations}
+          session={payload?.session}
+          progress={progress}
+          missing={payload?.update.vehicleStatus.missingFields ?? []}
+          specificationLocked={
+            payload?.update.specificationLocked ?? manual.specificationLocked
+          }
+          busy={busy}
+          notice={notice}
+          error={error}
+          onToggle={(id, done) =>
+            save(
+              () => api.setStep(sessionId!, id, done),
+              done ? "Step saved" : "Step reopened",
+            )
+          }
+        />
+      </GarageProvider>
       {payload && sessionId && (
         <div id="outcome">
           <OutcomeRecorder

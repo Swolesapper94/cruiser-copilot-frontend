@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, type ReactNode } from "react";
 import { ArrowRight, Stethoscope } from "lucide-react";
 import { parts, type Part } from "./parts";
 import { partDetail } from "./graph";
+import { GarageProvider } from "../repair/GarageControls";
 import { VehicleMap } from "./VehicleMap";
 import styles from "./explorer.module.css";
 import { useRouter } from "next/navigation";
@@ -215,24 +216,26 @@ export function Explorer(props: {
   initialElevation?: string;
 }) {
   return (
-    <VehicleMap
-      {...props}
-      renderCase={
-        props.session
-          ? undefined
-          : (part, component, garage) => (
-              <StartCase
-                key={
-                  (garage.record?.id ?? "generic") +
-                  String(props.initialNoStart)
-                }
-                visual={props.initialNoStart}
-                garage={garage}
-                part={part}
-                component={component}
-              />
-            )
-      }
-    />
+    <GarageProvider>
+      <VehicleMap
+        {...props}
+        renderCase={
+          props.session
+            ? undefined
+            : (part, component, garage) => (
+                <StartCase
+                  key={
+                    (garage.record?.id ?? "generic") +
+                    String(props.initialNoStart)
+                  }
+                  visual={props.initialNoStart}
+                  garage={garage}
+                  part={part}
+                  component={component}
+                />
+              )
+        }
+      />
+    </GarageProvider>
   );
 }

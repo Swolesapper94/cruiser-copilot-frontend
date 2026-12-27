@@ -37,6 +37,7 @@ import { detailBuilders } from "./model";
 import { makeInjector } from "./injectorModel";
 import { makeTruck } from "./model";
 import styles from "./explorer.module.css";
+import { pumpTiming } from "./pumpTiming";
 import { makePump } from "./pumpModel";
 import { outlets, type PumpId } from "./pumpParts";
 import { lesson } from "./training";
@@ -320,7 +321,10 @@ export function scene(
   let engineFrame = turboAt(0);
   let heat: ReturnType<typeof chambers> | undefined;
   let restoreTurbo: (() => void) | undefined;
+  let inspection: ReturnType<typeof pumpTiming> | undefined;
   function releaseStage() {
+    inspection?.dispose();
+    inspection = undefined;
     drive?.reset();
     drive = undefined;
     combination?.dispose();
@@ -355,7 +359,7 @@ export function scene(
       frame = requestAnimationFrame(() => {
         frame = 0;
         if (network) return;
-        const fast = reduced || (!!drive && playing);
+        const fast = reduced || (!!(drive || inspection) && playing);
         const pixelRatio = fast
           ? Math.min(software ? 0.64 : 1.1, density)
           : density;
@@ -407,6 +411,7 @@ export function scene(
       effects?.set(phase, station, engineFrame);
       if (!fast || !software) renderer.shadowMap.needsUpdate = true;
     }
+    if (inspection) renderer.shadowMap.needsUpdate = true;
     shading.prepare(camera, fast);
     renderer.render(world, camera);
     if (layer) projectLayer();
@@ -496,18 +501,25 @@ export function scene(
             ].includes(assemblyOf(m)),
           )
         : shown;
-    for (const mesh of region) {
-      mesh.updateWorldMatrix(true, false);
-      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-      matrix.multiplyMatrices(camera.matrixWorldInverse, mesh.matrixWorld);
-      projection.union(
-        box.copy(mesh.geometry.boundingBox!).applyMatrix4(matrix),
-      );
-    }
+    if (inspection)
+      projection
+        .copy(inspection.bounds)
+        .applyMatrix4(camera.matrixWorldInverse);
+    else
+      for (const mesh of region) {
+        mesh.updateWorldMatrix(true, false);
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        matrix.multiplyMatrices(camera.matrixWorldInverse, mesh.matrixWorld);
+        projection.union(
+          box.copy(mesh.geometry.boundingBox!).applyMatrix4(matrix),
+        );
+      }
     const size = projection.getSize(new T.Vector3());
     const center = projection.getCenter(new T.Vector3());
     center.applyMatrix4(camera.matrixWorld);
-    const height = Math.max(size.y, size.x / aspect) * (solo ? 1.23 : 1.14);
+    const height =
+      Math.max(size.y, size.x / aspect) *
+      (inspection ? 1.04 : solo ? 1.23 : 1.14);
     const direction = camera.getWorldDirection(new T.Vector3());
     let distance = 14;
     if (camera instanceof T.PerspectiveCamera) {
@@ -544,6 +556,13 @@ export function scene(
       return;
     }
     camera.zoom = 1;
+    if (inspection) {
+      inspection.autoFrame = true;
+      camera.position.copy(controls.target).add(inspection.direction);
+      camera.lookAt(controls.target);
+      fit();
+      return;
+    }
     const direction = combination
       ? new T.Vector3(-4.25, 2.46, 12)
       : diagnosis
@@ -771,6 +790,7 @@ export function scene(
     together = false,
   ) {
     const switchStage =
+      !!inspection ||
       !!combination !== together ||
       (id === "turbo" && !!restoreTurbo !== !!route);
     releaseStage();
@@ -1023,6 +1043,13 @@ export function scene(
       camera,
     );
     ray.layers.set(diagnosis ? 2 : 0);
+    if (inspection) {
+      const hits: T.Object3D[] = shown.filter((m) => m.visible);
+      if (inspection.tool.visible) hits.push(inspection.tool);
+      const hit = ray.intersectObjects(hits, true)[0]?.object;
+      if (hit && hit.parent !== pump.root) return inspection.tool;
+      return hit;
+    }
     return ray.intersectObjects(shown, false)[0]?.object;
   }
   function assemblyOf(p: T.Object3D): Part {
@@ -1037,6 +1064,10 @@ export function scene(
     if (Math.hypot(e.clientX - x, e.clientY - y) >= 5 || e.button !== 0) return;
     const p = hit(e);
     if (p) {
+      if (inspection && p === inspection.tool) {
+        inspection.onGauge();
+        return;
+      }
       if (diagnosis) {
         const pin = overlay?.owner.get(p as T.Mesh);
         if (pin) diagnosis.choose(pin);
@@ -1061,6 +1092,10 @@ export function scene(
     canvas.style.cursor = p ? "pointer" : "grab";
     tooltip.hidden = !p;
     if (!p) return;
+    if (p === inspection?.tool) {
+      tooltip.hidden = true;
+      return;
+    }
     const id = assemblyOf(p);
     if (diagnosis) {
       const pin = overlay?.owner.get(p as T.Mesh);
@@ -1236,6 +1271,7 @@ export function scene(
   }
   const observer = new ResizeObserver(resize);
   controls.addEventListener("start", () => {
+    if (inspection) inspection.autoFrame = false;
     interacting = true;
   });
   controls.addEventListener("end", () => {
@@ -1247,6 +1283,16 @@ export function scene(
   reset();
   return {
     mountOntology,
+    timing(time: number, running: boolean, onGauge: () => void) {
+      if (!inspection) {
+        update("pump", 0, true, null, false);
+        inspection = pumpTiming(pump, onGauge);
+        shown.splice(0, shown.length, ...inspection.meshes);
+      }
+      playing = running;
+      if (inspection.set(time) && inspection.autoFrame) reset();
+      requestDraw();
+    },
     operate(at: number, running: boolean, n = 0, frame = turboAt(at)) {
       engineFrame = frame;
       nozzle = n;
@@ -1300,6 +1346,7 @@ export function scene(
     reset,
     zoom: (factor: number) => {
       if (elevation) return;
+      if (inspection) inspection.autoFrame = false;
       camera.zoom = T.MathUtils.clamp(camera.zoom * factor, 0.56, 12);
       camera.updateProjectionMatrix();
       draw();

@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Crosshair,
   GitFork,
+  List,
   Network,
   Maximize2,
   Minimize2,
@@ -48,6 +49,12 @@ import {
   type Layer,
 } from "./network";
 import type { DiagnosticSession, Guide } from "../../types";
+import {
+  GarageBar,
+  useGarage,
+  useGarageCommands,
+} from "../repair/GarageControls";
+import { spokenIndex } from "../repair/voice";
 import s from "./ontology.module.css";
 type Props = {
   engineRef: RefObject<ReturnType<typeof scene> | null>;
@@ -55,6 +62,7 @@ type Props = {
   renderMark?: (target: string) => ReactNode;
   study?: () => void;
   initialOpen?: boolean;
+  onTiming?: (chapter: number) => void;
   compact?: boolean;
   caseGuide?: Guide;
   root: string;
@@ -209,6 +217,7 @@ export function Orbit({
   engineRef,
   modelState,
   testKey,
+  onTiming,
   caseGuide,
   renderMark,
   root,
@@ -220,6 +229,8 @@ export function Orbit({
   close,
   study,
 }: Props & { testKey: string; close: () => void }) {
+  const garage = useGarage();
+  const [list, setList] = useState(!!garage?.gloves);
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLDivElement>(null);
   const stage = useRef<ReturnType<
@@ -368,13 +379,85 @@ export function Orbit({
     cylinder,
     expanded,
   ]);
+  const chapter =
+    id === "pump.head"
+      ? 0
+      : id === "pump.plunger"
+        ? 2
+        : id === "check:timing"
+          ? 1
+          : undefined;
   const canTurn = hardware(id) && !modelState;
   function step(direction: number) {
     if (expanded) turn({ ...pose, yaw: pose.yaw + direction * 0.32 });
     else rotate(angle + direction * 0.32);
   }
+  function back() {
+    if (stack.length === 1) {
+      close();
+      return;
+    }
+    enlarge(false);
+    setStack(stack.slice(0, -1));
+    center();
+  }
+  function switchView(value: boolean) {
+    enlarge(false);
+    preview("");
+    setList(value);
+  }
+  useGarageCommands("graph", (cmd) => {
+    if (onTiming && chapter !== undefined && cmd === "show animation") {
+      onTiming(chapter);
+      return true;
+    }
+    if (cmd === "close ontology" || cmd === "close graph") {
+      close();
+      return true;
+    }
+    if (cmd === "go back" || cmd === "previous node") {
+      back();
+      return true;
+    }
+    if (cmd === "show list" || cmd === "show graph") {
+      switchView(cmd === "show list");
+      return true;
+    }
+    if (cmd === "open in 3d" && hardware(id)) {
+      inspect(id);
+      return true;
+    }
+    const tab = layers.find((t) => cmd === "show " + t.toLowerCase());
+    if (tab) {
+      replace({ ...here, layer: tab, page: 0 });
+      return true;
+    }
+    const i = spokenIndex(cmd, "open");
+    const edge = (list ? links : visible)[i];
+    if (edge) {
+      explore(edge.key, edge.joint);
+      return true;
+    }
+    const delta =
+      cmd === "next connections" ? 1 : cmd === "previous connections" ? -1 : 0;
+    if (!list && delta && here.page + delta >= 0 && here.page + delta < pages) {
+      replace({ ...here, page: here.page + delta });
+      return true;
+    }
+    return false;
+  });
+  const from = stack.at(-2)?.key;
+  const last = from && neighbourhood(from, profile, cylinder);
+  const edge = last
+    ? Object.values(last)
+        .flat()
+        .find((e) => e.key === id)
+    : undefined;
   return (
     <dialog
+      data-ontology=""
+      data-gloves={garage?.gloves || undefined}
+      data-list={list || undefined}
       className={s.modal}
       ref={dialog}
       onCancel={close}
@@ -385,11 +468,7 @@ export function Orbit({
           <button
             aria-label="Previous node"
             disabled={stack.length < 2}
-            onClick={() => {
-              enlarge(false);
-              setStack(stack.slice(0, -1));
-              center();
-            }}
+            onClick={back}
           >
             <ArrowLeft size={18} />
           </button>
@@ -407,10 +486,25 @@ export function Orbit({
           >
             <Crosshair size={17} />
           </button>
+          {garage?.listening && <GarageBar compact />}
           <button onClick={close} aria-label="Close ontology">
             <X size={20} />
           </button>
         </header>
+        {edge && from && (
+          <button
+            className={s.breadcrumb}
+            onClick={back}
+            aria-label={"Back to " + label(from)}
+          >
+            <ArrowLeft size={15} />
+            <span>
+              {label(edge.joint?.from ?? (edge.reverse ? id : from))}{" "}
+              <b>{(edge.joint?.verb ?? edge.verb).toLowerCase()}</b>{" "}
+              {label(edge.joint?.to ?? (edge.reverse ? from : id))}
+            </span>
+          </button>
+        )}
         <div className={s.body}>
           <div className={s.map}>
             <div className={s.tabs}>
@@ -423,7 +517,24 @@ export function Orbit({
                   {k} <b>{graph[k].length}</b>
                 </button>
               ))}
-              {canTurn && (
+              <button
+                aria-pressed={list}
+                className={s.toggle}
+                onClick={() => switchView(!list)}
+              >
+                {list ? (
+                  <>
+                    <Network size={16} />
+                    Graph
+                  </>
+                ) : (
+                  <>
+                    <List size={16} />
+                    List
+                  </>
+                )}
+              </button>
+              {!list && canTurn && (
                 <button
                   className={s.enlarge}
                   title={expanded ? "Back to connections" : "Enlarge part"}
@@ -437,7 +548,42 @@ export function Orbit({
                 </button>
               )}
             </div>
+            {list && (
+              <div
+                key={id + layer}
+                className={s.connections}
+                role="group"
+                aria-label="Connection list"
+              >
+                {links.map((item, i) => {
+                  const source =
+                    item.joint?.from ?? (item.reverse ? item.key : id);
+                  const dest = item.joint?.to ?? (item.reverse ? id : item.key);
+                  return (
+                    <button
+                      key={item.key}
+                      onClick={() => explore(item.key, item.joint)}
+                    >
+                      <b>{i + 1}</b>
+                      <span>
+                        {label(item.key)}
+                        <small>
+                          {label(source)}{" "}
+                          <em>
+                            {(item.joint?.verb ?? item.verb).toLowerCase()}
+                          </em>{" "}
+                          {label(dest)}
+                        </small>
+                      </span>
+                      <ChevronRight size={20} />
+                    </button>
+                  );
+                })}
+                {!links.length && <p>No connections in this view.</p>}
+              </div>
+            )}
             <div
+              inert={list}
               ref={field}
               data-expanded={expanded}
               data-sparse={points.length < 4}
@@ -582,7 +728,7 @@ export function Orbit({
                 </button>
               ))}
             </div>
-            <div className={s.controls}>
+            <div className={s.controls} inert={list}>
               <button aria-label="Rotate left" onClick={() => step(-1)}>
                 ↶
               </button>
@@ -680,6 +826,12 @@ export function Orbit({
               <p className={s.disclaimer}>
                 Parts scaled individually for visibility
               </p>
+            )}
+            {onTiming && chapter !== undefined && (
+              <button className={s.sceneLink} onClick={() => onTiming(chapter)}>
+                <Rotate3D size={18} />
+                Show in timing animation
+              </button>
             )}
             <Explanation
               study={study}

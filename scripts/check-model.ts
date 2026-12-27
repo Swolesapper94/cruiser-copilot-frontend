@@ -9,6 +9,7 @@ import {
   catalogueReference,
   mountCandidate,
 } from "../src/components/explorer/catalogue";
+import { pumpTiming } from "../src/components/explorer/pumpTiming";
 import { makePump } from "../src/components/explorer/pumpModel";
 import { ids } from "../src/components/explorer/parts";
 import {
@@ -196,6 +197,52 @@ for (const { label, y, z } of outlets) {
   );
   assert(hits[0]?.point.x > 2, label + " outlet missing on the small model");
 }
+// RM172E EM-23/24/26, qualitative animation only. Assert contact, ordering,
+// graph identity and reversible seeking, never a vehicle specification.
+pump.update(true, 0, true, null, null);
+const inspection = pumpTiming(pump, () => {});
+const movingPart = (drive: string) =>
+  inspection.meshes.find((m) => m.userData.drive === drive)!;
+const bolt = movingPart("plugBolt"),
+  gasket = movingPart("gasket"),
+  spindle = movingPart("spindle");
+const probe = inspection.tool.getObjectByName("probe")!;
+const needle = inspection.tool.getObjectByName("needle")!;
+assert.equal(bolt.name, "head");
+assert.equal(gasket.name, "head");
+assert.equal(spindle.name, "plunger");
+assert.equal(faceX(0, 0), undefined, "central bore must stay open");
+let previous = Infinity;
+for (let i = 0; i <= 400; i++) {
+  const t = i / 100;
+  inspection.set(t);
+  assert(!inspection.tool.visible || (!bolt.visible && !gasket.visible));
+  if (t >= 2 && t <= 3) {
+    const gap = probe.position.x - 0.18 - (spindle.position.x + 1.3215);
+    assert(Math.abs(gap) < 1e-6, "probe lost contact");
+    assert(needle.rotation.z <= previous + 1e-6, "dial reversed during lift");
+    previous = needle.rotation.z;
+  }
+}
+assert(previous < -Math.PI);
+assert(bolt.visible && gasket.visible && !inspection.tool.visible);
+assert.equal(bolt.position.length(), 0);
+inspection.set(2.47);
+const savedAngle = needle.rotation.z;
+inspection.set(0.33);
+inspection.set(2.47);
+assert.equal(
+  needle.rotation.z,
+  savedAngle,
+  "seeking must not accumulate drift",
+);
+inspection.dispose();
+assert.equal(spindle.position.length(), 0);
+assert(!inspection.tool.parent);
+pump.update(true, 1, true, null, null);
+assert.equal(bolt.position.x, gasket.position.x);
+console.log("Pump timing probe, dial, plug and seal checked across 401 poses.");
+
 function triangles(model: ReturnType<typeof makePump>) {
   return model.tracks.reduce(
     (n, t) => n + t.mesh.geometry.attributes.position.count / 3,

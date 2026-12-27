@@ -5,16 +5,26 @@ export default async function RepairPage({
   searchParams,
 }: {
   params: Promise<{ procedureId: string }>;
-  searchParams: Promise<{ sessionId?: string }>;
+  searchParams: Promise<{ sessionId?: string; demo?: string }>;
 }) {
-  const [{ procedureId }, { sessionId }] = await Promise.all([
+  const [{ procedureId }, { sessionId, demo }] = await Promise.all([
     params,
     searchParams,
   ]);
 
   return (
     <RepairWorkspace
-      key={procedureId + "-" + (sessionId ?? "preview")}
+      key={
+        procedureId +
+        "-" +
+        (sessionId ?? "preview") +
+        (demo === "timing" ? "-timing" : "")
+      }
+      demo={
+        !sessionId &&
+        procedureId === "proc-injection-pump-timing" &&
+        demo === "timing"
+      }
       procedureId={procedureId}
       sessionId={sessionId}
     />
