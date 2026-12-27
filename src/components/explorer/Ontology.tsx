@@ -55,6 +55,13 @@ import {
   useGarageCommands,
 } from "../repair/GarageControls";
 import { spokenIndex } from "../repair/voice";
+import { PumpDriveStudy } from "./PumpDriveStudy";
+import {
+  driveRoute,
+  driveKey,
+  type DriveBookmark,
+  type DriveKey,
+} from "./driveLink";
 import s from "./ontology.module.css";
 type Props = {
   engineRef: RefObject<ReturnType<typeof scene> | null>;
@@ -62,6 +69,8 @@ type Props = {
   renderMark?: (target: string) => ReactNode;
   study?: () => void;
   initialOpen?: boolean;
+  initialDrive?: boolean;
+  explodeDrive?: (key: DriveKey) => void;
   onTiming?: (chapter: number) => void;
   compact?: boolean;
   caseGuide?: Guide;
@@ -217,6 +226,8 @@ export function Orbit({
   engineRef,
   modelState,
   testKey,
+  initialDrive,
+  explodeDrive,
   onTiming,
   caseGuide,
   renderMark,
@@ -254,6 +265,12 @@ export function Orbit({
   ]);
   const here = stack[stack.length - 1],
     id = here.key;
+  const drive =
+    session?.vehicle.engineCode === "1HZ" ? undefined : driveRoute(profile);
+  const [studying, showDrive] = useState(!!initialDrive);
+  const [saved, bookmark] = useState<DriveBookmark>();
+  const activeDrive = studying && drive;
+  const related = drive && (id === "pump" || driveKey(id));
   const [hover, preview] = useState("");
   const [angle, rotate] = useState(0),
     [tilt, pitch] = useState(0.34);
@@ -346,7 +363,8 @@ export function Orbit({
     };
   }, []);
   useLayoutEffect(() => {
-    if (modelState || !field.current || !engineRef.current) return;
+    if (activeDrive || modelState || !field.current || !engineRef.current)
+      return;
     const stageView = engineRef.current.mountOntology(
       field.current,
       profile,
@@ -357,7 +375,7 @@ export function Orbit({
       stage.current = null;
       stageView.dispose();
     };
-  }, [engineRef, modelState, profile, cylinder]);
+  }, [engineRef, modelState, profile, cylinder, activeDrive]);
   // Hovering changes only the HTML inspector and SVG. Avoid redrawing
   // the high-detail parts until the pose or visible graph actually changes.
   const visibleKeys = [id, ...points.map((p) => p.key)].join(" ");
@@ -378,6 +396,7 @@ export function Orbit({
     profile,
     cylinder,
     expanded,
+    activeDrive,
   ]);
   const chapter =
     id === "pump.head"
@@ -406,46 +425,63 @@ export function Orbit({
     preview("");
     setList(value);
   }
-  useGarageCommands("graph", (cmd) => {
-    if (onTiming && chapter !== undefined && cmd === "show animation") {
-      onTiming(chapter);
-      return true;
-    }
-    if (cmd === "close ontology" || cmd === "close graph") {
-      close();
-      return true;
-    }
-    if (cmd === "go back" || cmd === "previous node") {
-      back();
-      return true;
-    }
-    if (cmd === "show list" || cmd === "show graph") {
-      switchView(cmd === "show list");
-      return true;
-    }
-    if (cmd === "open in 3d" && hardware(id)) {
-      inspect(id);
-      return true;
-    }
-    const tab = layers.find((t) => cmd === "show " + t.toLowerCase());
-    if (tab) {
-      replace({ ...here, layer: tab, page: 0 });
-      return true;
-    }
-    const i = spokenIndex(cmd, "open");
-    const edge = (list ? links : visible)[i];
-    if (edge) {
-      explore(edge.key, edge.joint);
-      return true;
-    }
-    const delta =
-      cmd === "next connections" ? 1 : cmd === "previous connections" ? -1 : 0;
-    if (!list && delta && here.page + delta >= 0 && here.page + delta < pages) {
-      replace({ ...here, page: here.page + delta });
-      return true;
-    }
-    return false;
-  });
+  useGarageCommands(
+    "graph",
+    (cmd) => {
+      if (related && (cmd === "animate relationship" || cmd === "show drive")) {
+        showDrive(true);
+        return true;
+      }
+      if (onTiming && chapter !== undefined && cmd === "show animation") {
+        onTiming(chapter);
+        return true;
+      }
+      if (cmd === "close ontology" || cmd === "close graph") {
+        close();
+        return true;
+      }
+      if (cmd === "go back" || cmd === "previous node") {
+        back();
+        return true;
+      }
+      if (cmd === "show list" || cmd === "show graph") {
+        switchView(cmd === "show list");
+        return true;
+      }
+      if (cmd === "open in 3d" && hardware(id)) {
+        inspect(id);
+        return true;
+      }
+      const tab = layers.find((t) => cmd === "show " + t.toLowerCase());
+      if (tab) {
+        replace({ ...here, layer: tab, page: 0 });
+        return true;
+      }
+      const i = spokenIndex(cmd, "open");
+      const edge = (list ? links : visible)[i];
+      if (edge) {
+        explore(edge.key, edge.joint);
+        return true;
+      }
+      const delta =
+        cmd === "next connections"
+          ? 1
+          : cmd === "previous connections"
+            ? -1
+            : 0;
+      if (
+        !list &&
+        delta &&
+        here.page + delta >= 0 &&
+        here.page + delta < pages
+      ) {
+        replace({ ...here, page: here.page + delta });
+        return true;
+      }
+      return false;
+    },
+    !activeDrive,
+  );
   const from = stack.at(-2)?.key;
   const last = from && neighbourhood(from, profile, cylinder);
   const edge = last
@@ -456,13 +492,49 @@ export function Orbit({
   return (
     <dialog
       data-ontology=""
-      data-gloves={garage?.gloves || undefined}
+      data-gloves={(!activeDrive && garage?.gloves) || undefined}
       data-list={list || undefined}
       className={s.modal}
       ref={dialog}
       onCancel={close}
       aria-label="Component ontology"
     >
+      {activeDrive ? (
+        <PumpDriveStudy
+          engineRef={engineRef}
+          modelState={modelState}
+          route={activeDrive}
+          resumePaused={!!saved}
+          initial={{
+            turn: 0,
+            gap: 0,
+            context: "pair",
+            rate: 1,
+            ...saved,
+            selected: driveKey(id) ? id : (saved?.selected ?? "pump.cam"),
+            ...(id === "pump.rollers" && (!saved || saved.context === "pair")
+              ? { context: "rollers" as const }
+              : {}),
+          }}
+          graph={(pose, shouldFollow) => {
+            bookmark(pose);
+            showDrive(false);
+            if (shouldFollow && pose.selected !== id) explore(pose.selected);
+          }}
+          explode={(key) => {
+            close();
+            (explodeDrive ?? follow)(key);
+          }}
+          close={close}
+        />
+      ) : (
+        renderConnections()
+      )}
+    </dialog>
+  );
+
+  function renderConnections() {
+    return (
       <div className={s.shell}>
         <header>
           <button
@@ -503,6 +575,14 @@ export function Orbit({
               <b>{(edge.joint?.verb ?? edge.verb).toLowerCase()}</b>{" "}
               {label(edge.joint?.to ?? (edge.reverse ? from : id))}
             </span>
+          </button>
+        )}
+        {related && (
+          <button className={s.driveLink} onClick={() => showDrive(true)}>
+            <Rotate3D size={18} />
+            <span>Animate relationship</span>
+            <span>Camplate → Plunger</span>
+            <ChevronRight size={17} />
           </button>
         )}
         <div className={s.body}>
@@ -868,6 +948,6 @@ export function Orbit({
           </div>
         </div>
       </div>
-    </dialog>
-  );
+    );
+  }
 }

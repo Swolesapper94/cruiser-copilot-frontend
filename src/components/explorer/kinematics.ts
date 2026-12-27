@@ -13,6 +13,7 @@ import {
 } from "./engineCycle";
 import { Vector3, type Mesh, type MeshStandardMaterial } from "three";
 import type { Route } from "./motion";
+import { pumpLift, roller as follower } from "./pumpDrive";
 import { crankStation } from "./crankGeometry";
 
 const turn = Math.PI * 2;
@@ -308,7 +309,7 @@ export function mechanism(route: Route, meshes: Mesh[]) {
         }
         case "pump": {
           const a = pumpAngle(t),
-            lift = 0.035 * (1 + Math.cos(a * 6)) - 0.038;
+            lift = pumpLift(a);
           if (
             name === "shaft" ||
             name === "cam" ||
@@ -316,15 +317,19 @@ export function mechanism(route: Route, meshes: Mesh[]) {
             drive === "rotor"
           )
             spin(a);
-          if (name === "cam" || drive === "spindle" || drive === "seat")
+          if (
+            (name === "cam" && drive !== "coupling") ||
+            drive === "spindle" ||
+            drive === "seat"
+          )
             p.x += lift;
           if (drive === "springs") compress(0.764, lift, 0.537);
           if (roller) {
-            const theta = (-a * 0.427) / 0.105;
+            const theta = (-a * follower.station) / follower.radius;
             mesh.quaternion.setFromAxisAngle(roller, theta);
-            p.x += 0.315 * (Math.cos(theta) - 1);
-            p.y += 0.315 * roller.z * Math.sin(theta);
-            p.z -= 0.315 * roller.y * Math.sin(theta);
+            p.x += -follower.center * (Math.cos(theta) - 1);
+            p.y += -follower.center * roller.z * Math.sin(theta);
+            p.z -= -follower.center * roller.y * Math.sin(theta);
           }
           if (drive === "weights") spin((-a * 23) / 18, 0.753);
           if (drive === "blade") {

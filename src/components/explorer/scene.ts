@@ -37,6 +37,7 @@ import { detailBuilders } from "./model";
 import { makeInjector } from "./injectorModel";
 import { makeTruck } from "./model";
 import styles from "./explorer.module.css";
+import { driveStage } from "./driveStage";
 import { pumpTiming } from "./pumpTiming";
 import { makePump } from "./pumpModel";
 import { outlets, type PumpId } from "./pumpParts";
@@ -63,7 +64,7 @@ export function scene(
   let picked: PanelPick | undefined;
   let appliedProfile: Profile = {};
   let exterior = { touring: true, kit: touringKit };
-  let network: ReturnType<typeof ontologyStage> | undefined;
+  let network: { dispose: () => void } | undefined;
   let trainingBook: FuelBook | undefined;
   let fromTap = false;
   const rulers = document.createElement("canvas");
@@ -1208,6 +1209,36 @@ export function scene(
   }
   // Lend the existing context to the modal. The vehicle camera, controls
   // and explosion transforms stay in place while the graph is inspected.
+  function mountDrive(
+    field: HTMLElement,
+    route: Route,
+    select: Parameters<typeof driveStage>[7],
+  ) {
+    tooltip.hidden = true;
+    const before = canvas.nextSibling;
+    const stage = driveStage(
+      field,
+      renderer,
+      environment,
+      (detailed ??= pumpLevel(true)),
+      route,
+      shading,
+      software,
+      select,
+    );
+    network = stage;
+    return {
+      ...stage,
+      dispose() {
+        if (network !== stage) return;
+        stage.dispose();
+        network = undefined;
+        host.insertBefore(canvas, before);
+        resize();
+        requestDraw();
+      },
+    };
+  }
   function mountOntology(
     field: HTMLElement,
     profile: Profile,
@@ -1283,6 +1314,7 @@ export function scene(
   reset();
   return {
     mountOntology,
+    mountDrive,
     timing(time: number, running: boolean, onGauge: () => void) {
       if (!inspection) {
         update("pump", 0, true, null, false);

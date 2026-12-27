@@ -33,6 +33,7 @@ import s from "./motion.module.css";
 import { Instruments, PracticeDesk, type Practice } from "./Instruments";
 import { mystery, correctAnswer } from "./instrumentSignals";
 import { Orbit } from "./Ontology";
+import type { DriveKey } from "./driveLink";
 import type { Profile, FuelBook } from "./fuelBook";
 const loads = [0.26, 0.65, 1];
 type Props = {
@@ -43,6 +44,7 @@ type Props = {
   setRoute: (id: string) => void;
   engineRef: RefObject<ReturnType<typeof scene> | null>;
   inspect: (target: string) => void;
+  explodeDrive: (key: DriveKey) => void;
   busy: boolean;
   exposed: boolean;
   together: boolean;
@@ -77,6 +79,7 @@ function Panel({
   setRoute,
   engineRef,
   inspect,
+  explodeDrive,
   busy,
   exposed,
   toggle,
@@ -710,6 +713,7 @@ function Panel({
           testKey={study.key}
           close={() => studyPart(undefined)}
           follow={inspectExample}
+          explodeDrive={explodeDrive}
         />
       )}
     </>

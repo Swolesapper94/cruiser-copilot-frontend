@@ -484,3 +484,14 @@ Open [the timing animation](https://cruiser-copilot.vercel.app/repair/proc-injec
 The inspection references RM172E EM-23, EM-24 and EM-26. This is a partial training animation. Pump housing and pipework are omitted for visibility. It does not demonstrate all access work, crank positioning, BACS or ACSD preparation, adjustment, torque or leak checks. Confirm the exact vehicle, pump variant, verified procedure and all safety prerequisites before physical work. No manual images or private files are bundled.
 
 Run `npm run check:model` for motion and geometry invariants. `npm run test:e2e -- garage-controls.spec.ts` checks the UI with simulated browser recognition events. Physical microphone and OS speech support require separate device testing.
+
+### Camplate and plunger
+
+Open the [1HD-T pump drive](https://cruiser-copilot.vercel.app/?assembly=pump&component=cam&view=drive&workspace=1) or choose **Injection pump → Controls → Camplate → Plunger**. In the pump ontology, choose **Animate relationship** from the pump, face camplate, roller ring or plunger. The viewer checks the existing **Drives**, **Driven by** and **Runs on** links and the applicable pump motion route. The 1HD-T example does not establish fitment on a particular vehicle.
+
+- **Pair only** isolates the camplate and plunger group. Try **With rollers → Side** to see the cam profile rise over the rollers, the pin drive the slotted foot and the return springs compress. **Ghost pump** adds a stationary housing and surrounding equipment for context.
+- Pause and drag the lift curve or step forward 15° at a time. Starting at the low point, two steps reach the first peak and two more complete the return. One pump turn contains six lifts. The angle starts at an illustrative low point. Never use the display to set crank timing, measure travel or calibrate the pump.
+- Tap a part or its label. **Separate** moves the groups along the same axis as the exploded model. Choose **Assemble** for working contact. **View ontology** opens the selected component. Choose **Animate relationship** again to resume paused at that angle. **Open exploded pump** locates the selection in the full assembly. Simply closing the viewer leaves the previous workspace intact.
+- Voice commands include “animate relationship”, “with rollers”, “side view”, “pause”, “step forward”, “show the plunger” and “open ontology”. Reduced motion starts playback paused.
+
+RM172E FU-51 and FU-56–57 inform the arrangement. The model shares geometry with the exploded pump and a motion function with the running engine. The cam profile and relative lift are illustrative. Run `npm run check:model` to verify the mesh against four roller locations over one turn. The read-only `tests/e2e/pair.spec.ts` covers selection, playback, navigation and glove mode.

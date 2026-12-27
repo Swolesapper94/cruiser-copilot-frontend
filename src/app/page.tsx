@@ -28,6 +28,7 @@ export default async function HomePage({
   const component = assembly
     ? (partDetail(assembly, query.component ?? null)?.id ?? null)
     : null;
+  const drive = assembly === "pump" && query.view === "drive";
   return (
     <>
       <div className="vehicle-title">
@@ -55,9 +56,10 @@ export default async function HomePage({
         key={
           (query.trace ?? "") +
           "-" +
-          (query.view === "meter" ? "meter" : "") +
+          (query.view === "meter" ? "meter" : drive ? "drive" : "") +
           (query.workspace === "1" ? "workspace" : "")
         }
+        initialDrive={drive}
         initialWorkspace={query.workspace === "1"}
         initialMeter={!!assembly && query.view === "meter"}
         initialNoStart={query.symptom === "no-start"}

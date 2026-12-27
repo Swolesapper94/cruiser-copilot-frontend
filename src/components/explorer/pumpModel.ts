@@ -2,6 +2,7 @@ import { applyFinish, finishes, hardware, type Finish } from "./surfaces";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { camFace, roller } from "./pumpDrive";
 import { outlets, type PumpId } from "./pumpParts";
 
 // RM172E FU-30..32, 41..45 and 49..58. Local +X runs from drive to head.
@@ -135,16 +136,23 @@ export function makePump(detail = true) {
         [inner, r - b],
         [inner, -r + b],
         [inner + b, -r],
+        ...(cam
+          ? [0.3155, 0.333, 0.352, 0.375, 0.4, 0.426, 0.453, 0.481, 0.51].map(
+              (d) => [d, -r],
+            )
+          : []),
         [outer - b, -r],
       ].map(([a, d]) => new T.Vector2(a, d)),
-      cam ? 144 : 80,
+      cam ? 288 : 80,
     ).rotateZ(-pi / 2);
     if (cam) {
       const p = lathe.attributes.position;
       for (let i = 0; i < p.count; i++) {
         const phase = Math.atan2(p.getZ(i), p.getY(i));
-        const lift = 0.035 * (1 + Math.cos(6 * phase));
-        if (p.getX(i) < 0) p.setX(i, p.getX(i) - lift);
+        if (p.getX(i) < 0) {
+          const radius = Math.hypot(p.getY(i), p.getZ(i));
+          p.setX(i, camFace(radius, phase) - x + (p.getX(i) + r));
+        }
       }
       lathe.computeVertexNormals();
     }
@@ -507,14 +515,19 @@ export function makePump(detail = true) {
       const y = Math.cos(a),
         z = Math.sin(a);
       add(
-        new T.CylinderGeometry(0.105, 0.105, 0.223, 28).rotateX(a),
+        new T.CylinderGeometry(
+          roller.radius,
+          roller.radius,
+          roller.length,
+          64,
+        ).rotateX(a),
         bright,
-        -0.315,
-        y * 0.427,
-        z * 0.427,
+        roller.center,
+        y * roller.station,
+        z * roller.station,
       );
       add(
-        new T.BoxGeometry(0.036, 0.168, 0.005).rotateX(a),
+        new T.BoxGeometry(0.024, 0.155, 0.001).rotateX(a),
         steel,
         -0.315,
         y * 0.427 - z * 0.104,
@@ -524,7 +537,7 @@ export function makePump(detail = true) {
       tracks.at(-1)!.mesh.userData.azimuth = a;
       for (const d of [0.298, 0.558])
         add(
-          new T.CylinderGeometry(0.112, 0.112, 0.025, 24).rotateX(a),
+          new T.CylinderGeometry(0.102, 0.102, 0.021, 32).rotateX(a),
           bronze,
           -0.315,
           y * d,
@@ -534,23 +547,53 @@ export function makePump(detail = true) {
     rod(brass, -0.416, -0.667, 0, 0.049, 0.362, "y");
     group("rollers", -0.61);
 
-    for (const a of [0, pi / 2])
-      block(bronze, -0.266, 0, 0, 0.093, 0.548, 0.133, 0.018, a);
     ring(steel, -0.108, 0.552, 0.125, 0.128, true);
-    rim(bright, -0.043, 0, 0, 0.487, 0.029);
-    rod(brass, -0.028, 0, 0, 0.237, 0.071);
-    rod(bright, 0.018, 0.148, 0, 0.033, 0.101);
+    rim(bright, -0.043, 0, 0, 0.487, 0.018);
+    rim(dark, -0.044, 0, 0, 0.369, 0.01);
+    ring(steel, -0.157, 0.237, 0.116, 0.086);
+    rod(dark, -0.197, 0, 0, 0.088, 0.248);
+    rod(steel, -0.04, 0, 0, 0.237, 0.07);
+    // The shim bears on the plunger foot. The off-axis pin keys its slot.
+    rod(brass, 0.00225, 0, 0, 0.104, 0.0145);
+    rod(bright, 0.032, 0.148, 0, 0.032, 0.082);
     group("cam", 0.39);
 
-    rod(bright, 0.689, 0, 0, 0.086, 1.265);
-    rod(steel, 0.069, 0, 0, 0.201, 0.119);
+    // The coupling turns with the shaft. It stays axially seated while
+    // the dogs transmit rotation to the translating face cam.
+    ring(steel, -0.31, 0.266, 0.096, 0.129);
+    for (const a of [0, pi / 2])
+      block(bronze, -0.337, 0, 0, 0.098, 0.533, 0.131, 0.018, a);
+    moving("cam", 0.39, "coupling");
+
+    rod(bright, 0.689, 0, 0, 0.086, 1.265, "x", 64);
+    const foot = new T.Shape();
+    const clearance = 0.036;
+    const cut = Math.asin(clearance / 0.201);
+    foot.absarc(0, 0, 0.201, pi / 2 + cut, pi * 2.5 - cut, false);
+    foot.lineTo(clearance, 0.146);
+    foot.absarc(0, 0.146, clearance, 0, pi, true);
+    foot.closePath();
+    facePlate(steel, foot, 0.0125, 0.101, 0.003);
+    ring(bright, 0.126, 0.158, 0.088, 0.016);
     moving("plunger", 1.3, "spindle");
-    block(cast, 0.153, 0, 0, 0.072, 0.336, 0.976, 0.035);
+    const seat = new T.Shape();
+    seat.moveTo(-0.345, -0.161);
+    seat.lineTo(0.345, -0.161);
+    seat.absarc(0.345, 0, 0.161, -pi / 2, pi / 2, false);
+    seat.lineTo(-0.345, 0.161);
+    seat.absarc(-0.345, 0, 0.161, pi / 2, pi * 1.5, false);
+    bore(seat, 0, 0, 0.095);
+    facePlate(cast, seat, 0.141, 0.028, 0.006);
     moving("plunger", 1.3, "seat");
+    // Recess and index on the distributor barrel make rotation legible.
+    // Port shapes are schematic; they encode no port-to-cylinder mapping.
+    for (const x of [0.987, 1.175, 1.276]) rim(dark, x, 0, 0, 0.085, 0.0035);
+    rod(dark, 1.07, 0.084, 0, 0.018, 0.004, "y", 26);
+    block(dark, 1.229, 0.085, 0, 0.076, 0.002, 0.018, 0.001);
     for (const x of [0.226, 0.299, 0.872, 1.138])
       rod(steel, x, 0, 0, 0.096, 0.03);
     moving("plunger", 1.3, "spindle");
-    rod(brass, 0.49, 0, 0, 0.166, 0.224);
+    ring(brass, 0.49, 0.166, 0.099, 0.224);
     rim(bronze, 0.39, 0, 0, 0.166, 0.014);
     rod(dark, 0.446, 0.161, 0, 0.039, 0.02, "y");
     for (const z of sides) {

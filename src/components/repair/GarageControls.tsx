@@ -321,6 +321,11 @@ export function GarageBar({
             Show the plunger · Show the head · Explode · Assemble · Zoom in ·
             Zoom out · Open ontology
           </dd>
+          <dt>Camplate and plunger</dt>
+          <dd>
+            Animate relationship · Pair only · With rollers · Ghost pump · Play
+            · Pause · Step forward · Side view · Open exploded pump
+          </dd>
           <dt>Ontology</dt>
           <dd>
             Show tests · Show links · Show list · Open one · Go back · Close

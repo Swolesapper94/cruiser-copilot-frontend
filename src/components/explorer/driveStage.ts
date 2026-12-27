@@ -1,0 +1,322 @@
+import * as T from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import type { makePump } from "./pumpModel";
+import type { contactShading } from "./occlusion";
+import { mechanism } from "./kinematics";
+import { hardware } from "./surfaces";
+import { period } from "./engineCycle";
+import { lobes } from "./pumpDrive";
+import type { Route } from "./motion";
+import { driveKey, type DriveKey, type DrivePose } from "./driveLink";
+
+type Pump = ReturnType<typeof makePump>;
+type Shading = ReturnType<typeof contactShading>;
+
+// The explorer can already be in motion, exploded or in a repair pose.
+// Borrow only its original buffers. All transforms and materials are local.
+export function driveAssembly(pump: Pump, route: Route, shading?: Shading) {
+  const root = new T.Group();
+  const ghost = new T.MeshBasicMaterial({
+    color: 0x405f64,
+    transparent: true,
+    opacity: 0.053,
+    depthWrite: false,
+  });
+  const tracks = pump.tracks.map(({ mesh: source, id, travel }) => {
+    const key = "pump." + id;
+    const solid = driveKey(key);
+    const mat = solid ? hardware(true) : ghost;
+    const mesh = new T.Mesh(source.geometry, mat);
+    mesh.name = id;
+    mesh.userData = { ...source.userData };
+    mesh.castShadow = mesh.receiveShadow = solid;
+    if (mat instanceof T.MeshStandardMaterial)
+      shading?.include(
+        mesh as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>,
+      );
+    root.add(mesh);
+    return { mesh, key, travel, solid };
+  });
+  const rigid = tracks.filter((t) => t.solid);
+  const motion = mechanism(
+    route,
+    rigid.map((t) => t.mesh),
+  );
+  const cam = rigid.find(
+    (t) => t.key === "pump.cam" && !t.mesh.userData.drive,
+  )!.mesh;
+  const plunger = rigid.find((t) => t.mesh.userData.drive === "spindle")!.mesh;
+  function set(p: DrivePose) {
+    // The rollers do not make an integer number of turns per pump cycle.
+    motion.set(period * ((p.revolutions ?? 0) + p.turn + 0.5 / lobes));
+    for (const { mesh, key, travel, solid } of tracks) {
+      if (!solid) {
+        mesh.visible = p.context === "pump";
+        mesh.position.copy(travel).multiplyScalar(p.gap);
+        continue;
+      }
+      mesh.visible =
+        p.context !== "pair" ||
+        (key !== "pump.rollers" && mesh.userData.drive !== "coupling");
+      mesh.position.addScaledVector(travel, p.gap);
+      const mat = mesh.material as T.MeshStandardMaterial;
+      const active = key === p.selected;
+      const accent =
+        key === "pump.cam"
+          ? 0xfd9b47
+          : key === "pump.plunger"
+            ? 0x47ceb5
+            : 0x84b4ef;
+      mat.emissive.setHex(accent);
+      mat.emissiveIntensity = active ? 0.16 : 0;
+      mat.color.setHex(0xffffff).lerp(mat.emissive, active ? 0.24 : 0);
+    }
+    root.updateMatrixWorld(true);
+  }
+  return {
+    root,
+    rigid,
+    cam,
+    plunger,
+    set,
+    dispose() {
+      for (const { mesh } of rigid) mesh.material.dispose();
+      ghost.dispose();
+      root.clear();
+    },
+  };
+}
+
+export function driveStage(
+  field: HTMLElement,
+  renderer: T.WebGLRenderer,
+  environment: T.Texture,
+  pump: Pump,
+  route: Route,
+  shading: Shading,
+  software: boolean,
+  select: (key: DriveKey) => void,
+) {
+  const world = new T.Scene();
+  world.environment = environment;
+  world.environmentIntensity = 0.79;
+  const rig = driveAssembly(pump, route, shading);
+  const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 64);
+  const canvas = renderer.domElement;
+  field.append(canvas);
+  canvas.style.pointerEvents = "none";
+  canvas.style.cursor = "";
+  const control = new OrbitControls(camera, field);
+  control.enablePan = false;
+  control.minZoom = 0.65;
+  control.maxZoom = 4;
+  control.rotateSpeed = 0.65;
+  const key = new T.DirectionalLight(0xfff4df, 2.2);
+  key.position.set(-3, 5, 4);
+  key.castShadow = true;
+  key.shadow.mapSize.setScalar(software ? 512 : 1024);
+  Object.assign(key.shadow.camera, {
+    left: -2.9,
+    right: 2.9,
+    bottom: -2.9,
+    top: 2.9,
+    near: 0.1,
+    far: 14,
+  });
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.normalBias = 0.004;
+  key.shadow.bias = -0.00021;
+  const edge = new T.DirectionalLight(0xdceeff, 1.7);
+  edge.position.set(3, 1, -4);
+  world.add(
+    rig.root,
+    key,
+    key.target,
+    edge,
+    new T.HemisphereLight(0xf2fbff, 0xa09a8a, 0.54),
+  );
+  const axis = new T.Line(
+    new T.BufferGeometry().setFromPoints([
+      new T.Vector3(-1.7, 0, 0),
+      new T.Vector3(3, 0, 0),
+    ]),
+    new T.LineDashedMaterial({
+      color: 0x466d6c,
+      dashSize: 0.05,
+      gapSize: 0.04,
+      transparent: true,
+      opacity: 0.55,
+    }),
+  );
+  axis.computeLineDistances();
+  world.add(axis);
+  const ray = new T.Raycaster();
+  let pose: DrivePose | undefined;
+  let frame = 0,
+    disposed = false,
+    running = false,
+    dragging = false;
+  const anchors = Array.from(
+    field.parentElement!.querySelectorAll<SVGGElement>("[data-anchor]"),
+  );
+  function paint() {
+    frame = 0;
+    if (!pose || disposed) return;
+    const w = field.clientWidth,
+      h = field.clientHeight;
+    if (!w || !h) return;
+    const fast = running || dragging;
+    const density = Math.min(
+      software ? (fast ? 0.92 : 1.45) : fast ? 1.65 : 2.4,
+      Math.max(devicePixelRatio, 1.4),
+      Math.sqrt(2500000 / (w * h)),
+    );
+    if (
+      canvas.width !== Math.floor(w * density) ||
+      canvas.height !== Math.floor(h * density)
+    )
+      renderer.setDrawingBufferSize(w, h, density);
+    const context = pose.context === "pump";
+    const width = context
+      ? 5.4 + pose.gap * 11
+      : pose.context === "pair"
+        ? 2.25 + 0.92 * pose.gap
+        : 2.67 + 1.95 * pose.gap;
+    const height = context
+      ? 4.48 + pose.gap * 2.6
+      : pose.context === "pair"
+        ? 1.46
+        : 1.78;
+    const aspect = w / h;
+    const size = Math.max(height, width / aspect);
+    camera.top = size / 2;
+    camera.bottom = -camera.top;
+    camera.right = camera.top * aspect;
+    camera.left = -camera.right;
+    camera.updateProjectionMatrix();
+    rig.set(pose);
+    axis.visible = pose.gap > 0.02;
+    camera.updateMatrixWorld();
+    // Leader endpoints use the solved position of the moving hardware.
+    for (const node of anchors) {
+      const isCam = node.dataset.anchor === "cam";
+      const mesh = isCam ? rig.cam : rig.plunger;
+      const pt = new T.Vector3(isCam ? -0.1 : 1.065, isCam ? 0.43 : 0, 0)
+        .applyMatrix4(mesh.matrixWorld)
+        .project(camera);
+      const x = (1 + pt.x) * 50,
+        y = (1 - pt.y) * 50;
+      node.style.visibility =
+        x < 0 || x > 100 || y < 0 || y > 100 ? "hidden" : "visible";
+      const line = node.querySelector("line")!,
+        dot = node.querySelector("circle")!;
+      line.setAttribute("x2", x + "%");
+      line.setAttribute("y2", y + "%");
+      dot.setAttribute("cx", x + "%");
+      dot.setAttribute("cy", y + "%");
+    }
+    renderer.shadowMap.needsUpdate = true;
+    shading.prepare(camera, fast, world);
+    renderer.render(world, camera);
+  }
+  function request() {
+    if (!disposed && !frame) frame = requestAnimationFrame(paint);
+  }
+  function frameModel() {
+    if (!pose) return;
+    const target = new T.Vector3(
+      pose.context === "pump"
+        ? 0
+        : pose.context === "pair"
+          ? 0.55 + 0.86 * pose.gap
+          : 0.38 + 0.35 * pose.gap,
+      pose.context === "pump" ? 0.5 + 0.91 * pose.gap : 0,
+      0,
+    );
+    camera.position.add(target).sub(control.target);
+    control.target.copy(target);
+    control.update();
+  }
+  function reset(side = false) {
+    camera.zoom = 1;
+    camera.position
+      .set(side ? 0 : 2.65, side ? 5.2 : 3.65, side ? 3 : 6.7)
+      .add(control.target);
+    control.update();
+    request();
+  }
+  function zoom(factor: number) {
+    camera.zoom = T.MathUtils.clamp(
+      camera.zoom * factor,
+      control.minZoom,
+      control.maxZoom,
+    );
+    request();
+  }
+  const observer = new ResizeObserver(request);
+  observer.observe(field);
+  control.addEventListener("change", request);
+  control.addEventListener("start", () => {
+    dragging = true;
+  });
+  control.addEventListener("end", () => {
+    dragging = false;
+    request();
+  });
+  let tap: PointerEvent | undefined;
+  function down(e: PointerEvent) {
+    tap = e.isPrimary && e.button === 0 ? e : undefined;
+  }
+  function up(e: PointerEvent) {
+    if (
+      !tap ||
+      e.pointerId !== tap.pointerId ||
+      Math.hypot(tap.clientX - e.clientX, tap.clientY - e.clientY) > 5
+    )
+      return;
+    tap = undefined;
+    const box = field.getBoundingClientRect();
+    ray.setFromCamera(
+      new T.Vector2(
+        ((e.clientX - box.left) * 2) / box.width - 1,
+        1 - ((e.clientY - box.top) * 2) / box.height,
+      ),
+      camera,
+    );
+    const hit = ray.intersectObjects(
+      rig.rigid.map((t) => t.mesh).filter((m) => m.visible),
+      false,
+    )[0];
+    const part = hit && "pump." + hit.object.name;
+    if (part && driveKey(part)) select(part);
+  }
+  field.addEventListener("pointerdown", down);
+  field.addEventListener("pointerup", up);
+  reset();
+  return {
+    reset,
+    zoom,
+    update(next: DrivePose, playing: boolean) {
+      const fit =
+        !pose || pose.context !== next.context || pose.gap !== next.gap;
+      pose = next;
+      running = playing;
+      if (fit) frameModel();
+      request();
+    },
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      field.removeEventListener("pointerdown", down);
+      field.removeEventListener("pointerup", up);
+      control.dispose();
+      rig.dispose();
+      key.shadow.dispose();
+      axis.material.dispose();
+      axis.geometry.dispose();
+      world.clear();
+      canvas.style.pointerEvents = "";
+    },
+  };
+}

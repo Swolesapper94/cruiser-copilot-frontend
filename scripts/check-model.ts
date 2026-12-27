@@ -9,6 +9,17 @@ import {
   catalogueReference,
   mountCandidate,
 } from "../src/components/explorer/catalogue";
+import { driveAssembly } from "../src/components/explorer/driveStage";
+import {
+  driveRoute,
+  type DrivePose,
+} from "../src/components/explorer/driveLink";
+import {
+  low,
+  stroke,
+  roller,
+  driveReading,
+} from "../src/components/explorer/pumpDrive";
 import { pumpTiming } from "../src/components/explorer/pumpTiming";
 import { makePump } from "../src/components/explorer/pumpModel";
 import { ids } from "../src/components/explorer/parts";
@@ -242,6 +253,104 @@ assert(!inspection.tool.parent);
 pump.update(true, 1, true, null, null);
 assert.equal(bolt.position.x, gasket.position.x);
 console.log("Pump timing probe, dial, plug and seal checked across 401 poses.");
+
+// Check the same geometry the relationship view borrows, including
+// the finite-radius shoulders of each roller. Tolerances are scene units.
+assert(!driveRoute({ engine: "1" }));
+const route = driveRoute({ engine: "0" })!;
+assert.equal(route.id, "cam");
+const pair = driveAssembly(pump, route);
+const pose: DrivePose = {
+  turn: 0,
+  selected: "pump.cam",
+  context: "rollers",
+  gap: 0,
+};
+const { cam, plunger } = pair;
+const rollerAxes = pair.rigid
+  .filter((t) => t.mesh.userData.drive === "roller")
+  .map((t) => t.mesh.userData.azimuth as number);
+assert.equal(rollerAxes.length, 4);
+const coils = pair.rigid.find((t) => t.mesh.userData.drive === "springs")!.mesh;
+const spill = pair.rigid.find(
+  (t) => t.key === "pump.plunger" && !t.mesh.userData.drive,
+)!.mesh;
+const coupling = pair.rigid.find(
+  (t) => t.mesh.userData.drive === "coupling",
+)!.mesh;
+assert(pump.tracks.some((t) => t.mesh.geometry === cam.geometry));
+assert(pump.tracks.some((t) => t.mesh.geometry === plunger.geometry));
+const pts = cam.geometry.attributes.position;
+const surface = new Map<string, [number, number, number]>();
+for (let i = 0; i < pts.count; i++) {
+  const x = pts.getX(i),
+    y = pts.getY(i),
+    z = pts.getZ(i);
+  if (x < -0.145 && Math.hypot(y, z) > 0.31)
+    surface.set([x, y, z].join("_"), [x, y, z]);
+}
+const vertices = [...surface.values()];
+let worst = 0,
+  peaks = 0;
+for (let d = 0; d <= 360; d++) {
+  pose.turn = d / 360;
+  pair.set(pose);
+  const reading = driveReading(pose.turn);
+  if (reading.phase === "Peak lift") peaks++;
+  assert(Math.abs(cam.position.x - (low + stroke * reading.height)) < 1e-8);
+  assert.equal(plunger.position.x, cam.position.x);
+  assert.equal(plunger.rotation.x, cam.rotation.x);
+  assert.equal(coupling.rotation.x, cam.rotation.x);
+  assert.equal(coupling.position.x, 0);
+  assert(
+    Math.abs(
+      coils.scale.x * 0.227 + coils.position.x - (0.227 + cam.position.x),
+    ) < 1e-8,
+  );
+  assert.equal(spill.position.x, 0);
+  assert(spill.rotation.x === 0);
+  assert(Math.abs(coils.scale.x * 0.764 + coils.position.x - 0.764) < 1e-8);
+  for (const azimuth of rollerAxes) {
+    const a = cam.rotation.x - azimuth,
+      cos = Math.cos(a),
+      sin = Math.sin(a);
+    let nearest = Infinity;
+    for (const [x, y, z] of vertices) {
+      if (Math.abs(y * cos - z * sin - roller.station) > roller.length / 2)
+        continue;
+      const dist = Math.hypot(
+        x + cam.position.x - roller.center,
+        y * sin + z * cos,
+      );
+      nearest = Math.min(nearest, dist - roller.radius);
+    }
+    worst = Math.max(worst, Math.abs(nearest));
+  }
+}
+assert(worst < 0.00035, "Cam/roller mismatch " + worst);
+assert.equal(peaks, 6);
+// The roller index must stay continuous when playback wraps to zero.
+const lastMatrices = pair.rigid.map(({ mesh }) => mesh.matrixWorld.clone());
+pair.set({ ...pose, turn: 0, revolutions: 1 });
+pair.rigid.forEach(({ mesh }, i) =>
+  assert(mesh.matrixWorld.equals(lastMatrices[i])),
+);
+pair.set({ ...pose, context: "pair", gap: 1 });
+assert(Math.abs(plunger.position.x - cam.position.x - 0.91) < 1e-7);
+assert(
+  pair.root.children.every(
+    (m) => !m.visible || m.name === "plunger" || m.name === "cam",
+  ),
+);
+pair.set({ ...pose, context: "pump", gap: 0 });
+assert(pair.root.children.every((m) => m.visible));
+assert.equal(plunger.position.x, cam.position.x);
+pair.dispose();
+assert.equal(bolt.position.x, 2.52, "Study disturbed the original explosion");
+console.log(
+  "Verified four roller contacts at 361 pump angles, six lifts and shared poses. Max model gap/overlap",
+  worst,
+);
 
 function triangles(model: ReturnType<typeof makePump>) {
   return model.tracks.reduce(

@@ -40,6 +40,7 @@ import {
   useGarageCommands,
 } from "../repair/GarageControls";
 import { namedPart } from "../repair/voice";
+import { driveRoute, type DriveKey } from "./driveLink";
 import { Ontology, Orbit } from "./Ontology";
 import { lesson } from "./training";
 import { PanelDetails, PanelControls } from "./PanelControls";
@@ -460,6 +461,7 @@ export function VehicleMap({
   initial = null,
   openAssembly = false,
   initialOntology,
+  initialDrive,
   initialWorkspace,
   initialMeter,
   initialMotion,
@@ -491,6 +493,7 @@ export function VehicleMap({
   initial?: Part | null;
   openAssembly?: boolean;
   initialOntology?: boolean;
+  initialDrive?: boolean;
   initialWorkspace?: boolean;
   initialMeter?: boolean;
   initialMotion?: string;
@@ -618,7 +621,9 @@ export function VehicleMap({
   const workspace = useRef<HTMLElement>(null);
   const [large, enlarge] = useState(!!initialWorkspace);
   const [tray, setTray] = useState<"parts" | "tools" | null>(null);
-  const [graphOpen, openGraph] = useState(false);
+  const [graphOpen, openGraph] = useState<boolean | "drive">(
+    initialDrive ? "drive" : false,
+  );
   function exitWorkspace() {
     setTray(null);
     enlarge(false);
@@ -923,7 +928,24 @@ export function VehicleMap({
   useEffect(() => {
     engine.current?.labels(labels && !elevation && !picked);
   }, [labels, state, elevation, picked]);
-  const view = cut ? "cutaway" : solo && detail === 0 ? "assembled" : null;
+  const canStudyDrive = !!(pumpView && !engineMismatch && driveRoute(example));
+  function openDrive() {
+    setTray(null);
+    openGraph("drive");
+  }
+  function explodeDrive(key: DriveKey) {
+    setMotion("");
+    jump("pump", destination(key).id);
+    chooseSubset(undefined);
+  }
+  const view =
+    graphOpen === "drive" && canStudyDrive
+      ? "drive"
+      : cut
+        ? "cutaway"
+        : solo && detail === 0
+          ? "assembled"
+          : null;
   useEffect(() => {
     if (children || session || local) return;
     const url = new URL(window.location.href);
@@ -974,6 +996,13 @@ export function VehicleMap({
   const target = selected ? selected + (active ? "." + active : "") : "";
   const focusKey = picked ? describePanel(picked, profile).target : target;
   useGarageCommands("model", (cmd) => {
+    if (
+      canStudyDrive &&
+      (cmd === "animate relationship" || cmd === "show drive")
+    ) {
+      openDrive();
+      return true;
+    }
     const part = namedPart(cmd);
     if (part || cmd === "show pump" || cmd === "show the pump") {
       setTray(null);
@@ -1236,6 +1265,8 @@ export function VehicleMap({
       {graphOpen && focusKey && (
         <Orbit
           root={focusKey}
+          initialDrive={graphOpen === "drive" && canStudyDrive}
+          explodeDrive={explodeDrive}
           engineRef={engine}
           modelState={state}
           testKey=""
@@ -1819,6 +1850,13 @@ export function VehicleMap({
           (!profile.engine || profile.engine === "0") && (
             <div className={styles.workshop}>
               {!controls?.listening && <GarageBar explorer />}
+              {canStudyDrive && (
+                <button className={styles.studyDrive} onClick={openDrive}>
+                  <Activity size={19} />
+                  Camplate → Plunger
+                  <ChevronRight size={17} />
+                </button>
+              )}
               <Link
                 href="/repair/proc-injection-pump-timing?demo=timing"
                 prefetch={false}
@@ -1848,6 +1886,7 @@ export function VehicleMap({
           )}
         {routes.length > 0 && (
           <MotionPlayer
+            explodeDrive={explodeDrive}
             profile={example}
             book={trainingBook}
             choices={routes}
@@ -1895,6 +1934,7 @@ export function VehicleMap({
                 : undefined
             }
             initialOpen={initialOntology}
+            explodeDrive={explodeDrive}
             root={focusKey}
             profile={example}
             follow={visitRecord}

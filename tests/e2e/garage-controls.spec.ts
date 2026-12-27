@@ -98,6 +98,9 @@ test("pump timing tool, exploded head and gloved ontology retain the viewing pos
   await button(graph, "Close ontology").click();
   await expect(scrub).toHaveValue("2");
   await button(map, "View ontology").click();
+  await graph.getByRole("button", { name: /Animate relationship/ }).click();
+  await button(graph, "With rollers").click();
+  await button(graph, "Back to connections").click();
   await button(graph, "Show in timing animation").click();
   await expect(scrub).toHaveValue("2");
   await button(map, "Refit").click();
@@ -213,6 +216,23 @@ test("pump explorer routes voice to the selected part and opens the training ani
   await say("Open ontology");
   const graph = page.getByRole("dialog", { name: "Component ontology" });
   await expect(graph).toContainText("Plunger & spill ring");
+  await say("Animate relationship");
+  const drive = graph.getByRole("region", {
+    name: "Camplate and plunger drive",
+  });
+  await expect(drive).toBeVisible();
+  await say("Pause");
+  await say("With rollers");
+  await expect(drive).toHaveAttribute("data-mode", "rollers");
+  await say("Separate");
+  await expect(drive).toHaveAttribute("data-spread", "true");
+  await say("Show the cam plate");
+  await expect(button(drive, "Camplate")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await say("Go back");
+  await expect(drive).toHaveCount(0);
   await say("Show tests");
   await expect(graph.getByRole("button", { name: /^Tests/ })).toHaveAttribute(
     "aria-pressed",

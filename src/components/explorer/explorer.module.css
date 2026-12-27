@@ -1313,3 +1313,4 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 .explorer[data-gloves] .slider input{height:48px}
 .explorer[data-gloves] .slider input::-webkit-slider-thumb{transform:scale(1.6)}
 @media(max-width:530px){.explorer[data-gloves] .dock button{font-size:13px}.explorer[data-gloves] .slider button{font-size:13px}}
+.workshop .studyDrive{display:flex;align-items:center;justify-content:center;background:#ffdaa8;color:#362306;min-height:48px;font-weight:670;border-radius:10px;gap:8px;font-size:15px;width:100%}
