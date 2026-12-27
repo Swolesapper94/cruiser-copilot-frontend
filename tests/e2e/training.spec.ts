@@ -53,9 +53,20 @@ test("record and reopen observations, then move to diesel checks on confirmed no
 }) => {
   test.setTimeout(120000);
   await page.goto("/?assembly=starter");
-  await page.getByLabel("Observed symptom").selectOption("Will not start");
-  await page.getByRole("button", { name: /Diagnose .*1HD-T/ }).click();
-  await page.getByRole("button", { name: "It does not crank" }).click();
+  // Wait for Garage to settle before changing the server-rendered form.
+  const start = page.getByRole("button", { name: /Diagnose .*1HD-T/ });
+  await expect(start).toBeEnabled({ timeout: 30000 });
+  const symptom = page.getByLabel("Observed symptom");
+  await symptom.selectOption("Will not start");
+  await expect(symptom).toHaveValue("Will not start");
+  await start.click();
+  await expect(page).toHaveURL(/\/diagnose\//, { timeout: 30000 });
+  const interview = page.getByRole("region", { name: "Current question" });
+  await expect(interview.getByRole("heading")).toContainText(
+    /crank at normal speed/,
+    { timeout: 25000 },
+  );
+  await interview.getByRole("button", { name: "It does not crank" }).click();
   const path = page.getByRole("region", { name: "Guided checks" });
   const mark = (name: string) =>
     path.getByRole("button", { name, exact: true });

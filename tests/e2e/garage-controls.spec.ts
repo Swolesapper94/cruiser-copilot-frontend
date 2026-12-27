@@ -159,6 +159,7 @@ test("voice navigates previews and the live 3D context, rejects writes and ends 
   await say("Play animation");
   await expect(button(model, "Pause")).toBeVisible();
   await say("Pause");
+  await expect(button(model, "Play")).toBeVisible();
   await say("Next scene");
   await expect(
     model.getByRole("slider", { name: "Animation position" }),

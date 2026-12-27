@@ -7,6 +7,9 @@ on:
       - .github/workflows/service-review.yml
       - tests/e2e/service-plan.spec.ts
       - tests/e2e/electrical.spec.ts
+      - tests/e2e/training.spec.ts
+      - tests/e2e/practice.spec.ts
+      - tests/e2e/garage-controls.spec.ts
       - src/components/garage/ServicePlanner.tsx
       - src/components/explorer/TerminalPanel.tsx
 
@@ -52,9 +55,11 @@ jobs:
       fail-fast: false
       matrix:
         project: [chromium, mobile, reduced-motion]
-        suite: [service, assemblies, training, pump]
+        suite: [service, assemblies, training, practice, pump]
     env:
-      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:4000
+      # Match the local Next /api proxy so the simulated owner can exercise
+      # signed-only manual links. The API remains bound to this runner.
+      NEXT_PUBLIC_API_BASE_URL: ""
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,9 +95,12 @@ jobs:
       - name: January records and assemblies
         if: matrix.suite == 'assemblies'
         run: npm run test:e2e -- --project=${{ matrix.project }} records.spec.ts injector.spec.ts driveline.spec.ts body.spec.ts
-      - name: January training and practice
+      - name: January training
         if: matrix.suite == 'training'
-        run: npm run test:e2e -- --project=${{ matrix.project }} training.spec.ts practice.spec.ts garage-controls.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} training.spec.ts
+      - name: Practice and garage controls
+        if: matrix.suite == 'practice'
+        run: npm run test:e2e -- --project=${{ matrix.project }} practice.spec.ts garage-controls.spec.ts
       - name: January pump and engine feedback
         if: matrix.suite == 'pump'
         run: npm run test:e2e -- --project=${{ matrix.project }} pump-evidence.spec.ts pump-internals.spec.ts feedback.spec.ts
