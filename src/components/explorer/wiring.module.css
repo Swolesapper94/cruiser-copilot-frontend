@@ -286,3 +286,40 @@
 .editions p {
   margin: 4px 0 0;
 }
+
+.terminals {
+  margin: 0 16px 12px;
+  border-block: 1px solid #426962;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  padding-block: 2px;
+}
+.terminals summary {
+  cursor: pointer;
+  padding-block: 12px;
+  color: #abf2d8;
+  font-weight: 650;
+}
+.terminals p { margin: 8px 0 12px; }
+.terminals select {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  background: #194142;
+  color: #f3fbf8;
+  border: 1px solid #668786;
+  border-radius: 8px;
+  font-size: 16px;
+  padding: 8px;
+}
+.points, .pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px;
+}
+.terminals button { min-height: 44px; }
+.points button[aria-pressed="true"] { background: #b9f0df; color: #123533; }
+.pages { font-size: 12px; color: #b8dfd9; }
+.pages a { color: #b9f0df; text-decoration: underline; padding-block: 8px; }

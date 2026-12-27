@@ -20,6 +20,7 @@ import graph from "./vehicle.json";
 import { diagrams, defaultDiagram, type Branch } from "./circuitData";
 import s from "./wiring.module.css";
 import { Meter } from "./Meter";
+import { TerminalPanel } from "./TerminalPanel";
 import { stationFor, stations } from "./meterLogic";
 type Props = {
   engineRef: RefObject<ReturnType<typeof scene> | null>;
@@ -125,6 +126,7 @@ export function CircuitSession({
     openAt(gap === undefined ? selected : undefined);
   }
   const [orbit, explore] = useState(false);
+  const [terminal, focusTerminal] = useState<string>();
   const reduced = useReducedMotion();
   const [moving, play] = useState<boolean>();
   const running = moving ?? !reduced;
@@ -216,17 +218,17 @@ export function CircuitSession({
   const match =
     candidates.find((l) => route.steps.some((s) => s.target === l.target)) ??
     candidates[0];
-  if (orbit)
+  if (orbit || terminal)
     return (
       <Orbit
         engineRef={engineRef}
         modelState=""
-        root={step.target}
+        root={terminal ?? step.target}
         profile={profile}
         book={book}
         testKey=""
         follow={navigate}
-        close={() => explore(false)}
+        close={() => { explore(false); focusTerminal(undefined); }}
       />
     );
   return (
@@ -319,6 +321,8 @@ export function CircuitSession({
           remain unconfirmed.
         </p>
       </details>
+      <TerminalPanel key={route.id} branch={route.id} target={step.target} profile={profile}
+        inspect={navigate} explore={focusTerminal} cloud={cloud} />
       <CircuitField
         key={route.id}
         route={route}

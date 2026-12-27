@@ -107,3 +107,15 @@ test("opens terminal retention and traces the mating half of the connector", asy
     ),
   ).toBeTruthy();
 });
+
+test("traces a regulator terminal into its existing exploded component", async ({page}) => {
+  const {btn,dialog} = await explore(page,"alternator&component=lamp");
+  await btn(/^Wiring diagrams$/).click();
+  await dialog.getByLabel("Wiring branch").selectOption("lamp");
+  await dialog.getByText(/Terminals & checks/).click();
+  await dialog.getByLabel("Terminal reference").selectOption("regulator");
+  await dialog.getByRole("button",{name:/S Battery sense/}).click();
+  await expect(dialog.getByText("S sense terminal · S",{exact:true})).toBeVisible();
+  await dialog.getByRole("button",{name:/Locate in 3D/}).click();
+  await expect(page).toHaveURL(/assembly=alternator&component=sense/);
+});

@@ -5082,7 +5082,1372 @@
           "pdfPage": 328
         }
       ]
-    }
+    },
+    "terminalReview": [
+      {
+        "id": "diagram-lamp",
+        "name": "Discharge indicator",
+        "branches": [
+          "lamp"
+        ],
+        "check": "senseTest",
+        "kind": "Diagram",
+        "note": "The IGN feed and CHG fuse are on different sides of the lamp. L is the indicator terminal.",
+        "requires": [
+          "engine:0",
+          "charging:0"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-2",
+            "pdfPage": 300
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-6",
+            "pdfPage": 304
+          }
+        ],
+        "points": [
+          {
+            "target": "distribution.am2",
+            "label": "Switch feed",
+            "mark": "AM2"
+          },
+          {
+            "target": "startControl.run",
+            "label": "Ignition",
+            "mark": "IG2"
+          },
+          {
+            "target": "distribution.ign",
+            "label": "IGN fuse",
+            "mark": "7.5 A"
+          },
+          {
+            "target": "harness.lamp",
+            "label": "Warning lamp",
+            "mark": "Discharge"
+          },
+          {
+            "target": "distribution.chg",
+            "label": "CHG fuse",
+            "mark": "7.5 A"
+          },
+          {
+            "target": "alternator.lamp",
+            "label": "Alternator",
+            "mark": "L"
+          }
+        ]
+      },
+      {
+        "id": "diagram-sense",
+        "name": "Regulator sense",
+        "branches": [
+          "sense"
+        ],
+        "check": "senseTest",
+        "kind": "Diagram",
+        "note": "S references the protected AM1 branch independently of the lamp.",
+        "requires": [
+          "engine:0",
+          "charging:0"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          }
+        ],
+        "points": [
+          {
+            "target": "battery.positive",
+            "label": "Battery",
+            "mark": "Positive"
+          },
+          {
+            "target": "distribution.am1",
+            "label": "AM1 links",
+            "mark": "1.25B · 50 A"
+          },
+          {
+            "target": "alternator.sense",
+            "label": "Sense input",
+            "mark": "S"
+          },
+          {
+            "target": "alternator.regulator",
+            "label": "IC regulator",
+            "mark": "S input"
+          }
+        ]
+      },
+      {
+        "id": "diagram-run",
+        "name": "Key-on supply",
+        "branches": [
+          "run"
+        ],
+        "check": "senseTest",
+        "kind": "Diagram",
+        "note": "IG2 supplies the IGN branch. Distinguish the switch contact from regulator IG.",
+        "requires": [
+          "engine:0",
+          "charging:0"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          }
+        ],
+        "points": [
+          {
+            "target": "battery.positive",
+            "label": "Battery",
+            "mark": "Positive"
+          },
+          {
+            "target": "distribution.am1",
+            "label": "AM1 links",
+            "mark": "1.25B · 50 A"
+          },
+          {
+            "target": "distribution.am2",
+            "label": "Switch feed",
+            "mark": "AM2"
+          },
+          {
+            "target": "startControl.run",
+            "label": "Ignition",
+            "mark": "IG2"
+          },
+          {
+            "target": "distribution.ign",
+            "label": "IGN fuse",
+            "mark": "7.5 A"
+          },
+          {
+            "target": "alternator.ign",
+            "label": "Alternator",
+            "mark": "IG"
+          }
+        ]
+      },
+      {
+        "id": "diagram-output",
+        "name": "Charge current",
+        "branches": [
+          "output"
+        ],
+        "check": "charge12",
+        "kind": "Diagram",
+        "note": "B carries output through the charge lead. Keep the battery connected while running.",
+        "requires": [
+          "engine:0",
+          "charging:0"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          }
+        ],
+        "points": [
+          {
+            "target": "alternator.output",
+            "label": "Output stud",
+            "mark": "B"
+          },
+          {
+            "target": "harness.charge",
+            "label": "Output lead",
+            "mark": "B lead"
+          },
+          {
+            "target": "distribution.main",
+            "label": "MAIN link",
+            "mark": "2.0L"
+          },
+          {
+            "target": "battery.positive",
+            "label": "Battery",
+            "mark": "Positive"
+          }
+        ]
+      },
+      {
+        "id": "regulator",
+        "name": "Regulator connector",
+        "branches": [
+          "lamp",
+          "sense",
+          "run",
+          "output"
+        ],
+        "check": "senseTest",
+        "kind": "Terminal group",
+        "note": "S, IG and L identify functions. Connector face, wire colours and cavity numbers require a matching wiring sheet.",
+        "requires": [],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-6",
+            "pdfPage": 304
+          }
+        ],
+        "points": [
+          {
+            "target": "harness.reg",
+            "mark": "Plug",
+            "label": "Regulator branch"
+          },
+          {
+            "target": "alternator.sense",
+            "mark": "S",
+            "label": "Battery sense"
+          },
+          {
+            "target": "alternator.ign",
+            "mark": "IG",
+            "label": "Ignition supply"
+          },
+          {
+            "target": "alternator.lamp",
+            "mark": "L",
+            "label": "Warning lamp"
+          }
+        ]
+      },
+      {
+        "id": "lamp-load",
+        "name": "Lamp and regulator",
+        "branches": [
+          "lamp",
+          "sense",
+          "run",
+          "output"
+        ],
+        "check": "senseTest",
+        "kind": "Diagram",
+        "note": "Compare the discharge indication with the key on and engine stopped, then with the engine running. The lamp alone cannot identify the failed component.",
+        "requires": [],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-2",
+            "pdfPage": 300
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-6",
+            "pdfPage": 304
+          }
+        ],
+        "points": [
+          {
+            "target": "distribution.ign",
+            "mark": "IGN",
+            "label": "Switched feed"
+          },
+          {
+            "target": "harness.lamp",
+            "mark": "Lamp",
+            "label": "Discharge indicator"
+          },
+          {
+            "target": "distribution.chg",
+            "mark": "CHG",
+            "label": "Lamp protection"
+          },
+          {
+            "target": "alternator.lamp",
+            "mark": "L",
+            "label": "Lamp terminal"
+          },
+          {
+            "target": "alternator.regulator",
+            "mark": "IC",
+            "label": "Regulator"
+          }
+        ]
+      },
+      {
+        "id": "split",
+        "name": "Shared ignition feed",
+        "branches": [
+          "lamp",
+          "sense",
+          "run",
+          "output"
+        ],
+        "check": "senseTest",
+        "kind": "Branch review",
+        "note": "The regulator and indicator use the IGN supply. Their physical splice and junction-block cavities remain unidentified.",
+        "requires": [],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          }
+        ],
+        "points": [
+          {
+            "target": "distribution.ign",
+            "mark": "IGN",
+            "label": "Common feed"
+          },
+          {
+            "target": "alternator.ign",
+            "mark": "IG",
+            "label": "Regulator branch"
+          },
+          {
+            "target": "harness.lamp",
+            "mark": "Lamp",
+            "label": "Indicator branch"
+          }
+        ]
+      },
+      {
+        "id": "charge-stud",
+        "name": "Insulated output stud",
+        "branches": [
+          "lamp",
+          "sense",
+          "run",
+          "output"
+        ],
+        "check": "senseTest",
+        "kind": "Terminal group",
+        "note": "Inspect the insulated B connection separately from the small regulator terminals.",
+        "requires": [],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-3",
+            "pdfPage": 301
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-6",
+            "pdfPage": 304
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-8",
+            "pdfPage": 306
+          }
+        ],
+        "points": [
+          {
+            "target": "alternator.output",
+            "mark": "B",
+            "label": "Output stud"
+          },
+          {
+            "target": "alternator.bush",
+            "mark": "Insulator",
+            "label": "Stud insulation"
+          },
+          {
+            "target": "harness.charge",
+            "mark": "B lead",
+            "label": "Charge cable"
+          }
+        ]
+      },
+      {
+        "id": "diagram-auto",
+        "name": "Automatic start permission",
+        "branches": [
+          "auto"
+        ],
+        "check": "inhibit",
+        "kind": "Diagram",
+        "note": "Record the selector state. Confirm the actual Park and Neutral switch and connector from transmission evidence. Never bypass the interlock.",
+        "requires": [
+          "engine:0",
+          "transmission:1",
+          "cranking:0,1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          }
+        ],
+        "points": [
+          {
+            "target": "startControl.switch",
+            "label": "Starter switch",
+            "mark": "AM1"
+          },
+          {
+            "target": "startControl.start",
+            "label": "Start contacts",
+            "mark": "ST1"
+          },
+          {
+            "target": "startControl.neutral",
+            "label": "Neutral start",
+            "mark": "Interlock"
+          },
+          {
+            "target": "startControl.coil",
+            "label": "Relay coil",
+            "mark": "ST"
+          }
+        ]
+      },
+      {
+        "id": "diagram-manual",
+        "name": "Manual request",
+        "branches": [
+          "manual"
+        ],
+        "check": "keyPath",
+        "kind": "Diagram",
+        "note": "Separate comparison. The automatic neutral switch is absent from this drawing branch.",
+        "requires": [
+          "engine:0",
+          "transmission:0",
+          "cranking:0,1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          }
+        ],
+        "points": [
+          {
+            "target": "startControl.switch",
+            "label": "Starter switch",
+            "mark": "AM1"
+          },
+          {
+            "target": "startControl.start",
+            "label": "Start contacts",
+            "mark": "ST1"
+          },
+          {
+            "target": "startControl.manual",
+            "label": "Manual branch",
+            "mark": "Direct on drawing"
+          },
+          {
+            "target": "startControl.coil",
+            "label": "Relay coil",
+            "mark": "ST"
+          }
+        ]
+      },
+      {
+        "id": "diagram-relay",
+        "name": "Conventional command",
+        "branches": [
+          "relay"
+        ],
+        "check": "relay12",
+        "kind": "Diagram",
+        "note": "The B to MG contact supplies terminal 50. Motor current follows a separate path.",
+        "requires": [
+          "engine:0",
+          "cranking:0"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          }
+        ],
+        "points": [
+          {
+            "target": "battery.positive",
+            "label": "Battery",
+            "mark": "Positive"
+          },
+          {
+            "target": "distribution.main",
+            "label": "MAIN link",
+            "mark": "2.0L"
+          },
+          {
+            "target": "startControl.plug12",
+            "label": "Relay input",
+            "mark": "B"
+          },
+          {
+            "target": "startControl.contact",
+            "label": "Relay contacts",
+            "mark": "B → MG"
+          },
+          {
+            "target": "harness.trigger",
+            "label": "Trigger lead",
+            "mark": "MG → 50"
+          },
+          {
+            "target": "starter.s",
+            "label": "Starter switch",
+            "mark": "Terminal 50"
+          }
+        ]
+      },
+      {
+        "id": "diagram-changeover",
+        "name": "Switched command",
+        "branches": [
+          "changeover"
+        ],
+        "check": "relay24",
+        "kind": "Diagram",
+        "note": "The ST link feeds B on the switched arrangement. Never infer control voltage from the motor rating.",
+        "requires": [
+          "engine:0",
+          "cranking:1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          }
+        ],
+        "points": [
+          {
+            "target": "changeover.second",
+            "label": "Second battery",
+            "mark": "1+ side"
+          },
+          {
+            "target": "changeover.stlink",
+            "label": "ST link",
+            "mark": "0.5 G"
+          },
+          {
+            "target": "startControl.plug24",
+            "label": "Relay input",
+            "mark": "B"
+          },
+          {
+            "target": "startControl.contact",
+            "label": "Relay contacts",
+            "mark": "B → MG"
+          },
+          {
+            "target": "harness.trigger",
+            "label": "Trigger lead",
+            "mark": "MG → 50"
+          },
+          {
+            "target": "starter.s",
+            "label": "Starter switch",
+            "mark": "Terminal 50"
+          }
+        ]
+      },
+      {
+        "id": "diagram-timer",
+        "name": "Timer key feed",
+        "branches": [
+          "timer"
+        ],
+        "check": "convertTime",
+        "kind": "Diagram",
+        "note": "Terminal 2 is identified on the timer feed. ST-28 uses the harness-side view. Verify orientation.",
+        "requires": [
+          "engine:0",
+          "cranking:1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          }
+        ],
+        "points": [
+          {
+            "target": "startControl.run",
+            "label": "Ignition",
+            "mark": "IG1"
+          },
+          {
+            "target": "distribution.gauge",
+            "label": "GAUGE fuse",
+            "mark": "10 A"
+          },
+          {
+            "target": "changeover.socket",
+            "label": "Timer connector",
+            "mark": "2"
+          },
+          {
+            "target": "changeover.timer",
+            "label": "Converter timer",
+            "mark": "IG1 input"
+          }
+        ]
+      },
+      {
+        "id": "diagram-relay-return",
+        "name": "Timer-controlled coil return",
+        "branches": [
+          "relay-return"
+        ],
+        "check": "convertTime",
+        "kind": "Diagram",
+        "note": "Relay E returns through the timer in this variant. Do not assume a direct earth.",
+        "requires": [
+          "engine:0",
+          "cranking:1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          }
+        ],
+        "points": [
+          {
+            "target": "startControl.coil",
+            "label": "Relay coil",
+            "mark": "E return"
+          },
+          {
+            "target": "changeover.socket",
+            "label": "Timer plug",
+            "mark": "Return input"
+          },
+          {
+            "target": "changeover.timer",
+            "label": "Converter timer",
+            "mark": "Coil control"
+          }
+        ]
+      },
+      {
+        "id": "request-feed",
+        "name": "Switch contacts",
+        "branches": [
+          "auto",
+          "manual"
+        ],
+        "check": "keyPath",
+        "kind": "Diagram",
+        "note": "AM1 is the supply and ST1 the momentary request. Confirm the installed switch.",
+        "requires": [
+          "cranking:0,1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          }
+        ],
+        "points": [
+          {
+            "target": "distribution.am1",
+            "mark": "AM1",
+            "label": "Protected supply"
+          },
+          {
+            "target": "startControl.switch",
+            "mark": "AM1",
+            "label": "Key switch"
+          },
+          {
+            "target": "startControl.start",
+            "mark": "ST1",
+            "label": "Start contact"
+          }
+        ]
+      },
+      {
+        "id": "coil-check",
+        "name": "Control winding",
+        "branches": [
+          "auto",
+          "manual",
+          "relay",
+          "changeover",
+          "timer",
+          "relay-return"
+        ],
+        "check": "keyPath",
+        "kind": "Isolated check",
+        "note": "ST and E have continuity across the isolated winding. This is independent of the B and MG contact test.",
+        "requires": [
+          "cranking:0,1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-26",
+            "pdfPage": 294
+          }
+        ],
+        "points": [
+          {
+            "target": "startControl.coil",
+            "mark": "ST",
+            "label": "Starter relay coil"
+          },
+          {
+            "target": "startControl.coil",
+            "mark": "E",
+            "label": "Starter relay coil"
+          }
+        ]
+      },
+      {
+        "id": "contact-check",
+        "name": "Switched contacts",
+        "branches": [
+          "auto",
+          "manual",
+          "relay",
+          "changeover",
+          "timer",
+          "relay-return"
+        ],
+        "check": "keyPath",
+        "kind": "Isolated check",
+        "note": "B and MG are open at rest and connected under command. The converter-equipped starter relay uses the 12 V test condition in ST-26.",
+        "requires": [
+          "cranking:0,1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-26",
+            "pdfPage": 294
+          }
+        ],
+        "points": [
+          {
+            "target": "startControl.contact",
+            "mark": "B",
+            "label": "Starter relay contact"
+          },
+          {
+            "target": "startControl.contact",
+            "mark": "MG",
+            "label": "Starter relay contact"
+          }
+        ]
+      },
+      {
+        "id": "coil-earth",
+        "name": "Conventional coil return",
+        "branches": [
+          "auto",
+          "manual",
+          "relay"
+        ],
+        "check": "relay12",
+        "kind": "Return",
+        "note": "E returns to the ground symbol on the conventional diagram. Physical ground point and splice are unresolved.",
+        "requires": [
+          "cranking:0"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-26",
+            "pdfPage": 294
+          }
+        ],
+        "points": [
+          {
+            "target": "startControl.plug12",
+            "mark": "Relay",
+            "label": "Conventional leads"
+          },
+          {
+            "target": "startControl.coil",
+            "mark": "E",
+            "label": "Starter relay coil"
+          }
+        ]
+      },
+      {
+        "id": "coil-timer",
+        "name": "Changeover coil return",
+        "branches": [
+          "auto",
+          "manual",
+          "changeover",
+          "timer",
+          "relay-return"
+        ],
+        "check": "relay24",
+        "kind": "Return",
+        "note": "The switched branch uses a timer return. The vehicle-side cavity and direct ground location require separate evidence.",
+        "requires": [
+          "cranking:1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-26",
+            "pdfPage": 294
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-28",
+            "pdfPage": 296
+          }
+        ],
+        "points": [
+          {
+            "target": "startControl.plug24",
+            "mark": "Relay",
+            "label": "Changeover leads"
+          },
+          {
+            "target": "startControl.coil",
+            "mark": "E",
+            "label": "Starter relay coil"
+          },
+          {
+            "target": "changeover.socket",
+            "mark": "Harness",
+            "label": "Timer connector"
+          },
+          {
+            "target": "changeover.timer",
+            "mark": "Timer",
+            "label": "Coil control"
+          }
+        ]
+      },
+      {
+        "id": "trigger",
+        "name": "Magnetic switch command",
+        "branches": [
+          "auto",
+          "manual",
+          "relay",
+          "changeover",
+          "timer",
+          "relay-return"
+        ],
+        "check": "pullIn",
+        "kind": "Diagram",
+        "note": "MG commands the magnetic switch through terminal 50. Terminal 30 is the main supply.",
+        "requires": [
+          "cranking:0,1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-25",
+            "pdfPage": 293
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-26",
+            "pdfPage": 294
+          }
+        ],
+        "points": [
+          {
+            "target": "startControl.contact",
+            "mark": "MG",
+            "label": "Starter relay contact"
+          },
+          {
+            "target": "harness.trigger",
+            "mark": "MG → 50",
+            "label": "Trigger lead"
+          },
+          {
+            "target": "starter.s",
+            "mark": "50",
+            "label": "Magnetic switch"
+          },
+          {
+            "target": "starter.switch",
+            "mark": "Solenoid",
+            "label": "Magnetic switch assembly"
+          }
+        ]
+      },
+      {
+        "id": "motor-12",
+        "name": "Conventional motor supply",
+        "branches": [
+          "relay",
+          "auto",
+          "manual"
+        ],
+        "check": "returnPath",
+        "kind": "Diagram",
+        "note": "Compare battery feed and terminal 30 independently of the relay control side.",
+        "requires": [
+          "cranking:0"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-15",
+            "pdfPage": 283
+          }
+        ],
+        "points": [
+          {
+            "target": "battery.positive",
+            "mark": "+",
+            "label": "Positive clamp"
+          },
+          {
+            "target": "battery.feed",
+            "mark": "Cable",
+            "label": "Motor feed"
+          },
+          {
+            "target": "starter.b",
+            "mark": "30",
+            "label": "Starter supply"
+          }
+        ]
+      },
+      {
+        "id": "motor-24",
+        "name": "Switched motor supply",
+        "branches": [
+          "changeover",
+          "timer",
+          "relay-return"
+        ],
+        "check": "convertPower",
+        "kind": "Terminal group",
+        "note": "Identify both batteries, the changeover assembly and starter tag before tracing. Never bridge terminals.",
+        "requires": [
+          "cranking:1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-29",
+            "pdfPage": 297
+          }
+        ],
+        "points": [
+          {
+            "target": "changeover.second",
+            "mark": "Battery",
+            "label": "Switched battery"
+          },
+          {
+            "target": "changeover.studs",
+            "mark": "Studs",
+            "label": "Power contacts"
+          },
+          {
+            "target": "changeover.cables",
+            "mark": "Cables",
+            "label": "Switched feed"
+          },
+          {
+            "target": "starter.b",
+            "mark": "30",
+            "label": "Starter supply"
+          }
+        ]
+      },
+      {
+        "id": "converter-coil",
+        "name": "Converter winding",
+        "branches": [
+          "changeover",
+          "timer",
+          "relay-return"
+        ],
+        "check": "convertPower",
+        "kind": "Isolated check",
+        "note": "Lowercase e and g are the converter winding pair. Keep the uppercase E contact distinct.",
+        "requires": [
+          "cranking:1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-29",
+            "pdfPage": 297
+          }
+        ],
+        "points": [
+          {
+            "target": "changeover.coil",
+            "mark": "e",
+            "label": "Converter coil"
+          },
+          {
+            "target": "changeover.coil",
+            "mark": "g",
+            "label": "Converter coil"
+          }
+        ]
+      },
+      {
+        "id": "converter-earth",
+        "name": "Converter return contact",
+        "branches": [
+          "changeover",
+          "timer",
+          "relay-return"
+        ],
+        "check": "convertPower",
+        "kind": "Isolated check",
+        "note": "Continuity at rest. Open in the operated relay check. E is a relay mark, not a named body earth.",
+        "requires": [
+          "cranking:1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-29",
+            "pdfPage": 297
+          }
+        ],
+        "points": [
+          {
+            "target": "changeover.studs",
+            "mark": "1−",
+            "label": "Converter relay"
+          },
+          {
+            "target": "changeover.studs",
+            "mark": "E",
+            "label": "Converter relay"
+          }
+        ]
+      },
+      {
+        "id": "converter-parallel",
+        "name": "Positive contact",
+        "branches": [
+          "changeover",
+          "timer",
+          "relay-return"
+        ],
+        "check": "convertPower",
+        "kind": "Isolated check",
+        "note": "Continuity at rest. Open in the operated relay check.",
+        "requires": [
+          "cranking:1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-29",
+            "pdfPage": 297
+          }
+        ],
+        "points": [
+          {
+            "target": "changeover.studs",
+            "mark": "1+",
+            "label": "Converter relay"
+          },
+          {
+            "target": "changeover.studs",
+            "mark": "2+",
+            "label": "Converter relay"
+          }
+        ]
+      },
+      {
+        "id": "converter-series",
+        "name": "Series contact",
+        "branches": [
+          "changeover",
+          "timer",
+          "relay-return"
+        ],
+        "check": "convertPower",
+        "kind": "Isolated check",
+        "note": "Open at rest. Continuity in the operated relay check. These are isolated contact states, not switching instructions.",
+        "requires": [
+          "cranking:1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-29",
+            "pdfPage": 297
+          }
+        ],
+        "points": [
+          {
+            "target": "changeover.studs",
+            "mark": "1−",
+            "label": "Converter relay"
+          },
+          {
+            "target": "changeover.studs",
+            "mark": "2+",
+            "label": "Converter relay"
+          }
+        ]
+      },
+      {
+        "id": "hold-coil",
+        "name": "Hold warning winding",
+        "branches": [
+          "changeover",
+          "timer",
+          "relay-return"
+        ],
+        "check": "holdAlert",
+        "kind": "Isolated check",
+        "note": "1 and 3 identify the warning relay coil. A persistent hold indication requires investigation before further starting.",
+        "requires": [
+          "cranking:1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-30",
+            "pdfPage": 298
+          }
+        ],
+        "points": [
+          {
+            "target": "changeover.hold",
+            "mark": "1",
+            "label": "Hold warning coil"
+          },
+          {
+            "target": "changeover.hold",
+            "mark": "3",
+            "label": "Hold warning coil"
+          }
+        ]
+      },
+      {
+        "id": "hold-contact",
+        "name": "Hold warning contact",
+        "branches": [
+          "changeover",
+          "timer",
+          "relay-return"
+        ],
+        "check": "holdAlert",
+        "kind": "Isolated check",
+        "note": "2 and 4 have continuity in the operated relay check. Confirm the socket orientation independently.",
+        "requires": [
+          "cranking:1"
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-30",
+            "pdfPage": 298
+          }
+        ],
+        "points": [
+          {
+            "target": "changeover.hold",
+            "mark": "2",
+            "label": "Warning contact"
+          },
+          {
+            "target": "changeover.hold",
+            "mark": "4",
+            "label": "Warning contact"
+          }
+        ]
+      },
+      {
+        "id": "return",
+        "name": "Engine return",
+        "branches": [
+          "auto",
+          "manual",
+          "relay",
+          "changeover",
+          "timer",
+          "relay-return",
+          "lamp",
+          "sense",
+          "run",
+          "output"
+        ],
+        "check": "returnPath",
+        "kind": "Return",
+        "note": "Functional return only. Identify the actual engine connection and battery polarity. No ground code or bolt location established.",
+        "requires": [],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-5",
+            "pdfPage": 303
+          }
+        ],
+        "points": [
+          {
+            "target": "engine.block",
+            "mark": "Engine",
+            "label": "Return reference"
+          },
+          {
+            "target": "battery.ground",
+            "mark": "Cable",
+            "label": "Engine return"
+          },
+          {
+            "target": "battery.negative",
+            "mark": "−",
+            "label": "Negative clamp"
+          }
+        ]
+      },
+      {
+        "id": "body",
+        "name": "Body bond",
+        "branches": [
+          "auto",
+          "manual",
+          "relay",
+          "changeover",
+          "timer",
+          "relay-return",
+          "lamp",
+          "sense",
+          "run",
+          "output"
+        ],
+        "check": "returnPath",
+        "kind": "Return",
+        "note": "The body bond is distinct from the motor return. Check the fitted straps. This does not locate a lamp or timer earth.",
+        "requires": [],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "BE-2",
+            "pdfPage": 555
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "BE-11",
+            "pdfPage": 564
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-5",
+            "pdfPage": 303
+          }
+        ],
+        "points": [
+          {
+            "target": "earth.body",
+            "mark": "Body",
+            "label": "Body return"
+          },
+          {
+            "target": "battery.bond",
+            "mark": "Bond",
+            "label": "Body strap"
+          },
+          {
+            "target": "battery.ground",
+            "mark": "Cable",
+            "label": "Engine return"
+          }
+        ]
+      }
+    ]
   },
   "recordModel": {
     "version": "cruiser.record.1",
@@ -14956,6 +16321,10 @@
       {
         "relation": "Protected branch from",
         "target": "battery.positive"
+      },
+      {
+        "relation": "Sense branch via",
+        "target": "harness.reg"
       }
     ],
     "startControl.run": [
@@ -15008,6 +16377,10 @@
       {
         "relation": "Supplies",
         "target": "harness.lamp"
+      },
+      {
+        "relation": "Ignition branch via",
+        "target": "harness.reg"
       }
     ],
     "startControl.start": [
@@ -15104,6 +16477,14 @@
       {
         "relation": "Coordinated by",
         "target": "changeover.socket"
+      },
+      {
+        "relation": "Conventional leads at",
+        "target": "startControl.plug12"
+      },
+      {
+        "relation": "Changeover leads at",
+        "target": "startControl.plug24"
       }
     ],
     "startControl.manual": [
@@ -15156,6 +16537,10 @@
       {
         "relation": "Supplied via",
         "target": "distribution.main"
+      },
+      {
+        "relation": "Coil terminals for",
+        "target": "startControl.coil"
       }
     ],
     "startControl.plug24": [
@@ -15166,6 +16551,10 @@
       {
         "relation": "Fed via",
         "target": "changeover.stlink"
+      },
+      {
+        "relation": "Coil terminals for",
+        "target": "startControl.coil"
       }
     ],
     "changeover.stlink": [
@@ -15206,6 +16595,10 @@
       {
         "relation": "Supplies",
         "target": "changeover.stlink"
+      },
+      {
+        "relation": "Switched at",
+        "target": "changeover.studs"
       }
     ],
     "changeover.relay": [
@@ -15260,6 +16653,10 @@
       {
         "relation": "Terminate",
         "target": "changeover.cables"
+      },
+      {
+        "relation": "Battery connection via cables",
+        "target": "changeover.second"
       }
     ],
     "changeover.coil": [
@@ -15778,6 +17175,10 @@
       {
         "relation": "In series with",
         "target": "harness.lamp"
+      },
+      {
+        "relation": "Lamp branch via",
+        "target": "harness.reg"
       }
     ],
     "harness.glow": [
@@ -16310,6 +17711,18 @@
       {
         "relation": "Connects",
         "target": "alternator.lamp"
+      },
+      {
+        "relation": "L protected by",
+        "target": "distribution.chg"
+      },
+      {
+        "relation": "IG supplied by",
+        "target": "distribution.ign"
+      },
+      {
+        "relation": "S supplied by",
+        "target": "distribution.am1"
       }
     ],
     "harness.shell": [

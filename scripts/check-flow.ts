@@ -16,6 +16,7 @@ import { meterModel } from "../src/components/explorer/meterModels";
 import {
   diagrams,
   defaultDiagram,
+  terminalPaths,
 } from "../src/components/explorer/circuitData";
 import {
   channels,
@@ -942,3 +943,20 @@ assert.equal(
   sample(conventional, ["ST", "E"], "Ω", "Coil off", 1).value,
   "Continuity",
 );
+
+const switchedProfile = { engine:"0", cranking:"1", charging:"0", transmission:"1" };
+assert(terminalPaths(switchedProfile,"lamp").some((p) => p.id === "regulator"));
+assert(!terminalPaths({charging:"1"},"lamp").length);
+assert(!terminalPaths(switchedProfile,"manual").length);
+assert(!terminalPaths(switchedProfile,"relay").length);
+assert(!terminalPaths({cranking:"0"},"timer").length);
+assert(!terminalPaths({chassis:"2"},"auto").length);
+assert(terminalPaths(switchedProfile,"auto").some((p) => p.id === "coil-timer"));
+assert(!terminalPaths(switchedProfile,"auto").some((p) => p.id === "coil-earth"));
+assert(terminalPaths({cranking:"0"},"auto").some((p) => p.id === "coil-earth"));
+assert(terminalPaths({},"auto").every((p) => p.applicable.pending));
+assert.deepEqual(
+  terminalPaths(switchedProfile,"timer").find((p) => p.id === "converter-earth")?.points.map((p) => p.mark),
+  ["1−","E"],
+);
+console.log("PASS terminal paths, equipment conflicts and separate relay returns");

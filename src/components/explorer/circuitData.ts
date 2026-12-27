@@ -19,3 +19,16 @@ export function defaultDiagram(options: Branch[], target: string) {
     options[0]
   );
 }
+
+// A branch can be visible for reference with equipment still unknown.
+// Reject explicit conflicts at the branch, review and component levels.
+export function terminalPaths(profile: Profile, branch: string) {
+  const context = diagrams(profile).find((b) => b.id === branch);
+  if (!context) return [];
+  return graph.motion.terminalReview.flatMap((r) => {
+    if (!r.branches.includes(branch)) return [];
+    const applicable = restriction(profile, [...new Set([...context.requires, ...r.requires])]);
+    if (applicable.conflict || !r.points.every((p) => linkedEquipment(profile, p.target))) return [];
+    return [{ ...r, applicable }];
+  });
+}
