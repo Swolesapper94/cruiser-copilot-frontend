@@ -52,7 +52,7 @@ jobs:
       fail-fast: false
       matrix:
         project: [chromium, mobile, reduced-motion]
-        suite: [service, assemblies, training]
+        suite: [service, assemblies, training, pump]
     env:
       NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:4000
     steps:
@@ -63,6 +63,25 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/checkout@v4
+        with:
+          repository: Swolesapper94/cruiser-copilot-backend
+          ref: a3c18c57a619ddc451636a8d97354b1b563b8863
+          path: paired-api
+          persist-credentials: false
+      - name: Start the scripted API on this runner
+        env:
+          HOST: 127.0.0.1
+          PORT: 4000
+          NODE_ENV: test
+          DIAGNOSTIC_MODE: scripted
+        run: |
+          mv paired-api "$RUNNER_TEMP/paired-api"
+          cd "$RUNNER_TEMP/paired-api"
+          npm ci
+          ./node_modules/.bin/tsx src/server.ts > "$RUNNER_TEMP/api.log" 2>&1 < /dev/null &
+          curl -fsS --retry 12 --retry-delay 1 --retry-connrefused http://127.0.0.1:4000/health
+          curl -fsS http://127.0.0.1:4000/api/assemblies/1hd-t/injection-pump > /dev/null
       - run: npm ci
       - run: ./node_modules/.bin/playwright install --with-deps chromium
       - name: Service and circuit checks
@@ -71,6 +90,9 @@ jobs:
       - name: January records and assemblies
         if: matrix.suite == 'assemblies'
         run: npm run test:e2e -- --project=${{ matrix.project }} records.spec.ts injector.spec.ts driveline.spec.ts body.spec.ts
-      - name: January training and pump
+      - name: January training and practice
         if: matrix.suite == 'training'
-        run: npm run test:e2e -- --project=${{ matrix.project }} training.spec.ts practice.spec.ts garage-controls.spec.ts pump-evidence.spec.ts pump-internals.spec.ts feedback.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} training.spec.ts practice.spec.ts garage-controls.spec.ts
+      - name: January pump and engine feedback
+        if: matrix.suite == 'pump'
+        run: npm run test:e2e -- --project=${{ matrix.project }} pump-evidence.spec.ts pump-internals.spec.ts feedback.spec.ts
