@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from "react";
 import { readPrivateKit } from "../../components/records/privateKit";
 import type { TruckRecord } from "../../components/records/record";
+import { readEdition, type Edition } from "../../components/garage/catalogReview";
 import type { PumpReference } from "../../types/pump";
 
 // No private response, password or session credential goes into web storage.
@@ -13,6 +14,8 @@ type State = {
   history: string;
   until: number;
   sync: "saved" | "saving" | "failed" | "conflict";
+  preview?: boolean;
+  edition?: Edition;
   library?: Library;
   libraryError?: boolean;
   offline?: boolean;
@@ -100,6 +103,12 @@ async function loadLibrary(trucks: TruckRecord[]) {
       true,
     );
     set({ library, libraryError: false });
+    if (state.preview) {
+      const response = await fetch(endpoint + "/review", { ...base, signal: AbortSignal.timeout(60000) });
+      if (!response.ok) throw Error("Review unavailable");
+      const edition = await readEdition(await response.arrayBuffer(), record.id);
+      if (state.preview && state.library === library) set({ edition });
+    }
   } catch {
     set({ libraryError: true });
   } finally {
@@ -138,6 +147,7 @@ async function refresh() {
     ) {
       set({
         phase: "signed",
+        preview: data.preview === true,
         until: data.until,
         version: data.version,
         offline: false,
@@ -163,7 +173,7 @@ export async function usingAccount() {
   if (state.phase === "loading" || state.phase === "error")
     await refreshAccount();
   if (state.phase === "error") throw Error("Could not verify sign-in.");
-  return state.phase === "signed";
+  return state.phase === "signed" && !state.preview;
 }
 async function flush() {
   if (state.sync === "saving" || state.phase !== "signed") return;
@@ -199,6 +209,7 @@ export function retrySave() {
   if (state.sync === "failed") void flush();
 }
 export function saveFleet(fleet: string, previous: string) {
+  if (state.preview) throw Error("Read-only preview. No vehicle records were saved.");
   if (
     state.phase !== "signed" ||
     state.fleet !== previous ||

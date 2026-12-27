@@ -187,6 +187,32 @@ export function Owner() {
       wait(false);
     }
   }
+  if (account.preview) return <>
+    <button className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-practical px-3 text-sm text-practical"
+      onClick={() => panel.current?.showModal()}><ShieldCheck size={16}/>Private preview</button>
+    <dialog ref={panel} className="m-auto max-h-[90dvh] w-[min(94vw,500px)] overflow-auto rounded-xl bg-[#14201f] p-5 text-shop-text">
+      <div className="mb-4 flex items-center justify-between gap-2"><strong>Private development garage</strong>
+        <button aria-label="Close preview guide" className="min-h-11 min-w-11" onClick={() => panel.current?.close()}><X/></button>
+      </div>
+      <p className="mb-4 text-sm">Read-only snapshot. New practice cases are temporary. Changes to this plan stay in this tab.</p>
+      <p role="status" className="mb-4 text-sm">{account.libraryError ? "Evidence unavailable. Reload to retry." :
+        account.edition ? "January atlas, photo library and fuel evidence loaded" : "Opening verified evidence…"}</p>
+      <div className="mb-4 grid gap-2">
+        {[
+          ["Holder and filter service", "/?assembly=injectors&component=holder"],
+          ["Injector clamp and ontology", "/?assembly=injectors&component=bolt"],
+          ["Blind engine diagnosis", "/?assembly=bottom&trace=running&workspace=1&practice=1"],
+          ["Running injection pump", "/?assembly=pump&component=timer&view=running&workspace=1"],
+          ["Radiator and intercooler", "/?assembly=radiator&component=core"],
+        ].map(([title,path]) => <a className="panel-raised rounded-lg p-3 text-practical" key={path} href={path}>{title}</a>)}
+      </div>
+      <Manuals/>
+      <div className="mt-3 flex flex-wrap gap-4 text-sm text-practical">
+        <a href="/api/garage/files/illustrated-parts" target="_blank" rel="noreferrer">Illustrated parts</a>
+        <a href="/api/garage/files/transmission" target="_blank" rel="noreferrer">Transmission manual</a>
+      </div>
+    </dialog>
+  </>;
   const problem = account.sync === "failed" || account.sync === "conflict";
   return (
     <>

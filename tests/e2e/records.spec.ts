@@ -84,6 +84,7 @@ test("separates factory, shipped and fitted identifiers across vehicles and relo
   await expect(dialog.getByText(/Vehicle history · 0/)).toBeVisible();
   await dialog.getByRole("button", { name: "Close vehicle records" }).click();
   await page.reload();
+  await expect(page.getByRole("button", { name: "Open vehicle records" })).toBeEnabled({ timeout: 30000 });
   await expect(page.getByText(/Fuel diagnosis requires a 1HD-T/)).toBeVisible();
   await expect(page.getByRole("button", { name: /Diagnose HDJ/ })).toHaveCount(
     0,
@@ -211,6 +212,7 @@ test("links private photo pins to components without persisting images or assert
     "data:image/jpeg",
   );
   await page.reload();
+  await expect(page.getByRole("button", { name: "Open vehicle records" })).toBeEnabled({ timeout: 30000 });
   await expect(button("Link photos")).toBeVisible();
 });
 
@@ -303,6 +305,7 @@ test("opens a private kit locally and restores photos without duplicating histor
   await expect(page.getByText(/1 fuel records/)).toBeVisible();
   await page.keyboard.press("Escape");
   await page.reload();
+  await expect(page.getByRole("button", { name: "Open vehicle records" })).toBeEnabled({ timeout: 30000 });
   await expect(button("Link photos")).toBeVisible();
   const saved = await page.evaluate(() => JSON.stringify(localStorage));
   expect(saved).not.toContain("data:image/jpeg");

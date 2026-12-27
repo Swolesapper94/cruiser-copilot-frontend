@@ -27,7 +27,11 @@ test("the public fuel tour selects a physical line and opens its ontology", asyn
   }
   await expect(pause).toBeEnabled({ timeout: 60000 });
   const slider = pane.getByRole("slider");
-  await expect.poll(() => slider.inputValue()).not.toBe("0");
+  // The trace advances on its second animation frame. A loaded WebGL
+  // model can still be compiling shaders when the controls become active.
+  await expect.poll(async () => Number(await slider.inputValue()), {
+    timeout: 30000,
+  }).toBeGreaterThan(0);
   await pause.click();
   for (const [i, n] of [1, 4, 2, 6, 3, 5].entries()) {
     await slider.fill(String((542 + i * 124) / 100));

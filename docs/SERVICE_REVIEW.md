@@ -12,6 +12,15 @@ Open the map at `/?assembly=injectors&component=holder` and choose **Review serv
 4. Add pump replacement. Six nozzle ends now have two referring tasks. The other six ends are at the pump. A single opening is a planning assumption that needs confirmation. An original pump inspection cannot satisfy the post-install timing check.
 5. Add radiator replacement and the intercooler proposal. Review the evidence holds. Neither operation generates unverified hardware. An intake part is a context link for a proposed installation.
 
+## Review sourcing in Parts
+
+1. In the private development preview, open **Private preview** to check the evidence status or switch to the pump, diagnosis or original manuals. The injector link opens the map. Choose **Review service work → C2 → Fuel filter → Parts**. Under **Demand by position**, open a row for its references and originating step. **Earlier purchases** appears for relevant dated history. Check different part numbers against the manufacturer's application and revision documentation. A purchase cannot establish an installation, a supersession or current stock.
+2. Under **Scope**, add **C5**. With the same switch setting, holder count changes to two. The common return still has twelve positions. Deselect C5 for the original scope. Compare **All holders** and **Clear plan**. Clearing the plan or reloading discards the private draft. Each vehicle has a separate context.
+3. **Parts → What needs checking** explains the unresolved positions. **Try seal example** opens an isolated fictional exercise. Compare a kit with four seals against loose packs. The exercise never prices any truck part.
+4. For a real comparison, set the pricing date independently of the 1992 application. **Add fitment** requires a documented range, precise component, position, equipment, manufacturer revision, source and inspection reference. Use the multiple-position box only when the evidence covers every listed position. **Load evidence** replaces the draft with a validated private JSON packet. Use it for scoped alternatives, supersession links and itemized kit contents. The paired backend documents the format in `docs/PARTS_SOURCING.md`. No files are uploaded.
+5. Select one supported replacement per position and the number of documented kits. **Add offer** records a dated supplier observation. Select the desired listing explicitly under **Net quantities and supplier comparison**. Price and minimum refer to packs. Available quantity refers to individual units. Enter known freight, taxes and fees for each shipment, including zero only if documented. Mixed currencies, missing amounts or unresolved replacement decisions prevent a full landed total. Check availability and lead time separately.
+6. Use **Clear sourcing** before another comparison. Inputs stay in the browser tab. The draft cannot place an order, authorize a repair, change a calibration or write to vehicle history.
+
 ## Scope of technical evidence
 
 - **Holder** — RM172E FU-16, FU-17 and FU-26 cover access and replacement. The internal retaining-nut job remains outside scope. Review actual holder revision and set contents at each position.
@@ -57,8 +66,8 @@ Open **Wiring diagrams → Terminals & checks** on the alternator or starter. Ch
 
 ## Acceptance
 
-Run [January acceptance](JANUARY_ACCEPTANCE.md) and the backend tests. The public **Service review** workflow compares all three exports with the pinned backend revision and exercises Chromium, mobile and reduced motion against a local server. Advance the pin alongside a reviewed backend export. Keep owner kits, personal records, photos, manuals, raw atlas and benchmark outside Git and hosted runners.
+Run [January acceptance](JANUARY_ACCEPTANCE.md) and the backend tests. The public **Service review** workflow compares all four exports with the pinned backend revision and exercises Chromium, mobile and reduced motion against a local server. Advance the pin alongside a reviewed backend export. Keep owner kits, personal records, photos, manuals, raw atlas and benchmark outside Git and hosted runners.
 
 Public tests cover cross-date conflicts and explicit supersession, side-specific mount comparison across the January overlap, independent cylinder history, quantity agreement with the holder job, filter options, closed service gates and shared work. An installed match never selects a unique factory mount at an overlap. An installed discrepancy never rewrites factory history. A report can create a conflict without verifying an installation.
 
-The model does not calculate pricing, labor or performance. Physical inspection, documented fitment and private acceptance remain independent of public CI.
+The parts draft excludes labor, sales policy and performance estimates. Physical inspection, documented fitment and private acceptance remain independent of public CI.

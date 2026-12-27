@@ -8,6 +8,13 @@ on:
       - scripts/check-private.ts
       - scripts/evidence.ts
       - tests/e2e/service-plan.spec.ts
+      - tests/e2e/sourcing.spec.ts
+      - tests/e2e/records.spec.ts
+      - src/components/explorer/servicePlan.ts
+      - src/components/explorer/sourcing.ts
+      - src/components/garage/Sourcing.tsx
+      - src/components/garage/sourcing.module.css
+      - src/components/garage/serviceReview.ts
       - tests/e2e/electrical.spec.ts
       - tests/e2e/training.spec.ts
       - tests/e2e/practice.spec.ts
@@ -33,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: e5e81b1202bee016f1dff605a795e04bdae56319
+          ref: 2a161bc21ba7458478ed84c639ae2ae0625b400b
           path: companion
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -41,13 +48,13 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: companion/package-lock.json
-      - name: Compare all three explorer exports
+      - name: Compare all four explorer exports
         working-directory: companion
         run: |
           npm ci
           mkdir -p ../exported
           ./node_modules/.bin/tsx src/scripts/export-explorer.ts ../exported
-          for f in vehicle.json fuel.json servicePlan.ts; do
+          for f in vehicle.json fuel.json servicePlan.ts sourcing.ts; do
             cmp "../exported/$f" "../src/components/explorer/$f"
           done
   browser:
@@ -73,7 +80,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: e5e81b1202bee016f1dff605a795e04bdae56319
+          ref: 2a161bc21ba7458478ed84c639ae2ae0625b400b
           path: paired-api
           persist-credentials: false
       - name: Start the scripted API on this runner
@@ -98,7 +105,7 @@ jobs:
           grep -Fx "Run through npm on a private workstation." "$RUNNER_TEMP/guard.log"
       - name: Service and circuit checks
         if: matrix.suite == 'service'
-        run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts electrical.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts sourcing.spec.ts electrical.spec.ts
       - name: January records and assemblies
         if: matrix.suite == 'assemblies'
         run: npm run test:e2e -- --project=${{ matrix.project }} records.spec.ts injector.spec.ts driveline.spec.ts body.spec.ts

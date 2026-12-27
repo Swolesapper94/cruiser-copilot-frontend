@@ -1,15 +1,18 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, ClipboardList, X } from "lucide-react";
 import { destination } from "../explorer/graph";
 import { checks, linkedEquipment, type FuelBook, type Profile } from "../explorer/fuelBook";
 import { serviceOperations, type ServiceInput, type ServiceChoice } from "../explorer/servicePlan";
 import type { TruckRecord } from "../records/record";
 import { reviewScope, serviceSheet } from "./serviceReview";
+import { Sourcing } from "./Sourcing";
+import { useAccount } from "../../lib/client/account";
+import { baseline } from "./fitmentReview";
 import { holderJob } from "./holderJob";
 import { cylinders, nozzleSheet } from "./injectorReview";
-import type { Sheet } from "./catalogReview";
+import { reconcile, type Sheet, type Edition } from "./catalogReview";
 import type { PickSite } from "./fuelSites";
 import s from "./catalog.module.css";
 
@@ -71,6 +74,7 @@ type Props = Context & {
   link: (id: string) => ReactNode;
   candidate?: string;
   sheets?: Sheet[];
+  edition?: Edition;
   go?: (site: PickSite) => void;
   openSheet?: (id: string) => void;
   modified?: boolean;
@@ -78,7 +82,7 @@ type Props = Context & {
 };
 
 export function ServiceReview({ profile, truck, book, cloud, selection, set,
-  candidate, sheets, go, openSheet, modified, link, inspection }: Props) {
+  candidate, sheets, edition, go, openSheet, modified, link, inspection }: Props) {
   const input: ServiceInput = {
     ...selection,
     head: modified ? "modified" : (selection.head ??
@@ -86,7 +90,11 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
     acsd: selection.acsd ?? (profile.acsd === "0" ? "yes" : profile.acsd === "1" ? "no" : "unknown"),
   };
   const update = (part: ServiceInput) => set({...selection,...part});
-  const {plan, positions, groups, mismatch, filterLines} = reviewScope(input, profile, truck ?? undefined, candidate);
+  const owner = useAccount();
+  const pack = edition ?? (owner.preview && truck && cloud && owner.library?.photos.vehicle === truck.id ? owner.edition : undefined);
+  const base = truck && pack ? baseline(pack,truck,profile) : undefined;
+  const reviewed = useMemo(() => sheets ?? (pack && reconcile(pack)), [sheets,pack]);
+  const {plan, positions, groups, mismatch, filterLines, sourcing, purchases} = reviewScope(input, profile, truck ?? undefined, base ? base.holder : candidate, reviewed);
   const {selected, tasks, slots, holds} = plan;
   const [view, tab] = useState("Scope");
   const [step, pick] = useState("");
@@ -94,7 +102,7 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
   const overlap = slots.filter((r) => r.owners.length > 1);
   const count = (target: string) => slots.filter((r) => r.target === target).length;
   const taskTitle = (id: string) => tasks.find((t) => t.id === id)?.title;
-  const group = sheets?.find((d) => d.id === nozzleSheet);
+  const group = reviewed?.find((d) => d.id === nozzleSheet);
   const evidence = selected.length && group && truck && !mismatch
     ? holderJob(group, truck, selected[0], false, candidate, book).evidence.filter((j) => j.inScope)
     : [];
@@ -184,7 +192,28 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
         <button onClick={() => { set({}); pick(""); }}>Clear plan</button>
       </div>
     </section>}
+    {!!tasks.length && <div hidden={view!=="Parts"}>
+      <Sourcing key={JSON.stringify([truck?.id,cloud])} plan={plan} context={sourcing} show={show} />
+    </div>}
     {view==="Parts" && <>
+      {!!purchases.length && <section className={s.card}>
+        <h3>Earlier purchases</h3>
+        <small>Part history only. The sites below describe this visit. Previous purchases establish neither installation nor stock.</small>
+        {purchases.map(row => <details key={row.ref}>
+          <summary>{row.title} · {row.history.length} supplier {row.history.length===1?"record":"records"}</summary>
+          <p>{row.places.join(", ")} · {row.ref}</p>
+          <small>January candidate · {row.number ?? "Unresolved"}</small>
+          {row.history.map(({entry,matches})=><div key={entry.id} className={s.line}>
+            <strong>{entry.date} · {entry.kind} · {entry.part}</strong>
+            <p>{entry.title} · {entry.source}</p>
+            {matches!==undefined && <p className={matches ? undefined : s.warn}>
+              {matches ? "Number matches the catalog candidate. Verify actual equipment." :
+                "Different number. Check the installed equipment and a directional manufacturer supersession."}
+            </p>}
+            <div className={s.bar}>{entry.links?.map(l=><a key={l.url} href={l.url} target="_blank" rel="noreferrer">{l.label}</a>)}</div>
+          </div>)}
+        </details>)}
+      </section>}
       <section className={s.card}>
         <h3>Parts and interfaces</h3>
         <p>Counts show what the job touches. Verify kit contents and each renewal decision.</p>
@@ -255,6 +284,8 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
         {inspection && <button onClick={()=>inspection("A3")}>Holder inspection · A3</button>}
       </div>}
       {evidence.map((j) => <p key={j.key}>{j.title} · {j.locator} · {j.located ? "Reference located" : "Value withheld"} · locked</p>)}
+      {inspection && input.filter && <button onClick={()=>inspection("A4")}>Filter inspection · A4</button>}
+      {inspection && input.radiator && <button onClick={()=>inspection("B4")}>Cooling inspection · B4</button>}
       {filterLines.map((l)=><details key={l.site.code+"-"+l.site.box}><summary>{l.label} · {l.site.code}</summary>
         <p>{l.review}</p>{drawing(l.site)}
       </details>)}

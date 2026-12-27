@@ -50,6 +50,7 @@ import { holderJob, station } from "./holderJob";
 import type { FuelBook } from "../explorer/fuelBook";
 import { serviceDrawings, type ServiceInput } from "../explorer/servicePlan";
 import { ServiceReview } from "./ServicePlanner";
+import { useAccount } from "../../lib/client/account";
 import { LocationEvidence } from "./LocationEvidence";
 import css from "./reference.module.css";
 import s from "./catalog.module.css";
@@ -71,10 +72,13 @@ export function CatalogDesk(props: Props) {
 }
 function Shelf(props: Props) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [pack, load] = useState<Edition>(),
+  const [opened, load] = useState<Edition | null>(),
     [error, fail] = useState(false);
   const [away, leave] = useState(false);
   const truck = props.garage.record!;
+  const owner = useAccount();
+  const pack = opened === undefined && props.garage.cloud && owner.preview &&
+    owner.library?.photos.vehicle === truck.id ? owner.edition : opened;
   return (
     <>
       <button
@@ -159,7 +163,7 @@ function Shelf(props: Props) {
               ref.current?.close();
             }}
             unload={() => {
-              load(undefined);
+              load(null);
               ref.current?.close();
             }}
           />
@@ -1090,7 +1094,7 @@ function Review({
           </div>
         )}
         {panel === "Service plan" && plan && (
-          <ServiceReview profile={comparisonProfile} truck={truck} cloud={garage.cloud} book={book}
+          <ServiceReview edition={pack} profile={comparisonProfile} truck={truck} cloud={garage.cloud} book={book}
             selection={plan} set={setPlan} sheets={sheets} go={go} openSheet={jump} link={link} inspection={inspect}
             modified={modified} candidate={build.holder} />
         )}

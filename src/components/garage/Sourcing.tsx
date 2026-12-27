@@ -1,0 +1,739 @@
+"use client";
+import { useState, type FormEvent } from "react";
+import {
+  PackageCheck,
+  ShieldCheck,
+  Calculator,
+  FileUp,
+  Plus,
+} from "lucide-react";
+import {
+  currencyCodes,
+  emptyPacket,
+  minor,
+  normalizeNumber,
+  packetSchema,
+  sealExercise,
+  sourceVisit,
+  units,
+  type Context,
+  type Draft,
+  type Offer,
+  type Packet,
+  type Part,
+  type Selection,
+} from "../explorer/sourcing";
+import type { ServiceReview } from "../explorer/servicePlan";
+import s from "./catalog.module.css";
+import styles from "./sourcing.module.css";
+
+const format = (amount: number | null, currency: Offer["currency"]) =>
+  amount === null
+    ? "Unknown"
+    : new Intl.NumberFormat("en-US", { style: "currency", currency }).format(
+        amount / 10 ** units(currency),
+      );
+const name = (p: Part) => p.brand + " · " + p.number + " · rev " + p.revision;
+const today = () => new Date().toISOString().slice(0, 10);
+type Row = Draft["sites"][number];
+type Apply = (next: Packet) => void;
+const nextId = () => crypto.randomUUID();
+const field = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const integer = (f: FormData, k: string) =>
+  field(f, k) === "" ? null : Number(field(f, k));
+function Entry({
+  mode,
+  data,
+  rows,
+  apply,
+}: {
+  mode: "part" | "offer";
+  data: Packet;
+  rows: Row[];
+  apply: Apply;
+}) {
+  const [error, fail] = useState("");
+  const [site, pick] = useState("");
+  const selected = rows.find((r) => r.id === site);
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const get = (k: string) => field(f, k);
+    try {
+      const id = nextId();
+      if (mode === "part") {
+        if (!selected || selected.equipment === "unknown") throw Error();
+        const p = {
+          id,
+          number: get("number"),
+          brand: get("brand"),
+          revision: get("revision"),
+          source: get("source"),
+        };
+        const found = data.parts.find(
+          (item) =>
+            normalizeNumber(p.number) === normalizeNumber(item.number) &&
+            p.brand.toUpperCase() === item.brand.toUpperCase() &&
+            p.revision.toUpperCase() === item.revision.toUpperCase(),
+        );
+        const places = get("together")
+          ? rows
+              .filter(
+                (r) =>
+                  r.slot.target === selected.slot.target &&
+                  r.slot.rule === selected.slot.rule &&
+                  r.slot.title === selected.slot.title,
+              )
+              .map((r) => r.slot.place)
+          : [selected.slot.place];
+        const entry = {
+          part: found?.id ?? id,
+          model: "HDJ81V-RNPEX",
+          market: "JP",
+          engine: "1HD-T",
+          catalog: "791140",
+          transmission: "automatic",
+          from: get("from"),
+          to: get("to"),
+          equipment: selected.equipment,
+          target: selected.slot.target,
+          places,
+          source: p.source,
+          authority: get("authority"),
+          inspection: get("inspection"),
+          links: [],
+        };
+        apply(
+          packetSchema.parse({
+            ...data,
+            parts: found ? data.parts : [...data.parts, p],
+            applications: [...data.applications, entry],
+          }),
+        );
+      } else {
+        const currency = get("currency") as Offer["currency"];
+        const offer = {
+          id,
+          currency,
+          part: get("part"),
+          supplier: get("supplier"),
+          sku: get("sku"),
+          source: get("source"),
+          observed: get("observed"),
+          validThrough: get("validThrough") || null,
+          stock: get("stock"),
+          leadDays: integer(f, "leadDays"),
+          available: integer(f, "available"),
+          pack: integer(f, "pack"),
+          minimumPacks: integer(f, "minimumPacks"),
+          unitMinor: minor(get("price"), currency),
+          freight: minor(get("freight"), currency),
+          tax: minor(get("tax"), currency),
+          fees: minor(get("fees"), currency),
+          shipment: get("shipment"),
+        };
+        apply(packetSchema.parse({ ...data, offers: [...data.offers, offer] }));
+      }
+    } catch {
+      fail(
+        "Check the site, required fields, date range and exact currency precision. No draft data changed.",
+      );
+    }
+  }
+  function input(title: string, key: string, kind = "text", required = true) {
+    return (
+      <label key={key}>
+        {title}
+        <input
+          name={key}
+          required={required}
+          maxLength={180}
+          type={kind === "money" ? "text" : kind}
+          inputMode={kind === "money" ? "decimal" : undefined}
+          min={kind === "number" ? (required ? 1 : 0) : undefined}
+          placeholder={required ? undefined : "Unknown"}
+        />
+      </label>
+    );
+  }
+  return (
+    <form className={styles.editor} onSubmit={submit} autoComplete="off">
+      <h4>
+        {mode === "part" ? "Document exact application" : "Record an offer"}
+      </h4>
+      {mode === "part" ? (
+        <>
+          <p>
+            January 1992 · HDJ81V-RNPEX · JP · automatic · 1HD-T · 791140. Use a
+            verified application and an inspection reference. This comparison
+            cannot update installed hardware.
+          </p>
+          <label>
+            Replacement site
+            <select
+              required
+              value={site}
+              onChange={(e) => pick(e.target.value)}
+            >
+              <option value="">Select a position</option>
+              {rows.map((r) => (
+                <option
+                  key={r.id}
+                  value={r.id}
+                  disabled={r.equipment === "unknown"}
+                >
+                  {r.slot.title} · {r.slot.place} · {r.equipment}
+                </option>
+              ))}
+            </select>
+          </label>
+          {rows.some((r) => r.equipment === "unknown") && (
+            <small>
+              Resolve equipment under Scope before documenting that site.
+            </small>
+          )}
+          {selected && (
+            <label className={styles.check}>
+              <input name="together" type="checkbox" key={selected.id} />
+              Evidence covers every listed {selected.slot.title.toLowerCase()}{" "}
+              position
+            </label>
+          )}
+          <div className={s.grid}>
+            {input("Manufacturer", "brand")}
+            {input("Original part number", "number")}
+            {input("Part revision", "revision")}
+            <label>
+              Evidence type
+              <select name="authority">
+                <option value="manufacturer">Manufacturer</option>
+                <option value="catalog">Verified catalog</option>
+              </select>
+            </label>
+            {input("Applicable from", "from", "month")}
+            {input("Through month", "to", "month")}
+            {input("Document and locator", "source")}
+            {input("Equipment inspection reference", "inspection")}
+          </div>
+        </>
+      ) : (
+        <>
+          <p>
+            Enter the price for one sale pack. Minimums use packs. Available
+            stock uses individual units. Blank amounts remain unknown.
+          </p>
+          <label>
+            Matched part
+            <select required name="part" defaultValue="">
+              <option value="">Select a part</option>
+              {data.parts.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {name(p)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className={s.grid}>
+            {input("Supplier", "supplier")}
+            {input("SKU", "sku")}
+            {input("Listing or quote reference", "source")}
+            {input("Observed", "observed", "date")}
+            {input("Valid through", "validThrough", "date", false)}
+            <label>
+              Currency
+              <select name="currency">
+                {currencyCodes.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+            {input("Price per pack", "price", "money", false)}
+            {input("Units per pack", "pack", "number")}
+            {input("Minimum packs", "minimumPacks", "number")}
+            <label>
+              Stock state
+              <select name="stock">
+                <option value="unknown">Unknown</option>
+                <option value="available">Available</option>
+                <option value="backordered">Backordered</option>
+                <option value="unavailable">Unavailable</option>
+              </select>
+            </label>
+            {input("Available units", "available", "number", false)}
+            {input("Lead time in days", "leadDays", "number", false)}
+          </div>
+          <h4>One shipment</h4>
+          <small>
+            Repeat the same shipment totals on each applicable offer. Enter zero
+            only when confirmed.
+          </small>
+          <div className={s.grid}>
+            {input("Shipment reference", "shipment")}
+            {input("Freight", "freight", "money", false)}
+            {input("Tax", "tax", "money", false)}
+            {input("Fees", "fees", "money", false)}
+          </div>
+        </>
+      )}
+      {error && <p role="alert">{error}</p>}
+      <button type="submit" className={s.primary}>
+        {mode === "part" ? "Apply evidence" : "Save offer in draft"}
+      </button>
+    </form>
+  );
+}
+function Example() {
+  const [count, change] = useState(1);
+  const { draft, comparison } = sealExercise(count);
+  const seals = draft.lines.find((l) => !l.bundle)!;
+  const q = seals.selected!;
+  return (
+    <div className={styles.example}>
+      <strong>Fictional exercise · return seals only</strong>
+      <small>
+        Independent of your truck and supplier records. Stock and lead time are
+        unknown.
+      </small>
+      <label>
+        Example kit
+        <select value={count} onChange={(e) => change(Number(e.target.value))}>
+          <option value="1">One kit · 4 seals · $33</option>
+          <option value="0">No kit</option>
+        </select>
+      </label>
+      <p>
+        {seals.required} required − {seals.covered} included = {seals.loose}{" "}
+        loose
+      </p>
+      <p>
+        {q.packs} packs × 3 supply {q.supplied} · {q.spare} spare
+      </p>
+      <p>
+        {count} × $33 + {q.packs} × $9 + $6 freight · $0 tax · $0 fees
+      </p>
+      {draft.landed && comparison && (
+        <>
+          <strong>
+            Example landed cost · {format(draft.landed.amount, "USD")}
+          </strong>
+          <small>
+            At a fictional $88 sale · {format(comparison.profit, "USD")} gross
+            profit · {comparison.marginBps! / 100}% margin ·{" "}
+            {comparison.markupBps! / 100}% markup
+          </small>
+        </>
+      )}
+    </div>
+  );
+}
+export function Sourcing({
+  plan,
+  context,
+  show,
+}: {
+  plan: ServiceReview;
+  context: Context;
+  show: (id: string) => void;
+}) {
+  const [data, store] = useState<Packet>(emptyPacket);
+  const [selection, set] = useState<Selection>(() => ({ date: today() }));
+  const [example, toggle] = useState(false);
+  const [edit, open] = useState<"part" | "offer">();
+  const [message, say] = useState("");
+  const draft = sourceVisit(plan, data, selection, context);
+  const rows = draft.sites.filter((r) => r.kind === "required");
+  const part = (id: string) => data.parts.find((p) => p.id === id)!;
+  const known = rows.filter((r) => r.fit.selected).length;
+  function apply(packet: Packet, replace = false) {
+    store(packet);
+    open(undefined);
+    if (replace) set({ date: selection.date });
+    say(
+      packet.parts.length
+        ? "Draft updated. Review supplier choices."
+        : "Private sourcing draft cleared.",
+    );
+  }
+  const groups = new Map<string, Row[]>();
+  for (const r of draft.sites) {
+    const id = r.slot.title + " · " + r.kind;
+    const group = groups.get(id) ?? [];
+    group.push(r);
+    groups.set(id, group);
+  }
+  return (
+    <section className={s.card + " " + styles.wrap} aria-label="Parts sourcing">
+      <div className={styles.top}>
+        <h3>
+          <PackageCheck size={19} /> Parts sourcing
+        </h3>
+        <span>Private draft</span>
+      </div>
+      <div className={styles.stats}>
+        <div>
+          <strong>
+            {known} / {rows.length}
+          </strong>
+          <small>Matched sites</small>
+        </div>
+        <div>
+          <strong>{draft.lines.filter((l) => l.selected).length}</strong>
+          <small>Selected offers</small>
+        </div>
+        <div>
+          <strong>
+            {draft.landed
+              ? format(draft.landed.amount, draft.landed.currency)
+              : "On hold"}
+          </strong>
+          <small>Landed cost</small>
+        </div>
+      </div>
+      <small>
+        Service and ordering locked. Private inputs stay in memory for this
+        plan. Reloading the page or clearing the plan discards them.
+      </small>
+      <div className={styles.toolbar}>
+        <label>
+          Pricing date
+          <input
+            type="date"
+            value={selection.date}
+            onChange={(e) => {
+              if (e.target.value && e.target.value.length === 10)
+                set({ ...selection, date: e.target.value });
+            }}
+          />
+        </label>
+        <button aria-pressed={example} onClick={() => toggle(!example)}>
+          <Calculator size={17} />
+          {example ? "Hide example" : "Try seal example"}
+        </button>
+      </div>
+      {example && <Example />}
+      {draft.reasons.length > 0 && (
+        <details className={styles.block}>
+          <summary>What needs checking · {draft.reasons.length}</summary>
+          {draft.reasons.map((reason) => (
+            <p key={reason}>{reason}</p>
+          ))}
+        </details>
+      )}
+      <div className={s.bar}>
+        <button
+          aria-pressed={edit === "part"}
+          disabled={!rows.length}
+          onClick={() => open(edit === "part" ? undefined : "part")}
+        >
+          <ShieldCheck size={16} />
+          Add fitment
+        </button>
+        <button
+          aria-pressed={edit === "offer"}
+          disabled={!data.parts.length}
+          onClick={() => open(edit === "offer" ? undefined : "offer")}
+        >
+          <Plus size={16} />
+          Add offer
+        </button>
+        <label className={styles.import}>
+          <FileUp size={16} />
+          Load evidence
+          <input
+            type="file"
+            aria-label="Sourcing packet"
+            accept=".json,application/json"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              try {
+                if (file.size > 1_000_000) throw Error();
+                const raw = JSON.parse(await file.text());
+                if (
+                  raw.parts?.some(
+                    (p: Part) =>
+                      p.brand === "Training" && p.number.startsWith("EXAMPLE-"),
+                  )
+                )
+                  throw Error();
+                apply(packetSchema.parse(raw), true);
+              } catch {
+                say(
+                  "Invalid sourcing packet. Current draft retained. Check references, units and revisions.",
+                );
+              }
+            }}
+          />
+        </label>
+        {data.parts.length > 0 && (
+          <button onClick={() => apply(emptyPacket(), true)}>
+            Clear sourcing
+          </button>
+        )}
+      </div>
+      <small>
+        Load a reviewed cruiser.sourcing.1 JSON file to replace this draft,
+        including kit lists and replacement links.
+      </small>
+      {message && <small role="status">{message}</small>}
+      {edit && (
+        <Entry key={edit} mode={edit} rows={rows} data={data} apply={apply} />
+      )}
+      {data.kits.length > 0 && (
+        <>
+          <h4>Kit contents</h4>
+          {data.kits.map((k) => {
+            const enabled = k.contents.some((c) =>
+              rows.some((r) => r.fit.selected === c.part),
+            );
+            const result = draft.kitResults.find((r) => r.part === k.part);
+            return (
+              <div key={k.part} className={s.line}>
+                <label>
+                  {name(part(k.part))} · kit count
+                  <input
+                    type="number"
+                    min="0"
+                    max="10000"
+                    disabled={!enabled || k.authority === "supplier"}
+                    value={selection.kits?.[k.part] ?? 0}
+                    onChange={(e) => {
+                      const n = Number(e.target.value);
+                      if (Number.isInteger(n) && n >= 0 && n <= 10000)
+                        set({
+                          ...selection,
+                          kits: { ...selection.kits, [k.part]: n },
+                        });
+                    }}
+                  />
+                </label>
+                <small>
+                  {k.authority} · {k.source} ·{" "}
+                  {k.contents
+                    .map((c) => c.quantity + " × " + name(part(c.part)))
+                    .join(" · ")}
+                </small>
+                {k.authority === "supplier" && (
+                  <p>Verify the manufacturer’s itemized contents.</p>
+                )}
+                {!enabled && (
+                  <small>No matching resolved site in this visit.</small>
+                )}
+                {result && (
+                  <small>
+                    {result.hold ??
+                      result.allocations.length + " positions covered"}{" "}
+                    {result.extras.map(
+                      (c) =>
+                        " · " + c.quantity + " unused " + part(c.part).number,
+                    )}
+                  </small>
+                )}
+              </div>
+            );
+          })}
+        </>
+      )}
+      {draft.lines.length > 0 && (
+        <h4>Net quantities and supplier comparison</h4>
+      )}
+      {draft.lines.map((l) => {
+        const id = l.part.id;
+        return (
+          <div className={styles.purchase} key={id}>
+            <strong>{name(l.part)}</strong>
+            <small>
+              {l.part.normalized} · {l.part.source}
+            </small>
+            <p>
+              {l.required} required · {l.covered} included · {l.loose}{" "}
+              {l.bundle ? "kits needed" : "loose needed"}
+            </p>
+            <details>
+              <summary>Positions · {l.origins.length}</summary>
+              {l.origins.map((key) => {
+                const site = draft.sites.find((s) => s.id === key)!;
+                return (
+                  <div key={key} className={s.line}>
+                    <strong>
+                      {site.slot.title} · {site.slot.place}
+                    </strong>
+                    <small>{site.slot.refs.join(" · ")}</small>
+                    <p>
+                      {site.coveredBy
+                        ? "Covered by " + name(part(site.coveredBy))
+                        : "Loose part"}
+                    </p>
+                    <div className={s.bar}>
+                      {site.slot.owners.map((step) => (
+                        <button key={step} onClick={() => show(step)}>
+                          Step · {plan.tasks.find((t) => t.id === step)?.title}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </details>
+            {l.loose > 0 && l.candidates.length > 0 && (
+              <label>
+                Selected offer for {l.part.number}
+                <select
+                  value={selection.offers?.[id] ?? ""}
+                  onChange={(e) =>
+                    set({
+                      ...selection,
+                      offers: { ...selection.offers, [id]: e.target.value },
+                    })
+                  }
+                >
+                  <option value="">Choose an offer</option>
+                  {l.candidates.map((q) => (
+                    <option key={q.offer.id} value={q.offer.id}>
+                      {q.offer.supplier} · {q.offer.sku} ·{" "}
+                      {format(q.offer.unitMinor, q.offer.currency)} ·{" "}
+                      {q.offer.observed}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {l.candidates.map((q) => {
+              const o = q.offer;
+              return (
+                <div className={s.line} key={o.id}>
+                  <strong>
+                    {q === l.selected ? "Selected · " : ""}
+                    {o.supplier} · {o.sku} · {o.currency}{" "}
+                    {format(q.extension, o.currency)}
+                  </strong>
+                  <p>
+                    {q.packs} packs × {o.pack} · {q.supplied} supplied ·{" "}
+                    {q.spare} spare
+                  </p>
+                  <small>
+                    {format(o.unitMinor, o.currency)} per pack · minimum{" "}
+                    {o.minimumPacks} packs · {o.source}
+                  </small>
+                  <p>
+                    {q.availability} · {o.available ?? "Unknown"} units ·{" "}
+                    {o.leadDays === null
+                      ? "Lead time unknown"
+                      : o.leadDays + " days"}
+                  </p>
+                  <small>
+                    Observed {o.observed} · valid through{" "}
+                    {o.validThrough ?? "unknown"} · shipment {o.shipment}
+                  </small>
+                  {q.priceHold && <small>{q.priceHold}</small>}
+                </div>
+              );
+            })}
+            {l.hold && <small className={s.warn}>{l.hold}</small>}
+          </div>
+        );
+      })}
+      {draft.subtotals.map((a) => (
+        <strong key={JSON.stringify([a.supplier, a.currency])}>
+          Known subtotal · {a.supplier} · {a.currency}{" "}
+          {format(a.amount, a.currency)}
+        </strong>
+      ))}
+      {draft.deliveries.map((d) => (
+        <div
+          className={s.line}
+          key={JSON.stringify([d.supplier, d.shipment, d.currency])}
+        >
+          <strong>
+            {d.supplier} · {d.shipment} · {d.currency}
+          </strong>
+          <p>
+            Freight {format(d.freight, d.currency)} · tax{" "}
+            {format(d.tax, d.currency)} · fees {format(d.fees, d.currency)}
+          </p>
+          <small>
+            {d.hold ?? "Shipment total · " + format(d.landed, d.currency)}
+          </small>
+        </div>
+      ))}
+      {groups.size > 0 && <h4>Demand by position</h4>}
+      {[...groups].map(([title, group]) => (
+        <details key={title}>
+          <summary>
+            {title} · {group.length}
+          </summary>
+          {group.map((r) => (
+            <div className={s.line} key={r.id}>
+              <strong>
+                {r.slot.place} · {r.slot.rule}
+              </strong>
+              <small>{r.slot.refs.join(" · ")}</small>
+              {r.included.map((x) => (
+                <small key={x}>{x} · included once</small>
+              ))}
+              {context.sites?.[r.id]?.candidate && (
+                <small>
+                  Factory candidate · {context.sites[r.id].candidate}
+                </small>
+              )}
+              {context.sites?.[r.id]?.installed && (
+                <small>Installed · {context.sites[r.id].installed}</small>
+              )}
+              {r.fit.match && (
+                <>
+                  <small>
+                    Application · {name(part(r.fit.match.part))} ·{" "}
+                    {r.fit.match.source} · {r.fit.match.inspection}
+                  </small>
+                  {r.fit.match.links.map((l, i) => (
+                    <small key={i}>
+                      {name(part(l.from))} → {name(part(l.to))} · {l.kind} ·{" "}
+                      {l.source}
+                      {l.authority === "supplier"
+                        ? " · seller only, excluded"
+                        : ""}
+                    </small>
+                  ))}
+                </>
+              )}
+              {!!r.fit.options.length && (
+                <label>
+                  Replacement at {r.slot.place}
+                  <select
+                    value={r.fit.selected ?? ""}
+                    onChange={(e) =>
+                      set({
+                        ...selection,
+                        choices: {
+                          ...selection.choices,
+                          [r.id]: e.target.value,
+                        },
+                      })
+                    }
+                  >
+                    <option value="">Unresolved</option>
+                    {r.fit.options.map((id) => (
+                      <option key={id} value={id}>
+                        {name(part(id))}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {r.coveredBy && <p>Included in {name(part(r.coveredBy))}</p>}
+              {(r.fit.reason || r.note) && <p>{r.fit.reason ?? r.note}</p>}
+              <div className={s.bar}>
+                {r.slot.owners.map((id) => (
+                  <button key={id} onClick={() => show(id)}>
+                    Step · {plan.tasks.find((t) => t.id === id)?.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </details>
+      ))}
+    </section>
+  );
+}

@@ -43,8 +43,8 @@ test("follows pump mechanism links, reads FU locators and checks the HDJ81V prod
   const map = page.getByRole("region", { name: "Live vehicle map" });
   await expect(map.locator("canvas")).toBeVisible({ timeout: 15000 });
   await map.getByRole("button", { name: /04 Roller ring/ }).click();
-  await expect(map.getByText(/Four rollers support/)).toBeVisible();
-  await map.getByText(/RM172E · FU-51/).click();
+  await expect(map.getByText(/Four rollers support/).filter({ visible: true })).toBeVisible();
+  await map.getByText(/RM172E · FU-51/).filter({ visible: true }).click();
   await expect(map.getByText("FU-51 · PDF page 190")).toBeVisible();
   await map
     .getByRole("button", { name: /Positioned by.*Hydraulic timer/ })

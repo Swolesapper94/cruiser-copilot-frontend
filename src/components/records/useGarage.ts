@@ -136,6 +136,7 @@ export function useGarage(seed?: TruckRecord, vehicle?: Vehicle) {
     });
   }
   function link(id: string) {
+    if (account.preview) return; // Practice cases never attach to the recovered record.
     if (record) save({ ...state, cases: { ...state.cases, [id]: record.id } });
   }
   return {

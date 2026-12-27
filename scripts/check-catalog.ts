@@ -152,6 +152,19 @@ async function run() {
   assert.equal(summary.unresolved.length, 0);
   assert.equal(summary.results.Conflict, 0);
   const january = one.filter((d) => !d.archived);
+  const visit = reviewScope({holders:[2,5],filter:true}, {}, truck, base.holder, one);
+  const sourcing = sourceVisit(visit.plan, emptyPacket(), {date:"2026-01-01"}, visit.sourcing);
+  assert.equal(sourcing.lines.length,0);
+  assert.equal(sourcing.landed,null);
+  assert(sourcing.sites.filter(r=>r.kind==="required").every(r=>r.fit.reason));
+  for(const row of visit.purchases){
+    for (const event of row.history) {
+      assert(event.entry.date && event.entry.source && event.entry.part);
+      assert(truck.entries.includes(event.entry));
+    }
+    if(row.number) assert(row.history.every(item=>typeof item.matches==="boolean"));
+  }
+  console.log("PASS private supplier history stays separate from fitment, stock and prices");
   const context = planService({radiator:true, intercooler:true}).drawings;
   for (const ref of context) assert(serviceSheet(ref, one, false), ref.id);
   console.log("PASS private cooling and intake source page links");
@@ -999,6 +1012,7 @@ const sample: Edition = {
   inspectionLeads: [],
 };
 import { reviewScope, serviceSheet } from "../src/components/garage/serviceReview";
+import { sourceVisit, emptyPacket } from "../src/components/explorer/sourcing";
 import { planService, serviceOperations } from "../src/components/explorer/servicePlan";
 const [plate] = reconcile(sample);
 assert.deepEqual(graph.serviceOperations, serviceOperations);
@@ -1007,6 +1021,13 @@ const combined = reviewScope({holders:[5,2,2], filter:true, transfer:"yes"}, {},
 assert.deepEqual(combined.plan.selected, [2,5]);
 assert.equal(combined.positions[0].changed, true);
 assert.equal(combined.positions[1].site, holderSite(5));
+const blocked = reviewScope({holders:[2,5]}, {}, conflict);
+assert(blocked.sourcing.sites["injectors.holder@C2"].hold);
+assert.equal(blocked.sourcing.sites["injectors.holder@C5"].hold, undefined);
+assert.equal(blocked.sourcing.sites["injectors.seat@C2"].installed, undefined);
+assert(reviewScope({holders:[2]}, {}, disputedFactory).sourcing.sites["injectors.holder@C2"].hold);
+assert(reviewScope({filter:true,head:"standard"}, {heater:"0"}).sourcing.sites["filter.can@filter head"].hold);
+assert(reviewScope({holders:[2]}, {}, progress).sourcing.sites["injectors.holder@C2"].hold);
 assert.equal(new Set(combined.filterLines.map((r) => r.site.code)).size, 6);
 const comparedHeads = (head: "unknown" | "heated" | "standard" | "modified") =>
   reviewScope({filter:true,head},{}).filterLines

@@ -3,7 +3,9 @@ test("linked cases retain the vehicle log and separate new evidence", async ({
   page,
   request,
 }) => {
-  const response = await request.post("http://127.0.0.1:4000/api/sessions", {
+  const endpoint = process.env.TEST_LOCAL_API ?? "http://127.0.0.1:4000";
+  if (new URL(endpoint).hostname !== "127.0.0.1") throw Error("Local fixtures only");
+  const response = await request.post(endpoint + "/api/sessions", {
     data: { complaint: "Cold start" },
   });
   const { session, sessionAccessToken } = await response.json();
