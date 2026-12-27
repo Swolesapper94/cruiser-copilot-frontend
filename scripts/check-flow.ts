@@ -10,6 +10,10 @@ import {
 } from "../src/components/explorer/circuitData";
 import {
   channels,
+  candidates,
+  readings,
+  clues,
+  liftMark,
   mystery,
   correctAnswer,
   eventFor,
@@ -19,6 +23,11 @@ import {
 import { makeInjector } from "../src/components/explorer/injectorModel";
 import {
   valveLift,
+  defaults,
+  pumpClock,
+  connectPump,
+  linePulse,
+  normal,
   injection,
   crankAngle,
   camAngle,
@@ -31,7 +40,11 @@ import {
   exhaustPulse,
   simulations,
 } from "../src/components/explorer/engineCycle";
-import { engineStage } from "../src/components/explorer/engineStage";
+import { runningAt } from "../src/components/explorer/runningPump";
+import {
+  engineStage,
+  installedPump,
+} from "../src/components/explorer/engineStage";
 import assert from "node:assert/strict";
 import { mechanism, exposedPart } from "../src/components/explorer/kinematics";
 import { crankStation } from "../src/components/explorer/crankGeometry";
@@ -452,18 +465,19 @@ for (const assembly of new Set(routes.map((r) => r.assembly))) {
 // Check the shared installation frame without coupling its transforms to
 // the isolated drawings. Both pulleys must be concentric with their shafts.
 const source = {
-  pump: makePump(true).tracks,
   injectors: makeInjector(true),
   valvetrain: detailBuilders.valvetrain(),
   timing: detailBuilders.timing(),
   turbo: truck.get("turbo")!.tracks.filter((t) => t.view !== "truck"),
 };
+const fullPump = makePump(true);
 for (const open of [true, false]) {
   const stage = engineStage(
     (key) => source[key as keyof typeof source],
     { engine: "0" },
     0,
     open,
+    fullPump,
   );
   assert.equal(stage.meshes.filter((m) => m.name === "needle").length, 6);
   for (const [i, n] of order.entries()) {
@@ -586,11 +600,133 @@ for (const [i, example] of simulations.entries()) {
     ),
   );
   const point = operatingPoint(0.65, example.mode, 3);
-  assert.notEqual(
-    traces(point, "Burn")[6].path,
-    traces(point, "Burn")[6].reference,
+  const gauges = clues(point);
+  assert(
+    gauges.some((g) => Math.abs(g.value - g.reference) > 1e-4),
+    example.mode,
   );
+  for (const g of gauges)
+    assert(g.value >= 0 && g.value <= 1 && destination(g.target).id);
+  // Pure timing errors can move the pulse without changing mean boost.
+  const boost = traces(point, "Burn")[6];
+  if (
+    ["timer-drag", "regulator-drift", "cold-advance"].includes(example.mode)
+  ) {
+    assert.equal(boost.path, boost.reference);
+    assert.notEqual(point.pump.start, normal.pump.start);
+  } else assert.notEqual(boost.path, boost.reference);
 }
+assert(!candidates("absent").some((s) => s.mode === "cold-advance"));
+const faults = ["", ...simulations.map((s) => s.mode)];
+const rig = installedPump(fullPump, true);
+const member = (name: string) =>
+  rig.meshes.find((m) => m.userData.drive === name)!;
+const signatures = new Set<string>();
+for (const fault of faults) {
+  const point = operatingPoint(0.65, fault, 3);
+  const p = point.pump;
+  // All default cases must be distinguishable from displayed observations.
+  const signature = [
+    ...readings(point).map(([, v]) => v),
+    point.at(0).speed,
+    point.at(0).bypass,
+    signal(point, "Needle", 3, eventFor("Needle", 3, point).time),
+  ]
+    .map((x) => Math.round(x * 100))
+    .join("/");
+  assert(!signatures.has(signature), fault);
+  signatures.add(signature);
+  for (const rpm of [900, 1650, 2200, 3000, 3600])
+    for (const warm of [0, 1])
+      for (const load of [0.36, 0.43, 0.65]) {
+        const run = operatingPoint(load, fault, 3, { ...defaults, rpm, warm });
+        near(run.pump.state.boost, run.meanBoost);
+        near(run.pump.frame.timing.pumpRPM, rpm / 2);
+        near(run.at(0).boost, run.at(6).boost);
+        assert(run.pump.end > run.pump.start);
+        assert(run.pump.frame.governor.demand <= run.pump.frame.governor.limit);
+        for (const [slot, n] of order.entries()) {
+          const center = slot + (run.pump.start + run.pump.end) / 2;
+          const sample = pumpClock(center);
+          const delivery = runningAt(run.pump.state, sample.turn).delivery;
+          assert.equal(delivery.stage, "deliver");
+          assert.equal(delivery.number, slot + 1);
+          assert.deepEqual(
+            order.filter((k) => linePulse(center, k, run.pump)),
+            [n],
+          );
+          assert.equal(
+            linePulse(slot + run.pump.start - 0.002, n, run.pump),
+            0,
+          );
+          assert.equal(linePulse(slot + run.pump.end + 0.002, n, run.pump), 0);
+          for (const [mark, open] of [
+            ["Pre-lift", true],
+            ["Main lift", true],
+            ["Reseat", false],
+          ] as const) {
+            const pose = injection(
+              slot + liftMark(run.pump, mark),
+              n,
+              run.blocked,
+              run.pump,
+            );
+            assert.equal(pose.lift > 0, open && n !== run.blocked);
+            assert.equal(
+              pose.second > 0,
+              mark === "Main lift" && n !== run.blocked,
+            );
+          }
+        }
+      }
+  for (let i = 0; i <= 72; i++) {
+    const t = i / 12,
+      clock = pumpClock(t);
+    rig.set(t, point.at(t));
+    const expected = runningAt(p.state, clock.turn);
+    const actual = order.filter((n) => linePulse(t, n, p));
+    assert.equal(actual.length, expected.delivery.stage === "deliver" ? 1 : 0);
+    if (actual.length)
+      assert.equal(actual[0], order[expected.delivery.number - 1]);
+    near(member("spillRing").position.x, expected.delivery.ringShift);
+    near(member("timerPiston").position.z, expected.timing.travel);
+    near(
+      member("spindle").rotation.x,
+      (clock.turn + clock.revolutions + 1 / 12) * Math.PI * 2,
+    );
+    near(
+      member("spindle").position.x,
+      -0.038 + 0.07 * expected.delivery.height,
+    );
+    const transfer = connectPump(p.state, clock.turn, clock.revolutions, false);
+    near(transfer.t, t);
+  }
+}
+rig.dispose();
+const absent = operatingPoint(0.65, "", 1, {
+  ...defaults,
+  fit: "absent",
+  warm: 0,
+});
+assert.equal(absent.pump.frame.coldFloor, 0);
+assert(!readings(absent).some((r) => r[2] === "pump.acsd"));
+const stuckTimer = operatingPoint(0.65, "timer-drag");
+const lowPressure = operatingPoint(0.65, "regulator-drift");
+near(stuckTimer.pump.start, lowPressure.pump.start);
+assert(
+  stuckTimer.pump.frame.timing.pressure >
+    lowPressure.pump.frame.timing.pressure,
+);
+const leaking = operatingPoint(0.65, "membrane-leak");
+assert(leaking.meanBoost > 0 && leaking.pump.frame.governor.pressure === 0);
+assert(leaking.pump.end < normal.pump.end);
+assert(
+  operatingPoint(0.65, "speed-control").pump.frame.governor.request <
+    operatingPoint(0.65, "spill-binding").pump.frame.governor.request,
+);
+console.log(
+  "Checked 1HD-T feedback at 330 operating points, 1,980 cylinder events and 803 synchronized 3D poses.",
+);
 for (let n = 1; n <= 6; n++) {
   const example = { fault: "drag", cylinder: n };
   assert(!correctAnswer(example, { ...example, cylinder: (n % 6) + 1 }));
@@ -600,18 +736,42 @@ for (let n = 1; n <= 6; n++) {
     example,
   );
   const missed = operatingPoint(0.65, example.fault, n);
+  const lowCompression = operatingPoint(0.65, "cylinder", n);
+  assert(
+    correctAnswer(
+      { fault: "cylinder", cylinder: n },
+      { fault: "cylinder", cylinder: n },
+    ),
+  );
+  assert(!correctAnswer({ fault: "cylinder", cylinder: n }, example));
+  const when = eventFor("Needle", n, lowCompression).time;
+  near(signal(lowCompression, "Needle", n, when), 1);
+  near(signal(missed, "Needle", n, when), 0);
+  near(signal(lowCompression, "Burn", n, when), 0);
+  near(lowCompression.at(when).boost, missed.at(when).boost);
   for (const channel of channels) {
     const { time, target } = eventFor(channel, n);
     assert(time >= 0 && time < 6 && destination(target).id);
-    assert(
-      signal(operatingPoint(), channel, n, time) >
-        signal(missed, channel, n, time),
-    );
+    const pulse = signal(missed, channel, n, time);
+    if (channel === "Delivery") assert.equal(pulse, 1);
+    else assert(signal(normal, channel, n, time) > pulse);
     const rows = traces(missed, channel);
-    assert.deepEqual(
-      rows.filter((r) => r.n && r.path !== r.reference).map((r) => r.n),
-      [n],
-    );
+    // All working cylinders see the changed boost. Only the jammed
+    // injector loses its entire needle pulse and combustion signal.
+    if (channel === "Needle" || channel === "Burn")
+      assert.deepEqual(
+        rows
+          .filter(
+            (r) =>
+              r.n &&
+              r.path !== r.reference &&
+              !/ (?!22\.00)\d+\.\d+/.test(r.path),
+          )
+          .map((r) => r.n),
+        [n],
+      );
+    if (channel === "Exhaust")
+      assert(rows[n - 1].path !== rows[n - 1].reference);
     assert(
       traces(operatingPoint(), channel).every((r) => r.path === r.reference),
     );

@@ -63,22 +63,13 @@ The player supports pause, scrub, restart, speed changes and reduced motion.
   operating point. The bars show relative shaft speed, boost and bypass.
   The model uses illustrative inertia, pressure response and wastegate travel.
   These values cannot be used to set boost or diagnose the actual truck.
-- **Simulate a fault** offers a jammed injector on any cylinder, an open
-  wastegate or a seized turbo shaft. A closed needle still receives a pressure
-  pulse. The chamber misses its burn and the subsequent exhaust pulse weakens.
-  **Fault & tests** opens the existing checks and alternatives. **Restore healthy
-  engine** compares at the same crank angle. Simulation never records evidence.
-- In [Running 1HD-T](https://cruiser-copilot.vercel.app/?assembly=bottom&trace=running),
-  open **Instruments**. The six burn, needle and exhaust traces use the same
-  720° clock and cylinder functions as the 3D model. The boost row tracks the
-  shared turbo. The dashed reference is a healthy simulation at the same load.
-  Select a row to pause and inspect the part. The check buttons open the
-  diagnostic ontology. Pressure readings and exhaust temperatures are unavailable.
-- **Blind practice** selects one of the three training faults above. Change
-  load, inspect parts and select a diagnosis, including the cylinder when
-  relevant. Retry, reveal, compare with healthy operation or start another
-  exercise. A practice session is local to the running engine views. Leaving
-  those views ends it. Practice has no effect on the saved vehicle or cases.
+- Open the [coupled 1HD-T](https://cruiser-copilot.vercel.app/?assembly=bottom&trace=running&workspace=1) and select **Controls**. From the running pump study choose **Connect to engine**. This keeps the shaft position, speed, temperature and throttle. The turbo takes over from the bench boost slider. The handoff carries no vehicle or case data.
+- Tap **Pump → Needle → Burn → Turbo → Signal** to follow a delivery event at one crank position. The last button opens the pump compensator. Use **View running engine** to return. Use **View ontology** to inspect the selected component. The part meshes are shared with the exploded views.
+- The pump makes one turn per 720 crank degrees. Each one of its six delivery windows drives a pipe and two-stage needle in the 1–4–2–6–3–5 sequence. The timer shifts the start and end together. The governor and compensator limit effective plunger travel until the spill port opens. Exhaust pulses turn the two turbo wheels on a separate shaft. A settled intake signal feeds back to the compensator. The wastegate has its own pressure path.
+- **Instruments** compares delivery, needle lift, combustion and exhaust traces against a healthy cycle at the same controls. White markers in **Pump signals** show the healthy reference. For example, a sticking timer can show much the same delivery timing as low housing pressure. Compare pump pressure to timer travel as speed rises. A stuck needle still receives a delivery pulse. Its missing burn weakens the exhaust and can affect boost and metering on all six cylinders. A compression-related misfire can show similar downstream effects while the needle still opens. Toyota RM172E EM-30–31 describes the separate compression check. This example makes no inference about measured pressure.
+- [Start blind practice](https://cruiser-copilot.vercel.app/?assembly=bottom&trace=running&workspace=1&practice=1) or choose **Blind practice**. Try an answer, reveal it, compare at the same crank position and open **Fault & tests**. **Next case** excludes the last fault. The exercise runs in memory and never records a real diagnosis. The link starts a fresh draw without putting the fault or cylinder in the URL.
+- The ten single-fault exercises cover a stuck injector or severe compression loss on any cylinder, open wastegate, seized turbo, stuck timer, low housing pressure, early governor cutback, loss of compensator pressure, short spill-ring travel and a cold lever that fails to release. The last example is omitted on profiles without the optional ACSD. Unknown fitment remains an example.
+- The throttle presets and RPM slider set a steady operating point. The clock is slowed for observation. The model settles mean pressure on each change and integrates relative turbo shaft travel through a cycle. It does not predict real-time spool, speed under load or measured combustion. Port phase, needle delays, burn, pressure, pipe routing and control curves are illustrative. There is no mapping from lettered pump outlets to cylinders. Use the correct service data and pump identification for an actual truck.
 - [Wiring diagrams](https://cruiser-copilot.vercel.app/?assembly=alternator&component=lamp)
   redraw selected branches from RM172E CH and ST and RM184E W/G 4. Check
   equipment, market and the stated operating condition first. Unknown options

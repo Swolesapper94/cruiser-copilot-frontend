@@ -3,6 +3,8 @@ import {
   camHeight,
   centres,
   injection,
+  linePulse,
+  pumpClock,
   turboAt,
   type EngineFrame,
   exhaustPulse,
@@ -10,6 +12,8 @@ import {
 import { exposedPart, mechanism } from "./kinematics";
 import { routes } from "./motion";
 
+import { runningAssembly } from "./runningStage";
+import type { makePump } from "./pumpModel";
 import { turboSection } from "./turboSection";
 import type { Part } from "./parts";
 import { linkedEquipment, type Profile } from "./fuelBook";
@@ -47,7 +51,7 @@ function cloud(parent: T.Object3D, count: number, color: number, size: number) {
   };
 }
 function mist(d: Dust, at: number, n: number, frame: EngineFrame) {
-  const { spray } = injection(at, n, frame.miss);
+  const { spray } = injection(at, n, frame.blocked, frame.pump);
   d.points.visible = spray > 0.001;
   if (!d.points.visible) return;
   for (let i = 0; i < d.count; i++) {
@@ -161,6 +165,57 @@ export function cues(
   };
 }
 
+// Both the engine installation and the pump detail use the same moving
+// hardware as the pump study. Only the source of the shaft angle changes.
+export function installedPump(
+  full: ReturnType<typeof makePump>,
+  open: boolean,
+  gap = 0,
+  active?: string | null,
+) {
+  const route = routes.find((r) => r.id === "cam")!;
+  const rig = runningAssembly(full, route);
+  const meshes = rig.rigid.map((t) => t.mesh);
+  const housing = full.tracks.filter(
+    (t) => t.id === "solenoid" || (t.id === "body" && !open),
+  );
+  for (const t of housing) {
+    const m = new T.Mesh(t.mesh.geometry, t.mesh.material);
+    m.name = t.id;
+    m.position.copy(t.travel).multiplyScalar(gap);
+    rig.root.add(m);
+    meshes.push(m);
+  }
+  for (const mesh of meshes) mesh.userData.assembly = "pump";
+  function set(t: number, frame: EngineFrame) {
+    const clock = pumpClock(t);
+    rig.set({
+      ...clock,
+      run: frame.pump.state,
+      gap,
+      context: "pump",
+      selected: "pump.cam",
+    });
+    for (const { mesh } of rig.rigid) {
+      if (active && mesh.name === active) {
+        mesh.material.emissive.setHex(0xdb590e);
+        mesh.material.emissiveIntensity = 0.48;
+      }
+    }
+    rig.root.updateMatrixWorld(true);
+  }
+  set(0, turboAt(0));
+  return {
+    root: rig.root,
+    meshes,
+    set,
+    dispose() {
+      rig.root.removeFromParent();
+      rig.dispose();
+    },
+  };
+}
+
 // Small installation groups borrow the original exploded-view geometry and
 // materials. Only their local transforms are independent. Never reparent the
 // explorer meshes because the ontology and detail views still own them.
@@ -169,6 +224,7 @@ export function engineStage(
   profile: Profile,
   amount: number,
   open: boolean,
+  full: ReturnType<typeof makePump>,
 ) {
   const root = new T.Group(),
     meshes: T.Mesh[] = [],
@@ -235,22 +291,10 @@ export function engineStage(
       .applyQuaternion(timing.quaternion);
   timing.position.set(-3.79 - amount * 2, 0, 0).sub(local(x, y));
   const hub = local(...centres.lower).add(timing.position);
-  const pump = unit(
-    "pump",
-    (name) =>
-      !open ||
-      [
-        "shaft",
-        "feed",
-        "rollers",
-        "cam",
-        "plunger",
-        "governor",
-        "delivery",
-        "head",
-      ].includes(name),
-    amount * 0.16,
-  );
+  const installed = installedPump(full, open);
+  const pump = installed.root;
+  root.add(pump);
+  meshes.push(...installed.meshes);
   pump.scale.setScalar(0.61);
   pump.position
     .copy(hub)
@@ -430,6 +474,23 @@ export function engineStage(
     0.089,
     0x667172,
   );
+  // Illustrative intake pressure reference, distinct from the wastegate
+  // signal. Join the end of the cutaway compensator hose to the intake.
+  const tap = v(-3.83, collector + 0.78, -1.65);
+  const end = pump.localToWorld(v(0.765, 2.45, -0.06));
+  const reference = tube(
+    "pump",
+    "boost",
+    [
+      end,
+      end.clone().add(v(0.19, 0.18, -0.12)),
+      v(-1.55, collector + 1.56, 1.24 + amount),
+      v(-2.95, collector + 1.23, -0.72),
+      tap,
+    ],
+    0.026,
+    0x416577,
+  );
   // Plenum remains visible along the far side of the cutaway.
   if (open) {
     const inlet = source("valvetrain").find(
@@ -445,21 +506,26 @@ export function engineStage(
     root,
     meshes,
     set(t: number, frame = turboAt(t)) {
+      installed.set(t, frame);
+      reference.material.emissive
+        .setRGB(0.05, 0.52, 0.84)
+        .multiplyScalar(frame.pump.state.boost);
       for (const drive of drives) drive.set(t, 1, frame);
       effects.forEach(({ cue, n }) => cue.set(t, n, frame));
       runners.forEach((m, i) =>
         m.material.emissive
           .setRGB(0.8, 0.137, 0.015)
-          .multiplyScalar(exhaustPulse(t, i + 1, frame.miss) * frame.load),
+          .multiplyScalar(exhaustPulse(t, i + 1, frame.miss) * frame.energy),
       );
       // A jammed needle does not stop the distributor sending a pressure pulse.
       pipes.forEach((pipe, i) =>
         pipe.material.emissive
           .setRGB(0.018, 0.59, 0.76)
-          .multiplyScalar(injection(t, i + 1).spray),
+          .multiplyScalar(linePulse(t, i + 1, frame.pump)),
       );
     },
     dispose() {
+      installed.dispose();
       for (const drive of drives) drive.reset();
       for (const f of effects) f.cue.dispose();
       for (const m of owned) {

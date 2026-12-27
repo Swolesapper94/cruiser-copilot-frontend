@@ -11,6 +11,7 @@ export type GovernorInput = {
   boost?: number;
   // Normalized difference between intake and chamber during signal loss.
   loss?: number;
+  cutback?: boolean;
 };
 export const examples = [
   { name: "Light pedal", throttle: 0.16, speed: 0.29 },
@@ -70,7 +71,8 @@ export function balance(input: GovernorInput) {
   // Fixed opposing load sets the illustrative idle equilibrium. Only
   // centrifugal force scales with the square of the shaft speed.
   const bias = input.shaftRatio === undefined ? 0 : 0.125;
-  const effort = omega ** 2;
+  // An early cutback example changes the balance, never the gear ratio.
+  const effort = omega ** 2 * (input.cutback ? 2.2 : 1);
   const throttle = 0.32 - 0.78 * input.throttle;
   const start = new Vector3(
     shaftX + springZ * Math.sin(throttle),

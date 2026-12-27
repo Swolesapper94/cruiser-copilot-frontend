@@ -1,4 +1,4 @@
-import { engineStage, cues } from "./engineStage";
+import { engineStage, installedPump, cues } from "./engineStage";
 import { firing, turboAt } from "./engineCycle";
 import { chambers } from "./chambers";
 import { turboSection } from "./turboSection";
@@ -258,6 +258,8 @@ export function scene(
     if (showLabels && !focus) {
       for (const { mesh } of truckTracks)
         include(solo ? mesh.name : mesh.userData.assembly, mesh);
+      if (engineDetail)
+        for (const mesh of engineDetail.meshes) include(mesh.name, mesh);
       if (pump.root.visible)
         for (const { mesh, id } of pump.tracks)
           include(solo ? id : "pump", mesh);
@@ -316,6 +318,7 @@ export function scene(
   const pumpView = () => solo && selected === "pump";
   // Coalesce orbit, resize and state changes into one draw per frame.
   let drive: ReturnType<typeof mechanism> | undefined;
+  let engineDetail: ReturnType<typeof installedPump> | undefined;
   let combination: ReturnType<typeof engineStage> | undefined;
   let effects: ReturnType<typeof cues> | undefined;
   let nozzle = 0;
@@ -328,6 +331,8 @@ export function scene(
     inspection = undefined;
     drive?.reset();
     drive = undefined;
+    engineDetail?.dispose();
+    engineDetail = undefined;
     combination?.dispose();
     combination = undefined;
     effects?.dispose();
@@ -360,7 +365,8 @@ export function scene(
       frame = requestAnimationFrame(() => {
         frame = 0;
         if (network) return;
-        const fast = reduced || (!!(drive || inspection) && playing);
+        const fast =
+          reduced || (!!(drive || engineDetail || inspection) && playing);
         const pixelRatio = fast
           ? Math.min(software ? 0.64 : 1.1, density)
           : density;
@@ -404,9 +410,10 @@ export function scene(
   }
   function draw(fast = false) {
     if (network) return;
-    if (drive) {
+    if (drive || engineDetail) {
+      engineDetail?.set(phase, engineFrame);
       const station = nozzle || firing[Math.round(phase) % firing.length];
-      drive.set(phase, station, engineFrame);
+      drive?.set(phase, station, engineFrame);
       heat?.set(phase, engineFrame);
       combination?.set(phase, engineFrame);
       effects?.set(phase, station, engineFrame);
@@ -987,7 +994,14 @@ export function scene(
       }
       if (id === "turbo") restoreTurbo = turboSection(shown, exposed);
       if (id === "bottom" && exposed) heat = chambers(world, shown);
-      drive = mechanism(route, shown);
+      if (id === "pump" && route.id === "cam" && !focus) {
+        pump.root.visible = false;
+        engineDetail = installedPump(pump, exposed, amount, active);
+        engineDetail.set(phase, engineFrame);
+        world.add(engineDetail.root);
+        shown.length = 0;
+        shown.push(...engineDetail.meshes);
+      } else drive = mechanism(route, shown);
       if (together && id === "bottom") {
         loadDetails("valvetrain");
         loadDetails("timing");
@@ -995,13 +1009,13 @@ export function scene(
         const full = (detailed ??= pumpLevel(true));
         combination = engineStage(
           (part) => {
-            if (part === "pump") return full.tracks;
             if (part === "injectors") return variants.get(true)!;
             return items.get(part)!.tracks.filter((t) => t.view !== "truck");
           },
           example,
           amount,
           exposed,
+          full,
         );
         world.add(combination.root);
         shown.push(...combination.meshes);
@@ -1053,7 +1067,10 @@ export function scene(
       if (hit && hit.parent !== pump.root) return inspection.tool;
       return hit;
     }
-    return ray.intersectObjects(shown, false)[0]?.object;
+    return ray.intersectObjects(
+      shown.filter((m) => m.visible),
+      false,
+    )[0]?.object;
   }
   function assemblyOf(p: T.Object3D): Part {
     return p.parent === pump.root ? "pump" : p.userData.assembly;

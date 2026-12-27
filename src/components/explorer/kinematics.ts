@@ -206,8 +206,8 @@ export function mechanism(route: Route, meshes: Mesh[]) {
           } else {
             p.y += next.p - start.p;
             if (light && tint) {
-              const heat = combustion(t, station, frame.miss);
-              light.r += 0.51 * heat;
+              const heat = combustion(t, station, frame.miss, frame.pump);
+              light.r += 0.72 * heat;
               light.g += 0.128 * heat;
             }
           }
@@ -276,7 +276,12 @@ export function mechanism(route: Route, meshes: Mesh[]) {
           break;
         }
         case "injectors": {
-          const pulse = injection(t, userData.cylinder || nozzle, frame.miss);
+          const pulse = injection(
+            t,
+            userData.cylinder || nozzle,
+            frame.blocked,
+            frame.pump,
+          );
           if (name === "needle" || name === "pin") p.x += pulse.lift;
           if (name === "spring") compress(-0.039, pulse.lift, 0.546);
           if (drive === "pressurePin") p.x += pulse.second;

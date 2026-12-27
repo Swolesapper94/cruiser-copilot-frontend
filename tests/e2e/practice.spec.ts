@@ -51,7 +51,11 @@ test("blind practice can be solved from the engine traces without changing the t
   await expect(layer).toHaveAttribute("data-route", "needle", {
     timeout: 30000,
   });
-  await expect(map.getByLabel("Mechanism position")).toHaveValue("1.025");
+  await expect
+    .poll(async () =>
+      Number(await map.getByLabel("Mechanism position").inputValue()),
+    )
+    .toBeGreaterThan(0.8);
   await expect(exercise).toContainText("Unknown fault");
   await expect(
     map.getByText(/Stuck closed|Gate stuck open|Shaft stopped/, {
@@ -63,30 +67,62 @@ test("blind practice can be solved from the engine traces without changing the t
     dialog.getByText("Compression as an alternative").first(),
   ).toBeVisible();
   await btn("Close ontology").click();
-  const mismatch = () =>
+  // Diagnose using only the public traces and gauges at the default
+  // warm high-load point. No answer key in the URL, DOM or test harness.
+  const missingNeedle = (channel = "needle") =>
     scope
-      .locator("button[aria-label^='Inspect needle'] svg:first-of-type")
+      .locator(
+        "button[aria-label^='Inspect " + channel + "'] svg:first-of-type",
+      )
       .evaluateAll(
         (rows) =>
           rows.findIndex(
-            (r) =>
-              r.children[0]?.getAttribute("d") !==
-              r.children[1]?.getAttribute("d"),
+            (row) =>
+              !row.children[1].getAttribute("d")?.match(/ (?!22\.00)\d+\.\d+/),
           ) + 1,
       );
-  const missed = await mismatch();
-  const speed = await map
+  const stuck = await missingNeedle();
+  await scope.getByRole("button", { name: "Burn", exact: true }).click();
+  const missed = await missingNeedle("burn");
+  await scope.getByRole("button", { name: "Needle", exact: true }).click();
+  const values = await scope
+    .getByRole("meter")
+    .evaluateAll((nodes) =>
+      Object.fromEntries(
+        nodes.map((n) => [
+          n.getAttribute("aria-label"),
+          Number(n.getAttribute("value")),
+        ]),
+      ),
+    );
+  const [speed, , bypass] = await map
     .getByLabel("Relative turbo response")
     .locator("span")
-    .first()
-    .evaluate((n) =>
-      parseFloat((n as HTMLElement).style.getPropertyValue("--gauge")),
+    .evaluateAll((nodes) =>
+      nodes.map((n) =>
+        parseFloat((n as HTMLElement).style.getPropertyValue("--gauge")),
+      ),
     );
   const fault = missed
-    ? "drag"
+    ? stuck
+      ? "drag"
+      : "cylinder"
     : speed === 0
       ? "rotor-contact"
-      : "boost-control";
+      : bypass === 100
+        ? "boost-control"
+        : values["Cold stop"] > 0
+          ? "cold-advance"
+          : values["Diaphragm pressure"] === 0
+            ? "membrane-leak"
+            : values["Housing pressure"] < 0.3
+              ? "regulator-drift"
+              : values["Timer travel"] === 0
+                ? "timer-drag"
+                : values["Governor request"] === 0
+                  ? "speed-control"
+                  : "spill-binding";
+  const position = await map.getByLabel("Mechanism position").inputValue();
   const guess = map.getByLabel("Your diagnosis");
   await guess.selectOption(
     fault === "boost-control" ? "rotor-contact" : "boost-control",
@@ -99,10 +135,20 @@ test("blind practice can be solved from the engine traces without changing the t
   await btn("Check diagnosis").click();
   await expect(exercise).toContainText("Correct diagnosis");
   await btn("Compare healthy").click();
-  await expect(map.getByLabel("Mechanism position")).toHaveValue("1.025");
-  expect(await mismatch()).toBe(0);
+  await expect(map.getByLabel("Mechanism position")).toHaveValue(position);
+  expect(await missingNeedle()).toBe(0);
+  expect(
+    await scope
+      .locator("button[aria-label^='Inspect needle'] svg:first-of-type")
+      .evaluateAll((rows) =>
+        rows.every(
+          (r) =>
+            r.children[0].getAttribute("d") === r.children[1].getAttribute("d"),
+        ),
+      ),
+  ).toBe(true);
   await btn("Show fault").click();
-  expect(await mismatch()).toBe(missed);
+  expect(await missingNeedle()).toBe(stuck);
   await btn("Fault & tests").click();
   await expect(dialog).toBeVisible();
   await btn("Close ontology").click();

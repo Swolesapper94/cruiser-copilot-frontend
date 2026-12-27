@@ -207,6 +207,7 @@ export function Explorer(props: {
   initialWorkspace?: boolean;
   initialMeter?: boolean;
   initialMotion?: string;
+  initialPractice?: boolean;
   initialComponent?: string | null;
   startAssembled?: boolean;
   startSection?: boolean;

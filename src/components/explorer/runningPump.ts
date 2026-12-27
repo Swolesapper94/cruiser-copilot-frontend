@@ -38,6 +38,8 @@ export type RunState = {
   boost: number;
   warm: number;
   warming?: boolean;
+  // Local training input. No garage state or identification is inferred.
+  fault?: string;
 };
 export function canRun(p: Profile) {
   return hasTimer(p) && hasBoost(p);
@@ -119,12 +121,14 @@ export function warmPump(s: RunState, ms: number) {
 // gear phase or the orientation of the distributor spindle. FU-3, 51, 76–78,
 // 84–86, 90–91. Illustrative stops and normalized travel, no stand fit.
 export function runningAt(s: RunState, turn: number) {
-  const warm = s.fit === "absent" ? 1 : s.warm;
+  const warm = s.fit === "absent" ? 1 : s.fault === "cold-advance" ? 0 : s.warm;
   const wax = coldAt(warm);
   const timer = {
     ...startTimer("pump.timer"),
     view: "drive" as const,
     rpm: s.rpm,
+    pressureLoss: s.fault === "regulator-drift" ? 1 : 0,
+    binding: s.fault === "timer-drag" ? 1 : 0,
     focus: s.focus as TimerPart,
   };
   const hydraulic = advanceAt(timer);
@@ -137,12 +141,14 @@ export function runningAt(s: RunState, turn: number) {
     shaftRatio: s.rpm / 4200,
     throttle: Math.max(s.throttle, wax.minimum),
     boost: s.boost,
+    loss: s.fault === "membrane-leak" ? s.boost : 0,
+    cutback: s.fault === "speed-control",
   };
   const governor = governorPose(input);
   const meter: MeterState = {
     view: "section",
     demand: governor.demand,
-    fault: false,
+    fault: s.fault === "spill-binding",
     focus: s.focus as MeterPart,
     governor: input,
   };

@@ -469,6 +469,7 @@ export function VehicleMap({
   initialWorkspace,
   initialMeter,
   initialMotion,
+  initialPractice,
   initialComponent = null,
   startAssembled = false,
   startSection = false,
@@ -502,6 +503,7 @@ export function VehicleMap({
   initialWorkspace?: boolean;
   initialMeter?: boolean;
   initialMotion?: string;
+  initialPractice?: boolean;
   initialComponent?: string | null;
   startAssembled?: boolean;
   startSection?: boolean;
@@ -625,7 +627,9 @@ export function VehicleMap({
   const [labels, setLabels] = useState(false);
   const workspace = useRef<HTMLElement>(null);
   const [large, enlarge] = useState(!!initialWorkspace);
-  const [tray, setTray] = useState<"parts" | "tools" | null>(null);
+  const [tray, setTray] = useState<"parts" | "tools" | null>(
+    initialPractice ? "tools" : null,
+  );
   const [graphOpen, openGraph] = useState<
     | boolean
     | "drive"
@@ -665,6 +669,9 @@ export function VehicleMap({
   const active = solo ? component : null;
   const [subset, chooseSubset] = useState<string | undefined>(initialSubset);
   const sub = solo ? findSubset(selected, subset, active) : undefined;
+  const [entry, transfer] = useState<import("./engineCycle").PumpTransfer>();
+  const [startPractice, prepare] = useState(!!initialPractice);
+  const [launch, advanceLaunch] = useState(0);
   const [motion, setMotion] = useState(initialMotion ?? "");
   const playable = solo && !sub && !closeup && !cylinder ? selected : null;
   const { routes, route, together, example } = useMemo(() => {
@@ -681,7 +688,7 @@ export function VehicleMap({
   }, [playable, profile, motion]);
   function motionSeparation(assembly: Part | null) {
     if (assembly === "alternator" || assembly === "automatic") return 62;
-    return assembly === "pump" ? 40 : 0;
+    return 0;
   }
   function switchMode(
     id: string,
@@ -706,7 +713,16 @@ export function VehicleMap({
     if (!keepTrail) setTrail([]);
     search("");
   }
+  function joinEngine(input: import("./engineCycle").PumpTransfer) {
+    transfer(input);
+    advanceLaunch((k) => k + 1);
+    isolate(true);
+    switchMode("running");
+    setTray("tools");
+    scrollInfo();
+  }
   function chooseRoute(id: string) {
+    if (!id) transfer(undefined);
     if (id === "running" || engineModes.some((m) => m.id === id))
       return switchMode(id);
     if (id && !route) {
@@ -1017,6 +1033,7 @@ export function VehicleMap({
   useEffect(() => {
     if (children || session || local) return;
     const url = new URL(window.location.href);
+    url.searchParams.delete("practice");
     if (picked) url.searchParams.set("panel", picked.id);
     else url.searchParams.delete("panel");
     if (picked?.side === -1) url.searchParams.set("side", "rh");
@@ -1295,6 +1312,37 @@ export function VehicleMap({
       />
     </>
   );
+  const motionPanel = routes.length > 0 && (
+    <MotionPlayer
+      key={launch}
+      startPractice={startPractice}
+      entered={() => {
+        prepare(false);
+        transfer(undefined);
+      }}
+      entry={entry}
+      explodeDrive={explodeDrive}
+      fit={coldFit(example, session?.vehicle.acsdConfiguration)}
+      profile={example}
+      book={trainingBook}
+      choices={routes}
+      route={route}
+      exposed={exposed}
+      toggle={() => setExposed((v) => !v)}
+      setRoute={chooseRoute}
+      engineRef={engine}
+      together={together}
+      inspect={(key) => {
+        const d = destination(key);
+        if (together || selected !== d.assembly) {
+          const mode = engineModes.find((r) => r.assembly === d.assembly);
+          if (mode) switchMode(mode.id, d.id);
+          else follow(d.assembly, d.id);
+        } else setComponent(d.id);
+      }}
+      busy={!!state}
+    />
+  );
   return (
     <section
       aria-label="Live vehicle map"
@@ -1370,6 +1418,7 @@ export function VehicleMap({
                       ? "metering"
                       : graphOpen === "drive" && canStudyDrive
           }
+          connect={joinEngine}
           explodeDrive={explodeDrive}
           engineRef={engine}
           modelState={state}
@@ -1948,6 +1997,7 @@ export function VehicleMap({
         ref={inspector}
         data-operation={routes.length > 0 || undefined}
       >
+        {route && motionPanel}
         {pumpView &&
           !local &&
           !engineMismatch &&
@@ -2035,29 +2085,7 @@ export function VehicleMap({
               book={trainingBook}
             />
           )}
-        {routes.length > 0 && (
-          <MotionPlayer
-            explodeDrive={explodeDrive}
-            profile={example}
-            book={trainingBook}
-            choices={routes}
-            route={route}
-            exposed={exposed}
-            toggle={() => setExposed((v) => !v)}
-            setRoute={chooseRoute}
-            engineRef={engine}
-            together={together}
-            inspect={(key) => {
-              const d = destination(key);
-              if (together || selected !== d.assembly) {
-                const mode = engineModes.find((r) => r.assembly === d.assembly);
-                if (mode) switchMode(mode.id, d.id);
-                else follow(d.assembly, d.id);
-              } else setComponent(d.id);
-            }}
-            busy={!!state}
-          />
-        )}
+        {!route && motionPanel}
         {previous && (
           <button
             className={styles.trail}
@@ -2085,6 +2113,7 @@ export function VehicleMap({
                 : undefined
             }
             initialOpen={initialOntology}
+            connect={joinEngine}
             explodeDrive={explodeDrive}
             root={focusKey}
             profile={example}

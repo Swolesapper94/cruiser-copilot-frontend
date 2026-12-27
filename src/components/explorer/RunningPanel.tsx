@@ -271,6 +271,7 @@ const follow: RunPart[] = [
   "valve",
 ];
 export function RunningInfo({
+  connect,
   run,
   frame: f,
   pick,
@@ -278,6 +279,7 @@ export function RunningInfo({
   explode,
   branch,
 }: Pick & {
+  connect?: () => void;
   frame: RunFrame;
   open: (id: string) => void;
   explode: (key: PumpTarget) => void;
@@ -297,6 +299,19 @@ export function RunningInfo({
           Open exploded pump
         </button>
       </div>
+      {connect && (
+        <>
+          <button onClick={connect}>
+            <Gauge />
+            Connect to engine
+            <ChevronRight />
+          </button>
+          <small>
+            Keep this shaft position, speed and throttle. The turbo will supply
+            boost.
+          </small>
+        </>
+      )}
       <h3>{names[run.focus]}</h3>
       <p>
         {text[run.focus] ??

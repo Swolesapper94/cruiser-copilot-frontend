@@ -142,3 +142,54 @@
   width: 72px;
   flex-shrink: 0;
 }
+.measure {
+  margin: 12px 0;
+  border-top: 1px solid #45635f;
+  padding-top: 10px;
+}
+.measure small {
+  margin: 6px 0;
+}
+.measure button {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 12px;
+  width: 100%;
+  font-size: 11px;
+  text-align: left;
+  min-height: 35px;
+  border: 0;
+  margin: 3px 0;
+}
+.scale {
+  position: relative;
+}
+.scale i {
+  position: absolute;
+  width: 2px;
+  top: 0;
+  bottom: 0;
+  background: white;
+}
+.scale meter {
+  display: block;
+  width: 100%;
+  height: 16px;
+  background: none;
+  border: 0;
+}
+.scale meter::-webkit-meter-bar {
+  background: #43605d;
+  border: 0;
+  height: 7px;
+}
+.scale meter::-webkit-meter-optimum-value {
+  background: #7cdac4;
+}
+.scale meter::-moz-meter-bar {
+  background: #7cdac4;
+}
+@media (pointer: coarse) {
+  .measure button {
+    min-height: 42px;
+  }
+}

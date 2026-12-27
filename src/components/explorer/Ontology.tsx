@@ -86,6 +86,7 @@ type Props = {
   initialOpen?: boolean;
   initialDrive?:
     boolean | "metering" | "governor" | "boost" | "timer" | "running" | "cold";
+  connect?: (input: import("./engineCycle").PumpTransfer) => void;
   explodeDrive?: (key: PumpTarget) => void;
   onTiming?: (chapter: number) => void;
   compact?: boolean;
@@ -243,6 +244,7 @@ export function Orbit({
   modelState,
   testKey,
   initialDrive,
+  connect,
   explodeDrive,
   onTiming,
   caseGuide,
@@ -560,6 +562,14 @@ export function Orbit({
     >
       {activeDrive ? (
         <PumpDriveStudy
+          connect={
+            connect
+              ? (input) => {
+                  close();
+                  connect(input);
+                }
+              : undefined
+          }
           runFit={joined ? fit : undefined}
           timingBranch={canTimer ? timerBranch(profile) : undefined}
           branch={canBoost ? boostBranch(profile) : undefined}

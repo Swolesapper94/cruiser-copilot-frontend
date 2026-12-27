@@ -1,4 +1,5 @@
 "use client";
+import { connectPump, type PumpTransfer } from "./engineCycle";
 import {
   useEffect,
   useEffectEvent,
@@ -118,6 +119,7 @@ const trace = Array.from(
 ).join(" ");
 
 type Props = {
+  connect?: (input: PumpTransfer) => void;
   runFit?: RunState["fit"];
   timingBranch?: string;
   branch?: string;
@@ -131,6 +133,7 @@ type Props = {
   close: () => void;
 };
 export function PumpDriveStudy({
+  connect,
   runFit,
   timingBranch,
   branch,
@@ -1148,6 +1151,14 @@ export function PumpDriveStudy({
           </div>
           {run && frame ? (
             <RunningInfo
+              connect={
+                connect
+                  ? () =>
+                      connect(
+                        connectPump(run, turn, state.revolutions ?? 0, playing),
+                      )
+                  : undefined
+              }
               run={run}
               frame={frame}
               pick={pickRun}

@@ -9,6 +9,7 @@ export default async function HomePage({
 }: {
   searchParams: Promise<{
     workspace?: string;
+    practice?: string;
     symptom?: string;
     assembly?: string;
     component?: string;
@@ -28,6 +29,10 @@ export default async function HomePage({
   const component = assembly
     ? (partDetail(assembly, query.component ?? null)?.id ?? null)
     : null;
+  const practice =
+    assembly === "bottom" &&
+    query.trace === "running" &&
+    query.practice === "1";
   const drive =
     assembly === "pump" &&
     (query.view === "running" || query.view === "cold"
@@ -66,11 +71,13 @@ export default async function HomePage({
       </div>
       <Explorer
         key={
+          (practice ? "case-" : "") +
           (query.trace ?? "") +
           "-" +
           (query.view === "meter" ? "meter" : drive ? query.view : "") +
           (query.workspace === "1" ? "workspace" : "")
         }
+        initialPractice={practice}
         initialDrive={drive}
         initialWorkspace={query.workspace === "1"}
         initialMeter={!!assembly && query.view === "meter"}

@@ -334,3 +334,88 @@
   border-color: #8ce1c2;
   color: #b2f4df;
 }
+.loop {
+  margin: 8px 0 10px;
+}
+.loop > div:first-child {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.loop button {
+  position: relative;
+  flex-direction: column;
+  font-size: 11px;
+  gap: 4px;
+  overflow: hidden;
+  min-height: 54px;
+  color: #d7e8e6;
+  --signal: #80dfc6;
+}
+.loop button:nth-child(3) {
+  --signal: #ffb260;
+}
+.loop button:nth-child(n + 4) {
+  --signal: #76cfff;
+}
+.loop button svg {
+  color: var(--signal);
+}
+.loop button:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--level, 0%);
+  height: 3px;
+  background: var(--signal);
+}
+.loop > div + div,
+.settings label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #cdf4e8;
+  margin: 6px 0;
+  font-variant-numeric: tabular-nums;
+}
+.settings {
+  margin-top: 6px;
+  padding: 4px 2px;
+  border-bottom: 1px solid #426360;
+}
+.settings label {
+  font-size: 12px;
+  margin: 0;
+  min-height: 35px;
+}
+.settings label > span {
+  min-width: 66px;
+}
+.settings input {
+  width: 100%;
+  min-width: 0;
+  accent-color: #9ceace;
+  cursor: pointer;
+}
+.settings output {
+  min-width: 42px;
+  text-align: right;
+}
+.settings summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #ccebe3;
+  font-size: 12px;
+  padding: 6px 0;
+}
+@media (pointer: coarse) {
+  .settings label,
+  .settings summary,
+  .settings input,
+  .bench button {
+    min-height: 42px;
+  }
+}

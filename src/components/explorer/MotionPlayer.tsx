@@ -1,5 +1,12 @@
 "use client";
-import { useMemo, useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useEffectEvent,
+  useMemo,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import {
   ChevronRight,
   Activity,
@@ -24,19 +31,31 @@ import {
   firing,
   injection,
   operatingPoint,
-  simulations,
+  type EngineSettings,
+  type PumpTransfer,
 } from "./engineCycle";
 import { engineModes, timeline, pathPainter, type Route } from "./motion";
 import { useReducedMotion } from "./useReducedMotion";
 import s from "./motion.module.css";
 
 import { Instruments, PracticeDesk, type Practice } from "./Instruments";
-import { mystery, correctAnswer } from "./instrumentSignals";
+import { EngineLoop, paintLoop } from "./EngineLoop";
+import {
+  mystery,
+  correctAnswer,
+  candidates,
+  finding,
+  liftMark,
+} from "./instrumentSignals";
 import { Orbit } from "./Ontology";
 import type { PumpTarget } from "./driveLink";
 import type { Profile, FuelBook } from "./fuelBook";
-const loads = [0.26, 0.65, 1];
+const loads = [0.36, 0.43, 0.65];
 type Props = {
+  startPractice: boolean;
+  entered: () => void;
+  entry?: PumpTransfer;
+  fit: EngineSettings["fit"];
   profile: Profile;
   book?: FuelBook;
   choices: Route[];
@@ -72,6 +91,10 @@ export function MotionPlayer(props: Props) {
   );
 }
 function Panel({
+  startPractice,
+  entered,
+  entry,
+  fit,
   route,
   choices,
   profile,
@@ -85,7 +108,7 @@ function Panel({
   toggle,
   together,
 }: Props & { route: Route }) {
-  const [running, play] = useState<boolean>();
+  const [running, play] = useState<boolean | undefined>(entry?.playing);
   const reduced = useReducedMotion();
   const playing = running ?? !reduced;
   const [selected, focus] = useState(0);
@@ -93,7 +116,11 @@ function Panel({
   const cycle = coupled(route.id);
   const [nozzle, setNozzle] = useState(0);
   const [fault, setFault] = useState("");
-  const [load, setLoad] = useState(loads[1]);
+  const [load, setLoad] = useState(entry?.throttle ?? loads[1]);
+  const [rpm, setRpm] = useState(entry?.rpm ?? 2200);
+  const [warm, setWarm] = useState(entry?.warm ?? 1);
+  const loop = useRef<HTMLDivElement>(null);
+  const simulations = candidates(fit);
   const [cylinder, setCylinder] = useState(1);
   const [study, studyPart] = useState<{ target: string; key: string }>();
   const [practice, practiceMode] = useState<Practice>();
@@ -103,8 +130,14 @@ function Panel({
   const cursor = useRef<HTMLDivElement>(null);
   const example = simulations.find((s) => s.mode === fault);
   const point = useMemo(
-    () => operatingPoint(load, compare ? "" : fault, cylinder),
-    [load, fault, cylinder, compare],
+    () =>
+      operatingPoint(
+        load,
+        compare || (fault === "cold-advance" && fit === "absent") ? "" : fault,
+        cylinder,
+        { rpm, warm, fit },
+      ),
+    [load, fault, cylinder, compare, rpm, warm, fit],
   );
   const travel = useRef({ point, offset: 0 });
   const gauges = useRef<HTMLDivElement>(null);
@@ -121,7 +154,7 @@ function Panel({
     : channels;
   const count = channels.length;
   const total = steps.length;
-  const time = useRef(0);
+  const time = useRef(entry?.t ?? 0);
   const refresh = useRef(() => {});
   const [trace, showTrace] = useState(false);
   const slider = useRef<HTMLInputElement>(null);
@@ -198,9 +231,10 @@ function Panel({
           }
           tile.style.setProperty("--progress", (a % 180) / 1.8 + "%");
         });
+      if (loop.current) paintLoop(loop.current, time.current, point);
       if (reading.current) {
         const n = nozzle || firing[Math.round(at) % 6];
-        const inj = injection(at, n, point.miss);
+        const inj = injection(at, n, point.blocked, point.pump);
         const turbo = point.at(time.current);
         if (gauges.current) {
           const values = [turbo.speed, turbo.boost, turbo.bypass];
@@ -217,7 +251,7 @@ function Panel({
             ? "No. " +
               n +
               " · " +
-              (point.miss === n && !blind
+              (point.blocked === n && !blind
                 ? "Stuck closed"
                 : inj.second > 0
                   ? "Main lift"
@@ -241,7 +275,8 @@ function Panel({
         painter.draw((at * count) / total, {
           stopped: frame.speed === 0,
           gateOpen: frame.bypass > 0.01,
-          needleClosed: point.miss === (nozzle || firing[Math.round(at) % 6]),
+          needleClosed:
+            point.blocked === (nozzle || firing[Math.round(at) % 6]),
         });
       }
     }
@@ -260,7 +295,12 @@ function Panel({
           missedAngle < 180
             ? 1 - 0.29 * Math.sin((missedAngle * Math.PI) / 180) ** 2
             : 1;
-        time.current += (speed * coast * Math.min(120, now - previous)) / 1450;
+        time.current +=
+          (speed *
+            (cycle ? point.settings.rpm / 2200 : 1) *
+            coast *
+            Math.min(120, now - previous)) /
+          1450;
         operate(true);
       }
       previous = now;
@@ -316,18 +356,27 @@ function Panel({
     time.current = base + (at < 0 ? total - 1 : at % total);
     refresh.current();
   }
-  function stopInjector(n: number) {
+  function inspectCylinder(n: number) {
     setNozzle(n);
     setCylinder(n);
-    seek(firing.indexOf(n) + 3 / degrees);
+    seek(
+      (firing.indexOf(n) +
+        Math.max(0.001, liftMark(point.pump, "Main lift")) +
+        total) %
+        total,
+    );
   }
   function changeFault(id: string) {
     setFault(id);
-    if (id === "drag") stopInjector(nozzle || firing[selected]);
+    if (simulations.find((s) => s.mode === id)?.perCylinder)
+      inspectCylinder(nozzle || firing[selected]);
     if (id && !exposed) toggle();
   }
   function newCase() {
-    const next = mystery(practice ? fault : "");
+    const next = mystery(practice ? fault : "", Math.random, fit);
+    setLoad(loads[2]);
+    setRpm(2200);
+    setWarm(1);
     setFault(next.fault);
     setCylinder(next.cylinder);
     setNozzle(0);
@@ -339,12 +388,27 @@ function Panel({
     else if (!exposed) toggle();
     play(!reduced);
   }
+  const launch = useEffectEvent(() => {
+    if (startPractice && together) newCase();
+    entered();
+  });
+  useEffect(() => {
+    if (busy || (!startPractice && !entry)) return;
+    const frame = requestAnimationFrame(() => launch());
+    return () => cancelAnimationFrame(frame);
+  }, [busy, startPractice, entry]);
   function endCase() {
     practiceMode(undefined);
     compareRun(false);
     setFault("");
     setNozzle(0);
     setCylinder(1);
+  }
+  function followLoop(target: string) {
+    play(false);
+    const n = firing[Math.round(time.current) % firing.length];
+    if (target === "injectors.needle") setNozzle(n);
+    inspect(target === "bottom.piston" ? target + n : target);
   }
   function inspectExample(key: string) {
     play(false);
@@ -444,6 +508,7 @@ function Panel({
             </button>
           ))}
         </div>
+        {cycle && <EngineLoop host={loop} run={point} follow={followLoop} />}
         {route.id === "needle" && (
           <>
             <select
@@ -463,11 +528,7 @@ function Panel({
               ))}
             </select>
             <div className={s.tools}>
-              {[
-                ["Pre-lift", -6],
-                ["Main lift", 3],
-                ["Reseat", 20],
-              ].map(([label, a]) => (
+              {["Pre-lift", "Main lift", "Reseat"].map((label) => (
                 <button
                   key={label}
                   onClick={() =>
@@ -475,7 +536,7 @@ function Panel({
                       ((nozzle
                         ? firing.indexOf(nozzle)
                         : Math.round(time.current)) +
-                        Number(a) / degrees +
+                        liftMark(point.pump, label) +
                         6) %
                         6,
                     )
@@ -505,6 +566,72 @@ function Panel({
                 </button>
               ))}
             </div>
+            <div className={s.settings}>
+              <label>
+                <span>Engine RPM</span>
+                <input
+                  type="range"
+                  aria-label="Engine RPM"
+                  min={900}
+                  max={3600}
+                  step={25}
+                  value={rpm}
+                  onChange={(e) => setRpm(e.target.valueAsNumber)}
+                />
+                <output>{rpm}</output>
+              </label>
+              <details>
+                <summary>
+                  Throttle {Math.round(load * 100)}%
+                  {fit !== "absent" &&
+                    " · " +
+                      (warm === 1 ? "Warm" : warm === 0 ? "Cold" : "Warming")}
+                </summary>
+                <label>
+                  <span>Throttle</span>
+                  <input
+                    type="range"
+                    aria-label="Throttle"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={Math.round(load * 100)}
+                    onChange={(e) => setLoad(e.target.valueAsNumber / 100)}
+                  />
+                  <output>{Math.round(load * 100)}%</output>
+                </label>
+                {fit !== "absent" && (
+                  <label>
+                    <span>Fuel temp</span>
+                    <input
+                      type="range"
+                      aria-label="Fuel temp"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={Math.round(warm * 100)}
+                      onChange={(e) => setWarm(e.target.valueAsNumber / 100)}
+                    />
+                    <output>
+                      {warm === 1
+                        ? "Warm"
+                        : warm === 0
+                          ? "Cold"
+                          : Math.round(warm * 100) + "%"}
+                    </output>
+                  </label>
+                )}
+                <small>
+                  {fit === "example"
+                    ? "Optional ACSD example. Fitment unknown. "
+                    : fit === "absent"
+                      ? "Hydraulic advance only. "
+                      : "ACSD fitted profile. "}
+                  Speed is held steady. Load presets set throttle. Intake
+                  pressure feeds back to the pump.
+                </small>
+              </details>
+            </div>
             <div
               className={s.gauges}
               ref={gauges}
@@ -532,6 +659,7 @@ function Panel({
             </div>
             {practice && (
               <PracticeDesk
+                choices={simulations}
                 stage={practice}
                 key={practice}
                 compare={compare}
@@ -573,7 +701,7 @@ function Panel({
                   <select
                     aria-label="Affected cylinder"
                     value={cylinder}
-                    onChange={(e) => stopInjector(Number(e.target.value))}
+                    onChange={(e) => inspectCylinder(Number(e.target.value))}
                   >
                     {[1, 2, 3, 4, 5, 6].map((n) => (
                       <option value={n} key={n}>
@@ -596,23 +724,29 @@ function Panel({
                 )}
                 {!compare && (
                   <p role="status">
-                    {example.perCylinder
-                      ? "No. " +
-                        cylinder +
-                        " gets a pressure pulse, but the needle stays seated. The crank carries the piston through a missed power stroke."
-                      : example.mode === "boost-control"
-                        ? "Exhaust bypasses the turbine even at light load. Both wheels slow and boost falls."
-                        : "Both wheels are stationary. The engine still pumps air, with no boost from the compressor."}
+                    {example.perCylinder ? "No. " + cylinder + " · " : ""}
+                    {finding[example.mode]}
                   </p>
                 )}
                 <div className={s.tools}>
-                  <button onClick={() => inspectExample(example.target)}>
+                  <button
+                    onClick={() => {
+                      if (example.mode === "cylinder") {
+                        inspectCylinder(cylinder);
+                        inspect("bottom.piston" + cylinder);
+                      } else inspectExample(example.target);
+                    }}
+                  >
                     Inspect{" "}
                     {example.perCylinder
-                      ? "injector " + cylinder
+                      ? (example.mode === "cylinder"
+                          ? "cylinder "
+                          : "injector ") + cylinder
                       : example.mode === "boost-control"
                         ? "gate"
-                        : "shaft"}
+                        : example.mode === "rotor-contact"
+                          ? "shaft"
+                          : destination(example.target).name}
                   </button>
                   <button
                     onClick={() => {
@@ -644,7 +778,11 @@ function Panel({
                 inspect={(target, n, at) => {
                   if (at !== undefined) seek(at);
                   else play(false);
-                  if (target.startsWith("injectors.")) setNozzle(n);
+                  if (
+                    target.startsWith("injectors.") ||
+                    (target === "pump.plunger" && n)
+                  )
+                    setNozzle(n);
                   inspect(target);
                 }}
                 check={(check, target) => {
@@ -689,7 +827,7 @@ function Panel({
         )}
         <p>
           {together
-            ? "Amber shows combustion. Orange marks exhaust and blue shows intake air at the turbo. Select hardware to inspect it at this crank angle."
+            ? "Select a stage above to pause at the same crank angle. Blue marks the delivery pulse, amber the burn and orange the exhaust. The turbo feeds intake pressure back to the pump."
             : route.detail}
         </p>
         <small>

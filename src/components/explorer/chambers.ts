@@ -53,7 +53,7 @@ export function chambers(world: T.Object3D, meshes: T.Mesh[]) {
   return {
     set(t: number, frame: EngineFrame) {
       for (const { piston, gas, n, position } of cells) {
-        const heat = combustion(t, n, frame.miss);
+        const heat = combustion(t, n, frame.miss, frame.pump);
         gas.visible = heat > 0.001;
         if (!gas.visible) continue;
         // Follow the same independent translation as the exploded piston.
