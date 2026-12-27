@@ -50,6 +50,11 @@ test("pump evidence keeps training, the build, the installed tag and a shop repo
     study.getByRole("button", { name: /Run at .*engine rpm/ }),
   ).toHaveCount(0);
   await study.getByRole("button", { name: "View pump evidence" }).click();
+  for (const label of ["Factory build", "Installed pump", "Bench readings"]) {
+    await expect(
+      modal.getByRole("button", { name: new RegExp("^" + label) }).first(),
+    ).toBeInViewport({ ratio: 0.95 });
+  }
   const visit = async (label: string) =>
     modal
       .getByRole("button", { name: new RegExp("^" + label) })

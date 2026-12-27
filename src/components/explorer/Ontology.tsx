@@ -368,13 +368,11 @@ export function Orbit({
   const hot = points.find((e) => e.key === hover);
   const evidenceLayer = layerFor(id);
   const current = evidenceLayer ? id : (hot?.key ?? id);
-  const detailRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (evidenceLayer && !activeDrive)
-      detailRef.current?.scrollIntoView({ block: "nearest" });
-    else if (!activeDrive && field.current?.closest("." + s.body))
-      field.current.closest("." + s.body)!.scrollTop = 0;
-  }, [evidenceLayer, activeDrive, id]);
+    // A short inspector can otherwise scroll the upper nodes off a phone.
+    if (!activeDrive && bodyRef.current) bodyRef.current.scrollTop = 0;
+  }, [activeDrive, id]);
   const siteFor = (t: string) => {
     const step = caseGuide?.steps.find(
       (s) => s.target === t || "check:" + s.check === t,
@@ -748,8 +746,13 @@ export function Orbit({
             <ChevronRight size={17} />
           </button>
         )}
-        <div className={s.body}>
-          <div className={s.map}>
+        <div className={s.body} ref={bodyRef}>
+          <div
+            className={s.map}
+            data-evidence={
+              evidenceLayer && layer === "Evidence" && !list ? true : undefined
+            }
+          >
             <div className={s.tabs}>
               {layers.map((k) => (
                 <button
@@ -1008,7 +1011,7 @@ export function Orbit({
               )}
             </div>
           </div>
-          <div className={s.insight} ref={detailRef} key={id}>
+          <div className={s.insight} key={id}>
             {here.joint && (
               <div
                 className={s.joint}

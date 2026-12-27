@@ -691,3 +691,13 @@
  .modal .driveLink span:nth-of-type(2){font-size:12px}
 }
 @media(max-width:360px){.modal .driveLink span:nth-of-type(2){display:none}}
+
+@media (max-width: 870px) and (orientation: portrait) {
+  .modal .map[data-evidence="true"]:not(:has(.connections)) {
+    height: clamp(412px, 51dvh, 500px);
+    min-height: 412px;
+  }
+  .modal[data-gloves] .map[data-evidence="true"]:not(:has(.connections)) {
+    min-height: 506px;
+  }
+}

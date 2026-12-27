@@ -272,6 +272,19 @@ function Picker({
               {sourceName(r)} · {r.location}
             </small>
             <strong>{measure(r)}</strong>
+            {r.variant.startsWith("Others") && (
+              <span>
+                {r.source === "RM172E"
+                  ? "This table separates Europe from Others."
+                  : "This table separates the Philippine variant from Others."}{" "}
+                Keep each manual’s group separate.
+              </span>
+            )}
+            {r.boost_kPa != null && (
+              <span>
+                Bench pressure as printed. No conversion to manifold boost.
+              </span>
+            )}
             {r.condition && <span>{r.condition}</span>}
             {r.max_variation_cc != null && (
               <span>Max variation {r.max_variation_cc} cc</span>
