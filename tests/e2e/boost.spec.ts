@@ -112,6 +112,15 @@ test("follow boost control through the leak test, turbo and exploded compensator
   const graph = openGraph(page);
   await expect(graph.locator("canvas")).toBeVisible({ timeout: 70000 });
   const slider = graph.getByRole("slider", { name: "Intake boost" });
+  if (
+    await page.evaluate(
+      () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+    )
+  ) {
+    // Reduced motion starts at rest. Select the same endpoint explicitly.
+    await expect(slider).toHaveValue("0");
+    await button(graph, "On boost").click();
+  }
   await expect(slider).toHaveValue("100", { timeout: 35000 });
   await button(graph, "Lost signal").click();
   await expect(graph).toContainText("No signal at diaphragm");
