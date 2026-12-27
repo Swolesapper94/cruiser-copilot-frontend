@@ -247,7 +247,31 @@ test("manual references use the owner endpoint, and diagrams never fetch the pri
   const ids = await branch
     .locator("option")
     .evaluateAll((o) => o.map((n) => (n as HTMLOptionElement).value));
-  expect(ids).toHaveLength(16);
+  expect([...ids].sort()).toEqual(
+    [
+      "lamp",
+      "sense",
+      "run",
+      "output",
+      "fuel-cut",
+      "auto",
+      "manual",
+      "relay",
+      "changeover",
+      "timer",
+      "super",
+      "super-resistor",
+      "super-feedback",
+      "super-control",
+      "fixed",
+      "fixed-control",
+      "tach-signal",
+      "oil-gauge",
+      "coolant-gauge",
+      "volt-gauge",
+      "relay-return",
+    ].sort(),
+  );
   for (const id of ids) {
     await branch.selectOption(id);
     await expect(diagram.locator("canvas")).toBeVisible();
@@ -255,6 +279,16 @@ test("manual references use the owner endpoint, and diagrams never fetch the pri
       true,
     );
   }
+  await branch.selectOption("coolant-gauge");
+  await expect(diagram.getByRole("link", { name: /BE-60/ })).toHaveAttribute(
+    "href",
+    "/api/garage/files/chassis#page=613",
+  );
+  await branch.selectOption("relay-return");
+  await expect(diagram.getByRole("link", { name: /ST-14/ })).toHaveAttribute(
+    "href",
+    "/api/garage/files/engine#page=282",
+  );
   await branch.selectOption("super-resistor");
   await diagram
     .locator('[data-model="preheat.resistor"]')
