@@ -1,3 +1,9 @@
+import {
+  driveSite,
+  drivePlates,
+  transferContexts,
+  controlHolds,
+} from "../src/components/garage/driveReview";
 import { type FuelBook } from "../src/components/explorer/fuelBook";
 import { holderJob, station } from "../src/components/garage/holderJob";
 import {
@@ -403,6 +409,86 @@ async function run() {
     const hit = injectorCandidates({ ...base.factory, month });
     const holder = nozzle.rows.find((x) => x.code === "23600")!;
     assert.equal(hit?.holder, holder.candidates[expected]?.part_number);
+  }
+  for (const [prefix, expected] of [
+    ["35", [5, 183, 196, 260]],
+    ["36", [6, 229, 258, 599]],
+  ] as const) {
+    const scope = one.filter(
+      (d) => d.group.startsWith(prefix) && drivePlates.includes(d.id),
+    );
+    const stats = counts(scope);
+    assert.deepEqual(
+      [scope.length, stats.codes, stats.boxes, stats.candidate_rows],
+      expected,
+    );
+    let direct = 0,
+      context = 0,
+      blocked = 0;
+    for (const d of scope)
+      for (const row of d.rows)
+        for (const [i, rect] of row.rectangles.entries()) {
+          const card = driveSite(d, row.code, i, {}, month, book);
+          if (!rect) {
+            assert(!card);
+            blocked++;
+            continue;
+          }
+          assert(card && !card.orderable && !card.serviceReady);
+          for (const node of card.targets)
+            assert(Object.hasOwn(graph.links, node), node);
+          if (card.status === "Drawing relationship") direct++;
+          else context++;
+          assert(
+            !driveSite(
+              d,
+              row.code,
+              i,
+              prefix === "35" ? { autocode: "2" } : { transfercase: "2" },
+              month,
+              book,
+            )?.targets.length,
+          );
+        }
+    console.log(
+      "PASS drivetrain",
+      prefix,
+      JSON.stringify({ reviewed: direct, context, blocked, ...stats }),
+    );
+  }
+  for (const [id, compare, excluded] of [
+    ["3512-0002", { autocode: "1" }, true],
+    ["3512-0003", { autocode: "1" }, false],
+    ["3512-0002", { autocode: "0" }, false],
+    ["3610-0003", { transfercase: "1" }, true],
+    ["3610-0001", { transfercase: "0" }, true],
+    ["3609-0002", { transfercase: "0" }, false],
+  ] as const) {
+    const d = one.find((x) => x.id === id)!;
+    assert.equal(
+      driveSite(d, d.rows[0].code, 0, compare, month, book)?.excluded,
+      excluded,
+    );
+  }
+  assert(
+    !one
+      .filter((d) => d.archived && d.rows.length)
+      .some((d) => driveSite(d, d.rows[0].code, 0, {}, month, book)),
+  );
+  if (book.valveTable) {
+    const d = one.find((x) => x.id === "3512-0008")!;
+    assert.equal(d.rows.length, 22);
+    const hardware = d.rows.map(
+      (c) => driveSite(d, c.code, 0, {}, month, book)?.hardware,
+    );
+    assert.equal(hardware.filter((h) => h?.kind === "bolt").length, 21);
+    assert.equal(hardware.filter((h) => h?.kind === "washer").length, 1);
+    assert.equal(new Set(hardware.map((h) => h?.mark)).size, 22);
+    assert(hardware.every((h) => h && h.quantity > 0));
+    assert.equal(book.valveJoints?.length, 5);
+    console.log(
+      "PASS private 3512 table, 22 mark/quantity links and 5 separate service joints",
+    );
   }
   const hose = nozzle.rows.find((x) => x.code === "23770")!;
   assert.deepEqual(
@@ -898,6 +984,45 @@ console.log(
   "PASS 2C · independent sides, Dec/Jan/Feb/Aug, unknown month, lift and conflict",
 );
 
+const inventory = [
+  ...Object.keys(transferContexts).map((id) => "transfer." + id),
+  ...controlHolds,
+];
+assert.equal(new Set(inventory).size, 35);
+for (const target of inventory) assert(Object.hasOwn(graph.links, target));
+const driveFixture = {
+  ...plate,
+  id: "3512-0002",
+  group: "3512",
+  rows: [{ ...plate.rows[0], code: "35303" }],
+};
+assert.deepEqual(
+  driveSite(driveFixture, "35303", 0, { autocode: "0" }, "1992-01", sample)
+    ?.targets,
+  ["automatic.strainer", "automatic.valve"],
+);
+assert(
+  driveSite(driveFixture, "35303", 0, { autocode: "1" }, "1992-01", sample)
+    ?.excluded,
+);
+assert(
+  driveSite(driveFixture, "35303", 0, { transmission: "0" }, "1992-01", sample)
+    ?.excluded,
+);
+assert(!driveSite(driveFixture, "35303", 3, {}, "1992-01", sample));
+assert(
+  !driveSite(
+    { ...driveFixture, archived: true },
+    "35303",
+    0,
+    {},
+    "1992-01",
+    sample,
+  ),
+);
+console.log(
+  "PASS 35 former general transfer targets and hydraulic generation filters",
+);
 void run();
 
 assert.equal(

@@ -14096,6 +14096,18 @@
         "target": "automatic.valve"
       },
       {
+        "relation": "Receives",
+        "target": "automatic.bodyBolts"
+      },
+      {
+        "relation": "Supports",
+        "target": "automatic.panSeal"
+      },
+      {
+        "relation": "Receives",
+        "target": "automatic.panBolts"
+      },
+      {
         "relation": "Carries",
         "target": "automatic.pan"
       },
@@ -20666,6 +20678,10 @@
       {
         "relation": "Can drive",
         "target": "transfer.pto"
+      },
+      {
+        "relation": "Locates",
+        "target": "transfer.snapRings"
       }
     ],
     "manual.third": [
@@ -21134,6 +21150,14 @@
         "target": "automatic.pump"
       },
       {
+        "relation": "Sealed by",
+        "target": "automatic.pickupSeal"
+      },
+      {
+        "relation": "Fastened by",
+        "target": "automatic.pickupBolts"
+      },
+      {
         "relation": "Draws from",
         "target": "automatic.pan"
       }
@@ -21182,6 +21206,22 @@
       {
         "relation": "Receives speed signal from",
         "target": "automatic.governor"
+      },
+      {
+        "relation": "Contains",
+        "target": "automatic.frontBody"
+      },
+      {
+        "relation": "Contains",
+        "target": "automatic.rearBody"
+      },
+      {
+        "relation": "Contains",
+        "target": "automatic.lowerBody"
+      },
+      {
+        "relation": "Mounted by",
+        "target": "automatic.bodyBolts"
       }
     ],
     "automatic.od": [
@@ -21454,7 +21494,153 @@
         "target": "automatic.output"
       }
     ],
+    "automatic.frontBody": [
+      {
+        "relation": "Part of",
+        "target": "automatic.valve"
+      },
+      {
+        "relation": "Locates",
+        "target": "automatic.spools"
+      },
+      {
+        "relation": "Seals against",
+        "target": "automatic.separator"
+      },
+      {
+        "relation": "Fastened by",
+        "target": "automatic.setBolts"
+      }
+    ],
+    "automatic.spools": [
+      {
+        "relation": "Slide in",
+        "target": "automatic.frontBody"
+      },
+      {
+        "relation": "Slide in",
+        "target": "automatic.rearBody"
+      },
+      {
+        "relation": "Slide in",
+        "target": "automatic.lowerBody"
+      }
+    ],
+    "automatic.separator": [
+      {
+        "relation": "Separates",
+        "target": "automatic.frontBody"
+      },
+      {
+        "relation": "Separates",
+        "target": "automatic.rearBody"
+      },
+      {
+        "relation": "Separates",
+        "target": "automatic.lowerBody"
+      }
+    ],
+    "automatic.setBolts": [
+      {
+        "relation": "Clamp",
+        "target": "automatic.frontBody"
+      },
+      {
+        "relation": "Clamp",
+        "target": "automatic.rearBody"
+      },
+      {
+        "relation": "Clamp",
+        "target": "automatic.lowerBody"
+      }
+    ],
+    "automatic.rearBody": [
+      {
+        "relation": "Part of",
+        "target": "automatic.valve"
+      },
+      {
+        "relation": "Locates",
+        "target": "automatic.spools"
+      },
+      {
+        "relation": "Seals against",
+        "target": "automatic.separator"
+      },
+      {
+        "relation": "Fastened by",
+        "target": "automatic.setBolts"
+      }
+    ],
+    "automatic.lowerBody": [
+      {
+        "relation": "Part of",
+        "target": "automatic.valve"
+      },
+      {
+        "relation": "Locates",
+        "target": "automatic.spools"
+      },
+      {
+        "relation": "Seals against",
+        "target": "automatic.separator"
+      },
+      {
+        "relation": "Fastened by",
+        "target": "automatic.setBolts"
+      },
+      {
+        "relation": "Supports",
+        "target": "automatic.pickupSeal"
+      },
+      {
+        "relation": "Receives",
+        "target": "automatic.pickupBolts"
+      }
+    ],
+    "automatic.bodyBolts": [
+      {
+        "relation": "Secure",
+        "target": "automatic.valve"
+      },
+      {
+        "relation": "Thread into",
+        "target": "automatic.case"
+      }
+    ],
+    "automatic.pickupSeal": [
+      {
+        "relation": "Seals",
+        "target": "automatic.strainer"
+      },
+      {
+        "relation": "Seats on",
+        "target": "automatic.lowerBody"
+      }
+    ],
+    "automatic.pickupBolts": [
+      {
+        "relation": "Clamp",
+        "target": "automatic.strainer"
+      },
+      {
+        "relation": "Thread into",
+        "target": "automatic.lowerBody"
+      }
+    ],
     "automatic.pan": [
+      {
+        "relation": "Sealed by",
+        "target": "automatic.panSeal"
+      },
+      {
+        "relation": "Fastened by",
+        "target": "automatic.panBolts"
+      },
+      {
+        "relation": "Drains through",
+        "target": "automatic.drain"
+      },
       {
         "relation": "Supplies",
         "target": "automatic.strainer"
@@ -21462,6 +21648,32 @@
       {
         "relation": "Seals to",
         "target": "automatic.case"
+      }
+    ],
+    "automatic.panSeal": [
+      {
+        "relation": "Seals",
+        "target": "automatic.pan"
+      },
+      {
+        "relation": "Seats against",
+        "target": "automatic.case"
+      }
+    ],
+    "automatic.panBolts": [
+      {
+        "relation": "Clamp",
+        "target": "automatic.pan"
+      },
+      {
+        "relation": "Thread into",
+        "target": "automatic.case"
+      }
+    ],
+    "automatic.drain": [
+      {
+        "relation": "Seals",
+        "target": "automatic.pan"
       }
     ],
     "automatic.sender": [
@@ -21492,6 +21704,14 @@
         "target": "transfer.selector"
       },
       {
+        "relation": "Locates",
+        "target": "transfer.frontHousing"
+      },
+      {
+        "relation": "Locates",
+        "target": "transfer.rearHousing"
+      },
+      {
         "relation": "Houses",
         "target": "transfer.seals"
       },
@@ -21518,6 +21738,10 @@
       {
         "relation": "Seat in",
         "target": "transfer.case"
+      },
+      {
+        "relation": "Retained by",
+        "target": "transfer.snapRings"
       }
     ],
     "transfer.idler": [
@@ -21746,6 +21970,10 @@
       {
         "relation": "Sealed by",
         "target": "transfer.seals"
+      },
+      {
+        "relation": "Supported by",
+        "target": "transfer.frontHousing"
       }
     ],
     "transfer.rear": [
@@ -21764,6 +21992,10 @@
       {
         "relation": "Sealed by",
         "target": "transfer.seals"
+      },
+      {
+        "relation": "Supported by",
+        "target": "transfer.rearHousing"
       },
       {
         "relation": "Turns",
@@ -21881,10 +22113,64 @@
       },
       {
         "relation": "Seat in",
+        "target": "transfer.frontHousing"
+      },
+      {
+        "relation": "Seat in",
+        "target": "transfer.rearHousing"
+      },
+      {
+        "relation": "Seat in",
         "target": "transfer.case"
       }
     ],
+    "transfer.frontHousing": [
+      {
+        "relation": "Supports",
+        "target": "transfer.front"
+      },
+      {
+        "relation": "Bolts to",
+        "target": "transfer.case"
+      },
+      {
+        "relation": "Houses",
+        "target": "transfer.seals"
+      }
+    ],
+    "transfer.rearHousing": [
+      {
+        "relation": "Supports",
+        "target": "transfer.rear"
+      },
+      {
+        "relation": "Bolts to",
+        "target": "transfer.case"
+      },
+      {
+        "relation": "Houses",
+        "target": "transfer.seals"
+      },
+      {
+        "relation": "Receives",
+        "target": "transfer.pumpCover"
+      }
+    ],
+    "transfer.pumpCover": [
+      {
+        "relation": "Retains",
+        "target": "transfer.pump"
+      },
+      {
+        "relation": "Fastens to",
+        "target": "transfer.rearHousing"
+      }
+    ],
     "transfer.pump": [
+      {
+        "relation": "Retained by",
+        "target": "transfer.pumpCover"
+      },
       {
         "relation": "Driven by",
         "target": "transfer.rear"
@@ -21896,6 +22182,16 @@
       {
         "relation": "Regulated by",
         "target": "transfer.relief"
+      }
+    ],
+    "transfer.snapRings": [
+      {
+        "relation": "Locate",
+        "target": "transfer.bearings"
+      },
+      {
+        "relation": "Fit",
+        "target": "transfer.input"
       }
     ],
     "transfer.strainer": [
@@ -27132,6 +27428,16 @@
           "manual": "RM184E",
           "printedPage": "AT-31",
           "pdfPage": 131
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-32",
+          "pdfPage": 132
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-33",
+          "pdfPage": 133
         }
       ],
       "parts": [
@@ -27266,6 +27572,66 @@
           "role": "Routes line pressure to the apply circuits. Channels are illustrative."
         },
         {
+          "id": "frontBody",
+          "name": "Front upper valve body",
+          "role": "Separate casting containing spool bores. Check control generation before comparing internal components."
+        },
+        {
+          "id": "rearBody",
+          "name": "Rear upper valve body",
+          "role": "Rear casting above the separator stack. Preserve the position of each spring and plug."
+        },
+        {
+          "id": "lowerBody",
+          "name": "Lower valve body",
+          "role": "Supports the lower hydraulic bores and the strainer interface."
+        },
+        {
+          "id": "separator",
+          "name": "Separator plate and gaskets",
+          "role": "Port alignment and gasket order depend on the valve body revision. No check-ball placement is implied by this cutaway."
+        },
+        {
+          "id": "spools",
+          "name": "Valve spools and springs",
+          "role": "Illustrative land and spring arrangement. Keep bores, retainers and calibration parts matched."
+        },
+        {
+          "id": "setBolts",
+          "name": "Valve body set bolts and washers",
+          "role": "Join the valve body sections. Use the matching lettered diagram for locations. Keep separate from the case fasteners."
+        },
+        {
+          "id": "bodyBolts",
+          "name": "Valve body to case bolts",
+          "role": "Clamp the hydraulic assembly to the transmission case. Retain original locations and check manual valve engagement."
+        },
+        {
+          "id": "pickupSeal",
+          "name": "Strainer gasket",
+          "role": "Seals the oil pickup interface at the lower body. Confirm revision before ordering."
+        },
+        {
+          "id": "pickupBolts",
+          "name": "Strainer bolts",
+          "role": "Secure pickup and gasket to the lower body. Different bolt sizes have separate service evidence."
+        },
+        {
+          "id": "panSeal",
+          "name": "Oil pan gasket",
+          "role": "Seals the pan flange to the case. Separate from the drain gasket."
+        },
+        {
+          "id": "panBolts",
+          "name": "Pan flange bolts",
+          "role": "Fasten the pan flange to the transmission case."
+        },
+        {
+          "id": "drain",
+          "name": "Drain plug and gasket",
+          "role": "Independent sealing joint at the oil pan."
+        },
+        {
           "id": "governor",
           "name": "Hydraulic governor",
           "role": "Develops a road-speed-dependent pressure signal on this version."
@@ -27355,6 +27721,21 @@
           "manual": "RM184E",
           "printedPage": "TF-71",
           "pdfPage": 220
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-59",
+          "pdfPage": 208
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-75",
+          "pdfPage": 224
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "TF-78",
+          "pdfPage": 227
         }
       ],
       "parts": [
@@ -27492,6 +27873,26 @@
           "id": "rear",
           "name": "Rear output and flange",
           "role": "Feeds the rear propeller shaft."
+        },
+        {
+          "id": "frontHousing",
+          "name": "Front extension housing",
+          "role": "Carries the forward output and its seal. Confirm the coupling arrangement at this end."
+        },
+        {
+          "id": "rearHousing",
+          "name": "Rear extension housing",
+          "role": "Carries the rear output and oil pump. Verify extension type and speedometer drive."
+        },
+        {
+          "id": "pumpCover",
+          "name": "Oil pump cover and fasteners",
+          "role": "Retains the rotor set against the rear extension housing. Keep the cover and pump faces matched."
+        },
+        {
+          "id": "snapRings",
+          "name": "Input retaining rings",
+          "role": "Seat in the input bearing and shaft grooves. Select only after checking the applicable groove and clearance."
         },
         {
           "id": "seals",

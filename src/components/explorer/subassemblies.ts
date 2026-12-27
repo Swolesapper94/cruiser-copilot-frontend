@@ -470,14 +470,24 @@ export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
     group(
       "valve",
       "Hydraulic controls",
-      "governor cable valve gaskets strainer pan sender",
+      "governor cable valve gaskets frontBody rearBody separator lowerBody strainer pan sender",
+    ),
+    group(
+      "bodyStack",
+      "Valve body stack",
+      "valve frontBody rearBody spools separator lowerBody gaskets setBolts bodyBolts",
+    ),
+    group(
+      "pickupService",
+      "Strainer & pan",
+      "lowerBody pickupSeal strainer pickupBolts panSeal pan panBolts drain",
     ),
   ],
   transfer: [
     group(
       "input",
       "Input & idler",
-      "input inputGear pto bearings idler idlerLow tapers lowSleeve",
+      "input inputGear pto bearings snapRings idler idlerLow tapers lowSleeve",
     ),
     group(
       "range",
@@ -492,7 +502,12 @@ export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
     group(
       "oil",
       "Extension & oil pump",
-      "speed pump relief strainer seals rear",
+      "speed pump pumpCover relief strainer seals rear rearHousing",
+    ),
+    group(
+      "extensions",
+      "Case & extensions",
+      "case frontHousing rearHousing seals front rear",
     ),
   ],
   rearDiff: [

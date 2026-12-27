@@ -6003,6 +6003,39 @@
         "transmission:1"
       ]
     },
+    "valveStack": {
+      "name": "Valve body and pickup sealing",
+      "setting": "trans",
+      "tool": "Dated overhaul report and component photographs",
+      "observe": "Compare case apply seals, valve engagement, pickup gasket and fastener groups against the hydraulic generation. Check pan flange and drain sealing separately. Internal valve calibration needs the matched overhaul sheet.",
+      "caution": "Specialist review. Secure the vehicle independently and support the assembly. Do not release accumulator pistons.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-30",
+          "pdfPage": 130
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-31",
+          "pdfPage": 131
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-32",
+          "pdfPage": 132
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-33",
+          "pdfPage": 133
+        }
+      ],
+      "requires": [
+        "transmission:1",
+        "autocode:0"
+      ]
+    },
     "autoLag": {
       "name": "Drive and reverse time lag",
       "setting": "trans",
@@ -12062,6 +12095,39 @@
       "pumpModes": []
     },
     {
+      "id": "at-reseal",
+      "name": "Leak or shift complaint after hydraulic service",
+      "parts": [
+        "automatic.frontBody",
+        "automatic.rearBody",
+        "automatic.lowerBody",
+        "automatic.separator",
+        "automatic.spools",
+        "automatic.setBolts",
+        "automatic.bodyBolts",
+        "automatic.pickupSeal",
+        "automatic.pickupBolts",
+        "automatic.panSeal",
+        "automatic.panBolts",
+        "automatic.drain"
+      ],
+      "observations": [
+        "service",
+        "delay",
+        "shift"
+      ],
+      "direct": [
+        "valveStack"
+      ],
+      "alternatives": [
+        "atBase",
+        "lineTest"
+      ],
+      "supports": "A discrepancy in a prior repair record warrants checking that interface.",
+      "alternative": "Separate external leaks from hydraulic pressure loss. A symptom alone cannot identify a spool.",
+      "pumpModes": []
+    },
+    {
       "id": "at-feed",
       "name": "Common hydraulic pressure loss",
       "parts": [
@@ -12247,6 +12313,7 @@
         "transfer.inputGear",
         "transfer.pto",
         "transfer.bearings",
+        "transfer.snapRings",
         "transfer.idler",
         "transfer.tapers"
       ],
@@ -12393,6 +12460,9 @@
       "parts": [
         "transfer.front",
         "transfer.rear",
+        "transfer.frontHousing",
+        "transfer.rearHousing",
+        "transfer.pumpCover",
         "transfer.pump",
         "transfer.relief",
         "transfer.strainer",

@@ -1,3 +1,4 @@
+import { drivetrainGroup } from "./driveGroups";
 import type { Part } from "./parts";
 import { holderWindow, type Profile } from "./fuelBook";
 
@@ -440,7 +441,8 @@ function photoReference(group: Part, target: string) {
 export function catalogueReference(group: Part, part: string | null) {
   const example = group === "manual" ? "HDJ81V-RNMEX" : autoExample;
   const target = group + "." + part;
-  const id = otherGroup[target] ?? catalogueGroup[group];
+  const id =
+    drivetrainGroup(group, part) ?? otherGroup[target] ?? catalogueGroup[group];
   const code =
     callout[target] ??
     (group === "bottom" && part && /^piston[1-6]$/.test(part)

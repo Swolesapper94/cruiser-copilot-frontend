@@ -1,3 +1,4 @@
+import { hydraulicStack } from "./valveBody";
 import * as T from "three";
 import { gearTools } from "./gearTools";
 
@@ -150,6 +151,7 @@ export function makeManual() {
 
 // AT-3 through AT-7. A cutaway exposes the nested runners and reaction members.
 export function makeAutomatic() {
+  const tools = gearTools("automatic");
   const {
     tracks,
     group,
@@ -160,13 +162,12 @@ export function makeAutomatic() {
     radial,
     put,
     teeth,
-    gear,
     fasteners,
     pack,
     shell,
     cage,
     tube,
-  } = gearTools("automatic");
+  } = tools;
   function runner(x: number, r: number, n: number, hand: number) {
     turn(
       "steel",
@@ -316,26 +317,7 @@ export function makeAutomatic() {
     race(2.17, s * 0.305, 0.054, 0, 0.242, "polished");
   }
   group("governor", 0.126, 2.914);
-  box("casting", 0, -0.889, 0, 2.17, 0.191, 1.206, 0.079);
-  for (let i = 0; i < 9; i++) {
-    const x = -0.951 + i * 0.226,
-      l = 0.339 + (i % 4) * 0.051;
-    sleeveValve(x, l, i);
-  }
-  function sleeveValve(x: number, l: number, i: number) {
-    const sign = i % 2 === 0 ? 1 : -1;
-    for (const j of [-1, 1])
-      box("steel", x + 0.073 * j, -0.76, 0.016, 0.026, 0.102, l * 2);
-    box("casting", x, -0.76, sign * l, 0.164, 0.101, 0.036);
-    for (let j = 0; j < 3; j++)
-      box("oxide", x, -0.787, (j - 1) * 0.201, 0.116, 0.021, 0.041);
-    gear("polished", x, -0.881, 0.612, 0.065, 0.017, 0.041, 8, "z");
-  }
-  group("valve", -1.004, -0.968, 0.499);
-  for (const s of [-1, 1])
-    for (const t of [-1, 1])
-      race(0.341 * s, -0.739, 0.097, 0.048, 0.062, "seal", 0.289 * t);
-  group("gaskets", -1.136, -2.691, 0.315);
+  hydraulicStack(tools);
   tube("oxide", 0.036, [
     [0.891, -0.79, 0.565],
     [1.268, -0.601, 0.721],
@@ -344,19 +326,6 @@ export function makeAutomatic() {
   ]);
   race(0.896, -0.784, 0.123, 0.034, 0.079, "brass", 0.578);
   group("cable", -1.085, 3.334);
-  box("steel", 0, -1.014, 0, 1.334, 0.087, 0.854, 0.042);
-  for (let i = 0; i < 22; i++)
-    box("brass", -0.59 + i * 0.055, -0.951, 0, 0.021, 0.044, 0.69);
-  group("strainer", -1.25, 0.995, 0.114);
-  box("oxide", 0, -1.286, 0, 2.315, 0.085, 1.328, 0.04);
-  for (const s of [-1, 1]) {
-    box("oxide", 0, -1.16, 0.651 * s, 2.352, 0.244, 0.044);
-    box("oxide", s * 1.148, -1.16, 0, 0.044, 0.244, 1.299);
-    box("seal", s * 0.687, -1.232, 0, 0.282, 0.038, 0.209);
-    for (let i = 0; i < 8; i++)
-      race(-1.03 + i * 0.295, -1.034, 0.043, 0.022, 0.054, "steel", s * 0.694);
-  }
-  group("pan", -1.428, 2.249, 0.563);
   race(1.149, -0.622, 0.091, 0, 0.146, "brass", 0.539, 6);
   race(1.298, -0.622, 0.053, 0, 0.177, "seal", 0.539);
   group("sender", -1.419, 2.842);

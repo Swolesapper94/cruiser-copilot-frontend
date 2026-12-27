@@ -7,6 +7,7 @@ export function makeTransfer() {
     tracks,
     group,
     shell,
+    turn,
     shaft,
     wheel,
     cage,
@@ -26,16 +27,57 @@ export function makeTransfer() {
     b = -0.922;
   shell(0.033, 0, 1.485, 1.73);
   for (const side of [-1, 1]) {
-    race(0.953 * side, b, 0.469, 0.319, 0.189, "casting");
-    fasteners("x", 1.049 * side, b, 0, 0.414, 7, 0.041);
     box("casting", 0.233 * side, 1.436, -0.398, 0.264, 0.182, 0.369, 0.039);
   }
   group("case", 1.468, -4.937, -1.994);
+  for (const s of [-1, 1]) {
+    // Sectioned extension nose, open on the viewer side to reveal the seal.
+    race(0.952 * s, b, 0.51, 0.346, 0.17, "casting");
+    turn(
+      "casting",
+      1.232 * s,
+      b,
+      [
+        [0.447, -0.216 * s],
+        [0.48, -0.216 * s],
+        [0.33, 0.157 * s],
+        [0.323, 0.279 * s],
+        [0.277, 0.279 * s],
+        [0.267, 0.133 * s],
+      ],
+      "x",
+      0,
+      42,
+      0.93,
+      4.42,
+    );
+    fasteners("x", 1.048 * s, b, 0, 0.463, 7, 0.041);
+    group(s < 0 ? "frontHousing" : "rearHousing", -0.86, s * 2.977, -0.325);
+  }
   shaft(-0.566, y, 0.148, 1.99);
   group("input", 1.13, 0.472);
   for (const s of [-1, 1]) {
     cage(-0.222 + s * 0.564, y, 0.236, 0.202, true);
     group("bearings", 1.13, 0.507 + s * 0.875);
+  }
+  for (const s of [-1, 1]) {
+    turn(
+      "oxide",
+      -0.222 + s * 0.68,
+      y,
+      [
+        [0.145, -0.011],
+        [0.196, -0.011],
+        [0.196, 0.011],
+        [0.145, 0.011],
+      ],
+      "x",
+      0,
+      50,
+      0.15,
+      5.98,
+    );
+    group("snapRings", 1.13, 0.507 + s * 1.223);
   }
   wheel(-0.422, y, 0.392, 0.302, 0.156, 1, 34);
   box("amber", -0.266, y + 0.279, 0, 0.012, 0.112, 0.036, 0.002);
@@ -118,8 +160,11 @@ export function makeTransfer() {
   race(1.146, b, 0.429, 0.32, 0.16, "casting");
   gear("oxide", 1.146, b, 0, 0.309, 0.123, 0.167, 10, "x");
   teeth(1.146, b, 0.332, 0.277, 0.157, 11, 0, "steel", 0, true);
-  fasteners("x", 1.22, b, 0, 0.371, 6, 0.044);
   group("pump", -1.37, 1.177);
+  race(1.258, b, 0.432, 0.14, 0.058, "casting");
+  race(1.291, b, 0.235, 0.14, 0.019, "polished");
+  fasteners("x", 1.304, b, 0, 0.375, 6, 0.04);
+  group("pumpCover", -1.37, 1.712);
   put(new T.SphereGeometry(0.081, 16, 12), "polished", 1.145, b + 0.416);
   spring(1.145, b + 0.678, 0, 0.081, 0.351, "y");
   put(new T.CylinderGeometry(0.112, 0.112, 0.09, 6), "brass", 1.145, b + 0.903);

@@ -1,4 +1,11 @@
 "use client";
+import {
+  driveView,
+  drivePlates,
+  driveSite,
+  transferContexts,
+  controlHolds,
+} from "./driveReview";
 import { FuelWork, SiteReview } from "./FuelWork";
 import {
   reviewedSite,
@@ -209,6 +216,15 @@ function Review({
     build = baseline(pack, truck, profile);
   const d = sheets.find((x) => x.id === current.id)!;
   const c = d.rows.find((r) => r.code === current.code);
+  const drive = driveSite(
+    d,
+    current.code,
+    current.box,
+    profile,
+    v.production_month,
+    pack,
+    build.filter || build.mismatch,
+  );
   const fuelSite = reviewedSite(d, current.code, current.box);
   const nozzle = d.id === nozzleSheet,
     mount = d.id === mountSheet && c?.code === "52204B";
@@ -339,6 +355,8 @@ function Review({
       <button onClick={() => go({ id: controlView, code: "22542", box: 0 })}>
         Boost
       </button>
+      <button onClick={() => jump("3512-0002")}>3512 · Valve body</button>
+      <button onClick={() => jump("3608-0001")}>3608 · Transfer</button>
       <button onClick={() => go(initial)}>2201 · Injectors</button>
       <button
         onClick={() => {
@@ -664,6 +682,94 @@ function Review({
                 ) : (
                   <p>No callouts in this source. Drawing retained.</p>
                 )}
+                {driveView(d.id) && (
+                  <>
+                    <div className={s.bar}>
+                      {drivePlates
+                        .filter((k) =>
+                          k.startsWith(d.group === "3512" ? "35" : "36"),
+                        )
+                        .map((k) => (
+                          <button
+                            key={k}
+                            aria-pressed={k === d.id}
+                            onClick={() => jump(k)}
+                          >
+                            {driveView(k)?.[0]}
+                          </button>
+                        ))}
+                      <button onClick={() => inspect("A5")}>Inspect A5</button>
+                    </div>
+                    {d.group === "3512" ? (
+                      <details>
+                        <summary>Case, pickup and pan joints · locked</summary>
+                        <p>
+                          Early hydraulic reference only. Later electronic
+                          controls need separate documentation. Internal set
+                          hardware and case bolts have different counts.
+                        </p>
+                        {pack.valveJoints?.map(
+                          ([joint, count, source, note], i) => (
+                            <div className={s.line} key={joint}>
+                              <strong>
+                                {joint} · {count}
+                              </strong>
+                              <small>RM184E · {source}</small>
+                              <p>{note}</p>
+                              <div className={s.bar}>
+                                {[
+                                  ["gaskets", "case"],
+                                  ["bodyBolts", "valve"],
+                                  ["strainer", "pickupSeal", "pickupBolts"],
+                                  ["pan", "panSeal", "panBolts"],
+                                  ["drain", "pan"],
+                                ][i].map((k) => link("automatic." + k))}
+                              </div>
+                            </div>
+                          ),
+                        ) ?? (
+                          <small>
+                            Open the extended private edition for the reviewed
+                            joint quantities.
+                          </small>
+                        )}
+                      </details>
+                    ) : (
+                      <details>
+                        <summary>Transfer mechanism index · comparison</summary>
+                        <p>
+                          Full-time and part-time layouts differ. HF2AV appears
+                          at assembly level. Its later housing and gear drawings
+                          remain archived.
+                        </p>
+                        {Object.entries(transferContexts)
+                          .filter(
+                            ([, [group, source]]) =>
+                              group === d.group &&
+                              !(
+                                (source.includes("HF2A") &&
+                                  d.option === "HF1A") ||
+                                (source.includes("HF1A") && d.option === "HF2A")
+                              ),
+                          )
+                          .map(([k, [, source]]) => (
+                            <div key={k} className={s.line}>
+                              {link("transfer." + k)}
+                              <small>{source}</small>
+                            </div>
+                          ))}
+                        <p>
+                          Control evidence open ·{" "}
+                          {controlHolds
+                            .map((k) => destination(k).name)
+                            .join(", ")}
+                          . Verify the actuator and applicable wiring
+                          separately.
+                        </p>
+                      </details>
+                    )}
+                  </>
+                )}
                 {nozzle && holderTabs}
                 {mount && (
                   <>
@@ -702,6 +808,54 @@ function Review({
                     <p className={s.warn}>
                       Overlay withheld. Original geometry needs review.
                     </p>
+                  )}
+                  {drive && (
+                    <>
+                      <strong>
+                        {drive.title} · {drive.variant}
+                      </strong>
+                      <small>
+                        {drive.status} ·{" "}
+                        {drive.source.startsWith("AT-") ||
+                        drive.source.startsWith("TF-")
+                          ? "RM184E · "
+                          : ""}
+                        {drive.source}
+                      </small>
+                      {drive.hardware && (
+                        <p>
+                          Mark {drive.hardware.mark} · {drive.hardware.kind} ×{" "}
+                          {drive.hardware.quantity} · drawing total. Length
+                          unlisted.
+                        </p>
+                      )}
+                      {d.id === "3512-0008" && pack.valveTable && (
+                        <details>
+                          <summary>Set hardware index</summary>
+                          <div className={s.bar}>
+                            {Object.entries(pack.valveTable).map(
+                              ([code, h]) => (
+                                <button
+                                  key={code}
+                                  aria-pressed={code === c.code}
+                                  onClick={() => go({ id: d.id, code, box: 0 })}
+                                >
+                                  {h.mark} · {h.kind} × {h.quantity}
+                                </button>
+                              ),
+                            )}
+                          </div>
+                        </details>
+                      )}
+                      <small>
+                        {drive.inPeriod.length} rows mention HDJ81 within or at
+                        the period boundary. Grade, equipment and frame breaks
+                        remain open.
+                      </small>
+                      <p className={s.warn}>
+                        {drive.blocker}. Order and service locked.
+                      </p>
+                    </>
                   )}
                   {fuelSite && (
                     <SiteReview
@@ -792,6 +946,7 @@ function Review({
                       ))}
                   <div className={s.bar}>
                     {(
+                      drive?.targets ??
                       fuelSite?.targets ??
                       holder?.targets ??
                       (mount

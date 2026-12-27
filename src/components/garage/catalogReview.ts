@@ -27,6 +27,8 @@ export type Prior = {
 export type Edition = {
   version: 1;
   vehicleKey: string;
+  valveTable?: Record<string, { mark: string; kind: string; quantity: number }>;
+  valveJoints?: [string, string, string, string][];
   injectorLabels: Record<string, string>;
   vehicle: {
     model_code: string;
@@ -79,8 +81,10 @@ export async function readEdition(
 ): Promise<Edition> {
   if (
     bytes.byteLength > 24000000 ||
-    (await digest(bytes)) !==
-      "50d1947a02d888c8dcead52bc2c14a0303af2601f34af02f22ab782f0bd7350d"
+    ![
+      "50d1947a02d888c8dcead52bc2c14a0303af2601f34af02f22ab782f0bd7350d",
+      "8dd2d014f23df9ae32225a06a345b9a6b48c0fde3ce810f9ea0c5a219e1a9ef4",
+    ].includes(await digest(bytes))
   )
     throw Error("Unrecognized edition");
   const pack: Edition = JSON.parse(new TextDecoder().decode(bytes));
