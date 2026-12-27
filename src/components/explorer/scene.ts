@@ -1213,6 +1213,7 @@ export function scene(
     field: HTMLElement,
     route: Route,
     select: Parameters<typeof driveStage>[7],
+    metering = false,
   ) {
     tooltip.hidden = true;
     const before = canvas.nextSibling;
@@ -1225,6 +1226,7 @@ export function scene(
       shading,
       software,
       select,
+      metering,
     );
     network = stage;
     return {

@@ -216,6 +216,16 @@ test("pump explorer routes voice to the selected part and opens the training ani
   await say("Open ontology");
   const graph = page.getByRole("dialog", { name: "Component ontology" });
   await expect(graph).toContainText("Plunger & spill ring");
+  await say("Show fuel delivery");
+  const metering = graph.getByRole("region", { name: "Fuel delivery study" });
+  await expect(metering).toBeVisible();
+  await say("Compare");
+  await expect(metering).toHaveAttribute("data-phase", "deliver");
+  await say("Stuck low");
+  await expect(metering).toHaveAttribute("data-phase", "spill");
+  await say("Spill port");
+  await expect(metering).toHaveAttribute("data-metering", "port");
+  await say("Go back");
   await say("Animate relationship");
   const drive = graph.getByRole("region", {
     name: "Camplate and plunger drive",

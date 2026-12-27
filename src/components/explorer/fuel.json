@@ -89,6 +89,7 @@
   "status": "reference-only",
   "vehicleMatched": false,
   "settings": {
+    "pumpInspection": "Clean pump workshop. Preserve component sets and original outlet positions. Keep precision sliding surfaces free of contamination.",
     "coach": "Park securely. Keep clear of glass, hinges, loaded springs and power mechanisms. Use professional support for heavy leaves and structural checks. Stop use for a loose mount, insecure closure or damaged structure. Do not loosen body mounts or open pressurised stays.",
     "occupant": "Keep affected positions unoccupied. A qualified restraint specialist must verify anchorage, locking and collision history. Do not dismantle reels, disturb restraint wiring or road-test restraint faults.",
     "climateWork": "Qualified HVAC workshop. Identify refrigerant and conversion history first. Keep clear of fans, belts and hot coolant. Do not open a pressurised system, vent refrigerant or bypass protective switches.",
@@ -767,6 +768,60 @@
     ]
   },
   "checks": {
+    "pumpSlide": {
+      "name": "Plunger sliding fit",
+      "setting": "pumpInspection",
+      "tool": "Clean matched plunger, spill ring and head",
+      "observe": "Compare gravity movement in each mating part across several rotational positions.",
+      "caution": "Separate a repeatable catch in the same bore from contamination. Keep the precision set together.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-47",
+          "pdfPage": 186
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-57",
+          "pdfPage": 196
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "pumpPinFit": {
+      "name": "Governor ball pin and spill ring",
+      "setting": "pumpInspection",
+      "tool": "Link and ring inspection",
+      "observe": "Assess smooth engagement and play at the ball pin independently of the plunger sliding fit.",
+      "caution": "A loose pin can create lost motion even with a freely sliding ring.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-47",
+          "pdfPage": 186
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-56",
+          "pdfPage": 195
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-57",
+          "pdfPage": 196
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-20",
+          "pdfPage": 337
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
     "shellLine": {
       "name": "Frame datum comparison",
       "setting": "coach",
@@ -9384,6 +9439,49 @@
       "pumpModes": [
         "mounted-timing",
         "wax-delay"
+      ]
+    },
+    {
+      "id": "spill-binding",
+      "name": "Spill ring sticks or has lost motion",
+      "parts": [
+        "pump.plunger",
+        "pump.governor"
+      ],
+      "observations": [
+        "power",
+        "idle"
+      ],
+      "direct": [
+        "pumpSlide",
+        "pumpPinFit"
+      ],
+      "alternatives": [],
+      "supports": "Drag isolated to the ring or play at the link may prevent repeatable quantity control.",
+      "alternative": "External linkage drag and governor sleeve friction can produce similar behaviour.",
+      "pumpModes": [
+        "spill-binding"
+      ]
+    },
+    {
+      "id": "plunger-drag",
+      "name": "Plunger binds during travel",
+      "parts": [
+        "pump.plunger",
+        "pump.head"
+      ],
+      "observations": [
+        "power",
+        "idle"
+      ],
+      "direct": [
+        "pumpSlide"
+      ],
+      "alternatives": [],
+      "supports": "Repeatable drag at particular angles suggests a mating surface problem.",
+      "alternative": "If motion is smooth, investigate supply pressure and the spill-ring link. Sliding fit cannot prove pressure sealing.",
+      "pumpModes": [
+        "plunger-drag"
       ]
     },
     {

@@ -1,9 +1,12 @@
+import type { MeterState, meterTargets } from "./metering";
 import { connections } from "./graph";
 import { optionsFor } from "./motion";
 import { linkedEquipment, type Profile } from "./fuelBook";
 
 export const driveKeys = ["pump.cam", "pump.plunger", "pump.rollers"] as const;
 export type DriveKey = (typeof driveKeys)[number];
+export type PumpTarget =
+  DriveKey | (typeof meterTargets)[keyof typeof meterTargets];
 export const driveKey = (key: string): key is DriveKey =>
   driveKeys.some((t) => t === key);
 export function driveRoute(profile: Profile) {
@@ -28,10 +31,12 @@ export function driveRoute(profile: Profile) {
 }
 export type DriveContext = "pair" | "rollers" | "pump";
 export type DrivePose = {
+  meter?: MeterState;
+  side?: boolean;
   turn: number;
   revolutions?: number;
   gap: number;
   context: DriveContext;
   selected: DriveKey;
 };
-export type DriveBookmark = DrivePose & { rate: number; side?: boolean };
+export type DriveBookmark = DrivePose & { rate: number };

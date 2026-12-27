@@ -2,6 +2,7 @@ import { applyFinish, finishes, hardware, type Finish } from "./surfaces";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { portRadius, spillPort } from "./metering";
 import { camFace, roller } from "./pumpDrive";
 import { outlets, type PumpId } from "./pumpParts";
 
@@ -593,9 +594,14 @@ export function makePump(detail = true) {
     for (const x of [0.226, 0.299, 0.872, 1.138])
       rod(steel, x, 0, 0, 0.096, 0.03);
     moving("plunger", 1.3, "spindle");
+    // Cross port and collar stay addressable inside the matched plunger set.
+    // The cross port turns with the barrel. The governor translates the ring.
+    rod(dark, spillPort, 0, 0, portRadius, 0.174, "y", 28);
+    moving("plunger", 1.3, "spindle");
     ring(brass, 0.49, 0.166, 0.099, 0.224);
     rim(bronze, 0.39, 0, 0, 0.166, 0.014);
     rod(dark, 0.446, 0.161, 0, 0.039, 0.02, "y");
+    moving("plunger", 1.3, "spillRing");
     for (const z of sides) {
       rod(bright, 0.626, 0, 0.356 * z, 0.046, 0.418);
       rod(steel, 0.792, 0, 0.356 * z, 0.145, 0.056);

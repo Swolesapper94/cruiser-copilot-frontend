@@ -1,0 +1,286 @@
+import * as T from "three";
+import type { makePump } from "./pumpModel";
+import type { contactShading } from "./occlusion";
+import { mechanism } from "./kinematics";
+import { hardware } from "./surfaces";
+import { period } from "./engineCycle";
+import { lobes, low, stroke } from "./pumpDrive";
+import type { Route } from "./motion";
+import type { DrivePose } from "./driveLink";
+import { deliveryAt, ringEdge, type MeterPart } from "./metering";
+
+const V = T.Vector3;
+const colors = {
+  head: 0x6fafff,
+  ring: 0xffaf36,
+  plunger: 0x36c4ad,
+  valve: 0xff8034,
+};
+const fluids = {
+  deliver: 0xef690f,
+  spill: 0xb242bd,
+  fill: 0x008dc5,
+  close: 0x478aa8,
+  return: 0x729797,
+};
+// Cut only the head. The marker locates the real cross port even while covered.
+// The cut is in assembly space so the far side remains intact when orbiting.
+function windowed(mat: T.MeshStandardMaterial) {
+  const original = mat.onBeforeCompile;
+  const key = mat.customProgramCacheKey();
+  const section = { value: 0 };
+  mat.side = T.DoubleSide;
+  mat.customProgramCacheKey = () => key + "-meter-head";
+  mat.onBeforeCompile = (program, renderer) => {
+    original.call(mat, program, renderer);
+    program.uniforms.meterCut = section;
+    // The workshop shader's grain coordinates carry a texture scale. Keep
+    // the clipping plane in unscaled coordinates shared with ray picking.
+    const varying = "varying vec3 meterPosition;\n";
+    program.vertexShader =
+      varying +
+      program.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nmeterPosition=position;",
+      );
+    program.fragmentShader =
+      varying +
+      "uniform float meterCut;\n" +
+      program.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `
+       if (meterCut > .5 && meterPosition.x < 1.525 && dot(meterPosition.yz,vec2(.82,.57)) > -.108) discard;
+       if (meterCut > .5 && !gl_FrontFacing) outgoingLight *= vec3(.62,.74,.76);
+       #include <opaque_fragment>
+    `,
+      );
+  };
+  return section;
+}
+
+// Schematic paths over the metal, not a claim about hidden drilling dimensions.
+// A path is made once and repositioned without allocating geometry per frame.
+function stream(root: T.Group) {
+  const line = new T.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0.88,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const dots = new T.MeshBasicMaterial({
+    color: 0xfff8db,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const tube = new T.CylinderGeometry(0.016, 0.016, 1, 16);
+  const ball = new T.SphereGeometry(0.019, 14, 10);
+  const segments = Array.from({ length: 5 }, () => new T.Mesh(tube, line));
+  const pulses = Array.from({ length: 8 }, () => new T.Mesh(ball, dots));
+  const group = new T.Group();
+  group.add(...segments, ...pulses);
+  root.add(group);
+  segments.forEach((m) => (m.renderOrder = 6));
+  pulses.forEach((m) => (m.renderOrder = 7));
+  const direction = new V(),
+    up = new V(0, 1, 0);
+  function draw(
+    points: T.Vector3[],
+    time: number,
+    color: number,
+    close: boolean,
+  ) {
+    group.visible = points.length > 1;
+    if (!group.visible) return;
+    line.color.setHex(color);
+    let length = 0;
+    for (const [i, m] of segments.entries()) {
+      const a = points[i],
+        b = points[i + 1];
+      m.visible = !!b;
+      if (!b) continue;
+      m.scale.x = m.scale.z = close ? 0.45 : 1;
+      direction.subVectors(b, a);
+      m.scale.y = direction.length();
+      length += m.scale.y;
+      m.position.lerpVectors(a, b, 0.5);
+      m.quaternion.setFromUnitVectors(up, direction.normalize());
+    }
+    for (const [i, m] of pulses.entries()) {
+      m.scale.setScalar(close ? 0.57 : 1);
+      m.visible = i * 0.145 < length;
+      if (!m.visible) continue;
+      let x = (time * 2 + i * 0.145) % length;
+      for (const [j, seg] of segments.entries()) {
+        if (x <= seg.scale.y) {
+          m.position.lerpVectors(points[j], points[j + 1], x / seg.scale.y);
+          break;
+        }
+        x -= seg.scale.y;
+      }
+    }
+  }
+  return {
+    draw,
+    dispose() {
+      for (const r of [line, dots, tube, ball]) r.dispose();
+    },
+  };
+}
+
+export function meteringAssembly(
+  pump: ReturnType<typeof makePump>,
+  route: Route,
+  shading?: ReturnType<typeof contactShading>,
+) {
+  const root = new T.Group();
+  const rigid = pump.tracks
+    .filter((t) => ["plunger", "head", "delivery"].includes(t.id))
+    .map(({ mesh: src, id, travel }) => {
+      const part: MeterPart =
+        id === "delivery"
+          ? "valve"
+          : id === "head"
+            ? "head"
+            : src.userData.drive === "spillRing"
+              ? "ring"
+              : "plunger";
+      const mat = hardware(true),
+        mesh = new T.Mesh(src.geometry, mat);
+      mesh.name = id;
+      mesh.userData = { ...src.userData, meterPart: part };
+      const cut = part === "head" && !src.userData.drive ? windowed(mat) : null;
+      if (!cut) shading?.include(mesh);
+      mesh.receiveShadow = true;
+      mesh.castShadow = !cut;
+      root.add(mesh);
+      return { mesh, part, cut, travel };
+    });
+  const motion = mechanism(
+    route,
+    rigid.map((t) => t.mesh),
+  );
+  const head = rigid.find((t) => t.part === "head")!.mesh;
+  const ring = rigid.find((t) => t.part === "ring")!.mesh;
+  const spindle = rigid.find((t) => t.mesh.userData.drive === "spindle")!.mesh;
+  const flow = stream(root);
+  const chamber = new T.Mesh(
+    new T.CylinderGeometry(0.084, 0.084, 1, 40).rotateZ(-Math.PI / 2),
+    new T.MeshStandardMaterial({ metalness: 0.28, roughness: 0.24 }),
+  );
+  const outlet = new T.Mesh(
+    new T.TorusGeometry(0.098, 0.018, 12, 44).rotateY(Math.PI / 2),
+    new T.MeshBasicMaterial({ color: 0xff8c31 }),
+  );
+  const spill = new T.Mesh(
+    new T.TorusGeometry(0.092, 0.009, 12, 46).rotateY(Math.PI / 2),
+    new T.MeshBasicMaterial({ color: fluids.spill }),
+  );
+  const marker = new T.Mesh(
+    new T.SphereGeometry(0.028, 18, 12),
+    new T.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0.97,
+      depthTest: false,
+      depthWrite: false,
+    }),
+  );
+  marker.renderOrder = 8;
+  const highlights = [chamber, outlet, spill, marker];
+  root.add(...highlights);
+  function set(p: DrivePose) {
+    const state = p.meter!;
+    const r = deliveryAt(p.turn, state);
+    const close = state.view === "port";
+    const section = state.view === "section" || close;
+    const partial = section && !p.gap;
+    const angle = p.turn + (p.revolutions ?? 0) + 0.5 / lobes;
+    motion.set(period * angle);
+    for (const { mesh, part, cut, travel } of rigid) {
+      // Separate along the explorer's axis, using the plunger as the origin.
+      mesh.position.x += (travel.x - 1.3) * p.gap;
+      if (part === "ring") mesh.position.x += r.ringShift;
+      mesh.visible =
+        !close || part === "ring" || mesh.userData.drive === "spindle";
+      if (cut) cut.value = partial ? 1 : 0;
+      const mat = mesh.material;
+      const tint = colors[part];
+      mat.emissive.setHex(tint);
+      mat.emissiveIntensity = state.focus === part ? 0.14 : 0;
+      mat.color
+        .setHex(0xffffff)
+        .lerp(mat.emissive, state.focus === part ? 0.21 : 0);
+    }
+    const tip = 1.3215 + low + stroke * r.height;
+    chamber.visible = partial && !close;
+    chamber.position.x = (tip + 1.49) / 2;
+    chamber.scale.x = 1.49 - tip;
+    chamber.material.color.setHex(fluids[r.stage]);
+    chamber.material.emissive.setHex(fluids[r.stage]).multiplyScalar(0.45);
+    const { y, z } = r.outlet;
+    outlet.position.set(2.112, y, z);
+    outlet.visible = !close && !p.gap && r.stage === "deliver";
+    spill.visible = partial && r.stage === "spill";
+    spill.position.x = r.portX;
+    const a = angle * Math.PI * 2;
+    const radial = (distance: number) =>
+      new V(r.portX, Math.cos(a) * distance, Math.sin(a) * distance);
+    marker.position.copy(radial(0.087));
+    marker.visible = partial;
+    marker.scale.setScalar(close ? 0.44 : 0.75);
+    marker.material.color.setHex(r.open ? fluids.spill : 0x28464a);
+    const paths: T.Vector3[] = [];
+    const cavity = new V(chamber.position.x, 0, 0);
+    if (partial) {
+      if (r.stage === "deliver") {
+        const groove = 1.07 + spindle.position.x;
+        paths.push(
+          cavity,
+          new V(groove, 0, 0),
+          new V(groove, y * 0.35, z * 0.35),
+          new V(1.28, y, z),
+          new V(2.125, y, z),
+        );
+      } else if (r.stage === "spill") {
+        paths.push(
+          cavity,
+          new V(r.portX, 0, 0),
+          radial(0.128),
+          radial(0.24).add(new V(0.045, 0, 0)),
+        );
+      } else if (r.stage === "fill") {
+        paths.push(new V(1.222, 0.7, 0), new V(1.222, 0.21, 0), cavity);
+      }
+    }
+    if (close && r.stage !== "spill") paths.length = 0;
+    flow.draw(paths, r.phase, fluids[r.stage], close);
+    root.updateMatrixWorld(true);
+  }
+  function anchor(key: string) {
+    if (key === "port") return marker.position.clone();
+    if (key === "ring")
+      return new V(ringEdge - 0.123 + ring.position.x, 0.088, 0.08);
+    if (key === "head") return new V(1.49 + head.position.x, 0.42, 0);
+    return new V(0.75 + spindle.position.x, 0, 0);
+  }
+  return {
+    root,
+    rigid,
+    ring,
+    spindle,
+    marker,
+    outlet,
+    chamber,
+    anchor,
+    set,
+    dispose() {
+      for (const t of rigid) t.mesh.material.dispose();
+      flow.dispose();
+      for (const m of highlights) {
+        m.geometry.dispose();
+        m.material.dispose();
+      }
+      root.clear();
+    },
+  };
+}

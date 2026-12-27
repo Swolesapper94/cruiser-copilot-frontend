@@ -1,4 +1,6 @@
 import * as T from "three";
+import { meteringAssembly } from "./meteringStage";
+import type { MeterPart } from "./metering";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { makePump } from "./pumpModel";
 import type { contactShading } from "./occlusion";
@@ -95,12 +97,15 @@ export function driveStage(
   route: Route,
   shading: Shading,
   software: boolean,
-  select: (key: DriveKey) => void,
+  select: (key: DriveKey | MeterPart) => void,
+  metering = false,
 ) {
   const world = new T.Scene();
   world.environment = environment;
   world.environmentIntensity = 0.79;
-  const rig = driveAssembly(pump, route, shading);
+  const rig = metering
+    ? meteringAssembly(pump, route, shading)
+    : driveAssembly(pump, route, shading);
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 64);
   const canvas = renderer.domElement;
   field.append(canvas);
@@ -137,8 +142,8 @@ export function driveStage(
   );
   const axis = new T.Line(
     new T.BufferGeometry().setFromPoints([
-      new T.Vector3(-1.7, 0, 0),
-      new T.Vector3(3, 0, 0),
+      new T.Vector3(metering ? -0.18 : -1.7, 0, 0),
+      new T.Vector3(metering ? 4.3 : 3, 0, 0),
     ]),
     new T.LineDashedMaterial({
       color: 0x466d6c,
@@ -156,9 +161,7 @@ export function driveStage(
     disposed = false,
     running = false,
     dragging = false;
-  const anchors = Array.from(
-    field.parentElement!.querySelectorAll<SVGGElement>("[data-anchor]"),
-  );
+  let anchors: SVGGElement[] = [];
   function paint() {
     frame = 0;
     if (!pose || disposed) return;
@@ -177,16 +180,28 @@ export function driveStage(
     )
       renderer.setDrawingBufferSize(w, h, density);
     const context = pose.context === "pump";
-    const width = context
-      ? 5.4 + pose.gap * 11
-      : pose.context === "pair"
-        ? 2.25 + 0.92 * pose.gap
-        : 2.67 + 1.95 * pose.gap;
-    const height = context
-      ? 4.48 + pose.gap * 2.6
-      : pose.context === "pair"
-        ? 1.46
-        : 1.78;
+    const face = pose.meter?.view === "outlets" && !pose.gap;
+    const close = pose.meter?.view === "port";
+    const width = close
+      ? 0.73
+      : pose.meter
+        ? face
+          ? 2.1
+          : 2.63 + pose.gap * 2.12
+        : context
+          ? 5.4 + pose.gap * 11
+          : pose.context === "pair"
+            ? 2.25 + 0.92 * pose.gap
+            : 2.67 + 1.95 * pose.gap;
+    const height = close
+      ? 0.6
+      : pose.meter
+        ? 2.02
+        : context
+          ? 4.48 + pose.gap * 2.6
+          : pose.context === "pair"
+            ? 1.46
+            : 1.78;
     const aspect = w / h;
     const size = Math.max(height, width / aspect);
     camera.top = size / 2;
@@ -200,10 +215,15 @@ export function driveStage(
     // Leader endpoints use the solved position of the moving hardware.
     for (const node of anchors) {
       const isCam = node.dataset.anchor === "cam";
-      const mesh = isCam ? rig.cam : rig.plunger;
-      const pt = new T.Vector3(isCam ? -0.1 : 1.065, isCam ? 0.43 : 0, 0)
-        .applyMatrix4(mesh.matrixWorld)
-        .project(camera);
+      const pt = (
+        "anchor" in rig
+          ? rig.anchor(node.dataset.anchor!)
+          : new T.Vector3(
+              isCam ? -0.1 : 1.065,
+              isCam ? 0.43 : 0,
+              0,
+            ).applyMatrix4((isCam ? rig.cam : rig.plunger).matrixWorld)
+      ).project(camera);
       const x = (1 + pt.x) * 50,
         y = (1 - pt.y) * 50;
       node.style.visibility =
@@ -225,12 +245,16 @@ export function driveStage(
   function frameModel() {
     if (!pose) return;
     const target = new T.Vector3(
-      pose.context === "pump"
-        ? 0
-        : pose.context === "pair"
-          ? 0.55 + 0.86 * pose.gap
-          : 0.38 + 0.35 * pose.gap,
-      pose.context === "pump" ? 0.5 + 0.91 * pose.gap : 0,
+      pose.meter?.view === "port"
+        ? 0.541
+        : pose.meter
+          ? 1.06 + pose.gap * 1.03
+          : pose.context === "pump"
+            ? 0
+            : pose.context === "pair"
+              ? 0.55 + 0.86 * pose.gap
+              : 0.38 + 0.35 * pose.gap,
+      !pose.meter && pose.context === "pump" ? 0.5 + 0.91 * pose.gap : 0,
       0,
     );
     camera.position.add(target).sub(control.target);
@@ -239,9 +263,20 @@ export function driveStage(
   }
   function reset(side = false) {
     camera.zoom = 1;
-    camera.position
-      .set(side ? 0 : 2.65, side ? 5.2 : 3.65, side ? 3 : 6.7)
-      .add(control.target);
+    if (pose?.meter) {
+      const face = pose.meter.view === "outlets" && !pose.gap;
+      if (pose.meter.view === "port")
+        camera.position
+          .set(side ? 0 : 0.6, 6, side ? 0.01 : 2.12)
+          .add(control.target);
+      else
+        camera.position
+          .set(face ? 7 : side ? 0 : 2.8, face ? 0.12 : 4.8, face ? 0.04 : 4.9)
+          .add(control.target);
+    } else
+      camera.position
+        .set(side ? 0 : 2.65, side ? 5.2 : 3.65, side ? 3 : 6.7)
+        .add(control.target);
     control.update();
     request();
   }
@@ -283,10 +318,25 @@ export function driveStage(
       ),
       camera,
     );
-    const hit = ray.intersectObjects(
+    const hits = ray.intersectObjects(
       rig.rigid.map((t) => t.mesh).filter((m) => m.visible),
       false,
-    )[0];
+    );
+    // A transparent section must also be open to picking.
+    const hit = hits.find(({ object, point }) => {
+      if (
+        pose?.meter?.view !== "section" ||
+        pose.gap ||
+        object.userData.meterPart !== "head" ||
+        object.userData.drive
+      )
+        return true;
+      return point.x >= 1.525 || point.y * 0.82 + point.z * 0.57 <= -0.108;
+    });
+    if (hit?.object.userData.meterPart) {
+      select(hit.object.userData.meterPart);
+      return;
+    }
     const part = hit && "pump." + hit.object.name;
     if (part && driveKey(part)) select(part);
   }
@@ -299,9 +349,19 @@ export function driveStage(
     update(next: DrivePose, playing: boolean) {
       const fit =
         !pose || pose.context !== next.context || pose.gap !== next.gap;
+      const reorient =
+        next.meter &&
+        (pose?.meter?.view !== next.meter.view ||
+          (next.meter.view === "outlets" && fit));
       pose = next;
       running = playing;
-      if (fit) frameModel();
+      if (fit || reorient) {
+        anchors = Array.from(
+          field.parentElement!.querySelectorAll<SVGGElement>("[data-anchor]"),
+        );
+        frameModel();
+      }
+      if (reorient) reset(!!next.side);
       request();
     },
     dispose() {

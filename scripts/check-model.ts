@@ -9,6 +9,17 @@ import {
   catalogueReference,
   mountCandidate,
 } from "../src/components/explorer/catalogue";
+import { meteringAssembly } from "../src/components/explorer/meteringStage";
+import {
+  hasMetering,
+  compareAt,
+  deliveryAt,
+  meterStart,
+  ringFault,
+  ringEdge,
+  portRadius,
+  spillPort,
+} from "../src/components/explorer/metering";
 import { driveAssembly } from "../src/components/explorer/driveStage";
 import {
   driveRoute,
@@ -273,7 +284,7 @@ const rollerAxes = pair.rigid
 assert.equal(rollerAxes.length, 4);
 const coils = pair.rigid.find((t) => t.mesh.userData.drive === "springs")!.mesh;
 const spill = pair.rigid.find(
-  (t) => t.key === "pump.plunger" && !t.mesh.userData.drive,
+  (t) => t.mesh.userData.drive === "spillRing",
 )!.mesh;
 const coupling = pair.rigid.find(
   (t) => t.mesh.userData.drive === "coupling",
@@ -350,6 +361,75 @@ assert.equal(bolt.position.x, 2.52, "Study disturbed the original explosion");
 console.log(
   "Verified four roller contacts at 361 pump angles, six lifts and shared poses. Max model gap/overlap",
   worst,
+);
+
+// Compare the same crank-driven geometry at the same pump angles.
+// Neither governor demand nor a stuck ring may truncate the plunger stroke.
+assert(hasMetering({ engine: "0" }));
+assert(!hasMetering({ engine: "1" }));
+const meterModel = meteringAssembly(pump, route);
+const normal = meterStart("pump.plunger"),
+  stuck = meterStart(ringFault);
+const sockets = new Set<string>();
+let full = 0,
+  short = 0;
+for (let degree = 0; degree < 360; degree += 0.5) {
+  const turn = degree / 360;
+  const a = deliveryAt(turn, normal),
+    b = deliveryAt(turn, stuck);
+  const lower = deliveryAt(turn, { ...normal, demand: 0 });
+  assert.equal(lower.stage, b.stage);
+  assert.equal(b.height, a.height);
+  assert.equal(a.outlet, b.outlet);
+  if (a.stage === "deliver") {
+    full++;
+    sockets.add(a.outlet.label);
+  }
+  if (b.stage === "deliver") {
+    short++;
+    assert.equal(a.stage, "deliver");
+  }
+  const p = { ...pose, turn, meter: normal };
+  meterModel.set(p);
+  const matrix = meterModel.spindle.matrixWorld.clone();
+  assert.equal(meterModel.outlet.visible, a.stage === "deliver");
+  assert.equal(meterModel.outlet.position.y, a.outlet.y);
+  assert.equal(meterModel.outlet.position.z, a.outlet.z);
+  assert.equal(meterModel.marker.position.x, a.portX);
+  meterModel.set({ ...p, meter: stuck });
+  assert.equal(meterModel.outlet.visible, b.stage === "deliver");
+  assert(meterModel.spindle.matrixWorld.equals(matrix));
+  assert(
+    Math.abs(
+      meterModel.marker.position.x - spillPort - meterModel.spindle.position.x,
+    ) < 1e-8,
+  );
+  assert.equal(
+    meterModel.marker.position.x + portRadius >=
+      ringEdge + meterModel.ring.position.x - 1e-9,
+    b.open,
+  );
+}
+assert(full > short && short > 0);
+assert.equal(sockets.size, 6);
+const compareTurn = compareAt / 6;
+assert.equal(deliveryAt(compareTurn, normal).stage, "deliver");
+assert.equal(deliveryAt(compareTurn, stuck).stage, "spill");
+meterModel.set({ ...pose, meter: normal, turn: compareTurn, gap: 1 });
+assert(
+  !meterModel.outlet.visible &&
+    !meterModel.chamber.visible &&
+    !meterModel.marker.visible,
+);
+assert(
+  meterModel.rigid.every(({ mesh }) =>
+    pump.tracks.some((t) => t.mesh.geometry === mesh.geometry),
+  ),
+);
+meterModel.dispose();
+assert.equal(bolt.position.x, 2.52);
+console.log(
+  "Checked delivery and early spill across 720 poses and six outlets.",
 );
 
 function triangles(model: ReturnType<typeof makePump>) {

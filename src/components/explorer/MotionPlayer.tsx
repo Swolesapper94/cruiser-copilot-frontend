@@ -33,7 +33,7 @@ import s from "./motion.module.css";
 import { Instruments, PracticeDesk, type Practice } from "./Instruments";
 import { mystery, correctAnswer } from "./instrumentSignals";
 import { Orbit } from "./Ontology";
-import type { DriveKey } from "./driveLink";
+import type { PumpTarget } from "./driveLink";
 import type { Profile, FuelBook } from "./fuelBook";
 const loads = [0.26, 0.65, 1];
 type Props = {
@@ -44,7 +44,7 @@ type Props = {
   setRoute: (id: string) => void;
   engineRef: RefObject<ReturnType<typeof scene> | null>;
   inspect: (target: string) => void;
-  explodeDrive: (key: DriveKey) => void;
+  explodeDrive: (key: PumpTarget) => void;
   busy: boolean;
   exposed: boolean;
   together: boolean;

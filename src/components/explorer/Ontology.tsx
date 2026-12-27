@@ -21,6 +21,7 @@ import {
   Network,
   Maximize2,
   Minimize2,
+  Gauge,
   Rotate3D,
   RotateCcw,
   TriangleAlert,
@@ -55,12 +56,13 @@ import {
   useGarageCommands,
 } from "../repair/GarageControls";
 import { spokenIndex } from "../repair/voice";
+import { hasMetering, meteringNodes, meterStart } from "./metering";
 import { PumpDriveStudy } from "./PumpDriveStudy";
 import {
   driveRoute,
   driveKey,
   type DriveBookmark,
-  type DriveKey,
+  type PumpTarget,
 } from "./driveLink";
 import s from "./ontology.module.css";
 type Props = {
@@ -69,8 +71,8 @@ type Props = {
   renderMark?: (target: string) => ReactNode;
   study?: () => void;
   initialOpen?: boolean;
-  initialDrive?: boolean;
-  explodeDrive?: (key: DriveKey) => void;
+  initialDrive?: boolean | "metering";
+  explodeDrive?: (key: PumpTarget) => void;
   onTiming?: (chapter: number) => void;
   compact?: boolean;
   caseGuide?: Guide;
@@ -267,9 +269,11 @@ export function Orbit({
     id = here.key;
   const drive =
     session?.vehicle.engineCode === "1HZ" ? undefined : driveRoute(profile);
-  const [studying, showDrive] = useState(!!initialDrive);
+  const [studying, showDrive] = useState(initialDrive ?? false);
   const [saved, bookmark] = useState<DriveBookmark>();
   const activeDrive = studying && drive;
+  const canMeter = !!drive && hasMetering(profile);
+  const meteringLink = canMeter && meteringNodes.includes(id);
   const related = drive && (id === "pump" || driveKey(id));
   const [hover, preview] = useState("");
   const [angle, rotate] = useState(0),
@@ -428,6 +432,10 @@ export function Orbit({
   useGarageCommands(
     "graph",
     (cmd) => {
+      if (meteringLink && cmd === "show fuel delivery") {
+        showDrive("metering");
+        return true;
+      }
       if (related && (cmd === "animate relationship" || cmd === "show drive")) {
         showDrive(true);
         return true;
@@ -511,15 +519,19 @@ export function Orbit({
             context: "pair",
             rate: 1,
             ...saved,
+            meter:
+              studying === "metering" && canMeter
+                ? meterStart(id, saved?.meter)
+                : undefined,
             selected: driveKey(id) ? id : (saved?.selected ?? "pump.cam"),
             ...(id === "pump.rollers" && (!saved || saved.context === "pair")
               ? { context: "rollers" as const }
               : {}),
           }}
-          graph={(pose, shouldFollow) => {
+          graph={(pose, target) => {
             bookmark(pose);
             showDrive(false);
-            if (shouldFollow && pose.selected !== id) explore(pose.selected);
+            if (target && target !== id) explore(target);
           }}
           explode={(key) => {
             close();
@@ -575,6 +587,14 @@ export function Orbit({
               <b>{(edge.joint?.verb ?? edge.verb).toLowerCase()}</b>{" "}
               {label(edge.joint?.to ?? (edge.reverse ? from : id))}
             </span>
+          </button>
+        )}
+        {meteringLink && (
+          <button className={s.driveLink} onClick={() => showDrive("metering")}>
+            <Gauge size={18} />
+            <span>Animate fuel delivery</span>
+            <span>Spill ring → Head</span>
+            <ChevronRight size={17} />
           </button>
         )}
         {related && (

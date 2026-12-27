@@ -495,3 +495,14 @@ Open the [1HD-T pump drive](https://cruiser-copilot.vercel.app/?assembly=pump&co
 - Voice commands include “animate relationship”, “with rollers”, “side view”, “pause”, “step forward”, “show the plunger” and “open ontology”. Reduced motion starts playback paused.
 
 RM172E FU-51 and FU-56–57 inform the arrangement. The model shares geometry with the exploded pump and a motion function with the running engine. The cam profile and relative lift are illustrative. Run `npm run check:model` to verify the mesh against four roller locations over one turn. The read-only `tests/e2e/pair.spec.ts` covers selection, playback, navigation and glove mode.
+
+### Plunger, spill ring and distributor head
+
+Open [1HD-T fuel delivery](https://cruiser-copilot.vercel.app/?assembly=pump&component=plunger&view=metering&workspace=1) or choose **Injection pump → Controls → Fuel delivery**.
+
+- Choose **Spill port → Compare** to pause at mid-lift with a high fuel request. Switch between **Normal** and **Stuck low**. At the same pump angle the normal ring still covers the port, while the stuck ring has already let fuel spill back into the housing. Drag **Fuel request** to see how ring position changes delivery duration while plunger travel stays the same.
+- Play **Cutaway** to follow refill (blue), delivery (orange) and spill (purple). **Outlets** highlights one delivery valve at a time over six strokes. **Separate** hides flow while the parts are apart.
+- Select a part, then choose **View ontology** or **Open exploded pump**. The ring and plunger belong to one exploded assembly. **Spill ring fault & checks → Tests** links to the plunger sliding fit and governor ball pin checks. **Animate fuel delivery** returns to the paused angle. **See camplate drive** shows what moves the plunger.
+- Voice commands include “show fuel delivery”, “spill port”, “compare”, “stuck low” and “normal”.
+
+The model follows RM172E FU-3, FU-41, FU-47 and FU-56–57. The flow paths, lift and delivery windows illustrate the mechanism. They do not give calibrated timing, pressure, fuel volume or a cylinder assignment for each physical outlet. The simulated stuck ring is a training example and never records evidence against a truck.

@@ -1,6 +1,7 @@
 "use client";
 import {
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -28,10 +29,25 @@ import {
   useGarageCommands,
 } from "../repair/GarageControls";
 import { namedPart } from "../repair/voice";
+import {
+  DeliveryInfo,
+  DeliveryWindow,
+  MeterTags,
+  views,
+} from "./DeliveryPanel";
+import {
+  meterStart,
+  meterTargets,
+  deliveryAt,
+  compareAt,
+  type MeterPart,
+  type MeterState,
+} from "./metering";
 import { driveReading, lobes } from "./pumpDrive";
 import {
   driveKey,
   type DriveKey,
+  type PumpTarget,
   type DriveContext,
   type DriveBookmark,
 } from "./driveLink";
@@ -62,15 +78,15 @@ const trace = Array.from(
     " " +
     (43 - driveReading(i / 240).height * 36),
 ).join(" ");
-const step = 1 / (4 * lobes);
+
 type Props = {
   engineRef: RefObject<ReturnType<typeof scene> | null>;
   modelState: string;
   route: Route;
   initial: DriveBookmark;
   resumePaused: boolean;
-  graph: (pose: DriveBookmark, follow: boolean) => void;
-  explode: (key: DriveKey) => void;
+  graph: (pose: DriveBookmark, target?: string) => void;
+  explode: (key: PumpTarget) => void;
   close: () => void;
 };
 export function PumpDriveStudy({
@@ -88,13 +104,54 @@ export function PumpDriveStudy({
     ReturnType<typeof scene>["mountDrive"]
   > | null>(null);
   const [state, set] = useState(initial);
-  const { selected, turn, gap, context, rate } = state;
+  const { selected, turn, gap, context, rate, meter } = state;
+  const metering = !!meter;
+  const step = 1 / ((meter ? 12 : 4) * lobes);
+  const target = meter ? meterTargets[meter.focus] : selected;
   const reduced = useReducedMotion();
   const [playing, play] = useState(!reduced && !resumePaused);
+  const priorMeter = useRef<MeterState | undefined>(undefined);
+  function patch(change: Partial<MeterState>) {
+    if (change.fault !== undefined) play(false);
+    set((p) =>
+      p.meter
+        ? {
+            ...p,
+            side: change.view && change.view !== p.meter.view ? false : p.side,
+            meter: {
+              ...p.meter,
+              ...change,
+              ...(p.meter.view === "outlets" &&
+              !change.view &&
+              change.fault !== undefined
+                ? { focus: "valve" }
+                : {}),
+            },
+          }
+        : p,
+    );
+  }
+  function toggleStudy() {
+    if (meter) priorMeter.current = meter;
+    set((p) => ({
+      ...p,
+      side: false,
+      gap: 0,
+      selected: "pump.plunger",
+      context: "pair",
+      meter: p.meter
+        ? undefined
+        : (priorMeter.current ?? meterStart("pump.plunger")),
+    }));
+  }
   const side = !!state.side;
   const garage = useGarage();
   const { number, phase, height } = driveReading(turn);
-  function select(key: DriveKey) {
+  function select(key: DriveKey | MeterPart) {
+    if (!driveKey(key)) {
+      patch({ focus: key });
+      return;
+    }
     set((p) => ({
       ...p,
       selected: key,
@@ -120,14 +177,83 @@ export function PumpDriveStudy({
     seek((Math.round(turn / step) + dir) * step);
   }
   function changeView(value: boolean) {
+    if (value && meter?.view === "outlets") {
+      patch({ view: "section", focus: "ring" });
+      return;
+    }
     set((p) => ({ ...p, side: value }));
     viewer.current?.reset(value);
   }
   function split() {
+    if (meter?.view === "port" || meter?.view === "outlets")
+      patch({ view: "section" });
     set((p) => ({ ...p, gap: p.gap ? 0 : 1 }));
   }
+  function compare() {
+    patch({
+      view: meter?.view === "port" ? "port" : "section",
+      focus: "ring",
+      demand: 1,
+    });
+    seek((number - 1 + compareAt) / lobes);
+    set((p) => ({ ...p, gap: 0 }));
+  }
+  const panel = meter ? { meter, turn, gap, patch, seek, compare } : null;
   useGarageCommands("graph", (cmd) => {
+    if (cmd === "show fuel delivery" || cmd === "show camplate drive") {
+      if (metering !== (cmd === "show fuel delivery")) toggleStudy();
+      return true;
+    }
+    if (meter) {
+      switch (cmd) {
+        case "show spill ring":
+        case "show the spill ring":
+          patch({ focus: "ring", view: "port" });
+          set((p) => ({ ...p, gap: 0 }));
+          return true;
+        case "stuck low":
+        case "stuck ring":
+          patch({ fault: true, focus: "ring" });
+          return true;
+        case "normal":
+          patch({ fault: false });
+          return true;
+        case "spill port":
+          patch({ view: "port", focus: "ring" });
+          set((p) => ({ ...p, gap: 0 }));
+          return true;
+        case "cutaway":
+          patch({ view: "section" });
+          return true;
+        case "outlets":
+          patch({ view: "outlets", focus: "valve" });
+          set((p) => ({ ...p, gap: 0 }));
+          return true;
+        case "exterior":
+          patch({ view: "solid" });
+          return true;
+        case "more fuel":
+          patch({ demand: 1 });
+          return true;
+        case "less fuel":
+          patch({ demand: 0 });
+          return true;
+        case "compare":
+          compare();
+          return true;
+      }
+    }
     const part = namedPart(cmd);
+    if (meter && part) {
+      if (part === "plunger" || part === "head" || part === "delivery") {
+        patch({
+          focus: part === "delivery" ? "valve" : part,
+          view: part === "delivery" ? "outlets" : "section",
+        });
+        return true;
+      }
+      return false;
+    }
     if (part && driveKey("pump." + part)) {
       select(("pump." + part) as DriveKey);
       return true;
@@ -182,13 +308,13 @@ export function PumpDriveStudy({
       case "open ontology":
       case "show ontology":
       case "show graph":
-        graph(state, true);
+        graph(state, target);
         break;
       case "go back":
-        graph(state, false);
+        graph(state);
         break;
       case "open exploded pump":
-        explode(selected);
+        explode(target);
         break;
       case "close ontology":
       case "close animation":
@@ -199,16 +325,22 @@ export function PumpDriveStudy({
     }
     return true;
   });
+  const onPick = useEffectEvent(select);
   useLayoutEffect(() => {
     if (!engineRef.current || !field.current || modelState) return;
-    const stage = engineRef.current.mountDrive(field.current, route, select);
-    if (initial.side) stage.reset(true);
+    const stage = engineRef.current.mountDrive(
+      field.current,
+      route,
+      onPick,
+      metering,
+    );
+    if (initial.side && !metering) stage.reset(true);
     viewer.current = stage;
     return () => {
       stage.dispose();
       viewer.current = null;
     };
-  }, [engineRef, modelState, route, initial.side]);
+  }, [engineRef, modelState, route, initial.side, metering]);
   useLayoutEffect(() => {
     viewer.current?.update(state, playing);
   }, [state, playing, modelState, route]);
@@ -221,7 +353,7 @@ export function PumpDriveStudy({
       if (elapsed >= 1000 / 45) {
         last = now;
         set((p) => {
-          const next = p.turn + (elapsed * p.rate) / 18000;
+          const next = p.turn + (elapsed * p.rate) / (p.meter ? 30000 : 18000);
           return {
             ...p,
             turn: next % 1,
@@ -244,22 +376,28 @@ export function PumpDriveStudy({
   return (
     <section
       className={s.study}
-      aria-label="Camplate and plunger drive"
+      aria-label={meter ? "Fuel delivery study" : "Camplate and plunger drive"}
+      data-metering={meter?.view}
+      data-phase={meter && deliveryAt(turn, meter).stage}
+      data-fault={meter?.fault}
       data-gloves={garage?.gloves || undefined}
       data-mode={context}
       data-spread={gap > 0}
     >
       <div className={s.heading}>
-        <button
-          onClick={() => graph(state, false)}
-          aria-label="Back to connections"
-        >
+        <button onClick={() => graph(state)} aria-label="Back to connections">
           <ArrowLeft />
         </button>
         <div>
           <small>1HD-T · Injection pump</small>
           <h2>
-            Camplate <span>→</span> Plunger
+            {meter ? (
+              "Fuel delivery"
+            ) : (
+              <>
+                Camplate <span>→</span> Plunger
+              </>
+            )}
           </h2>
         </div>
         {garage && <GarageBar compact explorer />}
@@ -274,20 +412,48 @@ export function PumpDriveStudy({
             role="group"
             aria-label="Visible components"
           >
-            {contexts.map(([key, name]) => (
-              <button
-                key={key}
-                aria-pressed={context === key}
-                onClick={() => show(key)}
-              >
-                {name}
-              </button>
-            ))}
+            {meter
+              ? views.map(([view, name]) => (
+                  <button
+                    key={view}
+                    aria-pressed={view === meter.view}
+                    onClick={() => {
+                      patch({
+                        view,
+                        ...(view === "outlets"
+                          ? { focus: "valve" }
+                          : view === "port"
+                            ? { focus: "ring" }
+                            : meter.focus === "valve"
+                              ? { focus: "head" }
+                              : {}),
+                      });
+                      set((p) => ({ ...p, gap: 0 }));
+                    }}
+                  >
+                    {name}
+                  </button>
+                ))
+              : contexts.map(([key, name]) => (
+                  <button
+                    key={key}
+                    aria-pressed={context === key}
+                    onClick={() => show(key)}
+                  >
+                    {name}
+                  </button>
+                ))}
           </div>
           <div className={s.stage}>
-            <div className={s.field} ref={field} aria-label="3D pump drive" />
+            <div
+              className={s.field}
+              ref={field}
+              aria-label={meter ? "3D fuel metering" : "3D pump drive"}
+            />
             {modelState ? (
               <p role="status">{modelState}</p>
+            ) : meter ? (
+              <MeterTags meter={meter} patch={patch} />
             ) : (
               <>
                 <svg width="100%" height="100%" aria-hidden>
@@ -345,48 +511,62 @@ export function PumpDriveStudy({
         </div>
         <div className={s.controls}>
           <div className={s.playback}>
-            <div className={s.meters}>
-              <span>
-                Lift {number} / {lobes}
-              </span>
-              <strong>
-                {phase === "Rising"
-                  ? "Plunger advances"
-                  : phase === "Returning"
-                    ? "Springs return plunger"
-                    : phase}
-              </strong>
-              <output>{Math.round(turn * 360)}°</output>
-            </div>
-            <div className={s.trace}>
-              <svg viewBox="0 0 360 50" preserveAspectRatio="none" aria-hidden>
-                <path d={trace} />
-                <path
-                  d={trace}
-                  style={{ clipPath: "inset(0 " + (1 - turn) * 100 + "% 0 0)" }}
-                />
-                <line x1={turn * 360} y1="0" x2={turn * 360} y2="50" />
-              </svg>
-              <b
-                style={{
-                  left: turn * 100 + "%",
-                  top: (43 - 36 * height) * 2 + "%",
-                }}
-              />
-              <input
-                type="range"
-                min="0"
-                max="360"
-                step="0.25"
-                aria-label="Pump rotation"
-                aria-valuetext={Math.round(turn * 360) + " degrees · " + phase}
-                value={turn * 360}
-                onChange={(e) => seek(+e.target.value / 360)}
-              />
-            </div>
-            <div className={s.caption}>
-              Relative lift <span>One pump revolution</span>
-            </div>
+            {panel ? (
+              <DeliveryWindow {...panel} />
+            ) : (
+              <>
+                <div className={s.meters}>
+                  <span>
+                    Lift {number} / {lobes}
+                  </span>
+                  <strong>
+                    {phase === "Rising"
+                      ? "Plunger advances"
+                      : phase === "Returning"
+                        ? "Springs return plunger"
+                        : phase}
+                  </strong>
+                  <output>{Math.round(turn * 360)}°</output>
+                </div>
+                <div className={s.trace}>
+                  <svg
+                    viewBox="0 0 360 50"
+                    preserveAspectRatio="none"
+                    aria-hidden
+                  >
+                    <path d={trace} />
+                    <path
+                      d={trace}
+                      style={{
+                        clipPath: "inset(0 " + (1 - turn) * 100 + "% 0 0)",
+                      }}
+                    />
+                    <line x1={turn * 360} y1="0" x2={turn * 360} y2="50" />
+                  </svg>
+                  <b
+                    style={{
+                      left: turn * 100 + "%",
+                      top: (43 - 36 * height) * 2 + "%",
+                    }}
+                  />
+                  <input
+                    type="range"
+                    min="0"
+                    max="360"
+                    step="0.25"
+                    aria-label="Pump rotation"
+                    aria-valuetext={
+                      Math.round(turn * 360) + " degrees · " + phase
+                    }
+                    value={turn * 360}
+                    onChange={(e) => seek(+e.target.value / 360)}
+                  />
+                </div>
+                <div className={s.caption}>
+                  Relative lift <span>One pump revolution</span>
+                </div>
+              </>
+            )}
             <div className={s.buttons}>
               <button
                 aria-label="Step back"
@@ -432,28 +612,41 @@ export function PumpDriveStudy({
               </button>
             </div>
           </div>
-          <div className={s.info}>
-            <small>
-              {gap ? "Separated for inspection" : "In working position"}
-            </small>
-            <h3>{label(selected)}</h3>
-            <p>{explanations[selected]}</p>
-            <button onClick={() => graph(state, true)}>
-              <Network />
-              View ontology
-              <ChevronRight />
-            </button>
-            <button onClick={() => explode(selected)}>
-              <Box />
-              Open exploded pump
-              <ChevronRight />
-            </button>
-            <div className={s.source}>
-              RM172E · FU-51, FU-56–57
-              <br />
-              Illustrative geometry and lift. No timing or calibration values.
+          {panel ? (
+            <DeliveryInfo
+              {...panel}
+              open={(key) => graph(state, key)}
+              explode={explode}
+              drive={toggleStudy}
+            />
+          ) : (
+            <div className={s.info}>
+              <small>
+                {gap ? "Separated for inspection" : "In working position"}
+              </small>
+              <h3>{label(selected)}</h3>
+              <p>{explanations[selected]}</p>
+              <button onClick={() => graph(state, target)}>
+                <Network />
+                View ontology
+                <ChevronRight />
+              </button>
+              <button onClick={() => explode(target)}>
+                <Box />
+                Open exploded pump
+                <ChevronRight />
+              </button>
+              <button onClick={toggleStudy}>
+                See fuel delivery
+                <ChevronRight />
+              </button>
+              <div className={s.source}>
+                RM172E · FU-51, FU-56–57
+                <br />
+                Illustrative geometry and lift. No timing or calibration values.
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </section>

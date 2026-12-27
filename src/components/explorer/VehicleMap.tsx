@@ -40,7 +40,8 @@ import {
   useGarageCommands,
 } from "../repair/GarageControls";
 import { namedPart } from "../repair/voice";
-import { driveRoute, type DriveKey } from "./driveLink";
+import { hasMetering } from "./metering";
+import { driveRoute, type PumpTarget } from "./driveLink";
 import { Ontology, Orbit } from "./Ontology";
 import { lesson } from "./training";
 import { PanelDetails, PanelControls } from "./PanelControls";
@@ -493,7 +494,7 @@ export function VehicleMap({
   initial?: Part | null;
   openAssembly?: boolean;
   initialOntology?: boolean;
-  initialDrive?: boolean;
+  initialDrive?: boolean | "metering";
   initialWorkspace?: boolean;
   initialMeter?: boolean;
   initialMotion?: string;
@@ -621,8 +622,8 @@ export function VehicleMap({
   const workspace = useRef<HTMLElement>(null);
   const [large, enlarge] = useState(!!initialWorkspace);
   const [tray, setTray] = useState<"parts" | "tools" | null>(null);
-  const [graphOpen, openGraph] = useState<boolean | "drive">(
-    initialDrive ? "drive" : false,
+  const [graphOpen, openGraph] = useState<boolean | "drive" | "metering">(
+    initialDrive === "metering" ? "metering" : initialDrive ? "drive" : false,
   );
   function exitWorkspace() {
     setTray(null);
@@ -929,23 +930,30 @@ export function VehicleMap({
     engine.current?.labels(labels && !elevation && !picked);
   }, [labels, state, elevation, picked]);
   const canStudyDrive = !!(pumpView && !engineMismatch && driveRoute(example));
+  const canMeter = canStudyDrive && hasMetering(example);
+  function openMetering() {
+    setTray(null);
+    openGraph("metering");
+  }
   function openDrive() {
     setTray(null);
     openGraph("drive");
   }
-  function explodeDrive(key: DriveKey) {
+  function explodeDrive(key: PumpTarget) {
     setMotion("");
     jump("pump", destination(key).id);
     chooseSubset(undefined);
   }
   const view =
-    graphOpen === "drive" && canStudyDrive
-      ? "drive"
-      : cut
-        ? "cutaway"
-        : solo && detail === 0
-          ? "assembled"
-          : null;
+    graphOpen === "metering" && canMeter
+      ? "metering"
+      : graphOpen === "drive" && canStudyDrive
+        ? "drive"
+        : cut
+          ? "cutaway"
+          : solo && detail === 0
+            ? "assembled"
+            : null;
   useEffect(() => {
     if (children || session || local) return;
     const url = new URL(window.location.href);
@@ -996,6 +1004,10 @@ export function VehicleMap({
   const target = selected ? selected + (active ? "." + active : "") : "";
   const focusKey = picked ? describePanel(picked, profile).target : target;
   useGarageCommands("model", (cmd) => {
+    if (canMeter && cmd === "show fuel delivery") {
+      openMetering();
+      return true;
+    }
     if (
       canStudyDrive &&
       (cmd === "animate relationship" || cmd === "show drive")
@@ -1265,7 +1277,11 @@ export function VehicleMap({
       {graphOpen && focusKey && (
         <Orbit
           root={focusKey}
-          initialDrive={graphOpen === "drive" && canStudyDrive}
+          initialDrive={
+            graphOpen === "metering" && canMeter
+              ? "metering"
+              : graphOpen === "drive" && canStudyDrive
+          }
           explodeDrive={explodeDrive}
           engineRef={engine}
           modelState={state}
@@ -1850,6 +1866,13 @@ export function VehicleMap({
           (!profile.engine || profile.engine === "0") && (
             <div className={styles.workshop}>
               {!controls?.listening && <GarageBar explorer />}
+              {canMeter && (
+                <button className={styles.studyDrive} onClick={openMetering}>
+                  <Gauge size={19} />
+                  Fuel delivery
+                  <ChevronRight size={17} />
+                </button>
+              )}
               {canStudyDrive && (
                 <button className={styles.studyDrive} onClick={openDrive}>
                   <Activity size={19} />
