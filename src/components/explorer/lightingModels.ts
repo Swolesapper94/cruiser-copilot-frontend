@@ -205,95 +205,212 @@ export function switchgear() {
   return tracks;
 }
 export function meters() {
-  const { tracks, part, box, ring, rim, panel, dial, knob, plate, hole } =
-    bench("meters");
-  rim("resin", 3.33, 1.336, 0.366, 0.078);
-  part("case", 0, 0, 0, -2.844, 0.77, -0.805);
-  panel("coating", 3.197, 1.233, 0.052);
-  for (let i = 0; i < 17; i++) {
-    const x = -1.455 + i * 0.18;
-    box("brass", x, 0, 0.027, 0.019, 0.67, 0.007);
-    for (const s of [-1, 1])
-      ring("brass", 0.055, 0.018, 0.024, x, s * 0.334, 0.032);
+  const {
+    tracks,
+    part,
+    box,
+    ring,
+    rim,
+    panel,
+    dial,
+    knob,
+    plate,
+    sloped,
+    plug,
+  } = bench("meters");
+  // 8301, early tachometer comparison. Symbolic markings only. The clear
+  // shield, mask and printed circuit share a tapered, crowned outline.
+  function profile(k = 1) {
+    const s = new T.Shape();
+    s.moveTo(-1.76 * k, -0.682 * k);
+    s.lineTo(-1.616 * k, 0.358 * k);
+    s.quadraticCurveTo(-1.57 * k, 0.675 * k, -1.297 * k, 0.69 * k);
+    s.quadraticCurveTo(0, 0.779 * k, 1.297 * k, 0.69 * k);
+    s.quadraticCurveTo(1.57 * k, 0.675 * k, 1.616 * k, 0.358 * k);
+    s.lineTo(1.76 * k, -0.682 * k);
+    s.closePath();
+    return s;
   }
-  part("board", 0, 0, -0.197, -2.844, -0.945, -0.793);
-  for (let i = -1; i <= 1; i++)
-    box("ivory", i * 0.503, 0, 0, 0.429, 0.198, 0.204);
-  part("sockets", 0, 0, -0.341, -2.61, -1.725);
-  dial(0.49, 2.423);
-  part("speed", -0.51, 0, 0.11, -0.413, 0.39, 0.916);
+  function surround(k: number, inside: number, depth: number, z: number) {
+    const frame = profile(k);
+    frame.holes.push(profile(inside));
+    plate(frame, "resin", 0, 0, z, depth, "z", 0.004);
+  }
+  surround(1.028, 0.959, 0.41, -0.007);
+  for (const side of [-1, 1])
+    for (const top of [-1, 1]) {
+      const x = side * (top > 0 ? 0.99 : 1.423),
+        y = top * 0.749;
+      ring("resin", 0.086, 0.072, 0.039, x, y, -0.121);
+      ring("steel", 0.053, 0.076, 0.037, x, y, -0.121);
+      box("resin", x, y - top * 0.062, -0.121, 0.17, 0.113, 0.069);
+    }
+  part("case", 0, 0, 0, -3.81, 0.56, -0.805);
+  plate(profile(0.969), "coating", 0, 0, 0, 0.048);
+  // Contact pads and connector housings, no invented copper routes.
+  for (const x of [-1.389, -0.68, 0.68, 1.389])
+    for (const y of [-0.342, 0.342]) ring("brass", 0.052, 0.059, 0.028, x, y);
+  for (const x of [-0.977, 0.977]) {
+    ring("resin", 0.134, 0.074, 0.086, x, 0, -0.015);
+    ring("steel", 0.084, 0.052, 0.061, x, 0, -0.065);
+  }
+  part("board", 0, 0, -0.211, -3.81, -1.026, -0.814);
+  for (let i = -1; i <= 1; i++) {
+    plug(5);
+    part("sockets", i * 0.796, 0.088, -0.393, -3.81 + i * 0.796, -2.14, -0.83);
+  }
+  function primary(isSpeed: boolean) {
+    const x = isSpeed ? 0.625 : -0.625;
+    dial(0.523, 3.633);
+    // White sector markers. Do not imply a specific dial calibration.
+    for (let i = 0; i <= 8; i++) {
+      const a = 3.87 - i * 0.58;
+      const u = Math.cos(a) * 0.334,
+        v = Math.sin(a) * 0.334;
+      if (isSpeed && i === 8) continue;
+      sloped("ivory", u, v, 0.055, 0.021, 0.011, 0.004, a);
+    }
+    ring("oxide", 0.412, 0.006, 0.407, 0, 0, 0.054);
+    for (const side of [-1, 1])
+      ring("steel", 0.019, 0.012, 0, side * 0.148, -0.018, 0.053);
+    if (isSpeed) {
+      rim("oxide", 0.413, 0.114, 0.025, 0.019, 0, -0.184, 0.066);
+      box("seal", 0, 0.196, 0.059, 0.366, 0.082, 0.015);
+      for (let i = 0; i < 6; i++)
+        box("ivory", -0.143 + i * 0.057, 0.196, 0.069, 0.009, 0.049, 0.006);
+      ring("resin", 0.024, 0.19, 0, 0.294, -0.247, 0.14);
+    }
+    part(isSpeed ? "speed" : "tach", x, 0.079, 0.088, x * 0.988, 0.463, 0.927);
+  }
+  primary(false);
+  primary(true);
   for (let i = -3; i <= 3; i++) {
-    ring("resin", 0.057, 0.052, 0, i * 0.055, 0, 0, "x");
-    box("ivory", i * 0.055, 0, 0.059, 0.008, 0.042, 0.008);
+    ring(i === 3 ? "ivory" : "seal", 0.041, 0.049, 0, i * 0.051, 0, 0, "x");
+    box(i === 3 ? "resin" : "ivory", i * 0.051, 0, 0.041, 0.018, 0.038, 0.006);
   }
-  part("odo", -0.51, -0.195, 0.193, -0.388, -0.381, 0.99);
-  dial(0.49, 2.941);
-  part("tach", 0.51, 0, 0.11, 0.784, 0.39, 0.916);
-  ring("brass", 0.095, 0.294);
-  ring("steel", 0.137, 0.096, 0, 0, 0, 0.104, "z", 6);
-  ring("resin", 0.076, 0.21, 0, 0, 0, 0.229);
-  part("pickup", 2.02, 0, -0.21, 0.78, -0.437, 0.917);
-  panel("resin", 0.91, 0.824, 0.062);
-  rim("oxide", 0.72, 0.489, 0.033, 0.015, 0, 0, 0.04);
-  part("blank", 0.509, 0, 0.106, 0.563, 1.544, 0.11);
-  for (const [i, n] of ["fuel", "temp", "pressure"].entries()) {
-    dial(0.224, 0.794 + i * 0.73);
+  part("odo", 0.625, -0.105, 0.158, 0.637, -0.273, 1.027);
+  panel("resin", 0.988, 0.809, 0.059);
+  rim("oxide", 0.719, 0.487, 0.033, 0.015, 0, 0, 0.04);
+  part("blank", -0.625, 0.079, 0.106, -0.62, 0.454, 0.916);
+  // The auxiliary faces pivot towards their own short arcs.
+  for (const [i, key] of ["voltage", "pressure", "fuel", "temp"].entries()) {
+    const side = i < 2 ? -1 : 1;
+    const a = side < 0 ? 0 : Math.PI;
+    const angle = a + (0.21 - i * 0.095);
+    box("resin", 0, 0, 0, 0.367, 0.39, 0.065, 0.053);
+    for (let j = -5; j <= 5; j++) {
+      const b = a + j * 0.114;
+      sloped(
+        Math.abs(j) === 5 ? "amber" : "ivory",
+        side * 0.072 + 0.19 * Math.cos(b),
+        0.19 * Math.sin(b),
+        0.046,
+        j % 5 === 0 ? 0.056 : 0.023,
+        0.009,
+        0.008,
+        b,
+      );
+    }
+    sloped(
+      "orange",
+      side * 0.072 + 0.083 * Math.cos(angle),
+      0.083 * Math.sin(angle),
+      0.064,
+      0.198,
+      0.014,
+      0.012,
+      angle,
+    );
+    ring("oxide", 0.037, 0.042, 0, side * 0.072, 0, 0.064);
     part(
-      n,
-      i === 2 ? 1.315 : -1.315,
-      i === 1 ? -0.257 : 0.257,
-      0.109,
-      -0.54 + i * 0.641,
-      -1.021,
-      0.573,
+      key,
+      side * 1.381,
+      i % 2 ? -0.127 : 0.287,
+      0.106,
+      side * 1.648,
+      i % 2 ? -0.17 : 0.54,
+      0.691,
     );
   }
+  ring("brass", 0.095, 0.294);
+  ring("steel", 0.136, 0.096, 0, 0, 0, 0.104, "z", 6);
+  ring("resin", 0.076, 0.21, 0, 0, 0, 0.229);
+  part("pickup", 2.127, 0, -0.21, 0.78, -1.518, 0.917);
   ring("brass", 0.087, 0.279);
   ring("brass", 0.125, 0.127, 0, 0, 0, 0.102, "z", 6);
   ring("ivory", 0.066, 0.113, 0, 0, 0, 0.214);
-  part("sender", 2.457, 0, -0.21, 0.085, -1.622, 0.52);
-  panel("resin", 1.84, 0.125, 0.06);
-  for (let i = 0; i < 13; i++)
-    box(
-      i % 3 ? "red" : "amber",
-      (i - 6) * 0.135,
-      0,
-      0.039,
-      0.087,
-      0.053,
-      0.013,
-    );
-  part("warning", 0, -0.553, 0.111, 2.531, -1.001, 0.569);
+  part("sender", 2.527, 0, -0.21, 0.085, -1.592, 0.52);
+  for (const side of [-1, 1]) {
+    box("resin", side * 0.834, 0, 0, 1.426, 0.137, 0.045);
+    for (let i = 0; i < 7; i++) {
+      const x = side * (0.207 + 0.205 * i);
+      box("oxide", x, 0, 0.028, 0.176, 0.105, 0.019);
+      ring(i % 3 ? "live" : "amber", 0.025, 0.012, 0.017, x, 0, 0.044);
+    }
+  }
+  box("resin", 0, 0.46, 0, 0.099, 0.782, 0.07);
+  for (let i = 0; i < 6; i++)
+    box("slate", 0, 0.168 + i * 0.113, 0.043, 0.063, 0.078, 0.017);
+  part("warning", 0, -0.501, 0.171, 0.071, -0.824, 0.711);
   for (const s of [-1, 1])
-    ring(s === 1 ? "red" : "coating", 0.073, 0.108, 0, s * 0.092);
-  part("boost", 1.245, -0.181, 0.21, 1.734, -1.647, 0.504);
+    ring(s === 1 ? "live" : "coating", 0.034, 0.03, 0, s * 0.178, 0, 0);
+  part("boost", -0.625, 0.315, 0.165, -0.631, -0.373, 1.018);
   for (const s of [-1, 1]) {
     ring("brass", 0.091, 0.198, 0, s * 0.139);
     ring("resin", 0.114, 0.15, 0, s * 0.139, 0, 0.129);
   }
-  part("switches", 2.27, 0.51, 0, 2.461, -1.647, 0.504);
-  for (let i = -2; i <= 2; i++) {
-    ring("oxide", 0.069, 0.109, 0, i * 0.303);
-    ring("glass", 0.044, 0.091, 0, i * 0.303, 0, 0.096);
+  part("switches", 2.306, 0.527, 0, 1.594, -1.532, 0.504);
+  for (const x of [-1.39, -0.97, -0.626, -0.28, 0.285, 0.626, 0.97, 1.39]) {
+    ring("oxide", 0.069, 0.109, 0, x);
+    box("resin", x, 0, -0.06, 0.162, 0.034, 0.036);
+    ring("glass", 0.042, 0.085, 0, x, 0, 0.094);
   }
-  part("bulbs", 0, 0.537, -0.128, -2.623, 1.686);
+  part("bulbs", 0, 0.457, -0.299, -3.81, 1.614, -0.581);
   knob();
-  part("rheostat", 1.39, -0.391, 0.354, 3.28, -1.65, 0.523);
-  const fascia = new T.Shape();
-  fascia.moveTo(-1.63, -0.608);
-  fascia.lineTo(-1.63, 0.608);
-  fascia.lineTo(1.63, 0.608);
-  fascia.lineTo(1.63, -0.608);
-  fascia.closePath();
+  part("rheostat", 2.144, -0.54, 0.097, -1.375, -1.512, 0.685);
+  const fascia = profile(0.993);
   for (const s of [-1, 1]) {
-    hole(fascia, s * 0.51, 0, 0.471);
-    hole(fascia, s * 1.305, 0.251, 0.221);
-    hole(fascia, s * 1.305, -0.251, 0.221);
+    const arc = new T.Path();
+    arc.absarc(s * 0.625, 0.079, 0.491, -0.88, Math.PI + 0.88, false);
+    arc.closePath();
+    fascia.holes.push(arc);
+    const aux = new T.Path();
+    aux.moveTo(s * 1.202, -0.314);
+    aux.lineTo(s * 1.202, 0.493);
+    aux.lineTo(s * 1.479, 0.493);
+    aux.lineTo(s * 1.588, -0.314);
+    aux.closePath();
+    fascia.holes.push(aux);
+    const lamps = new T.Path();
+    lamps.moveTo(0.11 * s, -0.585);
+    lamps.lineTo(0.11 * s, -0.42);
+    lamps.lineTo(1.56 * s, -0.42);
+    lamps.lineTo(1.56 * s, -0.585);
+    lamps.closePath();
+    fascia.holes.push(lamps);
+    for (const t of [-1, 1])
+      sloped(
+        "coating",
+        s * 0.203 + t * 0.023,
+        0.574,
+        0,
+        0.058,
+        0.02,
+        0.026,
+        -s * t * 0.692,
+      );
   }
-  plate(fascia, "seal", 0, 0, 0, 0.042);
-  part("mask", 0, 0, 0.236, 3.303, 1.446, 1.2);
-  panel("glass", 3.326, 1.287, 0.05);
-  rim("chrome", 3.317, 1.282, 0.045, 0.024);
-  part("lens", 0, 0, 0.341, 3.645, 0.223, 2.924, 0.284);
+  const strip = new T.Path();
+  strip.moveTo(-0.051, -0.393);
+  strip.lineTo(0.051, -0.393);
+  strip.lineTo(0.051, 0.355);
+  strip.lineTo(-0.051, 0.355);
+  strip.closePath();
+  fascia.holes.push(strip);
+  plate(fascia, "seal", 0, 0, 0, 0.023, "z", 0.002);
+  surround(1.014, 0.984, 0.075, -0.018);
+  part("mask", 0, 0, 0.241, 3.692, 0.682, 1.118);
+  plate(profile(1.005), "glass", 0, 0, 0, 0.023);
+  part("lens", 0, 0, 0.313, 3.692, -0.915, 1.612, 0.065);
   return tracks;
 }

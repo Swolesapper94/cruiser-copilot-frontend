@@ -36,8 +36,13 @@ export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
     group("dash", "Secondary controls", "tail fog level"),
   ],
   meters: [
+    group(
+      "face",
+      "Instrument face",
+      "case speed odo tach blank fuel temp voltage pressure warning boost mask lens",
+    ),
     group("dials", "Speed and RPM", "speed odo tach pickup blank"),
-    group("gauges", "Gauge senders", "fuel temp sender pressure"),
+    group("gauges", "Gauge senders", "fuel temp sender pressure voltage"),
     group("warn", "Warning bank", "board warning boost switches"),
     group(
       "pack",
@@ -307,8 +312,9 @@ export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
     group(
       "links",
       "Engine bay links",
-      "block cover sockets junction main am1 am2 glow",
+      "block cover sockets canRelay cubeRelay junction main am1 am2 glow",
     ),
+    group("relays", "Relay sockets", "block sockets canRelay cubeRelay"),
     group("fuses", "Cabin branches", "panel bus chg ign engine gauge"),
   ],
   harness: [

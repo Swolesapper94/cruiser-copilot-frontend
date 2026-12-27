@@ -108,7 +108,7 @@ export function bench(id: string) {
       const a = 3.87 - i * 0.116,
         h = (i % 5 ? 0.056 : 0.138) * r;
       sloped(
-        i > 34 ? "red" : "ivory",
+        "ivory",
         Math.cos(a) * r * 0.81,
         Math.sin(a) * r * 0.81,
         0.051,

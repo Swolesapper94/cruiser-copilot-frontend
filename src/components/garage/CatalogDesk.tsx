@@ -6,6 +6,12 @@ import {
   transferContexts,
   controlHolds,
 } from "./driveReview";
+import {
+  clusterPlate,
+  relayPlate,
+  socketPlate,
+  electricalSite,
+} from "./electricalReview";
 import { FuelWork, SiteReview } from "./FuelWork";
 import {
   reviewedSite,
@@ -225,6 +231,7 @@ function Review({
     pack,
     build.filter || build.mismatch,
   );
+  const electrical = electricalSite(d, current.code, current.box, profile);
   const fuelSite = reviewedSite(d, current.code, current.box);
   const nozzle = d.id === nozzleSheet,
     mount = d.id === mountSheet && c?.code === "52204B";
@@ -357,6 +364,12 @@ function Review({
       </button>
       <button onClick={() => jump("3512-0002")}>3512 · Valve body</button>
       <button onClick={() => jump("3608-0001")}>3608 · Transfer</button>
+      <button onClick={() => go({ id: relayPlate, code: "85916P", box: 0 })}>
+        8401 · Relays
+      </button>
+      <button onClick={() => go({ id: clusterPlate, code: "83110", box: 0 })}>
+        8301 · Instruments
+      </button>
       <button onClick={() => go(initial)}>2201 · Injectors</button>
       <button
         onClick={() => {
@@ -809,6 +822,32 @@ function Review({
                       Overlay withheld. Original geometry needs review.
                     </p>
                   )}
+                  {electrical && (
+                    <>
+                      <small>
+                        {electrical.excluded
+                          ? "Variant excluded"
+                          : "Drawing context only"}{" "}
+                        · Verify the face, lid, fitted options and matching
+                        electrical manual. No pinout or fuse rating inferred.
+                      </small>
+                      <div className={s.bar}>
+                        <button onClick={() => inspect(electrical.prompt)}>
+                          Inspect {electrical.prompt}
+                        </button>
+                        {d.id === clusterPlate && (
+                          <button onClick={() => jump(socketPlate)}>
+                            Lamp layout
+                          </button>
+                        )}
+                        {d.id === socketPlate && (
+                          <button onClick={() => jump(clusterPlate)}>
+                            Instrument faces
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  )}
                   {drive && (
                     <>
                       <strong>
@@ -946,6 +985,7 @@ function Review({
                       ))}
                   <div className={s.bar}>
                     {(
+                      electrical?.targets ??
                       drive?.targets ??
                       fuelSite?.targets ??
                       holder?.targets ??

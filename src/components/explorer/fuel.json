@@ -2852,6 +2852,11 @@
         },
         {
           "manual": "RM184E",
+          "printedPage": "BE-63",
+          "pdfPage": 616
+        },
+        {
+          "manual": "RM184E",
           "printedPage": "BE-67",
           "pdfPage": 620
         }
@@ -14361,6 +14366,8 @@
         "distribution.block",
         "distribution.cover",
         "distribution.sockets",
+        "distribution.canRelay",
+        "distribution.cubeRelay",
         "distribution.panel",
         "distribution.bus"
       ],
@@ -14694,6 +14701,7 @@
       "parts": [
         "meters.case",
         "meters.board",
+        "meters.voltage",
         "meters.sockets",
         "meters.warning",
         "meters.bulbs",

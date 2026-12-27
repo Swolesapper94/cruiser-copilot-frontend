@@ -1702,3 +1702,59 @@ console.log(
   panelIds.length +
     " exterior selections mapped to individual components and verified for each side.",
 );
+
+import { makeAutomatic } from "../src/components/explorer/transmissionModel";
+import { makeTransfer } from "../src/components/explorer/transferModel";
+import { meters } from "../src/components/explorer/lightingModels";
+import { makeDistribution } from "../src/components/explorer/electricControls";
+
+{
+  const cluster = meters(),
+    block = makeDistribution(),
+    automatic = makeAutomatic(),
+    transfer = makeTransfer();
+  const centre = (parts: typeof cluster, name: string) => {
+    const mesh = parts.find((t) => t.mesh.name === name)!.mesh;
+    mesh.geometry.computeBoundingBox();
+    return mesh.geometry.boundingBox!.getCenter(new Vector3());
+  };
+  for (const [items, ids] of [
+    [
+      automatic,
+      ["frontBody", "separator", "lowerBody", "pickupSeal", "strainer", "pan"],
+    ],
+    [cluster, ["board", "speed", "mask", "lens"]],
+  ] as const) {
+    const coord = items === automatic ? "y" : "z";
+    const pos = ids.map((id) => centre(items, id)[coord]);
+    for (let i = 1; i < pos.length; i++)
+      assert(coord === "y" ? pos[i] < pos[i - 1] : pos[i] > pos[i - 1], ids[i]);
+  }
+  assert(centre(cluster, "tach").x < 0 && centre(cluster, "speed").x > 0);
+  assert(
+    Math.abs(centre(cluster, "odo").x - centre(cluster, "speed").x) < 0.01,
+  );
+  assert(
+    centre(transfer, "frontHousing").x < centre(transfer, "rearHousing").x,
+  );
+  assert(centre(transfer, "pumpCover").x > centre(transfer, "pump").x);
+  assert.equal(block.filter((t) => t.mesh.name === "canRelay").length, 3);
+  assert.equal(block.filter((t) => t.mesh.name === "cubeRelay").length, 2);
+  for (const name of ["chg", "ign", "engine", "gauge"]) {
+    const pieces = block.filter((t) => t.mesh.name === name);
+    assert.equal(pieces.length, 2);
+    assert(pieces[0].travel.equals(pieces[1].travel));
+    assert(
+      pieces.some(
+        (t) => t.mesh.material.transparent && !t.mesh.material.depthWrite,
+      ),
+    );
+  }
+  for (const { mesh } of [...cluster, ...block, ...automatic, ...transfer]) {
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+  }
+  console.log(
+    "Checked assembly stack order, transfer extension ends, instrument orientation, relay housing mix and captive fuse blades.",
+  );
+}

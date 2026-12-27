@@ -15268,10 +15268,30 @@
         "target": "distribution.block"
       }
     ],
+    "distribution.canRelay": [
+      {
+        "relation": "Plugs into",
+        "target": "distribution.sockets"
+      }
+    ],
     "distribution.sockets": [
+      {
+        "relation": "Receive",
+        "target": "distribution.canRelay"
+      },
+      {
+        "relation": "Receive",
+        "target": "distribution.cubeRelay"
+      },
       {
         "relation": "Fit into",
         "target": "distribution.block"
+      }
+    ],
+    "distribution.cubeRelay": [
+      {
+        "relation": "Plugs into",
+        "target": "distribution.sockets"
       }
     ],
     "distribution.bus": [
@@ -16095,6 +16115,10 @@
       },
       {
         "relation": "Supports",
+        "target": "meters.voltage"
+      },
+      {
+        "relation": "Supports",
         "target": "meters.tach"
       },
       {
@@ -16144,6 +16168,12 @@
       {
         "relation": "Drives",
         "target": "meters.odo"
+      }
+    ],
+    "meters.voltage": [
+      {
+        "relation": "Mounted on",
+        "target": "meters.board"
       }
     ],
     "meters.odo": [
@@ -30502,6 +30532,16 @@
           "role": "Protects the cavities and carries the fitted legend."
         },
         {
+          "id": "canRelay",
+          "name": "Round relay cans",
+          "role": "Round relay envelope in the engine bay reference. Verify the stamped function and fitted contacts before tracing."
+        },
+        {
+          "id": "cubeRelay",
+          "name": "Rectangular plug-in relays",
+          "role": "Rectangular housings with removable blade terminals. The shape cannot identify the circuit or pinout."
+        },
+        {
           "id": "sockets",
           "name": "Relay sockets",
           "role": "Spring contacts retain relay blades."
@@ -31036,6 +31076,16 @@
         },
         {
           "manual": "RM184E",
+          "printedPage": "BE-48",
+          "pdfPage": 601
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BE-63",
+          "pdfPage": 616
+        },
+        {
+          "manual": "RM184E",
           "printedPage": "BE-49",
           "pdfPage": 602
         },
@@ -31110,6 +31160,11 @@
           "id": "speed",
           "name": "Speedometer",
           "role": "Compare roller speed to indication before diagnosing the head."
+        },
+        {
+          "id": "voltage",
+          "name": "Voltmeter",
+          "role": "Indicates electrical system voltage on the gauge-equipped reference. Compare with an independent meter and the correct cluster diagram."
         },
         {
           "id": "odo",

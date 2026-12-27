@@ -1,4 +1,10 @@
 import {
+  electricalSite,
+  relayPlate,
+  clusterPlate,
+  socketPlate,
+} from "../src/components/garage/electricalReview";
+import {
   driveSite,
   drivePlates,
   transferContexts,
@@ -490,6 +496,37 @@ async function run() {
       "PASS private 3512 table, 22 mark/quantity links and 5 separate service joints",
     );
   }
+  let electricalSites = 0;
+  for (const id of [relayPlate, clusterPlate, socketPlate]) {
+    const d = one.find((x) => x.id === id)!;
+    for (const c of d.rows)
+      for (const [index] of c.boxes.entries()) {
+        const item = electricalSite(d, c.code, index, {});
+        if (!item) continue;
+        electricalSites++;
+        for (const target of item.targets)
+          assert(Object.hasOwn(graph.links, target), target);
+      }
+  }
+  const instruments = one.find((x) => x.id === clusterPlate)!;
+  assert(electricalSite(instruments, "83242", 0, { cluster: "1" })?.excluded);
+  assert(
+    electricalSite(instruments, "83242", 0, { cluster: "0" })?.targets.includes(
+      "meters.tach",
+    ),
+  );
+  assert(
+    electricalSite(
+      one.find((x) => x.id === relayPlate)!,
+      "85916P",
+      0,
+      {},
+    )?.targets.includes("distribution.cubeRelay"),
+  );
+  console.log(
+    "PASS early instruments and relay housing links",
+    electricalSites,
+  );
   const hose = nozzle.rows.find((x) => x.code === "23770")!;
   assert.deepEqual(
     ["1992-05", "1992-06", "1992-07"].map(

@@ -23,16 +23,24 @@ export function hydraulicStack(m: ReturnType<typeof gearTools>) {
     sleeve("steel", x, y - 0.007, r * 1.2, r * 0.48, 0.014, "y", z, 16);
     sleeve("polished", x, y - 0.029, r, 0, 0.033, "y", z, 6);
   };
+  // Reuse the same centre lines for the castings, separator, seals and
+  // representative set hardware. Coordinates are in the display model only.
+  const mounting = Array.from({ length: 9 }, (_, i) => -0.95 + i * 0.2375);
+  const section = [-0.83, -0.59, 0.12, 0.36];
+  function bores(shape: T.Shape, x = 0, half = 1.036) {
+    for (const u of [...mounting, ...section]) {
+      if (Math.abs(u - x) > half - 0.038) continue;
+      for (const sign of [-1, 1]) hole(shape, u - x, sign * 0.46, 0.027);
+    }
+  }
   // Bodies open along their mating plane. Split the uppers to leave the bores visible.
   for (const [id, x, half, dx, y] of [
-    ["frontBody", -0.661, 0.373, -1.18, -0.76],
-    ["rearBody", 0.39, 0.643, 0.68, -0.76],
+    ["frontBody", -0.658, 0.376, -1.18, -0.76],
+    ["rearBody", 0.378, 0.655, 0.68, -0.76],
     ["lowerBody", 0, 1.034, 0, -0.94],
   ] as const) {
     const casting = outline(half, 0.542, 0.073);
-    for (const sign of [-1, 1])
-      for (const hand of [-1, 1])
-        hole(casting, sign * (half - 0.085), hand * 0.46, 0.033);
+    bores(casting, x, half);
     plate(casting, "casting", x, y, 0, 0.065, "y", 0.004);
     const top = id === "lowerBody" ? -1 : 1;
     for (let i = -1; i <= 1; i++) {
@@ -69,8 +77,7 @@ export function hydraulicStack(m: ReturnType<typeof gearTools>) {
     [-0.882, "seal"],
   ] as const) {
     const s = outline(1.036, 0.541, 0.08);
-    for (const side of [-1, 1])
-      for (let i = 0; i < 8; i++) hole(s, -0.92 + i * 0.26, side * 0.46, 0.026);
+    bores(s);
     for (let i = 0; i < 6; i++)
       for (const z of [-0.21, 0.07, 0.29]) hole(s, -0.85 + i * 0.326, z, 0.044);
     plate(s, finish, 0, y, 0, finish === "steel" ? 0.039 : 0.018, "y", 0.001);
@@ -120,10 +127,10 @@ export function hydraulicStack(m: ReturnType<typeof gearTools>) {
   group("gaskets", -0.23, -1.75, 0.49);
   // Show representative set hardware separately from the case attachment set.
   for (const z of [-0.46, 0.46])
-    for (const x of [-0.83,-0.59,0.12,0.36]) bolt(x, z, -0.978, 0.25, 0.036);
+    for (const x of section) bolt(x, z, -0.978, 0.25, 0.036);
   group("setBolts", -1.81, -1.37, 0.43);
-  for (const z of [-0.462, 0.462])
-    for (let i = 0; i < 9; i++) bolt(-0.95 + i * 0.2375, z, -0.98, 0.34, 0.042);
+  for (const z of [-0.46, 0.46])
+    for (const x of mounting) bolt(x, z, -0.98, 0.34, 0.042);
   group("bodyBolts", -1.84, 0.53, 0.43);
   const pickup = outline(0.71, 0.39, 0.085);
   const gasket = outline(0.71, 0.39, 0.085);
@@ -147,9 +154,12 @@ export function hydraulicStack(m: ReturnType<typeof gearTools>) {
   const rim = outline(1.228, 0.724, 0.11);
   rim.holes.push(outline(1.112, 0.605, 0.071));
   for (const s of [-1, 1]) {
-    for (let i = 0; i < 8; i++)
-      bolt(-0.985 + i * 0.281, s * 0.66, -1.058, 0.2, 0.041);
-    for (const z of [-0.28, 0.28]) bolt(1.17 * s, z, -1.058, 0.2, 0.041);
+    const secure = (x: number, z: number) => {
+      hole(rim, x, -z, 0.025);
+      bolt(x, z, -1.058, 0.2, 0.041);
+    };
+    for (let i = 0; i < 8; i++) secure(-0.985 + i * 0.281, s * 0.66);
+    for (const z of [-0.28, 0.28]) secure(1.17 * s, z);
   }
   group("panBolts", -3.21, -0.76, 0.22);
   plate(rim, "seal", 0, -1.017, 0, 0.024, "y", 0.001);

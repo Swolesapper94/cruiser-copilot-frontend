@@ -327,122 +327,155 @@ export function makePreheat() {
 }
 
 export function makeDistribution() {
-  const { tracks, group, box, relay, sleeve } = wiring("distribution");
-  for (const [x, z] of [
-    [-1.089, 0],
-    [1.031, 0],
-  ]) {
-    box("resin", x, -0.225, z, 1.784, 0.358, 1.211, 0.059);
+  const { tracks, box, group, sleeve, relay, tube } = wiring("distribution");
+  // Functional comparison. The five relay envelopes follow 8401. Neither
+  // terminal positions nor the illustrated colours encode ratings or pinouts.
+  const tray = (x: number, w: number, d: number) => {
+    box("resin", x, -0.215, 0, w, 0.13, d, 0.035);
     for (const s of [-1, 1]) {
-      box("resin", x, 0.009, s * 0.586, 1.759, 0.229, 0.057);
-      box("resin", x + s * 0.856, 0, 0, 0.061, 0.209, 1.169);
+      box("resin", x, 0.002, s * (d / 2 - 0.026), w, 0.38, 0.052, 0.012);
+      box("resin", x + s * (w / 2 - 0.026), 0.002, 0, 0.052, 0.38, d, 0.012);
+      box("oxide", x, 0.192, s * (d / 2 - 0.026), w, 0.033, 0.066);
+      box("oxide", x + s * w * 0.39, 0.022, d / 2 + 0.028, 0.148, 0.17, 0.068);
+      box("resin", x + s * w * 0.39, 0.119, d / 2 + 0.04, 0.148, 0.034, 0.084);
+      sleeve("resin", x + s * (w / 2 + 0.094), -0.166, 0.129, 0.054, 0.07);
+      sleeve("steel", x + s * (w / 2 + 0.094), -0.165, 0.074, 0.049, 0.074);
     }
-    group(x < 0 ? "block" : "panel", -0.064, x * 0.498);
-  }
-  box("resin", -1.093, 0.82, 0, 1.837, 0.135, 1.267, 0.052);
-  box("oxide", -1.093, 0.885, 0, 1.603, 0.028, 0.968);
-  for (let i = 0; i < 5; i++)
-    box("resin", -1.715 + 0.311 * i, 0.913, 0, 0.264, 0.038, 0.87);
-  group("cover", 0.919, -0.491, -0.212);
-  for (let i = 0; i < 4; i++) {
-    const x = -1.706 + i * 0.416;
-    relay(x, 0.325, -0.264, i === 2 ? "slate" : "resin");
-    group("block", 0.332, -0.478, -0.216);
-    for (const s of [-1, 1])
-      for (const j of [-1, 1])
-        box(
-          "brass",
-          x + s * 0.096,
-          0.053,
-          -0.264 + j * 0.076,
-          0.093,
-          0.122,
-          0.051,
-        );
-    group("sockets", 0.079, -0.492);
-  }
-  box("copper", -1.084, -0.298, 0.29, 1.476, 0.059, 0.151);
-  for (let i = 0; i < 4; i++) {
-    const x = -1.709 + i * 0.416;
-    sleeve("steel", x, -0.168, 0.059, 0, 0.225, "y", 0.281, 6);
-    sleeve("brass", x, -0.317, 0.098, 0.051, 0.034, "y", 0.281);
-  }
-  group("junction", -0.849, -0.493);
-  for (const [i, key] of [
-    "main",
-    "am1",
-    "am2",
-    "glow",
-    "chg",
-    "ign",
-    "engine",
-    "gauge",
+  };
+  tray(-1.27, 2.046, 1.116);
+  for (const z of [-0.46, 0, 0.46])
+    box("resin", -1.28, -0.04, z, 1.96, 0.244, 0.041);
+  for (const x of [-1.79, -1.327, -0.86])
+    box("resin", x, -0.052, 0, 0.041, 0.241, 0.94);
+  group("block", -0.09, -0.427);
+  // Separate relay cans, sockets and the moulded carrier.
+  for (const [i, [x, z]] of [
+    [-2.017, -0.226],
+    [-1.556, -0.226],
+    [-1.096, -0.226],
+    [-2.017, 0.226],
+    [-1.556, 0.226],
   ].entries()) {
-    const large = i < 4,
-      x = (large ? -1.709 : 0.442) + (i % 4) * 0.408,
-      z = large ? 0.282 : -0.091;
-    if (key === "am2") {
-      // RM172E CH-3 labels a feed at the switch, not an extra fuse.
-      box("brass", x, 0.16, z, 0.146, 0.305, 0.037);
-      sleeve("brass", x, 0.312, 0.079, 0, 0.166, "y", z);
-      sleeve("resin", x, 0.465, 0.064, 0, 0.195, "y", z);
-      group(key, 0.377, -0.485, 0.451);
-      continue;
+    const round = i === 0 || i > 2;
+    if (round) {
+      sleeve("oxide", x, 0.167, 0.194, 0, 0.08, "y", z);
+      sleeve(i === 3 ? "steel" : "slate", x, 0.37, 0.177, 0, 0.352, "y", z);
+      sleeve("steel", x, 0.215, 0.187, 0, 0.022, "y", z);
+      sleeve("oxide", x, 0.546, 0.164, 0, 0.012, "y", z);
+      for (const a of [-1, 1])
+        for (const b of [-1, 1])
+          box(
+            "brass",
+            x + a * 0.094,
+            0.056,
+            z + b * 0.078,
+            0.061,
+            0.156,
+            0.016,
+          );
+    } else {
+      relay(x, 0.368, z, i === 1 ? "slate" : "resin");
+      for (const side of [-1, 1])
+        box("oxide", x + side * 0.148, 0.42, z + 0.17, 0.016, 0.248, 0.015);
     }
-    for (const s of [-1, 1])
-      box("brass", x + s * 0.086, 0.112, z, 0.056, 0.266, 0.052);
-    box(
-      (
-        [
-          "live",
-          "ivory",
-          "slate",
-          "coating",
-          "weave",
-          "weave",
-          "slate",
-          "ivory",
-        ] as const
-      )[i],
-      x,
-      0.328,
-      z,
-      0.283,
-      large ? 0.329 : 0.217,
-      large ? 0.211 : 0.117,
-      0.024,
-    );
-    for (const s of [-1, 1])
-      box(
-        "steel",
-        x + s * 0.078,
-        large ? 0.491 : 0.443,
-        z,
-        0.043,
-        0.019,
-        0.049,
-      );
-    group(
-      key,
-      large ? 0.377 : 0.684,
-      large ? -0.485 : 0.553,
-      large ? 0.451 : 0.003,
-    );
+    group(round ? "canRelay" : "cubeRelay", 0.55, -0.527, z * 1.43);
+    for (const a of [-1, 1])
+      for (const b of [-1, 1]) {
+        const u = x + a * 0.094,
+          v = z + b * 0.078;
+        for (const s of [-1, 1]) {
+          box("brass", u, 0.02, v + s * 0.022, 0.076, 0.125, 0.011);
+          box("resin", u, 0.017, v + s * 0.05, 0.128, 0.161, 0.034);
+        }
+        box("copper", u, -0.062, v, 0.073, 0.028, 0.061);
+      }
+    group("sockets", 0.165, -0.47, z * 0.23);
   }
+  box("resin", -1.27, 0.696, 0, 2.136, 0.086, 1.203, 0.042);
   for (const s of [-1, 1]) {
-    box("copper", 1.031, -0.391, s * 0.28, 1.451, 0.042, 0.136);
-    for (let i = 0; i < 4; i++)
-      sleeve(
-        "brass",
-        0.459 + i * 0.383,
-        -0.287,
-        0.059,
-        0,
-        0.249,
-        "y",
-        s * 0.281,
-      );
+    box("resin", -1.27, 0.47, s * 0.577, 2.117, 0.41, 0.052);
+    box("resin", -1.27 + s * 1.027, 0.47, 0, 0.064, 0.404, 1.13);
+    box("oxide", -1.27, 0.729, s * 0.458, 1.945, 0.038, 0.039);
+    box("resin", -1.27 + s * 0.793, 0.292, 0.606, 0.19, 0.157, 0.068);
   }
-  group("bus", -0.844, 0.536);
+  box("oxide", -1.27, 0.746, 0, 1.337, 0.017, 0.51);
+  for (const x of [-1.705, -1.415, -1.125, -0.835])
+    box("resin", x, 0.758, 0, 0.243, 0.012, 0.39);
+  group("cover", 0.88, -0.65, -1.82);
+  box("copper", -0.795, -0.119, 0.223, 0.943, 0.053, 0.191);
+  for (let i = 0; i < 3; i++) {
+    const x = -1.096 + 0.293 * i;
+    sleeve("brass", x, -0.046, 0.063, 0.024, 0.123, "y", 0.223, 12);
+    sleeve("steel", x, -0.153, 0.078, 0.025, 0.022, "y", 0.223);
+  }
+  group("junction", -0.688, -0.427);
+  for (const [i, key] of ["main", "am1", "glow"].entries()) {
+    const x = -1.096 + i * 0.293,
+      z = 0.223;
+    for (const s of [-1, 1]) {
+      box("brass", x + s * 0.069, 0.075, z, 0.051, 0.188, 0.035);
+      box("resin", x + s * 0.108, 0.297, z, 0.04, 0.341, 0.252);
+    }
+    box("resin", x, 0.296, z - 0.114, 0.244, 0.34, 0.041);
+    box("oxide", x, 0.144, z, 0.251, 0.056, 0.239);
+    tube("copper", 0.012, [
+      [x - 0.069, 0.16, z],
+      [x - 0.069, 0.344, z],
+      [x, 0.402, z],
+      [x + 0.069, 0.344, z],
+      [x + 0.069, 0.16, z],
+    ]);
+    box("ice", x, 0.469, z, 0.263, 0.032, 0.254);
+    group(key, 0.601, -0.338, 0.354);
+  }
+  // AM2 identifies a switch feed. Keep it outside the fuse cavities.
+  tube("seal", 0.049, [
+    [-0.565, -0.18, -0.2],
+    [-0.56, 0.14, -0.2],
+    [-0.426, 0.235, -0.2],
+  ]);
+  sleeve("brass", -0.375, 0.235, 0.084, 0.043, 0.032, "z", -0.2);
+  group("am2", 0.285, -0.265, -0.18);
+  tray(1.258, 1.987, 0.876);
+  for (let i = 0; i < 5; i++)
+    box("resin", 0.373 + i * 0.44, 0.038, 0, 0.058, 0.334, 0.775);
+  for (const s of [-1, 1])
+    box("oxide", 1.253, 0.034, s * 0.162, 1.78, 0.316, 0.052);
+  group("panel", -0.048, 0.445);
+  for (const [i, key] of ["chg", "ign", "engine", "gauge"].entries()) {
+    const x = 0.593 + 0.44 * i;
+    for (const s of [-1, 1]) {
+      const u = x + s * 0.107;
+      for (const k of [-1, 1])
+        box("brass", u, 0.006, k * 0.021, 0.096, 0.199, 0.014);
+      box("copper", u, -0.181, 0, 0.075, 0.185, 0.018);
+      group("bus", -0.451, 0.445);
+    }
+    for (const s of [-1, 1]) {
+      const u = x + s * 0.107;
+      box("steel", u, 0.132, 0, 0.071, 0.322, 0.024, 0.005);
+      sleeve("steel", u, 0.387, 0.021, 0, 0.103, "y", 0, 16);
+    }
+    tube("polished", 0.009, [
+      [x - 0.107, 0.289, 0],
+      [x - 0.065, 0.321, 0],
+      [x - 0.023, 0.24, 0],
+      [x + 0.023, 0.24, 0],
+      [x + 0.065, 0.321, 0],
+      [x + 0.107, 0.289, 0],
+    ]);
+    group(key, 0.543, 0.445);
+    // A separate translucent body keeps the metal bridge legible.
+    const tone = (["amber", "ice", "live", "coating"] as const)[i];
+    box(tone, x, 0.298, 0, 0.326, 0.214, 0.123, 0.016);
+    box(tone, x, 0.407, 0, 0.374, 0.052, 0.154, 0.014);
+    for (const s of [-1, 1])
+      box(tone, x + s * 0.136, 0.264, 0, 0.056, 0.186, 0.142, 0.009);
+    group(key, 0.543, 0.445);
+    const mat = tracks.at(-1)!.mesh.material;
+    mat.transparent = true;
+    mat.opacity = 0.56;
+    mat.depthWrite = false;
+  }
   return tracks;
 }
