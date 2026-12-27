@@ -1,0 +1,71 @@
+name: Service review
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/service-review.yml
+      - tests/e2e/service-plan.spec.ts
+      - tests/e2e/electrical.spec.ts
+      - src/components/garage/ServicePlanner.tsx
+      - src/components/explorer/TerminalPanel.tsx
+
+permissions:
+  contents: read
+
+concurrency:
+  group: service-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Swolesapper94/cruiser-copilot-backend
+          ref: a3c18c57a619ddc451636a8d97354b1b563b8863
+          path: companion
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: companion/package-lock.json
+      - name: Compare all three explorer exports
+        working-directory: companion
+        run: |
+          npm ci
+          mkdir -p ../exported
+          ./node_modules/.bin/tsx src/scripts/export-explorer.ts ../exported
+          for f in vehicle.json fuel.json servicePlan.ts; do
+            cmp "../exported/$f" "../src/components/explorer/$f"
+          done
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, mobile, reduced-motion]
+    env:
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:4000
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Service and circuit checks
+        run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts electrical.spec.ts
+      - name: January browser regressions
+        if: success() || failure()
+        run: npm run test:e2e -- --project=${{ matrix.project }} records.spec.ts injector.spec.ts training.spec.ts practice.spec.ts garage-controls.spec.ts pump-evidence.spec.ts pump-internals.spec.ts feedback.spec.ts driveline.spec.ts body.spec.ts
