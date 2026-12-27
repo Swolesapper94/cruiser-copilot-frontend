@@ -37033,6 +37033,7 @@
       "callout": null,
       "checks": [
         "coolantLoss",
+        "capRelief",
         "airflow"
       ]
     },
@@ -37043,7 +37044,8 @@
       "view": null,
       "callout": null,
       "checks": [
-        "airPath"
+        "airPath",
+        "boostPressure"
       ]
     }
   }

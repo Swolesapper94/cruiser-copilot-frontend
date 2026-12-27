@@ -6,7 +6,7 @@ import { destination } from "../explorer/graph";
 import { checks, linkedEquipment, type FuelBook, type Profile } from "../explorer/fuelBook";
 import { serviceOperations, type ServiceInput, type ServiceChoice } from "../explorer/servicePlan";
 import type { TruckRecord } from "../records/record";
-import { reviewScope } from "./serviceReview";
+import { reviewScope, serviceSheet } from "./serviceReview";
 import { holderJob } from "./holderJob";
 import { cylinders, nozzleSheet } from "./injectorReview";
 import type { Sheet } from "./catalogReview";
@@ -72,12 +72,13 @@ type Props = Context & {
   candidate?: string;
   sheets?: Sheet[];
   go?: (site: PickSite) => void;
+  openSheet?: (id: string) => void;
   modified?: boolean;
   inspection?: (id: string) => void;
 };
 
 export function ServiceReview({ profile, truck, book, cloud, selection, set,
-  candidate, sheets, go, modified, link, inspection }: Props) {
+  candidate, sheets, go, openSheet, modified, link, inspection }: Props) {
   const input: ServiceInput = {
     ...selection,
     head: modified ? "modified" : (selection.head ??
@@ -98,7 +99,7 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
     ? holderJob(group, truck, selected[0], false, candidate, book).evidence.filter((j) => j.inScope)
     : [];
   function drawing(ref: PickSite) {
-    if (!go || !sheets?.some((d) => d.id === ref.id && !d.archived &&
+    if (mismatch || !go || !sheets?.some((d) => d.id === ref.id && !d.archived &&
       d.rows.some((r) => r.code === ref.code && r.boxes.length > ref.box))) return null;
     return <button onClick={() => go(ref)}>Drawing · {ref.code}</button>;
   }
@@ -145,6 +146,28 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
           </select>
         </label>}
       </div>}
+      {selected.length > 0 && <label>Intake pipe comparison
+        <select value={input.intakePipe ?? "unknown"} onChange={(e)=>update({intakePipe:e.target.value as ServiceInput["intakePipe"]})}>
+          <option value="unknown">Unknown · withhold hardware</option>
+          <option value="original">Original 1HD-T pipe</option>
+          <option value="changed">Changed intake</option>
+        </select>
+      </label>}
+      {input.radiator && <label>Transmission cooler comparison
+        <select value={input.coolerRoute ?? "unknown"} onChange={(e)=>update({coolerRoute:e.target.value as ServiceInput["coolerRoute"]})}>
+          <option value="unknown">Trace lines first</option>
+          <option value="radiator">Through radiator</option>
+          <option value="external">External only</option>
+          <option value="changed">Changed plumbing</option>
+        </select>
+      </label>}
+      {input.intercooler && <label>Proposed intercooler location
+        <select value={input.chargeRoute ?? "unknown"} onChange={(e)=>update({chargeRoute:e.target.value as ServiceInput["chargeRoute"]})}>
+          <option value="unknown">Compare routes</option>
+          <option value="front">Front mount</option>
+          <option value="top">Top mount</option>
+        </select>
+      </label>}
       <label>Injection pump work
         <select value={input.pump ?? "off"} onChange={(e)=>update({pump:e.target.value as ServiceInput["pump"]})}>
           <option value="off">None</option><option value="inspect">Inspect timing</option>
@@ -194,6 +217,8 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
       </label>
       <small>{serviceOperations[task.family].name} · {serviceOperations[task.family].intent}</small>
       <h3>{task.title}</h3>
+      {task.family==="radiator" && <p className={s.warn}>Inspection and planning only. No verified radiator removal sequence. Never open a hot cooling system.</p>}
+      {task.family==="intercooler" && <p className={s.warn}>Proposed work only. The manual describes the original intake. Kit instructions are still required.</p>}
       <p>{task.sources.join(" · ")}</p>
       {!!task.parents.length && <><strong>Requires</strong>
         <div className={s.bar}>{task.parents.map((id)=><button key={id} onClick={()=>show(id)}>{taskTitle(id)}</button>)}</div></>}
@@ -237,6 +262,20 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
         {drawing({id:"2202-0002", code:"22100", box:0})}
         {inspection && <button onClick={()=>inspection("A2")}>Pump inspection · A2</button>}
       </div>}
+      {plan.drawings.length > 0 && <>
+        <h3>Original catalog drawings</h3>
+        <p>Illustrated parts pages for factory context. No kit or installed part is confirmed.</p>
+        {plan.drawings.map((ref) => {
+          const sheet = serviceSheet(ref, sheets, mismatch);
+          return <div className={s.line} key={ref.id}>
+            <strong>{ref.title}</strong>
+            <p>{ref.id} · source p. {ref.page}</p>
+            {sheet && openSheet
+              ? <button onClick={()=>openSheet(sheet.id)}>Open drawing · {sheet.id}</button>
+              : <small>{mismatch ? "Application withheld" : "Matching private drawing required"}</small>}
+          </div>;
+        })}
+      </>}
       {!sheets && <small>Use the private factory atlas for drawing positions and joint evidence.</small>}
     </section>}
     {view!=="Scope" && !tasks.length && <p>Select work under Scope to start a comparison.</p>}

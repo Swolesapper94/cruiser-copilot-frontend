@@ -45,3 +45,21 @@ Run check:catalog again with the five catalog inputs. It verifies the owner key,
 5. Use **8301 · Instruments** or **8401 · Relays** for the early cluster and relay shapes. In 3D use **Inspect together** to see the instrument face, relay sockets, valve body stack, pickup or transfer extensions. References illustrate relationships. Do not use the geometry as a measuring, wiring or drilling template.
 
 Automated browser suites live in tests/e2e. Run records, injector, training, practice, garage-controls, pump-evidence, pump-internals, feedback, driveline, electrical and body against a local test server. Hosted CI alone cannot verify owner snapshots, physical inspections or service readiness.
+
+## Private replay from local files
+
+Use a private workstation with the two pinned checkouts and their dependencies installed. Keep all inputs outside Git and hosted runners. Use absolute paths for the variables above. The two original PDFs may stay in a locally synced, private folder. Set `CRUISER_ENGINE_PDF` and `CRUISER_CHASSIS_PDF` to those files, or use the existing backend defaults `data/manuals/engine.pdf` and `data/manuals/chassis.pdf`.
+
+Run `npm run check:private` in the frontend. This checks input structure and the edition digest and vehicle binding. It runs the catalog, pump and manual stream tests independently when each has its own inputs. A missing, blocked or failed check returns a nonzero status. Child output stays suppressed to avoid disclosing private data. The hosted workflow exercises the refusal to run with CI enabled, using no private files.
+
+| Input | What qualifies | What still needs verification |
+| --- | --- | --- |
+| P | Owner kit, or the project's original offline HTML containing a valid private record | The offline reader parses the inert JSON only. It never executes the page. Check the owner's identity against both atlases. |
+| A | Original private reference index JSON for the same vehicle | An illustrated PDF cannot supply its saved component links. |
+| CATALOG_REVIEW | Accepted, owner-bound reviewed edition | A newly generated JSON or the illustrated parts index cannot pass the digest check. |
+| W | Folder with the independently saved Review_baseline.json | Do not calculate expected totals from the implementation under test. |
+| B | Companion backend checkout with reviewed data/manuals/fuel-specs.json | Extracted manual text cannot establish the reviewed facts or page locators. |
+| PUMP_REVIEW | Independently reviewed 101-observation stand edition | An embedded pump snapshot or a workshop table cannot replace the reviewed edition. |
+| Engine and chassis PDFs | Original matching RM172E and RM184E files | Both must pass the existing 169-row checked stream replay. File names alone do not establish edition. |
+
+The seven new source links must resolve to their original pages on the same current, in-frame January sheets. Archived, ambiguous, mismatched or missing entries stay closed. A green public job or successful input check alone cannot certify this private replay.

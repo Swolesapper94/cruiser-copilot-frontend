@@ -4,6 +4,23 @@ import type { Profile } from "../explorer/fuelBook";
 import { circuits, headBoxes } from "./fuelSites";
 import { holderSite } from "../records/positionHistory";
 import { station } from "./holderJob";
+import type { Sheet } from "./catalogReview";
+
+// Printed source pages and the filtered January page numbers are different.
+// An original-illustration reference can only open its corresponding view.
+export function serviceSheet(
+  ref: ServiceReview["drawings"][number],
+  sheets: Sheet[] | undefined,
+  mismatch: boolean,
+) {
+  if (mismatch) return;
+  const matches = sheets?.filter((sheet) =>
+    sheet.id === ref.id && sheet.group === ref.id.slice(0,4) &&
+    sheet.source_page === ref.page && sheet.in_frame_group && sheet.month_in_range &&
+    !sheet.archived && sheet.catalog_page !== null
+  );
+  return matches?.length === 1 ? matches[0] : undefined;
+}
 
 // An atlas candidate is meaningful only alongside its active truck and profile.
 // Keep history read-only and let the existing position journal arbitrate claims.

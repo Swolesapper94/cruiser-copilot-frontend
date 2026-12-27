@@ -48,7 +48,7 @@ import {
 } from "./injectorReview";
 import { holderJob, station } from "./holderJob";
 import type { FuelBook } from "../explorer/fuelBook";
-import type { ServiceInput } from "../explorer/servicePlan";
+import { serviceDrawings, type ServiceInput } from "../explorer/servicePlan";
 import { ServiceReview } from "./ServicePlanner";
 import { LocationEvidence } from "./LocationEvidence";
 import css from "./reference.module.css";
@@ -279,7 +279,10 @@ function Review({
   function page(p: Panel) {
     if (p === "Service plan" && !plan) {
       const holders = all ? [...cylinders] : [n];
-      setPlan(panel === "Holder job" || (panel === "Drawing" && nozzle)
+      const context = panel === "Drawing" && serviceDrawings.find((ref) => ref.id === d.id);
+      setPlan(context && !d.archived
+        ? context.family === "radiator" ? {radiator:true} : {intercooler:true}
+        : panel === "Holder job" || (panel === "Drawing" && nozzle)
         ? {holders} : d.id === filterView ? {filter:true}
         : [pumpView,controlView,"2202-0002"].includes(d.id) ? {pump:"inspect"} : {});
     }
@@ -1088,7 +1091,7 @@ function Review({
         )}
         {panel === "Service plan" && plan && (
           <ServiceReview profile={comparisonProfile} truck={truck} cloud={garage.cloud} book={book}
-            selection={plan} set={setPlan} sheets={sheets} go={go} link={link} inspection={inspect}
+            selection={plan} set={setPlan} sheets={sheets} go={go} openSheet={jump} link={link} inspection={inspect}
             modified={modified} candidate={build.holder} />
         )}
         {panel === "Fuel review" && (

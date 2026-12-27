@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: a3c18c57a619ddc451636a8d97354b1b563b8863
+          ref: e5e81b1202bee016f1dff605a795e04bdae56319
           path: companion
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: a3c18c57a619ddc451636a8d97354b1b563b8863
+          ref: e5e81b1202bee016f1dff605a795e04bdae56319
           path: paired-api
           persist-credentials: false
       - name: Start the scripted API on this runner
@@ -89,6 +89,11 @@ jobs:
           curl -fsS http://127.0.0.1:4000/api/assemblies/1hd-t/injection-pump > /dev/null
       - run: npm ci
       - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Check the hosted privacy guard without any owner files
+        if: matrix.suite == 'service' && matrix.project == 'chromium'
+        run: |
+          if npm run check:private > "$RUNNER_TEMP/guard.log" 2>&1; then exit 1; fi
+          grep -Fx "Run through npm on a private workstation." "$RUNNER_TEMP/guard.log"
       - name: Service and circuit checks
         if: matrix.suite == 'service'
         run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts electrical.spec.ts

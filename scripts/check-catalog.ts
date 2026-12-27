@@ -60,6 +60,7 @@ import {
 import { resolveDrawing } from "../src/components/garage/callouts";
 import { referenceIndex } from "../src/components/garage/referenceIndex";
 import { recordSchema } from "../src/components/records/record";
+import { readOwnerInput } from "./privateSources";
 const call = (code: string) => ({ code, boxes: [], candidates: [] });
 const prior = {
   page: 1,
@@ -119,7 +120,7 @@ async function run() {
   }
   const read = (path: string) => JSON.parse(readFileSync(path, "utf8"));
   const bytes = Uint8Array.from(readFileSync(file)).buffer;
-  const truck = recordSchema.parse(read(process.env.P!).record);
+  const truck = readOwnerInput(readFileSync(process.env.P!, "utf8"));
   const atlas = referenceIndex.parse(read(process.env.A!));
   assert(atlas.vehicle === truck.id);
   const original = JSON.stringify([truck, atlas]);
@@ -151,6 +152,9 @@ async function run() {
   assert.equal(summary.unresolved.length, 0);
   assert.equal(summary.results.Conflict, 0);
   const january = one.filter((d) => !d.archived);
+  const context = planService({radiator:true, intercooler:true}).drawings;
+  for (const ref of context) assert(serviceSheet(ref, one, false), ref.id);
+  console.log("PASS private cooling and intake source page links");
   assert.equal(new Set(one.map((d) => d.id)).size, 278);
   assert.equal(new Set(january.map((d) => d.group)).size, 154);
   assert.equal(
@@ -694,6 +698,20 @@ const demo = recordSchema.parse({
   family: "HDJ81",
   entries: [],
 });
+const offline = (privateRecord: unknown, extra = {}) =>
+  '<script id="reference" type="application/json">' + JSON.stringify({
+    status:"reference-only", version:"rm172e.pump.1", vehicleMatched:false,
+    assembly:{diagnostics:{version:"rm172e.pump.1"}}, privateRecord, ...extra,
+  }) + "</script>";
+const wrapped = "<html>" + offline(demo) + "<script>throw Error()</script></html>";
+assert.deepEqual(readOwnerInput(wrapped), demo);
+assert.deepEqual(readOwnerInput(JSON.stringify({version:"cruiser.private.1", record:demo})), demo);
+for (const bad of [offline(undefined), offline(demo)+offline(demo), "<script>throw Error()</script>",
+  offline(demo,{vehicleMatched:true}), offline(demo,{privatePhotos:{vehicle:"unrelated"}}),
+  JSON.stringify(demo), JSON.stringify({record:demo,version:"unknown"})]) {
+  assert.throws(()=>readOwnerInput(bad));
+}
+console.log("PASS owner source adapters reject missing records, duplicate payloads and mismatched photos");
 const evidence = (i: number): Assertion => ({
   id: "base" + i,
   site: holderSite(i),
@@ -979,7 +997,7 @@ const sample: Edition = {
   original: "",
   inspectionLeads: [],
 };
-import { reviewScope } from "../src/components/garage/serviceReview";
+import { reviewScope, serviceSheet } from "../src/components/garage/serviceReview";
 import { planService, serviceOperations } from "../src/components/explorer/servicePlan";
 const [plate] = reconcile(sample);
 assert.deepEqual(graph.serviceOperations, serviceOperations);
@@ -1013,6 +1031,17 @@ for(const task of event3.tasks) {
 }
 assert.equal(event3.slots.filter((s)=>s.owners.length>1).length,6);
 assert.equal(event3.serviceReady,false);
+for (const ref of event3.drawings) {
+  const fixture = {...reconcile(sample)[0], id:ref.id, group:ref.id.slice(0,4), source_page:ref.page};
+  assert.equal(serviceSheet(ref,[fixture],false),fixture);
+  assert(!serviceSheet(ref,[fixture],true));
+  assert(!serviceSheet(ref,[fixture,fixture],false));
+  for (const patch of [{archived:true},{in_frame_group:false},{month_in_range:false},
+    {catalog_page:null},{source_page:ref.page+1},{group:"9999"}]) {
+    assert(!serviceSheet(ref,[{...fixture,...patch}],false));
+  }
+}
+console.log("PASS January cooling and manifold drawing gates");
 assert.deepEqual(event3.proposed,["Intercooler"]);
 assert.equal(JSON.stringify(changed),snapshotBefore);
 console.log("PASS January service model, legacy holder quantities, filter sites, no journal mutation");

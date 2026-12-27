@@ -43,3 +43,55 @@ test("reviews two holders, filter and pump as one read-only visit", async ({page
   await button("Close service plan").click();
   await expect(desk).toBeHidden();
 });
+
+test("reviews cooling and proposed charge routes without asserting a kit or opening private files", async ({page}) => {
+  test.setTimeout(120_000);
+  const requests: string[] = [];
+  page.on("request", (r)=>{
+    if (/\/api\/garage\/(files|atlas|reference)/.test(r.url()) ||
+        (r.url().includes("/api/") && !["GET","OPTIONS"].includes(r.method()))) requests.push(r.method());
+  });
+  await page.goto("/?assembly=radiator&component=core");
+  await page.getByRole("button",{name:"Review service work"}).click();
+  const desk=page.getByRole("dialog",{name:"Service plan"});
+  const button=(name:string)=>desk.getByRole("button",{name,exact:true});
+  await expect(button("Radiator")).toHaveAttribute("aria-pressed","true");
+  await desk.getByLabel("Transmission cooler comparison").selectOption("external");
+  await expect(desk.getByText(/tank is bypassed/)).toBeVisible();
+  await button("Intercooler proposal").click();
+  await desk.getByLabel("Proposed intercooler location").selectOption("front");
+  await expect(desk.getByText(/shared front access/)).toBeVisible();
+  await button("Parts").click();
+  await expect(desk.getByText(/No hardware established/)).toBeVisible();
+  await expect(desk.getByText("Radiator cap tester",{exact:true})).toHaveCount(1);
+  await button("Steps").click();
+  await desk.getByLabel("Review dependencies").selectOption("retention");
+  await expect(desk.getByText("CO-12 §2",{exact:true})).toBeVisible();
+  await desk.getByLabel("Review dependencies").selectOption("charge-route");
+  await expect(button("Grille surround")).toBeVisible();
+  await button("Evidence").click();
+  await expect(desk.getByText(/source p\./)).toHaveCount(7);
+  await expect(desk.getByText(/3514-0002 · source p. 64/)).toBeVisible();
+  await expect(desk.getByRole("button",{name:/Open drawing/})).toHaveCount(0);
+  await button("Scope").click();
+  await desk.getByLabel("Proposed intercooler location").selectOption("top");
+  await expect(desk.getByText(/shared front access/)).toHaveCount(0);
+  await button("C2").click();
+  await button("C5").click();
+  await desk.getByLabel("Intake pipe comparison").selectOption("original");
+  await button("Parts").click();
+  await expect(desk.getByText(/3 × Intake pipe bolt/)).toBeVisible();
+  await expect(desk.getByText(/1 × Intake pipe gasket/)).toBeVisible();
+  await button("Scope").click();
+  await desk.getByLabel("Intake pipe comparison").selectOption("changed");
+  await button("Parts").click();
+  await expect(desk.getByText(/Intake pipe bolt/)).toHaveCount(0);
+  await button("Steps").click();
+  await desk.getByLabel("Review dependencies").selectOption("charge-route");
+  await expect(button("Bonnet panel")).toBeVisible();
+  await expect(button("Grille surround")).toHaveCount(0);
+  expect(await desk.evaluate((d)=>d.scrollWidth<=d.clientWidth+1)).toBe(true);
+  await button("Bonnet panel").click();
+  await expect(page).toHaveURL(/assembly=bonnet&component=panel/);
+  expect(requests).toEqual([]);
+});

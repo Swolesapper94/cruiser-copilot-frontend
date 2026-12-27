@@ -22,6 +22,31 @@ Open the map at `/?assembly=injectors&component=holder` and choose **Review serv
 
 The backend owns `src/lib/knowledge/servicePlan.ts`. The paired explorer export copies its pure resolver alongside the public JSON snapshots. The resolver takes comparison choices only. Each invocation covers one hypothetical visit and one opening per physical joint. Grouping retains each occurrence and every requesting step. Start a separate review for a later opening. Target identity alone cannot distinguish opposite ends of a pipe or two seals on a banjo eye.
 
+## Cooling and intake comparison
+
+In the map choose **Radiator → Review service work**, then open **Evidence**. The private atlas opens each confirmed source sheet. The public view names the sheet and original page. The page numbers belong to the illustrated parts index, including its earlier and later drawings.
+
+| Factory context | Source view and page | What to check |
+| --- | --- | --- |
+| Water pump and fan drive | 1601-0003 p. 20 | Identify coupling and shroud clearance. |
+| Radiator and water outlet | 1603-0005 p. 21 and 1603-0009 p. 22 | Compare both views with the actual tank, necks, hoses, mounts and insulators. |
+| Automatic cooler circuit | 3514-0002 p. 64 | Follow each line from the transmission. Record any tank connection, external cooler or bypass separately. |
+| Manifold | 1701-0005 p. 24 and 1701-0006 p. 25 | Trace the original charge path, hose connection and boost compensator signal. |
+| Air cleaner | 1703-0004 p. 27 | Distinguish the compressor inlet from its pressurized outlet. |
+
+Use **Steps** to compare CO-12 §1 cap relief with §2 circuit retention. They share a tester and have separate purposes. Never open a hot cooling system. CO-4 and CO-5 establish coolant service. The HDJ80 fill table does not verify the Japanese HDJ81 configuration. Record heater circuits and obtain the applicable chassis procedure before confirming fluid, removal, torque or restoration requirements.
+
+Select two holders and **Original 1HD-T pipe**. FU-16 §1 and FU-26 §4 point to EM-34 §6 and EM-38 §3. Count one access joint per visit, with three pipe bolts, a new gasket on original refit and one clamp bolt to loosen. TC-10 §2 and TC-15 §11 identify the boost signal connection. Unknown or changed pipework withholds these counts. The adjacent 1PZ and 1HZ instructions do not apply.
+
+**Intercooler proposal** compares a front route with bonnet clearance for a top route. TC-8 describes the factory inspection. Neither proposed layout creates installed parts. A kit replacing the original pipe may remove the original refit task. Confirm scope before counting any shared work.
+
+### Outstanding evidence
+
+- [ ] Match the radiator label, ports, supports, cooler routing, shroud and heater arrangement with photographs. Obtain the applicable radiator removal and installation pages and component breakdown.
+- [ ] Identify the exact kit, instructions, vehicle application and parts list. Record pipe diameters, clearances through engine movement, brackets, ducts and mounting points.
+- [ ] Have a mechanic review coolant handling, automatic cooler interfaces, combined work order, boost signal routing, supports and the post-install leak check.
+- [ ] Run the [private replay](JANUARY_ACCEPTANCE.md) with the independent inputs. Keep the pump tag, physical fitment and kit approval separate from software acceptance.
+
 ## Electrical references
 
 Open **Wiring diagrams → Terminals & checks** on the alternator or starter. Choose the appropriate branch and a terminal reference. **Locate in 3D** and **Terminal ontology** reuse the existing component IDs. The meter, animated trace and simulated open remain separate controls.
