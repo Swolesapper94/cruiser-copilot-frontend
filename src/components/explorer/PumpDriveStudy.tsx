@@ -28,6 +28,16 @@ import {
   useGarage,
   useGarageCommands,
 } from "../repair/GarageControls";
+import {
+  timerTargets,
+  timerPresets,
+  partView,
+  startTimer,
+  sweepTimer,
+  type TimerState,
+  type TimerPart,
+} from "./advance";
+import { TimerInfo, TimerTags, TimerWindow, timerViews } from "./TimerPanel";
 import { namedPart } from "../repair/voice";
 import {
   DeliveryInfo,
@@ -67,6 +77,8 @@ import type { Route } from "./motion";
 import type { scene } from "./scene";
 import s from "./drive.module.css";
 
+const isTimerPart = (key: string): key is TimerPart =>
+  Object.hasOwn(timerTargets, key);
 const contexts = [
   ["pair", "Pair only"],
   ["rollers", "With rollers"],
@@ -90,6 +102,7 @@ const trace = Array.from(
 ).join(" ");
 
 type Props = {
+  timingBranch?: string;
   branch?: string;
   engineRef: RefObject<ReturnType<typeof scene> | null>;
   modelState: string;
@@ -101,6 +114,7 @@ type Props = {
   close: () => void;
 };
 export function PumpDriveStudy({
+  timingBranch,
   branch,
   engineRef,
   modelState,
@@ -117,9 +131,16 @@ export function PumpDriveStudy({
   > | null>(null);
   const [state, set] = useState(initial);
   const { selected, turn, gap, context, rate, meter } = state;
+  const timer = state.timer;
+  const timing = !!timer;
+  const priorTimer = useRef<TimerState | undefined>(undefined);
   const metering = !!meter;
-  const step = 1 / ((meter ? 12 : 4) * lobes);
-  const target = meter ? meterTargets[meter.focus] : selected;
+  const step = 1 / ((meter || timer ? 12 : 4) * lobes);
+  const target = timer
+    ? timerTargets[timer.focus]
+    : meter
+      ? meterTargets[meter.focus]
+      : selected;
   const reduced = useReducedMotion();
   const [playing, play] = useState(!reduced && !resumePaused);
   const priorMeter = useRef<MeterState | undefined>(undefined);
@@ -128,7 +149,7 @@ export function PumpDriveStudy({
   const tray = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (tray.current) tray.current.scrollTop = 0;
-  }, [boosting, regulating, metering]);
+  }, [timing, boosting, regulating, metering]);
   const transition = useRef(0);
   useEffect(() => () => cancelAnimationFrame(transition.current), []);
   function adjust(input: GovernorInput, example = false) {
@@ -217,6 +238,69 @@ export function PumpDriveStudy({
         : p,
     );
   }
+  function switchTimer(open: boolean) {
+    cancelAnimationFrame(transition.current);
+    if (timer) priorTimer.current = timer;
+    if (meter) priorMeter.current = meter;
+    set((p) => ({
+      ...p,
+      timer: open ? startTimer("pump", priorTimer.current) : undefined,
+      meter: undefined,
+      gap: 0,
+      side: false,
+      selected: "pump.rollers",
+      context: "rollers",
+    }));
+  }
+  function pickTimer(focus: TimerPart, view?: TimerState["view"]) {
+    set((p) =>
+      p.timer
+        ? {
+            ...p,
+            side: view && view !== p.timer.view ? false : p.side,
+            gap: view ? 0 : p.gap,
+            timer: { ...p.timer, focus, view: view ?? p.timer.view },
+          }
+        : p,
+    );
+  }
+  function adjustTimer(next: TimerState, preset = false) {
+    if (!timer) return;
+    const start = timer;
+    cancelAnimationFrame(transition.current);
+    if (preset)
+      seek((Math.min(lobes - 1, Math.floor(turn * lobes)) + 0.2) / lobes);
+    function move(t: number) {
+      const blend = (a: number, b: number) => a + (b - a) * t;
+      set((p) =>
+        p.timer
+          ? {
+              ...p,
+              gap: 0,
+              timer: {
+                ...p.timer,
+                sweep: undefined,
+                rpm: blend(start.rpm, next.rpm),
+                pressureLoss: blend(start.pressureLoss, next.pressureLoss),
+                binding: blend(start.binding, next.binding),
+              },
+            }
+          : p,
+      );
+    }
+    if (!preset || reduced) {
+      move(1);
+      return;
+    }
+    let begin: number | undefined;
+    const advance = (now: number) => {
+      begin ??= now;
+      const t = Math.min(1, (now - begin) / 1050);
+      move(t * t * (3 - 2 * t));
+      if (t < 1) transition.current = requestAnimationFrame(advance);
+    };
+    transition.current = requestAnimationFrame(advance);
+  }
   function toggleStudy() {
     cancelAnimationFrame(transition.current);
     if (meter) priorMeter.current = meter;
@@ -224,6 +308,7 @@ export function PumpDriveStudy({
       ...p,
       side: false,
       gap: 0,
+      timer: undefined,
       selected: "pump.plunger",
       context: "pair",
       meter: p.meter
@@ -234,7 +319,11 @@ export function PumpDriveStudy({
   const side = !!state.side;
   const garage = useGarage();
   const { number, phase, height } = driveReading(turn);
-  function select(key: DriveKey | MeterPart) {
+  function select(key: DriveKey | MeterPart | TimerPart) {
+    if (isTimerPart(key)) {
+      pickTimer(key);
+      return;
+    }
     if (!driveKey(key)) {
       patch({ focus: key });
       return;
@@ -272,7 +361,8 @@ export function PumpDriveStudy({
     viewer.current?.reset(value);
   }
   function split() {
-    if (boosting && !gap) play(false);
+    if (timing) cancelAnimationFrame(transition.current);
+    if ((boosting || timing) && !gap) play(false);
     if (meter?.view === "port" || meter?.view === "outlets")
       patch({ view: "section" });
     set((p) => ({ ...p, gap: p.gap ? 0 : 1 }));
@@ -288,6 +378,35 @@ export function PumpDriveStudy({
   }
   const panel = { turn, gap, patch, seek, compare };
   useGarageCommands("graph", (cmd) => {
+    if (timingBranch && cmd === "show automatic advance") {
+      if (!timer) switchTimer(true);
+      return true;
+    }
+    if (timer) {
+      if (cmd === "show camplate drive") {
+        switchTimer(false);
+        return true;
+      }
+      const preset = timerPresets.find((p) => p.name.toLowerCase() === cmd);
+      if (preset) {
+        adjustTimer({ ...timer, ...preset }, true);
+        return true;
+      }
+      if (
+        cmd === "timer piston" ||
+        cmd === "roller ring" ||
+        cmd === "cam lift"
+      ) {
+        const part =
+          cmd === "cam lift"
+            ? "face"
+            : cmd === "roller ring"
+              ? "carrier"
+              : "piston";
+        pickTimer(part, partView(part));
+        return true;
+      }
+    }
     if (
       branch &&
       (cmd === "show boost compensator" || cmd === "show diaphragm")
@@ -298,7 +417,13 @@ export function PumpDriveStudy({
         next.focus = "diaphragm";
       }
       cancelAnimationFrame(transition.current);
-      set((p) => ({ ...p, side: false, gap: 0, meter: next }));
+      set((p) => ({
+        ...p,
+        timer: undefined,
+        side: false,
+        gap: 0,
+        meter: next,
+      }));
       return true;
     }
     if (cmd === "show governor" || cmd === "show flyweights") {
@@ -308,7 +433,13 @@ export function PumpDriveStudy({
         next.focus = "weights";
       }
       cancelAnimationFrame(transition.current);
-      set((p) => ({ ...p, side: false, gap: 0, meter: next }));
+      set((p) => ({
+        ...p,
+        timer: undefined,
+        side: false,
+        gap: 0,
+        meter: next,
+      }));
       return true;
     }
     if (regulating && meter?.governor) {
@@ -474,7 +605,7 @@ export function PumpDriveStudy({
       field.current,
       route,
       onPick,
-      metering,
+      timing ? "timer" : metering,
     );
     if (initial.side && !metering) stage.reset(true);
     viewer.current = stage;
@@ -482,7 +613,7 @@ export function PumpDriveStudy({
       stage.dispose();
       viewer.current = null;
     };
-  }, [engineRef, modelState, route, initial.side, metering]);
+  }, [engineRef, modelState, route, initial.side, metering, timing]);
   useLayoutEffect(() => {
     viewer.current?.update(state, playing);
   }, [state, playing, modelState, route]);
@@ -495,11 +626,16 @@ export function PumpDriveStudy({
       if (elapsed >= 1000 / 45) {
         last = now;
         set((p) => {
-          const speed = p.meter?.governor
-            ? balance(p.meter.governor).omega * 2
-            : 1;
+          const timer =
+            p.timer && !p.gap ? sweepTimer(p.timer, elapsed * p.rate) : p.timer;
+          const speed = timer
+            ? timer.rpm / 1800
+            : p.meter?.governor
+              ? balance(p.meter.governor).omega * 2
+              : 1;
           const next =
-            p.turn + (elapsed * p.rate * speed) / (p.meter ? 30000 : 18000);
+            p.turn +
+            (elapsed * p.rate * speed) / (p.meter || timer ? 30000 : 18000);
           // Sweep intake pressure once, independently of shaft phase.
           // Any manual input takes over the pressure control.
           let meter = p.meter;
@@ -524,6 +660,7 @@ export function PumpDriveStudy({
           }
           return {
             ...p,
+            timer,
             meter,
             turn: next % 1,
             revolutions: (p.revolutions ?? 0) + Math.floor(next),
@@ -545,12 +682,19 @@ export function PumpDriveStudy({
   return (
     <section
       className={s.study}
-      aria-label={meter ? "Fuel delivery study" : "Camplate and plunger drive"}
-      data-metering={meter?.view}
+      aria-label={
+        timer
+          ? "Automatic timing advance"
+          : meter
+            ? "Fuel delivery study"
+            : "Camplate and plunger drive"
+      }
+      data-timer={timer?.view}
+      data-metering={timer?.view ?? meter?.view}
       data-phase={meter && deliveryAt(turn, meter).stage}
       data-fault={meter?.fault}
       data-boost={boosting || undefined}
-      data-governor={regulating || undefined}
+      data-governor={timing || regulating || undefined}
       data-gloves={garage?.gloves || undefined}
       data-mode={context}
       data-spread={gap > 0}
@@ -561,10 +705,12 @@ export function PumpDriveStudy({
         </button>
         <div>
           <small>
-            1HD-T · {regulating ? "Training model" : "Injection pump"}
+            1HD-T · {timing || regulating ? "Training model" : "Injection pump"}
           </small>
           <h2>
-            {meter ? (
+            {timer ? (
+              "Auto advance"
+            ) : meter ? (
               regulating ? (
                 boosting ? (
                   "Boost control"
@@ -593,53 +739,71 @@ export function PumpDriveStudy({
             role="group"
             aria-label="Visible components"
           >
-            {meter
-              ? (boosting
-                  ? boostViews
-                  : regulating
-                    ? governorViews
-                    : views
-                ).map(([view, name]) => (
+            {timer
+              ? timerViews.map(([view, name, focus]) => (
                   <button
                     key={view}
-                    aria-pressed={view === meter.view}
-                    onClick={() => {
-                      patch({
-                        view,
-                        ...(view === "weights"
-                          ? { focus: "weights" }
-                          : view === "outlets"
-                            ? { focus: "valve" }
-                            : view === "port"
-                              ? { focus: "ring" }
-                              : meter.focus === "valve"
-                                ? { focus: "head" }
-                                : {}),
-                      });
-                      set((p) => ({ ...p, gap: 0 }));
-                    }}
+                    aria-pressed={view === timer.view}
+                    onClick={() => pickTimer(focus, view)}
                   >
                     {name}
                   </button>
                 ))
-              : contexts.map(([key, name]) => (
-                  <button
-                    key={key}
-                    aria-pressed={context === key}
-                    onClick={() => show(key)}
-                  >
-                    {name}
-                  </button>
-                ))}
+              : meter
+                ? (boosting
+                    ? boostViews
+                    : regulating
+                      ? governorViews
+                      : views
+                  ).map(([view, name]) => (
+                    <button
+                      key={view}
+                      aria-pressed={view === meter.view}
+                      onClick={() => {
+                        patch({
+                          view,
+                          ...(view === "weights"
+                            ? { focus: "weights" }
+                            : view === "outlets"
+                              ? { focus: "valve" }
+                              : view === "port"
+                                ? { focus: "ring" }
+                                : meter.focus === "valve"
+                                  ? { focus: "head" }
+                                  : {}),
+                        });
+                        set((p) => ({ ...p, gap: 0 }));
+                      }}
+                    >
+                      {name}
+                    </button>
+                  ))
+                : contexts.map(([key, name]) => (
+                    <button
+                      key={key}
+                      aria-pressed={context === key}
+                      onClick={() => show(key)}
+                    >
+                      {name}
+                    </button>
+                  ))}
           </div>
           <div className={s.stage}>
             <div
               className={s.field}
               ref={field}
-              aria-label={meter ? "3D fuel metering" : "3D pump drive"}
+              aria-label={
+                timer
+                  ? "3D timing advance"
+                  : meter
+                    ? "3D fuel metering"
+                    : "3D pump drive"
+              }
             />
             {modelState ? (
               <p role="status">{modelState}</p>
+            ) : timer ? (
+              <TimerTags timer={timer} pick={(k) => pickTimer(k)} />
             ) : meter ? (
               <MeterTags meter={meter} patch={patch} />
             ) : (
@@ -699,7 +863,15 @@ export function PumpDriveStudy({
         </div>
         <div className={s.controls} ref={tray}>
           <div className={s.playback}>
-            {meter && regulating ? (
+            {timer ? (
+              <TimerWindow
+                timer={timer}
+                turn={turn}
+                gap={gap}
+                adjust={adjustTimer}
+                seek={seek}
+              />
+            ) : meter && regulating ? (
               <GovernorWindow
                 meter={meter}
                 {...panel}
@@ -806,7 +978,16 @@ export function PumpDriveStudy({
               </button>
             </div>
           </div>
-          {meter ? (
+          {timer && timingBranch ? (
+            <TimerInfo
+              timer={timer}
+              pick={(k) => pickTimer(k, partView(k))}
+              branch={timingBranch}
+              open={(key) => graph(state, key)}
+              explode={explode}
+              leave={() => switchTimer(false)}
+            />
+          ) : meter ? (
             <DeliveryInfo
               branch={branch}
               meter={meter}
@@ -832,6 +1013,12 @@ export function PumpDriveStudy({
                 Open exploded pump
                 <ChevronRight />
               </button>
+              {timingBranch && (
+                <button onClick={() => switchTimer(true)}>
+                  See automatic advance
+                  <ChevronRight />
+                </button>
+              )}
               <button onClick={toggleStudy}>
                 See fuel delivery
                 <ChevronRight />

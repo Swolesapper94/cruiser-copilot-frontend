@@ -28,6 +28,13 @@ import {
   compensatorAt,
 } from "./compensator";
 import { portRadius, spillPort } from "./metering";
+import {
+  timerX as tx,
+  timerY as ty,
+  maxTravel,
+  pistonEnd,
+  springSeat,
+} from "./advance";
 import { camFace, roller } from "./pumpDrive";
 import { outlets, type PumpId } from "./pumpParts";
 
@@ -303,7 +310,7 @@ export function makePump(detail = true) {
       i < index.count ? uv.getX(index.getX(i)) : undefined;
   }
   function flex(
-    axis: "x" | "y",
+    axis: "x" | "y" | "z",
     displacement: (i: number, x: number, y: number, z: number) => number,
   ) {
     const mesh = tracks.at(-1)!.mesh;
@@ -313,7 +320,8 @@ export function makePump(detail = true) {
     for (let i = 0; i < pos.count; i++) {
       const move = displacement(i, pos.getX(i), pos.getY(i), pos.getZ(i));
       if (axis === "x") delta.setX(i, move);
-      else delta.setY(i, move);
+      else if (axis === "y") delta.setY(i, move);
+      else delta.setZ(i, move);
     }
     geo.morphTargetsRelative = true;
     geo.morphAttributes.position = [delta];
@@ -595,8 +603,13 @@ export function makePump(detail = true) {
           z * d,
         );
     }
-    rod(brass, -0.416, -0.667, 0, 0.049, 0.362, "y");
     group("rollers", -0.61);
+    // FU-43, 51–52. The radial slide pin belongs to the ring.
+    rod(brass, tx, -0.712, 0, 0.041, 0.382, "y");
+    sleeve(steel, tx, -0.56, 0, 0.069, 0.042, 0.094, "y");
+    rod(bright, tx, -0.536, 0, 0.018, 0.19);
+    rim(bronze, tx - 0.087, -0.536, 0, 0.029, 0.008);
+    moving("rollers", -0.61, "slidePin");
 
     ring(steel, -0.108, 0.552, 0.125, 0.128, true);
     rim(bright, -0.043, 0, 0, 0.487, 0.018);
@@ -758,23 +771,80 @@ export function makePump(detail = true) {
     }
     group("delivery", 4.48);
 
-    rod(cast, -0.399, -0.839, -0.163, 0.15, 0.736, "z");
-    for (const z of [-0.497, -0.319, 0.052, 0.18])
-      rim(steel, -0.399, -0.839, z, 0.153, 0.02, "z");
-    rod(dark, -0.399, -0.69, 0, 0.07, 0.035, "y");
-    spring(steel, -0.399, -0.839, 0.409, 0.116, 0.36, 0.023, "z");
-    for (const z of sides) {
-      rim(seal, -0.399, -0.839, z * 0.669, 0.196, 0.017, "z");
-      block(steel, -0.399, -0.839, z * 0.702, 0.612, 0.34, 0.072, 0.038);
-      for (const x of [-0.636, -0.161]) {
-        rod(steel, x, -0.839, z * 0.72, 0.088, 0.085, "z");
-        rod(bright, x, -0.839, z * 0.768, 0.064, 0.058, "z", 6);
-        rod(dark, x, -0.839, z * 0.799, 0.028, 0.006, "z", 6);
-      }
-      rod(cast, -0.399, -0.839, z * 0.764, 0.179, 0.126, "z");
-      rod(brass, -0.399, -0.839, z * 0.844, 0.093, 0.072, "z", 6);
+    // FU-32, FU-51, FU-52. RH pressure cover and LH spring adjuster
+    // are distinct. Retain the shared exploded pump.timer identity.
+    function timer(drive: string, dz = 0) {
+      group("timer", -0.61, -0.57, 1.31 + dz);
+      tracks.at(-1)!.mesh.userData.drive = drive;
     }
-    group("timer", -0.61, -0.57, 1.31);
+    // Split lands expose the radial slot and the transverse journal.
+    rod(steel, tx, ty, -0.301, 0.147, 0.372, "z");
+    for (const z of [-0.472, -0.386, -0.144]) {
+      rod(bright, tx, ty, z, 0.155, 0.028, "z");
+      rim(dark, tx, ty, z + 0.019, 0.147, 0.004, "z");
+    }
+    for (const side of sides)
+      sleeve(steel, tx + side * 0.092, ty, 0, 0.124, 0.092, 0.035);
+    sleeve(bright, tx, ty, 0.146, 0.151, 0.102, 0.088, "z");
+    rod(bronze, tx, ty, 0.116, 0.113, 0.018, "z");
+    rim(steel, tx, ty, pistonEnd - 0.01, 0.14, 0.011, "z");
+    timer("timerPiston");
+    // Cross-drilled sub-piston. Form the through-hole in the actual mesh.
+    // The pump model uses non-indexed buffers. Build curved walls
+    // on either side of the pin, with a bronze bearing at each end.
+    for (const side of sides) {
+      rod(bronze, tx + side * 0.091, ty, 0, 0.091, 0.088);
+      rim(bright, tx + side * 0.132, ty, 0, 0.084, 0.007);
+      rod(steel, tx + side * 0.135, ty, 0, 0.066, 0.009);
+    }
+    sleeve(bronze, tx, ty, 0, 0.079, 0.044, 0.175, "y");
+    timer("timerJournal");
+    const timerWire = 0.016;
+    const turns = spring(
+      bright,
+      tx,
+      ty,
+      (pistonEnd + springSeat) / 2,
+      0.115,
+      springSeat - pistonEnd - 2 * timerWire,
+      timerWire,
+      "z",
+      6,
+    );
+    // Seat the polygonal wire using its actual extents. The last triangle
+    // is not the last cross section. Correct pitch without scaling wire.
+    const timerCoil = batch[0];
+    timerCoil.computeBoundingBox();
+    const { min, max } = timerCoil.boundingBox!;
+    const pos = timerCoil.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const t = turns(i)!;
+      pos.setZ(
+        i,
+        pos.getZ(i) + (1 - t) * (pistonEnd - min.z) + t * (springSeat - max.z),
+      );
+    }
+    timer("timerSpring", 0.25);
+    flex("z", (i) => maxTravel * (1 - turns(i)!));
+    for (const z of sides) {
+      rim(seal, tx, ty, z * 0.655, 0.193, 0.014, "z");
+      block(steel, tx, ty, z * 0.702, 0.612, 0.34, 0.072, 0.038);
+      for (const x of [tx - 0.237, tx + 0.237]) {
+        rod(steel, x, ty, z * 0.72, 0.083, 0.085, "z");
+        rod(bright, x, ty, z * 0.768, 0.06, 0.058, "z", 6);
+        rod(dark, x, ty, z * 0.799, 0.028, 0.006, "z", 6);
+      }
+      rod(cast, tx, ty, z * 0.745, 0.169, z > 0 ? 0.126 : 0.066, "z");
+      if (z > 0) {
+        rod(brass, tx, ty, 0.845, 0.094, 0.078, "z", 6);
+        rod(steel, tx, ty, 0.899, 0.059, 0.059, "z");
+        rod(dark, tx, ty, 0.929, 0.031, 0.004, "z", 6);
+        rod(bronze, tx, ty, 0.652, 0.143, 0.034, "z");
+        for (let i = 0; i < 4; i++)
+          rim(bright, tx, ty, 0.882 + i * 0.011, 0.059, 0.004, "z");
+      }
+      timer(z > 0 ? "timerAdjuster" : "timerCover", z > 0 ? 0.52 : -0.34);
+    }
 
     // RM172E FU-3 and FU-58. The fixed spindle passes through the
     // revolving holder and a separate, axially moving sleeve.

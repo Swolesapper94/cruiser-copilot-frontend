@@ -1213,7 +1213,7 @@ export function scene(
     field: HTMLElement,
     route: Route,
     select: Parameters<typeof driveStage>[7],
-    metering = false,
+    metering: boolean | "timer" = false,
   ) {
     tooltip.hidden = true;
     const before = canvas.nextSibling;

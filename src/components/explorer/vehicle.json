@@ -26849,7 +26849,7 @@
         {
           "id": "timer",
           "name": "Hydraulic timer",
-          "role": "Fuel pressure moves a transverse piston below the shaft. Its slide pin turns the roller ring to change injection timing. Cold-start hardware varies by pump."
+          "role": "Housing pressure acts against the timer spring. The transverse piston carries the sub-piston, which moves the slide pin and turns the four-roller ring against shaft rotation. The plunger rises earlier. Cold and load-sensitive advance are separate checks."
         },
         {
           "id": "governor",

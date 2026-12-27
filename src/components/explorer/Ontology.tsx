@@ -56,6 +56,7 @@ import {
   useGarageCommands,
 } from "../repair/GarageControls";
 import { spokenIndex } from "../repair/voice";
+import { startTimer, timerFocus, timerBranch, hasTimer } from "./advance";
 import {
   boostStart,
   boostFocus,
@@ -82,7 +83,7 @@ type Props = {
   renderMark?: (target: string) => ReactNode;
   study?: () => void;
   initialOpen?: boolean;
-  initialDrive?: boolean | "metering" | "governor" | "boost";
+  initialDrive?: boolean | "metering" | "governor" | "boost" | "timer";
   explodeDrive?: (key: PumpTarget) => void;
   onTiming?: (chapter: number) => void;
   compact?: boolean;
@@ -285,6 +286,8 @@ export function Orbit({
   const activeDrive = studying && drive;
   const canMeter = !!drive && hasMetering(profile);
   const canGovern = !!drive && hasGovernor(profile);
+  const canTimer = !!drive && hasTimer(profile);
+  const timerLink = canTimer && Object.hasOwn(timerFocus, id);
   const canBoost = !!drive && hasBoost(profile);
   const boostLink = canBoost && Object.hasOwn(boostFocus, id);
   const governorLink = canGovern && Object.hasOwn(governorFocus, id);
@@ -447,6 +450,10 @@ export function Orbit({
   useGarageCommands(
     "graph",
     (cmd) => {
+      if (timerLink && cmd === "show automatic advance") {
+        showDrive("timer");
+        return true;
+      }
       if (boostLink && cmd === "show boost compensator") {
         showDrive("boost");
         return true;
@@ -532,6 +539,7 @@ export function Orbit({
     >
       {activeDrive ? (
         <PumpDriveStudy
+          timingBranch={canTimer ? timerBranch(profile) : undefined}
           branch={canBoost ? boostBranch(profile) : undefined}
           engineRef={engineRef}
           modelState={modelState}
@@ -543,6 +551,10 @@ export function Orbit({
             context: "pair",
             rate: 1,
             ...saved,
+            timer:
+              studying === "timer" && canTimer
+                ? startTimer(id, saved?.timer)
+                : undefined,
             meter:
               studying === "boost" && canBoost
                 ? boostStart(id, saved?.meter)
@@ -615,6 +627,14 @@ export function Orbit({
               <b>{(edge.joint?.verb ?? edge.verb).toLowerCase()}</b>{" "}
               {label(edge.joint?.to ?? (edge.reverse ? from : id))}
             </span>
+          </button>
+        )}
+        {timerLink && (
+          <button className={s.driveLink} onClick={() => showDrive("timer")}>
+            <Rotate3D size={18} />
+            <span>Animate timing advance</span>
+            <span>Timer piston → Roller ring</span>
+            <ChevronRight size={17} />
           </button>
         )}
         {boostLink && (

@@ -51,6 +51,23 @@ import {
   portRadius,
   spillPort,
 } from "../src/components/explorer/metering";
+import { timerAssembly } from "../src/components/explorer/timerStage";
+import {
+  hasTimer,
+  timerBranch,
+  pistonEnd,
+  springSeat,
+  timerX,
+  timerY,
+  startTimer,
+  timerTargets,
+  advanceAt,
+  timerPresets,
+  timerLift,
+  minRPM,
+  maxRPM,
+  sweepTimer,
+} from "../src/components/explorer/advance";
 import { driveAssembly } from "../src/components/explorer/driveStage";
 import {
   driveRoute,
@@ -392,6 +409,122 @@ assert.equal(bolt.position.x, 2.52, "Study disturbed the original explosion");
 console.log(
   "Verified four roller contacts at 361 pump angles, six lifts and shared poses. Max model gap/overlap",
   worst,
+);
+
+// Sweep the actual 1HD-T hardware in both directions. The pin slides
+// radially through the journal, while the spring seat stays stationary.
+assert(hasTimer({ engine: "0" }));
+assert(!hasTimer({ engine: "1" }));
+assert.notEqual(timerBranch({ market: "0" }), timerBranch({ market: "1" }));
+assert.notEqual(timerBranch({ bacs: "0" }), timerBranch({ bacs: "1" }));
+const timing = timerAssembly(pump, route);
+const baseTimer = startTimer("pump.timer");
+const [slow, fast, leak, jam] = timerPresets.map((p) =>
+  advanceAt({ ...baseTimer, ...p }),
+);
+assert(fast.pressure > slow.pressure && fast.ringAngle < slow.ringAngle);
+assert.equal(fast.pumpRPM, leak.pumpRPM);
+assert.equal(fast.pumpRPM, jam.pumpRPM);
+assert(leak.pressure < fast.pressure && jam.pressure === fast.pressure);
+assert.equal(jam.travel, 0);
+assert.equal(leak.travel, 0);
+assert.equal(startTimer("check:pumpTimerPin").focus, "slidePin");
+assert.equal(startTimer("check:pumpTimerBase").view, "piston");
+assert.equal(sweepTimer(baseTimer, 6200).rpm, maxRPM);
+const timerRollers = timing.rigid.filter((t) => t.part === "follower");
+assert.equal(timerRollers.length, 4);
+for (const t of timing.rigid)
+  assert(
+    pump.tracks.some(
+      (a) =>
+        a.mesh.geometry === t.mesh.geometry &&
+        "pump." + a.id === timerTargets[t.part],
+    ),
+  );
+let lastTravel = 0;
+let timerGap = 0;
+for (let sample = 0; sample <= 360; sample++) {
+  const i = sample <= 180 ? sample : 360 - sample;
+  const timer = { ...baseTimer, rpm: minRPM + ((maxRPM - minRPM) * i) / 180 };
+  const b = advanceAt(timer);
+  assert(sample <= 180 ? b.travel >= lastTravel : b.travel <= lastTravel);
+  lastTravel = b.travel;
+  const turn = sample / 360;
+  timing.set({ ...pose, turn, timer, gap: 0 });
+  const { pin, journal, piston, spring, cam, plunger } = timing;
+  const joint = new Vector3(timerX, timerY, 0).applyMatrix4(
+    journal.matrixWorld,
+  );
+  const expected = new Vector3(timerX, timerY, b.travel);
+  assert(joint.distanceTo(expected) < 1e-8);
+  const onPin = new Vector3(
+    timerX,
+    timerY / Math.cos(b.ringAngle),
+    0,
+  ).applyMatrix4(pin.matrixWorld);
+  assert(onPin.distanceTo(joint) < 1e-8);
+  assert.equal(piston.position.z, b.travel);
+  assert.equal(spring.scale.z, 1);
+  // Non-indexed triangle order ends on the penultimate wire section.
+  // Verify the two seat planes using every vertex of the actual coil.
+  const wire = spring.geometry.attributes.position;
+  const delta = spring.geometry.morphAttributes.position![0];
+  let moving = Infinity,
+    fixed = -Infinity;
+  for (let v = 0; v < wire.count; v++) {
+    const shift = delta.getZ(v) * spring.morphTargetInfluences![0];
+    const z = wire.getZ(v) + shift;
+    moving = Math.min(moving, z);
+    fixed = Math.max(fixed, z);
+  }
+  assert(Math.abs(moving - pistonEnd - b.travel) < 1e-7);
+  assert(Math.abs(fixed - springSeat) < 1e-7);
+  assert.equal(cam.position.x, plunger.position.x);
+  assert(Math.abs(cam.rotation.x - (turn + 1 / 12) * Math.PI * 2) < 1e-7);
+  assert(
+    Math.abs(
+      plunger.position.x - low - stroke * timerLift(turn * 6, b.ringAngle),
+    ) < 1e-7,
+  );
+  for (const { mesh } of timerRollers) {
+    const a = mesh.userData.azimuth;
+    const centre = new Vector3(
+      roller.center,
+      roller.station * Math.cos(a),
+      roller.station * Math.sin(a),
+    ).applyMatrix4(mesh.matrixWorld);
+    const actual = Math.atan2(centre.z, centre.y);
+    assert(Math.abs(Math.sin(actual - a - b.ringAngle)) < 1e-8);
+    const diff = cam.rotation.x - actual,
+      c = Math.cos(diff),
+      s = Math.sin(diff);
+    let nearest = Infinity;
+    for (const [x, y, z] of vertices) {
+      if (Math.abs(y * c - z * s - roller.station) > roller.length / 2)
+        continue;
+      nearest = Math.min(
+        nearest,
+        Math.hypot(x + cam.position.x - centre.x, y * s + z * c) -
+          roller.radius,
+      );
+    }
+    timerGap = Math.max(timerGap, Math.abs(nearest));
+  }
+}
+assert(timerGap < 0.00035, "Advanced cam/roller mismatch " + timerGap);
+for (const state of [slow, fast]) {
+  const peak = 0.5 + (state.ringAngle * 6) / (2 * Math.PI);
+  assert(Math.abs(timerLift(peak, state.ringAngle) - 1) < 1e-8);
+  assert(timerLift(peak + 0.5, state.ringAngle) < 1e-8);
+}
+assert(timerLift(0.2, fast.ringAngle) > timerLift(0.2, slow.ringAngle));
+timing.set({ ...pose, timer: baseTimer, turn: 0, gap: 0 });
+assert.equal(timing.piston.position.z, 0);
+assert.equal(timing.spring.morphTargetInfluences![0], 0);
+timing.dispose();
+console.log(
+  "Verified hydraulic timer travel, pressure faults, pin, spring and four roller contacts across 181 speeds. Max gap/overlap",
+  timerGap,
 );
 
 // Compare the same crank-driven geometry at the same pump angles.

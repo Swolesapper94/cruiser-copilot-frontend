@@ -772,6 +772,322 @@
     ]
   },
   "checks": {
+    "pumpPressure": {
+      "name": "Housing pressure curve",
+      "setting": "pumpBench",
+      "tool": "Internal pressure gauge",
+      "observe": "Record test nozzle, feed pressure, fuel temperature, line geometry and pump speed accuracy before comparing delivery. Compare housing pressure at the plan’s pump speeds with the correct BACS branch.",
+      "caution": "Check feed conditions, regulator and return flow together. High and low readings have different causes.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-76",
+          "pdfPage": 215
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-77",
+          "pdfPage": 216
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-13",
+          "pdfPage": 330
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-20",
+          "pdfPage": 337
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-70",
+          "pdfPage": 209
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-71",
+          "pdfPage": 210
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-72",
+          "pdfPage": 211
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-74",
+          "pdfPage": 213
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "pumpOverflow": {
+      "name": "Return flow rate",
+      "setting": "pumpBench",
+      "tool": "Timed volume collection",
+      "observe": "Record test nozzle, feed pressure, fuel temperature, line geometry and pump speed accuracy before comparing delivery. Measure return flow at the specified shaft speed with the original overflow screw identified.",
+      "caution": "A substitute overflow restriction changes the result even when the feed pump is healthy.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-71",
+          "pdfPage": 210
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-77",
+          "pdfPage": 216
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-14",
+          "pdfPage": 331
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-70",
+          "pdfPage": 209
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-72",
+          "pdfPage": 211
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-74",
+          "pdfPage": 213
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-13",
+          "pdfPage": 330
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "pumpAdvance": {
+      "name": "Automatic advance curve",
+      "setting": "pumpBench",
+      "tool": "Timer travel gauge and tachometer",
+      "observe": "Record test nozzle, feed pressure, fuel temperature, line geometry and pump speed accuracy before comparing delivery. Record piston displacement on rising and falling speed with the cold device released if fitted. Compare by destination.",
+      "caution": "Establish housing pressure first. The non-European intermediate speed differs between the procedure and appendix.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-77",
+          "pdfPage": 216
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-78",
+          "pdfPage": 217
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-14",
+          "pdfPage": 331
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-70",
+          "pdfPage": 209
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-71",
+          "pdfPage": 210
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-72",
+          "pdfPage": 211
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-74",
+          "pdfPage": 213
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-13",
+          "pdfPage": 330
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "pumpTimerBase": {
+      "name": "Timer screw projection",
+      "setting": "pumpInspection",
+      "tool": "Vernier calipers",
+      "observe": "Check projection relative to the timer cover at the assembly preset stage.",
+      "caution": "The preset cannot verify the running advance curve.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-52",
+          "pdfPage": 191
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-11",
+          "pdfPage": 328
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "pumpTimerPin": {
+      "name": "Slide pin engagement",
+      "setting": "pumpInspection",
+      "tool": "Ring and timer inspection",
+      "observe": "Compare pin engagement in the sub-piston, roller orientation and retainer seating with the 1HD-T drawing.",
+      "caution": "A correct static setting can coexist with failed hydraulic movement.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-43",
+          "pdfPage": 182
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-51",
+          "pdfPage": 190
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-52",
+          "pdfPage": 191
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "pumpRollers": {
+      "name": "Roller height spread",
+      "setting": "pumpInspection",
+      "tool": "Dial indicator",
+      "observe": "Compare roller heights around the same ring. Retain each position and compute highest minus lowest.",
+      "caution": "The limit applies to variation within the set. A uniform height does not assess the cam surface.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-43",
+          "pdfPage": 182
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-48",
+          "pdfPage": 187
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-51",
+          "pdfPage": 190
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-11",
+          "pdfPage": 328
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "pumpCamPhase": {
+      "name": "Face cam phase",
+      "setting": "pumpBench",
+      "tool": "Pump stand and coupling datum",
+      "observe": "Record test nozzle, feed pressure, fuel temperature, line geometry and pump speed accuracy before comparing delivery. Check the outlet event against the specified coupling mark and the 1HD-T port reference.",
+      "caution": "Use the correct engine drawing. The neighbouring 1PZ check uses a different port.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-56",
+          "pdfPage": 195
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-73",
+          "pdfPage": 212
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-11",
+          "pdfPage": 328
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-70",
+          "pdfPage": 209
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-71",
+          "pdfPage": 210
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-72",
+          "pdfPage": 211
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-74",
+          "pdfPage": 213
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-13",
+          "pdfPage": 330
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "pumpBlades": {
+      "name": "Vane travel and liner orientation",
+      "setting": "pumpInspection",
+      "tool": "Rotor and cover inspection",
+      "observe": "Check individual blade freedom, liner direction and alignment of the cover outlet with the liner.",
+      "caution": "Preserve each blade position. A blocked supply or regulator fault can also reduce pressure.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-45",
+          "pdfPage": 184
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-49",
+          "pdfPage": 188
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-50",
+          "pdfPage": 189
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-20",
+          "pdfPage": 337
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
     "pumpSeal": {
       "name": "Diaphragm pressure retention",
       "setting": "pumpBench",
@@ -9737,6 +10053,172 @@
       "pumpModes": [
         "mounted-timing",
         "wax-delay"
+      ]
+    },
+    {
+      "id": "regulator-drift",
+      "name": "Housing pressure out of control",
+      "parts": [
+        "pump.body",
+        "pump.feed"
+      ],
+      "observations": [
+        "start",
+        "power",
+        "smoke"
+      ],
+      "direct": [
+        "pumpPressure"
+      ],
+      "alternatives": [
+        "pumpOverflow"
+      ],
+      "supports": "A repeatable pressure error with correct feed and return conditions implicates regulation.",
+      "alternative": "Low pressure can result from vane wear. Normal pressure with abnormal travel suggests timer friction.",
+      "pumpModes": [
+        "regulator-drift"
+      ]
+    },
+    {
+      "id": "blade-bind",
+      "name": "Sliding vanes sticking",
+      "parts": [
+        "pump.feed"
+      ],
+      "observations": [
+        "start",
+        "start",
+        "power"
+      ],
+      "direct": [
+        "pumpBlades"
+      ],
+      "alternatives": [
+        "prime"
+      ],
+      "supports": "Poor pressure build-up with normal inlet supply and restricted blade travel localises the fault.",
+      "alternative": "If movement is free, consider regulator leakage or a mismatched return fitting.",
+      "pumpModes": [
+        "blade-bind"
+      ]
+    },
+    {
+      "id": "liner-index",
+      "name": "Feed outlet misaligned",
+      "parts": [
+        "pump.feed"
+      ],
+      "observations": [
+        "service",
+        "start",
+        "power"
+      ],
+      "direct": [
+        "pumpBlades"
+      ],
+      "alternatives": [
+        "fittings"
+      ],
+      "supports": "Blocked cover-to-liner registration after overhaul would limit housing fill.",
+      "alternative": "If the outlet is aligned, verify drive continuity and supply.",
+      "pumpModes": [
+        "liner-index"
+      ]
+    },
+    {
+      "id": "timer-drag",
+      "name": "Automatic advance sticking",
+      "parts": [
+        "pump.timer"
+      ],
+      "observations": [
+        "smoke",
+        "power",
+        "noise"
+      ],
+      "direct": [
+        "pumpAdvance"
+      ],
+      "alternatives": [
+        "pumpPressure",
+        "pumpTimerBase",
+        "pumpTimerPin"
+      ],
+      "supports": "Correct pressure with excessive rising-versus-falling travel difference suggests binding.",
+      "alternative": "If the pressure curve is also wrong, evaluate the regulator, feed and overflow circuit before the timer.",
+      "pumpModes": [
+        "timer-drag"
+      ]
+    },
+    {
+      "id": "timer-preset",
+      "name": "Timer baseline displaced",
+      "parts": [
+        "pump.timer"
+      ],
+      "observations": [
+        "service",
+        "noise",
+        "power"
+      ],
+      "direct": [
+        "pumpTimerBase"
+      ],
+      "alternatives": [
+        "timing"
+      ],
+      "supports": "A shifted curve and incorrect preset after overhaul point to a baseline error.",
+      "alternative": "A correct preset cannot exclude spring, pressure or piston faults.",
+      "pumpModes": [
+        "timer-preset"
+      ]
+    },
+    {
+      "id": "pin-disengaged",
+      "name": "Timer movement lost at the roller ring",
+      "parts": [
+        "pump.rollers",
+        "pump.timer"
+      ],
+      "observations": [
+        "service",
+        "power",
+        "smoke"
+      ],
+      "direct": [
+        "pumpTimerPin"
+      ],
+      "alternatives": [
+        "pumpPressure"
+      ],
+      "supports": "Lost engagement can separate piston travel from an actual timing change.",
+      "alternative": "If engagement is sound, evaluate housing pressure and piston drag.",
+      "pumpModes": [
+        "pin-disengaged"
+      ]
+    },
+    {
+      "id": "uneven-rollers",
+      "name": "Unequal roller heights",
+      "parts": [
+        "pump.rollers"
+      ],
+      "observations": [
+        "noise",
+        "idle",
+        "service"
+      ],
+      "direct": [
+        "pumpRollers"
+      ],
+      "alternatives": [
+        "pumpTimerPin",
+        "pumpCamPhase"
+      ],
+      "supports": "Excess spread confirmed on a clean common datum implicates the roller set.",
+      "alternative": "Uniform heights weaken this explanation. Check the cam face or a sticking timer next.",
+      "pumpModes": [
+        "uneven-rollers"
       ]
     },
     {

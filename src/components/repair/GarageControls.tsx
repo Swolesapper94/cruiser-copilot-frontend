@@ -326,6 +326,11 @@ export function GarageBar({
             Animate relationship · Pair only · With rollers · Ghost pump · Play
             · Pause · Step forward · Side view · Open exploded pump
           </dd>
+          <dt>Automatic advance</dt>
+          <dd>
+            Show automatic advance · Timer piston · Roller ring · Low RPM · High
+            RPM · Low pressure · Stuck piston
+          </dd>
           <dt>Boost compensator</dt>
           <dd>
             Show boost compensator · Show diaphragm · Off boost · On boost ·

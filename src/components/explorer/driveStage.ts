@@ -1,4 +1,6 @@
 import * as T from "three";
+import { timerAssembly } from "./timerStage";
+import type { TimerPart } from "./advance";
 import { meteringAssembly } from "./meteringStage";
 import { boostView, governorView, type MeterPart } from "./metering";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -97,15 +99,18 @@ export function driveStage(
   route: Route,
   shading: Shading,
   software: boolean,
-  select: (key: DriveKey | MeterPart) => void,
-  metering = false,
+  select: (key: DriveKey | MeterPart | TimerPart) => void,
+  metering: boolean | "timer" = false,
 ) {
   const world = new T.Scene();
   world.environment = environment;
   world.environmentIntensity = 0.79;
-  const rig = metering
-    ? meteringAssembly(pump, route, shading)
-    : driveAssembly(pump, route, shading);
+  const rig =
+    metering === "timer"
+      ? timerAssembly(pump, route, shading)
+      : metering
+        ? meteringAssembly(pump, route, shading)
+        : driveAssembly(pump, route, shading);
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 64);
   const canvas = renderer.domElement;
   field.append(canvas);
@@ -186,40 +191,59 @@ export function driveStage(
     const weights = pose.meter?.view === "weights";
     const boost = boostView(pose.meter?.view),
       zoom = pose.meter?.view === "diaphragm";
-    const width = boost
-      ? zoom
-        ? 1.8 + pose.gap
-        : 3.02 + pose.gap * 0.65
-      : governor
-        ? (weights ? 1.69 : 2.93) + pose.gap * 0.59
-        : close
-          ? 0.73
-          : pose.meter
-            ? face
-              ? 2.1
-              : 2.63 + pose.gap * 2.12
-            : context
-              ? 5.4 + pose.gap * 11
-              : pose.context === "pair"
-                ? 2.25 + 0.92 * pose.gap
-                : 2.67 + 1.95 * pose.gap;
-    const height = boost
-      ? zoom
-        ? 1.81 + pose.gap * 0.65
-        : 3.37 + pose.gap * 0.94
-      : governor
-        ? weights
-          ? 1.35
-          : 2.73 + pose.gap * 0.72
-        : close
-          ? 0.6
-          : pose.meter
-            ? 2.02
-            : context
-              ? 4.48 + pose.gap * 2.6
-              : pose.context === "pair"
-                ? 1.46
-                : 1.78;
+    const timer = pose.timer?.view;
+    const width = timer
+      ? (timer === "drive"
+          ? 4.75
+          : timer === "lift"
+            ? 3.2
+            : timer === "piston"
+              ? 2.63
+              : 2.98) +
+        pose.gap * 1.04
+      : boost
+        ? zoom
+          ? 1.8 + pose.gap
+          : 3.02 + pose.gap * 0.65
+        : governor
+          ? (weights ? 1.69 : 2.93) + pose.gap * 0.59
+          : close
+            ? 0.73
+            : pose.meter
+              ? face
+                ? 2.1
+                : 2.63 + pose.gap * 2.12
+              : context
+                ? 5.4 + pose.gap * 11
+                : pose.context === "pair"
+                  ? 2.25 + 0.92 * pose.gap
+                  : 2.67 + 1.95 * pose.gap;
+    const height = timer
+      ? (timer === "drive"
+          ? 2.82
+          : timer === "lift"
+            ? 2.28
+            : timer === "piston"
+              ? 1.35
+              : 2.46) +
+        pose.gap * 0.73
+      : boost
+        ? zoom
+          ? 1.81 + pose.gap * 0.65
+          : 3.37 + pose.gap * 0.94
+        : governor
+          ? weights
+            ? 1.35
+            : 2.73 + pose.gap * 0.72
+          : close
+            ? 0.6
+            : pose.meter
+              ? 2.02
+              : context
+                ? 4.48 + pose.gap * 2.6
+                : pose.context === "pair"
+                  ? 1.46
+                  : 1.78;
     const aspect = w / h;
     const size = Math.max(height, width / aspect);
     camera.top = size / 2;
@@ -228,7 +252,7 @@ export function driveStage(
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
     rig.set(pose);
-    axis.visible = !governor && pose.gap > 0.02;
+    axis.visible = !timer && !governor && pose.gap > 0.02;
     camera.updateMatrixWorld();
     // Leader endpoints use the solved position of the moving hardware.
     for (const node of anchors) {
@@ -283,13 +307,39 @@ export function driveStage(
       target.set(0.08 - 0.25 * pose.gap, 0.59, 0);
     if (pose.meter?.view === "weights")
       target.set(-0.43 - 0.34 * pose.gap, 0.753, 0);
+    if (pose.timer) {
+      switch (pose.timer.view) {
+        case "linkage":
+          target.set(-0.35, -0.193 - 0.2 * pose.gap, 0);
+          break;
+        case "piston":
+          target.set(-0.416, -0.774, 0.055 + 0.1 * pose.gap);
+          break;
+        case "drive":
+          target.set(-0.42, -0.171 - 0.19 * pose.gap, 0);
+          break;
+        case "lift":
+          target.set(0.36 + 0.32 * pose.gap, 0, 0);
+          break;
+      }
+    }
     camera.position.add(target).sub(control.target);
     control.target.copy(target);
     control.update();
   }
   function reset(side = false) {
     camera.zoom = 1;
-    if (pose?.meter) {
+    if (pose?.timer) {
+      const view = pose.timer.view;
+      if (view === "piston")
+        camera.position.set(-8, side ? 0 : 1.8, side ? 0 : 1.05);
+      else if (view === "linkage")
+        camera.position.set(-8, side ? 0 : 1.65, side ? 0 : 2.4);
+      else if (view === "drive")
+        camera.position.set(side ? 0 : 3.3, side ? 0 : 3.4, 8);
+      else camera.position.set(side ? 0 : -3.4, side ? 0 : 2.05, 8);
+      camera.position.add(control.target);
+    } else if (pose?.meter) {
       const face = pose.meter.view === "outlets" && !pose.gap;
       if (boostView(pose.meter.view))
         camera.position
@@ -377,6 +427,10 @@ export function driveStage(
         return true;
       return point.x >= 1.525 || point.y * 0.82 + point.z * 0.57 <= -0.108;
     });
+    if (hit?.object.userData.timerPart) {
+      select(hit.object.userData.timerPart);
+      return;
+    }
     if (hit?.object.userData.meterPart) {
       select(hit.object.userData.meterPart);
       return;
@@ -393,10 +447,11 @@ export function driveStage(
     update(next: DrivePose, playing: boolean) {
       const fit =
         !pose || pose.context !== next.context || pose.gap !== next.gap;
-      const reorient =
-        next.meter &&
-        (pose?.meter?.view !== next.meter.view ||
-          (next.meter.view === "outlets" && fit));
+      const reorient = next.timer
+        ? next.timer.view !== pose?.timer?.view
+        : next.meter &&
+          (pose?.meter?.view !== next.meter.view ||
+            (next.meter.view === "outlets" && fit));
       pose = next;
       running = playing;
       if (fit || reorient) {

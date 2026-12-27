@@ -1,0 +1,114 @@
+.panel {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.panel.panel .examples button {
+  padding: 3px;
+  font-size: 13px;
+}
+.speed {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+}
+.speed input {
+  width: 100%;
+  min-width: 0;
+  accent-color: #94edce;
+  cursor: pointer;
+  height: 44px;
+  touch-action: pan-y;
+}
+.speed output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pump,
+.legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 13px;
+  align-items: center;
+}
+.pump strong {
+  color: #ffd292;
+}
+.meters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  color: #c6ddda;
+  font-size: 12px;
+}
+.meters [role="meter"] {
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #325552;
+}
+.meters i {
+  display: block;
+  height: 100%;
+  background: #75caff;
+  border-radius: 5px;
+}
+.meters div + div i {
+  background: #93ebd2;
+}
+.curve {
+  position: relative;
+  height: 44px;
+  border-bottom: 1px solid #406560;
+  background: repeating-linear-gradient(
+    90deg,
+    #40656069 0 1px,
+    transparent 1px 10%
+  );
+}
+.curve svg,
+.curve input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.curve path {
+  fill: none;
+  stroke-width: 2.5;
+}
+.curve input {
+  opacity: 0;
+  cursor: ew-resize;
+}
+.curve:focus-within {
+  outline: 2px solid var(--mint);
+}
+.legend {
+  font-size: 12px;
+  color: #bad2cd;
+}
+.legend span:nth-child(2) {
+  margin-left: auto;
+}
+.legend span:nth-child(n + 2):before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 16px;
+  border-top: 2px dashed #a7c6cd;
+  margin-right: 5px;
+}
+.legend span:last-child:before {
+  border-top: 2px solid #ffb458;
+}

@@ -599,3 +599,33 @@
     top: 85% !important;
   }
 }
+.study[data-timer] .stage button[data-part] {
+  min-width: 0;
+  white-space: nowrap;
+  padding: 5px 10px;
+}
+.study[data-timer] .stage [data-anchor="piston"],
+.study[data-timer] .stage [data-anchor="vane"] {
+  color: #126082;
+}
+.study[data-timer] .stage [data-anchor="slidePin"],
+.study[data-timer] .stage [data-anchor="face"] {
+  color: #93490e;
+}
+@container (max-width:410px) {
+  .study[data-timer] .stage button[data-part] {
+    font-size: 12px;
+    padding: 4px 7px;
+    gap: 4px;
+  }
+}
+@container (max-height:245px) {
+  .study[data-timer] .stage button[data-part] {
+    min-height: 44px;
+  }
+}
+@media (min-height: 780px) and (max-width: 555px) {
+  .study[data-timer]:not([data-gloves]) .layout {
+    grid-template-rows: minmax(0, 1fr) 350px;
+  }
+}

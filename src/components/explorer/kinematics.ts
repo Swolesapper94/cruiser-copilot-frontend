@@ -18,6 +18,7 @@ import { pumpLift, roller as follower } from "./pumpDrive";
 import { crankStation } from "./crankGeometry";
 
 const turn = Math.PI * 2;
+const shaftAxis = new Vector3(1, 0, 0);
 const covers: Record<string, string[]> = {
   bottom: [
     "block",
@@ -179,6 +180,7 @@ export function mechanism(route: Route, meshes: Mesh[]) {
       lifts: number[],
       nozzle: number,
       frame: EngineFrame,
+      ringAngle: number,
     ) {
       reset();
       const angle = t * turn * 0.56;
@@ -310,7 +312,9 @@ export function mechanism(route: Route, meshes: Mesh[]) {
         }
         case "pump": {
           const a = pumpAngle(t),
-            lift = pumpLift(a);
+            // The drive phase is unchanged. The cam sees the difference
+            // between shaft and ring angles, including roller rolling speed.
+            lift = pumpLift(a - ringAngle);
           if (
             name === "shaft" ||
             name === "cam" ||
@@ -326,11 +330,16 @@ export function mechanism(route: Route, meshes: Mesh[]) {
             p.x += lift;
           if (drive === "springs") compress(0.764, lift, 0.537);
           if (roller) {
-            const theta = (-a * follower.station) / follower.radius;
+            const theta =
+              (-(a - ringAngle) * follower.station) / follower.radius;
             mesh.quaternion.setFromAxisAngle(roller, theta);
             p.x += -follower.center * (Math.cos(theta) - 1);
             p.y += -follower.center * roller.z * Math.sin(theta);
             p.z -= -follower.center * roller.y * Math.sin(theta);
+          }
+          if (name === "rollers" && ringAngle) {
+            mesh.rotateOnWorldAxis(shaftAxis, ringAngle);
+            p.applyAxisAngle(shaftAxis, ringAngle);
           }
           if (drive === "weights" || drive === "flyweight")
             spin(gearAngle(a), shaftY);
@@ -432,11 +441,11 @@ export function mechanism(route: Route, meshes: Mesh[]) {
   });
   const lifts: number[] = [];
   return {
-    set(t: number, nozzle = 1, frame = turboAt(t)) {
+    set(t: number, nozzle = 1, frame = turboAt(t), ringAngle = 0) {
       if (route.assembly === "valvetrain")
         for (let i = 0; i < 12; i++)
           lifts[i] = valveLift(t, 1 + Math.floor(i / 2), i % 2 === 0);
-      for (const p of poses) p.pose(t, lifts, nozzle, frame);
+      for (const p of poses) p.pose(t, lifts, nozzle, frame, ringAngle);
     },
     reset() {
       for (const p of poses) p.reset();
