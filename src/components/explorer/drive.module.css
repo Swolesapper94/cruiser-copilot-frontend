@@ -410,9 +410,12 @@
   .info p {
     margin: 0;
   }
-  .study.study .info button {
+  /* Only direct actions share the first row. Part pickers have their own grid. */
+  .study.study .info > button {
     grid-column: auto;
     grid-row: 1;
+  }
+  .study.study .info button {
     font-size: 13px;
     justify-content: center;
     padding: 5px;

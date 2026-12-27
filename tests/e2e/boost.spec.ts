@@ -75,6 +75,26 @@ test("boost only raises the full-load limit and a lost signal leaves intake boos
   expect(
     await graph.evaluate((e) => e.scrollWidth - e.clientWidth),
   ).toBeLessThanOrEqual(1);
+  // The mobile action row must not override the nested three-column picker.
+  const positions = await study
+    .getByRole("button", { name: /^Follow / })
+    .evaluateAll((buttons) =>
+      buttons.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      }),
+    );
+  expect(positions.length).toBeGreaterThan(3);
+  for (const [i, r] of positions.entries()) {
+    for (const other of positions.slice(i + 1)) {
+      expect(
+        r.right <= other.left ||
+          other.right <= r.left ||
+          r.bottom <= other.top ||
+          other.bottom <= r.top,
+      ).toBeTruthy();
+    }
+  }
   await button(study, "Follow governor link").click();
   await button(study, "Open exploded pump").click();
   await expect(page).toHaveURL(/component=governor/);
