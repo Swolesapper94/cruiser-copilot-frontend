@@ -22,6 +22,7 @@ import {
   StepForward,
   X,
 } from "lucide-react";
+import { BenchControl } from "./PumpEvidence";
 import type { scene } from "./scene";
 import { destination } from "./graph";
 import {
@@ -117,6 +118,7 @@ function Panel({
   const [nozzle, setNozzle] = useState(0);
   const [fault, setFault] = useState("");
   const [load, setLoad] = useState(entry?.throttle ?? loads[1]);
+  const [bench, setBench] = useState(entry?.bench);
   const [rpm, setRpm] = useState(entry?.rpm ?? 2200);
   const [warm, setWarm] = useState(entry?.warm ?? 1);
   const loop = useRef<HTMLDivElement>(null);
@@ -135,9 +137,9 @@ function Panel({
         load,
         compare || (fault === "cold-advance" && fit === "absent") ? "" : fault,
         cylinder,
-        { rpm, warm, fit },
+        { rpm, warm, fit, bench },
       ),
-    [load, fault, cylinder, compare, rpm, warm, fit],
+    [load, fault, cylinder, compare, rpm, warm, fit, bench],
   );
   const travel = useRef({ point, offset: 0 });
   const gauges = useRef<HTMLDivElement>(null);
@@ -366,13 +368,24 @@ function Panel({
         total,
     );
   }
+  function activateBench(b: import("./pumpBench").BenchPoint) {
+    setBench(b);
+    setRpm(b.rpm);
+    setWarm(1);
+    if (b.channel === "delivery") setLoad(1);
+    else if (bench?.channel === "delivery") setLoad(loads[1]);
+    studyPart(undefined);
+    play(!reduced);
+  }
   function changeFault(id: string) {
+    setBench(undefined);
     setFault(id);
     if (simulations.find((s) => s.mode === id)?.perCylinder)
       inspectCylinder(nozzle || firing[selected]);
     if (id && !exposed) toggle();
   }
   function newCase() {
+    setBench(undefined);
     const next = mystery(practice ? fault : "", Math.random, fit);
     setLoad(loads[2]);
     setRpm(2200);
@@ -560,12 +573,27 @@ function Panel({
                 <button
                   key={label}
                   aria-pressed={load === loads[i]}
-                  onClick={() => setLoad(loads[i])}
+                  onClick={() => {
+                    setBench(undefined);
+                    setLoad(loads[i]);
+                  }}
                 >
                   {label}
                 </button>
               ))}
             </div>
+            {!practice && !fault && (
+              <BenchControl
+                origin="pump.timer"
+                active={point.pump.frame.bench}
+                clear={() => setBench(undefined)}
+                apply={activateBench}
+                open={() => {
+                  play(false);
+                  studyPart({ target: "pump", key: "evidence:calibration" });
+                }}
+              />
+            )}
             <div className={s.settings}>
               <label>
                 <span>Engine RPM</span>
@@ -574,9 +602,12 @@ function Panel({
                   aria-label="Engine RPM"
                   min={900}
                   max={3600}
-                  step={25}
+                  step={5}
                   value={rpm}
-                  onChange={(e) => setRpm(e.target.valueAsNumber)}
+                  onChange={(e) => {
+                    setBench(undefined);
+                    setRpm(e.target.valueAsNumber);
+                  }}
                 />
                 <output>{rpm}</output>
               </label>
@@ -596,7 +627,10 @@ function Panel({
                     max={100}
                     step={1}
                     value={Math.round(load * 100)}
-                    onChange={(e) => setLoad(e.target.valueAsNumber / 100)}
+                    onChange={(e) => {
+                      setBench(undefined);
+                      setLoad(e.target.valueAsNumber / 100);
+                    }}
                   />
                   <output>{Math.round(load * 100)}%</output>
                 </label>
@@ -610,7 +644,10 @@ function Panel({
                       max={100}
                       step={1}
                       value={Math.round(warm * 100)}
-                      onChange={(e) => setWarm(e.target.valueAsNumber / 100)}
+                      onChange={(e) => {
+                        setBench(undefined);
+                        setWarm(e.target.valueAsNumber / 100);
+                      }}
                     />
                     <output>
                       {warm === 1
@@ -627,8 +664,10 @@ function Panel({
                     : fit === "absent"
                       ? "Hydraulic advance only. "
                       : "ACSD fitted profile. "}
-                  Speed is held steady. Load presets set throttle. Intake
-                  pressure feeds back to the pump.
+                  Speed is held steady. Load presets set throttle.{" "}
+                  {bench?.channel === "delivery"
+                    ? "The selected bench point controls metering."
+                    : "Intake pressure feeds back to the pump."}
                 </small>
               </details>
             </div>
@@ -827,7 +866,9 @@ function Panel({
         )}
         <p>
           {together
-            ? "Select a stage above to pause at the same crank angle. Blue marks the delivery pulse, amber the burn and orange the exhaust. The turbo feeds intake pressure back to the pump."
+            ? bench?.channel === "delivery"
+              ? "The crank drives the pump. The selected bench point sets delivery while the turbo responds to combustion."
+              : "Select a stage above to pause at the same crank angle. Blue marks the delivery pulse, amber the burn and orange the exhaust. The turbo feeds intake pressure back to the pump."
             : route.detail}
         </p>
         <small>
@@ -849,6 +890,8 @@ function Panel({
           profile={profile}
           book={book}
           testKey={study.key}
+          activeBench={point.pump.frame.bench}
+          applyBench={cycle && !practice && !fault ? activateBench : undefined}
           close={() => studyPart(undefined)}
           follow={inspectExample}
           explodeDrive={explodeDrive}

@@ -185,7 +185,7 @@ export function RunningWindow({
               type="range"
               min={speed ? 900 : 0}
               max={speed ? 3600 : 100}
-              step={speed ? 25 : 1}
+              step={speed ? 5 : 1}
               value={value}
               aria-valuetext={text}
               onChange={(e) =>
@@ -307,8 +307,10 @@ export function RunningInfo({
             <ChevronRight />
           </button>
           <small>
-            Keep this shaft position, speed and throttle. The turbo will supply
-            boost.
+            Keep this shaft position, speed and throttle.{" "}
+            {run.bench?.channel === "delivery"
+              ? "The selected delivery point stays imposed."
+              : "The turbo will supply boost."}
           </small>
         </>
       )}

@@ -1,3 +1,4 @@
+import { layerFor } from "../src/components/explorer/pumpBench";
 import assert from "node:assert/strict";
 import { lesson } from "../src/components/explorer/training";
 import { systems } from "../src/components/explorer/graph";
@@ -56,7 +57,7 @@ for (const profile of variants) {
         }
         const k = edge.key;
         assert.notEqual(k, key);
-        assert(targets.has(k) || failure(k) || test(k), k);
+        assert(targets.has(k) || failure(k) || test(k) || layerFor(k), k);
         if (hardware(k)) assert(linkedEquipment(profile, k), k);
         if (test(k))
           assert(!restriction(profile, test(k)!.requires).conflict, k);

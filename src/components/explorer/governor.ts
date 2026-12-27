@@ -1,3 +1,10 @@
+import {
+  lowSetting,
+  highSetting,
+  boostLimit,
+  diaphragmTravel,
+} from "./meterScale";
+export { lowSetting, highSetting, boostLimit } from "./meterScale";
 // RM172E FU-3, FU-47, FU-56–59, FU-61. Local X points toward the head.
 // Normalized examples in the governing range. No RPM or calibrated spring law.
 import { Quaternion, Vector3, type Mesh } from "three";
@@ -12,6 +19,8 @@ export type GovernorInput = {
   // Normalized difference between intake and chamber during signal loss.
   loss?: number;
   cutback?: boolean;
+  // An imposed visual stop for a discrete full-lever bench observation.
+  benchStop?: number;
 };
 export const examples = [
   { name: "Light pedal", throttle: 0.16, speed: 0.29 },
@@ -37,16 +46,9 @@ const heelX = 0.033,
   heelDepth = 0.113;
 export const sleeveLeft = hingeX + heelX + 0.025;
 export const sleeveRight = contactX - 0.043;
-// The travel comes from the very same two spill settings as the cross port.
-export const lowSetting = 0.28,
-  highSetting = 0.78;
-// FU-84–85 show a lower full-load limit, a rising region and a plateau.
-// Normalized stops illustrate this shape ONLY. There is no conversion to kPa,
-// test stand volume or a destination-specific pump calibration.
-export const boostLimit = (travel: number) => 0.32 + 0.68 * travel;
 export function boostResponse(input: GovernorInput) {
   const pressure = Math.max(0, (input.boost ?? 1) - (input.loss ?? 0));
-  const travel = Math.max(0, Math.min(1, (pressure - 0.1) / 0.8));
+  const travel = diaphragmTravel(pressure);
   return { pressure, travel, limit: boostLimit(travel) };
 }
 export const linkAngle = (demand: number) =>
@@ -103,7 +105,7 @@ export function balance(input: GovernorInput) {
       else hi = mid;
     }
   const request = (lo + hi) / 2;
-  const demand = Math.min(request, limit);
+  const demand = input.benchStop ?? Math.min(request, limit);
   const lever = linkAngle(demand);
   const end = leverSeat(lever);
   return {

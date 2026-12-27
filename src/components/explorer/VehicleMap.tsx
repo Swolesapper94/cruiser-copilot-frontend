@@ -1,4 +1,5 @@
 "use client";
+import { PumpLibrary } from "./PumpEvidence";
 import Link from "next/link";
 import { useState, useRef, useEffect, useMemo, type ReactNode } from "react";
 import {
@@ -526,7 +527,8 @@ export function VehicleMap({
   ].join("/");
   const [options, setOptions] = useState<{ scope: string; data: Profile }>();
   const engineMismatch =
-    !!truck?.engine && truck.engine.toUpperCase() !== "1HD-T";
+    session?.vehicle.engineCode === "1HZ" ||
+    (!!truck?.engine && truck.engine.toUpperCase() !== "1HD-T");
   const profile = useMemo(() => {
     const view =
       options?.scope === scope ? options.data : referenceProfile(truck);
@@ -1312,9 +1314,18 @@ export function VehicleMap({
       />
     </>
   );
+  const evidenceScope = [
+    scope,
+    garage.cloud,
+    profile.engine,
+    profile.bacs,
+    profile.market,
+    profile.transmission,
+    profile.acsd,
+  ].join("/");
   const motionPanel = routes.length > 0 && (
     <MotionPlayer
-      key={launch}
+      key={evidenceScope + ":" + launch}
       startPractice={startPractice}
       entered={() => {
         prepare(false);
@@ -1343,7 +1354,7 @@ export function VehicleMap({
       busy={!!state}
     />
   );
-  return (
+  const content = (
     <section
       aria-label="Live vehicle map"
       tabIndex={-1}
@@ -2104,6 +2115,7 @@ export function VehicleMap({
         )}
         {focusKey && (
           <Ontology
+            key={evidenceScope}
             engineRef={engine}
             renderMark={renderMark}
             modelState={state}
@@ -2519,5 +2531,10 @@ export function VehicleMap({
         {children ?? renderCase?.(selected, active, garage)}
       </aside>
     </section>
+  );
+  return (
+    <PumpLibrary garage={garage} profile={profile}>
+      {content}
+    </PumpLibrary>
   );
 }

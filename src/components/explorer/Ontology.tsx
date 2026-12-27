@@ -6,6 +6,8 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { benchSetup, layerFor, evidence, type BenchPoint } from "./pumpBench";
+import { EvidencePanel, evidenceIcons } from "./PumpEvidence";
 import type { scene } from "./scene";
 import type { ViewPose } from "./ontologyStage";
 import {
@@ -86,6 +88,8 @@ type Props = {
   initialOpen?: boolean;
   initialDrive?:
     boolean | "metering" | "governor" | "boost" | "timer" | "running" | "cold";
+  activeBench?: BenchPoint;
+  applyBench?: (b: BenchPoint) => void;
   connect?: (input: import("./engineCycle").PumpTransfer) => void;
   explodeDrive?: (key: PumpTarget) => void;
   onTiming?: (chapter: number) => void;
@@ -99,6 +103,11 @@ type Props = {
   session?: DiagnosticSession;
 };
 function SymbolFor({ id }: { id: string }) {
+  const k = layerFor(id);
+  if (k) {
+    const Icon = evidenceIcons[k];
+    return <Icon size={20} />;
+  }
   if (failure(id)) return <TriangleAlert size={18} />;
   if (test(id)) return <Activity size={18} />;
   const d = destination(id);
@@ -115,6 +124,8 @@ function Explanation({
   book?: FuelBook;
   study?: () => void;
 }) {
+  if (layerFor(id))
+    return <p>Open this evidence layer for the injection pump.</p>;
   const mode = failure(id),
     check = test(id);
   if (mode)
@@ -244,6 +255,8 @@ export function Orbit({
   modelState,
   testKey,
   initialDrive,
+  activeBench,
+  applyBench,
   connect,
   explodeDrive,
   onTiming,
@@ -321,7 +334,11 @@ export function Orbit({
   const graph = neighbourhood(id, profile, cylinder);
   const layers = (Object.keys(graph) as Layer[]).filter((k) => graph[k].length);
   const layer =
-    here.layer && layers.includes(here.layer) ? here.layer : layers[0];
+    here.layer && layers.includes(here.layer)
+      ? here.layer
+      : layerFor(id)
+        ? "Evidence"
+        : layers[0];
   const links = graph[layer] ?? [];
   const pages = Math.ceil(links.length / 6);
   const visible = expanded ? [] : links.slice(here.page * 6, here.page * 6 + 6);
@@ -349,7 +366,15 @@ export function Orbit({
     });
   });
   const hot = points.find((e) => e.key === hover);
-  const current = hot?.key ?? id;
+  const evidenceLayer = layerFor(id);
+  const current = evidenceLayer ? id : (hot?.key ?? id);
+  const detailRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (evidenceLayer && !activeDrive)
+      detailRef.current?.scrollIntoView({ block: "nearest" });
+    else if (!activeDrive && field.current?.closest("." + s.body))
+      field.current.closest("." + s.body)!.scrollTop = 0;
+  }, [evidenceLayer, activeDrive, id]);
   const siteFor = (t: string) => {
     const step = caseGuide?.steps.find(
       (s) => s.target === t || "check:" + s.check === t,
@@ -576,7 +601,7 @@ export function Orbit({
           engineRef={engineRef}
           modelState={modelState}
           route={activeDrive}
-          resumePaused={!!saved}
+          resumePaused={!!saved && !(evidenceLayer && saved.run?.bench)}
           initial={{
             turn: 0,
             gap: 0,
@@ -585,7 +610,9 @@ export function Orbit({
             ...saved,
             run:
               joined && (studying === "running" || studying === "cold")
-                ? runStart(id, fit, studying === "cold", saved?.run)
+                ? evidenceLayer && saved?.run
+                  ? saved.run
+                  : runStart(id, fit, studying === "cold", saved?.run)
                 : undefined,
             timer:
               studying === "timer" && canTimer
@@ -981,7 +1008,7 @@ export function Orbit({
               )}
             </div>
           </div>
-          <div className={s.insight} key={id}>
+          <div className={s.insight} ref={detailRef} key={id}>
             {here.joint && (
               <div
                 className={s.joint}
@@ -1005,7 +1032,7 @@ export function Orbit({
                 : ""}
             </small>
             <h3>{label(current)}</h3>
-            {hot && (
+            {hot && !evidenceLayer && (
               <p className={s.path}>
                 {label(hot.joint?.from ?? (hot.reverse ? current : id))} ·{" "}
                 {hot.verb.toLowerCase()} ·{" "}
@@ -1049,12 +1076,44 @@ export function Orbit({
                 Show in timing animation
               </button>
             )}
-            <Explanation
-              study={study}
-              id={current}
-              profile={profile}
-              book={book}
-            />
+            {evidenceLayer ? (
+              <EvidencePanel
+                key={id}
+                active={activeBench ?? saved?.run?.bench}
+                layer={evidenceLayer}
+                origin={from ?? root}
+                explore={explore}
+                apply={
+                  joined
+                    ? (applyBench ??
+                      ((b) => {
+                        const run = runStart(
+                          evidence.tests[b.row.test].part,
+                          fit,
+                          false,
+                        );
+                        bookmark({
+                          selected: "pump.cam",
+                          turn: saved?.turn ?? 0,
+                          revolutions: saved?.revolutions ?? 0,
+                          context: "pump",
+                          gap: 0,
+                          rate: saved?.rate ?? 1,
+                          run: { ...run, ...benchSetup(b) },
+                        });
+                        showDrive("running");
+                      }))
+                    : undefined
+                }
+              />
+            ) : (
+              <Explanation
+                study={study}
+                id={current}
+                profile={profile}
+                book={book}
+              />
+            )}
             {hardware(id) && renderMark && (
               <div className={s.mark}>{renderMark(id)}</div>
             )}

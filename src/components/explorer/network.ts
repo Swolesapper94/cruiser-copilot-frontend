@@ -1,3 +1,4 @@
+import { layerFor, layerKeys, evidence } from "./pumpBench";
 import { connections, destination, incoming, systems } from "./graph";
 import { checks, linkedEquipment, restriction, type Profile } from "./fuelBook";
 import fuel from "./fuel.json";
@@ -34,7 +35,7 @@ export function jointFor(from: string, to: string, profile: Profile) {
       (j) => linkedEquipment(profile, j.from) && linkedEquipment(profile, j.to),
     );
 }
-export type Layer = "Links" | "Parts" | "Faults" | "Tests";
+export type Layer = "Links" | "Parts" | "Faults" | "Tests" | "Evidence";
 export type Neighbours = Record<Layer, Edge[]>;
 const modes = new Map(fuel.modes.map((m) => [m.id, m]));
 export const failure = (k: string) =>
@@ -43,17 +44,28 @@ export const test = (k: string) =>
   k.startsWith("check:") ? checks[k.slice(6)] : undefined;
 export const hardware = (k: string) => !k.includes(":");
 export const label = (k: string) =>
-  failure(k)?.name ?? test(k)?.name ?? destination(k).name;
+  (layerFor(k) ? evidence.layers[layerFor(k)!].label : undefined) ??
+  failure(k)?.name ??
+  test(k)?.name ??
+  destination(k).name;
 export const kind = (k: string) =>
-  k.startsWith("fault:")
-    ? "Failure mode"
-    : k.startsWith("check:")
-      ? "Diagnostic test"
-      : k.includes(".")
-        ? "Component"
-        : "Assembly";
+  layerFor(k)
+    ? "Pump evidence"
+    : k.startsWith("fault:")
+      ? "Failure mode"
+      : k.startsWith("check:")
+        ? "Diagnostic test"
+        : k.includes(".")
+          ? "Component"
+          : "Assembly";
 export function neighbourhood(key: string, profile: Profile, cylinder = 0) {
-  const sections: Neighbours = { Links: [], Parts: [], Faults: [], Tests: [] };
+  const sections: Neighbours = {
+    Links: [],
+    Parts: [],
+    Faults: [],
+    Tests: [],
+    Evidence: [],
+  };
   const add = (tab: Layer, target: string, verb: string, reverse = false) => {
     if (target === key || sections[tab].some((e) => e.key === target)) return;
     if (
@@ -80,7 +92,14 @@ export function neighbourhood(key: string, profile: Profile, cylinder = 0) {
   };
   const mode = failure(key),
     check = test(key);
-  if (check) {
+  if (layerFor(key)) {
+    for (const k of layerKeys) add("Evidence", "evidence:" + k, "Compare with");
+    add("Parts", "pump", "Describes");
+    for (const t of Object.values(evidence.tests)) {
+      add("Parts", t.part, "Related part");
+      if ("check" in t) add("Tests", "check:" + t.check, "Investigate with");
+    }
+  } else if (check) {
     const related = fuel.modes.filter(
       (m) =>
         (m.direct.includes(key.slice(6)) ||
@@ -137,6 +156,16 @@ export function neighbourhood(key: string, profile: Profile, cylinder = 0) {
       for (const c of m.direct) add("Tests", "check:" + c, "Related check");
     }
   }
+  const relevant =
+    key === "pump" ||
+    key.startsWith("pump.") ||
+    mode?.parts.some((k) => k.startsWith("pump.")) ||
+    Object.values(evidence.tests).some(
+      (t) => "check" in t && key === "check:" + t.check,
+    );
+  if (relevant && (!profile.engine || profile.engine === "0"))
+    for (const k of layerKeys)
+      add("Evidence", "evidence:" + k, evidence.layers[k].verb);
   return sections;
 }
 // Tilt a ring in three dimensions, then project with a finite focal length.

@@ -1,3 +1,4 @@
+import { benchReading, validBench } from "./benchReading";
 import { z } from "zod";
 import type { Vehicle } from "../../types";
 import graph from "../explorer/vehicle.json";
@@ -46,6 +47,7 @@ export const eventSchema = z
     note: nonempty(1000).optional(),
     source: nonempty(180),
     links: z.array(evidenceLink).max(6).optional(),
+    reading: benchReading.optional(),
     part: nonempty(80).optional(),
     setup: nonempty(140).optional(),
     date: date.optional(),
@@ -56,6 +58,7 @@ export const eventSchema = z
       })
       .optional(),
   })
+  .refine((e) => validBench(e) && (!e.reading || e.date! <= today()))
   .refine((e) => new Set(e.targets).size === e.targets.length)
   .refine((e) => !e.setup || e.kind === "factory" || e.kind === "fitted")
   .refine((e) => !verification(e.kind) || !e.date || e.date <= today())
@@ -104,6 +107,8 @@ export function within(e: RecordEntry, target: string) {
 export function searchable(e: RecordEntry) {
   return [
     e.title,
+    e.reading?.plan,
+    e.reading?.conditions,
     e.note,
     e.part,
     e.setup,

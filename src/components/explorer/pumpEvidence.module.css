@@ -1,0 +1,125 @@
+.wrap {
+  color: #e4f4ef;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+  min-width: 0;
+  max-width: 100%;
+  margin-block: 9px;
+  overflow-wrap: anywhere;
+}
+.wrap .inner,
+.wrap .pin {
+  background: #102928;
+  border: 1px solid #365955;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 6px;
+}
+.wrap .inner,
+.wrap .picker,
+.wrap form,
+.wrap .links,
+.wrap .access,
+.wrap .pin,
+.wrap .result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+.wrap .result,
+.wrap .pin {
+  background: #163a35;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 9px;
+}
+.wrap .result strong,
+.wrap .pin strong {
+  color: #b6f1db;
+  font-size: 14px;
+}
+.wrap .inner p,
+.wrap small,
+.wrap .pin span {
+  font: inherit;
+  font-size: 12px;
+  color: #c2d8d3;
+  margin: 0;
+  line-height: 1.5;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.wrap .inner .warn {
+  color: #ffd8a2;
+}
+.wrap .inner label {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  color: #d7ebe5;
+  font-size: 12px;
+  font-weight: 600;
+}
+.wrap .inner :is(input, select) {
+  width: 100%;
+  color: #fff;
+  background: #0b2222;
+  border: 1px solid #4f7770;
+  border-radius: 9px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 16px;
+  color-scheme: dark;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+}
+.wrap .inner summary {
+  font-size: 12px;
+  color: #b5e2d6;
+  cursor: pointer;
+  padding: 6px 0;
+}
+.wrap.wrap.wrap button {
+  display: flex;
+  min-width: 0;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  min-height: 44px;
+  border: 1px solid #497069;
+  border-radius: 10px;
+  background: #193936;
+  color: #d6f0e9;
+  font-size: 13px;
+  line-height: 1.35;
+  cursor: pointer;
+  width: 100%;
+  white-space: normal;
+}
+.wrap.wrap.wrap .trigger {
+  justify-content: flex-start;
+}
+.wrap .trigger span {
+  margin-left: auto;
+  font-size: 18px;
+}
+.wrap.wrap.wrap button:hover {
+  background: #27544d;
+}
+.wrap.wrap.wrap .action {
+  background: #b2ecd8;
+  color: #102d28;
+  font-weight: 700;
+}
+.wrap button svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+:global([data-gloves]) .wrap.wrap.wrap :is(button, select, input) {
+  min-height: 54px;
+}

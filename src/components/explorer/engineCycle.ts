@@ -64,7 +64,10 @@ export function pumpClock(t: number) {
   const revolutions = Math.floor(turns);
   return { turn: turns - revolutions, revolutions };
 }
-export type PumpTransfer = Pick<RunState, "rpm" | "throttle" | "warm"> & {
+export type PumpTransfer = Pick<
+  RunState,
+  "rpm" | "throttle" | "warm" | "bench"
+> & {
   t: number;
   playing: boolean;
 };
@@ -77,10 +80,18 @@ export function connectPump(
   const { rpm, throttle, warm } = run;
   let t = (turn + revolutions) * period - liftAtTdc;
   if (t < 0) t += period;
-  return { rpm, throttle, warm, t, playing };
+  return {
+    rpm,
+    throttle,
+    warm,
+    t,
+    playing,
+    ...(run.bench ? { bench: run.bench } : {}),
+  };
 }
 export const simulations = running.simulations;
 export type EngineSettings = {
+  bench?: RunState["bench"];
   rpm: number;
   warm: number;
   fit: RunState["fit"];

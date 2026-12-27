@@ -125,13 +125,23 @@ export const timerPresets = [
   { name: "Low pressure", rpm: maxRPM, pressureLoss: 1, binding: 0 },
   { name: "Stuck piston", rpm: maxRPM, pressureLoss: 0, binding: 1 },
 ] as const;
-export function advanceAt(t: TimerState, minimum = 0) {
+export function advanceAt(
+  t: TimerState,
+  minimum = 0,
+  bench?: { channel: string; fraction: number },
+) {
   const speed = (t.rpm - minRPM) / (maxRPM - minRPM);
   // A preloaded return spring opposes housing pressure on the piston.
   // The lost-pressure and jammed-at-rest cases isolate separate failures.
-  const pressure = (0.18 + 0.82 * speed) * (1 - 0.8 * t.pressureLoss);
+  const pressure =
+    bench?.channel === "pressure"
+      ? bench.fraction
+      : (0.18 + 0.82 * speed) * (1 - 0.8 * t.pressureLoss);
   const fraction =
-    Math.min(1, Math.max(minimum, (pressure - 0.24) / 0.76)) * (1 - t.binding);
+    bench?.channel === "timer"
+      ? bench.fraction
+      : Math.min(1, Math.max(minimum, (pressure - 0.24) / 0.76)) *
+        (1 - t.binding);
   const travel = maxTravel * fraction;
   // At the centre of the cross-bore, z = y tan(angle). The sliding
   // joint takes up radial motion while the piston translates along +Z.

@@ -55,6 +55,25 @@ assert.equal(
 for (const kind of Object.keys(relations) as Relation[]) {
   if (["factory", "fitted", "removed"].includes(kind)) continue;
   const row = entry(kind, "B", "2022-01-01");
+  if (kind === "bench") {
+    assert(!eventSchema.safeParse(row).success);
+    row.targets = ["pump.timer"];
+    row.reading = {
+      test: "timer_piston_travel",
+      rpm: 1200,
+      value: 1,
+      unit: "mm",
+      conditions: "fixture",
+      plan: "sample",
+    };
+    const r = recordSchema.parse({ ...base, entries: [row] });
+    for (const part of ["pump", "pump.timer"]) {
+      assert.equal(comparison(r, part).built, undefined);
+      assert.equal(comparison(r, part).actual, undefined);
+    }
+    assert(!eventSchema.safeParse({ ...row, kind: "fitted" }).success);
+    assert(!eventSchema.safeParse({ ...row, targets: ["pump.feed"] }).success);
+  }
   assert.equal(compare(row).actual, undefined);
   assert.equal(compare(row).built, undefined);
   assert.equal(compare(factory, fitted, row).status, "Same identifier");

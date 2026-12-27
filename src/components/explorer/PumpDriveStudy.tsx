@@ -118,6 +118,8 @@ const trace = Array.from(
     (43 - driveReading(i / 240).height * 36),
 ).join(" ");
 
+import { BenchControl } from "./PumpEvidence";
+import { benchSetup } from "./pumpBench";
 type Props = {
   connect?: (input: PumpTransfer) => void;
   runFit?: RunState["fit"];
@@ -282,7 +284,11 @@ export function PumpDriveStudy({
     }));
   }
   function adjustRun(values: Partial<RunState>) {
-    set((p) => (p.run ? { ...p, gap: 0, run: { ...p.run, ...values } } : p));
+    set((p) =>
+      p.run
+        ? { ...p, gap: 0, run: { ...p.run, bench: undefined, ...values } }
+        : p,
+    );
   }
   function heat() {
     if (!run || run.fit === "absent") return;
@@ -1025,15 +1031,37 @@ export function PumpDriveStudy({
         <div className={s.controls} ref={tray}>
           <div className={s.playback}>
             {run && frame ? (
-              <RunningWindow
-                run={run}
-                frame={frame}
-                turn={turn}
-                gap={gap}
-                seek={seek}
-                adjust={adjustRun}
-                heat={heat}
-              />
+              <>
+                <BenchControl
+                  origin={target}
+                  active={frame.bench}
+                  apply={(b) => {
+                    const restore =
+                      frame.bench?.channel === "delivery" &&
+                      b.channel !== "delivery"
+                        ? runStart("pump", run.fit, false)
+                        : undefined;
+                    adjustRun({
+                      ...(restore
+                        ? { throttle: restore.throttle, boost: restore.boost }
+                        : {}),
+                      ...benchSetup(b),
+                    });
+                    play(!reduced);
+                  }}
+                  clear={() => adjustRun({ bench: undefined })}
+                  open={() => graph(state, "evidence:calibration")}
+                />
+                <RunningWindow
+                  run={run}
+                  frame={frame}
+                  turn={turn}
+                  gap={gap}
+                  seek={seek}
+                  adjust={adjustRun}
+                  heat={heat}
+                />
+              </>
             ) : timer ? (
               <TimerWindow
                 timer={timer}

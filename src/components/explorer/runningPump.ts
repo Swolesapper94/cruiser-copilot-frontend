@@ -1,3 +1,5 @@
+import type { BenchPoint } from "./pumpBench";
+import { demandForCharge } from "./meterScale";
 import { coldAt } from "./coldStart";
 import {
   advanceAt,
@@ -40,6 +42,7 @@ export type RunState = {
   warming?: boolean;
   // Local training input. No garage state or identification is inferred.
   fault?: string;
+  bench?: BenchPoint;
 };
 export function canRun(p: Profile) {
   return hasTimer(p) && hasBoost(p);
@@ -122,6 +125,14 @@ export function warmPump(s: RunState, ms: number) {
 // 84–86, 90–91. Illustrative stops and normalized travel, no stand fit.
 export function runningAt(s: RunState, turn: number) {
   const warm = s.fit === "absent" ? 1 : s.fault === "cold-advance" ? 0 : s.warm;
+  const bench =
+    !s.fault &&
+    s.warm === 1 &&
+    !s.warming &&
+    s.rpm === s.bench?.rpm &&
+    (s.bench.channel !== "delivery" || s.throttle === 1)
+      ? s.bench
+      : undefined;
   const wax = coldAt(warm);
   const timer = {
     ...startTimer("pump.timer"),
@@ -131,16 +142,20 @@ export function runningAt(s: RunState, turn: number) {
     binding: s.fault === "timer-drag" ? 1 : 0,
     focus: s.focus as TimerPart,
   };
-  const hydraulic = advanceAt(timer);
+  const hydraulic = advanceAt(timer, 0, bench);
   // A cold mechanical minimum can release while the hydraulic timer is
   // already advanced. Avoid counting the same piston stroke twice.
   const coldFloor = 0.48 * (1 - warm);
-  const timing = advanceAt(timer, coldFloor);
+  const timing = advanceAt(timer, coldFloor, bench);
   const input = {
     speed: (s.rpm - 900) / 2700,
     shaftRatio: s.rpm / 4200,
     throttle: Math.max(s.throttle, wax.minimum),
-    boost: s.boost,
+    boost: bench?.boost ?? s.boost,
+    benchStop:
+      bench?.channel === "delivery"
+        ? demandForCharge(bench.fraction)
+        : undefined,
     loss: s.fault === "membrane-leak" ? s.boost : 0,
     cutback: s.fault === "speed-control",
   };
@@ -155,6 +170,7 @@ export function runningAt(s: RunState, turn: number) {
   const rise = -timing.ringAngle / (Math.PI * 2);
   const delivery = deliveryAt((turn + rise) % 1, meter);
   return {
+    bench,
     wax,
     timing,
     hydraulic,

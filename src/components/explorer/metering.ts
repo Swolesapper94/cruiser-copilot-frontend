@@ -1,3 +1,4 @@
+import { closed } from "./meterScale";
 // RM172E FU-3 describes the VE metering principle. The figures here are
 // drawing coordinates and an illustrative port schedule, never bench data.
 import {
@@ -227,7 +228,6 @@ export function meterStart(id: string, saved?: MeterState): MeterState {
 }
 export const portRadius = 0.012;
 export const ringEdge = 0.602;
-const closed = 0.1;
 export const spillPort = ringEdge - low - stroke * long - portRadius;
 const startAt = (fraction: number) =>
   Math.acos(1 - 2 * fraction) / (Math.PI * 2);

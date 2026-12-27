@@ -258,11 +258,13 @@ function EvidenceForm({
           value={kind}
           onChange={(e) => choose(e.target.value as Relation)}
         >
-          {Object.entries(relations).map(([k, t]) => (
-            <option value={k} key={k}>
-              {t}
-            </option>
-          ))}
+          {Object.entries(relations)
+            .filter(([k]) => k !== "bench")
+            .map(([k, t]) => (
+              <option value={k} key={k}>
+                {t}
+              </option>
+            ))}
         </select>
       </label>
       <p>
@@ -353,6 +355,20 @@ export function Entry({
       <h4>
         {e.title} {e.part && <code>{e.part}</code>}
       </h4>
+      {e.reading && (
+        <p>
+          {e.reading.value} {e.reading.unit}
+          {e.reading.strokes
+            ? " / " +
+              e.reading.strokes +
+              " strokes · outlet " +
+              e.reading.outlet
+            : ""}{" "}
+          · {e.reading.rpm} pump rpm
+          <br />
+          {e.reading.plan} · {e.reading.conditions}
+        </p>
+      )}
       {e.setup && (
         <p>
           <b>Configuration</b> · {e.setup}
