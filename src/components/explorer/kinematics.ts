@@ -14,7 +14,11 @@ import {
 import { Vector3, type Mesh, type MeshStandardMaterial } from "three";
 import type { Route } from "./motion";
 import { gearAngle, shaftY } from "./governor";
-import { pumpLift, roller as follower } from "./pumpDrive";
+import {
+  pumpLift,
+  roller as follower,
+  stroke as pumpStroke,
+} from "./pumpDrive";
 import { crankStation } from "./crankGeometry";
 
 const turn = Math.PI * 2;
@@ -153,6 +157,8 @@ export function mechanism(route: Route, meshes: Mesh[]) {
       mesh.position.copy(base);
       mesh.quaternion.copy(rest);
       mesh.scale.copy(size);
+      if (assembly === "pump" && drive === "springs")
+        mesh.morphTargetInfluences![0] = 0;
       if (light && tint) light.copy(tint);
     }
     function spin(angle: number, y = 0, z = 0) {
@@ -328,7 +334,8 @@ export function mechanism(route: Route, meshes: Mesh[]) {
             drive === "seat"
           )
             p.x += lift;
-          if (drive === "springs") compress(0.764, lift, 0.537);
+          if (drive === "springs")
+            mesh.morphTargetInfluences![0] = lift / pumpStroke;
           if (roller) {
             const theta =
               (-(a - ringAngle) * follower.station) / follower.radius;

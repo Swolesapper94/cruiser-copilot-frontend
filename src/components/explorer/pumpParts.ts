@@ -13,6 +13,7 @@ export const pumpParts = {
   governor: "Governor",
   boost: "Boost compensator",
   solenoid: "Fuel cut solenoid",
+  acsd: "Cold start device (ACSD)",
 };
 export type PumpId = keyof typeof pumpParts;
 export const pumpIds = Object.keys(pumpParts) as PumpId[];

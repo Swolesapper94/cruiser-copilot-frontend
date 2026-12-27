@@ -1,6 +1,8 @@
 import * as T from "three";
+import { runningAssembly } from "./runningStage";
+import type { ColdPart } from "./runningPump";
 import { timerAssembly } from "./timerStage";
-import type { TimerPart } from "./advance";
+import { timerX, type TimerPart } from "./advance";
 import { meteringAssembly } from "./meteringStage";
 import { boostView, governorView, type MeterPart } from "./metering";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -99,18 +101,20 @@ export function driveStage(
   route: Route,
   shading: Shading,
   software: boolean,
-  select: (key: DriveKey | MeterPart | TimerPart) => void,
-  metering: boolean | "timer" = false,
+  select: (key: DriveKey | MeterPart | TimerPart | ColdPart) => void,
+  metering: boolean | "timer" | "running" = false,
 ) {
   const world = new T.Scene();
   world.environment = environment;
   world.environmentIntensity = 0.79;
   const rig =
-    metering === "timer"
-      ? timerAssembly(pump, route, shading)
-      : metering
-        ? meteringAssembly(pump, route, shading)
-        : driveAssembly(pump, route, shading);
+    metering === "running"
+      ? runningAssembly(pump, route, shading)
+      : metering === "timer"
+        ? timerAssembly(pump, route, shading)
+        : metering
+          ? meteringAssembly(pump, route, shading)
+          : driveAssembly(pump, route, shading);
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 64);
   const canvas = renderer.domElement;
   field.append(canvas);
@@ -192,58 +196,71 @@ export function driveStage(
     const boost = boostView(pose.meter?.view),
       zoom = pose.meter?.view === "diaphragm";
     const timer = pose.timer?.view;
-    const width = timer
-      ? (timer === "drive"
-          ? 4.75
-          : timer === "lift"
-            ? 3.2
-            : timer === "piston"
-              ? 2.63
-              : 2.98) +
-        pose.gap * 1.04
-      : boost
-        ? zoom
-          ? 1.8 + pose.gap
-          : 3.02 + pose.gap * 0.65
-        : governor
-          ? (weights ? 1.69 : 2.93) + pose.gap * 0.59
-          : close
-            ? 0.73
-            : pose.meter
-              ? face
-                ? 2.1
-                : 2.63 + pose.gap * 2.12
-              : context
-                ? 5.4 + pose.gap * 11
-                : pose.context === "pair"
-                  ? 2.25 + 0.92 * pose.gap
-                  : 2.67 + 1.95 * pose.gap;
-    const height = timer
-      ? (timer === "drive"
-          ? 2.82
-          : timer === "lift"
-            ? 2.28
-            : timer === "piston"
+    const view = pose.run?.view;
+    const dimensions = view
+      ? {
+          whole: [5.32, 4.17],
+          cold: [3.2, 3.4],
+          control: [3.45, 3.63],
+          delivery: [3.4, 2.29],
+        }[view]
+      : undefined;
+    const width = dimensions
+      ? dimensions[0] + pose.gap * 3.05
+      : timer
+        ? (timer === "drive"
+            ? 4.75
+            : timer === "lift"
+              ? 3.2
+              : timer === "piston"
+                ? 2.63
+                : 2.98) +
+          pose.gap * 1.04
+        : boost
+          ? zoom
+            ? 1.8 + pose.gap
+            : 3.02 + pose.gap * 0.65
+          : governor
+            ? (weights ? 1.69 : 2.93) + pose.gap * 0.59
+            : close
+              ? 0.73
+              : pose.meter
+                ? face
+                  ? 2.1
+                  : 2.63 + pose.gap * 2.12
+                : context
+                  ? 5.4 + pose.gap * 11
+                  : pose.context === "pair"
+                    ? 2.25 + 0.92 * pose.gap
+                    : 2.67 + 1.95 * pose.gap;
+    const height = dimensions
+      ? dimensions[1] + pose.gap * 1.39
+      : timer
+        ? (timer === "drive"
+            ? 2.82
+            : timer === "lift"
+              ? 2.28
+              : timer === "piston"
+                ? 1.35
+                : 2.46) +
+          pose.gap * 0.73
+        : boost
+          ? zoom
+            ? 1.81 + pose.gap * 0.65
+            : 3.37 + pose.gap * 0.94
+          : governor
+            ? weights
               ? 1.35
-              : 2.46) +
-        pose.gap * 0.73
-      : boost
-        ? zoom
-          ? 1.81 + pose.gap * 0.65
-          : 3.37 + pose.gap * 0.94
-        : governor
-          ? weights
-            ? 1.35
-            : 2.73 + pose.gap * 0.72
-          : close
-            ? 0.6
-            : pose.meter
-              ? 2.02
-              : context
-                ? 4.48 + pose.gap * 2.6
-                : pose.context === "pair"
-                  ? 1.46
-                  : 1.78;
+              : 2.73 + pose.gap * 0.72
+            : close
+              ? 0.6
+              : pose.meter
+                ? 2.02
+                : context
+                  ? 4.48 + pose.gap * 2.6
+                  : pose.context === "pair"
+                    ? 1.46
+                    : 1.78;
     const aspect = w / h;
     const size = Math.max(height, width / aspect);
     camera.top = size / 2;
@@ -252,7 +269,7 @@ export function driveStage(
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
     rig.set(pose);
-    axis.visible = !timer && !governor && pose.gap > 0.02;
+    axis.visible = !view && !timer && !governor && pose.gap > 0.02;
     camera.updateMatrixWorld();
     // Leader endpoints use the solved position of the moving hardware.
     for (const node of anchors) {
@@ -313,7 +330,7 @@ export function driveStage(
           target.set(-0.35, -0.193 - 0.2 * pose.gap, 0);
           break;
         case "piston":
-          target.set(-0.416, -0.774, 0.055 + 0.1 * pose.gap);
+          target.set(timerX, -0.774, 0.055 + 0.1 * pose.gap);
           break;
         case "drive":
           target.set(-0.42, -0.171 - 0.19 * pose.gap, 0);
@@ -323,13 +340,38 @@ export function driveStage(
           break;
       }
     }
+    if (pose.run) {
+      const g = pose.gap;
+      switch (pose.run.view) {
+        case "whole":
+          target.set(0.02 + 0.74 * g, 0.66 + 0.28 * g, 0.12);
+          break;
+        case "cold":
+          target.set(-0.24, 0.35, 0.41);
+          break;
+        case "control":
+          target.set(-0.04 + 0.2 * g, 1.02 + 0.6 * g, 0);
+          break;
+        case "delivery":
+          target.set(0.88 + 1.43 * g, 0, 0);
+          break;
+      }
+    }
     camera.position.add(target).sub(control.target);
     control.target.copy(target);
     control.update();
   }
   function reset(side = false) {
     camera.zoom = 1;
-    if (pose?.timer) {
+    if (pose?.run) {
+      const view = pose.run.view;
+      if (side) camera.position.set(0, 0, 8);
+      else if (view === "whole") camera.position.set(2.9, 2.8, 8);
+      else if (view === "cold") camera.position.set(-5.1, 2.6, 8);
+      else if (view === "control") camera.position.set(2.1, 1.8, 8);
+      else camera.position.set(3, 4.8, 8);
+      camera.position.add(control.target);
+    } else if (pose?.timer) {
       const view = pose.timer.view;
       if (view === "piston")
         camera.position.set(-8, side ? 0 : 1.8, side ? 0 : 1.05);
@@ -413,13 +455,13 @@ export function driveStage(
     // A transparent section must also be open to picking.
     const hit = hits.find(({ object, point }) => {
       if (
-        boostView(pose?.meter?.view) &&
+        (pose?.run || boostView(pose?.meter?.view)) &&
         (!pose?.gap || object.userData.drive === "boostCup") &&
         object.userData.meterPart === "cap"
       )
         return point.z <= -0.031 || point.y >= 2.25;
       if (
-        pose?.meter?.view !== "section" ||
+        (!pose?.run && pose?.meter?.view !== "section") ||
         pose.gap ||
         object.userData.meterPart !== "head" ||
         object.userData.drive
@@ -427,6 +469,10 @@ export function driveStage(
         return true;
       return point.x >= 1.525 || point.y * 0.82 + point.z * 0.57 <= -0.108;
     });
+    if (hit?.object.userData.coldPart) {
+      select(hit.object.userData.coldPart);
+      return;
+    }
     if (hit?.object.userData.timerPart) {
       select(hit.object.userData.timerPart);
       return;
@@ -447,11 +493,13 @@ export function driveStage(
     update(next: DrivePose, playing: boolean) {
       const fit =
         !pose || pose.context !== next.context || pose.gap !== next.gap;
-      const reorient = next.timer
-        ? next.timer.view !== pose?.timer?.view
-        : next.meter &&
-          (pose?.meter?.view !== next.meter.view ||
-            (next.meter.view === "outlets" && fit));
+      const reorient = next.run
+        ? next.run.view !== pose?.run?.view
+        : next.timer
+          ? next.timer.view !== pose?.timer?.view
+          : next.meter &&
+            (pose?.meter?.view !== next.meter.view ||
+              (next.meter.view === "outlets" && fit));
       pose = next;
       running = playing;
       if (fit || reorient) {

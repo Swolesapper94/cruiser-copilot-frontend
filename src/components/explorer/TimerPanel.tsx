@@ -249,11 +249,15 @@ export function TimerInfo({
   pick,
   open,
   explode,
+  joined,
+  cold,
   leave,
 }: Pick & {
   branch: string;
   open: (id: string) => void;
   explode: (key: PumpTarget) => void;
+  joined?: () => void;
+  cold?: () => void;
   leave: () => void;
 }) {
   const key = timerTargets[timer.focus];
@@ -327,6 +331,18 @@ export function TimerInfo({
           <ChevronRight />
         </button>
       ))}
+      {cold && (
+        <button onClick={cold}>
+          Cold start advance
+          <ChevronRight />
+        </button>
+      )}
+      {joined && (
+        <button onClick={joined}>
+          Run injection pump
+          <ChevronRight />
+        </button>
+      )}
       <button onClick={leave}>
         See camplate drive
         <ChevronRight />

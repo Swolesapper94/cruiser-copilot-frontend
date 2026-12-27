@@ -669,7 +669,11 @@
     ],
     "engine:0": [
       "steerPump",
-      "vacuum"
+      "vacuum",
+      "pump.acsd"
+    ],
+    "acsd:0": [
+      "pump.acsd"
     ],
     "rearbrake:0": [
       "rearDisc"
@@ -8494,18 +8498,59 @@
     },
     "coldAdvance": {
       "name": "Cold advance and fast idle",
-      "setting": "bench",
-      "tool": "Matched pump bench plan",
-      "observe": "For a confirmed ACSD installation, compare the specialist’s cold advance and fast idle results with the matched pump plan.",
-      "caution": "The hydraulic timer alone cannot identify an installed cold start device.",
+      "setting": "pumpBench",
+      "tool": "Fuel thermometer, travel gauge and clearance gauge",
+      "observe": "Record test nozzle, feed pressure, fuel temperature, line geometry and pump speed accuracy before comparing delivery. If ACSD is installed, relate piston movement to fuel temperature using the 1HD-T graph. Measure lever clearance separately.",
+      "caution": "Fuel temperature is the reference. A check of external linkage cannot establish internal advance travel.",
       "sources": [
         {
           "manual": "RM172E",
           "printedPage": "EM-7",
           "pdfPage": 18
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-90",
+          "pdfPage": 229
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-91",
+          "pdfPage": 230
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-19",
+          "pdfPage": 336
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-70",
+          "pdfPage": 209
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-71",
+          "pdfPage": 210
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-72",
+          "pdfPage": 211
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-74",
+          "pdfPage": 213
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-13",
+          "pdfPage": 330
         }
       ],
       "requires": [
+        "engine:0",
         "acsd:0"
       ]
     },
@@ -10005,6 +10050,7 @@
       "id": "cold-advance",
       "name": "Cold advance or fast idle out of response",
       "parts": [
+        "pump.acsd",
         "pump.timer",
         "pump.governor"
       ],
@@ -16587,7 +16633,7 @@
     {
       "id": "wax-delay",
       "name": "Cold advance or fast idle absent",
-      "group": "timer"
+      "group": "acsd"
     },
     {
       "id": "external-link",

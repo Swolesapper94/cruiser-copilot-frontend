@@ -328,8 +328,9 @@ export function GarageBar({
           </dd>
           <dt>Automatic advance</dt>
           <dd>
-            Show automatic advance · Timer piston · Roller ring · Low RPM · High
-            RPM · Low pressure · Stuck piston
+            Show running pump · Show cold start · Cold idle · Warm up · Under
+            load · Show automatic advance · Timer piston · Roller ring · Low RPM
+            · High RPM · Low pressure · Stuck piston
           </dd>
           <dt>Boost compensator</dt>
           <dd>

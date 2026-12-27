@@ -1,3 +1,4 @@
+import type { RunState, coldTargets } from "./runningPump";
 import type { TimerState, timerTargets } from "./advance";
 import type { MeterState, meterTargets } from "./metering";
 import { connections } from "./graph";
@@ -8,6 +9,7 @@ export const driveKeys = ["pump.cam", "pump.plunger", "pump.rollers"] as const;
 export type DriveKey = (typeof driveKeys)[number];
 export type PumpTarget =
   | DriveKey
+  | (typeof coldTargets)[keyof typeof coldTargets]
   | (typeof timerTargets)[keyof typeof timerTargets]
   | (typeof meterTargets)[keyof typeof meterTargets];
 export const driveKey = (key: string): key is DriveKey =>
@@ -34,6 +36,7 @@ export function driveRoute(profile: Profile) {
 }
 export type DriveContext = "pair" | "rollers" | "pump";
 export type DrivePose = {
+  run?: RunState;
   timer?: TimerState;
   meter?: MeterState;
   side?: boolean;

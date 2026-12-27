@@ -5,6 +5,9 @@ import { stroke } from "./pumpDrive";
 export type GovernorInput = {
   throttle: number;
   speed: number;
+  // A common RPM input for the assembled pump. Standalone examples
+  // retain their original normalized speed range.
+  shaftRatio?: number;
   boost?: number;
   // Normalized difference between intake and chamber during signal loss.
   loss?: number;
@@ -63,7 +66,10 @@ export function leverSeat(lever: number) {
 // The model has no measured rates, inertia, preload or damper time constant.
 export function balance(input: GovernorInput) {
   const { pressure, travel, limit } = boostResponse(input);
-  const omega = 0.4 + 0.6 * input.speed;
+  const omega = input.shaftRatio ?? 0.4 + 0.6 * input.speed;
+  // Fixed opposing load sets the illustrative idle equilibrium. Only
+  // centrifugal force scales with the square of the shaft speed.
+  const bias = input.shaftRatio === undefined ? 0 : 0.125;
   const effort = omega ** 2;
   const throttle = 0.32 - 0.78 * input.throttle;
   const start = new Vector3(
@@ -82,7 +88,7 @@ export function balance(input: GovernorInput) {
       length;
     const shoe =
       (shaftY - pivotY) * Math.cos(a) + (contactX - ballX) * Math.sin(a);
-    return extension * arm - 0.69 * effort * shoe;
+    return extension * arm - 0.69 * (effort + bias) * shoe;
   }
   let lo = 0,
     hi = 1;
@@ -114,7 +120,7 @@ export function balance(input: GovernorInput) {
     residual: residual(demand),
   };
 }
-export const gearAngle = (pumpAngle: number) => (-pumpAngle * 23) / 18; // mesh teeth only
+export { drivenRotation as gearAngle } from "./pumpGears";
 export function governorPose(input: GovernorInput) {
   const result = balance(input);
   const { demand, lever } = result;

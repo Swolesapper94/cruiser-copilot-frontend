@@ -224,7 +224,7 @@ leaves the model code unset. Choose HDJ80 or HDJ81V only if identified, or use
 ### 1HD-T rotary distributor pump
 
 Open `/?assembly=pump` or select Injection pump and Isolate assembly.
-The truck and isolated view share one model. Pick any of the twelve groups
+The truck and isolated view share one model. Pick any of the thirteen reference groups
 in the model or list. Follow the relation buttons, expand the manual citation
 for printed and PDF pages, or use Inspect for an individual close-up. The
 head and delivery views start facing the six outlets marked A–F in FU-41.
@@ -303,7 +303,7 @@ check the linked sources and use the image button to save a dimensioned PNG.
 The [model notes](docs/MODEL_FIDELITY.md#body-dimensions) distinguish published
 values, estimates and illustrative panel surfaces.
 
-The explorer covers 76 assemblies and 1,206 selectable component groups.
+The explorer covers 76 assemblies and 1,207 selectable component groups.
 These counts describe the model.
 A group can represent several matching pieces, such as the six piston and
 rod assemblies. Select **Isolate assembly**, choose a group and use **Inspect**
@@ -546,3 +546,16 @@ Open [1HD-T automatic advance](https://cruiser-copilot.vercel.app/?assembly=pump
 Toyota RM172E FU-3, FU-32 and FU-51–52 establish the arrangement. FU-76–78 separate housing pressure and timer travel. Match the BACS equipment for pressure checks and destination for travel checks. FU-78 and A-14 disagree on an intermediate pump speed outside Europe. Confirm the pump tag and applicable test plan before using calibration data.
 
 The 1HD-T study uses illustrative engine speeds, normalized pressure, spring preload and travel, and an idealized cam profile. It omits transient hydraulics, cold-start and load-sensitive corrections. The shape and travel shown do not identify the pump installed on an individual vehicle.
+
+### Cold start and running injection pump
+
+Open **Injection pump → Controls** and choose **Cold start advance** or **Running pump**. The four views follow the same drive shaft, timer, governor and distributor. Pausing or moving between views keeps the shaft position and controls.
+
+1. In [Cold start](https://cruiser-copilot.vercel.app/?assembly=pump&component=acsd&view=cold&workspace=1), choose **Cold idle** and **Warm up**. Look for the wax plunger extending and the lever releasing the timer and fast-idle stop. Compare timer travel and fuel request at the same engine speed. Use **Fuel temp** to inspect intermediate positions.
+2. In [Running pump](https://cruiser-copilot.vercel.app/?assembly=pump&component=timer&view=running&workspace=1), choose **Under load**. Raise engine speed at fixed throttle. The shaft turns at half crankshaft speed. The timer shifts cam lift earlier while the governor weights act on fuel demand.
+3. Open **Governor** and reduce **Boost**. Switch to **Delivery** and restore boost. Watch the spill ring and the end of the amber delivery window. Drag the white cursor to pause and step through a lift. Each pump revolution has six lifts.
+4. Pick a part and use **View ontology** or **Open exploded pump**. **Cold advance and fast idle** opens the linked manual check. **Animate cold start** returns to the linkage. Voice commands include “show running pump”, “show cold start”, “cold idle”, “warm up” and “under load”.
+
+Toyota RM172E covers the timer and roller hardware in FU-51, the automatic cold start device (ACSD) in FU-31–32 and FU-68–69, and the 1HD-T temperature and fast-idle checks in FU-90–91. The model treats the cold lever as a minimum timer position so hydraulic advance can take over without adding the same travel twice. A separate stop sets minimum throttle. Unknown ACSD fitment is shown as a training example. A profile without the device omits the cold mechanism and its controls.
+
+Engine speed and boost are independent inputs. The animation speeds up warm-up and slows shaft motion for inspection. Temperature, pressure, fuel quantity, gear geometry and linkage travel are illustrative. Use the installed pump tag, destination and matching test plan for calibration.

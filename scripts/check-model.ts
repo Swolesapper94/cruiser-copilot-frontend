@@ -330,7 +330,10 @@ const rollerAxes = pair.rigid
   .filter((t) => t.mesh.userData.drive === "roller")
   .map((t) => t.mesh.userData.azimuth as number);
 assert.equal(rollerAxes.length, 4);
-const coils = pair.rigid.find((t) => t.mesh.userData.drive === "springs")!.mesh;
+const returnSprings = pair.rigid.filter(
+  (t) => t.mesh.userData.drive === "springs",
+);
+assert.equal(returnSprings.length, 2);
 const spill = pair.rigid.find(
   (t) => t.mesh.userData.drive === "spillRing",
 )!.mesh;
@@ -361,14 +364,22 @@ for (let d = 0; d <= 360; d++) {
   assert.equal(plunger.rotation.x, cam.rotation.x);
   assert.equal(coupling.rotation.x, cam.rotation.x);
   assert.equal(coupling.position.x, 0);
-  assert(
-    Math.abs(
-      coils.scale.x * 0.227 + coils.position.x - (0.227 + cam.position.x),
-    ) < 1e-8,
-  );
+  for (const { mesh: coils } of returnSprings) {
+    assert.equal(coils.scale.x, 1);
+    const pos = coils.geometry.attributes.position;
+    const delta = coils.geometry.morphAttributes.position![0];
+    let min = Infinity,
+      max = -Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i) + delta.getX(i) * coils.morphTargetInfluences![0];
+      min = Math.min(min, x);
+      max = Math.max(max, x);
+    }
+    assert(Math.abs(min - 0.227 - cam.position.x) < 1e-7);
+    assert(Math.abs(max - 0.764) < 1e-7);
+  }
   assert.equal(spill.position.x, 0);
   assert(spill.rotation.x === 0);
-  assert(Math.abs(coils.scale.x * 0.764 + coils.position.x - 0.764) < 1e-8);
   for (const azimuth of rollerAxes) {
     const a = cam.rotation.x - azimuth,
       cos = Math.cos(a),
@@ -441,6 +452,40 @@ for (const t of timing.rigid)
         "pump." + a.id === timerTargets[t.part],
     ),
   );
+// All 4 fixed thrust washers have their own independent station. Verify
+// the actual roller buffers contain no strays carried from the last batch.
+const washers = timing.rigid.filter(
+  (t) => t.mesh.userData.drive === "rollerWasher",
+);
+assert.equal(washers.length, 4);
+const rollerPairs = timerRollers.map(({ mesh }) => {
+  const a = mesh.userData.azimuth as number;
+  const washer = washers.find((t) => t.mesh.userData.azimuth === a)!.mesh;
+  const local = new Vector3(0, Math.cos(a), Math.sin(a));
+  const pos = mesh.geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const r = new Vector3().fromBufferAttribute(pos, i);
+    assert(Math.abs(local.dot(r) - roller.station) < roller.length / 2 + 1e-6);
+  }
+  const center = local.clone().multiplyScalar(roller.station);
+  center.x = roller.center;
+  // Project onto the radial axis. A world AABB centre is biased by
+  // the different pad and journal diameters at the oblique stations.
+  const wp = washer.geometry.attributes.position;
+  let near = Infinity,
+    far = -Infinity;
+  for (let i = 0; i < wp.count; i++) {
+    const pt = new Vector3().fromBufferAttribute(wp, i);
+    const dist = local.dot(pt);
+    near = Math.min(near, dist);
+    far = Math.max(far, dist);
+    assert(pt.sub(center).cross(local).length() <= 0.087001);
+  }
+  assert(Math.abs(near - roller.station - roller.length / 2) < 1e-6);
+  const pad = local.clone().multiplyScalar((near + far) / 2);
+  pad.x = roller.center;
+  return { mesh, washer, local, center, pad };
+});
 let lastTravel = 0;
 let timerGap = 0;
 for (let sample = 0; sample <= 360; sample++) {
@@ -451,6 +496,14 @@ for (let sample = 0; sample <= 360; sample++) {
   lastTravel = b.travel;
   const turn = sample / 360;
   timing.set({ ...pose, turn, timer, gap: 0 });
+  for (const { mesh, washer, center, pad, local } of rollerPairs) {
+    const c = center.clone().applyMatrix4(mesh.matrixWorld);
+    const v = pad.clone().applyMatrix4(washer.matrixWorld).sub(c);
+    const n = local.clone().applyAxisAngle(new Vector3(1, 0, 0), b.ringAngle);
+    assert(v.clone().cross(n).length() < 1e-6);
+    assert(Math.abs(v.dot(n) - roller.length / 2 - 0.015) < 1e-6);
+    assert(Math.abs(washer.rotation.x - b.ringAngle) < 1e-7);
+  }
   const { pin, journal, piston, spring, cam, plunger } = timing;
   const joint = new Vector3(timerX, timerY, 0).applyMatrix4(
     journal.matrixWorld,
@@ -527,6 +580,170 @@ console.log(
   timerGap,
 );
 
+// One tooth pitch is the full repeating gear mesh cycle. Test both
+// profiles in the coordinates of the opposite wheel through that cycle.
+import {
+  gearProfile,
+  drivenRotation,
+} from "../src/components/explorer/pumpGears";
+const driver = gearProfile(shaftY, false),
+  driven = gearProfile(shaftY, true);
+assert(Math.abs(driver.pitch + driven.pitch - shaftY) < 1e-9);
+for (let i = 0; i <= 180; i++) {
+  const a = (i * driver.step) / 180,
+    b = drivenRotation(a);
+  assert(Math.abs(driver.pitch * a + driven.pitch * b) < 1e-8);
+  for (const [wheel, other, offset, spin, opposite] of [
+    [driver, driven, -shaftY, a, b],
+    [driven, driver, shaftY, b, a],
+  ] as const) {
+    let closest = Infinity;
+    for (const pt of wheel.outline) {
+      const y = pt.y * Math.cos(spin) - pt.z * Math.sin(spin) + offset,
+        z = pt.z * Math.cos(spin) + pt.y * Math.sin(spin);
+      const radius = Math.hypot(y, z);
+      if (radius > other.tip) continue;
+      assert(radius > other.root);
+      const angle = Math.atan2(z, y) - opposite - other.phase;
+      const gap =
+        radius *
+        (Math.abs(angle - other.step * Math.round(angle / other.step)) -
+          other.halfWidth(radius));
+      assert(gap > 0, "Gear tooth overlap " + gap);
+      closest = Math.min(closest, gap);
+    }
+    assert(closest < 0.004, "Gears separated " + closest);
+  }
+}
+// One shaft drives the timer, timing-shifted cam, governor and distributor.
+import {
+  runningAt,
+  runStart,
+  canRun,
+  coldFit,
+  warmPump,
+  runTargets,
+} from "../src/components/explorer/runningPump";
+import { runningAssembly } from "../src/components/explorer/runningStage";
+import {
+  coldAt,
+  waxPivot,
+  idlePivot,
+  coldArm,
+  lowerArm,
+  upperArm,
+  stopZ,
+  toe as padRadius,
+} from "../src/components/explorer/coldStart";
+assert(canRun({ engine: "0", acsd: "1" }));
+assert(!canRun({ engine: "1" }));
+assert.equal(coldFit({}), "example");
+assert.equal(coldFit({ acsd: "1" }), "absent");
+assert.equal(coldFit({}, "absent"), "absent");
+assert.equal(coldFit({ acsd: "0" }), "fitted");
+assert(!linkedEquipment({ acsd: "1" }, "pump.acsd"));
+assert(!showValues({ acsd: "1" }, "coldAdvance"));
+const combined = runningAssembly(pump, route);
+const coldState = runStart("pump.acsd", "example", true);
+const hotState = warmPump({ ...coldState, warming: true }, 9000);
+const absentState = runStart("pump.acsd", "absent", true);
+assert.equal(absentState.view, "whole");
+assert.equal(hotState.warm, 1);
+assert.equal(runningAt({ ...coldState, fit: "absent" }, 0).timing.travel, 0);
+const combinedCold = runningAt(coldState, 0);
+const combinedHot = runningAt(hotState, 0);
+assert(combinedCold.timing.travel > combinedHot.timing.travel);
+assert(combinedCold.governor.demand > combinedHot.governor.demand);
+const loadState = {
+  ...hotState,
+  rpm: 2200,
+  throttle: 0.82,
+  view: "whole" as const,
+};
+const blocked = runningAt(loadState, 0);
+const charged = runningAt({ ...loadState, boost: 1 }, 0);
+assert(charged.delivery.end > blocked.delivery.end);
+assert.equal(charged.timing.travel, blocked.timing.travel);
+assert.equal(charged.governor.request, blocked.governor.request);
+assert.equal(
+  runningAt({ ...loadState, warm: 0, rpm: 3600 }, 0).timing.fraction,
+  1,
+);
+assert(
+  runningAt({ ...loadState, rpm: 3600, boost: 1 }, 0).delivery.end <
+    charged.delivery.end,
+);
+const coldRod = combined.cold.find((t) => t.part === "waxRod")!.mesh;
+const coldArmMesh = combined.cold.find((t) => t.part === "coldLever")!.mesh;
+const idleMesh = combined.cold.find((t) => t.part === "idleLever")!.mesh;
+const startWax = coldAt(1);
+const shaftCam = combined.meter.rigid.find(
+  (t) => t.part === "cam" && !t.mesh.userData.drive,
+)!.mesh;
+for (let i = 0; i <= 180; i++) {
+  const turn = i / 180;
+  const run = {
+    ...loadState,
+    warm: turn,
+    throttle: i % 2 ? 0 : 0.78,
+    boost: 1 - turn,
+    rpm: 900 + turn * 2700,
+  };
+  const r = runningAt(run, turn);
+  combined.set({ ...pose, run, turn, gap: 0 });
+  const { meter, timer } = combined;
+  const point = new Vector3(
+    startWax.rodX,
+    waxPivot.y + coldArm,
+    1.014,
+  ).applyMatrix4(coldRod.matrixWorld);
+  assert(Math.abs(point.x - r.wax.rodX) < 1e-7);
+  const endPad = new Vector3(
+    startWax.rodX - padRadius,
+    waxPivot.y + coldArm * Math.cos(startWax.leverAngle),
+    0.84,
+  ).applyMatrix4(coldArmMesh.matrixWorld);
+  const lowerPad = new Vector3(
+    startWax.toeX,
+    idlePivot.y - lowerArm * Math.cos(startWax.idleAngle),
+    0.84,
+  ).applyMatrix4(idleMesh.matrixWorld);
+  assert(Math.abs(endPad.distanceTo(lowerPad) - 2 * padRadius) < 1e-7);
+  const upperPad = new Vector3(
+    startWax.stopX,
+    idlePivot.y + upperArm * Math.cos(startWax.idleAngle),
+    stopZ,
+  ).applyMatrix4(idleMesh.matrixWorld);
+  assert(Math.abs(upperPad.x - r.wax.stopX) < 1e-7);
+  const leverLocal = upperPad.applyMatrix4(
+    meter.pedal.matrixWorld.clone().invert(),
+  );
+  if (run.throttle === 0)
+    assert(Math.abs(leverLocal.x + 0.729 - 0.1355) < 1e-6);
+  else assert(leverLocal.x + 0.729 > 0.1355);
+  assert.equal(meter.spindle.position.x, shaftCam.position.x);
+  assert(
+    Math.abs(meter.spindle.position.x - low - r.delivery.height * stroke) <
+      1e-7,
+  );
+  assert(Math.abs(shaftCam.rotation.x - (turn + 1 / 12) * Math.PI * 2) < 1e-7);
+  assert.equal(timer.piston.position.z, r.timing.travel);
+  assert(Math.abs(meter.ring.position.x - r.governor.ringShift) < 1e-7);
+  assert.equal(meter.outlet.visible, r.delivery.stage === "deliver");
+  assert.equal(meter.membrane.morphTargetInfluences![0], r.governor.travel);
+}
+for (const p of combined.rigid)
+  assert.equal("pump." + p.mesh.name, runTargets[p.part]);
+combined.set({ ...pose, run: absentState, turn: 0, gap: 0 });
+assert(combined.cold.every((t) => !t.mesh.visible));
+const activeBuffers = combined.rigid
+  .filter((t) => t.mesh.visible)
+  .map((t) => t.mesh.geometry);
+assert.equal(new Set(activeBuffers).size, activeBuffers.length);
+combined.dispose();
+console.log(
+  "Verified 4 captive washers, cold-start linkage contacts, 181 synchronized positions, ACSD exclusion and fuel timing.",
+);
 // Compare the same crank-driven geometry at the same pump angles.
 // Neither governor demand nor a stuck ring may truncate the plunger stroke.
 assert(hasMetering({ engine: "0" }));

@@ -1,0 +1,163 @@
+import { coldAt } from "./coldStart";
+import {
+  advanceAt,
+  startTimer,
+  timerTargets,
+  timerFocus,
+  hasTimer,
+  type TimerPart,
+} from "./advance";
+import { governorPose } from "./governor";
+import {
+  deliveryAt,
+  hasBoost,
+  meterTargets,
+  type MeterState,
+  type MeterPart,
+} from "./metering";
+import { connections } from "./graph";
+import type { Profile } from "./fuelBook";
+
+export const coldTargets = {
+  waxBody: "pump.acsd",
+  waxRod: "pump.acsd",
+  coldLever: "pump.acsd",
+  idleLever: "pump.acsd",
+  idleBracket: "pump.acsd",
+} as const;
+export type ColdPart = keyof typeof coldTargets;
+export const runTargets = { ...timerTargets, ...meterTargets, ...coldTargets };
+export type RunPart = TimerPart | MeterPart | ColdPart;
+export type RunView = "whole" | "cold" | "control" | "delivery";
+export type RunState = {
+  view: RunView;
+  focus: RunPart;
+  fit: "absent" | "example" | "fitted";
+  rpm: number;
+  throttle: number;
+  boost: number;
+  warm: number;
+  warming?: boolean;
+};
+export function canRun(p: Profile) {
+  return hasTimer(p) && hasBoost(p);
+}
+export function coldFit(p: Profile, confirmed?: string): RunState["fit"] {
+  if (
+    p.acsd === "1" ||
+    confirmed === "absent" ||
+    !connections("pump", "acsd").some((e) => e.target === "pump.timer") ||
+    !connections("pump", "acsd").some((e) => e.target === "pump.governor")
+  )
+    return "absent";
+  return p.acsd === "0" || confirmed === "present" ? "fitted" : "example";
+}
+export const coldIds = ["pump.acsd", "fault:cold-advance", "check:coldAdvance"];
+export const runFocus: Partial<Record<string, RunPart>> = {
+  ...timerFocus,
+  pump: "piston",
+  "pump.acsd": "waxRod",
+  "fault:cold-advance": "coldLever",
+  "check:coldAdvance": "idleLever",
+  "pump.governor": "weights",
+  "pump.plunger": "ring",
+  "pump.shaft": "gear",
+  "pump.delivery": "valve",
+  "pump.head": "head",
+  "pump.boost": "diaphragm",
+  "check:pumpBoostCurve": "diaphragm",
+  "check:pumpCutback": "weights",
+  "check:pumpSlide": "ring",
+  "fault:spill-binding": "ring",
+  "fault:membrane-leak": "diaphragm",
+};
+export function runView(k: RunPart): RunView {
+  if (k in coldTargets) return "cold";
+  if (k in timerTargets || k === "cam" || k === "gear") return "whole";
+  return ["valve", "head", "ring", "plunger"].includes(k)
+    ? "delivery"
+    : "control";
+}
+export function runStart(
+  id: string,
+  fit: RunState["fit"],
+  cold: boolean,
+  saved?: RunState,
+): RunState {
+  if (
+    saved?.fit === fit &&
+    ((id === "pump" && !cold) || runTargets[saved.focus] === id) &&
+    (!cold || saved.view === "cold")
+  )
+    return saved;
+  const startCold = fit !== "absent" && (cold || coldIds.includes(id));
+  const chosen: RunPart = startCold
+    ? coldIds.includes(id)
+      ? runFocus[id]!
+      : "waxRod"
+    : coldIds.includes(id)
+      ? "piston"
+      : (runFocus[id] ?? "piston");
+  const focus =
+    chosen === "face" ? "cam" : chosen === "plungerLift" ? "plunger" : chosen;
+  return {
+    ...(startCold
+      ? { rpm: 900, throttle: 0, boost: 0, warm: 0 }
+      : { rpm: 2050, throttle: 0.74, boost: 0.57, warm: 1 }),
+    ...(saved?.fit === fit ? saved : {}),
+    fit,
+    view: runView(focus),
+    focus,
+  };
+}
+export function warmPump(s: RunState, ms: number) {
+  if (!s.warming || s.fit === "absent") return s;
+  const warm = Math.min(1, s.warm + ms / 8500);
+  return { ...s, warm, warming: warm < 1 };
+}
+// One shaft angle. The timer changes relative cam phase, never the drive
+// gear phase or the orientation of the distributor spindle. FU-3, 51, 76–78,
+// 84–86, 90–91. Illustrative stops and normalized travel, no stand fit.
+export function runningAt(s: RunState, turn: number) {
+  const warm = s.fit === "absent" ? 1 : s.warm;
+  const wax = coldAt(warm);
+  const timer = {
+    ...startTimer("pump.timer"),
+    view: "drive" as const,
+    rpm: s.rpm,
+    focus: s.focus as TimerPart,
+  };
+  const hydraulic = advanceAt(timer);
+  // A cold mechanical minimum can release while the hydraulic timer is
+  // already advanced. Avoid counting the same piston stroke twice.
+  const coldFloor = 0.48 * (1 - warm);
+  const timing = advanceAt(timer, coldFloor);
+  const input = {
+    speed: (s.rpm - 900) / 2700,
+    shaftRatio: s.rpm / 4200,
+    throttle: Math.max(s.throttle, wax.minimum),
+    boost: s.boost,
+  };
+  const governor = governorPose(input);
+  const meter: MeterState = {
+    view: "section",
+    demand: governor.demand,
+    fault: false,
+    focus: s.focus as MeterPart,
+    governor: input,
+  };
+  const rise = -timing.ringAngle / (Math.PI * 2);
+  const delivery = deliveryAt((turn + rise) % 1, meter);
+  return {
+    wax,
+    timing,
+    hydraulic,
+    governor,
+    delivery,
+    meter,
+    timer,
+    coldFloor,
+    rise,
+  };
+}
+export type RunFrame = ReturnType<typeof runningAt>;

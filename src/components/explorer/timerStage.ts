@@ -112,10 +112,15 @@ function indicators(root: T.Group) {
   group.add(gauge, pressure);
   root.add(group);
   return {
-    update(s: TimerState, b: ReturnType<typeof advanceAt>, gap: number) {
+    update(
+      s: TimerState,
+      b: ReturnType<typeof advanceAt>,
+      gap: number,
+      cold = false,
+    ) {
       group.visible = !gap;
       const show = visibleIn(s.view, "piston");
-      gauge.visible = s.view === "linkage" || s.view === "lift";
+      gauge.visible = cold || s.view === "linkage" || s.view === "lift";
       index.rotation.x = b.ringAngle;
       index.position.set(timerX, 0.588, 0).applyEuler(index.rotation);
       pressure.visible = show;
@@ -177,9 +182,9 @@ export function timerAssembly(
     cam = get("face"),
     plunger = get("plungerLift");
   let travel = 0;
-  function set(p: DrivePose) {
+  function set(p: DrivePose, solved?: ReturnType<typeof advanceAt>) {
     const state = p.timer!;
-    const b = advanceAt(state);
+    const b = solved ?? advanceAt(state);
     travel = b.travel;
     motion.set(
       period * ((p.revolutions ?? 0) + p.turn + 0.5 / lobes),
@@ -187,7 +192,7 @@ export function timerAssembly(
       undefined,
       b.ringAngle,
     );
-    aides.update(state, b, p.gap);
+    aides.update(state, b, p.gap, p.run?.view === "cold");
     for (const { mesh, part } of rigid) {
       mesh.visible = visibleIn(state.view, part);
       const color = accents[part];
@@ -237,7 +242,7 @@ export function timerAssembly(
       piston: [timerX - 0.135, timerY, -0.266],
       adjuster: [timerX, timerY, 0.86],
       lid: [timerX, timerY, -0.7],
-      carrier: [-0.465, 0.37, -0.36],
+      carrier: [timerX - 0.064, 0.37, -0.36],
       follower: [-0.315, 0.427, 0],
       face: [-0.108, 0.38, 0.38],
       plungerLift: [1.18, 0, 0],

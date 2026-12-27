@@ -1,4 +1,5 @@
 import * as T from "three";
+import type { RunFrame } from "./runningPump";
 import type { makePump } from "./pumpModel";
 import type { contactShading } from "./occlusion";
 import { mechanism } from "./kinematics";
@@ -286,15 +287,16 @@ export function meteringAssembly(
   marker.renderOrder = 8;
   const highlights = [chamber, outlet, spill, marker];
   root.add(...highlights);
-  function set(p: DrivePose) {
+  function set(p: DrivePose, sync?: RunFrame) {
     const state = p.meter!;
-    const r = deliveryAt(p.turn, state);
+    const r = sync?.delivery ?? deliveryAt(p.turn, state);
     const regulating = governorView(state.view);
     const detail = state.view === "weights";
     const governor =
-      regulating && state.governor ? governorPose(state.governor) : undefined;
+      sync?.governor ??
+      (regulating && state.governor ? governorPose(state.governor) : undefined);
     const compensator =
-      boostView(state.view) && state.governor
+      (sync || boostView(state.view)) && state.governor
         ? boostPose(state.governor)
         : null;
     const zoom = state.view === "diaphragm";
@@ -302,12 +304,18 @@ export function meteringAssembly(
     springExtension = governor
       ? governor.end.distanceTo(governor.start) - speedSpan
       : 0;
-    pressure.update(compensator, p.gap);
+    const hiddenFlow = p.run?.view === "cold" || p.run?.view === "control";
+    pressure.update(
+      p.run && p.run.view !== "whole" && p.run.view !== "control"
+        ? null
+        : compensator,
+      p.gap,
+    );
     const close = state.view === "port";
     const section = state.view === "section" || close;
-    const partial = section && !p.gap;
+    const partial = section && !p.gap && !hiddenFlow;
     const angle = p.turn + (p.revolutions ?? 0) + 0.5 / lobes;
-    motion.set(period * angle);
+    motion.set(period * angle, 1, undefined, sync?.timing.ringAngle);
     for (const { mesh, part, cut, travel } of rigid) {
       const drive = mesh.userData.drive;
       const governorPart = part in governorTargets;
@@ -316,16 +324,19 @@ export function meteringAssembly(
         if (compensator) poseBoost(mesh, compensator, p.gap);
       } else if (governor) {
         poseGovernor(mesh, gearAngle(angle * Math.PI * 2), governor);
-        mesh.visible = detail
-          ? part === "weights" || part === "sleeve"
-          : governorPart ||
-            part === "ring" ||
-            drive === "spindle" ||
-            drive === "seat";
+        mesh.visible = sync
+          ? true
+          : detail
+            ? part === "weights" || part === "sleeve"
+            : governorPart ||
+              part === "ring" ||
+              drive === "spindle" ||
+              drive === "seat";
         if (zoom) mesh.visible = false;
-        if (p.gap && compensator) {
+        // The joined view positions exploded groups together.
+        if (!sync && p.gap && compensator) {
           mesh.position.y -= 0.32;
-        } else if (p.gap) {
+        } else if (!sync && p.gap) {
           if (part === "gear" || part === "cam") mesh.position.y -= 0.28;
           if (part === "cam") mesh.position.x -= 0.2;
           if (part === "weights" || part === "gear" || drive === "governorAxis")
@@ -366,7 +377,8 @@ export function meteringAssembly(
     chamber.material.emissive.setHex(fluids[r.stage]).multiplyScalar(0.45);
     const { y, z } = r.outlet;
     outlet.position.set(2.112, y, z);
-    outlet.visible = !regulating && !close && !p.gap && r.stage === "deliver";
+    outlet.visible =
+      !hiddenFlow && !regulating && !close && !p.gap && r.stage === "deliver";
     spill.visible = partial && r.stage === "spill";
     spill.position.x = r.portX;
     const a = angle * Math.PI * 2;
@@ -467,6 +479,7 @@ export function meteringAssembly(
   }
   return {
     root,
+    head,
     rigid,
     membrane,
     cone,

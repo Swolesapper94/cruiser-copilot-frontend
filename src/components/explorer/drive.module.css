@@ -629,3 +629,25 @@
     grid-template-rows: minmax(0, 1fr) 350px;
   }
 }
+@media (max-width: 760px) and (orientation: portrait), (max-width: 555px) {
+  .study[data-running]:not([data-gloves]) .layout {
+    grid-template-rows: minmax(0, 1fr) clamp(222px, calc(100dvh - 409px), 368px);
+  }
+}
+@media (max-height: 780px), (max-width: 760px) and (orientation: portrait) {
+  .study[data-running] .playback {
+    display: flex;
+    flex-direction: column;
+  }
+  .study[data-running][data-gloves] .buttons {
+    order: -1;
+    margin: 0 0 8px;
+  }
+}
+@media (max-height: 780px) and (max-width: 760px),
+  (max-height: 530px) and (orientation: landscape) {
+  .study[data-running] .buttons {
+    order: -1;
+    margin: 0 0 8px;
+  }
+}

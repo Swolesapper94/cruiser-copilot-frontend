@@ -6,7 +6,7 @@ import fuel from "./fuel.json";
 // RM172E FU-3, 32, 51–52, 76–78. All lengths are in pump model units.
 // These are independent training controls, not a stand curve. Do not
 // interpolate between the conflicting FU-78 / A-14 destination rows.
-export const timerX = -0.416,
+export const timerX = -0.5,
   timerY = -0.839,
   pistonEnd = 0.19,
   springSeat = 0.635;
@@ -125,13 +125,13 @@ export const timerPresets = [
   { name: "Low pressure", rpm: maxRPM, pressureLoss: 1, binding: 0 },
   { name: "Stuck piston", rpm: maxRPM, pressureLoss: 0, binding: 1 },
 ] as const;
-export function advanceAt(t: TimerState) {
+export function advanceAt(t: TimerState, minimum = 0) {
   const speed = (t.rpm - minRPM) / (maxRPM - minRPM);
   // A preloaded return spring opposes housing pressure on the piston.
   // The lost-pressure and jammed-at-rest cases isolate separate failures.
   const pressure = (0.18 + 0.82 * speed) * (1 - 0.8 * t.pressureLoss);
   const fraction =
-    Math.min(1, Math.max(0, (pressure - 0.24) / 0.76)) * (1 - t.binding);
+    Math.min(1, Math.max(minimum, (pressure - 0.24) / 0.76)) * (1 - t.binding);
   const travel = maxTravel * fraction;
   // At the centre of the cross-bore, z = y tan(angle). The sliding
   // joint takes up radial motion while the piston translates along +Z.

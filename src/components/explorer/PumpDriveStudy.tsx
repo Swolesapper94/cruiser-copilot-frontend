@@ -37,6 +37,23 @@ import {
   type TimerState,
   type TimerPart,
 } from "./advance";
+import {
+  runningAt,
+  runStart,
+  runTargets,
+  warmPump,
+  type RunState,
+  type RunPart,
+  type RunView,
+} from "./runningPump";
+import {
+  RunningWindow,
+  RunningTags,
+  RunningInfo,
+  runViews,
+  idle,
+  loaded,
+} from "./RunningPanel";
 import { TimerInfo, TimerTags, TimerWindow, timerViews } from "./TimerPanel";
 import { namedPart } from "../repair/voice";
 import {
@@ -56,7 +73,6 @@ import {
   meterTargets,
   deliveryAt,
   compareAt,
-  type MeterPart,
   type MeterState,
 } from "./metering";
 import { GovernorWindow, governorViews } from "./GovernorPanel";
@@ -102,6 +118,7 @@ const trace = Array.from(
 ).join(" ");
 
 type Props = {
+  runFit?: RunState["fit"];
   timingBranch?: string;
   branch?: string;
   engineRef: RefObject<ReturnType<typeof scene> | null>;
@@ -114,6 +131,7 @@ type Props = {
   close: () => void;
 };
 export function PumpDriveStudy({
+  runFit,
   timingBranch,
   branch,
   engineRef,
@@ -131,16 +149,21 @@ export function PumpDriveStudy({
   > | null>(null);
   const [state, set] = useState(initial);
   const { selected, turn, gap, context, rate, meter } = state;
+  const run = state.run;
+  const joined = !!run;
+  const frame = run ? runningAt(run, turn) : undefined;
   const timer = state.timer;
   const timing = !!timer;
   const priorTimer = useRef<TimerState | undefined>(undefined);
   const metering = !!meter;
-  const step = 1 / ((meter || timer ? 12 : 4) * lobes);
-  const target = timer
-    ? timerTargets[timer.focus]
-    : meter
-      ? meterTargets[meter.focus]
-      : selected;
+  const step = 1 / ((meter || timer || run ? 12 : 4) * lobes);
+  const target = run
+    ? runTargets[run.focus]
+    : timer
+      ? timerTargets[timer.focus]
+      : meter
+        ? meterTargets[meter.focus]
+        : selected;
   const reduced = useReducedMotion();
   const [playing, play] = useState(!reduced && !resumePaused);
   const priorMeter = useRef<MeterState | undefined>(undefined);
@@ -149,7 +172,7 @@ export function PumpDriveStudy({
   const tray = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (tray.current) tray.current.scrollTop = 0;
-  }, [timing, boosting, regulating, metering]);
+  }, [joined, timing, boosting, regulating, metering]);
   const transition = useRef(0);
   useEffect(() => () => cancelAnimationFrame(transition.current), []);
   function adjust(input: GovernorInput, example = false) {
@@ -238,12 +261,58 @@ export function PumpDriveStudy({
         : p,
     );
   }
+  function startRun(cold: boolean) {
+    if (!runFit || (cold && runFit === "absent")) return;
+    cancelAnimationFrame(transition.current);
+    set((p) => ({
+      ...p,
+      run: {
+        ...runStart(cold ? "pump.acsd" : "pump", runFit, cold, p.run),
+        ...(!cold && p.timer && !p.timer.binding && !p.timer.pressureLoss
+          ? { rpm: p.timer.rpm }
+          : {}),
+      },
+      meter: undefined,
+      timer: undefined,
+      side: false,
+      gap: 0,
+    }));
+  }
+  function adjustRun(values: Partial<RunState>) {
+    set((p) => (p.run ? { ...p, gap: 0, run: { ...p.run, ...values } } : p));
+  }
+  function heat() {
+    if (!run || run.fit === "absent") return;
+    if (run.warming) {
+      adjustRun({ warming: false });
+      return;
+    }
+    if (reduced) {
+      adjustRun({ warm: 1, warming: false });
+      return;
+    }
+    adjustRun({ warm: run.warm === 1 ? 0 : run.warm, warming: true });
+    play(true);
+  }
+  function pickRun(focus: RunPart, view?: RunView) {
+    set((p) =>
+      p.run
+        ? {
+            ...p,
+            side: view ? false : p.side,
+            gap: view ? 0 : p.gap,
+            run: { ...p.run, focus, view: view ?? p.run.view },
+          }
+        : p,
+    );
+  }
   function switchTimer(open: boolean) {
     cancelAnimationFrame(transition.current);
     if (timer) priorTimer.current = timer;
     if (meter) priorMeter.current = meter;
     set((p) => ({
       ...p,
+      run: undefined,
       timer: open ? startTimer("pump", priorTimer.current) : undefined,
       meter: undefined,
       gap: 0,
@@ -308,6 +377,7 @@ export function PumpDriveStudy({
       ...p,
       side: false,
       gap: 0,
+      run: undefined,
       timer: undefined,
       selected: "pump.plunger",
       context: "pair",
@@ -319,7 +389,19 @@ export function PumpDriveStudy({
   const side = !!state.side;
   const garage = useGarage();
   const { number, phase, height } = driveReading(turn);
-  function select(key: DriveKey | MeterPart | TimerPart) {
+  function select(key: DriveKey | RunPart) {
+    if (run && !driveKey(key)) {
+      pickRun(key);
+      return;
+    }
+    if (
+      key === "waxBody" ||
+      key === "waxRod" ||
+      key === "coldLever" ||
+      key === "idleLever" ||
+      key === "idleBracket"
+    )
+      return;
     if (isTimerPart(key)) {
       pickTimer(key);
       return;
@@ -360,9 +442,13 @@ export function PumpDriveStudy({
     set((p) => ({ ...p, side: value }));
     viewer.current?.reset(value);
   }
+  function togglePlayback() {
+    if (!playing && (run || timer) && gap) set((p) => ({ ...p, gap: 0 }));
+    play(!playing);
+  }
   function split() {
     if (timing) cancelAnimationFrame(transition.current);
-    if ((boosting || timing) && !gap) play(false);
+    if ((boosting || timing || joined) && !gap) play(false);
     if (meter?.view === "port" || meter?.view === "outlets")
       patch({ view: "section" });
     set((p) => ({ ...p, gap: p.gap ? 0 : 1 }));
@@ -378,6 +464,42 @@ export function PumpDriveStudy({
   }
   const panel = { turn, gap, patch, seek, compare };
   useGarageCommands("graph", (cmd) => {
+    if (runFit && cmd === "show running pump") {
+      if (run) pickRun("piston", "whole");
+      else startRun(false);
+      return true;
+    }
+    if (runFit && runFit !== "absent" && cmd === "show cold start") {
+      if (run) pickRun("waxRod", "cold");
+      else startRun(true);
+      return true;
+    }
+    if (run) {
+      if (cmd === "cold idle" && run.fit !== "absent") {
+        adjustRun(idle);
+        return true;
+      }
+      if (cmd === "warm up" && run.fit !== "absent") {
+        heat();
+        return true;
+      }
+      if (cmd === "under load") {
+        adjustRun(loaded);
+        return true;
+      }
+      if (cmd === "show governor") {
+        pickRun("weights", "control");
+        return true;
+      }
+      if (cmd === "show fuel delivery") {
+        pickRun("ring", "delivery");
+        return true;
+      }
+      if (cmd === "show camplate drive") {
+        switchTimer(false);
+        return true;
+      }
+    }
     if (timingBranch && cmd === "show automatic advance") {
       if (!timer) switchTimer(true);
       return true;
@@ -419,6 +541,7 @@ export function PumpDriveStudy({
       cancelAnimationFrame(transition.current);
       set((p) => ({
         ...p,
+        run: undefined,
         timer: undefined,
         side: false,
         gap: 0,
@@ -435,6 +558,7 @@ export function PumpDriveStudy({
       cancelAnimationFrame(transition.current);
       set((p) => ({
         ...p,
+        run: undefined,
         timer: undefined,
         side: false,
         gap: 0,
@@ -534,7 +658,7 @@ export function PumpDriveStudy({
     switch (cmd) {
       case "play":
       case "play animation":
-        play(true);
+        if (!playing) togglePlayback();
         break;
       case "pause":
       case "pause animation":
@@ -605,7 +729,7 @@ export function PumpDriveStudy({
       field.current,
       route,
       onPick,
-      timing ? "timer" : metering,
+      joined ? "running" : timing ? "timer" : metering,
     );
     if (initial.side && !metering) stage.reset(true);
     viewer.current = stage;
@@ -613,7 +737,7 @@ export function PumpDriveStudy({
       stage.dispose();
       viewer.current = null;
     };
-  }, [engineRef, modelState, route, initial.side, metering, timing]);
+  }, [engineRef, modelState, route, initial.side, metering, timing, joined]);
   useLayoutEffect(() => {
     viewer.current?.update(state, playing);
   }, [state, playing, modelState, route]);
@@ -628,14 +752,19 @@ export function PumpDriveStudy({
         set((p) => {
           const timer =
             p.timer && !p.gap ? sweepTimer(p.timer, elapsed * p.rate) : p.timer;
-          const speed = timer
-            ? timer.rpm / 1800
-            : p.meter?.governor
-              ? balance(p.meter.governor).omega * 2
-              : 1;
+          const run =
+            p.run && !p.gap ? warmPump(p.run, elapsed * p.rate) : p.run;
+          const speed = run
+            ? run.rpm / 1800
+            : timer
+              ? timer.rpm / 1800
+              : p.meter?.governor
+                ? balance(p.meter.governor).omega * 2
+                : 1;
           const next =
             p.turn +
-            (elapsed * p.rate * speed) / (p.meter || timer ? 30000 : 18000);
+            (elapsed * p.rate * speed) /
+              (p.meter || timer || run ? 30000 : 18000);
           // Sweep intake pressure once, independently of shaft phase.
           // Any manual input takes over the pressure control.
           let meter = p.meter;
@@ -660,6 +789,7 @@ export function PumpDriveStudy({
           }
           return {
             ...p,
+            run,
             timer,
             meter,
             turn: next % 1,
@@ -683,18 +813,23 @@ export function PumpDriveStudy({
     <section
       className={s.study}
       aria-label={
-        timer
-          ? "Automatic timing advance"
-          : meter
-            ? "Fuel delivery study"
-            : "Camplate and plunger drive"
+        run
+          ? "Running injection pump"
+          : timer
+            ? "Automatic timing advance"
+            : meter
+              ? "Fuel delivery study"
+              : "Camplate and plunger drive"
       }
-      data-timer={timer?.view}
-      data-metering={timer?.view ?? meter?.view}
-      data-phase={meter && deliveryAt(turn, meter).stage}
+      data-running={run?.view}
+      data-timer={timer?.view ?? run?.view}
+      data-metering={run?.view ?? timer?.view ?? meter?.view}
+      data-phase={
+        frame?.delivery.stage ?? (meter && deliveryAt(turn, meter).stage)
+      }
       data-fault={meter?.fault}
       data-boost={boosting || undefined}
-      data-governor={timing || regulating || undefined}
+      data-governor={joined || timing || regulating || undefined}
       data-gloves={garage?.gloves || undefined}
       data-mode={context}
       data-spread={gap > 0}
@@ -705,10 +840,17 @@ export function PumpDriveStudy({
         </button>
         <div>
           <small>
-            1HD-T · {timing || regulating ? "Training model" : "Injection pump"}
+            1HD-T ·{" "}
+            {run?.fit === "example"
+              ? "ACSD example"
+              : joined || timing || regulating
+                ? "Training model"
+                : "Injection pump"}
           </small>
           <h2>
-            {timer ? (
+            {run ? (
+              "Running pump"
+            ) : timer ? (
               "Auto advance"
             ) : meter ? (
               regulating ? (
@@ -739,69 +881,85 @@ export function PumpDriveStudy({
             role="group"
             aria-label="Visible components"
           >
-            {timer
-              ? timerViews.map(([view, name, focus]) => (
-                  <button
-                    key={view}
-                    aria-pressed={view === timer.view}
-                    onClick={() => pickTimer(focus, view)}
-                  >
-                    {name}
-                  </button>
-                ))
-              : meter
-                ? (boosting
-                    ? boostViews
-                    : regulating
-                      ? governorViews
-                      : views
-                  ).map(([view, name]) => (
+            {run
+              ? runViews
+                  .filter(([view]) => view !== "cold" || run.fit !== "absent")
+                  .map(([view, label, focus]) => (
                     <button
                       key={view}
-                      aria-pressed={view === meter.view}
-                      onClick={() => {
-                        patch({
-                          view,
-                          ...(view === "weights"
-                            ? { focus: "weights" }
-                            : view === "outlets"
-                              ? { focus: "valve" }
-                              : view === "port"
-                                ? { focus: "ring" }
-                                : meter.focus === "valve"
-                                  ? { focus: "head" }
-                                  : {}),
-                        });
-                        set((p) => ({ ...p, gap: 0 }));
-                      }}
+                      aria-pressed={run.view === view}
+                      onClick={() => pickRun(focus, view)}
+                    >
+                      {label}
+                    </button>
+                  ))
+              : timer
+                ? timerViews.map(([view, name, focus]) => (
+                    <button
+                      key={view}
+                      aria-pressed={view === timer.view}
+                      onClick={() => pickTimer(focus, view)}
                     >
                       {name}
                     </button>
                   ))
-                : contexts.map(([key, name]) => (
-                    <button
-                      key={key}
-                      aria-pressed={context === key}
-                      onClick={() => show(key)}
-                    >
-                      {name}
-                    </button>
-                  ))}
+                : meter
+                  ? (boosting
+                      ? boostViews
+                      : regulating
+                        ? governorViews
+                        : views
+                    ).map(([view, name]) => (
+                      <button
+                        key={view}
+                        aria-pressed={view === meter.view}
+                        onClick={() => {
+                          patch({
+                            view,
+                            ...(view === "weights"
+                              ? { focus: "weights" }
+                              : view === "outlets"
+                                ? { focus: "valve" }
+                                : view === "port"
+                                  ? { focus: "ring" }
+                                  : meter.focus === "valve"
+                                    ? { focus: "head" }
+                                    : {}),
+                          });
+                          set((p) => ({ ...p, gap: 0 }));
+                        }}
+                      >
+                        {name}
+                      </button>
+                    ))
+                  : contexts.map(([key, name]) => (
+                      <button
+                        key={key}
+                        aria-pressed={context === key}
+                        onClick={() => show(key)}
+                      >
+                        {name}
+                      </button>
+                    ))}
           </div>
           <div className={s.stage}>
             <div
               className={s.field}
               ref={field}
               aria-label={
-                timer
-                  ? "3D timing advance"
-                  : meter
-                    ? "3D fuel metering"
-                    : "3D pump drive"
+                run
+                  ? "3D running pump"
+                  : timer
+                    ? "3D timing advance"
+                    : meter
+                      ? "3D fuel metering"
+                      : "3D pump drive"
               }
             />
             {modelState ? (
               <p role="status">{modelState}</p>
+            ) : run ? (
+              <RunningTags run={run} pick={pickRun} />
             ) : timer ? (
               <TimerTags timer={timer} pick={(k) => pickTimer(k)} />
             ) : meter ? (
@@ -863,7 +1021,17 @@ export function PumpDriveStudy({
         </div>
         <div className={s.controls} ref={tray}>
           <div className={s.playback}>
-            {timer ? (
+            {run && frame ? (
+              <RunningWindow
+                run={run}
+                frame={frame}
+                turn={turn}
+                gap={gap}
+                seek={seek}
+                adjust={adjustRun}
+                heat={heat}
+              />
+            ) : timer ? (
               <TimerWindow
                 timer={timer}
                 turn={turn}
@@ -944,7 +1112,7 @@ export function PumpDriveStudy({
               <button
                 className={s.run}
                 disabled={!!modelState}
-                onClick={() => play(!playing)}
+                onClick={togglePlayback}
               >
                 {playing ? (
                   <>
@@ -978,13 +1146,26 @@ export function PumpDriveStudy({
               </button>
             </div>
           </div>
-          {timer && timingBranch ? (
+          {run && frame ? (
+            <RunningInfo
+              run={run}
+              frame={frame}
+              pick={pickRun}
+              branch={timingBranch ?? ""}
+              open={(key) => graph(state, key)}
+              explode={explode}
+            />
+          ) : timer && timingBranch ? (
             <TimerInfo
               timer={timer}
               pick={(k) => pickTimer(k, partView(k))}
               branch={timingBranch}
               open={(key) => graph(state, key)}
               explode={explode}
+              joined={runFit ? () => startRun(false) : undefined}
+              cold={
+                runFit && runFit !== "absent" ? () => startRun(true) : undefined
+              }
               leave={() => switchTimer(false)}
             />
           ) : meter ? (

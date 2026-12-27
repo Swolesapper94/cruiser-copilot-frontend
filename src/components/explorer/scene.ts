@@ -966,6 +966,8 @@ export function scene(
       pumpView() ? (active as PumpId) : null,
       pumpView() ? (focus as PumpId) : null,
     );
+    if (!available(profile, "pump.acsd"))
+      for (const t of pump.tracks) if (t.id === "acsd") t.mesh.visible = false;
     if (pump.root.visible)
       for (const t of pump.tracks) if (t.mesh.visible) shown.push(t.mesh);
     if (solo && route && route.assembly === id) {
@@ -1213,7 +1215,7 @@ export function scene(
     field: HTMLElement,
     route: Route,
     select: Parameters<typeof driveStage>[7],
-    metering: boolean | "timer" = false,
+    metering: boolean | "timer" | "running" = false,
   ) {
     tooltip.hidden = true;
     const before = canvas.nextSibling;

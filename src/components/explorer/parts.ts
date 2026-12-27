@@ -37,7 +37,7 @@ export const parts = {
   pump: [
     "Engine & fuel",
     "Injection pump",
-    "1HD-T rotary distributor pump with 12 selectable component groups",
+    "1HD-T rotary distributor pump with 13 selectable groups including optional ACSD",
     "Hard to start",
     "Did the symptoms appear after fuel system work?",
   ],

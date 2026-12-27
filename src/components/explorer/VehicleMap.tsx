@@ -41,6 +41,7 @@ import {
   useGarageCommands,
 } from "../repair/GarageControls";
 import { namedPart } from "../repair/voice";
+import { canRun, coldFit } from "./runningPump";
 import { hasTimer } from "./advance";
 import { hasBoost, hasGovernor, hasMetering } from "./metering";
 import { driveRoute, type PumpTarget } from "./driveLink";
@@ -496,7 +497,8 @@ export function VehicleMap({
   initial?: Part | null;
   openAssembly?: boolean;
   initialOntology?: boolean;
-  initialDrive?: boolean | "metering" | "governor" | "boost" | "timer";
+  initialDrive?:
+    boolean | "metering" | "governor" | "boost" | "timer" | "running" | "cold";
   initialWorkspace?: boolean;
   initialMeter?: boolean;
   initialMotion?: string;
@@ -625,19 +627,28 @@ export function VehicleMap({
   const [large, enlarge] = useState(!!initialWorkspace);
   const [tray, setTray] = useState<"parts" | "tools" | null>(null);
   const [graphOpen, openGraph] = useState<
-    boolean | "drive" | "metering" | "governor" | "boost" | "timer"
+    | boolean
+    | "drive"
+    | "metering"
+    | "governor"
+    | "boost"
+    | "timer"
+    | "running"
+    | "cold"
   >(
-    initialDrive === "timer"
-      ? "timer"
-      : initialDrive === "boost"
-        ? "boost"
-        : initialDrive === "governor"
-          ? "governor"
-          : initialDrive === "metering"
-            ? "metering"
-            : initialDrive
-              ? "drive"
-              : false,
+    initialDrive === "running" || initialDrive === "cold"
+      ? initialDrive
+      : initialDrive === "timer"
+        ? "timer"
+        : initialDrive === "boost"
+          ? "boost"
+          : initialDrive === "governor"
+            ? "governor"
+            : initialDrive === "metering"
+              ? "metering"
+              : initialDrive
+                ? "drive"
+                : false,
   );
   function exitWorkspace() {
     setTray(null);
@@ -947,6 +958,19 @@ export function VehicleMap({
   const canMeter = canStudyDrive && hasMetering(example);
   const canGovern = canMeter && hasGovernor(example);
   const canBoost = canGovern && hasBoost(example);
+  const joined = canStudyDrive && canRun(example);
+  const canCold =
+    joined && coldFit(example, session?.vehicle.acsdConfiguration) !== "absent";
+  const runMode =
+    graphOpen === "cold" && canCold
+      ? "cold"
+      : graphOpen === "running" && joined
+        ? "running"
+        : null;
+  function openRun(mode: "running" | "cold") {
+    setTray(null);
+    openGraph(mode);
+  }
   const canTimer = canStudyDrive && hasTimer(example);
   function openTimer() {
     setTray(null);
@@ -973,8 +997,9 @@ export function VehicleMap({
     jump("pump", destination(key).id);
     chooseSubset(undefined);
   }
-  const view =
-    graphOpen === "timer" && canTimer
+  const view = runMode
+    ? runMode
+    : graphOpen === "timer" && canTimer
       ? "timer"
       : graphOpen === "boost" && canBoost
         ? "boost"
@@ -1039,6 +1064,14 @@ export function VehicleMap({
   const target = selected ? selected + (active ? "." + active : "") : "";
   const focusKey = picked ? describePanel(picked, profile).target : target;
   useGarageCommands("model", (cmd) => {
+    if (joined && cmd === "show running pump") {
+      openRun("running");
+      return true;
+    }
+    if (canCold && cmd === "show cold start") {
+      openRun("cold");
+      return true;
+    }
     if (canTimer && cmd === "show automatic advance") {
       openTimer();
       return true;
@@ -1325,15 +1358,17 @@ export function VehicleMap({
         <Orbit
           root={focusKey}
           initialDrive={
-            graphOpen === "timer" && canTimer
-              ? "timer"
-              : graphOpen === "boost" && canBoost
-                ? "boost"
-                : graphOpen === "governor" && canGovern
-                  ? "governor"
-                  : graphOpen === "metering" && canMeter
-                    ? "metering"
-                    : graphOpen === "drive" && canStudyDrive
+            runMode
+              ? runMode
+              : graphOpen === "timer" && canTimer
+                ? "timer"
+                : graphOpen === "boost" && canBoost
+                  ? "boost"
+                  : graphOpen === "governor" && canGovern
+                    ? "governor"
+                    : graphOpen === "metering" && canMeter
+                      ? "metering"
+                      : graphOpen === "drive" && canStudyDrive
           }
           explodeDrive={explodeDrive}
           engineRef={engine}
@@ -1922,6 +1957,26 @@ export function VehicleMap({
               {canGovern && (
                 <button className={styles.studyDrive} onClick={openGovernor}>
                   <OrbitIcon size={19} /> Governor &amp; flyweights{" "}
+                  <ChevronRight size={17} />
+                </button>
+              )}
+              {joined && (
+                <button
+                  className={styles.studyDrive}
+                  onClick={() => openRun("running")}
+                >
+                  <OrbitIcon size={19} />
+                  Running pump
+                  <ChevronRight size={17} />
+                </button>
+              )}
+              {canCold && (
+                <button
+                  className={styles.studyDrive}
+                  onClick={() => openRun("cold")}
+                >
+                  <OrbitIcon size={19} />
+                  Cold start advance
                   <ChevronRight size={17} />
                 </button>
               )}

@@ -3376,6 +3376,10 @@
       {
         "relation": "Supplied by",
         "target": "pump.feed"
+      },
+      {
+        "relation": "Cold advance from",
+        "target": "pump.acsd"
       }
     ],
     "pump.governor": [
@@ -3386,6 +3390,10 @@
       {
         "relation": "Driven by",
         "target": "pump.shaft"
+      },
+      {
+        "relation": "Idle-up from",
+        "target": "pump.acsd"
       },
       {
         "relation": "Influenced by",
@@ -3418,6 +3426,16 @@
       {
         "relation": "Fed via",
         "target": "harness.stop"
+      }
+    ],
+    "pump.acsd": [
+      {
+        "relation": "Biases when cold",
+        "target": "pump.timer"
+      },
+      {
+        "relation": "Raises idle through",
+        "target": "pump.governor"
       }
     ],
     "injectors.holder": [
@@ -26865,6 +26883,11 @@
           "id": "solenoid",
           "name": "Fuel cut solenoid",
           "role": "The ignition circuit energises this valve on the head. Switching the circuit off closes the fuel passage. Confirm the voltage variant on the actual pump."
+        },
+        {
+          "id": "acsd",
+          "name": "Cold start device (ACSD)",
+          "role": "Optional automatic cold start device (ACSD). As the thermo-wax plunger extends on warming, the cold-start lever releases advance and the idle-up linkage relaxes. Check timer piston travel and adjusting lever clearance separately against fuel temperature."
         }
       ]
     },

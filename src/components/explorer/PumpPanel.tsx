@@ -145,7 +145,7 @@ export function PumpPanel({
       <div aria-live="polite">
         <h4>
           {active
-            ? "Component " + partNumber(active) + " / 12"
+            ? "Component " + partNumber(active) + " / " + pumpIds.length
             : "Fuel system · 1HD-T"}
         </h4>
         <h2>{active ? pumpParts[active] : "Injection pump"}</h2>

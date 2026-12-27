@@ -1,3 +1,16 @@
+import { gearProfile } from "./pumpGears";
+import {
+  coldAt,
+  waxPivot,
+  idlePivot,
+  rodRest,
+  upperArm,
+  lowerArm,
+  coldArm,
+  stopZ,
+  stopRadius,
+  toe,
+} from "./coldStart";
 import { applyFinish, finishes, hardware, type Finish } from "./surfaces";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -35,7 +48,7 @@ import {
   pistonEnd,
   springSeat,
 } from "./advance";
-import { camFace, roller } from "./pumpDrive";
+import { camFace, roller, stroke } from "./pumpDrive";
 import { outlets, type PumpId } from "./pumpParts";
 
 // RM172E FU-30..32, 41..45 and 49..58. Local +X runs from drive to head.
@@ -309,6 +322,25 @@ export function makePump(detail = true) {
     return (i: number) =>
       i < index.count ? uv.getX(index.getX(i)) : undefined;
   }
+  // Seat the polygonal wire using its real extents. Shift each
+  // cross-section as a unit so changing pitch never scales wire thickness.
+  function seatWire(
+    axis: "x" | "z",
+    start: number,
+    end: number,
+    turns: (i: number) => number | undefined,
+  ) {
+    const wire = batch.at(-1)!;
+    wire.computeBoundingBox();
+    const { min, max } = wire.boundingBox!;
+    const pos = wire.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const t = turns(i)!;
+      const shift = (1 - t) * (start - min[axis]) + t * (end - max[axis]);
+      if (axis === "x") pos.setX(i, pos.getX(i) + shift);
+      else pos.setZ(i, pos.getZ(i) + shift);
+    }
+  }
   function flex(
     axis: "x" | "y" | "z",
     displacement: (i: number, x: number, y: number, z: number) => number,
@@ -327,24 +359,15 @@ export function makePump(detail = true) {
     geo.morphAttributes.position = [delta];
     mesh.updateMorphTargets();
   }
-  function gear(x: number, y: number, r: number, n: number) {
-    rod(steel, x, y, 0, r, 0.19);
-    rod(bright, x + 0.098, y, 0, r * 0.86, 0.022);
-    rod(dark, x + 0.115, y, 0, r * 0.55, 0.023);
-    for (let i = 0; i < n; i++) {
-      const a = (tau * i) / n;
-      block(
-        cast,
-        x,
-        y + r * Math.cos(a),
-        r * Math.sin(a),
-        0.18,
-        0.077,
-        (pi * r) / n,
-        0.008,
-        a,
-      );
-    }
+  function gear(x: number, y: number, driven: boolean) {
+    const { root, outline } = gearProfile(shaftY, driven);
+    const shape = new T.Shape(outline.map(({ y, z }) => new T.Vector2(-z, y)));
+    shape.closePath();
+    bore(shape, 0, 0, driven ? 0.06 : 0.132);
+    facePlate(cast, shape, x - 0.095, 0.19, 0.0002);
+    if (y) batch.at(-1)!.translate(0, y, 0);
+    sleeve(bright, x + 0.098, y, 0, root * 0.86, driven ? 0.06 : 0.132, 0.022);
+    sleeve(dark, x + 0.115, y, 0, root * 0.55, driven ? 0.06 : 0.132, 0.023);
   }
   // At vehicle scale only the outside is visible. Reuse the part builder
   // to keep the six outlet positions and the mounting envelope aligned.
@@ -426,12 +449,12 @@ export function makePump(detail = true) {
         sleeve(steel, 0.85, 0.508 * sign, 0.508 * s, 0.091, 0.05, 0.027);
         rod(dark, 0.844, 0.508 * sign, 0.508 * s, 0.048, 0.006);
       }
-      sleeve(cast, -0.399, -0.839, sign * 0.563, 0.27, 0.173, 0.188, "z");
-      sleeve(bright, -0.399, -0.839, sign * 0.651, 0.243, 0.172, 0.024, "z");
-      sleeve(steel, -0.399, -0.839, sign * 0.617, 0.176, 0.159, 0.067, "z");
+      sleeve(cast, tx, ty, sign * 0.563, 0.27, 0.173, 0.188, "z");
+      sleeve(bright, tx, ty, sign * 0.651, 0.243, 0.172, 0.024, "z");
+      sleeve(steel, tx, ty, sign * 0.617, 0.176, 0.159, 0.067, "z");
     }
     for (const x of [-0.948, 0.707]) block(cast, x, 0.745, 0, 0.14, 0.61, 0.86);
-    sleeve(cast, -0.399, -0.839, 0, 0.245, 0.169, 1.124, "z");
+    sleeve(cast, tx, ty, 0, 0.245, 0.169, 1.124, "z");
     for (const z of [-0.24, 0.24]) {
       rod(steel, -1.17, 0.63, z, 0.156, 0.43, "y");
       rod(brass, -1.17, 0.829, z, 0.131, 0.122, "y", 6);
@@ -489,7 +512,7 @@ export function makePump(detail = true) {
         [0.016, -0.451, 0.503 * sign],
         [0.185, -0.179, 0.624 * sign],
       );
-      for (const x of [-0.636, -0.161]) {
+      for (const x of [tx - 0.237, tx + 0.237]) {
         rod(cast, x, -0.839, sign * 0.542, 0.086, 0.198, "z");
         sleeve(steel, x, -0.839, sign * 0.641, 0.067, 0.031, 0.024, "z");
       }
@@ -531,7 +554,7 @@ export function makePump(detail = true) {
     group("shaft", -1.62);
     rod(steel, -0.775, 0, 0, 0.132, 0.554);
     for (const x of [-0.96, -0.58]) rod(bright, x, 0, 0, 0.159, 0.069);
-    gear(-0.806, 0, 0.386, 23);
+    gear(-0.806, 0, false);
     for (const y of sides)
       block(steel, -0.482, y * 0.124, 0, 0.206, 0.127, 0.19);
     moving("shaft", -1.62, "governorDrive");
@@ -566,11 +589,30 @@ export function makePump(detail = true) {
     for (const z of sides) rod(dark, -0.934, 0, z * 0.377, 0.046, 0.04, "x", 6);
     group("feed", -2.086);
 
-    ring(steel, -0.439, 0.565, 0.314, 0.16);
-    rim(bright, -0.52, 0, 0, 0.498, 0.034);
+    // FU-32, FU-51. The carrier turns with the slide pin. A separate
+    // outboard thrust washer stays in each pocket as its roller spins.
+    const stations = [0, pi / 3, pi, (4 * pi) / 3];
+    const backFace = roller.center - roller.radius;
+    ring(steel, backFace - 0.073, 0.565, 0.314, 0.146);
+    rim(bright, backFace - 0.146, 0, 0, 0.498, 0.022);
+    // Leave radial slots on the working face instead of burying the
+    // rollers in a solid annulus. Each cheek clears the swept cylinder.
+    for (const [i, a] of stations.entries()) {
+      const start = a + pi / 2,
+        stop = (stations[i + 1] ?? tau) + pi / 2;
+      const cheek = new T.Shape();
+      const slot = roller.radius + 0.009;
+      const inner = 0.32,
+        outer = 0.56;
+      const near = Math.asin(slot / inner),
+        far = Math.asin(slot / outer);
+      cheek.absarc(0, 0, outer, start + far, stop - far, false);
+      cheek.absarc(0, 0, inner, stop - near, start + near, true);
+      cheek.closePath();
+      facePlate(steel, cheek, backFace, 0.105, 0.004);
+    }
     group("rollers", -0.61);
-    // Two opposed pairs on 60-degree cam stations, FU-51.
-    for (const a of [0, pi / 3, pi, (4 * pi) / 3]) {
+    for (const a of stations) {
       const y = Math.cos(a),
         z = Math.sin(a);
       add(
@@ -586,29 +628,38 @@ export function makePump(detail = true) {
         z * roller.station,
       );
       add(
-        new T.BoxGeometry(0.024, 0.155, 0.001).rotateX(a),
+        new T.BoxGeometry(0.017, 0.155, 0.001).rotateX(a),
         steel,
-        -0.315,
-        y * 0.427 - z * 0.104,
-        z * 0.427 + y * 0.104,
+        roller.center,
+        y * roller.station - z * roller.radius,
+        z * roller.station + y * roller.radius,
       );
       moving("rollers", -0.61, "roller");
       tracks.at(-1)!.mesh.userData.azimuth = a;
-      for (const d of [0.298, 0.558])
-        add(
-          new T.CylinderGeometry(0.102, 0.102, 0.021, 32).rotateX(a),
-          bronze,
-          -0.315,
-          y * d,
-          z * d,
-        );
+      const end = roller.station + roller.length / 2;
+      const d = end + 0.009;
+      add(
+        new T.CylinderGeometry(0.087, 0.087, 0.018, 48).rotateX(a),
+        bronze,
+        roller.center,
+        y * d,
+        z * d,
+      );
+      add(
+        new T.CylinderGeometry(0.04, 0.04, 0.012, 32).rotateX(a),
+        bright,
+        roller.center,
+        y * (end + 0.024),
+        z * (end + 0.024),
+      );
+      moving("rollers", -0.61, "rollerWasher");
+      tracks.at(-1)!.mesh.userData.azimuth = a;
     }
-    group("rollers", -0.61);
     // FU-43, 51–52. The radial slide pin belongs to the ring.
     rod(brass, tx, -0.712, 0, 0.041, 0.382, "y");
     sleeve(steel, tx, -0.56, 0, 0.069, 0.042, 0.094, "y");
-    rod(bright, tx, -0.536, 0, 0.018, 0.19);
-    rim(bronze, tx - 0.087, -0.536, 0, 0.029, 0.008);
+    rod(bright, tx, -0.536, 0, 0.018, 0.136);
+    rim(bronze, tx - 0.068, -0.536, 0, 0.029, 0.008);
     moving("rollers", -0.61, "slidePin");
 
     ring(steel, -0.108, 0.552, 0.125, 0.128, true);
@@ -673,9 +724,19 @@ export function makePump(detail = true) {
     for (const z of sides) rod(steel, 0.199, 0, 0.356 * z, 0.145, 0.056);
     moving("plunger", 1.3, "seat");
     for (const z of sides) {
-      spring(steel, 0.4955, 0, 0.356 * z, 0.112, 0.537, 0.025);
+      const along = spring(
+        steel,
+        0.4955,
+        0,
+        0.356 * z,
+        0.112,
+        0.537 - 2 * 0.025,
+        0.025,
+      );
+      seatWire("x", 0.227, 0.764, along);
+      moving("plunger", 1.3, "springs");
+      flex("x", (i) => stroke * (1 - along(i)!));
     }
-    moving("plunger", 1.3, "springs");
 
     // Raised at the cut-off valve, with the four corner bolt seats and the
     // six delivery sockets machined into the front face (RM172E FU-41).
@@ -771,6 +832,77 @@ export function makePump(detail = true) {
     }
     group("delivery", 4.48);
 
+    // Optional ACSD. FU-31, FU-68–69. Cut away the casting around the
+    // two shafts in the study. Keep all hardware on the same exploded ID.
+    function cold(drive: string, z: number) {
+      if (drive === "idleLever" || drive === "coldLever") {
+        const { x, y } = drive === "idleLever" ? idlePivot : waxPivot;
+        const a =
+          drive === "idleLever" ? coldAt(1).idleAngle : coldAt(1).leverAngle;
+        for (const geo of batch)
+          geo.translate(-x, -y, 0).rotateZ(a).translate(x, y, 0);
+      }
+      group("acsd", 0.15, 0.06, z);
+      tracks.at(-1)!.mesh.userData.drive = drive;
+    }
+    const cx = waxPivot.x,
+      cy = waxPivot.y,
+      ix = idlePivot.x,
+      iy = idlePivot.y;
+    const rodY = cy + coldArm,
+      rodZ = 1.014;
+    // Sealed mounting flange, coolant housing and two connections.
+    sleeve(cast, cx, cy, 0.731, 0.193, 0.074, 0.134, "z");
+    rim(seal, cx, cy, 0.66, 0.14, 0.013, "z");
+    for (const s of sides) {
+      block(cast, cx + s * 0.16, cy, 0.723, 0.168, 0.127, 0.086, 0.036);
+      rod(bright, cx + s * 0.209, cy, 0.79, 0.051, 0.065, "z", 6);
+      rod(dark, cx + s * 0.209, cy, 0.823, 0.027, 0.005, "z", 6);
+    }
+    block(cast, -0.247, cy + 0.071, 0.739, 0.368, 0.078, 0.109, 0.022);
+    block(cast, -0.145, 0.257, 0.857, 0.151, 0.18, 0.294, 0.036);
+    sleeve(steel, -0.182, rodY, rodZ, 0.126, 0.05, 0.239);
+    sleeve(bronze, -0.3, rodY, rodZ, 0.098, 0.041, 0.107);
+    rim(bright, -0.339, rodY, rodZ, 0.088, 0.009);
+    rod(cast, 0.085, rodY, rodZ, 0.151, 0.32);
+    for (const x of [-0.056, 0.221]) rim(bright, x, rodY, rodZ, 0.152, 0.011);
+    for (const s of sides) {
+      sleeve(brass, 0.354, rodY + s * 0.072, rodZ, 0.048, 0.031, 0.227);
+      rim(bright, 0.435, rodY + s * 0.072, rodZ, 0.046, 0.007);
+    }
+    cold("waxBody", 1.43);
+    rod(bright, rodRest + 0.109, rodY, rodZ, 0.036, 0.218);
+    rod(brass, rodRest + 0.012, rodY, rodZ, 0.057, 0.024);
+    cold("waxRod", 1.66);
+    rod(steel, cx, cy, 0.867, 0.064, 0.286, "z");
+    rod(bright, cx, cy, 1.02, 0.085, 0.055, "z", 6);
+    rod(dark, cx, cy, 1.051, 0.044, 0.016, "z");
+    block(steel, cx, cy + coldArm / 2, 0.933, 0.081, coldArm, 0.051, 0.017);
+    rod(bronze, cx, cy + coldArm, 0.94, toe, 0.219, "z");
+    rod(bright, cx, cy + coldArm, 1.053, 0.027, 0.015, "z", 6);
+    cold("coldLever", 1.92);
+    block(cast, ix, iy, 0.64, 0.32, 0.182, 0.128, 0.031);
+    for (const s of sides)
+      rod(steel, ix + s * 0.113, iy, 0.708, 0.034, 0.061, "z", 6);
+    rod(brass, ix, iy, 0.779, 0.057, 0.188, "z");
+    cold("idleBracket", 1.34);
+    sleeve(steel, ix, iy, 0.804, 0.082, 0.058, 0.09, "z");
+    block(
+      steel,
+      ix,
+      iy + (upperArm - lowerArm) / 2,
+      0.804,
+      0.065,
+      upperArm + lowerArm,
+      0.048,
+      0.012,
+    );
+    rod(bright, ix, iy, 0.875, 0.046, 0.032, "z", 6);
+    rod(bronze, ix, iy - lowerArm, 0.84, toe, 0.112, "z");
+    rod(bright, ix, iy + upperArm, 0.682, 0.032, 0.304, "z");
+    rod(bronze, ix, iy + upperArm, stopZ, stopRadius, 0.064, "z");
+    rod(steel, ix, iy + upperArm, 0.846, 0.044, 0.041, "z", 6);
+    cold("idleLever", 2.23);
     // FU-32, FU-51, FU-52. RH pressure cover and LH spring adjuster
     // are distinct. Retain the shared exploded pump.timer identity.
     function timer(drive: string, dz = 0) {
@@ -811,19 +943,7 @@ export function makePump(detail = true) {
       "z",
       6,
     );
-    // Seat the polygonal wire using its actual extents. The last triangle
-    // is not the last cross section. Correct pitch without scaling wire.
-    const timerCoil = batch[0];
-    timerCoil.computeBoundingBox();
-    const { min, max } = timerCoil.boundingBox!;
-    const pos = timerCoil.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const t = turns(i)!;
-      pos.setZ(
-        i,
-        pos.getZ(i) + (1 - t) * (pistonEnd - min.z) + t * (springSeat - max.z),
-      );
-    }
+    seatWire("z", pistonEnd, springSeat, turns);
     timer("timerSpring", 0.25);
     flex("z", (i) => maxTravel * (1 - turns(i)!));
     for (const z of sides) {
@@ -859,7 +979,7 @@ export function makePump(detail = true) {
     for (const sign of sides)
       rod(steel, ballX, 0.447, 0.218 * sign, 0.067, 0.04, "z", 6);
     gov("linkPivot");
-    gear(-0.806, shaftY, 0.312, 18);
+    gear(-0.806, shaftY, true);
     sleeve(dark, -0.631, shaftY, 0, 0.301, 0.057, 0.119);
     rim(bright, -0.578, shaftY, 0, 0.294, 0.012);
     for (let i = 0; i < 4; i++) {
@@ -1286,8 +1406,8 @@ export function makePump(detail = true) {
         .setXYZ(4, 0.09 - 1.62 * t, 1.29 + 1.34 * t, 0)
         .setXYZ(5, 0.09 - 1.62 * t, 2.08 + 2.59 * t, 0);
       axis
-        .setXYZ(6, -0.4 - 0.61 * t, -0.67, 0)
-        .setXYZ(7, -0.4 - 0.61 * t, -0.839 - 0.57 * t, 1.31 * t);
+        .setXYZ(6, tx - 0.61 * t, -0.67, 0)
+        .setXYZ(7, tx - 0.61 * t, -0.839 - 0.57 * t, 1.31 * t);
       axis.needsUpdate = true;
       lines.computeLineDistances();
     }

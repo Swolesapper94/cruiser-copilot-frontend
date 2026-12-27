@@ -56,6 +56,7 @@ import {
   useGarageCommands,
 } from "../repair/GarageControls";
 import { spokenIndex } from "../repair/voice";
+import { canRun, runFocus, coldIds, coldFit, runStart } from "./runningPump";
 import { startTimer, timerFocus, timerBranch, hasTimer } from "./advance";
 import {
   boostStart,
@@ -83,7 +84,8 @@ type Props = {
   renderMark?: (target: string) => ReactNode;
   study?: () => void;
   initialOpen?: boolean;
-  initialDrive?: boolean | "metering" | "governor" | "boost" | "timer";
+  initialDrive?:
+    boolean | "metering" | "governor" | "boost" | "timer" | "running" | "cold";
   explodeDrive?: (key: PumpTarget) => void;
   onTiming?: (chapter: number) => void;
   compact?: boolean;
@@ -287,6 +289,17 @@ export function Orbit({
   const canMeter = !!drive && hasMetering(profile);
   const canGovern = !!drive && hasGovernor(profile);
   const canTimer = !!drive && hasTimer(profile);
+  const fit = coldFit(profile, session?.vehicle.acsdConfiguration);
+  const joined = canTimer && canRun(profile);
+  const runLink =
+    joined &&
+    Object.hasOwn(runFocus, id) &&
+    (!coldIds.includes(id) || fit !== "absent");
+  const coldLink =
+    runLink &&
+    fit !== "absent" &&
+    (coldIds.includes(id) ||
+      ["pump", "pump.timer", "pump.governor"].includes(id));
   const timerLink = canTimer && Object.hasOwn(timerFocus, id);
   const canBoost = !!drive && hasBoost(profile);
   const boostLink = canBoost && Object.hasOwn(boostFocus, id);
@@ -450,6 +463,14 @@ export function Orbit({
   useGarageCommands(
     "graph",
     (cmd) => {
+      if (runLink && cmd === "show running pump") {
+        showDrive("running");
+        return true;
+      }
+      if (coldLink && cmd === "show cold start") {
+        showDrive("cold");
+        return true;
+      }
       if (timerLink && cmd === "show automatic advance") {
         showDrive("timer");
         return true;
@@ -539,6 +560,7 @@ export function Orbit({
     >
       {activeDrive ? (
         <PumpDriveStudy
+          runFit={joined ? fit : undefined}
           timingBranch={canTimer ? timerBranch(profile) : undefined}
           branch={canBoost ? boostBranch(profile) : undefined}
           engineRef={engineRef}
@@ -551,6 +573,10 @@ export function Orbit({
             context: "pair",
             rate: 1,
             ...saved,
+            run:
+              joined && (studying === "running" || studying === "cold")
+                ? runStart(id, fit, studying === "cold", saved?.run)
+                : undefined,
             timer:
               studying === "timer" && canTimer
                 ? startTimer(id, saved?.timer)
@@ -627,6 +653,22 @@ export function Orbit({
               <b>{(edge.joint?.verb ?? edge.verb).toLowerCase()}</b>{" "}
               {label(edge.joint?.to ?? (edge.reverse ? from : id))}
             </span>
+          </button>
+        )}
+        {runLink && (
+          <button className={s.driveLink} onClick={() => showDrive("running")}>
+            <Rotate3D size={18} />
+            <span>Run injection pump</span>
+            <span>Timing → Delivery</span>
+            <ChevronRight size={17} />
+          </button>
+        )}
+        {coldLink && (
+          <button className={s.driveLink} onClick={() => showDrive("cold")}>
+            <Rotate3D size={18} />
+            <span>Animate cold start</span>
+            <span>Thermo-wax → Timer</span>
+            <ChevronRight size={17} />
           </button>
         )}
         {timerLink && (
