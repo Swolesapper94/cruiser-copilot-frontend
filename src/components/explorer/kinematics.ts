@@ -1,3 +1,4 @@
+import { vaneRadius } from "./pumpParts";
 import {
   crankAngle,
   camAngle,
@@ -110,8 +111,6 @@ function smooth(a: number, b: number, t: number) {
   const x = Math.max(0, Math.min(1, (t - a) / (b - a)));
   return x * x * (3 - 2 * x);
 }
-const radius = (a: number) =>
-  Math.sqrt(0.414 ** 2 - (0.039 * Math.sin(a)) ** 2) + 0.039 * Math.cos(a);
 
 // The ratios here match the teeth on the illustrative meshes. They are not
 // transmission specifications and must never enter the vehicle's fitment data.
@@ -358,7 +357,7 @@ export function mechanism(route: Route, meshes: Mesh[]) {
           if (drive === "blade") {
             spin(a);
             const b = userData.azimuth + a,
-              d = radius(b) - radius(userData.azimuth);
+              d = vaneRadius(b) - vaneRadius(userData.azimuth);
             p.y += d * Math.cos(b);
             p.z += d * Math.sin(b);
           }

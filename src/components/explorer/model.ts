@@ -1072,13 +1072,56 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     for (const dx of [0.132, 0.145, 0.157])
       ring(bright, fx + sign * dx, 1.106, fz, 0.016, 0.002);
   }
-  mark("support", -0.074, 0.16, -0.205);
-  box(metal, fx, 1.111, fz - 0.121, 0.216, 0.098, 0.017, 0.006);
+  // The support has two upward studs and a separate three-bolt mounting face.
   for (const sign of sides) {
-    const x = fx + 0.077 * sign;
-    box(metal, x, 1.111, fz - 0.087, 0.019, 0.075, 0.066, 0.004);
-    sleeve(dark, x, 1.113, fz - 0.145, 0.017, 0.007, 0.022, "z", 6);
-    cyl(bright, x, 1.113, fz - 0.134, 0.007, 0.045, "z", 16);
+    const x = fx + sign * 0.077;
+    box(metal, x, 1.105, fz - 0.103, 0.048, 0.028, 0.06, 0.008);
+    sleeve(metal, x, 1.106, fz - 0.132, 0.025, 0.009, 0.03, "y");
+  }
+  mark("support", -0.074, 0.16, -0.205);
+  box(metal, fx, 1.006, fz - 0.16, 0.202, 0.165, 0.012, 0.006);
+  box(metal, fx, 1.084, fz - 0.131, 0.202, 0.014, 0.068, 0.005);
+  for (const sign of sides) {
+    const x = fx + sign * 0.077;
+    box(metal, fx + sign * 0.097, 1.007, fz - 0.146, 0.009, 0.16, 0.033, 0.004);
+    cyl(bright, x, 1.112, fz - 0.132, 0.008, 0.067, "y", 20);
+    for (let i = 0; i < 6; i++)
+      ring(dark, x, 1.121 + i * 0.004, fz - 0.132, 0.008, 0.001, "y");
+  }
+  mark("headNuts", 0, 0.305, -0.085);
+  for (const sign of sides) {
+    sleeve(
+      bright,
+      fx + sign * 0.077,
+      1.131,
+      fz - 0.132,
+      0.017,
+      0.008,
+      0.016,
+      "y",
+      6,
+    );
+    sleeve(
+      dark,
+      fx + sign * 0.077,
+      1.122,
+      fz - 0.132,
+      0.018,
+      0.008,
+      0.003,
+      "y",
+    );
+  }
+  mark("supportBolts", -0.074, 0.16, -0.34);
+  for (const [x, y] of [
+    [-0.065, 1.05],
+    [0.065, 1.05],
+    [0, 0.95],
+  ]) {
+    cyl(bright, fx + x, y, fz - 0.173, 0.014, 0.014, "z", 6);
+    cyl(dark, fx + x, y, fz - 0.151, 0.007, 0.039, "z", 18);
+    for (let i = 0; i < 5; i++)
+      ring(bright, fx + x, y, fz - 0.135 - i * 0.004, 0.007, 0.0008, "z");
   }
   mark("primer", 0, 0.284);
   sleeve(metal, fx, 1.141, fz, 0.064, 0.019, 0.025, "y");
@@ -1119,14 +1162,37 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   sleeve(metal, fx, 0.744, fz, 0.012, 0.007, 0.025, "y");
   for (const y of [0.739, 0.746]) ring(dark, fx, y, fz, 0.012, 0.002, "y");
   // The electrical pair is shown beside the filter in the isolated view.
-  mark("heater", -0.202, 0.12);
-  sleeve(brass, fx - 0.105, 1.101, fz + 0.04, 0.034, 0.014, 0.099, "x", 6);
-  for (let j = 0; j < 5; j++)
-    ring(metal, fx - 0.11 + 0.011 * j, 1.101, fz + 0.04, 0.029, 0.004);
-  mark("vacuum", -0.365, 0.12);
-  cyl(dark, fx - 0.19, 1.101, fz + 0.04, 0.052, 0.067, "x");
-  cyl(brass, fx - 0.249, 1.101, fz + 0.04, 0.014, 0.052, "x");
-  cyl(bright, fx - 0.194, 1.155, fz + 0.04, 0.015, 0.04);
+  // Heated-head inset. The vacuum switch and heater are two parts of
+  // the same service unit. No relay or fuse location is inferred here.
+  const hz = fz + 0.099;
+  mark("heater", 0, 0.184, 0.155);
+  box(metal, fx, 1.117, hz, 0.145, 0.024, 0.077, 0.009);
+  sleeve(brass, fx, 1.138, hz, 0.039, 0.018, 0.018, "y");
+  ring(dark, fx, 1.129, hz, 0.036, 0.003, "y");
+  mark("heaterScrews", 0, 0.254, 0.159);
+  for (const sign of sides) {
+    const x = fx + sign * 0.058;
+    cyl(bright, x, 1.136, hz, 0.012, 0.014, "y", 14);
+    cyl(dark, x, 1.114, hz, 0.006, 0.034);
+    for (const t of [0, 1])
+      box(dark, x, 1.143, hz, t ? 0.003 : 0.016, 0.002, t ? 0.016 : 0.003);
+  }
+  mark("vacuum", 0, 0.292, 0.2);
+  cyl(dark, fx, 1.158, hz, 0.031, 0.031);
+  cyl(trim, fx, 1.177, hz, 0.023, 0.012);
+  pipe(
+    rubber,
+    0.005,
+    [fx + 0.02, 1.169, hz],
+    [fx + 0.064, 1.168, hz + 0.026],
+    [fx + 0.093, 1.12, hz + 0.026],
+    [fx + 0.124, 1.065, hz + 0.028],
+  );
+  box(trim, fx + 0.124, 1.054, hz + 0.028, 0.025, 0.034, 0.021, 0.004);
+  mark("heaterClip", 0.118, 0.18, 0.2);
+  box(bright, fx + 0.087, 1.121, hz + 0.016, 0.042, 0.009, 0.012, 0.003);
+  ring(bright, fx + 0.093, 1.121, hz + 0.026, 0.009, 0.002, "y");
+  cyl(dark, fx + 0.068, 1.121, hz + 0.01, 0.007, 0.023, "z");
   mark("relay", 0.18, 0.15, 0, "detail");
   box(trim, fx + 0.216, 1.109, fz, 0.093, 0.091, 0.094, 0.009);
   box(dark, fx + 0.216, 1.07, fz, 0.098, 0.018, 0.098, 0.004);
@@ -1233,20 +1299,18 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   mark("pickup", 0, 0.341);
   cyl(metal, 1.915, 0.692, 0, 0.099, 0.029);
   for (const s of sides) pipe(brass, 0.013, ...fuelRuns.pickup(s));
-  for (let i = 0; i < 6; i++)
-    cyl(
-      dark,
-      1.915 + 0.087 * Math.sin(alpha(i, 6)),
-      0.714,
-      0.087 * Math.cos(alpha(i, 6)),
-      0.009,
-      0.013,
-      "y",
-      6,
-    );
   for (const s of sides)
     for (const x of [1.799, 1.817])
       ring(bright, x, 0.754, s * 0.035, 0.013, 0.0025);
+  mark("pickupSeal", 0, 0.165);
+  sleeve(rubber, 1.915, 0.675, 0, 0.098, 0.061, 0.006, "y");
+  mark("pickupScrews", 0, 0.525);
+  for (let i = 0; i < 8; i++) {
+    const x = 1.915 + 0.085 * Math.sin(alpha(i, 8)),
+      z = 0.085 * Math.cos(alpha(i, 8));
+    cyl(bright, x, 0.714, z, 0.011, 0.015, "y", 6);
+    cyl(dark, x, 0.689, z, 0.006, 0.04, "y", 20);
+  }
   mark("screen", -0.37, 0.117, 0.257);
   box(brass, 1.885, 0.448, 0.035, 0.177, 0.038, 0.076, 0.015);
   for (let i = -4; i < 5; i++)
@@ -1371,8 +1435,33 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   const supply = 0x377d72,
     spill = 0xb5703a;
   mark("main", 0, -0.09, 0.198);
-  const mainRun = pipe(supply, 0.019, ...fuelRuns.mainRun);
-  for (const t of [0.013, 0.362, 0.706, 0.988]) crimp(mainRun, t, 0.02);
+  // Sample the same centreline as the flow trace. Endpoints are shared
+  // across rigid and flexible sections even when the curve is edited.
+  function section(
+    path: T.CatmullRomCurve3,
+    start: number,
+    end: number,
+    c: number,
+    r: number,
+  ) {
+    return pipe(
+      c,
+      r,
+      ...Array.from(
+        { length: 17 },
+        (_, i) =>
+          path.getPointAt(start + ((end - start) * i) / 16).toArray() as V,
+      ),
+    );
+  }
+  const mainRun = new T.CatmullRomCurve3(
+    fuelRuns.mainRun.map((p) => new T.Vector3(...p)),
+  );
+  section(mainRun, 0.14, 1, supply, 0.019);
+  mark("feedCoupler", 0.158, 0.058, 0.26);
+  section(mainRun, 0, 0.14, rubber, 0.023);
+  mark("clips", 0, 0.386, 0.198);
+  for (const t of [0.007, 0.133]) crimp(mainRun, t, 0.023);
   mark("inlet", 0.108, 0.198, 0.198);
   pipe(trim, 0.022, ...fuelRuns.inletRun);
   sleeve(metal, fx + 0.164, 1.106, fz, 0.025, 0.019, 0.038, "x", 28);
@@ -1398,9 +1487,17 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     ["overflow", -1.439, 1.004, 0.39],
     ["union", -1.57, 1.023, 0.448],
   ] as const) {
-    if (id === "union") mark(id, -0.38, 0.26, 0.198);
-    for (const dy of [-0.026, 0.026])
+    for (const dy of [-0.026, 0.026]) {
+      mark(
+        id === "union" ? "inletSeals" : "overflowSeals",
+        -0.38,
+        (id === "union" ? 0.26 : -0.128) + Math.sign(dy) * 0.071,
+        id === "union" ? 0.198 : -0.175,
+      );
       sleeve(copper, x, y + dy, z, 0.042, 0.022, 0.007, "y", 36);
+    }
+    if (id === "union") mark("union", -0.38, 0.26, 0.198);
+    else mark("overflow", -0.379, -0.128, -0.175);
     sleeve(dark, x, y - 0.049, z, 0.022, 0.01, 0.043, "y", 32);
     for (let k = 0; k < 6; k++)
       ring(bright, x, y - 0.066 + k * 0.006, z, 0.022, 0.002, "y");
@@ -1415,16 +1512,28 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     [-0.6, 0.787, 0.282],
   );
   mark("return", 0, -0.356, -0.192);
-  const returnRun = pipe(
-    spill,
-    0.018,
-    [-0.6, 0.787, 0.282],
-    [-0.388, 0.632, 0.329],
-    [0.587, 0.568, 0.369],
-    [1.452, 0.576, 0.202],
-    [1.794, 0.754, -0.035],
-  );
-  for (const t of [0.013, 0.318, 0.584, 0.988]) crimp(returnRun, t, 0.019);
+  const returnRun = new T.CatmullRomCurve3([
+    new T.Vector3(-0.6, 0.787, 0.282),
+    new T.Vector3(-0.388, 0.632, 0.329),
+    new T.Vector3(0.587, 0.568, 0.369),
+    new T.Vector3(1.452, 0.576, 0.202),
+    new T.Vector3(1.794, 0.754, -0.035),
+  ]);
+  section(returnRun, 0.115, 0.86, spill, 0.018);
+  mark("frontReturn", -0.162, -0.231, -0.264);
+  section(returnRun, 0, 0.115, rubber, 0.021);
+  mark("returnCoupler", 0.196, -0.225, -0.24);
+  section(returnRun, 0.86, 1, rubber, 0.021);
+  mark("returnClips", 0, -0.486, -0.33);
+  for (const t of [0.009, 0.106, 0.87, 0.992]) crimp(returnRun, t, 0.021);
+  mark("saddles", 0, 0.08, -0.053);
+  for (const path of [mainRun, returnRun])
+    for (const t of [0.27, 0.55, 0.76]) {
+      const at = path.getPointAt(t);
+      crimp(path, t, 0.021);
+      box(dark, at.x, at.y + 0.026, at.z, 0.033, 0.012, 0.078, 0.004);
+      cyl(bright, at.x, at.y + 0.037, at.z + 0.026, 0.01, 0.012, "y", 6);
+    }
   finish("lines", 0.17, -0.659, 1.06);
   // Six indicative steel runs to the side inlets. Do not assign pump
   // letters to cylinders. FU-16 shows a separate axial leak-off manifold.
@@ -1504,15 +1613,24 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
       );
   }
   mark("tail", 0.397, -0.326, -0.16);
-  pipe(
+  const shortReturn = pipe(
     rubber,
     0.016,
     [-0.924, 1.278, -0.214],
+    [-0.845, 1.272, -0.201],
+    [-0.776, 1.21, -0.145],
+  );
+  mark("tailClips", 0.397, -0.186, -0.28);
+  for (const t of [0.085, 0.91]) crimp(shortReturn, t, 0.017);
+  mark("returnPipe", 0.397, -0.434, -0.12);
+  const engineReturn = pipe(
+    metal,
+    0.013,
     [-0.776, 1.21, -0.145],
     [-0.624, 1.047, 0.16],
     [-0.6, 0.787, 0.282],
   );
-  sleeve(metal, -0.92, 1.278, -0.214, 0.019, 0.013, 0.025, "x", 24);
+  for (const t of [0.019, 0.981]) crimp(engineReturn, t, 0.014);
   finish("pipes", 0.36, 1.024, 0.468);
 
   // Common-shaft turbo. Scrolls are stylised, with the two fluids routed separately.

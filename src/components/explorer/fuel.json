@@ -765,6 +765,8 @@
       "tank.subPlug"
     ],
     "heater:0": [
+      "filter.heaterClip",
+      "filter.heaterScrews",
       "filter.heater",
       "filter.vacuum",
       "filter.relay",
@@ -9033,7 +9035,9 @@
         "tank.seal",
         "tank.flange",
         "tank.sender",
-        "tank.shell"
+        "tank.shell",
+        "tank.pickupSeal",
+        "tank.pickupScrews"
       ],
       "observations": [
         "leak",
@@ -9046,7 +9050,7 @@
         "shell",
         "fill"
       ],
-      "supports": "The first wet point is a recently disturbed plug or sender flange.",
+      "supports": "The first wet point is a recently disturbed plug, sender or pickup flange.",
       "alternative": "A leak above the plug can collect at the lowest point.",
       "pumpModes": []
     },
@@ -9244,8 +9248,11 @@
         "lines.inlet",
         "lines.main",
         "lines.clips",
+        "lines.saddles",
         "lines.clean",
         "lines.union",
+        "lines.feedCoupler",
+        "lines.inletSeals",
         "filter.gasket",
         "filter.head",
         "filter.primer",
@@ -9307,7 +9314,9 @@
         "filter.can",
         "filter.gasket",
         "filter.head",
-        "filter.support"
+        "filter.support",
+        "filter.headNuts",
+        "filter.supportBolts"
       ],
       "observations": [
         "leak",
@@ -9420,7 +9429,9 @@
       "name": "Heater element out of range",
       "parts": [
         "filter.heater",
-        "filter.vacuum"
+        "filter.vacuum",
+        "filter.heaterClip",
+        "filter.heaterScrews"
       ],
       "observations": [
         "cold",
@@ -9516,7 +9527,13 @@
         "lines.bypass",
         "lines.return",
         "lines.overflow",
+        "lines.overflowSeals",
+        "lines.returnCoupler",
+        "lines.frontReturn",
+        "lines.returnClips",
         "pipes.tail",
+        "pipes.tailClips",
+        "pipes.returnPipe",
         "tank.pickup",
         "pump.body"
       ],

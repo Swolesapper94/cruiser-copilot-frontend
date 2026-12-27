@@ -1,3 +1,4 @@
+import { PumpSection } from "./PumpSection";
 import { createPortal } from "react-dom";
 import { type Profile } from "./fuelBook";
 import { PumpAtlas } from "./PumpAtlas";
@@ -149,6 +150,12 @@ export function PumpPanel({
             : "Fuel system · 1HD-T"}
         </h4>
         <h2>{active ? pumpParts[active] : "Injection pump"}</h2>
+        <PumpSection
+          key={active ?? "all"}
+          initial={active ?? "feed"}
+          follow={pick}
+          withoutCold={profile.acsd === "1"}
+        />
         {!active && (
           <p>
             One rotating plunger supplies six delivery valves. Select a

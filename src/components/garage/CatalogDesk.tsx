@@ -1,4 +1,12 @@
 "use client";
+import { FuelWork, SiteReview } from "./FuelWork";
+import {
+  reviewedSite,
+  filterView,
+  tubesView,
+  pumpView,
+  controlView,
+} from "./fuelSites";
 import { useMemo, useRef, useState, useEffect } from "react";
 import { BookOpen, Box, Undo2, ZoomIn, ZoomOut, X, Layers } from "lucide-react";
 import { destination } from "../explorer/graph";
@@ -36,7 +44,7 @@ type Props = {
   profile?: Profile;
   follow?: (target: string) => void;
 };
-type Panel = "Drawing" | "Build" | "Holder job" | "Inspection";
+type Panel = "Drawing" | "Build" | "Fuel review" | "Holder job" | "Inspection";
 type Pick = { id: string; code: string; box: number };
 const initial = { id: nozzleSheet, code: "23600", box: 1 };
 
@@ -187,6 +195,10 @@ function Review({
     [side, hand] = useState<"Left" | "Right">("Right");
   const [current, pick] = useState<Pick>(initial);
   const [back, remember] = useState<Pick>();
+  const [trial, compare] = useState<Profile>({});
+  const [modified, toggle] = useState(false);
+  const comparisonProfile = { ...profile, ...trial };
+  const [job, chooseJob] = useState("Filter service");
   const [term, search] = useState("");
   const [all, scope] = useState(false),
     [archive, include] = useState(false);
@@ -195,6 +207,7 @@ function Review({
     build = baseline(pack, truck, profile);
   const d = sheets.find((x) => x.id === current.id)!;
   const c = d.rows.find((r) => r.code === current.code);
+  const fuelSite = reviewedSite(d, current.code, current.box);
   const nozzle = d.id === nozzleSheet,
     mount = d.id === mountSheet && c?.code === "52204B";
   const site = nozzle ? holderSite(n) : mount ? "mounts.two" + side : "";
@@ -254,7 +267,11 @@ function Review({
   }
   function link(t: string) {
     const label = destination(t).name;
-    if (!linkedEquipment(profile, t))
+    if (
+      !linkedEquipment(profile, t) ||
+      ((panel === "Fuel review" || (panel === "Drawing" && fuelSite)) &&
+        !linkedEquipment(comparisonProfile, t))
+    )
       return <small key={t}>{label} · equipment conflict</small>;
     return follow ? (
       <button
@@ -299,6 +316,18 @@ function Review({
   );
   const jumpButtons = (
     <div className={s.bar}>
+      <button onClick={() => go({ id: filterView, code: "23303", box: 0 })}>
+        2302 · Filter
+      </button>
+      <button onClick={() => go({ id: tubesView, code: "77277A", box: 0 })}>
+        7751 · Return
+      </button>
+      <button onClick={() => go({ id: pumpView, code: "22104", box: 0 })}>
+        2203 · Pump
+      </button>
+      <button onClick={() => go({ id: controlView, code: "22542", box: 0 })}>
+        Boost
+      </button>
       <button onClick={() => go(initial)}>2201 · Injectors</button>
       <button
         onClick={() => {
@@ -319,13 +348,19 @@ function Review({
   return (
     <>
       <div className={s.nav}>
-        {(["Build", "Drawing", "Holder job", "Inspection"] as const).map(
-          (p) => (
-            <button key={p} aria-pressed={panel === p} onClick={() => page(p)}>
-              {p}
-            </button>
-          ),
-        )}
+        {(
+          [
+            "Build",
+            "Drawing",
+            "Holder job",
+            "Fuel review",
+            "Inspection",
+          ] as const
+        ).map((p) => (
+          <button key={p} aria-pressed={panel === p} onClick={() => page(p)}>
+            {p}
+          </button>
+        ))}
       </div>
       <div className={s.view} ref={view}>
         {panel === "Build" && (
@@ -607,7 +642,8 @@ function Review({
                             >
                               {r.code} ·{" "}
                               {r.boxes.length ? "box " + (i + 1) : "no box"} ·{" "}
-                              {injectorSite(d.id, r.labelKey, i, n)?.title ??
+                              {reviewedSite(d, r.code, i)?.title ??
+                                injectorSite(d.id, r.labelKey, i, n)?.title ??
                                 r.kind}
                             </option>
                           ),
@@ -642,10 +678,13 @@ function Review({
                 <section className={s.card} key={c.code + current.box}>
                   <h3>
                     {c.code} ·{" "}
-                    {holder?.title ?? (mount ? "Lower cushion" : c.kind)}
+                    {fuelSite?.title ??
+                      holder?.title ??
+                      (mount ? "Lower cushion" : c.kind)}
                   </h3>
                   <small>
-                    Mapping · {holder?.classification ?? c.status}
+                    Automatic mapping · {c.status}
+                    {holder ? " · " + holder.classification : ""}
                     {c.prior ? " · prior " + c.prior : ""}
                     {c.contextFamily ? " · family " + c.contextFamily : ""}
                   </small>
@@ -653,6 +692,33 @@ function Review({
                     <p className={s.warn}>
                       Overlay withheld. Original geometry needs review.
                     </p>
+                  )}
+                  {fuelSite && (
+                    <SiteReview
+                      sheets={sheets}
+                      current={current}
+                      d={d}
+                      profile={comparisonProfile}
+                      modified={modified}
+                      temporary={modified || Object.keys(trial).length > 0}
+                      truck={truck}
+                      conflict={build.mismatch || build.filter}
+                      month={v.production_month}
+                      go={go}
+                      open={() => {
+                        chooseJob(
+                          d.id.startsWith("22")
+                            ? "Pump internals"
+                            : d.id === filterView
+                              ? "Filter service"
+                              : current.code === "77277A" ||
+                                  current.code === "77255F"
+                                ? "Return"
+                                : "Feed",
+                        );
+                        page("Fuel review");
+                      }}
+                    />
                   )}
                   {holder && (
                     <>
@@ -705,6 +771,7 @@ function Review({
                     </>
                   )}
                   {c.kind === "Group reference" &&
+                    !fuelSite?.jump &&
                     sheets
                       .filter((x) => x.group === c.code && !x.archived)
                       .map((x) => (
@@ -714,6 +781,7 @@ function Review({
                       ))}
                   <div className={s.bar}>
                     {(
+                      fuelSite?.targets ??
                       holder?.targets ??
                       (mount
                         ? ["mounts.two" + side]
@@ -722,6 +790,26 @@ function Review({
                           : (c.choices ?? []))
                     ).map(link)}
                   </div>
+                  {nozzle &&
+                    ["23760", "23770", "23770B", "23770C"].includes(c.code) && (
+                      <div className={s.bar}>
+                        <button
+                          onClick={() =>
+                            go({ id: tubesView, code: "77277A", box: 0 })
+                          }
+                        >
+                          Follow to 77277A
+                        </button>
+                        <button
+                          onClick={() => {
+                            chooseJob("Return");
+                            page("Fuel review");
+                          }}
+                        >
+                          Return plumbing
+                        </button>
+                      </div>
+                    )}
                   {nozzle && (
                     <div className={s.bar}>
                       {link("pipes.line" + n)}
@@ -774,6 +862,22 @@ function Review({
               )}
             </div>
           </div>
+        )}
+        {panel === "Fuel review" && (
+          <FuelWork
+            job={job}
+            choose={chooseJob}
+            profile={comparisonProfile}
+            trial={trial}
+            compare={compare}
+            modified={modified}
+            toggle={toggle}
+            go={go}
+            link={link}
+            truck={truck}
+            sheets={sheets}
+            close={() => page("Drawing")}
+          />
         )}
         {panel === "Holder job" && (
           <div className={s.stack}>
@@ -888,6 +992,7 @@ function Art({
             box={current.box}
             individual
             describe={(i, box) =>
+              reviewedSite(d, d.rows[i].code, box)?.title ??
               injectorSite(d.id, d.rows[i].labelKey, box, 1)?.title
             }
             selected={focus}

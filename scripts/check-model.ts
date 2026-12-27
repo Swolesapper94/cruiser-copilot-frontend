@@ -80,6 +80,8 @@ import {
   driveReading,
 } from "../src/components/explorer/pumpDrive";
 import { pumpTiming } from "../src/components/explorer/pumpTiming";
+import { featureOf, separation } from "../src/components/explorer/sectionScene";
+import { pumpDetails } from "../src/components/explorer/vehicle.json";
 import { makePump } from "../src/components/explorer/pumpModel";
 import { ids } from "../src/components/explorer/parts";
 import {
@@ -87,7 +89,11 @@ import {
   connections,
   destination,
 } from "../src/components/explorer/graph";
-import { outlets, pumpParts } from "../src/components/explorer/pumpParts";
+import {
+  vaneRadius,
+  outlets,
+  pumpParts,
+} from "../src/components/explorer/pumpParts";
 const truck = makeTruck(),
   pump = makePump();
 assert.deepEqual([...ids].sort(), Object.keys(systems).sort());
@@ -1010,6 +1016,102 @@ function triangles(model: ReturnType<typeof makePump>) {
     0,
   );
 }
+// The inspection renderer splits geometry but must neither drop nor add
+// surfaces or change the original diagnostic parent, outlet or cam axis.
+const sectional = makePump(true, true);
+assert.equal(triangles(sectional), triangles(pump));
+for (const d of pumpDetails) {
+  const matches = sectional.tracks.filter((t) => featureOf(t) === d.id);
+  assert(matches.length && matches.every((t) => t.id === d.parent), d.id);
+}
+for (const t of sectional.tracks) {
+  assert(
+    pumpDetails.some((d) => d.id === featureOf(t)),
+    t.id + " " + featureOf(t),
+  );
+  assert(separation(t).toArray().every(Number.isFinite));
+}
+const feedRotor = sectional.tracks.find((t) => featureOf(t) === "rotor")!.mesh;
+const vanes = sectional.tracks.filter((t) => featureOf(t) === "blade");
+assert.equal(vanes.length, 4);
+for (const t of vanes) {
+  const a = t.mesh.userData.azimuth;
+  const direction = new Vector3(0, Math.cos(a), Math.sin(a));
+  const positions = t.mesh.geometry.attributes.position;
+  let lo = Infinity,
+    hi = -Infinity;
+  for (let i = 0; i < positions.count; i++) {
+    const p = new Vector3().fromBufferAttribute(positions, i).dot(direction);
+    lo = Math.min(lo, p);
+    hi = Math.max(hi, p);
+  }
+  assert(Math.abs(hi - lo - 0.182) < 1e-5, "Unequal blade lengths");
+  for (let step = 0; step <= 360; step++) {
+    const radius = vaneRadius(a + (step * Math.PI) / 180);
+    const travel = radius - vaneRadius(a);
+    assert(
+      lo + travel > 0.185 && lo + travel < 0.348,
+      "Blade escapes the slot",
+    );
+    assert(
+      Math.abs(hi + travel + 0.002 - radius) < 1e-5,
+      "Tip misses eccentric liner",
+    );
+  }
+  const ray = (angle: number) =>
+    new Raycaster(
+      new Vector3(0, 0.278 * Math.cos(angle), 0.278 * Math.sin(angle)),
+      shaftward,
+    ).intersectObject(feedRotor).length;
+  assert.equal(ray(a), 0, "Blocked blade slot");
+  assert(ray(a + Math.PI / 4) > 0, "Missing rotor web");
+}
+console.log(
+  "All four blade slots, equal lengths and eccentric travel checked over a full revolution.",
+);
+for (const { label, y, z } of outlets) {
+  const pieces = sectional.tracks.filter(
+    (t) => t.mesh.userData.outlet === label,
+  );
+  assert.deepEqual(pieces.map(featureOf), [
+    "outletSeal",
+    "valve",
+    "valveSpring",
+    "springSeat",
+    "holder",
+  ]);
+  for (const t of pieces) {
+    t.mesh.geometry.computeBoundingBox();
+    const c = t.mesh.geometry.boundingBox!.getCenter(new Vector3());
+    assert(
+      Math.abs(c.y - y) < 0.002 && Math.abs(c.z - z) < 0.002,
+      label + " off axis",
+    );
+  }
+  const boreRay = new Raycaster(new Vector3(3, y, z), shaftward);
+  for (const piece of pieces.filter((t) =>
+    ["holder", "outletSeal", "springSeat"].includes(featureOf(t)),
+  ))
+    assert.equal(
+      boreRay.intersectObject(piece.mesh).length,
+      0,
+      featureOf(piece) + " blocked",
+    );
+  const face = (yy: number) =>
+    new Raycaster(new Vector3(3, yy, z), shaftward).intersectObjects(
+      sectional.tracks.filter((t) => t.id === "head").map((t) => t.mesh),
+      false,
+    )[0].point.x;
+  assert(face(y) < 1.4 && face(y + 0.13) > 1.55, label + " split socket");
+}
+console.log(
+  "Verified",
+  pumpDetails.length,
+  "inspection features,",
+  sectional.tracks.length,
+  "meshes, all delivery stacks and socket openings.",
+);
+sectional.dispose();
 assert(triangles(overview) < triangles(pump) / 20);
 console.log(
   "Pump triangles at vehicle and component scales",

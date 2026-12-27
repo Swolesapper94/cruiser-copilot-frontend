@@ -160,8 +160,8 @@ export function injectorSite(
       return note(
         "Return line interface",
         "blocked",
-        ["pipes.tail"],
-        "Separate pipe from hose. June boundary needs part-specific review. Tail is a neighboring component only.",
+        ["pipes.returnPipe", "pipes.tail", "lines.frontReturn"],
+        "Separate pipe from hose. June boundary needs part-specific review.",
         "2201 → 7751 · confirm routing",
       );
     case "23770B":
@@ -177,8 +177,8 @@ export function injectorSite(
       return note(
         box ? "Hose clip · lower" : "Hose clip · upper",
         "blocked",
-        ["pipes.tail"],
-        "Hose context only. No dedicated clip target or verified reuse rule.",
+        ["pipes.tailClips", "pipes.tail"],
+        "One at each end of the short hose. No verified reuse rule.",
         "2201 · return hose detail",
       );
     case "7751":

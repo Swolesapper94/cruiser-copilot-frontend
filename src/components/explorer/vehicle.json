@@ -1,4 +1,905 @@
 {
+  "pumpDetails": [
+    {
+      "id": "housing",
+      "parent": "body",
+      "name": "Pump casting",
+      "role": "Houses the low-pressure fuel circuit and supports the transverse timer.",
+      "source": "RM172E FU-31",
+      "related": "timer"
+    },
+    {
+      "id": "input",
+      "parent": "shaft",
+      "name": "Keyed input",
+      "role": "Carries the drive into the feed rotor.",
+      "source": "RM172E FU-32",
+      "related": "feed"
+    },
+    {
+      "id": "governorDrive",
+      "parent": "shaft",
+      "name": "Drive gear & dogs",
+      "role": "Drives the governor and transmits rotation to the coupling.",
+      "source": "RM172E FU-32",
+      "related": "governor"
+    },
+    {
+      "id": "liner",
+      "parent": "feed",
+      "name": "Eccentric liner",
+      "role": "The offset bore changes the volume between adjacent blades.",
+      "source": "RM172E FU-49",
+      "related": null
+    },
+    {
+      "id": "rotor",
+      "parent": "feed",
+      "name": "Feed rotor",
+      "role": "Rotates with the keyed shaft.",
+      "source": "RM172E FU-49",
+      "related": "shaft"
+    },
+    {
+      "id": "blade",
+      "parent": "feed",
+      "name": "Sliding blades",
+      "role": "Each radial blade follows the eccentric bore. Loss of internal pressure can affect advance.",
+      "source": "RM172E FU-49",
+      "related": "timer"
+    },
+    {
+      "id": "feedCover",
+      "parent": "feed",
+      "name": "Feed cover",
+      "role": "Closes the pumping chambers. Retain its orientation.",
+      "source": "RM172E FU-49",
+      "related": null
+    },
+    {
+      "id": "feedScrews",
+      "parent": "feed",
+      "name": "Cover screws",
+      "role": "Clamp the feed cover. Confirm the supplied fasteners for the pump variant.",
+      "source": "RM172E FU-49",
+      "related": null
+    },
+    {
+      "id": "carrier",
+      "parent": "rollers",
+      "name": "Roller ring",
+      "role": "Changes the phase of cam lift as the timer turns the ring.",
+      "source": "RM172E FU-51",
+      "related": "timer"
+    },
+    {
+      "id": "roller",
+      "parent": "rollers",
+      "name": "Rollers",
+      "role": "Four rolling contacts follow the cam face. Keep the matched locations.",
+      "source": "RM172E FU-51",
+      "related": "cam"
+    },
+    {
+      "id": "rollerWasher",
+      "parent": "rollers",
+      "name": "Thrust washers",
+      "role": "Seat on the outside of each roller. Keep each with its roller.",
+      "source": "RM172E FU-51",
+      "related": null
+    },
+    {
+      "id": "slidePin",
+      "parent": "rollers",
+      "name": "Slide pin & retainer",
+      "role": "Transfers motion from the timer sub-piston.",
+      "source": "RM172E FU-51",
+      "related": "timer"
+    },
+    {
+      "id": "face",
+      "parent": "cam",
+      "name": "Camplate & index",
+      "role": "Lifts the plunger as the face crosses the rollers.",
+      "source": "RM172E FU-56",
+      "related": "rollers"
+    },
+    {
+      "id": "coupling",
+      "parent": "cam",
+      "name": "Drive coupling",
+      "role": "Transmits rotation while allowing lift.",
+      "source": "RM172E FU-56",
+      "related": "shaft"
+    },
+    {
+      "id": "footShim",
+      "parent": "cam",
+      "name": "Plunger adjusting shim",
+      "role": "Sets the foot spacing. Distinct from the two spring shims. Requires measurement.",
+      "source": "RM172E FU-56",
+      "related": "plunger"
+    },
+    {
+      "id": "spindle",
+      "parent": "plunger",
+      "name": "Plunger & spill port",
+      "role": "One rotating and reciprocating plunger serves six outlets.",
+      "source": "RM172E FU-57",
+      "related": "head"
+    },
+    {
+      "id": "spillRing",
+      "parent": "plunger",
+      "name": "Spill ring",
+      "role": "Governor motion changes when the port opens. Keep the ring, plunger and head matched.",
+      "source": "RM172E FU-57",
+      "related": "governor"
+    },
+    {
+      "id": "seat",
+      "parent": "plunger",
+      "name": "Moving spring seats",
+      "role": "Transmit return force to the plunger foot.",
+      "source": "RM172E FU-57",
+      "related": null
+    },
+    {
+      "id": "springs",
+      "parent": "plunger",
+      "name": "Return springs",
+      "role": "Follow lift in parallel. Retain each spring and its own shim.",
+      "source": "RM172E FU-57",
+      "related": null
+    },
+    {
+      "id": "guides",
+      "parent": "plunger",
+      "name": "Guides & fixed seats",
+      "role": "Keep the two spring stacks indexed at the head.",
+      "source": "RM172E FU-57",
+      "related": "head"
+    },
+    {
+      "id": "distributor",
+      "parent": "head",
+      "name": "Distributive head",
+      "role": "Directs successive deliveries to separate valve sockets.",
+      "source": "RM172E FU-32",
+      "related": "delivery"
+    },
+    {
+      "id": "headSeal",
+      "parent": "head",
+      "name": "Head O-ring",
+      "role": "Seals the head at the housing. Separate from the central bolt gasket.",
+      "source": "RM172E FU-32",
+      "related": "body"
+    },
+    {
+      "id": "headPlug",
+      "parent": "head",
+      "name": "Central plug",
+      "role": "Remains in the head for the on-engine lift check.",
+      "source": "RM172E FU-32",
+      "related": "plunger"
+    },
+    {
+      "id": "gasket",
+      "parent": "head",
+      "name": "Bolt gasket",
+      "role": "Seals the small measuring access bolt.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "plugBolt",
+      "parent": "head",
+      "name": "Access bolt",
+      "role": "The lift adapter uses this central opening.",
+      "source": "RM172E FU-32",
+      "related": "plunger"
+    },
+    {
+      "id": "headBolts",
+      "parent": "head",
+      "name": "Head bolts",
+      "role": "Four corner fasteners secure the distributor head. The central bolt is the measuring access.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "outletSeal",
+      "parent": "delivery",
+      "name": "Valve gaskets",
+      "role": "Separate sealing interfaces in the six head sockets.",
+      "source": "RM172E FU-58",
+      "related": "head"
+    },
+    {
+      "id": "valve",
+      "parent": "delivery",
+      "name": "Delivery valves",
+      "role": "Keep each valve with its own seat at its original outlet.",
+      "source": "RM172E FU-58",
+      "related": "head"
+    },
+    {
+      "id": "valveSpring",
+      "parent": "delivery",
+      "name": "Valve springs",
+      "role": "Bias each valve closed after delivery.",
+      "source": "RM172E FU-58",
+      "related": null
+    },
+    {
+      "id": "springSeat",
+      "parent": "delivery",
+      "name": "Spring seats",
+      "role": "Retain the spring at the holder end.",
+      "source": "RM172E FU-58",
+      "related": null
+    },
+    {
+      "id": "holder",
+      "parent": "delivery",
+      "name": "Threaded holders",
+      "role": "Connect to the six rigid injection pipes. Trace the pipe to identify its cylinder.",
+      "source": "RM172E FU-58",
+      "related": null
+    },
+    {
+      "id": "timerCover",
+      "parent": "timer",
+      "name": "RH cover",
+      "role": "Closes the pressure end of the bore.",
+      "source": "RM172E FU-32",
+      "related": "body"
+    },
+    {
+      "id": "timerPiston",
+      "parent": "timer",
+      "name": "Timer piston",
+      "role": "Housing pressure moves the piston against the spring.",
+      "source": "RM172E FU-32",
+      "related": "feed"
+    },
+    {
+      "id": "timerJournal",
+      "parent": "timer",
+      "name": "Sub-piston",
+      "role": "Receives the roller-ring slide pin.",
+      "source": "RM172E FU-32",
+      "related": "rollers"
+    },
+    {
+      "id": "timerSpring",
+      "parent": "timer",
+      "name": "Timer spring",
+      "role": "Opposes hydraulic advance. Spring grade requires the pump specification.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "timerAdjuster",
+      "parent": "timer",
+      "name": "LH cover & adjuster",
+      "role": "Supports the spring. The setting requires a matched stand procedure.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "rhSeal",
+      "parent": "timer",
+      "name": "RH cover O-ring",
+      "role": "Seals the pressure end of the timer bore.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "rhBolts",
+      "parent": "timer",
+      "name": "RH cover screws",
+      "role": "Keep this pair with the pressure cover.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "lhSeal",
+      "parent": "timer",
+      "name": "LH cover O-ring",
+      "role": "Keep separate from the adjuster seal.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "lhBolts",
+      "parent": "timer",
+      "name": "LH cover screws",
+      "role": "Retain the pair at the spring end.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "governorAxis",
+      "parent": "governor",
+      "name": "Governor shaft",
+      "role": "Supports the rotating weight holder.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "weights",
+      "parent": "governor",
+      "name": "Flyweight holder",
+      "role": "Receives motion from the shaft gear.",
+      "source": "RM172E FU-32",
+      "related": "shaft"
+    },
+    {
+      "id": "flyweight",
+      "parent": "governor",
+      "name": "Flyweights",
+      "role": "Move outward with speed and act on the sleeve.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "governorSleeve",
+      "parent": "governor",
+      "name": "Thrust sleeve",
+      "role": "Transfers the weight force to the link.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "linkPivot",
+      "parent": "governor",
+      "name": "Link support",
+      "role": "Locates the pivot of the governor linkage.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "governorLink",
+      "parent": "governor",
+      "name": "Governor link",
+      "role": "Moves the spill ring to change effective delivery.",
+      "source": "RM172E FU-32",
+      "related": "plunger"
+    },
+    {
+      "id": "adjustingLever",
+      "parent": "governor",
+      "name": "Lever & shaft",
+      "role": "Applies driver demand to the governor.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "speedSpring",
+      "parent": "governor",
+      "name": "Control spring",
+      "role": "Opposes the flyweight force through the linkage.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "boostBody",
+      "parent": "boost",
+      "name": "Compensator body",
+      "role": "Contains the 1HD-T boost linkage.",
+      "source": "RM172E FU-30",
+      "related": null
+    },
+    {
+      "id": "cap",
+      "parent": "boost",
+      "name": "Pressure cover",
+      "role": "Carries boost pressure to the diaphragm.",
+      "source": "RM172E FU-30",
+      "related": null
+    },
+    {
+      "id": "membrane",
+      "parent": "boost",
+      "name": "Diaphragm",
+      "role": "Pressure deflects the centre against the spring.",
+      "source": "RM172E FU-30",
+      "related": null
+    },
+    {
+      "id": "boostSpring",
+      "parent": "boost",
+      "name": "Diaphragm spring",
+      "role": "Returns the diaphragm as boost falls.",
+      "source": "RM172E FU-30",
+      "related": null
+    },
+    {
+      "id": "bushing",
+      "parent": "boost",
+      "name": "Guide bushing",
+      "role": "Guides the rod and supports the spring stack.",
+      "source": "RM172E FU-30",
+      "related": null
+    },
+    {
+      "id": "boostRod",
+      "parent": "boost",
+      "name": "Profiled rod",
+      "role": "Translates diaphragm motion into a changing limit.",
+      "source": "RM172E FU-30",
+      "related": null
+    },
+    {
+      "id": "boostPin",
+      "parent": "boost",
+      "name": "Connecting pin",
+      "role": "Follows the rod profile.",
+      "source": "RM172E FU-30",
+      "related": null
+    },
+    {
+      "id": "leverSpring",
+      "parent": "boost",
+      "name": "Lever spring",
+      "role": "Maintains linkage contact.",
+      "source": "RM172E FU-30",
+      "related": null
+    },
+    {
+      "id": "plug",
+      "parent": "boost",
+      "name": "Spring plug",
+      "role": "Closes the lever spring bore.",
+      "source": "RM172E FU-30",
+      "related": null
+    },
+    {
+      "id": "boostPivot",
+      "parent": "boost",
+      "name": "Support pin",
+      "role": "Locates the control lever.",
+      "source": "RM172E FU-30",
+      "related": null
+    },
+    {
+      "id": "boostLever",
+      "parent": "boost",
+      "name": "Control lever",
+      "role": "Transmits the boost limit to the governor.",
+      "source": "RM172E FU-30",
+      "related": "governor"
+    },
+    {
+      "id": "boostCup",
+      "parent": "boost",
+      "name": "Spring enclosure",
+      "role": "Surrounds the spring under the diaphragm.",
+      "source": "RM172E FU-30",
+      "related": null
+    },
+    {
+      "id": "capScrews",
+      "parent": "boost",
+      "name": "Cover screws",
+      "role": "Four fasteners clamp the diaphragm cover. Preserve its orientation.",
+      "source": "RM172E FU-30",
+      "related": null
+    },
+    {
+      "id": "coil",
+      "parent": "solenoid",
+      "name": "Cutoff solenoid",
+      "role": "Acts on the shutoff valve. Verify voltage before any electrical check.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "shutoff",
+      "parent": "solenoid",
+      "name": "Shutoff valve",
+      "role": "Interrupts fuel supply at the head.",
+      "source": "RM172E FU-32",
+      "related": "head"
+    },
+    {
+      "id": "shutSpring",
+      "parent": "solenoid",
+      "name": "Shutoff spring",
+      "role": "Returns the valve when the coil releases.",
+      "source": "RM172E FU-32",
+      "related": null
+    },
+    {
+      "id": "waxBody",
+      "parent": "acsd",
+      "name": "Thermo-wax housing",
+      "role": "Optional coolant-operated device. Verify the housing and hose routing.",
+      "source": "RM172E FU-31",
+      "related": null
+    },
+    {
+      "id": "waxRod",
+      "parent": "acsd",
+      "name": "Wax plunger",
+      "role": "Extends on warming and relaxes the cold bias.",
+      "source": "RM172E FU-31",
+      "related": null
+    },
+    {
+      "id": "coldLever",
+      "parent": "acsd",
+      "name": "Cold advance lever",
+      "role": "Applies a cold bias to the hydraulic timer.",
+      "source": "RM172E FU-31",
+      "related": "timer"
+    },
+    {
+      "id": "idleBracket",
+      "parent": "acsd",
+      "name": "Idle-up support",
+      "role": "Locates the idle-up pivot.",
+      "source": "RM172E FU-31",
+      "related": null
+    },
+    {
+      "id": "idleLever",
+      "parent": "acsd",
+      "name": "Idle-up lever",
+      "role": "Acts at the governor lever while cold.",
+      "source": "RM172E FU-31",
+      "related": "governor"
+    }
+  ],
+  "pumpInterfaces": [
+    {
+      "from": "housing",
+      "relation": "supports",
+      "to": "input"
+    },
+    {
+      "from": "input",
+      "relation": "drives",
+      "to": "rotor"
+    },
+    {
+      "from": "input",
+      "relation": "turns",
+      "to": "governorDrive"
+    },
+    {
+      "from": "governorDrive",
+      "relation": "drive",
+      "to": "weights"
+    },
+    {
+      "from": "rotor",
+      "relation": "carries",
+      "to": "blade"
+    },
+    {
+      "from": "blade",
+      "relation": "slide against",
+      "to": "liner"
+    },
+    {
+      "from": "feedScrews",
+      "relation": "retain",
+      "to": "feedCover"
+    },
+    {
+      "from": "feedCover",
+      "relation": "encloses",
+      "to": "rotor"
+    },
+    {
+      "from": "input",
+      "relation": "turns",
+      "to": "coupling"
+    },
+    {
+      "from": "coupling",
+      "relation": "drives",
+      "to": "face"
+    },
+    {
+      "from": "carrier",
+      "relation": "locates",
+      "to": "roller"
+    },
+    {
+      "from": "rollerWasher",
+      "relation": "locate",
+      "to": "roller"
+    },
+    {
+      "from": "roller",
+      "relation": "support",
+      "to": "face"
+    },
+    {
+      "from": "face",
+      "relation": "bears on",
+      "to": "footShim"
+    },
+    {
+      "from": "footShim",
+      "relation": "bears on",
+      "to": "spindle"
+    },
+    {
+      "from": "springs",
+      "relation": "load",
+      "to": "seat"
+    },
+    {
+      "from": "guides",
+      "relation": "locate",
+      "to": "springs"
+    },
+    {
+      "from": "seat",
+      "relation": "return",
+      "to": "spindle"
+    },
+    {
+      "from": "spillRing",
+      "relation": "controls spill at",
+      "to": "spindle"
+    },
+    {
+      "from": "spindle",
+      "relation": "distributes through",
+      "to": "distributor"
+    },
+    {
+      "from": "headBolts",
+      "relation": "retain",
+      "to": "distributor"
+    },
+    {
+      "from": "headSeal",
+      "relation": "seals",
+      "to": "distributor"
+    },
+    {
+      "from": "headPlug",
+      "relation": "closes",
+      "to": "distributor"
+    },
+    {
+      "from": "gasket",
+      "relation": "seals",
+      "to": "plugBolt"
+    },
+    {
+      "from": "plugBolt",
+      "relation": "threads into",
+      "to": "headPlug"
+    },
+    {
+      "from": "outletSeal",
+      "relation": "seal against",
+      "to": "distributor"
+    },
+    {
+      "from": "distributor",
+      "relation": "feeds",
+      "to": "valve"
+    },
+    {
+      "from": "valveSpring",
+      "relation": "close",
+      "to": "valve"
+    },
+    {
+      "from": "springSeat",
+      "relation": "support",
+      "to": "valveSpring"
+    },
+    {
+      "from": "holder",
+      "relation": "retain",
+      "to": "springSeat"
+    },
+    {
+      "from": "rhBolts",
+      "relation": "retain",
+      "to": "timerCover"
+    },
+    {
+      "from": "rhSeal",
+      "relation": "seals",
+      "to": "timerCover"
+    },
+    {
+      "from": "timerCover",
+      "relation": "closes bore for",
+      "to": "timerPiston"
+    },
+    {
+      "from": "timerPiston",
+      "relation": "carries",
+      "to": "timerJournal"
+    },
+    {
+      "from": "timerJournal",
+      "relation": "moves",
+      "to": "slidePin"
+    },
+    {
+      "from": "slidePin",
+      "relation": "turns",
+      "to": "carrier"
+    },
+    {
+      "from": "timerSpring",
+      "relation": "opposes",
+      "to": "timerPiston"
+    },
+    {
+      "from": "timerAdjuster",
+      "relation": "supports",
+      "to": "timerSpring"
+    },
+    {
+      "from": "lhBolts",
+      "relation": "retain",
+      "to": "timerAdjuster"
+    },
+    {
+      "from": "lhSeal",
+      "relation": "seals",
+      "to": "timerAdjuster"
+    },
+    {
+      "from": "governorAxis",
+      "relation": "supports",
+      "to": "weights"
+    },
+    {
+      "from": "weights",
+      "relation": "carries",
+      "to": "flyweight"
+    },
+    {
+      "from": "flyweight",
+      "relation": "load",
+      "to": "governorSleeve"
+    },
+    {
+      "from": "governorSleeve",
+      "relation": "acts on",
+      "to": "governorLink"
+    },
+    {
+      "from": "linkPivot",
+      "relation": "locates",
+      "to": "governorLink"
+    },
+    {
+      "from": "governorLink",
+      "relation": "positions",
+      "to": "spillRing"
+    },
+    {
+      "from": "adjustingLever",
+      "relation": "tensions",
+      "to": "speedSpring"
+    },
+    {
+      "from": "speedSpring",
+      "relation": "biases",
+      "to": "governorLink"
+    },
+    {
+      "from": "capScrews",
+      "relation": "retain",
+      "to": "cap"
+    },
+    {
+      "from": "cap",
+      "relation": "clamps",
+      "to": "membrane"
+    },
+    {
+      "from": "membrane",
+      "relation": "moves",
+      "to": "boostRod"
+    },
+    {
+      "from": "boostSpring",
+      "relation": "opposes",
+      "to": "membrane"
+    },
+    {
+      "from": "bushing",
+      "relation": "guides",
+      "to": "boostRod"
+    },
+    {
+      "from": "boostCup",
+      "relation": "encloses",
+      "to": "boostSpring"
+    },
+    {
+      "from": "boostPin",
+      "relation": "follows",
+      "to": "boostRod"
+    },
+    {
+      "from": "leverSpring",
+      "relation": "loads",
+      "to": "boostPin"
+    },
+    {
+      "from": "plug",
+      "relation": "retains",
+      "to": "leverSpring"
+    },
+    {
+      "from": "boostPivot",
+      "relation": "supports",
+      "to": "boostLever"
+    },
+    {
+      "from": "boostBody",
+      "relation": "houses",
+      "to": "boostLever"
+    },
+    {
+      "from": "boostPin",
+      "relation": "moves",
+      "to": "boostLever"
+    },
+    {
+      "from": "boostLever",
+      "relation": "limits",
+      "to": "governorLink"
+    },
+    {
+      "from": "coil",
+      "relation": "actuates",
+      "to": "shutoff"
+    },
+    {
+      "from": "shutSpring",
+      "relation": "returns",
+      "to": "shutoff"
+    },
+    {
+      "from": "shutoff",
+      "relation": "controls fuel to",
+      "to": "distributor"
+    },
+    {
+      "from": "waxBody",
+      "relation": "houses",
+      "to": "waxRod"
+    },
+    {
+      "from": "waxRod",
+      "relation": "moves",
+      "to": "coldLever"
+    },
+    {
+      "from": "coldLever",
+      "relation": "biases",
+      "to": "timerPiston"
+    },
+    {
+      "from": "idleBracket",
+      "relation": "supports",
+      "to": "idleLever"
+    },
+    {
+      "from": "idleLever",
+      "relation": "acts on",
+      "to": "adjustingLever"
+    }
+  ],
   "motion": {
     "version": 1,
     "routes": [
@@ -3691,6 +4592,10 @@
         "target": "lines.clean"
       },
       {
+        "relation": "Clamped by",
+        "target": "filter.headNuts"
+      },
+      {
         "relation": "Supports",
         "target": "filter.gasket"
       },
@@ -3779,6 +4684,22 @@
       {
         "relation": "Receives from",
         "target": "lines.return"
+      },
+      {
+        "relation": "Receives through",
+        "target": "lines.returnCoupler"
+      },
+      {
+        "relation": "Delivers through",
+        "target": "lines.feedCoupler"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "tank.pickupSeal"
+      },
+      {
+        "relation": "Fastened by",
+        "target": "tank.pickupScrews"
       },
       {
         "relation": "Receives leak-off from",
@@ -3967,6 +4888,14 @@
         "target": "tank.pickup"
       },
       {
+        "relation": "Fed through",
+        "target": "lines.feedCoupler"
+      },
+      {
+        "relation": "Located by",
+        "target": "lines.saddles"
+      },
+      {
         "relation": "Feeds",
         "target": "lines.inlet"
       }
@@ -4005,6 +4934,10 @@
         "target": "pump.feed"
       },
       {
+        "relation": "Sealed by",
+        "target": "lines.inletSeals"
+      },
+      {
         "relation": "Supplied by",
         "target": "lines.clean"
       }
@@ -4013,6 +4946,10 @@
       {
         "relation": "Meters spill from",
         "target": "pump.body"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "lines.overflowSeals"
       },
       {
         "relation": "Discharges via",
@@ -4025,6 +4962,18 @@
         "target": "tank.pickup"
       },
       {
+        "relation": "Supplied through",
+        "target": "lines.frontReturn"
+      },
+      {
+        "relation": "Joins",
+        "target": "lines.returnCoupler"
+      },
+      {
+        "relation": "Located by",
+        "target": "lines.saddles"
+      },
+      {
         "relation": "Collects from",
         "target": "pipes.tail"
       },
@@ -4033,7 +4982,21 @@
         "target": "lines.bypass"
       }
     ],
+    "pipes.tailClips": [
+      {
+        "relation": "Retain",
+        "target": "pipes.tail"
+      }
+    ],
     "pipes.tail": [
+      {
+        "relation": "Secured by",
+        "target": "pipes.tailClips"
+      },
+      {
+        "relation": "Drains into",
+        "target": "pipes.returnPipe"
+      },
       {
         "relation": "Returns via",
         "target": "lines.return"
@@ -4041,6 +5004,290 @@
       {
         "relation": "Collects from",
         "target": "pipes.leakage"
+      }
+    ],
+    "pipes.returnPipe": [
+      {
+        "relation": "Collects from",
+        "target": "pipes.tail"
+      },
+      {
+        "relation": "Joins",
+        "target": "lines.frontReturn"
+      }
+    ],
+    "lines.frontReturn": [
+      {
+        "relation": "Connected to",
+        "target": "pipes.returnPipe"
+      },
+      {
+        "relation": "Feeds",
+        "target": "lines.return"
+      },
+      {
+        "relation": "Secured by",
+        "target": "lines.returnClips"
+      }
+    ],
+    "lines.returnClips": [
+      {
+        "relation": "Retain",
+        "target": "lines.frontReturn"
+      },
+      {
+        "relation": "Retain",
+        "target": "lines.returnCoupler"
+      }
+    ],
+    "lines.returnCoupler": [
+      {
+        "relation": "Secured by",
+        "target": "lines.returnClips"
+      },
+      {
+        "relation": "Receives from",
+        "target": "lines.return"
+      },
+      {
+        "relation": "Returns to",
+        "target": "tank.pickup"
+      }
+    ],
+    "lines.feedCoupler": [
+      {
+        "relation": "Draws from",
+        "target": "tank.pickup"
+      },
+      {
+        "relation": "Joins",
+        "target": "lines.main"
+      },
+      {
+        "relation": "Secured by",
+        "target": "lines.clips"
+      }
+    ],
+    "lines.clips": [
+      {
+        "relation": "Retain",
+        "target": "lines.feedCoupler"
+      },
+      {
+        "relation": "Retain",
+        "target": "lines.inlet"
+      },
+      {
+        "relation": "Retain",
+        "target": "lines.clean"
+      }
+    ],
+    "lines.saddles": [
+      {
+        "relation": "Support",
+        "target": "lines.main"
+      },
+      {
+        "relation": "Support",
+        "target": "lines.return"
+      }
+    ],
+    "lines.inletSeals": [
+      {
+        "relation": "Seal",
+        "target": "lines.union"
+      }
+    ],
+    "lines.overflowSeals": [
+      {
+        "relation": "Seal",
+        "target": "lines.overflow"
+      }
+    ],
+    "filter.supportBolts": [
+      {
+        "relation": "Locate",
+        "target": "filter.support"
+      }
+    ],
+    "filter.support": [
+      {
+        "relation": "Secured by",
+        "target": "filter.supportBolts"
+      },
+      {
+        "relation": "Provides studs for",
+        "target": "filter.headNuts"
+      },
+      {
+        "relation": "Carries",
+        "target": "filter.head"
+      }
+    ],
+    "filter.headNuts": [
+      {
+        "relation": "Clamp",
+        "target": "filter.head"
+      },
+      {
+        "relation": "Seat on studs of",
+        "target": "filter.support"
+      }
+    ],
+    "filter.heaterScrews": [
+      {
+        "relation": "Retain",
+        "target": "filter.heater"
+      }
+    ],
+    "filter.heater": [
+      {
+        "relation": "Secured by",
+        "target": "filter.heaterScrews"
+      },
+      {
+        "relation": "Lead retained by",
+        "target": "filter.heaterClip"
+      },
+      {
+        "relation": "Warms fuel at",
+        "target": "filter.head"
+      },
+      {
+        "relation": "Switched by",
+        "target": "filter.vacuum"
+      }
+    ],
+    "filter.heaterClip": [
+      {
+        "relation": "Routes lead of",
+        "target": "filter.heater"
+      }
+    ],
+    "filter.ring": [
+      {
+        "relation": "Seats against",
+        "target": "filter.can"
+      },
+      {
+        "relation": "Seals",
+        "target": "filter.switch"
+      }
+    ],
+    "filter.can": [
+      {
+        "relation": "Sealed below by",
+        "target": "filter.ring"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "filter.gasket"
+      },
+      {
+        "relation": "Contains",
+        "target": "filter.media"
+      },
+      {
+        "relation": "Seals against",
+        "target": "filter.head"
+      },
+      {
+        "relation": "Houses",
+        "target": "filter.switch"
+      },
+      {
+        "relation": "Drained by",
+        "target": "filter.drain"
+      }
+    ],
+    "filter.drainRing": [
+      {
+        "relation": "Seats against",
+        "target": "filter.switch"
+      },
+      {
+        "relation": "Seals",
+        "target": "filter.drain"
+      }
+    ],
+    "filter.switch": [
+      {
+        "relation": "Drain sealed by",
+        "target": "filter.drainRing"
+      },
+      {
+        "relation": "Signals via",
+        "target": "filter.connector"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "filter.ring"
+      },
+      {
+        "relation": "Threads into",
+        "target": "filter.can"
+      },
+      {
+        "relation": "Reported at",
+        "target": "meters.warning"
+      }
+    ],
+    "tank.pickupSeal": [
+      {
+        "relation": "Seals",
+        "target": "tank.pickup"
+      },
+      {
+        "relation": "Seats against",
+        "target": "tank.shell"
+      }
+    ],
+    "tank.pickupScrews": [
+      {
+        "relation": "Secure",
+        "target": "tank.pickup"
+      }
+    ],
+    "tank.shell": [
+      {
+        "relation": "Sealed by",
+        "target": "tank.pickupSeal"
+      },
+      {
+        "relation": "Vented by",
+        "target": "tank.breather"
+      },
+      {
+        "relation": "Monitored by",
+        "target": "tank.sender"
+      },
+      {
+        "relation": "Drained by",
+        "target": "tank.plug"
+      },
+      {
+        "relation": "Protected by",
+        "target": "tank.guard"
+      },
+      {
+        "relation": "Rests against",
+        "target": "tank.pads"
+      },
+      {
+        "relation": "Filled via",
+        "target": "tank.filler"
+      },
+      {
+        "relation": "Held by",
+        "target": "tank.straps"
+      },
+      {
+        "relation": "Houses",
+        "target": "tank.screen"
+      },
+      {
+        "relation": "Supplies",
+        "target": "tank.pickup"
       }
     ],
     "pipes.bolts": [
@@ -4345,16 +5592,6 @@
         "target": "pipes.washers"
       }
     ],
-    "lines.clips": [
-      {
-        "relation": "Retain",
-        "target": "lines.inlet"
-      },
-      {
-        "relation": "Retain",
-        "target": "lines.clean"
-      }
-    ],
     "lines.bypass": [
       {
         "relation": "Receives from",
@@ -4433,60 +5670,10 @@
         "target": "filter.head"
       }
     ],
-    "filter.can": [
-      {
-        "relation": "Sealed by",
-        "target": "filter.gasket"
-      },
-      {
-        "relation": "Contains",
-        "target": "filter.media"
-      },
-      {
-        "relation": "Seals against",
-        "target": "filter.head"
-      },
-      {
-        "relation": "Houses",
-        "target": "filter.switch"
-      },
-      {
-        "relation": "Drained by",
-        "target": "filter.drain"
-      }
-    ],
     "filter.connector": [
       {
         "relation": "Connects to",
         "target": "filter.switch"
-      }
-    ],
-    "filter.switch": [
-      {
-        "relation": "Signals via",
-        "target": "filter.connector"
-      },
-      {
-        "relation": "Sealed by",
-        "target": "filter.ring"
-      },
-      {
-        "relation": "Threads into",
-        "target": "filter.can"
-      },
-      {
-        "relation": "Reported at",
-        "target": "meters.warning"
-      }
-    ],
-    "filter.heater": [
-      {
-        "relation": "Warms fuel at",
-        "target": "filter.head"
-      },
-      {
-        "relation": "Switched by",
-        "target": "filter.vacuum"
       }
     ],
     "filter.vacuum": [
@@ -4543,44 +5730,6 @@
       {
         "relation": "Connects to",
         "target": "tank.valve"
-      }
-    ],
-    "tank.shell": [
-      {
-        "relation": "Vented by",
-        "target": "tank.breather"
-      },
-      {
-        "relation": "Monitored by",
-        "target": "tank.sender"
-      },
-      {
-        "relation": "Drained by",
-        "target": "tank.plug"
-      },
-      {
-        "relation": "Protected by",
-        "target": "tank.guard"
-      },
-      {
-        "relation": "Rests against",
-        "target": "tank.pads"
-      },
-      {
-        "relation": "Filled via",
-        "target": "tank.filler"
-      },
-      {
-        "relation": "Held by",
-        "target": "tank.straps"
-      },
-      {
-        "relation": "Houses",
-        "target": "tank.screen"
-      },
-      {
-        "relation": "Supplies",
-        "target": "tank.pickup"
       }
     ],
     "tank.valve": [
@@ -6733,18 +7882,6 @@
         "target": "filter.head"
       }
     ],
-    "filter.support": [
-      {
-        "relation": "Carries",
-        "target": "filter.head"
-      }
-    ],
-    "filter.drainRing": [
-      {
-        "relation": "Seals",
-        "target": "filter.drain"
-      }
-    ],
     "filter.drain": [
       {
         "relation": "Sealed by",
@@ -6759,12 +7896,6 @@
       {
         "relation": "Mounted on",
         "target": "filter.head"
-      }
-    ],
-    "filter.ring": [
-      {
-        "relation": "Seals",
-        "target": "filter.switch"
       }
     ],
     "tank.screen": [
@@ -27251,6 +28382,41 @@
       ],
       "parts": [
         {
+          "id": "feedCoupler",
+          "name": "Rear supply hose",
+          "role": "Flexible joint between pickup and frame supply tube. Check the actual end connections before selecting a hose."
+        },
+        {
+          "id": "returnCoupler",
+          "name": "Rear return hose",
+          "role": "Flexible connection from the chassis return tube to the tank fitting. Distinguish from the breather."
+        },
+        {
+          "id": "frontReturn",
+          "name": "Front return hose",
+          "role": "Joins the engine return pipe to the chassis tubes. Separate from the short leak-off hose."
+        },
+        {
+          "id": "returnClips",
+          "name": "Return hose clips",
+          "role": "Retain the low-pressure return connections. Trace the actual routing and verify each diameter."
+        },
+        {
+          "id": "saddles",
+          "name": "Frame tube supports",
+          "role": "Support the frame pipes at intervals. The bend geometry and clip stations are illustrative."
+        },
+        {
+          "id": "inletSeals",
+          "name": "Pump inlet joint seals",
+          "role": "Seal the feed fitting. Keep the inlet separate from the metered return."
+        },
+        {
+          "id": "overflowSeals",
+          "name": "Overflow joint seals",
+          "role": "Seal the outlet fitting. Identify the metered fitting and verify the seal stack on this pump."
+        },
+        {
           "id": "main",
           "name": "Tank supply tube",
           "role": "Carries unfiltered fuel along the frame under suction."
@@ -27333,6 +28499,16 @@
         }
       ],
       "parts": [
+        {
+          "id": "tailClips",
+          "name": "Leak-off hose clips",
+          "role": "Secure the short hose at the leakage pipe and the return pipe. These are separate from the chassis return clips."
+        },
+        {
+          "id": "returnPipe",
+          "name": "Engine return pipe",
+          "role": "Between the leakage hose and the front return hose. Verify the independent pipe revision and the pump return connection."
+        },
         {
           "id": "line1",
           "name": "Cylinder 1 pipe",
@@ -27436,6 +28612,26 @@
         }
       ],
       "parts": [
+        {
+          "id": "headNuts",
+          "name": "Filter head nuts",
+          "role": "Two nuts on the head support studs in the illustrated arrangement. Check the head marking and support before matching hardware."
+        },
+        {
+          "id": "supportBolts",
+          "name": "Support mounting bolts",
+          "role": "Secure the filter support to its mounting surface. Leave the bracket in place for the element-only scope."
+        },
+        {
+          "id": "heaterClip",
+          "name": "Heater lead retainer",
+          "role": "The heated head inset shows a separate retainer. Verify the actual lead path."
+        },
+        {
+          "id": "heaterScrews",
+          "name": "Heater fasteners",
+          "role": "Identify the two heater fixings separately from the lead retainer screw. Optional head only."
+        },
         {
           "id": "primer",
           "name": "Hand primer",
@@ -27554,6 +28750,16 @@
         }
       ],
       "parts": [
+        {
+          "id": "pickupSeal",
+          "name": "Pickup flange gasket",
+          "role": "Seals the diesel pickup to the tank. Keep separate from the gauge sender gasket."
+        },
+        {
+          "id": "pickupScrews",
+          "name": "Pickup flange screws",
+          "role": "The diesel pickup inset depicts eight fasteners. Check the fitted flange before selecting the set."
+        },
         {
           "id": "shell",
           "name": "Tank shell",

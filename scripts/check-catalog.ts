@@ -1,3 +1,20 @@
+import {
+  pumpView,
+  assemblyView,
+  controlView,
+  filterView,
+  tubesView,
+  tankView,
+  reviewedSite,
+  changedInterface,
+  headBoxes,
+  screenSite,
+  dateGate,
+  reviewAlternatives,
+  siteGate,
+  uniqueSites,
+  circuits,
+} from "../src/components/garage/fuelSites";
 import { injectorCandidates } from "../src/components/explorer/catalogue";
 import graph from "../src/components/explorer/vehicle.json";
 import {
@@ -49,6 +66,28 @@ for (const group of ["1104", "1603", "1701", "2202"]) {
     c,
   );
 }
+assert.deepEqual(headBoxes({}), [0, 1]);
+assert.deepEqual(headBoxes({ heater: "0" }), [0]);
+assert.deepEqual(headBoxes({ heater: "1" }), [1]);
+assert(
+  screenSite(
+    {
+      scope: "part",
+      title: "ACSD",
+      targets: ["pump.acsd"],
+      condition: "acsd:0",
+      detail: "",
+    },
+    { acsd: "1" },
+  ).excluded,
+);
+assert.equal(
+  dateGate(
+    { scope: "context", title: "", targets: [], detail: "", until: "1992-08" },
+    "1992-09",
+  ),
+  "excluded",
+);
 async function run() {
   await assert.rejects(readEdition(new ArrayBuffer(2), "demo"));
   const file = process.env.CATALOG_REVIEW;
@@ -87,6 +126,166 @@ async function run() {
   assert.equal(summary.unresolved.length, 0);
   assert.equal(summary.results.Conflict, 0);
   const nozzle = one.find((x) => x.id === nozzleSheet)!;
+  const totals = {
+    sites: 0,
+    labels: 0,
+    rows: 0,
+    part: 0,
+    context: 0,
+    pointer: 0,
+    mesh: 0,
+  };
+  for (const id of [
+    filterView,
+    tubesView,
+    tankView,
+    assemblyView,
+    pumpView,
+    controlView,
+  ]) {
+    const d = one.find((x) => x.id === id)!;
+    totals.labels += d.rows.length;
+    totals.rows += d.rows.reduce((a, r) => a + r.candidates.length, 0);
+    let reviewed = 0;
+    for (const c of d.rows)
+      for (const [i] of c.boxes.entries()) {
+        const card = reviewedSite(d, c.code, i);
+        assert(card?.title && card.detail, id + " " + c.code + " site " + i);
+        for (const key of card.targets)
+          assert(Object.hasOwn(graph.links, key), key);
+        if (card.feature) {
+          assert(
+            graph.pumpDetails.some(
+              (f) =>
+                f.id === card.feature &&
+                card.targets.includes("pump." + f.parent),
+            ),
+          );
+          totals.mesh++;
+        }
+        if (card.jump) {
+          const j = card.jump;
+          assert(
+            one.find((d) => d.id === j.id)?.rows.find((r) => r.code === j.code)
+              ?.rectangles[j.box],
+            j.id + " " + j.code,
+          );
+        }
+        totals[card.scope]++;
+        totals.sites++;
+        reviewed++;
+      }
+    console.log(id, d.rows.length, "labels", reviewed, "sites reviewed");
+  }
+  console.log("Fuel sites", JSON.stringify(totals));
+  assert.equal(totals.labels, 271);
+  assert.equal(totals.sites, 327);
+  const pump = one.find((d) => d.id === pumpView)!;
+  const controls = one.find((d) => d.id === controlView)!;
+  const tag = one.find((d) => d.id === assemblyView)!;
+  const jan = book.vehicle.production_month;
+  for (const [a, b] of [
+    ["22190", "22131"],
+    ["22565A", "22141"],
+    ["22654", "22550"],
+  ]) {
+    for (const [month, flag] of [
+      [jan, [true, false]],
+      ["1992-08", [true, true]],
+      ["1992-09", [false, true]],
+    ] as const)
+      assert.deepEqual(
+        [a, b].map((k) => !!reviewAlternatives(pump, k, 0, month).length),
+        flag,
+      );
+    assert.equal(dateGate(reviewedSite(pump, a, 0)!, "1992-08"), "boundary");
+  }
+  assert.equal(reviewAlternatives(pump, "22305A", 0, jan).length, 0);
+  assert(
+    reviewAlternatives(pump, "22305A", 1, jan, { transmission: "1" }).length,
+  );
+  assert.equal(
+    reviewAlternatives(tag, "22100", 0, jan, { transmission: "0" }).length,
+    0,
+  );
+  assert.equal(
+    reviewAlternatives(pump, "22790", 0, jan, { acsd: "1" }).length,
+    0,
+  );
+  for (const [sheet, key] of [
+    [pump, "22180"],
+    [controls, "22348A"],
+  ] as const) {
+    for (const i of [0, 1]) {
+      const rows = reviewAlternatives(sheet, key, i, jan);
+      assert(
+        rows.length &&
+          rows.every((r) => r.application.includes("NO." + (i + 1))),
+      );
+    }
+  }
+  assert(reviewAlternatives(pump, "22179", 0, jan).length > 1);
+  assert.equal(reviewAlternatives(pump, "22179", 0, "").length, 0);
+  assert(!reviewedSite({ ...pump, archived: true }, "22104", 0));
+  const head = one.find((x) => x.id === filterView)!;
+  const frame = one.find((x) => x.id === tubesView)!;
+  const heated = reviewedSite(head, "23301A", 0)!;
+  assert.notDeepEqual(heated, reviewedSite(head, "23301A", 1));
+  assert(!reviewedSite(head, "23301A", 2));
+  assert.match(siteGate(heated, {}), /unknown/);
+  assert.match(siteGate(heated, { heater: "1" }), /Outside/);
+  assert.match(siteGate(heated, { heater: "0" }), /Reference/);
+  assert.match(siteGate(heated, {}, true), /Modified/);
+  assert(
+    !reviewAlternatives(head, "23301A", 0, book.vehicle.production_month, {
+      heater: "1",
+    }).length,
+  );
+  assert(changedInterface(filterView, heated, {}, true));
+  assert(!changedInterface(filterView, heated, { tanks: "2" }, false));
+  for (const tanks of ["1", "2"]) {
+    assert(
+      changedInterface(
+        tubesView,
+        reviewedSite(frame, "77277A", 0)!,
+        { tanks },
+        false,
+      ),
+    );
+    assert.equal(
+      reviewAlternatives(frame, "77277A", 0, book.vehicle.production_month, {
+        tanks,
+      }).length,
+      0,
+    );
+  }
+  const month = book.vehicle.production_month;
+  const branches = [0, 1].map((i) =>
+    reviewAlternatives(head, "23301A", i, month),
+  );
+  assert(branches.every((r) => r.length === 1));
+  assert(branches[0][0].part_number !== branches[1][0].part_number);
+  assert.deepEqual(
+    ["1991-12", month, "1992-02"].map(
+      (m) => reviewAlternatives(frame, "77251B", 0, m).length,
+    ),
+    [1, 2, 1],
+  );
+  assert.equal(reviewAlternatives(frame, "77277A", 0, "1992-08").length, 2);
+  const joined = uniqueSites([...circuits.Feed, ...circuits.Return]);
+  assert.equal(joined.filter((l) => l.site.code === "77251B").length, 1);
+  assert.deepEqual(
+    circuits["Filter service"]
+      .filter((l) => l.quantity)
+      .map((l) => l.site.code),
+    ["23303", "23338"],
+  );
+  for (const line of Object.values(circuits).flat())
+    assert(
+      one
+        .find((d) => d.id === line.site.id)
+        ?.rows.some((r) => r.code === line.site.code && r.boxes[line.site.box]),
+    );
   const mount = one.find((x) => x.id === mountSheet)!;
   assert.deepEqual(
     [

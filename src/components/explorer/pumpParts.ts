@@ -26,3 +26,7 @@ export const outlets = Array.from("ABCDEF", (label, i) => {
   const angle = ((i + 1) * Math.PI) / 3;
   return { label, y: 0.455 * Math.sin(angle), z: -0.455 * Math.cos(angle) };
 });
+
+// Radial distance in model units from the shaft to the eccentric liner.
+export const vaneRadius = (a: number) =>
+  Math.sqrt(0.414 ** 2 - (0.039 * Math.sin(a)) ** 2) + 0.039 * Math.cos(a);

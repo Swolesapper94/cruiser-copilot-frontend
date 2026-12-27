@@ -1,3 +1,4 @@
+import { vaneRadius } from "./pumpParts";
 import { gearProfile } from "./pumpGears";
 import {
   coldAt,
@@ -76,7 +77,7 @@ const alloys: Record<number, Finish> = {
   [green]: finishes.coating,
 };
 
-export function makePump(detail = true) {
+export function makePump(detail = true, inspection = false) {
   const root = new T.Group();
   const tracks: {
     mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
@@ -102,12 +103,21 @@ export function makePump(detail = true) {
     applyFinish(geo, alloys[color]);
     batch.push(geo);
   }
-  function group(id: PumpId, x: number, y = 0, z = 0) {
+  function group(
+    id: PumpId,
+    x: number,
+    y = 0,
+    z = 0,
+    feature?: string,
+    outlet?: string,
+  ) {
     const geometry = mergeGeometries(batch);
     for (const g of batch) g.dispose();
     batch = [];
     const mesh = new T.Mesh(geometry, hardware(true));
     mesh.name = id;
+    if (feature) mesh.userData.feature = feature;
+    if (outlet) mesh.userData.outlet = outlet;
     root.add(mesh);
     tracks.push({ mesh, id, travel: new T.Vector3(x, y, z) });
   }
@@ -543,7 +553,7 @@ export function makePump(detail = true) {
     );
     sleeve(bright, -1.535, 0.803, 0.75, 0.05, 0.026, 0.132);
     rim(steel, -1.593, 0.803, 0.75, 0.049, 0.009);
-    group("body", -5.62);
+    group("body", -5.62, 0, 0, "housing");
 
     // Shaft with key, governor gear and coupling dogs.
     rod(steel, -1.65, 0, 0, 0.132, 1.196);
@@ -551,7 +561,7 @@ export function makePump(detail = true) {
     thread(-2.346, 0, 0, 0.097, 0.145, 8, 0.007);
     block(brass, -1.91, 0.126, 0, 0.274, 0.068, 0.071, 0.009);
     for (const x of [-1.58, -1.25]) rod(bright, x, 0, 0, 0.159, 0.069);
-    group("shaft", -1.62);
+    group("shaft", -1.62, 0, 0, "input");
     rod(steel, -0.775, 0, 0, 0.132, 0.554);
     for (const x of [-0.96, -0.58]) rod(bright, x, 0, 0, 0.159, 0.069);
     gear(-0.806, 0, false);
@@ -562,22 +572,37 @@ export function makePump(detail = true) {
     // Eccentric liner and four blades in the rotor, FU-49.
     ring(steel, -1.106, 0.492, 0.414, 0.202);
     batch[0].translate(0, 0.039, 0);
-    group("feed", -2.43);
-    ring(brass, -1.106, 0.348, 0.165, 0.178);
+    group("feed", -2.43, 0, 0, "liner");
+    // Open radial slots let equal-length blades slide in the eccentric bore.
+    const star = new T.Shape(),
+      mouth = Math.asin(0.032 / 0.348);
+    for (let j = 0; j < 4; j++) {
+      const a = (j * pi) / 2;
+      const point = (r: number, t: number) =>
+        [
+          r * Math.cos(a) - t * Math.sin(a),
+          r * Math.sin(a) + t * Math.cos(a),
+        ] as const;
+      if (j === 0) star.moveTo(...point(0.185, -0.032));
+      else star.lineTo(...point(0.185, -0.032));
+      star.lineTo(...point(0.185, 0.032));
+      star.absarc(0, 0, 0.348, a + mouth, a + pi / 2 - mouth, false);
+    }
+    star.closePath();
+    bore(star, 0, 0, 0.165);
+    facePlate(brass, star, -1.195, 0.178, 0.002);
     moving("feed", -2.43, "rotor");
     for (let i = 0; i < 4; i++) {
       const a = (i * pi) / 2;
-      const extension =
-        Math.sqrt(0.414 ** 2 - (0.039 * Math.sin(a)) ** 2) +
-        0.039 * Math.cos(a);
-      const mid = (extension + 0.196) / 2;
+      const length = 0.182;
+      const mid = vaneRadius(a) - length / 2 - 0.002;
       block(
         dark,
         -1.1,
         mid * Math.cos(a),
         mid * Math.sin(a),
         0.198,
-        extension - 0.196,
+        length,
         0.056,
         0.005,
         a,
@@ -585,9 +610,18 @@ export function makePump(detail = true) {
       moving("feed", -2.43, "blade");
       tracks.at(-1)!.mesh.userData.azimuth = a;
     }
-    ring(bright, -0.975, 0.48, 0.177, 0.065);
+    const cover = new T.Shape();
+    cover.absarc(0, 0, 0.48, 0, tau, false);
+    bore(cover, 0, 0, 0.177);
+    for (const z of sides) bore(cover, z * 0.377, 0, 0.026);
+    facePlate(bright, cover, -1.005, 0.06, 0.002);
+    if (inspection) group("feed", -2.086, 0, 0, "feedCover");
+    for (const z of sides) {
+      rod(steel, -0.98, 0, z * 0.377, 0.021, 0.076);
+      thread(-1.018, 0, z * 0.377, 0.021, 0.059, 5, 0.002);
+    }
     for (const z of sides) rod(dark, -0.934, 0, z * 0.377, 0.046, 0.04, "x", 6);
-    group("feed", -2.086);
+    group("feed", -2.086, 0, 0, "feedScrews");
 
     // FU-32, FU-51. The carrier turns with the slide pin. A separate
     // outboard thrust washer stays in each pocket as its roller spins.
@@ -611,7 +645,7 @@ export function makePump(detail = true) {
       cheek.closePath();
       facePlate(steel, cheek, backFace, 0.105, 0.004);
     }
-    group("rollers", -0.61);
+    group("rollers", -0.61, 0, 0, "carrier");
     for (const a of stations) {
       const y = Math.cos(a),
         z = Math.sin(a);
@@ -669,9 +703,11 @@ export function makePump(detail = true) {
     rod(dark, -0.197, 0, 0, 0.088, 0.248);
     rod(steel, -0.04, 0, 0, 0.237, 0.07);
     // The shim bears on the plunger foot. The off-axis pin keys its slot.
+    if (inspection) group("cam", 0.39, 0, 0, "face");
     rod(brass, 0.00225, 0, 0, 0.104, 0.0145);
+    if (inspection) group("cam", 0.39, 0, 0, "footShim");
     rod(bright, 0.032, 0.148, 0, 0.032, 0.082);
-    group("cam", 0.39);
+    group("cam", 0.39, 0, 0, "face");
 
     // The coupling turns with the shaft. It stays axially seated while
     // the dogs transmit rotation to the translating face cam.
@@ -720,7 +756,7 @@ export function makePump(detail = true) {
       rod(bright, 0.626, 0, 0.356 * z, 0.046, 0.418);
       rod(steel, 0.792, 0, 0.356 * z, 0.145, 0.056);
     }
-    group("plunger", 1.3);
+    group("plunger", 1.3, 0, 0, "guides");
     for (const z of sides) rod(steel, 0.199, 0, 0.356 * z, 0.145, 0.056);
     moving("plunger", 1.3, "seat");
     for (const z of sides) {
@@ -764,13 +800,14 @@ export function makePump(detail = true) {
     facePlate(steel, headFace(), 0.891, 0.605, 0.026);
     facePlate(cast, headFace(), 1.515, 0.039, 0.008);
     ring(cast, 0.856, 0.579, 0.109, 0.16);
+    if (inspection) group("head", 2.52, 0, 0, "distributor");
     rim(seal, 0.865, 0, 0, 0.571, 0.038);
+    if (inspection) group("head", 2.52, 0, 0, "headSeal");
     rim(steel, 0.899, 0, 0, 0.571, 0.024);
     block(cast, 1.211, 0.651, 0, 0.545, 0.166, 0.682, 0.048);
     sleeve(bright, 1.222, 0.732, 0, 0.199, 0.142, 0.038, "y");
     rod(seal, 1.222, 0.738, 0, 0.142, 0.017, "y");
     for (const s of sides) {
-      for (const t of sides) socket(1.568, 0.508 * s, 0.508 * t);
       for (const y of [-0.491, 0.483]) {
         rod(steel, 1.208, y, 0.535 * s, 0.116, 0.62);
         rim(dark, 1.451, y, 0.535 * s, 0.113, 0.008);
@@ -785,6 +822,14 @@ export function makePump(detail = true) {
         rim(steel, 1.534 - i * 0.024, y, z, 0.096, 0.006);
       rod(seal, 1.296, y, z, 0.079, 0.019);
     }
+    if (inspection) group("head", 2.52, 0, 0, "distributor");
+    for (const a of sides)
+      for (const b of sides) {
+        socket(1.568, 0.508 * a, 0.508 * b);
+        rod(steel, 1.205, 0.508 * a, 0.508 * b, 0.043, 0.71);
+        thread(0.85, 0.508 * a, 0.508 * b, 0.043, 0.19, 9, 0.005);
+      }
+    if (inspection) group("head", 2.52, 0, 0, "headBolts");
     // Central head plug and plug bolt, retained separately from the six ports.
     ring(dark, 1.584, 0.267, 0.079, 0.116);
     const plug = new T.Shape();
@@ -798,7 +843,7 @@ export function makePump(detail = true) {
     plug.closePath();
     bore(plug, 0, 0, 0.079);
     facePlate(bright, plug, 1.64, 0.058, 0.005);
-    group("head", 2.52);
+    group("head", 2.52, 0, 0, "headPlug");
 
     // RM172E EM-23 and EM-26. Only the small central bolt and its seal
     // come out for the measuring adapter. The larger head plug stays put.
@@ -811,27 +856,43 @@ export function makePump(detail = true) {
     rim(steel, 1.822, 0, 0, 0.083, 0.005);
     moving("head", 2.52, "plugBolt");
 
-    for (const { y, z } of outlets) {
-      rod(bronze, 1.602, y, z, 0.117, 0.044);
+    for (const { label, y, z } of outlets) {
+      sleeve(bronze, 1.598, y, z, 0.117, 0.066, 0.024);
+      if (inspection) group("delivery", 3.33, 0, 0, "outletSeal", label);
       rod(bright, 1.65, y, z, 0.074, 0.086);
       rod(steel, 1.711, y, z, 0.046, 0.092);
+      if (inspection) group("delivery", 3.33, 0, 0, "valve", label);
       spring(dark, 1.814, y, z, 0.059, 0.189, 0.013, "x", 5);
-      rod(bright, 1.925, y, z, 0.072, 0.029);
+      if (inspection) group("delivery", 3.33, 0, 0, "valveSpring", label);
+      sleeve(bright, 1.925, y, z, 0.072, 0.032, 0.029);
+      if (inspection) group("delivery", 3.33, 0, 0, "springSeat", label);
     }
-    group("delivery", 3.33);
-    for (const { y, z } of outlets) {
+    if (!inspection) group("delivery", 3.33);
+    for (const { label, y, z } of outlets) {
       sleeve(steel, 1.732, y, z, 0.114, 0.067, 0.294);
       rim(bronze, 1.612, y, z, 0.117, 0.01);
       rim(steel, 1.811, y, z, 0.114, 0.009);
-      rod(bright, 1.704, y, z, 0.14, 0.112, "x", 6);
+      // Open union bore through the hex flats.
+      const flats = new T.Shape();
+      for (let j = 0; j < 6; j++) {
+        const a = (j * tau) / 6,
+          x = -z + 0.14 * Math.cos(a),
+          v = y + 0.14 * Math.sin(a);
+        if (!j) flats.moveTo(x, v);
+        else flats.lineTo(x, v);
+      }
+      flats.closePath();
+      bore(flats, z, y, 0.081);
+      facePlate(bright, flats, 1.648, 0.112, 0.004);
       sleeve(steel, 1.951, y, z, 0.091, 0.046, 0.202);
       thread(1.901, y, z, 0.095, 0.137, 6, 0.009);
       sleeve(bright, 2.067, y, z, 0.084, 0.045, 0.072);
       sleeve(steel, 2.094, y, z, 0.059, 0.036, 0.021);
       rim(bright, 2.106, y, z, 0.047, 0.005);
+      if (inspection) group("delivery", 4.48, 0, 0, "holder", label);
     }
-    group("delivery", 4.48);
 
+    if (!inspection) group("delivery", 4.48);
     // Optional ACSD. FU-31, FU-68–69. Cut away the casting around the
     // two shafts in the study. Keep all hardware on the same exploded ID.
     function cold(drive: string, z: number) {
@@ -948,12 +1009,16 @@ export function makePump(detail = true) {
     flex("z", (i) => maxTravel * (1 - turns(i)!));
     for (const z of sides) {
       rim(seal, tx, ty, z * 0.655, 0.193, 0.014, "z");
-      block(steel, tx, ty, z * 0.702, 0.612, 0.34, 0.072, 0.038);
+      if (inspection)
+        group("timer", -0.61, -0.57, 1.31, z > 0 ? "lhSeal" : "rhSeal");
       for (const x of [tx - 0.237, tx + 0.237]) {
         rod(steel, x, ty, z * 0.72, 0.083, 0.085, "z");
         rod(bright, x, ty, z * 0.768, 0.06, 0.058, "z", 6);
         rod(dark, x, ty, z * 0.799, 0.028, 0.006, "z", 6);
       }
+      if (inspection)
+        group("timer", -0.61, -0.57, 1.31, z > 0 ? "lhBolts" : "rhBolts");
+      block(steel, tx, ty, z * 0.702, 0.612, 0.34, 0.072, 0.038);
       rod(cast, tx, ty, z * 0.745, 0.169, z > 0 ? 0.126 : 0.066, "z");
       if (z > 0) {
         rod(brass, tx, ty, 0.845, 0.094, 0.078, "z", 6);
@@ -1168,7 +1233,7 @@ export function makePump(detail = true) {
       for (const z of sides)
         rod(bright, x, 1.346, 0.45 * z, 0.056, 0.13, "y", 6);
     sleeve(brass, -0.729, 1.395, 0, 0.112, 0.071, 0.19, "y");
-    group("boost", -1.62, 1.342);
+    group("boost", -1.62, 1.342, 0, "boostBody");
     // 1HD-T compensator: FU-30 / 38–39 / 65–67. Keep each element
     // selectable as part of pump.boost in the full exploded drawing.
     function boost(drive: string, travel: number) {
@@ -1327,6 +1392,7 @@ export function makePump(detail = true) {
           6,
         );
       }
+    if (inspection) group("boost", -1.62, 2.93, 0, "capScrews");
     sleeve(green, 0.09, 2.051, 0, 0.55, 0.421, 0.119, "y");
     rim(bright, 0.09, 2.059, 0, 0.545, 0.024, "y");
     add(
@@ -1350,10 +1416,11 @@ export function makePump(detail = true) {
     rim(bright, 1.222, 1.186, 0, 0.147, 0.022, "y");
     rod(brass, 1.222, 1.271, 0, 0.049, 0.166, "y");
     rod(bright, 1.222, 1.291, 0, 0.075, 0.059, "y", 6);
-    group("solenoid", 2.52, 1.228);
+    group("solenoid", 2.52, 1.228, 0, "coil");
     rod(steel, 1.222, 0.61, 0, 0.076, 0.161, "y");
+    if (inspection) group("solenoid", 2.52, 0.623, 0, "shutoff");
     spring(bright, 1.222, 0.738, 0, 0.057, 0.179, 0.013, "y", 5);
-    group("solenoid", 2.52, 0.623);
+    group("solenoid", 2.52, 0.623, 0, "shutSpring");
   }
   const lineMaterial = new T.LineDashedMaterial({
     color: 0x64857e,
