@@ -130,10 +130,17 @@ export function LocationEvidence({
                   <option value="proposed/planned">Proposed</option>
                   <option value="proposed/purchased">Purchased</option>
                   <option value="factory/reported">Factory evidence</option>
+                  <option value="factory/verified">Verified factory identity</option>
                 </>
               )}
             </select>
           </label>
+          {scope === "factory" && decision === "verified" && (
+            <p className={s.warn}>
+              Use position-specific factory evidence. Select any incorrect prior
+              claims below to supersede them. Installed history stays separate.
+            </p>
+          )}
           <label>
             Observation date
             <input name="date" type="date" max={today()} required />

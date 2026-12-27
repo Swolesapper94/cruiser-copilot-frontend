@@ -988,7 +988,14 @@ const combined = reviewScope({holders:[5,2,2], filter:true, transfer:"yes"}, {},
 assert.deepEqual(combined.plan.selected, [2,5]);
 assert.equal(combined.positions[0].changed, true);
 assert.equal(combined.positions[1].site, holderSite(5));
-assert.equal(combined.filterLines.length, 6);
+assert.equal(new Set(combined.filterLines.map((r) => r.site.code)).size, 6);
+const comparedHeads = (head: "unknown" | "heated" | "standard" | "modified") =>
+  reviewScope({filter:true,head},{}).filterLines
+    .filter((r) => r.site.code === "23301A").map((r) => r.site.box);
+assert.deepEqual(comparedHeads("unknown"),[0,1]);
+assert.deepEqual(comparedHeads("heated"),[0]);
+assert.deepEqual(comparedHeads("standard"),[1]);
+assert.deepEqual(comparedHeads("modified"),[]);
 assert.equal(combined.plan.slots.find((r)=>r.target === "filter.ring")?.rule,"Renew");
 assert.equal(combined.plan.slots.find((r)=>r.target === "filter.drainRing")?.rule,"Inspect only");
 assert.equal(reviewScope({holders:[2]}, {month:"1993-01"},changed,"A-2").positions[0].candidate, undefined);

@@ -17,6 +17,14 @@ test("reviews two holders, filter and pump as one read-only visit", async ({page
   await expect(desk.getByText(/6 hollow bolts · 12 return gaskets/)).toBeVisible();
   await desk.getByLabel("Injection pump work").selectOption("replace");
   await expect(desk.getByText(/6 shared nozzle ends/)).toBeVisible();
+  await button("Evidence").click();
+  await expect(desk.getByText("Heated head comparison · 23301A")).toBeVisible();
+  await expect(desk.getByText("Standard head comparison · 23301A")).toBeVisible();
+  await button("Scope").click();
+  await desk.getByLabel("Filter head comparison").selectOption("heated");
+  await button("Evidence").click();
+  await expect(desk.getByText("Heated head comparison · 23301A")).toBeVisible();
+  await expect(desk.getByText("Standard head comparison · 23301A")).toHaveCount(0);
   await button("Parts").click();
   await expect(desk.getByText(/1 × Switch O-ring · Renew/)).toBeVisible();
   await expect(desk.getByText(/1 × Drain seal · Inspect only/)).toBeVisible();

@@ -230,7 +230,7 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
         {inspection && <button onClick={()=>inspection("A3")}>Holder inspection · A3</button>}
       </div>}
       {evidence.map((j) => <p key={j.key}>{j.title} · {j.locator} · {j.located ? "Reference located" : "Value withheld"} · locked</p>)}
-      {filterLines.map((l)=><details key={l.site.code}><summary>{l.label} · {l.site.code}</summary>
+      {filterLines.map((l)=><details key={l.site.code+"-"+l.site.box}><summary>{l.label} · {l.site.code}</summary>
         <p>{l.review}</p>{drawing(l.site)}
       </details>)}
       {input.pump && input.pump!=="off" && <div className={s.bar}>

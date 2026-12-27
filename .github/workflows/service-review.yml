@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: service-review-${{ github.ref }}
+  group: service-review-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -52,6 +52,7 @@ jobs:
       fail-fast: false
       matrix:
         project: [chromium, mobile, reduced-motion]
+        suite: [service, assemblies, training]
     env:
       NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:4000
     steps:
@@ -65,7 +66,11 @@ jobs:
       - run: npm ci
       - run: ./node_modules/.bin/playwright install --with-deps chromium
       - name: Service and circuit checks
+        if: matrix.suite == 'service'
         run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts electrical.spec.ts
-      - name: January browser regressions
-        if: success() || failure()
-        run: npm run test:e2e -- --project=${{ matrix.project }} records.spec.ts injector.spec.ts training.spec.ts practice.spec.ts garage-controls.spec.ts pump-evidence.spec.ts pump-internals.spec.ts feedback.spec.ts driveline.spec.ts body.spec.ts
+      - name: January records and assemblies
+        if: matrix.suite == 'assemblies'
+        run: npm run test:e2e -- --project=${{ matrix.project }} records.spec.ts injector.spec.ts driveline.spec.ts body.spec.ts
+      - name: January training and pump
+        if: matrix.suite == 'training'
+        run: npm run test:e2e -- --project=${{ matrix.project }} training.spec.ts practice.spec.ts garage-controls.spec.ts pump-evidence.spec.ts pump-internals.spec.ts feedback.spec.ts
