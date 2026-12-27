@@ -1,0 +1,115 @@
+.panel {
+  display: grid;
+  gap: 1px;
+}
+.presets,
+.sequence div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.panel.panel.panel .presets button,
+.sequence.sequence.sequence button {
+  font-size: 13px;
+  padding: 4px;
+  line-height: 1.2;
+}
+.panel label {
+  display: grid;
+  grid-template-columns: 18px 97px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.panel label svg {
+  width: 17px;
+  color: #a7dbcb;
+}
+.panel label input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  accent-color: #a1efd6;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.panel label small {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+}
+.panel label:nth-of-type(2) input {
+  accent-color: #a7cfff;
+}
+.output {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  margin: 1px 0 6px;
+}
+.output span {
+  color: #b5dbec;
+  font-weight: 650;
+}
+.output[data-phase="deliver"] span,
+.output output {
+  color: #ffc37c;
+}
+.output[data-phase="spill"] span {
+  color: #efaff4;
+}
+.track {
+  position: relative;
+  border-radius: 5px;
+  height: 16px;
+  background: repeating-linear-gradient(
+    90deg,
+    #335653 0 calc(10% - 1px),
+    #20423e calc(10% - 1px) 10%
+  );
+  margin-bottom: 5px;
+}
+.track i,
+.track b,
+.track input {
+  position: absolute;
+}
+.track i {
+  background: #ffb458;
+  top: 0;
+  height: 100%;
+  border-radius: 4px;
+}
+.track b {
+  background: white;
+  height: 24px;
+  top: -4px;
+  width: 3px;
+  box-shadow: 0 0 0 1px #193f49;
+}
+.track input {
+  width: calc(100% + 16px);
+  height: 36px;
+  top: -11px;
+  left: -8px;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.track:focus-within {
+  outline: 2px solid var(--mint);
+  outline-offset: 5px;
+}
+.sequence small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+@media (max-width: 380px) {
+  .panel.panel.panel .presets button,
+  .sequence.sequence.sequence button,
+  .output {
+    font-size: 12px;
+  }
+}

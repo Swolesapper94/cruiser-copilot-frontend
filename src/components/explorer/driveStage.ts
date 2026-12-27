@@ -1,6 +1,6 @@
 import * as T from "three";
 import { meteringAssembly } from "./meteringStage";
-import type { MeterPart } from "./metering";
+import { governorView, type MeterPart } from "./metering";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { makePump } from "./pumpModel";
 import type { contactShading } from "./occlusion";
@@ -182,26 +182,34 @@ export function driveStage(
     const context = pose.context === "pump";
     const face = pose.meter?.view === "outlets" && !pose.gap;
     const close = pose.meter?.view === "port";
-    const width = close
-      ? 0.73
-      : pose.meter
-        ? face
-          ? 2.1
-          : 2.63 + pose.gap * 2.12
-        : context
-          ? 5.4 + pose.gap * 11
-          : pose.context === "pair"
-            ? 2.25 + 0.92 * pose.gap
-            : 2.67 + 1.95 * pose.gap;
-    const height = close
-      ? 0.6
-      : pose.meter
-        ? 2.02
-        : context
-          ? 4.48 + pose.gap * 2.6
-          : pose.context === "pair"
-            ? 1.46
-            : 1.78;
+    const governor = governorView(pose.meter?.view);
+    const weights = pose.meter?.view === "weights";
+    const width = governor
+      ? (weights ? 1.69 : 2.93) + pose.gap * 0.59
+      : close
+        ? 0.73
+        : pose.meter
+          ? face
+            ? 2.1
+            : 2.63 + pose.gap * 2.12
+          : context
+            ? 5.4 + pose.gap * 11
+            : pose.context === "pair"
+              ? 2.25 + 0.92 * pose.gap
+              : 2.67 + 1.95 * pose.gap;
+    const height = governor
+      ? weights
+        ? 1.35
+        : 2.73 + pose.gap * 0.72
+      : close
+        ? 0.6
+        : pose.meter
+          ? 2.02
+          : context
+            ? 4.48 + pose.gap * 2.6
+            : pose.context === "pair"
+              ? 1.46
+              : 1.78;
     const aspect = w / h;
     const size = Math.max(height, width / aspect);
     camera.top = size / 2;
@@ -210,7 +218,7 @@ export function driveStage(
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
     rig.set(pose);
-    axis.visible = pose.gap > 0.02;
+    axis.visible = !governor && pose.gap > 0.02;
     camera.updateMatrixWorld();
     // Leader endpoints use the solved position of the moving hardware.
     for (const node of anchors) {
@@ -257,6 +265,10 @@ export function driveStage(
       !pose.meter && pose.context === "pump" ? 0.5 + 0.91 * pose.gap : 0,
       0,
     );
+    if (pose.meter?.view === "governor")
+      target.set(0.08 - 0.25 * pose.gap, 0.59, 0);
+    if (pose.meter?.view === "weights")
+      target.set(-0.43 - 0.34 * pose.gap, 0.753, 0);
     camera.position.add(target).sub(control.target);
     control.target.copy(target);
     control.update();
@@ -265,7 +277,15 @@ export function driveStage(
     camera.zoom = 1;
     if (pose?.meter) {
       const face = pose.meter.view === "outlets" && !pose.gap;
-      if (pose.meter.view === "port")
+      if (governorView(pose.meter.view))
+        camera.position
+          .set(
+            side ? 0 : pose.meter.view === "weights" ? 3.45 : 1.64,
+            side ? 0 : 2.02,
+            6.7,
+          )
+          .add(control.target);
+      else if (pose.meter.view === "port")
         camera.position
           .set(side ? 0 : 0.6, 6, side ? 0.01 : 2.12)
           .add(control.target);

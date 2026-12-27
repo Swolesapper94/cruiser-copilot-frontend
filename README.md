@@ -506,3 +506,17 @@ Open [1HD-T fuel delivery](https://cruiser-copilot.vercel.app/?assembly=pump&com
 - Voice commands include “show fuel delivery”, “spill port”, “compare”, “stuck low” and “normal”.
 
 The model follows RM172E FU-3, FU-41, FU-47 and FU-56–57. The flow paths, lift and delivery windows illustrate the mechanism. They do not give calibrated timing, pressure, fuel volume or a cylinder assignment for each physical outlet. The simulated stuck ring is a training example and never records evidence against a truck.
+
+### Centrifugal governor and flyweights
+
+Open the [1HD-T governor](https://cruiser-copilot.vercel.app/?assembly=pump&component=governor&view=governor&workspace=1) or select **Injection pump → Controls → Governor & flyweights**. The pump ontology also offers **Animate governor** on the shaft, governor, camplate, plunger and related governor checks.
+
+1. Select **Light pedal**, then **Add throttle**. The pump pauses at the same lift and speed. Watch the adjusting lever pull the spring, the ring move toward the head and the orange delivery band grow.
+2. Select **Speed rises**. The throttle stays put. The four flyweights swing out, their heels push the sleeve and the link pivots. The ball pin draws the ring back. The port opens earlier and delivery per stroke falls.
+3. Use **Weights → Separate** to inspect the holder, weights and sleeve. Return to **Linkage**, drag one slider at a time or press **Play** to see the effect of speed on rotation. The playback multiplier only changes how slowly you watch.
+4. Choose **Spill port** or **Cutaway** to follow the same setting through delivery. **Back to governor** restores the controls. Moving **Fuel request** manually or pressing **Compare** switches to direct ring control.
+5. Tap a part to inspect it. **View ontology** and **Open exploded pump** use the existing assembly identities. The shaft, camplate and matched plunger set have separate destinations. The four weights, spring, sleeve and link belong to the governor. Their checks cover holder clearance, lever travel, shaft projection, ball pin engagement and specialist bench cutback. Return with **Animate governor** to keep the paused position.
+
+Voice examples include “show governor”, “show flyweights”, “light pedal”, “add throttle”, “speed rises” and “spill port”. With reduced motion, playback starts paused and the presets change immediately.
+
+RM172E FU-3, FU-47, FU-56–59 and FU-61 inform the mechanism. This is a qualitative demonstration of all-speed governing with independent throttle and speed inputs. Actual engine acceleration, boost compensation, cold-start enrichment, calibration and pump fitment are outside its scope. Gear ratio follows the drawing. The controls do not indicate actual RPM, spring force or fuel quantity. Never test high-speed cutback by free-revving a vehicle.

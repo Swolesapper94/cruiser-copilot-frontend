@@ -326,6 +326,11 @@ export function GarageBar({
             Animate relationship · Pair only · With rollers · Ghost pump · Play
             · Pause · Step forward · Side view · Open exploded pump
           </dd>
+          <dt>Governor</dt>
+          <dd>
+            Show governor · Show flyweights · Light pedal · Add throttle · Speed
+            rises · Spill port · Cutaway
+          </dd>
           <dt>Fuel delivery</dt>
           <dd>
             Show fuel delivery · Compare · Stuck low · Normal · More fuel · Less

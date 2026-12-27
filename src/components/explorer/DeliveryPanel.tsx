@@ -5,9 +5,13 @@ import {
   TriangleAlert,
   Box,
 } from "lucide-react";
+import { governorTags, governorText, GovernorInfo } from "./GovernorPanel";
 import { firing } from "./engineCycle";
 import { lobes } from "./pumpDrive";
 import {
+  governorView,
+  requestAt,
+  governorStart,
   deliveryAt,
   lessonPhase,
   ringFault,
@@ -26,6 +30,7 @@ export const views = [
   ["solid", "Exterior"],
 ] as const;
 const tags = {
+  ...governorTags,
   ring: ["Spill ring", 21, 13],
   plunger: ["Plunger", 27, 87],
   head: ["Head", 78, 13],
@@ -33,6 +38,7 @@ const tags = {
   port: ["Spill port", 78, 13],
 } as const;
 const text = {
+  ...governorText,
   ring: "The governor positions this collar. Moving it toward the head keeps the spill port covered longer. The ring stays put during each stroke at a steady request.",
   plunger:
     "The plunger rotates and strokes inside the head. Its cross port moves past the edge of the ring, ending delivery before the plunger reaches the top of its lift.",
@@ -45,12 +51,25 @@ type DetailProps = {
   patch: (p: Partial<MeterState>) => void;
 };
 export function MeterTags({ meter, patch }: DetailProps) {
+  const labels = {
+    ...tags,
+    ...(meter.view === "governor"
+      ? {
+          ring: ["Spill ring", 81, 89] as const,
+          weights: ["Flyweights", 17, 89] as const,
+        }
+      : {}),
+  };
   const names: (MeterPart | "port")[] =
-    meter.view === "port"
-      ? ["ring", "plunger", "port"]
-      : meter.view === "outlets"
-        ? ["valve"]
-        : ["ring", "plunger", "head"];
+    meter.view === "governor"
+      ? ["throttle", "spring", "weights", "ring"]
+      : meter.view === "weights"
+        ? ["weights", "sleeve"]
+        : meter.view === "port"
+          ? ["ring", "plunger", "port"]
+          : meter.view === "outlets"
+            ? ["valve"]
+            : ["ring", "plunger", "head"];
   return (
     <>
       <svg width="100%" height="100%" aria-hidden>
@@ -58,7 +77,7 @@ export function MeterTags({ meter, patch }: DetailProps) {
           .filter((k) => k !== "valve")
           .map((k) => (
             <g key={k} data-anchor={k}>
-              <line x1={tags[k][1] + "%"} y1={tags[k][2] + "%"} />
+              <line x1={labels[k][1] + "%"} y1={labels[k][2] + "%"} />
               <circle r="4" />
             </g>
           ))}
@@ -69,10 +88,10 @@ export function MeterTags({ meter, patch }: DetailProps) {
           className={m.tag}
           data-part={k}
           aria-pressed={k === "port" ? undefined : meter.focus === k}
-          style={{ left: tags[k][1] + "%", top: tags[k][2] + "%" }}
+          style={{ left: labels[k][1] + "%", top: labels[k][2] + "%" }}
           onClick={() => patch({ focus: k === "port" ? "plunger" : k })}
         >
-          {k === "port" ? "Port" : tags[k][0]}
+          {k === "port" ? "Port" : labels[k][0]}
         </button>
       ))}
     </>
@@ -197,6 +216,7 @@ export function DeliveryInfo({
 }) {
   const r = deliveryAt(turn, meter);
   const target = meterTargets[meter.focus];
+  const regulating = governorView(meter.view);
   return (
     <div className={s.info + " " + m.info}>
       <div className={m.actions}>
@@ -209,62 +229,101 @@ export function DeliveryInfo({
           Open exploded pump
         </button>
       </div>
-      <div className={m.demand}>
-        <label>
-          Fuel request <ArrowRight />
-          <input
-            aria-label="Fuel request"
-            type="range"
-            min="0"
-            max="100"
-            value={Math.round(meter.demand * 100)}
-            onChange={(e) => patch({ demand: +e.target.value / 100 })}
-          />
-        </label>
-        <small>
-          Less
-          <span>{meter.fault ? "Ring held low" : "Ring follows request"}</span>
-          More
-        </small>
-      </div>
-      <p>
-        {gap
-          ? "Parts are separated along the pump axis. Fuel paths are hidden."
-          : lessonPhase[r.stage][1]}
-      </p>
-      <button onClick={() => open(ringFault)}>
-        <TriangleAlert />
-        Spill ring fault & checks
-        <ChevronRight />
-      </button>
+      {!regulating && (
+        <>
+          <button onClick={() => patch(governorStart("pump.governor", meter))}>
+            {meter.governor ? "Back to governor" : "See governor"}
+            <ChevronRight />
+          </button>
+          <div className={m.demand}>
+            <label>
+              Fuel request <ArrowRight />
+              <input
+                aria-label="Fuel request"
+                type="range"
+                min="0"
+                max="100"
+                value={Math.round(requestAt(meter) * 100)}
+                onChange={(e) =>
+                  patch({ demand: +e.target.value / 100, governor: undefined })
+                }
+              />
+            </label>
+            <small>
+              Less
+              <span>
+                {meter.fault
+                  ? "Ring held low"
+                  : meter.governor
+                    ? "From governor · drag to override"
+                    : "Ring follows request"}
+              </span>
+              More
+            </small>
+          </div>
+          <p>
+            {gap
+              ? "Parts are separated along the pump axis. Fuel paths are hidden."
+              : lessonPhase[r.stage][1]}
+          </p>
+          <button onClick={() => open(ringFault)}>
+            <TriangleAlert />
+            Spill ring fault & checks
+            <ChevronRight />
+          </button>
+        </>
+      )}
+      {regulating && (
+        <>
+          <h3>{tags[meter.focus][0]}</h3>
+          <p>{text[meter.focus]}</p>
+          <GovernorInfo meter={meter} open={open} patch={patch} />
+        </>
+      )}
       <button onClick={drive}>
         See camplate drive
         <ChevronRight />
       </button>
-      <small>
-        {meter.fault
-          ? "Simulated fault · low delivery"
-          : "1HD-T · distributor pump"}
-      </small>
-      <h3>
-        {meter.focus === "head" ? "Distributor head" : tags[meter.focus][0]}
-      </h3>
-      <p>{text[meter.focus]}</p>
-      {meter.fault && (
-        <p>
-          The ring is stuck at the low setting in this example. Asking for more
-          fuel leaves the delivery window short on all six strokes. Low power
-          alone cannot identify the cause.
-        </p>
+      {!regulating && (
+        <>
+          <small>
+            {meter.fault
+              ? "Simulated fault · low delivery"
+              : "1HD-T · distributor pump"}
+          </small>
+          <h3>
+            {meter.focus === "head" ? "Distributor head" : tags[meter.focus][0]}
+          </h3>
+          <p>{text[meter.focus]}</p>
+          {meter.fault && (
+            <p>
+              The ring is stuck at the low setting in this example. Asking for
+              more fuel leaves the delivery window short on all six strokes. Low
+              power alone cannot identify the cause.
+            </p>
+          )}
+        </>
       )}
-      <div className={s.source}>
-        Illustrative flow paths and lift. RM172E · FU-3, FU-41, FU-47, FU-56–57
-        <br />
-        Injection order {firing.join("–")}. Outlet positions are illustrative.
-        No socket-to-cylinder assignment, calibrated timing, pressure or fuel
-        quantities. The plunger and ring share one assembly in the exploded
-        pump.
-      </div>
+      {regulating ? (
+        <div className={s.source}>
+          RM172E · FU-3, FU-47, FU-56–59, FU-61
+          <br />
+          Illustrative response within the governing range. Speed, gear ratio,
+          spring travel and delivery are uncalibrated. Boost and cold-start
+          effects are held constant. The governor opens as one assembly in the
+          exploded pump.
+        </div>
+      ) : (
+        <div className={s.source}>
+          Illustrative flow paths and lift. RM172E · FU-3, FU-41, FU-47,
+          FU-56–57
+          <br />
+          Injection order {firing.join("–")}. Outlet positions are illustrative.
+          No socket-to-cylinder assignment, calibrated timing, pressure or fuel
+          quantities. The plunger and ring share one assembly in the exploded
+          pump.
+        </div>
+      )}
     </div>
   );
 }

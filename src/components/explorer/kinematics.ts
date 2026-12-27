@@ -13,6 +13,7 @@ import {
 } from "./engineCycle";
 import { Vector3, type Mesh, type MeshStandardMaterial } from "three";
 import type { Route } from "./motion";
+import { gearAngle, shaftY } from "./governor";
 import { pumpLift, roller as follower } from "./pumpDrive";
 import { crankStation } from "./crankGeometry";
 
@@ -331,7 +332,8 @@ export function mechanism(route: Route, meshes: Mesh[]) {
             p.y += -follower.center * roller.z * Math.sin(theta);
             p.z -= -follower.center * roller.y * Math.sin(theta);
           }
-          if (drive === "weights") spin((-a * 23) / 18, 0.753);
+          if (drive === "weights" || drive === "flyweight")
+            spin(gearAngle(a), shaftY);
           if (drive === "blade") {
             spin(a);
             const b = userData.azimuth + a,

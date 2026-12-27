@@ -37,12 +37,17 @@ import {
 } from "./DeliveryPanel";
 import {
   meterStart,
+  governorView,
+  governorStart,
+  governorTargets,
   meterTargets,
   deliveryAt,
   compareAt,
   type MeterPart,
   type MeterState,
 } from "./metering";
+import { GovernorWindow, governorViews } from "./GovernorPanel";
+import { examples, balance, type GovernorInput } from "./governor";
 import { driveReading, lobes } from "./pumpDrive";
 import {
   driveKey,
@@ -111,7 +116,63 @@ export function PumpDriveStudy({
   const reduced = useReducedMotion();
   const [playing, play] = useState(!reduced && !resumePaused);
   const priorMeter = useRef<MeterState | undefined>(undefined);
+  const regulating = governorView(meter?.view);
+  const tray = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (tray.current) tray.current.scrollTop = 0;
+  }, [regulating, metering]);
+  const transition = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(transition.current), []);
+  function adjust(input: GovernorInput, example = false) {
+    if (!meter?.governor) return;
+    cancelAnimationFrame(transition.current);
+    const start = meter.governor;
+    if (example) {
+      seek((number - 1 + compareAt) / lobes);
+      set((p) => ({ ...p, gap: 0 }));
+    }
+    function move(t: number) {
+      const governor = {
+        throttle: start.throttle * (1 - t) + input.throttle * t,
+        speed: start.speed * (1 - t) + input.speed * t,
+      };
+      set((p) =>
+        p.meter && governorView(p.meter.view)
+          ? { ...p, meter: { ...p.meter, governor } }
+          : p,
+      );
+    }
+    if (!example || reduced) {
+      move(1);
+      return;
+    }
+    let begin: number | undefined;
+    const advance = (now: number) => {
+      begin ??= now;
+      const t = Math.min(1, Math.max(0, (now - begin) / 850));
+      move(t * t * (3 - 2 * t));
+      if (t < 1) transition.current = requestAnimationFrame(advance);
+    };
+    transition.current = requestAnimationFrame(advance);
+  }
   function patch(change: Partial<MeterState>) {
+    if (change.view || change.demand !== undefined)
+      cancelAnimationFrame(transition.current);
+    if (change.view === "governor" && !meter?.governor)
+      change = { ...governorStart("pump.governor", meter), ...change };
+    if (change.view === "weights" && !change.focus) change.focus = "weights";
+    if (
+      change.view &&
+      !governorView(change.view) &&
+      !change.focus &&
+      meter &&
+      meter.focus in governorTargets
+    )
+      change.focus = "ring";
+    if (change.demand !== undefined && !change.governor)
+      change.governor = undefined;
+    if (regulating && change.fault !== undefined && !change.view)
+      change = { ...change, view: "port", focus: "ring" };
     if (change.fault !== undefined) play(false);
     set((p) =>
       p.meter
@@ -132,6 +193,7 @@ export function PumpDriveStudy({
     );
   }
   function toggleStudy() {
+    cancelAnimationFrame(transition.current);
     if (meter) priorMeter.current = meter;
     set((p) => ({
       ...p,
@@ -198,8 +260,32 @@ export function PumpDriveStudy({
     seek((number - 1 + compareAt) / lobes);
     set((p) => ({ ...p, gap: 0 }));
   }
-  const panel = meter ? { meter, turn, gap, patch, seek, compare } : null;
+  const panel = { turn, gap, patch, seek, compare };
   useGarageCommands("graph", (cmd) => {
+    if (cmd === "show governor" || cmd === "show flyweights") {
+      const next = governorStart("pump.governor", meter ?? priorMeter.current);
+      if (cmd === "show flyweights") {
+        next.view = "weights";
+        next.focus = "weights";
+      }
+      set((p) => ({ ...p, side: false, gap: 0, meter: next }));
+      return true;
+    }
+    if (regulating && meter?.governor) {
+      const example = examples.find((e) => e.name.toLowerCase() === cmd);
+      if (example) {
+        adjust(example, true);
+        return true;
+      }
+      if (cmd === "show fuel delivery") {
+        patch({ view: "section", focus: "ring" });
+        return true;
+      }
+      if (cmd === "more fuel" || cmd === "less fuel") {
+        adjust({ ...meter.governor, throttle: cmd === "more fuel" ? 1 : 0 });
+        return true;
+      }
+    }
     if (cmd === "show fuel delivery" || cmd === "show camplate drive") {
       if (metering !== (cmd === "show fuel delivery")) toggleStudy();
       return true;
@@ -353,7 +439,11 @@ export function PumpDriveStudy({
       if (elapsed >= 1000 / 45) {
         last = now;
         set((p) => {
-          const next = p.turn + (elapsed * p.rate) / (p.meter ? 30000 : 18000);
+          const speed = p.meter?.governor
+            ? balance(p.meter.governor).omega * 2
+            : 1;
+          const next =
+            p.turn + (elapsed * p.rate * speed) / (p.meter ? 30000 : 18000);
           return {
             ...p,
             turn: next % 1,
@@ -380,6 +470,7 @@ export function PumpDriveStudy({
       data-metering={meter?.view}
       data-phase={meter && deliveryAt(turn, meter).stage}
       data-fault={meter?.fault}
+      data-governor={regulating || undefined}
       data-gloves={garage?.gloves || undefined}
       data-mode={context}
       data-spread={gap > 0}
@@ -392,7 +483,11 @@ export function PumpDriveStudy({
           <small>1HD-T · Injection pump</small>
           <h2>
             {meter ? (
-              "Fuel delivery"
+              regulating ? (
+                "Governor"
+              ) : (
+                "Fuel delivery"
+              )
             ) : (
               <>
                 Camplate <span>→</span> Plunger
@@ -413,20 +508,22 @@ export function PumpDriveStudy({
             aria-label="Visible components"
           >
             {meter
-              ? views.map(([view, name]) => (
+              ? (regulating ? governorViews : views).map(([view, name]) => (
                   <button
                     key={view}
                     aria-pressed={view === meter.view}
                     onClick={() => {
                       patch({
                         view,
-                        ...(view === "outlets"
-                          ? { focus: "valve" }
-                          : view === "port"
-                            ? { focus: "ring" }
-                            : meter.focus === "valve"
-                              ? { focus: "head" }
-                              : {}),
+                        ...(view === "weights"
+                          ? { focus: "weights" }
+                          : view === "outlets"
+                            ? { focus: "valve" }
+                            : view === "port"
+                              ? { focus: "ring" }
+                              : meter.focus === "valve"
+                                ? { focus: "head" }
+                                : {}),
                       });
                       set((p) => ({ ...p, gap: 0 }));
                     }}
@@ -509,10 +606,16 @@ export function PumpDriveStudy({
             </button>
           </div>
         </div>
-        <div className={s.controls}>
+        <div className={s.controls} ref={tray}>
           <div className={s.playback}>
-            {panel ? (
-              <DeliveryWindow {...panel} />
+            {meter && regulating ? (
+              <GovernorWindow
+                meter={meter}
+                {...panel}
+                adjust={(input, preset) => adjust(input, preset)}
+              />
+            ) : meter ? (
+              <DeliveryWindow meter={meter} {...panel} />
             ) : (
               <>
                 <div className={s.meters}>
@@ -612,8 +715,9 @@ export function PumpDriveStudy({
               </button>
             </div>
           </div>
-          {panel ? (
+          {meter ? (
             <DeliveryInfo
+              meter={meter}
               {...panel}
               open={(key) => graph(state, key)}
               explode={explode}

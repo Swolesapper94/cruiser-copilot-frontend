@@ -90,6 +90,8 @@
   "vehicleMatched": false,
   "settings": {
     "pumpInspection": "Clean pump workshop. Preserve component sets and original outlet positions. Keep precision sliding surfaces free of contamination.",
+    "pumpBench": "Diesel injection specialist only. Use a guarded calibrated pump stand and the applicable test plan. Speeds here are pump speeds.",
+    "pumpVehicle": "Workshop with the truck secured. Never disturb high-pressure lines on a running engine.",
     "coach": "Park securely. Keep clear of glass, hinges, loaded springs and power mechanisms. Use professional support for heavy leaves and structural checks. Stop use for a loose mount, insecure closure or damaged structure. Do not loosen body mounts or open pressurised stays.",
     "occupant": "Keep affected positions unoccupied. A qualified restraint specialist must verify anchorage, locking and collision history. Do not dismantle reels, disturb restraint wiring or road-test restraint faults.",
     "climateWork": "Qualified HVAC workshop. Identify refrigerant and conversion history first. Keep clear of fans, belts and hot coolant. Do not open a pressurised system, vent refrigerant or bypass protective switches.",
@@ -165,6 +167,8 @@
     "stop": "Cranks but will not fire",
     "stall": "Stalls or loses prime",
     "power": "Low power",
+    "return": "Fails to return to idle",
+    "consumption": "High fuel consumption",
     "idle": "Rough idle",
     "smoke": "Excess smoke",
     "leak": "Fuel leak or odour",
@@ -768,6 +772,159 @@
     ]
   },
   "checks": {
+    "pumpHolder": {
+      "name": "Flyweight holder end float",
+      "setting": "pumpInspection",
+      "tool": "Clearance gauge",
+      "observe": "Measure axial play at the holder relative to the housing. Identify the installed governor gear washer.",
+      "caution": "End float and governor shaft projection use different datums.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-58",
+          "pdfPage": 197
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-59",
+          "pdfPage": 198
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-12",
+          "pdfPage": 329
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "pumpProjection": {
+      "name": "Governor shaft projection",
+      "setting": "pumpInspection",
+      "tool": "Vernier calipers",
+      "observe": "Compare the exposed shaft length with the cover datum and verify again after the load test.",
+      "caution": "An acceptable dimension leaves the dynamic load response untested.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-59",
+          "pdfPage": 198
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-76",
+          "pdfPage": 215
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-88",
+          "pdfPage": 227
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-12",
+          "pdfPage": 329
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "pumpLever": {
+      "name": "Lever range and idle return",
+      "setting": "pumpVehicle",
+      "tool": "Engine-off linkage inspection and workshop tachometer",
+      "observe": "Check cable freedom, stop contact and return travel. Distinguish warm engine idle from pump stand speed.",
+      "caution": "A sticking external cable can mimic a governor fault. Do not operate a truck that fails to return to idle.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-8",
+          "pdfPage": 19
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-10",
+          "pdfPage": 21
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-13",
+          "pdfPage": 24
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-92",
+          "pdfPage": 231
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-19",
+          "pdfPage": 336
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "pumpCutback": {
+      "name": "Governor high-speed cutback",
+      "setting": "pumpBench",
+      "tool": "Guarded pump test stand",
+      "observe": "Record test nozzle, feed pressure, fuel temperature, line geometry and pump speed accuracy before comparing delivery. Compare delivery at the governed speed and cutback point against the matched stand plan.",
+      "caution": "Pump speeds apply only on the stand. Never reproduce this test by free-revving the vehicle.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-76",
+          "pdfPage": 215
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-80",
+          "pdfPage": 219
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-81",
+          "pdfPage": 220
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-13",
+          "pdfPage": 330
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-15",
+          "pdfPage": 332
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-70",
+          "pdfPage": 209
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-71",
+          "pdfPage": 210
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-72",
+          "pdfPage": 211
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-74",
+          "pdfPage": 213
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
     "pumpSlide": {
       "name": "Plunger sliding fit",
       "setting": "pumpInspection",
@@ -9442,6 +9599,74 @@
       ]
     },
     {
+      "id": "external-link",
+      "name": "Lever cannot reach or leave its stop",
+      "parts": [
+        "pump.governor"
+      ],
+      "observations": [
+        "idle",
+        "power",
+        "return"
+      ],
+      "direct": [
+        "pumpLever"
+      ],
+      "alternatives": [],
+      "supports": "A restricted cable or incorrect stop contact can explain reduced lever travel.",
+      "alternative": "If external linkage moves correctly, investigate the internal link and governor.",
+      "pumpModes": [
+        "external-link"
+      ]
+    },
+    {
+      "id": "holder-play",
+      "name": "Governor holder end float incorrect",
+      "parts": [
+        "pump.governor"
+      ],
+      "observations": [
+        "idle",
+        "service",
+        "return"
+      ],
+      "direct": [
+        "pumpHolder"
+      ],
+      "alternatives": [
+        "pumpProjection"
+      ],
+      "supports": "Excess or insufficient measured clearance supports an assembly or washer problem.",
+      "alternative": "Correct clearance shifts attention to sleeve motion, ball pin and return linkage.",
+      "pumpModes": [
+        "holder-play"
+      ]
+    },
+    {
+      "id": "speed-control",
+      "name": "Governor cutback outside range",
+      "parts": [
+        "pump.governor"
+      ],
+      "observations": [
+        "consumption",
+        "power",
+        "return"
+      ],
+      "direct": [
+        "pumpCutback"
+      ],
+      "alternatives": [
+        "pumpHolder",
+        "pumpLever"
+      ],
+      "supports": "Excess residual delivery at the cutback point warrants governor review.",
+      "alternative": "Verify lever reference, tachometer accuracy and boost control before attributing the error to a spring.",
+      "pumpModes": [
+        "speed-control"
+      ]
+    },
+    {
       "id": "spill-binding",
       "name": "Spill ring sticks or has lost motion",
       "parts": [
@@ -9449,14 +9674,17 @@
         "pump.governor"
       ],
       "observations": [
-        "power",
-        "idle"
+        "return",
+        "idle",
+        "power"
       ],
       "direct": [
         "pumpSlide",
         "pumpPinFit"
       ],
-      "alternatives": [],
+      "alternatives": [
+        "pumpLever"
+      ],
       "supports": "Drag isolated to the ring or play at the link may prevent repeatable quantity control.",
       "alternative": "External linkage drag and governor sleeve friction can produce similar behaviour.",
       "pumpModes": [
@@ -9471,6 +9699,7 @@
         "pump.head"
       ],
       "observations": [
+        "start",
         "power",
         "idle"
       ],

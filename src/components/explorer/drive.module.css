@@ -533,3 +533,34 @@
     padding: 3px;
   }
 }
+.study[data-governor] .stage [data-anchor] {
+  color: #2a665c;
+}
+.study[data-governor] .stage [data-anchor="ring"] {
+  color: #985816;
+}
+.study[data-governor] .stage [data-anchor="spring"] {
+  color: #506b80;
+}
+.study[data-governor] .stage {
+  container-type: size;
+}
+@container (max-width: 365px) {
+  .study[data-governor] .stage button[data-part] {
+    min-width: 78px;
+    padding: 4px;
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+@container (max-height: 250px) {
+  .study[data-governor] .stage button[data-part="throttle"],
+  .study[data-governor] .stage button[data-part="spring"],
+  .study[data-governor] .stage [data-anchor="spring"],
+  .study[data-governor] .stage [data-anchor="throttle"] {
+    display: none;
+  }
+  .study[data-governor] .stage button[data-part] {
+    top: 81% !important;
+  }
+}

@@ -225,6 +225,14 @@ test("pump explorer routes voice to the selected part and opens the training ani
   await expect(metering).toHaveAttribute("data-phase", "spill");
   await say("Spill port");
   await expect(metering).toHaveAttribute("data-metering", "port");
+  await say("Show governor");
+  await expect(metering).toHaveAttribute("data-metering", "governor");
+  await say("Show flyweights");
+  await expect(metering).toHaveAttribute("data-metering", "weights");
+  await say("Add throttle");
+  await expect(metering).toHaveAttribute("data-phase", "deliver");
+  await say("Speed rises");
+  await expect(metering).toHaveAttribute("data-phase", "spill");
   await say("Go back");
   await say("Animate relationship");
   const drive = graph.getByRole("region", {

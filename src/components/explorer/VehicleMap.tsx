@@ -16,6 +16,7 @@ import {
   ArrowLeft,
   BookOpen,
   Gauge,
+  Orbit as OrbitIcon,
   Activity,
   LayoutGrid,
   Tags,
@@ -40,7 +41,7 @@ import {
   useGarageCommands,
 } from "../repair/GarageControls";
 import { namedPart } from "../repair/voice";
-import { hasMetering } from "./metering";
+import { hasGovernor, hasMetering } from "./metering";
 import { driveRoute, type PumpTarget } from "./driveLink";
 import { Ontology, Orbit } from "./Ontology";
 import { lesson } from "./training";
@@ -494,7 +495,7 @@ export function VehicleMap({
   initial?: Part | null;
   openAssembly?: boolean;
   initialOntology?: boolean;
-  initialDrive?: boolean | "metering";
+  initialDrive?: boolean | "metering" | "governor";
   initialWorkspace?: boolean;
   initialMeter?: boolean;
   initialMotion?: string;
@@ -622,8 +623,16 @@ export function VehicleMap({
   const workspace = useRef<HTMLElement>(null);
   const [large, enlarge] = useState(!!initialWorkspace);
   const [tray, setTray] = useState<"parts" | "tools" | null>(null);
-  const [graphOpen, openGraph] = useState<boolean | "drive" | "metering">(
-    initialDrive === "metering" ? "metering" : initialDrive ? "drive" : false,
+  const [graphOpen, openGraph] = useState<
+    boolean | "drive" | "metering" | "governor"
+  >(
+    initialDrive === "governor"
+      ? "governor"
+      : initialDrive === "metering"
+        ? "metering"
+        : initialDrive
+          ? "drive"
+          : false,
   );
   function exitWorkspace() {
     setTray(null);
@@ -931,6 +940,11 @@ export function VehicleMap({
   }, [labels, state, elevation, picked]);
   const canStudyDrive = !!(pumpView && !engineMismatch && driveRoute(example));
   const canMeter = canStudyDrive && hasMetering(example);
+  const canGovern = canMeter && hasGovernor(example);
+  function openGovernor() {
+    setTray(null);
+    openGraph("governor");
+  }
   function openMetering() {
     setTray(null);
     openGraph("metering");
@@ -945,15 +959,17 @@ export function VehicleMap({
     chooseSubset(undefined);
   }
   const view =
-    graphOpen === "metering" && canMeter
-      ? "metering"
-      : graphOpen === "drive" && canStudyDrive
-        ? "drive"
-        : cut
-          ? "cutaway"
-          : solo && detail === 0
-            ? "assembled"
-            : null;
+    graphOpen === "governor" && canGovern
+      ? "governor"
+      : graphOpen === "metering" && canMeter
+        ? "metering"
+        : graphOpen === "drive" && canStudyDrive
+          ? "drive"
+          : cut
+            ? "cutaway"
+            : solo && detail === 0
+              ? "assembled"
+              : null;
   useEffect(() => {
     if (children || session || local) return;
     const url = new URL(window.location.href);
@@ -1004,6 +1020,10 @@ export function VehicleMap({
   const target = selected ? selected + (active ? "." + active : "") : "";
   const focusKey = picked ? describePanel(picked, profile).target : target;
   useGarageCommands("model", (cmd) => {
+    if (canGovern && cmd === "show governor") {
+      openGovernor();
+      return true;
+    }
     if (canMeter && cmd === "show fuel delivery") {
       openMetering();
       return true;
@@ -1278,9 +1298,11 @@ export function VehicleMap({
         <Orbit
           root={focusKey}
           initialDrive={
-            graphOpen === "metering" && canMeter
-              ? "metering"
-              : graphOpen === "drive" && canStudyDrive
+            graphOpen === "governor" && canGovern
+              ? "governor"
+              : graphOpen === "metering" && canMeter
+                ? "metering"
+                : graphOpen === "drive" && canStudyDrive
           }
           explodeDrive={explodeDrive}
           engineRef={engine}
@@ -1866,6 +1888,12 @@ export function VehicleMap({
           (!profile.engine || profile.engine === "0") && (
             <div className={styles.workshop}>
               {!controls?.listening && <GarageBar explorer />}
+              {canGovern && (
+                <button className={styles.studyDrive} onClick={openGovernor}>
+                  <OrbitIcon size={19} /> Governor &amp; flyweights{" "}
+                  <ChevronRight size={17} />
+                </button>
+              )}
               {canMeter && (
                 <button className={styles.studyDrive} onClick={openMetering}>
                   <Gauge size={19} />

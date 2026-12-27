@@ -9,9 +9,22 @@ import {
   catalogueReference,
   mountCandidate,
 } from "../src/components/explorer/catalogue";
+import {
+  examples,
+  balance,
+  hingeX,
+  hingeRadius,
+  shaftY,
+  ballX,
+  ballY,
+  sleeveRight,
+  sleeveLeft,
+} from "../src/components/explorer/governor";
 import { meteringAssembly } from "../src/components/explorer/meteringStage";
 import {
   hasMetering,
+  governorStart,
+  hasGovernor,
   compareAt,
   deliveryAt,
   meterStart,
@@ -426,6 +439,103 @@ assert(
     pump.tracks.some((t) => t.mesh.geometry === mesh.geometry),
   ),
 );
+// Check actual world-space contacts, including the four rocked shoes. A
+// change of throttle/speed must never change the cam at the same shaft angle.
+assert(hasGovernor({ engine: "0" }));
+assert(!hasGovernor({ engine: "1" }));
+const gov = governorStart("pump.governor");
+const masses = meterModel.rigid.filter(
+  (t) => t.mesh.userData.drive === "flyweight",
+);
+assert.equal(masses.length, 4);
+const holder = meterModel.rigid.find(
+  (t) => t.mesh.userData.drive === "weights",
+)!.mesh;
+for (let i = 0; i <= 24; i++) {
+  let previous = Infinity;
+  for (let j = 0; j <= 24; j++) {
+    const governor = { throttle: i / 24, speed: j / 24 };
+    const meter = { ...gov, governor };
+    const turn = (i * 25 + j) / 625;
+    const value = balance(governor);
+    assert(value.demand <= previous);
+    previous = value.demand;
+    if (i)
+      assert(
+        value.demand >= balance({ ...governor, throttle: (i - 1) / 24 }).demand,
+      );
+    const r = deliveryAt(turn, meter);
+    meterModel.set({ ...pose, meter, turn, revolutions: 2 });
+    const { slider, arm, ring, spring, pedal } = meterModel;
+    const pin = new Vector3(ballX, ballY, 0).applyMatrix4(arm.matrixWorld);
+    assert(Math.abs(pin.x - ballX - r.ringShift) < 1e-8);
+    assert(Math.abs(ring.position.x - r.ringShift) < 1e-8);
+    const shoe = new Vector3(0.211, shaftY, 0).applyMatrix4(arm.matrixWorld);
+    assert(Math.abs(shoe.x - 0.043 - sleeveRight - slider.position.x) < 1e-8);
+    for (const { mesh } of masses) {
+      const a = mesh.userData.azimuth;
+      const radial = (x: number, y: number) =>
+        new Vector3(x, shaftY + y * Math.cos(a), y * Math.sin(a));
+      const hinge = radial(hingeX, hingeRadius);
+      assert(
+        hinge
+          .clone()
+          .applyMatrix4(mesh.matrixWorld)
+          .distanceTo(hinge.applyMatrix4(holder.matrixWorld)) < 1e-8,
+      );
+      const toe = radial(hingeX + 0.033, 0.113).applyMatrix4(mesh.matrixWorld);
+      assert(Math.abs(toe.x + 0.025 - sleeveLeft - slider.position.x) < 1e-8);
+    }
+    for (const [x, support] of [
+      [-0.729, pedal],
+      [0.205, arm],
+    ] as const) {
+      const end = new Vector3(x, 1.035, 0.265);
+      assert(
+        end
+          .clone()
+          .applyMatrix4(spring.matrixWorld)
+          .distanceTo(end.applyMatrix4(support.matrixWorld)) < 1e-8,
+      );
+    }
+    assert.equal(
+      r.stage,
+      deliveryAt(turn, { ...normal, demand: value.demand }).stage,
+    );
+  }
+}
+const states = examples.map((governor) =>
+  deliveryAt(compareTurn, { ...gov, governor }),
+);
+assert.deepEqual(
+  states.map((r) => r.stage),
+  ["spill", "deliver", "spill"],
+);
+assert(states.every((r) => r.height === states[0].height));
+const fromGraph = governorStart("check:pumpHolder", {
+  ...gov,
+  view: "weights",
+  governor: examples[2],
+});
+assert.equal(fromGraph.governor?.speed, examples[2].speed);
+assert.equal(fromGraph.view, "weights");
+meterModel.set({ ...pose, meter: fromGraph });
+assert(
+  meterModel.rigid.every(
+    (t) => !t.mesh.visible || t.part === "weights" || t.part === "sleeve",
+  ),
+);
+meterModel.set({ ...pose, meter: normal });
+assert(
+  meterModel.rigid.every(
+    (t) =>
+      !t.mesh.visible || ["head", "ring", "plunger", "valve"].includes(t.part),
+  ),
+);
+console.log(
+  "Verified 625 governor poses across speed and throttle, four weight pivots, heel contact, link, collar and spring seats.",
+);
+
 meterModel.dispose();
 assert.equal(bolt.position.x, 2.52);
 console.log(

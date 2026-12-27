@@ -1,12 +1,30 @@
 // RM172E FU-3 describes the VE metering principle. The figures here are
 // drawing coordinates and an illustrative port schedule, never bench data.
+import {
+  initialInput,
+  lowSetting as short,
+  highSetting as long,
+  balance,
+  type GovernorInput,
+} from "./governor";
 import { driveReading, lobes, low, stroke } from "./pumpDrive";
 import { outlets } from "./pumpParts";
 import { connections } from "./graph";
 import { linkedEquipment, type Profile } from "./fuelBook";
 import fuel from "./fuel.json";
 
+export const governorTargets = {
+  weights: "pump.governor",
+  sleeve: "pump.governor",
+  link: "pump.governor",
+  spring: "pump.governor",
+  throttle: "pump.governor",
+  gear: "pump.shaft",
+  cam: "pump.cam",
+} as const;
+export type GovernorPart = keyof typeof governorTargets;
 export const meterTargets = {
+  ...governorTargets,
   plunger: "pump.plunger",
   ring: "pump.plunger",
   head: "pump.head",
@@ -15,7 +33,8 @@ export const meterTargets = {
 export type MeterPart = keyof typeof meterTargets;
 export type MeterState = {
   focus: MeterPart;
-  view: "section" | "port" | "outlets" | "solid";
+  view: "section" | "port" | "outlets" | "solid" | "governor" | "weights";
+  governor?: GovernorInput;
   fault: boolean;
   demand: number;
 };
@@ -53,6 +72,55 @@ export function hasMetering(profile: Profile) {
     )
   );
 }
+export const governorView = (view?: MeterState["view"]) =>
+  view === "governor" || view === "weights";
+export const governorFocus: Record<string, MeterPart> = {
+  pump: "weights",
+  "pump.governor": "weights",
+  "pump.shaft": "gear",
+  "pump.cam": "cam",
+  "pump.plunger": "ring",
+  "fault:external-link": "throttle",
+  "check:pumpLever": "throttle",
+  "fault:holder-play": "weights",
+  "check:pumpHolder": "weights",
+  "check:pumpProjection": "sleeve",
+  "check:pumpPinFit": "link",
+  "fault:speed-control": "spring",
+  "check:pumpCutback": "spring",
+};
+export function hasGovernor(profile: Profile) {
+  return (
+    hasMetering(profile) &&
+    linkedEquipment(profile, "pump.shaft") &&
+    connections("pump", "shaft").some(
+      (e) => e.relation === "Drives" && e.target === "pump.governor",
+    ) &&
+    connections("pump", "governor").some(
+      (e) => e.relation === "Driven by" && e.target === "pump.shaft",
+    )
+  );
+}
+export function governorStart(id: string, saved?: MeterState): MeterState {
+  const focus =
+    saved &&
+    (id === "pump" || meterTargets[saved.focus] === id) &&
+    (saved.focus in governorTargets ||
+      saved.focus === "ring" ||
+      saved.focus === "plunger")
+      ? saved.focus
+      : (governorFocus[id] ?? "weights");
+  return {
+    focus,
+    view:
+      saved?.view === "weights" && (focus === "weights" || focus === "sleeve")
+        ? "weights"
+        : "governor",
+    fault: false,
+    governor: saved?.governor ?? initialInput,
+    demand: saved?.demand ?? 1,
+  };
+}
 export function meterStart(id: string, saved?: MeterState): MeterState {
   let focus: MeterPart = "ring";
   if (id === "pump.head") focus = "head";
@@ -65,7 +133,8 @@ export function meterStart(id: string, saved?: MeterState): MeterState {
     demand: 1,
     fault: false,
     ...saved,
-    focus,
+    ...(governorView(saved?.view) ? { view: "section" as const } : {}),
+    focus: focus in governorTargets ? "ring" : focus,
     ...(id === ringFault ? { fault: true } : {}),
     ...((saved?.view === "port" && (focus === "head" || focus === "valve")) ||
     (saved?.view === "outlets" && focus !== "valve")
@@ -75,18 +144,18 @@ export function meterStart(id: string, saved?: MeterState): MeterState {
 }
 export const portRadius = 0.012;
 export const ringEdge = 0.602;
-const short = 0.28,
-  long = 0.78,
-  closed = 0.1;
+const closed = 0.1;
 export const spillPort = ringEdge - low - stroke * long - portRadius;
 const startAt = (fraction: number) =>
   Math.acos(1 - 2 * fraction) / (Math.PI * 2);
 export const compareAt = 0.25;
+export const requestAt = (s: MeterState) =>
+  s.governor ? balance(s.governor).demand : s.demand;
 export function deliveryAt(turn: number, state: MeterState) {
   const { height, number } = driveReading(turn);
   const phase = turn * lobes - (number - 1);
   const advance = phase < 0.5;
-  const requested = short + (long - short) * state.demand;
+  const requested = short + (long - short) * requestAt(state);
   const effective = state.fault ? short : requested;
   const ringShift = (effective - long) * stroke;
   const portX = spillPort + low + stroke * height;

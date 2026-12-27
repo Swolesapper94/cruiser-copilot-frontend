@@ -7,10 +7,36 @@ import { period } from "./engineCycle";
 import { lobes, low, stroke } from "./pumpDrive";
 import type { Route } from "./motion";
 import type { DrivePose } from "./driveLink";
-import { deliveryAt, ringEdge, type MeterPart } from "./metering";
+import { gearAngle, governorPose, poseGovernor, shaftY } from "./governor";
+import {
+  deliveryAt,
+  governorView,
+  governorTargets,
+  type GovernorPart,
+  ringEdge,
+  type MeterPart,
+} from "./metering";
 
 const V = T.Vector3;
+const governorDrives: Partial<Record<string, GovernorPart>> = {
+  governorDrive: "gear",
+  linkPivot: "link",
+  weights: "weights",
+  flyweight: "weights",
+  governorSleeve: "sleeve",
+  governorAxis: "sleeve",
+  governorLink: "link",
+  adjustingLever: "throttle",
+  speedSpring: "spring",
+};
 const colors = {
+  gear: 0x82adde,
+  cam: 0xffaa60,
+  weights: 0x46ceba,
+  sleeve: 0xffb552,
+  link: 0x77a3ff,
+  throttle: 0x5fa9ef,
+  spring: 0xef8439,
   head: 0x6fafff,
   ring: 0xffaf36,
   plunger: 0x36c4ad,
@@ -135,16 +161,23 @@ export function meteringAssembly(
 ) {
   const root = new T.Group();
   const rigid = pump.tracks
-    .filter((t) => ["plunger", "head", "delivery"].includes(t.id))
+    .filter(
+      (t) =>
+        ["plunger", "head", "delivery", "governor", "cam"].includes(t.id) ||
+        t.mesh.userData.drive === "governorDrive",
+    )
     .map(({ mesh: src, id, travel }) => {
       const part: MeterPart =
-        id === "delivery"
-          ? "valve"
-          : id === "head"
-            ? "head"
-            : src.userData.drive === "spillRing"
-              ? "ring"
-              : "plunger";
+        governorDrives[src.userData.drive] ??
+        (id === "cam"
+          ? "cam"
+          : id === "delivery"
+            ? "valve"
+            : id === "head"
+              ? "head"
+              : src.userData.drive === "spillRing"
+                ? "ring"
+                : "plunger");
       const mat = hardware(true),
         mesh = new T.Mesh(src.geometry, mat);
       mesh.name = id;
@@ -163,6 +196,19 @@ export function meteringAssembly(
   const head = rigid.find((t) => t.part === "head")!.mesh;
   const ring = rigid.find((t) => t.part === "ring")!.mesh;
   const spindle = rigid.find((t) => t.mesh.userData.drive === "spindle")!.mesh;
+  const get = (drive: string) =>
+    rigid.find((t) => t.mesh.userData.drive === drive)!.mesh;
+  // Follow the lower shoe in the default comparison pose, clear of the spring.
+  const weight = rigid.find(
+      (t) =>
+        t.mesh.userData.drive === "flyweight" &&
+        t.mesh.userData.azimuth === Math.PI,
+    )!.mesh,
+    slider = get("governorSleeve"),
+    arm = get("governorLink"),
+    pedal = get("adjustingLever"),
+    spring = get("speedSpring"),
+    gear = get("governorDrive");
   const flow = stream(root);
   const chamber = new T.Mesh(
     new T.CylinderGeometry(0.084, 0.084, 1, 40).rotateZ(-Math.PI / 2),
@@ -191,25 +237,50 @@ export function meteringAssembly(
   function set(p: DrivePose) {
     const state = p.meter!;
     const r = deliveryAt(p.turn, state);
+    const regulating = governorView(state.view);
+    const detail = state.view === "weights";
+    const governor =
+      regulating && state.governor ? governorPose(state.governor) : undefined;
     const close = state.view === "port";
     const section = state.view === "section" || close;
     const partial = section && !p.gap;
     const angle = p.turn + (p.revolutions ?? 0) + 0.5 / lobes;
     motion.set(period * angle);
     for (const { mesh, part, cut, travel } of rigid) {
-      // Separate along the explorer's axis, using the plunger as the origin.
-      mesh.position.x += (travel.x - 1.3) * p.gap;
+      const drive = mesh.userData.drive;
+      const governorPart = part in governorTargets;
+      if (governor) {
+        poseGovernor(mesh, gearAngle(angle * Math.PI * 2), governor);
+        mesh.visible = detail
+          ? part === "weights" || part === "sleeve"
+          : governorPart ||
+            part === "ring" ||
+            drive === "spindle" ||
+            drive === "seat";
+        if (p.gap) {
+          if (part === "gear" || part === "cam") mesh.position.y -= 0.28;
+          if (part === "cam") mesh.position.x -= 0.2;
+          if (part === "weights" || part === "gear" || drive === "governorAxis")
+            mesh.position.x -= 0.52;
+          if (part === "sleeve" && drive !== "governorAxis")
+            mesh.position.x -= 0.19;
+          if (part === "throttle" || part === "spring") mesh.position.y += 0.24;
+          if (part === "ring" || part === "plunger") mesh.position.y -= 0.28;
+        }
+      } else {
+        mesh.visible =
+          !governorPart && (!close || part === "ring" || drive === "spindle");
+        mesh.position.x += (travel.x - 1.3) * p.gap;
+      }
       if (part === "ring") mesh.position.x += r.ringShift;
-      mesh.visible =
-        !close || part === "ring" || mesh.userData.drive === "spindle";
       if (cut) cut.value = partial ? 1 : 0;
       const mat = mesh.material;
       const tint = colors[part];
       mat.emissive.setHex(tint);
-      mat.emissiveIntensity = state.focus === part ? 0.14 : 0;
-      mat.color
-        .setHex(0xffffff)
-        .lerp(mat.emissive, state.focus === part ? 0.21 : 0);
+      const highlight =
+        state.focus === part && drive !== "weights" && drive !== "governorAxis";
+      mat.emissiveIntensity = highlight ? 0.14 : 0;
+      mat.color.setHex(0xffffff).lerp(mat.emissive, highlight ? 0.21 : 0);
     }
     const tip = 1.3215 + low + stroke * r.height;
     chamber.visible = partial && !close;
@@ -219,19 +290,33 @@ export function meteringAssembly(
     chamber.material.emissive.setHex(fluids[r.stage]).multiplyScalar(0.45);
     const { y, z } = r.outlet;
     outlet.position.set(2.112, y, z);
-    outlet.visible = !close && !p.gap && r.stage === "deliver";
+    outlet.visible = !regulating && !close && !p.gap && r.stage === "deliver";
     spill.visible = partial && r.stage === "spill";
     spill.position.x = r.portX;
     const a = angle * Math.PI * 2;
     const radial = (distance: number) =>
       new V(r.portX, Math.cos(a) * distance, Math.sin(a) * distance);
     marker.position.copy(radial(0.087));
-    marker.visible = partial;
+    marker.visible = partial || (regulating && !detail && !p.gap);
     marker.scale.setScalar(close ? 0.44 : 0.75);
     marker.material.color.setHex(r.open ? fluids.spill : 0x28464a);
     const paths: T.Vector3[] = [];
     const cavity = new V(chamber.position.x, 0, 0);
-    if (partial) {
+    if (regulating && !detail && !p.gap && r.stage === "spill") {
+      spill.visible = true;
+      paths.push(
+        new V(tip, 0, 0),
+        new V(r.portX, 0, 0),
+        radial(0.128),
+        radial(0.24),
+      );
+    } else if (regulating && !detail && !p.gap && r.stage === "deliver") {
+      paths.push(
+        new V(tip, 0, 0),
+        new V(1.07 + spindle.position.x, 0, 0),
+        new V(1.07 + spindle.position.x, y * 0.4, z * 0.4),
+      );
+    } else if (partial) {
       if (r.stage === "deliver") {
         const groove = 1.07 + spindle.position.x;
         paths.push(
@@ -257,15 +342,35 @@ export function meteringAssembly(
     root.updateMatrixWorld(true);
   }
   function anchor(key: string) {
+    if (key === "cam") return new V(-0.112, 0.367, 0);
+    if (key === "weights")
+      return new V(-0.358, shaftY - 0.23, 0).applyMatrix4(weight.matrixWorld);
+    if (key === "sleeve")
+      return new V(-0.115, shaftY, 0.087).applyMatrix4(slider.matrixWorld);
+    if (key === "link")
+      return new V(0.446, 0.447, 0.19).applyMatrix4(arm.matrixWorld);
+    if (key === "throttle")
+      return new V(-0.729, 1.557, 0.519).applyMatrix4(pedal.matrixWorld);
+    if (key === "spring")
+      return new V(-0.19, 1.035, 0.265).applyMatrix4(spring.matrixWorld);
+    if (key === "gear")
+      return new V(-0.806, 0, 0).applyMatrix4(gear.matrixWorld);
     if (key === "port") return marker.position.clone();
     if (key === "ring")
-      return new V(ringEdge - 0.123 + ring.position.x, 0.088, 0.08);
+      return new V(ringEdge - 0.123, 0.088, 0.08).applyMatrix4(
+        ring.matrixWorld,
+      );
     if (key === "head") return new V(1.49 + head.position.x, 0.42, 0);
     return new V(0.75 + spindle.position.x, 0, 0);
   }
   return {
     root,
     rigid,
+    weight,
+    slider,
+    arm,
+    pedal,
+    spring,
     ring,
     spindle,
     marker,

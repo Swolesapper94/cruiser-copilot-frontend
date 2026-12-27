@@ -30,7 +30,11 @@ export default async function HomePage({
     : null;
   const drive =
     assembly === "pump" &&
-    (query.view === "metering" ? "metering" : query.view === "drive");
+    (query.view === "governor"
+      ? "governor"
+      : query.view === "metering"
+        ? "metering"
+        : query.view === "drive");
   return (
     <>
       <div className="vehicle-title">

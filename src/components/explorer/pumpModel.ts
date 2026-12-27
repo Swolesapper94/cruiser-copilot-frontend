@@ -2,6 +2,15 @@ import { applyFinish, finishes, hardware, type Finish } from "./surfaces";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import {
+  shaftY,
+  hingeX,
+  hingeRadius,
+  sleeveLeft,
+  sleeveRight,
+  ballX,
+  ballY,
+} from "./governor";
 import { portRadius, spillPort } from "./metering";
 import { camFace, roller } from "./pumpDrive";
 import { outlets, type PumpId } from "./pumpParts";
@@ -467,16 +476,18 @@ export function makePump(detail = true) {
     group("body", -5.62);
 
     // Shaft with key, governor gear and coupling dogs.
-    rod(steel, -1.373, 0, 0, 0.132, 1.75);
+    rod(steel, -1.65, 0, 0, 0.132, 1.196);
     rod(bright, -2.18, 0, 0, 0.094, 0.36);
     thread(-2.346, 0, 0, 0.097, 0.145, 8, 0.007);
     block(brass, -1.91, 0.126, 0, 0.274, 0.068, 0.071, 0.009);
-    for (const x of [-1.58, -1.25, -0.96, -0.58])
-      rod(bright, x, 0, 0, 0.159, 0.069);
+    for (const x of [-1.58, -1.25]) rod(bright, x, 0, 0, 0.159, 0.069);
+    group("shaft", -1.62);
+    rod(steel, -0.775, 0, 0, 0.132, 0.554);
+    for (const x of [-0.96, -0.58]) rod(bright, x, 0, 0, 0.159, 0.069);
     gear(-0.806, 0, 0.386, 23);
     for (const y of sides)
       block(steel, -0.482, y * 0.124, 0, 0.206, 0.127, 0.19);
-    group("shaft", -1.62);
+    moving("shaft", -1.62, "governorDrive");
 
     // Eccentric liner and four blades in the rotor, FU-49.
     ring(steel, -1.106, 0.492, 0.414, 0.202);
@@ -726,34 +737,137 @@ export function makePump(detail = true) {
     }
     group("timer", -0.61, -0.57, 1.31);
 
-    // Governor gear meshes with the shaft gear. Sleeve drives the metering link.
-    rod(bright, -0.432, 0.753, 0, 0.069, 1.271);
-    group("governor", -1.62, 1.01);
-    gear(-0.806, 0.753, 0.312, 18);
-    rod(dark, -0.631, 0.753, 0, 0.312, 0.119);
+    // RM172E FU-3 and FU-58. The fixed spindle passes through the
+    // revolving holder and a separate, axially moving sleeve.
+    function gov(drive: string) {
+      moving("governor", -1.62, drive, 1.01);
+    }
+    rod(bright, -0.487, shaftY, 0, 0.056, 1.186);
+    rod(steel, -1.042, shaftY, 0, 0.126, 0.066, "x", 6);
+    sleeve(brass, -0.97, shaftY, 0, 0.123, 0.058, 0.025);
+    gov("governorAxis");
+    rod(bright, ballX, 0.447, 0, 0.052, 0.414, "z");
+    for (const sign of sides)
+      rod(steel, ballX, 0.447, 0.218 * sign, 0.067, 0.04, "z", 6);
+    gov("linkPivot");
+    gear(-0.806, shaftY, 0.312, 18);
+    sleeve(dark, -0.631, shaftY, 0, 0.301, 0.057, 0.119);
+    rim(bright, -0.578, shaftY, 0, 0.294, 0.012);
     for (let i = 0; i < 4; i++) {
       const a = (i * pi) / 2;
-      block(
-        cast,
-        -0.462,
-        0.753 + 0.209 * Math.cos(a),
-        0.209 * Math.sin(a),
-        0.253,
-        0.144,
-        0.161,
-        0.027,
-        a,
-      );
+      for (const sign of sides) {
+        block(
+          steel,
+          -0.534,
+          hingeRadius,
+          sign * 0.083,
+          0.142,
+          0.095,
+          0.034,
+          0.009,
+        );
+      }
+      rod(bright, hingeX, hingeRadius, 0, 0.028, 0.219, "z");
+      for (const g of batch.slice(-3)) g.rotateX(a).translate(0, shaftY, 0);
     }
-    rod(brass, -0.16, 0.753, 0, 0.128, 0.458);
-    rod(bright, -0.315, 0.753, 0, 0.212, 0.055);
-    rod(steel, 0.081, 0.753, 0, 0.167, 0.068);
-    moving("governor", -1.62, "weights", 1.01);
-    block(dark, 0.242, 0.691, 0, 0.118, 0.65, 0.26);
-    block(steel, 0.348, 0.371, 0, 0.326, 0.117, 0.159);
-    rod(brass, 0.446, 0.236, 0, 0.04, 0.201, "y");
-    rod(bright, 0.248, 0.569, 0, 0.083, 0.465, "z");
-    group("governor", -1.62, 1.01);
+    gov("weights");
+    for (let i = 0; i < 4; i++) {
+      const a = (i * pi) / 2;
+      // Each mass has an inner heel that pushes the thrust washer. Keep
+      // the four tangential rocker axes fixed relative to the carrier.
+      const outline = new T.Shape();
+      outline.moveTo(-0.555, 0.206);
+      outline.lineTo(-0.516, 0.105);
+      outline.lineTo(-0.482, 0.11);
+      outline.lineTo(-0.498, 0.185);
+      outline.lineTo(-0.282, 0.202);
+      outline.lineTo(-0.268, 0.238);
+      outline.lineTo(-0.505, 0.296);
+      outline.lineTo(-0.555, 0.274);
+      outline.closePath();
+      add(
+        new T.ExtrudeGeometry(outline, {
+          depth: 0.106,
+          bevelSegments: 3,
+          bevelSize: 0.008,
+          bevelThickness: 0.008,
+        }),
+        cast,
+        0,
+        0,
+        -0.053,
+      );
+      block(steel, -0.385, 0.227, 0, 0.195, 0.054, 0.138, 0.012);
+      rod(bright, hingeX + 0.033, 0.113, 0, 0.025, 0.11, "z");
+      for (const g of batch) g.rotateX(a).translate(0, shaftY, 0);
+      gov("flyweight");
+      tracks.at(-1)!.mesh.userData.azimuth = a;
+    }
+    sleeve(bright, sleeveLeft + 0.015, shaftY, 0, 0.156, 0.061, 0.03);
+    sleeve(steel, sleeveLeft + 0.048, shaftY, 0, 0.138, 0.06, 0.036);
+    sleeve(
+      brass,
+      (sleeveLeft + 0.066 + sleeveRight - 0.046) / 2,
+      shaftY,
+      0,
+      0.091,
+      0.059,
+      sleeveRight - 0.046 - sleeveLeft - 0.066,
+    );
+    for (const x of [-0.226, -0.19, 0.068])
+      rim(bronze, x, shaftY, 0, 0.092, 0.006);
+    rod(bright, sleeveRight - 0.023, shaftY, 0, 0.114, 0.046);
+    gov("governorSleeve");
+    // Pivoting link. A rounded contact follows the sleeve at the top,
+    // the ball at the lower end seats in the moving collar.
+    const lever = new T.Shape();
+    lever.moveTo(0.174, 1.048);
+    lever.lineTo(0.176, 0.714);
+    lever.lineTo(0.37, 0.43);
+    lever.lineTo(0.419, 0.214);
+    lever.lineTo(0.475, 0.214);
+    lever.lineTo(0.5, 0.473);
+    lever.lineTo(0.262, 0.772);
+    lever.lineTo(0.245, 1.048);
+    lever.closePath();
+    const eye = new T.Path();
+    eye.absarc(0.302, 0.653, 0.035, 0, tau, true);
+    lever.holes.push(eye);
+    for (const sign of sides)
+      add(
+        new T.ExtrudeGeometry(lever, {
+          depth: 0.029,
+          bevelSegments: 2,
+          bevelSize: 0.007,
+          bevelThickness: 0.006,
+        }),
+        steel,
+        0,
+        0,
+        sign * 0.064 - 0.0145,
+      );
+    rod(cast, 0.211, shaftY, 0, 0.043, 0.157, "z");
+    sleeve(brass, ballX, 0.447, 0, 0.081, 0.054, 0.199, "z");
+    rod(steel, ballX, 0.248, 0, 0.042, 0.147, "z");
+    rod(bright, ballX, 0.207, 0, 0.025, 0.097, "y");
+    add(new T.SphereGeometry(0.037, 20, 12), brass, ballX, ballY, 0);
+    rod(bright, 0.205, 1.035, 0.096, 0.036, 0.388, "z");
+    rod(brass, 0.205, 1.035, 0.296, 0.051, 0.021, "z");
+    gov("governorLink");
+    // The adjusting lever turns a vertical spindle. Its lower arm pulls
+    // the spring seat. The exterior hardware used to be part of the cover.
+    rod(brass, -0.729, 1.302, 0, 0.069, 0.579, "y");
+    rod(steel, -0.729, 1.581, 0, 0.09, 0.046, "y", 6);
+    rod(bright, -0.729, 1.612, 0, 0.048, 0.021, "y");
+    block(steel, -0.729, 1.557, 0.304, 0.171, 0.058, 0.81);
+    rod(bright, -0.729, 1.614, 0.63, 0.055, 0.118, "y");
+    block(steel, -0.729, 1.035, 0.132, 0.087, 0.046, 0.346, 0.015);
+    rod(bright, -0.729, 1.035, 0.265, 0.035, 0.097, "y");
+    gov("adjustingLever");
+    spring(steel, -0.262, 1.035, 0.265, 0.046, 0.934, 0.011, "x", 19);
+    for (const x of [-0.701, 0.177])
+      sleeve(steel, x, 1.035, 0.265, 0.064, 0.034, 0.044);
+    gov("speedSpring");
 
     block(seal, -0.119, 1.116, 0, 1.955, 0.033, 1.144, 0.014);
     block(cast, -0.119, 1.19, 0, 1.966, 0.139, 1.178, 0.06);
@@ -806,9 +920,7 @@ export function makePump(detail = true) {
     for (const x of [-0.939, 0.693])
       for (const z of sides)
         rod(bright, x, 1.346, 0.45 * z, 0.056, 0.13, "y", 6);
-    rod(brass, -0.729, 1.447, 0, 0.116, 0.239, "y");
-    block(steel, -0.729, 1.557, 0.304, 0.171, 0.058, 0.81);
-    rod(bright, -0.729, 1.614, 0.63, 0.055, 0.118, "y");
+    sleeve(brass, -0.729, 1.395, 0, 0.112, 0.071, 0.19, "y");
     group("boost", -1.62, 1.342);
     rod(steel, 0.09, 1.595, 0, 0.059, 0.773, "y");
     spring(bright, 0.09, 1.76, 0, 0.189, 0.312, 0.026, "y", 5);
