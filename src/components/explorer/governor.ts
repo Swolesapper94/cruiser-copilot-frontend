@@ -105,7 +105,10 @@ export function balance(input: GovernorInput) {
       else hi = mid;
     }
   const request = (lo + hi) / 2;
-  const demand = input.benchStop ?? Math.min(request, limit);
+  const demand =
+    input.benchStop == null
+      ? Math.min(request, limit)
+      : Math.min(input.benchStop, limit, input.cutback ? request : 1);
   const lever = linkAngle(demand);
   const end = leverSeat(lever);
   return {

@@ -153,6 +153,7 @@ export type BenchPoint = {
   row: BenchRow;
   channel: "timer" | "delivery" | "pressure";
   fraction: number;
+  zeroSignalFraction?: number;
   boost?: number;
   rpm: number;
 };
@@ -202,12 +203,27 @@ export function benchPoint(
       return Math.max(upper, midpoint(x) / chargeAtLimit(signal));
     }),
   );
+  // A lost boost signal may only use the exact same test and setup at zero.
+  // Never compare a sweep against a delivery check or borrow another variant.
+  const zero =
+    test.motion === "delivery" && row.boost_kPa != null && row.boost_kPa > 0
+      ? set.filter(
+          (x) =>
+            x.pump_rpm === row.pump_rpm &&
+            x.boost_kPa === 0 &&
+            x.condition === row.condition &&
+            x.lever === row.lever &&
+            JSON.stringify(x.fuel_C) === JSON.stringify(row.fuel_C),
+        )
+      : [];
   const fraction = midpoint(row) / scale;
   if (!(fraction > 0 && fraction <= 1)) return;
   return {
     row,
     channel: test.motion as BenchPoint["channel"],
     fraction,
+    zeroSignalFraction:
+      zero.length === 1 ? midpoint(zero[0]) / scale : undefined,
     rpm: row.pump_rpm * 2,
     boost:
       row.boost_kPa != null && pressure > 0
@@ -223,4 +239,14 @@ export function benchSetup(b: BenchPoint) {
     warming: false,
     ...(b.channel === "delivery" ? { throttle: 1, boost: b.boost ?? 0 } : {}),
   };
+}
+
+export function standFaults(b: BenchPoint) {
+  if (b.channel === "timer") return ["timer-drag"];
+  if (b.channel === "pressure") return ["regulator-drift"];
+  return [
+    "spill-binding",
+    "speed-control",
+    ...(b.zeroSignalFraction != null ? ["membrane-leak"] : []),
+  ];
 }

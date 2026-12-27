@@ -44,6 +44,7 @@ import {
   type TestKey,
 } from "./pumpBench";
 import s from "./pumpEvidence.module.css";
+import { IsolatedStand } from "./VirtualStand";
 
 export const evidenceIcons = {
   factory: Factory,
@@ -177,7 +178,7 @@ function referenceNote(status: string, rpm: number | null) {
   if (status === "labelled_graph_point")
     return "Single graph point below the simulated speed range.";
   if (rpm && (rpm < 450 || rpm > 1800))
-    return "Outside this simulation’s speed range.";
+    return "Outside the running engine’s speed range.";
   return "Reference only. No motion mapping for this check.";
 }
 function Picker({
@@ -319,6 +320,12 @@ function Picker({
           ) : (
             <p className={s.warn}>{referenceNote(r.status, r.pump_rpm)}</p>
           )}
+          <IsolatedStand
+            key={series + "-" + list.indexOf(r)}
+            book={book}
+            row={r}
+            profile={profile}
+          />
           {context && r.pump_rpm != null && (
             <details>
               <summary>Test conditions</summary>
@@ -417,8 +424,8 @@ export function BenchControl({
           <span>{pointLabel(active.row)} · Training only</span>
           <span>
             {active.channel === "delivery"
-              ? "Bench delivery imposed. Turbo boost shown separately."
-              : "Relative motion at the reference midpoint."}
+              ? "Bench delivery imposed as the healthy reference. Turbo boost shown separately."
+              : "The healthy model uses the reference midpoint."}
           </span>
           <button onClick={clear}>
             <X size={14} />

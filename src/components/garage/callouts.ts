@@ -1,7 +1,7 @@
 import { catalogueReference } from "../explorer/catalogue";
 import { systems } from "../explorer/graph";
 import type { Part } from "../explorer/parts";
-import type { Atlas } from "./referenceIndex";
+import type { Atlas, Drawing } from "./referenceIndex";
 
 // A diagram group and a callout identify a component in this generation's
 // schematic. They do not identify a fitted Toyota part number or a variant.
@@ -10,7 +10,7 @@ function bind(group: string, codes: string, target: string) {
   const [assembly, id] = target.split(".");
   if (!systems[assembly as Part]?.parts.some((p) => p.id === id))
     throw new Error("Unknown diagram node " + target);
-  for (const code of codes.split(" ")) {
+  for (const code of codes.split(/[\s/]+/).filter(Boolean)) {
     const key = group + "/" + code;
     const choices = byGroup.get(key) ?? new Set<string>();
     choices.add(target);
@@ -134,31 +134,38 @@ const families: Record<string, Record<string, string>> = {
   "8504": { "85": "wash.rear" },
   "8505": { "85": "headlamp" },
 };
+// A drawing can be catalogued before any vehicle link is reviewed.
+// Leave the authenticated atlas validator and its nonempty targets intact.
+export function resolveDrawing<
+  T extends Pick<Drawing, "groups" | "targets" | "callouts">,
+>(p: T): T {
+  if (p.groups.length !== 1) return p;
+  const group = p.groups[0];
+  const targets = new Set(p.targets);
+  const callouts = p.callouts.map((c) => {
+    if (c.target) return c;
+    const choices = Array.from(byGroup.get(group + "/" + c.code) ?? []);
+    if (choices.length === 1) {
+      targets.add(choices[0]);
+      return { ...c, target: choices[0], catalogue: true };
+    }
+    if (choices.length > 1) return { ...c, choices };
+    if (!/^\d{5}[A-Z]?$/.test(c.code)) return c;
+    const family =
+      group === "7151" && /^7[12]/.test(c.code)
+        ? p.targets.find((t) => t === "frontSeat" || t === "rearSeats")
+        : Object.entries(families[group] ?? {}).find(([prefix]) =>
+            c.code.startsWith(prefix),
+          )?.[1];
+    return family ? { ...c, family } : c;
+  });
+  return { ...p, targets: [...targets], callouts };
+}
 export function indexCallouts(atlas: Atlas): Atlas {
   return {
     ...atlas,
-    items: atlas.items.map((p) => {
-      if (p.kind !== "diagram" || p.groups.length !== 1) return p;
-      const group = p.groups[0];
-      const targets = new Set(p.targets);
-      const callouts = p.callouts.map((c) => {
-        if (c.target) return c;
-        const choices = Array.from(byGroup.get(group + "/" + c.code) ?? []);
-        if (choices.length === 1) {
-          targets.add(choices[0]);
-          return { ...c, target: choices[0], catalogue: true };
-        }
-        if (choices.length > 1) return { ...c, choices };
-        if (!/^\d{5}[A-Z]?$/.test(c.code)) return c;
-        const family =
-          group === "7151" && /^7[12]/.test(c.code)
-            ? p.targets.find((t) => t === "frontSeat" || t === "rearSeats")
-            : Object.entries(families[group] ?? {}).find(([prefix]) =>
-                c.code.startsWith(prefix),
-              )?.[1];
-        return family ? { ...c, family } : c;
-      });
-      return { ...p, targets: [...targets], callouts };
-    }),
+    items: atlas.items.map((p) =>
+      p.kind === "diagram" ? resolveDrawing(p) : p,
+    ),
   };
 }

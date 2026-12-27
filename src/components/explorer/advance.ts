@@ -135,11 +135,11 @@ export function advanceAt(
   // The lost-pressure and jammed-at-rest cases isolate separate failures.
   const pressure =
     bench?.channel === "pressure"
-      ? bench.fraction
+      ? bench.fraction * (1 - 0.8 * t.pressureLoss)
       : (0.18 + 0.82 * speed) * (1 - 0.8 * t.pressureLoss);
   const fraction =
     bench?.channel === "timer"
-      ? bench.fraction
+      ? bench.fraction * (1 - t.binding)
       : Math.min(1, Math.max(minimum, (pressure - 0.24) / 0.76)) *
         (1 - t.binding);
   const travel = maxTravel * fraction;

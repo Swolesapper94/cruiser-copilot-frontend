@@ -92,6 +92,7 @@ export function connectPump(
 export const simulations = running.simulations;
 export type EngineSettings = {
   bench?: RunState["bench"];
+  stand?: boolean;
   rpm: number;
   warm: number;
   fit: RunState["fit"];

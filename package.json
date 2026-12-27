@@ -19,7 +19,8 @@
     "check:records": "esbuild scripts/check-records.ts --bundle --platform=node --outfile=out/check-records.cjs && node out/check-records.cjs",
     "check:training": "esbuild scripts/check-training.ts --bundle --platform=node --outfile=out/check-training.cjs && node out/check-training.cjs",
     "check:flow": "esbuild scripts/check-flow.ts --bundle --platform=node --outfile=out/check-flow.cjs && node out/check-flow.cjs",
-    "check:bench": "esbuild scripts/check-bench.ts --bundle --platform=node --outfile=out/check-bench.cjs && node out/check-bench.cjs"
+    "check:bench": "esbuild scripts/check-bench.ts --bundle --platform=node --outfile=out/check-bench.cjs && node out/check-bench.cjs",
+    "check:catalog": "esbuild scripts/check-catalog.ts --bundle --platform=node --outfile=out/check-catalog.cjs && node out/check-catalog.cjs"
   },
   "dependencies": {
     "animejs": "^4.5.0",

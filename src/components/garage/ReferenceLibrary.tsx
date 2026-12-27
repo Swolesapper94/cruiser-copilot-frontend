@@ -35,6 +35,23 @@ type Props = {
   profile?: Profile;
 };
 const path = "/api/garage/atlas";
+// Read the raw validated links before deriving any additional suggestions.
+export async function readOwnerAtlas(vehicle: string, signal: AbortSignal) {
+  const response = await fetch(path, {
+    cache: "no-store",
+    credentials: "same-origin",
+    redirect: "error",
+    signal: AbortSignal.any([signal, AbortSignal.timeout(25000)]),
+  });
+  if (response.status === 401) {
+    if (!signal.aborted) leaveGarage();
+    return;
+  }
+  if (response.status === 404) return;
+  if (!response.ok) throw Error("Atlas unavailable");
+  const result = referenceIndex.parse(await response.json());
+  if (!signal.aborted && result.vehicle === vehicle) return result;
+}
 export function ReferenceLibrary(props: Props) {
   const account = useAccount();
   if (
@@ -52,20 +69,8 @@ function PrivateShelf(props: Props) {
   useEffect(() => {
     const ctrl = new AbortController();
     async function load() {
-      const response = await fetch(path, {
-        cache: "no-store",
-        credentials: "same-origin",
-        signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(25000)]),
-      });
-      if (response.status === 401) {
-        if (!ctrl.signal.aborted) leaveGarage();
-        return;
-      }
-      if (response.status === 404) return;
-      if (!response.ok) throw Error();
-      const result = referenceIndex.parse(await response.json());
-      if (!ctrl.signal.aborted && result.vehicle === props.vehicle)
-        set(indexCallouts(result));
+      const result = await readOwnerAtlas(props.vehicle, ctrl.signal);
+      if (result && !ctrl.signal.aborted) set(indexCallouts(result));
     }
     load().catch(() => {
       if (!ctrl.signal.aborted) fail(true);
@@ -434,45 +439,15 @@ function Detail({
                 referrerPolicy="no-referrer"
               />
               {p.kind === "diagram" && marks && (
-                <svg
-                  viewBox={"0 0 " + p.width + " " + p.height}
-                  aria-label="Drawing callouts"
-                >
-                  {p.callouts.map((c, i) =>
-                    c.boxes.map(([x, y, r, b], n) => (
-                      <rect
-                        key={i + "-" + n}
-                        ref={i === at && !n ? selected : undefined}
-                        aria-label={"Callout " + c.code}
-                        x={x}
-                        y={y}
-                        width={r - x}
-                        height={b - y}
-                        data-active={i === at}
-                        data-match={
-                          c.target
-                            ? "component"
-                            : c.family || c.choices
-                              ? "group"
-                              : "open"
-                        }
-                        display={review && c.target ? "none" : undefined}
-                        onClick={() => select({ term, at: i })}
-                      >
-                        <title>
-                          {c.code} ·{" "}
-                          {c.target
-                            ? destination(c.target).name
-                            : c.choices
-                              ? "Multiple matches"
-                              : c.family
-                                ? "Related to " + destination(c.family).name
-                                : "Drawing only"}
-                        </title>
-                      </rect>
-                    )),
-                  )}
-                </svg>
+                <CalloutOverlay
+                  calls={p.callouts}
+                  width={p.width}
+                  height={p.height}
+                  at={at}
+                  selected={selected}
+                  review={review}
+                  pick={(i) => select({ term, at: i })}
+                />
               )}
             </div>
           )}
@@ -614,5 +589,73 @@ function Detail({
         </a>
       </div>
     </div>
+  );
+}
+
+export function CalloutOverlay({
+  calls,
+  width,
+  height,
+  at,
+  selected,
+  review = false,
+  pick,
+  box = 0,
+  describe,
+  individual = false,
+}: {
+  calls: import("./referenceIndex").Drawing["callouts"];
+  width: number;
+  height: number;
+  at: number;
+  selected: import("react").RefObject<SVGRectElement | null>;
+  review?: boolean;
+  pick: (i: number, box: number) => void;
+  box?: number;
+  describe?: (index: number, box: number) => string | undefined;
+  individual?: boolean;
+}) {
+  return (
+    <svg viewBox={"0 0 " + width + " " + height} aria-label="Drawing callouts">
+      {calls.map((c, i) =>
+        c.boxes.map(
+          ([x, y, r, b], n) =>
+            r > x &&
+            b > y && (
+              <rect
+                key={i + "-" + n}
+                ref={i === at && n === box ? selected : undefined}
+                aria-label={"Callout " + c.code}
+                x={x}
+                y={y}
+                width={r - x}
+                height={b - y}
+                data-active={i === at && (!individual || n === box)}
+                data-match={
+                  c.target
+                    ? "component"
+                    : c.family || c.choices
+                      ? "group"
+                      : "open"
+                }
+                display={review && c.target ? "none" : undefined}
+                onClick={() => pick(i, n)}
+              >
+                <title>
+                  {c.code} ·{" "}
+                  {describe?.(i, n) ??
+                    (c.target
+                      ? destination(c.target).name
+                      : c.choices
+                        ? "Multiple matches"
+                        : c.family
+                          ? "Related to " + destination(c.family).name
+                          : "Drawing only")}
+                </title>
+              </rect>
+            ),
+        ),
+      )}
+    </svg>
   );
 }

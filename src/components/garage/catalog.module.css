@@ -1,0 +1,280 @@
+.launch,
+.desk button,
+.desk select,
+.desk input,
+.desk a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #163c36;
+  background: #fff;
+  border: 1px solid #aec7c0;
+  border-radius: 9px;
+  min-height: 44px;
+  font: 600 14px/1.35 system-ui;
+  padding: 8px 12px;
+  cursor: pointer;
+  max-width: 100%;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.launch {
+  width: 100%;
+  margin: 7px 0;
+  background: #e4f3ee;
+}
+.desk {
+  margin: auto;
+  width: min(1180px, 98vw);
+  max-width: 100vw;
+  height: min(900px, 95dvh);
+  max-height: 100dvh;
+  background: #f2f6f4;
+  color: #18332f;
+  border: none;
+  border-radius: 16px;
+  padding: 0;
+  font: 14px/1.45 system-ui;
+  overflow: hidden;
+  text-align: left;
+  overflow-wrap: anywhere;
+  box-shadow: 0 24px 90px #001c2440;
+  color-scheme: light;
+}
+.desk[open] {
+  display: flex;
+  flex-direction: column;
+}
+.desk::backdrop {
+  background: #051c1fba;
+}
+.desk :is(h2, h3, h4, p) {
+  margin: 0;
+  color: inherit;
+  letter-spacing: normal;
+}
+.desk h2 {
+  font-size: 19px;
+  font-weight: 700;
+}
+.desk h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.desk h4 {
+  font-size: 15px;
+  font-weight: 700;
+}
+.desk p {
+  font: 14px/1.45 system-ui;
+}
+.desk small {
+  display: block;
+  font: 12px/1.45 system-ui;
+  letter-spacing: 0;
+  color: #486961;
+  text-transform: none;
+}
+.desk button:hover,
+.desk a:hover {
+  background: #d5eee7;
+  color: #16483b;
+}
+.desk :is(.primary, button[aria-pressed="true"]) {
+  background: #155f54;
+  border-color: #155f54;
+  color: #fff;
+}
+.desk button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.desk .warn {
+  color: #854211;
+  background: #fff2dd;
+  border-left: 3px solid #c9792c;
+  padding: 9px 12px;
+  border-radius: 4px;
+}
+.desk :is(select, input) {
+  width: 100%;
+  font-size: 16px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.desk input[type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+}
+.desk label,
+.desk form {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.head,
+.bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.head {
+  background: #102c29;
+  padding: 12px 18px;
+  color: #f2fbf7;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+.head small {
+  color: #9fe1ca;
+}
+.head button {
+  flex-shrink: 0;
+}
+.nav {
+  display: flex;
+  gap: 6px;
+  padding: 8px 14px;
+  overflow-x: auto;
+  background: white;
+  border-bottom: 1px solid #cbddd7;
+  flex-shrink: 0;
+}
+.nav button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.view {
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+  overscroll-behavior: contain;
+  flex: 1;
+}
+.stack,
+.card,
+.grid,
+.columns {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.card {
+  background: white;
+  border: 1px solid #cdded8;
+  border-radius: 13px;
+  padding: 14px;
+  gap: 10px;
+}
+.columns {
+  grid-template-columns: minmax(0, 1.17fr) minmax(330px, 1fr);
+  height: 100%;
+}
+.columns > .stack {
+  overflow: auto;
+  padding-right: 4px;
+}
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+}
+.figure {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.figure > .art {
+  display: block;
+  overflow: auto;
+  flex: 1;
+  border-radius: 8px;
+  border: 1px solid #d6e2de;
+  background: white;
+}
+.figure .art img {
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+.desk summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 7px 0;
+}
+.desk details {
+  border-top: 1px solid #d3e5df;
+}
+.desk details p {
+  padding: 5px 0;
+}
+.desk .chip {
+  color: #194f46;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 5px 8px;
+  background: #d9f0e7;
+  border-radius: 6px;
+}
+.desk .line {
+  border-top: 1px solid #d9e3df;
+  padding-top: 9px;
+}
+.desk .bar > * {
+  flex: 1 0 auto;
+}
+.desk .bar label {
+  flex: 1 1 130px;
+}
+.desk .numbers button {
+  flex: 1 1 40px;
+  padding: 7px;
+}
+@media (max-width: 760px) {
+  .desk {
+    height: 100dvh;
+    width: 100vw;
+    border-radius: 0;
+  }
+  .head {
+    padding: 10px 12px;
+  }
+  .head h2 {
+    font-size: 16px;
+  }
+  .view {
+    padding: 10px;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .columns > .stack {
+    overflow: visible;
+    padding: 0;
+  }
+  .figure {
+    height: auto;
+  }
+  .figure > .art {
+    flex: none;
+    height: clamp(240px, 37dvh, 430px);
+  }
+  .card {
+    padding: 11px;
+  }
+  .nav {
+    padding: 7px;
+  }
+  .nav button {
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+}

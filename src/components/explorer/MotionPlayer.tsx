@@ -22,6 +22,7 @@ import {
   StepForward,
   X,
 } from "lucide-react";
+import { standFaults } from "./pumpBench";
 import { BenchControl } from "./PumpEvidence";
 import type { scene } from "./scene";
 import { destination } from "./graph";
@@ -127,7 +128,7 @@ function Panel({
   const [study, studyPart] = useState<{ target: string; key: string }>();
   const [practice, practiceMode] = useState<Practice>();
   const [compare, compareRun] = useState(false);
-  const [expanded, expand] = useState(false);
+  const [expanded, expand] = useState(!!entry?.bench);
   const blind = practice === "blind";
   const cursor = useRef<HTMLDivElement>(null);
   const example = simulations.find((s) => s.mode === fault);
@@ -137,9 +138,9 @@ function Panel({
         load,
         compare || (fault === "cold-advance" && fit === "absent") ? "" : fault,
         cylinder,
-        { rpm, warm, fit, bench },
+        { rpm, warm, fit, bench, stand: !!bench && !practice },
       ),
-    [load, fault, cylinder, compare, rpm, warm, fit, bench],
+    [load, fault, cylinder, compare, rpm, warm, fit, bench, practice],
   );
   const travel = useRef({ point, offset: 0 });
   const gauges = useRef<HTMLDivElement>(null);
@@ -369,6 +370,8 @@ function Panel({
     );
   }
   function activateBench(b: import("./pumpBench").BenchPoint) {
+    setFault("");
+    expand(true);
     setBench(b);
     setRpm(b.rpm);
     setWarm(1);
@@ -378,7 +381,7 @@ function Panel({
     play(!reduced);
   }
   function changeFault(id: string) {
-    setBench(undefined);
+    if (id && bench && !standFaults(bench).includes(id)) setBench(undefined);
     setFault(id);
     if (simulations.find((s) => s.mode === id)?.perCylinder)
       inspectCylinder(nozzle || firing[selected]);
@@ -582,11 +585,14 @@ function Panel({
                 </button>
               ))}
             </div>
-            {!practice && !fault && (
+            {!practice && (!fault || bench) && (
               <BenchControl
                 origin="pump.timer"
                 active={point.pump.frame.bench}
-                clear={() => setBench(undefined)}
+                clear={() => {
+                  setBench(undefined);
+                  setFault("");
+                }}
                 apply={activateBench}
                 open={() => {
                   play(false);
@@ -812,6 +818,22 @@ function Panel({
             )}
             {expanded && (
               <Instruments
+                stand={
+                  !practice &&
+                  (!fault || bench) &&
+                  (!profile.engine || profile.engine === "0")
+                    ? {
+                        change: changeFault,
+                        select: () => {
+                          play(false);
+                          studyPart({
+                            target: "pump",
+                            key: "evidence:calibration",
+                          });
+                        },
+                      }
+                    : undefined
+                }
                 run={point}
                 cursor={cursor}
                 inspect={(target, n, at) => {
@@ -891,7 +913,9 @@ function Panel({
           book={book}
           testKey={study.key}
           activeBench={point.pump.frame.bench}
-          applyBench={cycle && !practice && !fault ? activateBench : undefined}
+          applyBench={
+            cycle && !practice && (!fault || bench) ? activateBench : undefined
+          }
           close={() => studyPart(undefined)}
           follow={inspectExample}
           explodeDrive={explodeDrive}

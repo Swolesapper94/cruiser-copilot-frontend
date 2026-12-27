@@ -1,4 +1,5 @@
 "use client";
+import { CatalogDesk } from "../garage/CatalogDesk";
 import { PumpLibrary } from "./PumpEvidence";
 import Link from "next/link";
 import { useState, useRef, useEffect, useMemo, type ReactNode } from "react";
@@ -2143,6 +2144,7 @@ export function VehicleMap({
           importKit={local || garage.cloud ? undefined : importKit}
           kitOpen={!!activeKit?.fuel}
         />
+        <CatalogDesk garage={garage} profile={profile} follow={visitRecord} />
         {garage.cloud && !local && truck && (
           <ReferenceLibrary
             vehicle={truck.id}

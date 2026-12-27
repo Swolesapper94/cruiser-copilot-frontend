@@ -40,6 +40,11 @@ test("transfer the running pump to the crank, compare pressure and timing, then 
   await expect(layer).toHaveAttribute("data-route", "cam", { timeout: 40000 });
   await expect(phase).toHaveValue("0.1");
   await btn("Instruments").click();
+  await btn("Virtual pump bench").click();
+  await expect(
+    page.getByRole("dialog", { name: "Component ontology" }),
+  ).toContainText("Open private reference");
+  await btn("Close ontology").click();
   const fault = map.getByLabel("Simulated fault");
   const meter = (name: string) => map.getByRole("meter", { name, exact: true });
   const pressure = await meter("Housing pressure").getAttribute("value");

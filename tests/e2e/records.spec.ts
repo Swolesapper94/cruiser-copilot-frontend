@@ -283,13 +283,11 @@ test("opens a private kit locally and restores photos without duplicating histor
     },
   };
   const open = async () => {
-    await frame
-      .getByLabel("Vehicle JSON")
-      .setInputFiles({
-        name: "kit.cruiser.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(kit)),
-      });
+    await frame.getByLabel("Vehicle JSON").setInputFiles({
+      name: "kit.cruiser.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(kit)),
+    });
     await expect(frame.getByText(/Private kit open/)).toBeVisible({
       timeout: 15000,
     });
@@ -312,4 +310,67 @@ test("opens a private kit locally and restores photos without duplicating histor
   await button("Open vehicle records").click();
   await open();
   expect(sent).toEqual([]);
+});
+
+test("the private atlas rejects unchecked files and a legacy copy leaves the journal intact", async ({
+  page,
+}) => {
+  const journal = [
+    {
+      id: "one",
+      field: "holder",
+      site: "injectors.holder@2",
+      scope: "installed",
+      decision: "verified",
+      original: "x-2",
+      normalized: "X2",
+      date: "2021-02-03",
+      source: "Synthetic",
+      locator: "p. 1",
+      reviewer: "Sample",
+      supersedes: [],
+    },
+  ];
+  const record = { ...sample, version: "cruiser.record.2", positions: journal };
+  const writes: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/api/") && !["GET", "OPTIONS"].includes(r.method()))
+      writes.push(r.method());
+  });
+  await page.addInitScript(
+    (r) =>
+      localStorage.setItem(
+        "cruiser-copilot:garage:v1",
+        JSON.stringify({ active: r.id, cases: {}, trucks: [r] }),
+      ),
+    record,
+  );
+  await page.goto("/garage");
+  await page.getByRole("button", { name: "Private factory atlas" }).click();
+  const atlas = page.getByRole("dialog", { name: "Factory evidence" });
+  await atlas
+    .getByLabel("Private atlas file")
+    .setInputFiles({
+      name: "demo.json",
+      mimeType: "application/json",
+      buffer: Buffer.from('{"version":1}'),
+    });
+  await expect(atlas.getByRole("alert")).toContainText("mismatch");
+  await atlas.getByRole("button", { name: "Close factory atlas" }).click();
+  await page.getByRole("button", { name: "Open vehicle records" }).click();
+  await page.getByText("Legacy export", { exact: true }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download v1 copy" }).click();
+  const { readFile } = await import("node:fs/promises");
+  expect(
+    JSON.parse(await readFile(await (await download).path(), "utf8")),
+  ).toEqual(sample);
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("cruiser-copilot:garage:v1")!)
+          .trucks[0],
+    ),
+  ).toEqual(record);
+  expect(writes).toEqual([]);
 });

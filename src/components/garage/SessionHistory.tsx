@@ -1,4 +1,5 @@
 "use client";
+import { CatalogDesk } from "./CatalogDesk";
 import { ReferenceLibrary } from "./ReferenceLibrary";
 import { Manuals } from "../records/Owner";
 import { Records } from "../records/Records";
@@ -52,6 +53,7 @@ export function SessionHistory() {
         </p>
       </div>
       <Records garage={garage} standalone />
+      <CatalogDesk garage={garage} />
       {garage.cloud && garage.record && (
         <ReferenceLibrary vehicle={garage.record.id} />
       )}

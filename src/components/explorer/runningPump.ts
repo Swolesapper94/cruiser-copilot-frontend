@@ -1,4 +1,4 @@
-import type { BenchPoint } from "./pumpBench";
+import { standFaults, type BenchPoint } from "./pumpBench";
 import { demandForCharge } from "./meterScale";
 import { coldAt } from "./coldStart";
 import {
@@ -43,6 +43,7 @@ export type RunState = {
   // Local training input. No garage state or identification is inferred.
   fault?: string;
   bench?: BenchPoint;
+  stand?: boolean;
 };
 export function canRun(p: Profile) {
   return hasTimer(p) && hasBoost(p);
@@ -126,7 +127,8 @@ export function warmPump(s: RunState, ms: number) {
 export function runningAt(s: RunState, turn: number) {
   const warm = s.fit === "absent" ? 1 : s.fault === "cold-advance" ? 0 : s.warm;
   const bench =
-    !s.fault &&
+    (!s.fault ||
+      (s.stand && s.bench && standFaults(s.bench).includes(s.fault))) &&
     s.warm === 1 &&
     !s.warming &&
     s.rpm === s.bench?.rpm &&
@@ -154,9 +156,13 @@ export function runningAt(s: RunState, turn: number) {
     boost: bench?.boost ?? s.boost,
     benchStop:
       bench?.channel === "delivery"
-        ? demandForCharge(bench.fraction)
+        ? demandForCharge(
+            s.fault === "membrane-leak"
+              ? bench.zeroSignalFraction!
+              : bench.fraction,
+          )
         : undefined,
-    loss: s.fault === "membrane-leak" ? s.boost : 0,
+    loss: s.fault === "membrane-leak" ? (bench?.boost ?? s.boost) : 0,
     cutback: s.fault === "speed-control",
   };
   const governor = governorPose(input);

@@ -1,3 +1,7 @@
+import {
+  standReading,
+  isolatedReading,
+} from "../src/components/explorer/standReadings";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
@@ -7,11 +11,13 @@ import {
   allowsRow,
   benchPoint,
   benchSetup,
+  standFaults,
   type BenchRow,
   type PumpBook,
 } from "../src/components/explorer/pumpBench";
 import { neighbourhood } from "../src/components/explorer/network";
 import {
+  simulations,
   firing,
   injection,
   linePulse,
@@ -98,16 +104,61 @@ assert.equal(
   signal.fraction,
 );
 assert.deepEqual(firing, [1, 4, 2, 6, 3, 5]);
+// A lost boost signal needs exactly one zero point under the same conditions.
+const boosted = data.observations[5];
+for (const change of [
+  { strokes: 300 },
+  { lever: "different" },
+  { variant: "Others" },
+  { source: "RM617E-FU" },
+  { pump_rpm: 1100 },
+  { fuel_C: [10, 12] },
+  { condition: "other" },
+]) {
+  const sample = {
+    ...data,
+    observations: [boosted, { ...delivery, ...change }],
+  };
+  assert(
+    !standFaults(benchPoint(sample, boosted, {})!).includes("membrane-leak"),
+  );
+}
+assert(standFaults(benchPoint(data, boosted, {})!).includes("membrane-leak"));
+assert(
+  !standFaults(
+    benchPoint(
+      { ...data, observations: [...data.observations, delivery] },
+      boosted,
+      {},
+    )!,
+  ).includes("membrane-leak"),
+);
 async function verify() {
   await assert.rejects(() => readPumpBook(new ArrayBuffer(8), true));
   const path = process.env.PUMP_REVIEW;
   const book = path
     ? await readPumpBook(Uint8Array.from(readFileSync(path)).buffer, true)
     : data;
+  let isolated = 0;
   const seen = new Set<string>();
-  let used = 0;
+  let used = 0,
+    trials = 0;
+  const original = JSON.stringify(book);
+  const graphModes = new Set(simulations.map((x) => x.mode));
   for (const row of book.observations) {
     assert(evidence.tests[row.test]);
+    const zero = isolatedReading(book, row, {}, 0);
+    if (zero) {
+      isolated++;
+      assert.equal(zero.diff, 0);
+      assert.equal(row.status, "manual_reference");
+      assert.equal(zero.midpoint, (row.range![0] + row.range![1]) / 2);
+      assert(!isolatedReading(book, row, { engine: "1" }, 0));
+      assert(!isolatedReading(book, row, {}, 101));
+      assert(!isolatedReading(book, { ...row }, {}, 0));
+      assert.equal(isolatedReading(book, row, {}, -100)?.value, 0);
+      assert(isolatedReading(book, row, {}, 100)!.value >= zero.hi);
+    }
     const b = benchPoint(book, row, {});
     if (!b) continue;
     used++;
@@ -123,6 +174,55 @@ async function verify() {
       ...input,
     }).pump;
     assert.equal(p.frame.bench, b);
+    const settings = { ...defaults, ...input, stand: true };
+    const read = (fault = "") =>
+      standReading(operatingPoint(input.throttle, fault, 1, settings));
+    const healthy = read()!;
+    assert.equal(healthy.value, (row.range![0] + row.range![1]) / 2);
+    assert.equal(healthy.diff, 0);
+    assert(!read("rotor-contact"));
+    assert(
+      !standReading(
+        operatingPoint(input.throttle, "", 1, { ...settings, rpm: b.rpm + 1 }),
+      ),
+    );
+    assert(
+      !standReading(
+        operatingPoint(input.throttle, "", 1, { ...settings, warm: 0 }),
+      ),
+    );
+    assert(
+      !standReading(
+        operatingPoint(input.throttle, "", 1, { ...settings, stand: false }),
+      ),
+    );
+    for (const fault of standFaults(b)) {
+      assert(graphModes.has(fault));
+      const result = read(fault)!;
+      assert(
+        result &&
+          result.b === b &&
+          Number.isFinite(result.value) &&
+          result.value >= 0,
+      );
+      assert.equal(
+        result.diff,
+        result.value - Math.min(result.hi, Math.max(result.value, result.lo)),
+      );
+      if (fault === "timer-drag") assert.equal(result.value, 0);
+      if (fault === "regulator-drift")
+        assert(Math.abs(result.value / healthy.value - 0.2) < 1e-7);
+      if (fault === "membrane-leak")
+        assert(
+          Math.abs(
+            result.value / healthy.value - b.zeroSignalFraction! / b.fraction,
+          ) < 1e-7,
+        );
+      if (fault === "spill-binding" || fault === "speed-control")
+        assert(result.value <= healthy.value + 1e-7);
+      trials++;
+    }
+    assert.deepEqual(read(), healthy);
     for (const [i, n] of firing.entries()) {
       const middle = i + (p.start + p.end) / 2;
       assert.deepEqual(
@@ -155,8 +255,12 @@ async function verify() {
     assert(!runningAt({ ...run, rpm: run.rpm + 1 }, turn).bench);
     assert(!runningAt({ ...run, fault: "timer-drag" }, turn).bench);
   }
+  assert.equal(JSON.stringify(book), original);
+  console.log(isolated, "discrete stand points");
+  console.log(trials, "compatible fault comparisons verified");
   assert.equal(seen.size, 3);
   if (path) {
+    assert.equal(isolated, 77);
     assert.equal(used, 55);
     assert.equal(book.observations.length, 101);
   }

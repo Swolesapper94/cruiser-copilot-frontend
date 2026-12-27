@@ -1,4 +1,5 @@
 "use client";
+import { separateJournal } from "./positionHistory";
 import { useRef, useState, type FormEvent } from "react";
 import {
   BookOpen,
@@ -115,7 +116,10 @@ function VehicleForm({
             .trim()
             .toUpperCase() || undefined;
         const parsed = recordSchema.safeParse({
-          version,
+          version: truck?.version ?? version,
+          ...(truck?.version === "cruiser.record.2"
+            ? { positions: truck.positions }
+            : {}),
           id: truck?.id ?? crypto.randomUUID(),
           name: data.get("name"),
           family: truck?.family ?? data.get("family"),
@@ -652,6 +656,23 @@ export function Records({
                       <Download size={15} />
                       Export
                     </button>
+                    {r.version === "cruiser.record.2" && (
+                      <details>
+                        <summary>Legacy export</summary>
+                        <p>
+                          Use Export first to keep the full position journal. A
+                          v1 copy omits all position evidence and leaves your
+                          Garage unchanged.
+                        </p>
+                        <button
+                          onClick={() =>
+                            downloadRecord(separateJournal(r).legacy)
+                          }
+                        >
+                          Download v1 copy
+                        </button>
+                      </details>
+                    )}
                     <button onClick={() => show("edit")}>
                       <Pencil size={14} />
                       Details

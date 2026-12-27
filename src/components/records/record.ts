@@ -1,3 +1,4 @@
+import { validJournal, locationAssertion } from "./locations";
 import { benchReading, validBench } from "./benchReading";
 import { z } from "zod";
 import type { Vehicle } from "../../types";
@@ -6,7 +7,8 @@ import { destination } from "../explorer/graph";
 import { type Profile } from "../explorer/fuelBook";
 import fuel from "../explorer/fuel.json";
 
-export const { families, relations, version, reference } = graph.recordModel;
+export const { families, relations, reference } = graph.recordModel;
+export const version = "cruiser.record.1" as const;
 export type Relation = keyof typeof relations;
 type Family = NonNullable<Vehicle["frameFamily"]>;
 
@@ -67,22 +69,28 @@ export const eventSchema = z
       !verification(e.kind) || (e.targets.length === 1 && !!e.part && !!e.date),
     "Verification needs a date, one target and a part or code.",
   );
+const originalTruck = z.strictObject({
+  version: z.literal(version),
+  id: key,
+  name: nonempty(72),
+  family: z.enum(families.map((f) => f.prefix) as [Family, ...Family[]]),
+  model: nonempty(40).optional(),
+  month: z
+    .string()
+    .regex(/^(19|20)\d\d-(0[1-9]|1[0-2])$/)
+    .optional(),
+  market: nonempty(40).optional(),
+  engine: nonempty(32).optional(),
+  year: z.number().int().min(1950).max(2100).optional(),
+  entries: z.array(eventSchema).max(2000),
+});
+const locatedTruck = originalTruck.extend({
+  version: z.literal("cruiser.record.2"),
+  positions: z.array(locationAssertion).max(2000),
+});
 export const recordSchema = z
-  .strictObject({
-    version: z.literal(version),
-    id: key,
-    name: nonempty(72),
-    family: z.enum(families.map((f) => f.prefix) as [Family, ...Family[]]),
-    model: nonempty(40).optional(),
-    month: z
-      .string()
-      .regex(/^(19|20)\d\d-(0[1-9]|1[0-2])$/)
-      .optional(),
-    market: nonempty(40).optional(),
-    engine: nonempty(32).optional(),
-    year: z.number().int().min(1950).max(2100).optional(),
-    entries: z.array(eventSchema).max(2000),
-  })
+  .discriminatedUnion("version", [originalTruck, locatedTruck])
+  .refine(validJournal)
   .refine(
     (r) =>
       families.some(
@@ -91,8 +99,7 @@ export const recordSchema = z
           (!r.model || plateCode(r.model)?.startsWith(f.prefix)),
       ),
     "Check the model code against the frame family.",
-  )
-  .refine((r) => new Set(r.entries.map((e) => e.id)).size === r.entries.length);
+  );
 export type RecordEntry = z.infer<typeof eventSchema>;
 export type TruckRecord = z.infer<typeof recordSchema>;
 

@@ -60,7 +60,20 @@ reference in memory. Open **Pump calibration**, choose a series explicitly
 and use **Run at … engine rpm** on a supported point. In the pump view,
 **Connect to engine** carries the shaft position and point into the engine.
 Use **Release point** to return to the illustrative controls. A change in
-operating conditions or a fault exercise also ends the comparison.
+operating conditions, an incompatible fault or blind practice ends the comparison.
+In the running engine select **Instruments → Virtual pump bench** to open
+the same calibration layer. Select a compatible **Bench fault** to compare
+model movement against the pinned interval. **Restore reference** retains
+the point and clears the fault. The readings are simulated. The calculation
+scales the midpoint by the change in the animated mechanism. The lost
+signal case requires a matching zero-signal observation from the same
+series, speed, lever and test conditions.
+
+**Stand only → Simulate a reading** uses an independent deviation slider
+for manual ranges at specified pump speeds, including those outside the
+animation. On delivery rows, select each of six outlets independently.
+Changing the source, variant or point resets the simulated samples.
+Neither exercise writes a workshop observation.
 
 The display preserves the printed interval. Motion uses its midpoint for
 one quantity at a time. Pump speed is half engine speed. There is no
@@ -76,6 +89,27 @@ pre-stroke, cold checks and unverified copies separate. The meaning of
 “Others” depends on the specific manual. A tag, a training selection and
 a shop report each provide different evidence. None automatically selects
 a plan, changes a diagnostic score or authorizes a service setting.
+
+## Private drawing and position review
+
+Select an existing compatible truck, open **Private factory atlas** and
+load the reviewed companion from the owner's device. The client checks
+file integrity and vehicle scope before rendering. Keep the companion
+outside version control. The checksum does not encrypt the file.
+**Build** shows proposed differences and a read-only snapshot. Signed-in
+owners can compare current atlas links with a separate authenticated read.
+Use **Drawing** to select a box and an independent physical position.
+**Holder job** compares one or all six positions and counts common parts
+once. **Inspection** tracks evidence requests and progress separately.
+
+Only a deliberate position save adds a journal to a v2 record. Both
+clients and the server must support v2 before enabling any real saves.
+The journal shares the existing event limit. Export the full record for
+recovery. **Legacy export** creates a v1 copy without position evidence,
+leaving the current record intact. To reconstruct the full export, retain
+the independent journal and revalidate the recombined record against the
+v2 schema. Avoid overwriting a newer record with an old export.
+Run `npm run check:catalog` for synthetic regression coverage.
 
 ## Coverage and storage
 

@@ -7,6 +7,7 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
+import { VirtualStand, type StandControls } from "./VirtualStand";
 import { simulations } from "./engineCycle";
 import {
   channels,
@@ -20,11 +21,13 @@ import {
 import s from "./instruments.module.css";
 
 export function Instruments({
+  stand,
   run,
   cursor,
   inspect,
   check,
 }: {
+  stand?: StandControls;
   run: Run;
   cursor: RefObject<HTMLDivElement | null>;
   inspect: (key: string, n: number, time?: number) => void;
@@ -35,6 +38,14 @@ export function Instruments({
   const rows = useMemo(() => traces(run, channel), [run, channel]);
   return (
     <div className={s.scope} role="group" aria-label="Virtual instruments">
+      {stand && (
+        <VirtualStand
+          run={run}
+          controls={stand}
+          check={check}
+          inspect={inspect}
+        />
+      )}
       <div className={s.head}>
         <Activity size={14} /> Simulated cycle <span>0–720°</span>
       </div>
