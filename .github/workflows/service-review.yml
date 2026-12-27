@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - .github/workflows/service-review.yml
+      - scripts/check-private.ts
+      - scripts/evidence.ts
       - tests/e2e/service-plan.spec.ts
       - tests/e2e/electrical.spec.ts
       - tests/e2e/training.spec.ts

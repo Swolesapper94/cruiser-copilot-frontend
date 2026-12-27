@@ -63,3 +63,37 @@ Run `npm run check:private` in the frontend. This checks input structure and the
 | Engine and chassis PDFs | Original matching RM172E and RM184E files | Both must pass the existing 169-row checked stream replay. File names alone do not establish edition. |
 
 The seven new source links must resolve to their original pages on the same current, in-frame January sheets. Archived, ambiguous, mismatched or missing entries stay closed. A green public job or successful input check alone cannot certify this private replay.
+
+## Portable release folders
+
+Install the two paired projects with their lockfiles on a private computer. Keep the evidence folder outside both checkouts. The runner assumes a sibling checkout named `cruiser-copilot-backend` unless `B` points to the trusted backend. Choose the extracted version directory or its single `files-…` directory. Keep the original name on the inner directory. A synced folder must have its contents available offline.
+
+```sh
+npm run evidence -- verify "/private/v1.0.0" EXPECTED_SHA256
+npm run check:private -- "/private/v1.0.0" EXPECTED_SHA256
+```
+
+The last argument is the expected inventory digest held separately by the owner. Without it, verification can detect changes relative to the folder label but cannot authenticate that label. Hashes do not encrypt the contents. Keep the release owner-only. Both commands reject CI and hosted execution. They do not call the Garage API.
+
+Each release contains a single `files-<digest>` directory. Hash the original bytes of each file using SHA-256. Sort the ASCII filenames in ascending order. Each line contains the lowercase hexadecimal hash, two spaces, the filename and a single LF, including the final line. Hash the UTF-8 inventory to obtain the directory suffix. If present, a sibling plain-text `SHA256SUMS` must match exactly. The separate recovery workbook and guide sit outside the hashed directory.
+
+| Name | Input |
+| --- | --- |
+| owner.html or owner.cruiser.json | One candidate owner input, never both |
+| engine.pdf and chassis.pdf | Two distinct original checked streams |
+| illustrated-parts.pdf and transmission.pdf | Supporting references only |
+| atlas.json | Original private index, including owner links |
+| review.cruiser-atlas.json | Reviewed edition with accepted digest |
+| Review_baseline.json | Independent benchmark |
+| fuel-specs.json | Reviewed joint facts and locators |
+| pump-review.json | Reviewed pump observations |
+
+Snapshot mode ignores legacy evidence paths. Missing inputs block the affected tests and the overall result stays incomplete. The independent PDF tests can run without the atlas. The original environment-variable workflow remains available when no release path is supplied.
+
+To add evidence, assemble a separate private staging folder with only the approved file names. Check provenance before copying. Keep the previous release intact. Use a new version for every change.
+
+```sh
+npm run evidence -- freeze v1.1.0 "/private/staging" "/private/releases"
+```
+
+The command creates a new version directory with exclusive file creation, verifies the copy and prints the inventory digest. Keep that digest independently. A failed freeze may leave a partial folder. Do not publish or reuse a partial release. The integrity check rejects changed, empty, unexpected, linked or missing files. Tests use synthetic fixtures only via `npm run check:evidence`.

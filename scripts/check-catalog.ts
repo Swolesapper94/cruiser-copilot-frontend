@@ -560,13 +560,14 @@ async function run() {
         ),
     );
   }
-  const facts = read(process.env.B + "/data/manuals/fuel-specs.json").fuel
+  const fuelFile = process.env.CRUISER_FUEL_REVIEW || process.env.B + "/data/manuals/fuel-specs.json";
+  const facts = read(fuelFile).fuel
     .facts as {
     id: string;
     sources: string[];
     locators: { manual: string; printedPage: string; pdfPage: number }[];
   }[];
-  const manual = read(process.env.B + "/data/manuals/fuel-specs.json")
+  const manual = read(fuelFile)
     .fuel as FuelBook;
   const actual = holderJob(nozzle, truck, 2, false, base.holder, manual);
   assert(actual.evidence.every((j) => j.located && j.locked));

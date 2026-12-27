@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { readOwnerInput } from "./privateSources";
+import { replayInputs, verifySnapshot } from "./evidence";
 import { readEdition } from "../src/components/garage/catalogReview";
 import { referenceIndex } from "../src/components/garage/referenceIndex";
 
@@ -13,9 +14,23 @@ async function run() {
     process.exitCode = 1;
     return;
   }
-  const paths = process.env;
-  const backend = paths.B && resolve(paths.B);
-  const folder = backend && join(backend, "data/manuals");
+  const args = process.argv.slice(2);
+  const paths: NodeJS.ProcessEnv = { ...process.env };
+  if (args.length) {
+    try {
+      if (args.length > 2 || !args[0]) throw Error();
+      const release = await verifySnapshot(args[0], args[1]);
+      Object.assign(paths, replayInputs(release));
+      console.log("PASS snapshot integrity", release.names.length, "files");
+    } catch {
+      console.error("FAIL release integrity. No evidence was parsed.");
+      process.exitCode = 1;
+      return;
+    }
+  }
+  const backend = paths.B ? resolve(paths.B) : resolve("../cruiser-copilot-backend");
+  paths.B = backend;
+  const folder = args.length ? undefined : join(backend, "data/manuals");
   const available = (path?:string) => {
     try {
       if (!path) return false;
@@ -53,7 +68,7 @@ async function run() {
     if (!b?.unfiltered || !b.january || !b.archived) throw Error();
     return true;
   });
-  const fuel = await check("Reviewed fuel file structure",folder && join(folder,"fuel-specs.json"),p=>{
+  const fuel = await check("Reviewed fuel file structure",paths.CRUISER_FUEL_REVIEW || (folder && join(folder,"fuel-specs.json")),p=>{
     const facts = parse(p).fuel.facts;
     if (!Array.isArray(facts) || !facts.length) throw Error();
     return true;
@@ -61,7 +76,7 @@ async function run() {
   function child(title:string, ready:boolean, args:string[], cwd = process.cwd(), more = {}) {
     if (!ready) { report(title,"BLOCKED"); return; }
     const result=spawnSync(process.execPath,[process.env.npm_execpath!,...args],{
-      cwd,env:{...process.env,...more},stdio:"ignore",timeout:180000,
+      cwd,env:{...paths,...more},stdio:"ignore",timeout:180000,
     });
     report(title,result.status===0 ? "PASS":"FAIL");
   }
@@ -73,8 +88,8 @@ async function run() {
   const chassis = paths.CRUISER_CHASSIS_PDF || (folder && join(folder,"chassis.pdf"));
   if (!available(engine)) report("Engine PDF","MISSING");
   if (!available(chassis)) report("Chassis PDF","MISSING");
-  const workshop = backend && join(backend,"src/lib/knowledge/workshop.test.ts");
-  const paired = !!backend && available(workshop) &&
+  const workshop = join(backend,"src/lib/knowledge/workshop.test.ts");
+  const paired = available(workshop) &&
     parse(join(backend,"package.json")).name === "@cruiser-copilot/backend";
   if (!paired) report("B · companion backend tests","MISSING");
   child("Private manual stream replay",paired && available(engine) && available(chassis),
