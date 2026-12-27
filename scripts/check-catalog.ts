@@ -979,7 +979,36 @@ const sample: Edition = {
   original: "",
   inspectionLeads: [],
 };
+import { reviewScope } from "../src/components/garage/serviceReview";
+import { planService, serviceOperations } from "../src/components/explorer/servicePlan";
 const [plate] = reconcile(sample);
+assert.deepEqual(graph.serviceOperations, serviceOperations);
+const snapshotBefore = JSON.stringify(changed);
+const combined = reviewScope({holders:[5,2,2], filter:true, transfer:"yes"}, {}, changed, "A-2");
+assert.deepEqual(combined.plan.selected, [2,5]);
+assert.equal(combined.positions[0].changed, true);
+assert.equal(combined.positions[1].site, holderSite(5));
+assert.equal(combined.filterLines.length, 6);
+assert.equal(combined.plan.slots.find((r)=>r.target === "filter.ring")?.rule,"Renew");
+assert.equal(combined.plan.slots.find((r)=>r.target === "filter.drainRing")?.rule,"Inspect only");
+assert.equal(reviewScope({holders:[2]}, {month:"1993-01"},changed,"A-2").positions[0].candidate, undefined);
+assert.equal(reviewScope({filter:true,head:"modified"},{},changed).filterLines.length,0);
+assert.equal(reviewScope({holders:[2]}, {},disputedFactory,"B").positions[0].candidate, undefined);
+for (const all of [false,true]) {
+  const scope = reviewScope({holders:all ? [1,2,3,4,5,6] : [2]}, {}, changed);
+  const legacyJob = holderJob(plate, changed, 2, all, "A-2");
+  assert.deepEqual(scope.groups.map((r)=>r.length).sort((a,b)=>a-b),
+    legacyJob.lines.map((r)=>r.qty).sort((a,b)=>a-b));
+}
+const event3 = planService({holders:[2,5],filter:true,pump:"both",radiator:true,intercooler:true});
+for(const task of event3.tasks) {
+  for(const target of task.targets) assert(Object.hasOwn(graph.links,target));
+}
+assert.equal(event3.slots.filter((s)=>s.owners.length>1).length,6);
+assert.equal(event3.serviceReady,false);
+assert.deepEqual(event3.proposed,["Intercooler"]);
+assert.equal(JSON.stringify(changed),snapshotBefore);
+console.log("PASS January service model, legacy holder quantities, filter sites, no journal mutation");
 assert.deepEqual(reconcile(sample), [plate]);
 assert(!baseline(sample, demo).holder);
 assert.throws(() =>

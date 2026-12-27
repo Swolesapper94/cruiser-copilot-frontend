@@ -48,6 +48,8 @@ import {
 } from "./injectorReview";
 import { holderJob, station } from "./holderJob";
 import type { FuelBook } from "../explorer/fuelBook";
+import type { ServiceInput } from "../explorer/servicePlan";
+import { ServiceReview } from "./ServicePlanner";
 import { LocationEvidence } from "./LocationEvidence";
 import css from "./reference.module.css";
 import s from "./catalog.module.css";
@@ -58,7 +60,7 @@ type Props = {
   book?: FuelBook;
   follow?: (target: string) => void;
 };
-type Panel = "Drawing" | "Build" | "Fuel review" | "Holder job" | "Inspection";
+type Panel = "Drawing" | "Build" | "Fuel review" | "Holder job" | "Inspection" | "Service plan";
 type Pick = { id: string; code: string; box: number };
 const initial = { id: nozzleSheet, code: "23600", box: 1 };
 
@@ -211,6 +213,7 @@ function Review({
   const [current, pick] = useState<Pick>(initial);
   const [back, remember] = useState<Pick>();
   const [trial, compare] = useState<Profile>({});
+  const [plan, setPlan] = useState<ServiceInput>();
   const [modified, toggle] = useState(false);
   const comparisonProfile = { ...profile, ...trial };
   const [job, chooseJob] = useState("Filter service");
@@ -274,6 +277,12 @@ function Review({
   );
   const view = useRef<HTMLDivElement>(null);
   function page(p: Panel) {
+    if (p === "Service plan" && !plan) {
+      const holders = all ? [...cylinders] : [n];
+      setPlan(panel === "Holder job" || (panel === "Drawing" && nozzle)
+        ? {holders} : d.id === filterView ? {filter:true}
+        : [pumpView,controlView,"2202-0002"].includes(d.id) ? {pump:"inspect"} : {});
+    }
     tab(p);
     if (view.current) view.current.scrollTop = 0;
   }
@@ -300,7 +309,7 @@ function Review({
     const label = destination(t).name;
     if (
       !linkedEquipment(profile, t) ||
-      ((panel === "Fuel review" || (panel === "Drawing" && fuelSite)) &&
+      ((panel === "Fuel review" || panel === "Service plan" || (panel === "Drawing" && fuelSite)) &&
         !linkedEquipment(comparisonProfile, t))
     )
       return <small key={t}>{label} · equipment conflict</small>;
@@ -392,6 +401,7 @@ function Review({
             "Build",
             "Drawing",
             "Holder job",
+            "Service plan",
             "Fuel review",
             "Inspection",
           ] as const
@@ -1075,6 +1085,11 @@ function Review({
               )}
             </div>
           </div>
+        )}
+        {panel === "Service plan" && plan && (
+          <ServiceReview profile={comparisonProfile} truck={truck} cloud={garage.cloud} book={book}
+            selection={plan} set={setPlan} sheets={sheets} go={go} link={link} inspection={inspect}
+            modified={modified} candidate={build.holder} />
         )}
         {panel === "Fuel review" && (
           <FuelWork

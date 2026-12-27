@@ -74,6 +74,7 @@ import type { DiagnosticSession } from "../../types";
 import { systems, partDetail, destination } from "./graph";
 import { catalogueReference, mountCandidate } from "./catalogue";
 import { WiringLab } from "./WiringLab";
+import { ServicePlanner } from "../garage/ServicePlanner";
 import { CircuitTrace } from "./CircuitTrace";
 import { FuelPanel } from "./FuelPanel";
 import {
@@ -2186,6 +2187,8 @@ export function VehicleMap({
           importKit={local || garage.cloud ? undefined : importKit}
           kitOpen={!!activeKit?.fuel}
         />
+        {solo && !session && <ServicePlanner key={scope} target={target} follow={visitRecord}
+          profile={profile} truck={truck} cloud={garage.cloud && !local} />}
         <CatalogDesk
           garage={garage}
           profile={profile}

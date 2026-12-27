@@ -1,0 +1,250 @@
+"use client";
+
+import { useRef, useState, type ReactNode } from "react";
+import { Box, ClipboardList, X } from "lucide-react";
+import { destination } from "../explorer/graph";
+import { checks, linkedEquipment, type FuelBook, type Profile } from "../explorer/fuelBook";
+import { serviceOperations, type ServiceInput, type ServiceChoice } from "../explorer/servicePlan";
+import type { TruckRecord } from "../records/record";
+import { reviewScope } from "./serviceReview";
+import { holderJob } from "./holderJob";
+import { cylinders, nozzleSheet } from "./injectorReview";
+import type { Sheet } from "./catalogReview";
+import type { PickSite } from "./fuelSites";
+import s from "./catalog.module.css";
+
+type Context = {
+  profile: Profile;
+  truck?: TruckRecord | null;
+  cloud?: boolean;
+  book?: FuelBook;
+};
+
+export function initialWork(target: string): ServiceInput {
+  const n = /^pipes\.line([1-6])$/.exec(target);
+  switch (target.split(".")[0]) {
+    case "filter": return {filter:true};
+    case "pump": return {pump:"inspect"};
+    case "radiator": return {radiator:true};
+    case "turbo": return {intercooler:true};
+    default: return {holders:n ? [Number(n[1])] : []};
+  }
+}
+
+export function ServicePlanner({target, follow, ...context}: Context & {
+  target: string;
+  follow: (id: string) => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [selection, set] = useState<ServiceInput>();
+  const active = ["injectors","pipes","filter","pump","radiator","turbo"].includes(target.split(".")[0]);
+  if (!active && !selection) return null;
+  function link(key: string) {
+    const name = destination(key).name;
+    return <button key={key} disabled={!linkedEquipment(context.profile,key)}
+      onClick={() => { dialog.current?.close(); follow(key); }}>
+      <Box size={16} /> {name}
+    </button>;
+  }
+  return <>
+    <button className={s.launch} onClick={() => {
+      if (!selection) set(initialWork(target));
+      dialog.current?.showModal();
+    }}>
+      <ClipboardList size={17} /> {selection ? "Resume service plan" : "Review service work"}
+    </button>
+    <dialog ref={dialog} aria-label="Service plan" className={s.desk}>
+      <div className={s.head}>
+        <div><small>Workshop · read only</small><h2>Service plan</h2></div>
+        <button aria-label="Close service plan" onClick={() => dialog.current?.close()}><X size={18}/></button>
+      </div>
+      <div className={s.view}>
+        {selection && <ServiceReview {...context} selection={selection} set={set} link={link} />}
+      </div>
+    </dialog>
+  </>;
+}
+
+type Props = Context & {
+  selection: ServiceInput;
+  set: (value: ServiceInput) => void;
+  link: (id: string) => ReactNode;
+  candidate?: string;
+  sheets?: Sheet[];
+  go?: (site: PickSite) => void;
+  modified?: boolean;
+  inspection?: (id: string) => void;
+};
+
+export function ServiceReview({ profile, truck, book, cloud, selection, set,
+  candidate, sheets, go, modified, link, inspection }: Props) {
+  const input: ServiceInput = {
+    ...selection,
+    head: modified ? "modified" : (selection.head ??
+      (profile.heater === "0" ? "heated" : profile.heater === "1" ? "standard" : "unknown")),
+    acsd: selection.acsd ?? (profile.acsd === "0" ? "yes" : profile.acsd === "1" ? "no" : "unknown"),
+  };
+  const update = (part: ServiceInput) => set({...selection,...part});
+  const {plan, positions, groups, mismatch, filterLines} = reviewScope(input, profile, truck ?? undefined, candidate);
+  const {selected, tasks, slots, holds} = plan;
+  const [view, tab] = useState("Scope");
+  const [step, pick] = useState("");
+  const task = tasks.find((t) => t.id === step) ?? tasks[0];
+  const overlap = slots.filter((r) => r.owners.length > 1);
+  const count = (target: string) => slots.filter((r) => r.target === target).length;
+  const taskTitle = (id: string) => tasks.find((t) => t.id === id)?.title;
+  const group = sheets?.find((d) => d.id === nozzleSheet);
+  const evidence = selected.length && group && truck && !mismatch
+    ? holderJob(group, truck, selected[0], false, candidate, book).evidence.filter((j) => j.inScope)
+    : [];
+  function drawing(ref: PickSite) {
+    if (!go || !sheets?.some((d) => d.id === ref.id && !d.archived &&
+      d.rows.some((r) => r.code === ref.code && r.boxes.length > ref.box))) return null;
+    return <button onClick={() => go(ref)}>Drawing · {ref.code}</button>;
+  }
+  function show(id: string) { pick(id); tab("Steps"); }
+  return <div className={s.stack}>
+    <section className={s.card}>
+      <small>Factory reference · {plan.baseline}</small>
+      {mismatch && <p className={s.warn}>Vehicle or comparison settings differ from this baseline. Application withheld.</p>}
+      <strong>One visit · {selected.length} holders · {count("filter.can")} filter elements</strong>
+      {selected.length > 0 && <p>One return pipe · {count("pipes.bolts")} hollow bolts · {count("pipes.washers")} return gaskets</p>}
+      {!!overlap.length && <p className={s.warn}>{overlap.length} shared nozzle ends · confirm one continuous opening. Pump ends remain separate.</p>}
+      <small>Comparison only. No changes to installed equipment. Service and ordering locked.</small>
+      <div className={s.bar} role="group" aria-label="Service review sections">
+        {["Scope","Parts","Steps","Evidence"].map((v) =>
+          <button key={v} aria-pressed={view===v} onClick={() => tab(v)}>{v}</button>)}
+      </div>
+    </section>
+    {view === "Scope" && <section className={s.card}>
+      <h3>Which holders need work?</h3>
+      <div role="group" aria-label="Service cylinders" className={s.bar+" "+s.numbers}>
+        {cylinders.map((c) => <button key={c} aria-pressed={selected.includes(c)}
+          onClick={() => update({holders:selected.includes(c) ? selected.filter((v)=>v!==c) : [...selected,c]})}>C{c}</button>)}
+      </div>
+      <div className={s.bar}>
+        <button onClick={() => update({holders:[...cylinders]})}>All holders</button>
+        <button onClick={() => update({holders:[]})}>No holders</button>
+      </div>
+      <h3>Other work</h3>
+      <div className={s.bar}>
+        <button aria-pressed={!!input.filter} onClick={() => update({filter:!input.filter})}>Fuel filter</button>
+        <button aria-pressed={!!input.radiator} onClick={() => update({radiator:!input.radiator})}>Radiator</button>
+        <button aria-pressed={!!input.intercooler} onClick={() => update({intercooler:!input.intercooler})}>Intercooler proposal</button>
+      </div>
+      {input.filter && <div className={s.grid}>
+        <label>Filter head comparison
+          <select value={input.head} disabled={modified} onChange={(e)=>update({head:e.target.value as ServiceInput["head"]})}>
+            <option value="unknown">Unknown</option><option value="standard">Standard</option>
+            <option value="heated">Heated</option><option value="modified">Modified</option>
+          </select>
+        </label>
+        {input.head!=="modified" && <label>Transfer warning switch
+          <select value={input.transfer ?? "unknown"} onChange={(e)=>update({transfer:e.target.value as ServiceChoice})}>
+            <option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option>
+          </select>
+        </label>}
+      </div>}
+      <label>Injection pump work
+        <select value={input.pump ?? "off"} onChange={(e)=>update({pump:e.target.value as ServiceInput["pump"]})}>
+          <option value="off">None</option><option value="inspect">Inspect timing</option>
+          <option value="replace">Replace pump</option><option value="both">Inspect, then replace</option>
+        </select>
+      </label>
+      {input.pump && input.pump!=="off" && <label>Cold advance comparison
+        <select value={input.acsd} onChange={(e)=>update({acsd:e.target.value as ServiceChoice})}>
+          <option value="unknown">Unknown</option><option value="yes">With ACSD</option><option value="no">Without ACSD</option>
+        </select>
+      </label>}
+      <div className={s.bar}>
+        <button className={s.primary} disabled={!tasks.length} onClick={() => tab("Parts")}>Review parts and tools</button>
+        <button onClick={() => { set({}); pick(""); }}>Clear plan</button>
+      </div>
+    </section>}
+    {view==="Parts" && <>
+      <section className={s.card}>
+        <h3>Parts and interfaces</h3>
+        <p>Counts show what the job touches. Verify kit contents and each renewal decision.</p>
+        {!groups.length && <p>No hardware established for this selection.</p>}
+        {groups.map((rows) => {
+          const item = rows[0];
+          return <details key={item.id}>
+            <summary>{rows.length} × {item.title} · {item.rule}</summary>
+            <p>{rows.map((r)=>r.place).join(", ")}</p>
+            <small>{item.refs.join(" · ")}</small>
+            <div className={s.bar}>{link(item.target)}
+              {[...new Set(rows.flatMap((r)=>r.owners))].map((id) =>
+                <button key={id} onClick={()=>show(id)}>{taskTitle(id)}</button>)}
+            </div>
+          </details>;
+        })}
+      </section>
+      <section className={s.card}>
+        <h3>Tools and consumables</h3>
+        <small>Documented items only. Confirm the complete tool list before work.</small>
+        {[...plan.tools, ...plan.materials].map((r) =>
+          <div key={r.name}><strong>{r.name}</strong><small>{r.owners.map(taskTitle).join(" · ")}</small></div>)}
+      </section>
+    </>}
+    {view==="Steps" && task && <section className={s.card}>
+      <label>Review dependencies
+        <select value={task.id} onChange={(e)=>pick(e.target.value)}>
+          {tasks.map((t)=><option key={t.id} value={t.id}>{t.title}</option>)}
+        </select>
+      </label>
+      <small>{serviceOperations[task.family].name} · {serviceOperations[task.family].intent}</small>
+      <h3>{task.title}</h3>
+      <p>{task.sources.join(" · ")}</p>
+      {!!task.parents.length && <><strong>Requires</strong>
+        <div className={s.bar}>{task.parents.map((id)=><button key={id} onClick={()=>show(id)}>{taskTitle(id)}</button>)}</div></>}
+      <strong>Find on the truck</strong><div className={s.bar}>{task.targets.map(link)}</div>
+      {!!task.tools.length && <p>Tools · {task.tools.join(" · ")}</p>}
+      {!!task.materials.length && <p>Materials · {task.materials.join(" · ")}</p>}
+      {serviceOperations[task.family].checks.map((id) => {
+        const check = checks[id];
+        return check && <details key={id}><summary>{check.name}</summary>
+          <p>{check.observe} {check.caution}</p>
+          <div className={s.bar}>{check.sources.map((p) => {
+            const label = p.manual+" · "+p.printedPage;
+            return cloud && p.manual==="RM172E" ?
+              <a key={label} target="_blank" rel="noreferrer" href={"/api/garage/files/engine#page="+p.pdfPage}>{label}</a> :
+              <small key={label}>{label}</small>;
+          })}</div>
+        </details>;
+      })}
+      {task.family==="pump" && <a href="/repair/proc-injection-pump-timing?demo=timing" target="_blank" rel="noreferrer">Timing inspection demo</a>}
+    </section>}
+    {view==="Evidence" && <section className={s.card}>
+      <h3>Factory, installed and proposed</h3>
+      {!positions.length && <p>Installed parts remain unverified in this comparison.</p>}
+      {positions.map((p) => <div key={p.site} className={s.line}>
+        <strong>{p.site}</strong>
+        <p>Factory · {p.candidate ?? p.catalog}</p>
+        <p>Installed · {p.installed.status} {p.installed.last?.original}</p>
+        <p>Proposed · {p.proposed.map((a)=>a.original).join(", ") || "None recorded"}</p>
+        <small>{p.blocker}</small>
+      </div>)}
+      {input.intercooler && <p>Intercooler · proposed only. Existing intake shown for context.</p>}
+      {!!selected.length && <div className={s.bar}>
+        {drawing({id:nozzleSheet, code:"23600", box:1})}
+        {inspection && <button onClick={()=>inspection("A3")}>Holder inspection · A3</button>}
+      </div>}
+      {evidence.map((j) => <p key={j.key}>{j.title} · {j.locator} · {j.located ? "Reference located" : "Value withheld"} · locked</p>)}
+      {filterLines.map((l)=><details key={l.site.code}><summary>{l.label} · {l.site.code}</summary>
+        <p>{l.review}</p>{drawing(l.site)}
+      </details>)}
+      {input.pump && input.pump!=="off" && <div className={s.bar}>
+        {drawing({id:"2202-0002", code:"22100", box:0})}
+        {inspection && <button onClick={()=>inspection("A2")}>Pump inspection · A2</button>}
+      </div>}
+      {!sheets && <small>Use the private factory atlas for drawing positions and joint evidence.</small>}
+    </section>}
+    {view!=="Scope" && !tasks.length && <p>Select work under Scope to start a comparison.</p>}
+    {!!tasks.length && <section className={s.card}>
+      <h3>Open checks · {Object.keys(holds).length}</h3>
+      {Object.entries(holds).map(([id,h]) => <div className={s.line} key={id}>
+        <small>{serviceOperations[h.family].name} · {h.needs}</small><p>{h.reason}</p>
+      </div>)}
+    </section>}
+  </div>;
+}

@@ -1,0 +1,37 @@
+import { expect, test } from "@playwright/test";
+
+test("reviews two holders, filter and pump as one read-only visit", async ({page}) => {
+  test.setTimeout(150_000);
+  page.on("pageerror", (error) => { throw error; });
+  await page.goto("/?assembly=injectors&component=holder");
+  const start = page.getByRole("button", {name:"Review service work"});
+  await expect(start).toBeVisible({timeout:60_000});
+  await start.click();
+  const desk = page.getByRole("dialog", {name:"Service plan"});
+  const button = (name: string) => desk.getByRole("button", {name, exact:true});
+  await button("C2").click();
+  await button("C5").click();
+  await button("Fuel filter").click();
+  await desk.getByLabel("Transfer warning switch").selectOption("yes");
+  await expect(desk.getByText(/2 holders · 1 filter/)).toBeVisible();
+  await expect(desk.getByText(/6 hollow bolts · 12 return gaskets/)).toBeVisible();
+  await desk.getByLabel("Injection pump work").selectOption("replace");
+  await expect(desk.getByText(/6 shared nozzle ends/)).toBeVisible();
+  await button("Parts").click();
+  await expect(desk.getByText(/1 × Switch O-ring · Renew/)).toBeVisible();
+  await expect(desk.getByText(/1 × Drain seal · Inspect only/)).toBeVisible();
+  await button("Steps").click();
+  await desk.getByLabel("Review dependencies").selectOption("timing-after");
+  await expect(desk.getByText(/FU-94 §2/)).toBeVisible();
+  await button("Drive, flange and stay joints").click();
+  await expect(desk.getByRole("heading",{name:"Drive, flange and stay joints"})).toBeVisible();
+  await button("Scope").click();
+  await desk.getByLabel("Filter head comparison").selectOption("modified");
+  await expect(desk.getByText(/2 holders · 0 filter/)).toBeVisible();
+  await button("Intercooler proposal").click();
+  await button("Evidence").click();
+  await expect(desk.getByText(/Intercooler · proposed only/)).toBeVisible();
+  expect(await desk.evaluate((el)=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+  await button("Close service plan").click();
+  await expect(desk).toBeHidden();
+});

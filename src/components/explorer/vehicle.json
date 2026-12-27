@@ -36989,5 +36989,62 @@
         }
       ]
     }
+  },
+  "serviceOperations": {
+    "holder": {
+      "name": "Injector holder",
+      "target": "injectors.holder",
+      "intent": "replacement",
+      "view": "2201-0002",
+      "callout": "23600",
+      "checks": [
+        "seating",
+        "leakoff",
+        "pipe"
+      ]
+    },
+    "filter": {
+      "name": "Fuel filter",
+      "target": "filter.can",
+      "intent": "replacement",
+      "view": "2302-0001",
+      "callout": "23303",
+      "checks": [
+        "element",
+        "water",
+        "prime"
+      ]
+    },
+    "pump": {
+      "name": "Injection pump",
+      "target": "pump.body",
+      "intent": "inspection or replacement",
+      "view": "2202-0002",
+      "callout": "22100",
+      "checks": [
+        "timing"
+      ]
+    },
+    "radiator": {
+      "name": "Radiator",
+      "target": "radiator.core",
+      "intent": "replacement review",
+      "view": null,
+      "callout": null,
+      "checks": [
+        "coolantLoss",
+        "airflow"
+      ]
+    },
+    "intercooler": {
+      "name": "Intercooler",
+      "target": "turbo.intake",
+      "intent": "proposed modification",
+      "view": null,
+      "callout": null,
+      "checks": [
+        "airPath"
+      ]
+    }
   }
 }
