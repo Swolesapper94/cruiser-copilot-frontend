@@ -1,4 +1,13 @@
 import {
+  instrumentCase,
+  clusterChecks,
+} from "../src/components/explorer/clusterSignals";
+import {
+  hydraulicState,
+  ranges,
+  selectorTravel,
+} from "../src/components/explorer/hydraulics";
+import {
   stations,
   sample,
   stationFor,
@@ -436,6 +445,18 @@ for (const assembly of new Set(routes.map((r) => r.assembly))) {
       );
       assert(part("counter").rotation.x < 0);
     } else if (assembly === "automatic") {
+      const range = hydraulicState(r);
+      if (range) {
+        near(part("manualValve").position.x, selectorTravel(range.selector));
+        assert.equal(range.apply.length, r.paths.length);
+        for (const id of ["c0", "c1", "c2", "b0", "b2", "b3", "f0", "f2"]) {
+          const colour = part(id).material.emissive.getHex();
+          if (range.apply.includes(id)) assert.equal(colour, 0x993607);
+          else if (range.mechanical.includes(id))
+            assert.equal(colour, 0x075670);
+          else assert(![0x993607, 0x075670].includes(colour));
+        }
+      }
       near(part("input").rotation.x, part("turbine").rotation.x);
       if (r.id === "locked")
         near(part("input").rotation.x, part("converter").rotation.x);
@@ -573,8 +594,78 @@ for (const { mode, target } of simulations) {
   assert(neighbourhood("fault:" + mode, { engine: "0" }).Tests.length > 0);
 }
 
+assert.equal(ranges.length, 12);
+assert.equal(
+  new Set(
+    ranges
+      .filter((r) => r.selector === "D")
+      .map((r) => selectorTravel(r.selector)),
+  ).size,
+  1,
+);
+for (const p of [
+  { engine: "1" },
+  { chassis: "2" },
+  { transmission: "0" },
+  { autocode: "1" },
+  { autocode: "2" },
+])
+  assert(!optionsFor("automatic", p).some((r) => r.domain === "hydraulic"));
+for (const p of [{ cluster: "1" }, { engine: "1" }, { chassis: "2" }]) {
+  assert(!instrumentCase(p, normal, "run"));
+  assert(
+    !diagrams(p).some((c) =>
+      clusterChecks.some((t) => t.id !== "lamp" && c.id === t.branch),
+    ),
+  );
+}
+assert(!diagrams({ cranking: "0" }).some((c) => c.id === "relay-return"));
+assert(
+  !instrumentCase(
+    {},
+    operatingPoint(0.4, "", 1, { ...defaults, stand: true }),
+    "run",
+  ),
+);
+const warningOnly = instrumentCase({ oilDisplay: "1" }, normal, "oil-open")!;
+assert(!warningOnly.oilGauge && !warningOnly.oil);
+assert(!warningOnly.cases.some((s) => s.branch === "oil-gauge"));
+const otherCharge = instrumentCase({ charging: "1" }, normal, "lamp")!;
+assert.equal(otherCharge.charge, "Unknown");
+assert(!otherCharge.cases.some((c) => c.id === "lamp"));
+for (const rpm of [900, 1650, 2850, 3600]) {
+  for (const warm of [0, 1]) {
+    const run = operatingPoint(0.4, "", 1, { ...defaults, rpm, warm });
+    for (const c of clusterChecks) {
+      const x = instrumentCase({}, run, c.id)!;
+      assert.equal(x.rpm, rpm);
+      assert.equal(x.charge, c.id === "lamp" ? "On" : "Off");
+      assert.equal(
+        x.coolant,
+        c.id === "cool-open"
+          ? "Cool"
+          : c.id === "cool-load"
+            ? "Toward hot"
+            : undefined,
+      );
+      assert.equal(
+        x.oil,
+        c.id === "oil-open"
+          ? "Low"
+          : c.id === "oil-load"
+            ? "Toward high"
+            : undefined,
+      );
+      assert(x.path.steps.some((s) => s.target === x.selected.part));
+      assert.equal(x.path.id, c.branch);
+    }
+  }
+}
+console.log(
+  "Checked 12 hydraulic states and 56 cluster cases, sender endpoints and option holds.",
+);
 const electricalPaths = diagrams({});
-assert.equal(electricalPaths.length, 16);
+assert.equal(electricalPaths.length, 21);
 assert.equal(defaultDiagram(electricalPaths, "pump.solenoid").id, "fuel-cut");
 assert.equal(defaultDiagram(electricalPaths, "alternator.sense").id, "sense");
 for (const c of electricalPaths) {

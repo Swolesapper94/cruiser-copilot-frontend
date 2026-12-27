@@ -673,6 +673,7 @@ export function VehicleMap({
   const [subset, chooseSubset] = useState<string | undefined>(initialSubset);
   const sub = solo ? findSubset(selected, subset, active) : undefined;
   const [entry, transfer] = useState<import("./engineCycle").PumpTransfer>();
+  const [startCluster, requestCluster] = useState(false);
   const [startPractice, prepare] = useState(!!initialPractice);
   const [launch, advanceLaunch] = useState(0);
   const [motion, setMotion] = useState(initialMotion ?? "");
@@ -725,6 +726,7 @@ export function VehicleMap({
     scrollInfo();
   }
   function chooseRoute(id: string) {
+    requestCluster(false);
     if (!id) transfer(undefined);
     if (id === "running" || engineModes.some((m) => m.id === id))
       return switchMode(id);
@@ -1327,6 +1329,8 @@ export function VehicleMap({
   const motionPanel = routes.length > 0 && (
     <MotionPlayer
       key={evidenceScope + ":" + launch}
+      cloud={garage.cloud && !local}
+      startCluster={startCluster}
       startPractice={startPractice}
       entered={() => {
         prepare(false);
@@ -2096,6 +2100,44 @@ export function VehicleMap({
               busy={!!state}
               book={trainingBook}
             />
+          )}
+        {solo &&
+          selected === "meters" &&
+          profile.cluster !== "1" &&
+          profile.chassis !== "2" &&
+          profile.engine !== "1" && (
+            <button
+              className={styles.trail}
+              onClick={() => {
+                requestCluster(true);
+                switchMode("running");
+                setTray("tools");
+                scrollInfo();
+              }}
+            >
+              <Gauge size={16} />
+              Run cluster with 1HD-T
+            </button>
+          )}
+        {solo &&
+          selected === "automatic" &&
+          !!sub &&
+          optionsFor("automatic", profile).some(
+            (r) => r.domain === "hydraulic",
+          ) && (
+            <button
+              className={styles.trail}
+              onClick={() => {
+                chooseSubset(undefined);
+                chooseStation(0);
+                setCloseup(false);
+                chooseRoute("apply-D-1");
+                setTray("tools");
+                scrollInfo();
+              }}
+            >
+              Trace valve body <ChevronRight size={15} />
+            </button>
           )}
         {!route && motionPanel}
         {previous && (

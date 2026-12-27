@@ -40,6 +40,10 @@ import { engineModes, timeline, pathPainter, type Route } from "./motion";
 import { useReducedMotion } from "./useReducedMotion";
 import s from "./motion.module.css";
 
+import { CircuitSession } from "./WiringLab";
+import { diagrams } from "./circuitData";
+import { ClusterPanel } from "./ClusterPanel";
+import { HydraulicControls } from "./HydraulicControls";
 import { Instruments, PracticeDesk, type Practice } from "./Instruments";
 import { EngineLoop, paintLoop } from "./EngineLoop";
 import {
@@ -55,6 +59,8 @@ import type { Profile, FuelBook } from "./fuelBook";
 const loads = [0.36, 0.43, 0.65];
 type Props = {
   startPractice: boolean;
+  startCluster: boolean;
+  cloud: boolean;
   entered: () => void;
   entry?: PumpTransfer;
   fit: EngineSettings["fit"];
@@ -73,9 +79,18 @@ type Props = {
 };
 export function MotionPlayer(props: Props) {
   const route = props.route;
+  const apply = props.choices.find((r) => r.domain === "hydraulic");
   if (!route)
     return (
       <div className={s.start}>
+        {apply && (
+          <button
+            disabled={props.busy}
+            onClick={() => props.setRoute(apply.id)}
+          >
+            Trace valve body <ChevronRight size={15} />
+          </button>
+        )}
         <button
           disabled={props.busy}
           onClick={() => props.setRoute(props.choices[0].id)}
@@ -86,7 +101,13 @@ export function MotionPlayer(props: Props) {
     );
   return (
     <Panel
-      key={coupled(route.id) ? "engine" : route.id}
+      key={
+        coupled(route.id)
+          ? "engine"
+          : route.domain === "hydraulic"
+            ? "hydraulic"
+            : route.id
+      }
       {...props}
       route={route}
     />
@@ -94,6 +115,8 @@ export function MotionPlayer(props: Props) {
 }
 function Panel({
   startPractice,
+  startCluster,
+  cloud,
   entered,
   entry,
   fit,
@@ -126,6 +149,9 @@ function Panel({
   const simulations = candidates(fit);
   const [cylinder, setCylinder] = useState(1);
   const [study, studyPart] = useState<{ target: string; key: string }>();
+  const [exercise, chooseExercise] = useState("run");
+  const [withCluster, openCluster] = useState(startCluster);
+  const [circuit, openCircuit] = useState<{ target: string; branch: string }>();
   const [practice, practiceMode] = useState<Practice>();
   const [compare, compareRun] = useState(false);
   const [expanded, expand] = useState(!!entry?.bench);
@@ -159,7 +185,8 @@ function Panel({
   const total = steps.length;
   const time = useRef(entry?.t ?? 0);
   const refresh = useRef(() => {});
-  const [trace, showTrace] = useState(false);
+  const hydraulic = route.domain === "hydraulic";
+  const [trace, showTrace] = useState(hydraulic);
   const slider = useRef<HTMLInputElement>(null);
   const readout = useRef<HTMLSpanElement>(null);
   const reading = useRef<HTMLSpanElement>(null);
@@ -448,19 +475,34 @@ function Panel({
         </div>
         <select
           aria-label="Operating mode"
-          value={together ? "running" : route.id}
+          value={together ? "running" : hydraulic ? "apply-D-1" : route.id}
           onChange={(e) => setRoute(e.target.value)}
         >
           {cycle && <option value="running">Running engine</option>}
           {(cycle
             ? [...engineModes, ...choices.filter((r) => !coupled(r.id))]
             : choices
-          ).map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name}
-            </option>
-          ))}
+          )
+            .filter((r) => r.domain !== "hydraulic" || r.id === "apply-D-1")
+            .map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.domain === "hydraulic"
+                  ? "Valve body · pressure paths"
+                  : r.name}
+              </option>
+            ))}
         </select>
+        {hydraulic && (
+          <HydraulicControls
+            id={route.id}
+            change={setRoute}
+            inspect={inspectExample}
+            explore={(target) => {
+              play(false);
+              studyPart({ target, key: "" });
+            }}
+          />
+        )}
         <div className={s.row}>
           <button
             aria-label="Previous stage"
@@ -702,6 +744,38 @@ function Panel({
                 </button>
               )}
             </div>
+            {!practice &&
+              !point.settings.stand &&
+              profile.chassis !== "2" &&
+              profile.engine !== "1" &&
+              profile.cluster !== "1" && (
+                <>
+                  <button
+                    className={s.clusterToggle}
+                    aria-expanded={withCluster}
+                    onClick={() => openCluster(!withCluster)}
+                  >
+                    Instrument cluster <ChevronRight size={15} />
+                  </button>
+                  {withCluster && (
+                    <ClusterPanel
+                      id={exercise}
+                      choose={chooseExercise}
+                      profile={profile}
+                      run={point}
+                      inspect={inspectExample}
+                      explore={(target) => {
+                        play(false);
+                        studyPart({ target, key: "" });
+                      }}
+                      trace={(target, branch) => {
+                        play(false);
+                        openCircuit({ target, branch });
+                      }}
+                    />
+                  )}
+                </>
+              )}
             {practice && (
               <PracticeDesk
                 choices={simulations}
@@ -904,6 +978,24 @@ function Panel({
             : "Illustrative motion"}
         </small>
       </section>
+      {circuit && !busy && (
+        <CircuitSession
+          profile={profile}
+          book={book}
+          engineRef={engineRef}
+          target={circuit.target}
+          initialBranch={circuit.branch}
+          senderExercise={exercise}
+          onSenderChange={chooseExercise}
+          options={diagrams(profile)}
+          cloud={cloud}
+          meterFirst={false}
+          follow={inspectExample}
+          busy={busy}
+          onClose={() => openCircuit(undefined)}
+          close={() => openCircuit(undefined)}
+        />
+      )}
       {study && (
         <Orbit
           engineRef={engineRef}

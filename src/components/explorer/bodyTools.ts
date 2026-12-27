@@ -101,7 +101,7 @@ export function bench(id: string) {
     for (let i = 0; i < w / 0.029; i++)
       box(f, i * 0.029 - w / 2, 0, 0, 0.006, h, depth * 0.92, 0);
   }
-  function dial(r: number, angle: number) {
+  function dial(r: number, angle: number | null) {
     ring("resin", r, 0.092);
     ring("oxide", r + 0.012, 0.053, r - 0.017, 0, 0, 0.063);
     for (let i = 0; i <= 40; i++) {
@@ -118,16 +118,17 @@ export function bench(id: string) {
         a,
       );
     }
-    sloped(
-      "orange",
-      Math.cos(angle) * r * 0.318,
-      Math.sin(angle) * r * 0.318,
-      0.08,
-      r * 0.91,
-      0.024,
-      0.019,
-      angle,
-    );
+    if (angle !== null)
+      sloped(
+        "orange",
+        Math.cos(angle) * r * 0.318,
+        Math.sin(angle) * r * 0.318,
+        0.08,
+        r * 0.91,
+        0.024,
+        0.019,
+        angle,
+      );
     ring("oxide", r * 0.126, 0.049, 0, 0, 0, 0.084);
   }
   function blades(r: number, n: number) {

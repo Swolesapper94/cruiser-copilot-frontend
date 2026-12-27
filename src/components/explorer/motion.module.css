@@ -419,3 +419,13 @@
     min-height: 42px;
   }
 }
+.panel .clusterToggle {
+  margin-top: 7px;
+  width: 100%;
+  justify-content: space-between;
+  min-height: 39px;
+  padding: 6px 10px;
+}
+.clusterToggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}

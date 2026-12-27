@@ -481,7 +481,7 @@ export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
     group(
       "bodyStack",
       "Valve body stack",
-      "valve frontBody rearBody spools separator lowerBody gaskets setBolts bodyBolts",
+      "valve frontBody rearBody spools manualValve separator lowerBody gaskets setBolts bodyBolts",
     ),
     group(
       "pickupService",

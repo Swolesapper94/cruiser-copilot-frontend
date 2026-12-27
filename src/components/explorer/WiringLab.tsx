@@ -16,6 +16,7 @@ import { Orbit } from "./Ontology";
 import { destination, partDetail } from "./graph";
 import type { FuelBook, Profile } from "./fuelBook";
 import { useReducedMotion } from "./useReducedMotion";
+import graph from "./vehicle.json";
 import { diagrams, defaultDiagram, type Branch } from "./circuitData";
 import s from "./wiring.module.css";
 import { Meter } from "./Meter";
@@ -28,6 +29,9 @@ type Props = {
   follow: (key: string) => void;
   busy: boolean;
   initialMeter?: boolean;
+  initialBranch?: string;
+  senderExercise?: string;
+  onSenderChange?: (exercise: string) => void;
   onClose: () => void;
   cloud: boolean;
 };
@@ -59,7 +63,7 @@ export function WiringLab(props: Props) {
         </button>
       )}
       {open && !props.busy && (
-        <Session
+        <CircuitSession
           {...props}
           options={options}
           meterFirst={open === "meter"}
@@ -72,9 +76,12 @@ export function WiringLab(props: Props) {
     </div>
   );
 }
-function Session({
+export function CircuitSession({
   options,
   meterFirst,
+  initialBranch,
+  senderExercise,
+  onSenderChange,
   cloud,
   target,
   profile,
@@ -88,12 +95,35 @@ function Session({
   const [origin, setOrigin] = useState<string>();
   const [measuring, setMeter] = useState(meterFirst || !options.length);
   const lesson = lessons.find((l) => l.id === station) ?? lessons[0];
-  const [choice, choose] = useState(() => defaultDiagram(options, target)?.id);
+  const [choice, choose] = useState(
+    () => initialBranch ?? defaultDiagram(options, target)?.id,
+  );
   const route = options.find((c) => c.id === choice) ?? options[0];
   const [selected, select] = useState(() =>
     Math.max(0, route?.steps.findIndex((s) => s.target === target) ?? 0),
   );
-  const [gap, openAt] = useState<number>();
+  const [gap, openAt] = useState<number | undefined>(() =>
+    senderExercise?.endsWith("-open") && route?.id === initialBranch
+      ? selected
+      : undefined,
+  );
+  function toggleBreak() {
+    const here = gap ?? selected;
+    const key = route.steps[here].target;
+    // Only the two sender endpoints have documented open responses.
+    if (
+      route.id === initialBranch &&
+      (key === "meters.sender" || key === "oil.sender")
+    )
+      onSenderChange?.(
+        gap === undefined
+          ? key === "meters.sender"
+            ? "cool-open"
+            : "oil-open"
+          : "run",
+      );
+    openAt(gap === undefined ? selected : undefined);
+  }
   const [orbit, explore] = useState(false);
   const reduced = useReducedMotion();
   const [moving, play] = useState<boolean>();
@@ -217,7 +247,14 @@ function Session({
           onChange={(e) => {
             choose(e.target.value);
             select(0);
-            openAt(undefined);
+            const branch = options.find((o) => o.id === e.target.value);
+            openAt(
+              branch &&
+                branch.id === initialBranch &&
+                senderExercise?.endsWith("-open")
+                ? branch.steps.length - 1
+                : undefined,
+            );
           }}
         >
           {options.map((c) => (
@@ -236,7 +273,9 @@ function Session({
       <div className={s.caption}>
         <strong>
           {route.scope}
-          {profile.chassis === "1" ? " · HDJ81V fitment unverified" : ""}
+          {profile.chassis === "1"
+            ? " · HDJ81V fitment unverified"
+            : " · Reference only"}
         </strong>
         <span>
           {route.sources.map((r) => {
@@ -267,6 +306,19 @@ function Session({
           })}
         </span>
       </div>
+      <details className={s.editions}>
+        <summary>Japan · HDJ81V wiring evidence</summary>
+        {graph.motion.wiringEditions.map((e) => (
+          <div key={e.publication}>
+            {e.kind} · Toyota {e.publication} · {e.yearMonth} · {e.model}
+          </div>
+        ))}
+        <p>
+          Only the covers were verified. This trace uses the pages cited above.
+          Japanese pins, fuse locations, physical grounds and loom routing
+          remain unconfirmed.
+        </p>
+      </details>
       <CircuitField
         key={route.id}
         route={route}
@@ -284,10 +336,7 @@ function Session({
         <h3>{d.name}</h3>
         <p>{partDetail(d.assembly, d.id)?.role}</p>
         <div className={s.actions}>
-          <button
-            aria-pressed={gap !== undefined}
-            onClick={() => openAt(gap === undefined ? selected : undefined)}
-          >
+          <button aria-pressed={gap !== undefined} onClick={toggleBreak}>
             {gap !== undefined ? <RotateCcw size={15} /> : <Unplug size={15} />}
             {gap === undefined ? "Simulate open" : "Restore path"}
           </button>
@@ -318,6 +367,11 @@ function Session({
         )}
       </article>
       <footer>
+        {route.id === initialBranch && senderExercise?.endsWith("-load") && (
+          <p>
+            Normal receiver wiring shown. The test load is a separate exercise.
+          </p>
+        )}
         <p>{route.condition}</p>
         Dots follow diagram order. Current and harness routing are unverified.
         Part shapes and colours are illustrative. Verify equipment and market

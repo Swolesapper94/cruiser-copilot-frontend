@@ -204,20 +204,9 @@ export function switchgear() {
   part("direct", 0.32, 1, 0, 1.12, -0.805);
   return tracks;
 }
-export function meters() {
-  const {
-    tracks,
-    part,
-    box,
-    ring,
-    rim,
-    panel,
-    dial,
-    knob,
-    plate,
-    sloped,
-    plug,
-  } = bench("meters");
+export function meters(live = false) {
+  const { tracks, part, box, ring, rim, panel, dial, knob, plate, sloped } =
+    bench("meters");
   // 8301, early tachometer comparison. Symbolic markings only. The clear
   // shield, mask and printed circuit share a tapered, crowned outline.
   function profile(k = 1) {
@@ -255,13 +244,27 @@ export function meters() {
     ring("steel", 0.084, 0.052, 0.061, x, 0, -0.065);
   }
   part("board", 0, 0, -0.211, -3.81, -1.026, -0.814);
-  for (let i = -1; i <= 1; i++) {
-    plug(5);
-    part("sockets", i * 0.796, 0.088, -0.393, -3.81 + i * 0.796, -2.14, -0.83);
+  // BE-49/50 receiver comparison. A–D viewed here from the front,
+  // hence the mirror of the rear drawing. Show unpopulated cavities,
+  // never assume that every cavity contains a live terminal.
+  for (const [x, y, count] of [
+    [-1.29, 0.18, 10],
+    [-0.58, 0.29, 4],
+    [0.34, -0.3, 10],
+    [1.07, 0.29, 12],
+  ]) {
+    const pitch = 0.059,
+      width = count * pitch + 0.068;
+    rim("ivory", width, 0.186, 0.17, 0.023);
+    box("resin", 0, 0, 0.065, width - 0.047, 0.144, 0.015);
+    for (let j = 1; j < count; j++)
+      box("ivory", (j - count / 2) * pitch, 0, 0, 0.012, 0.14, 0.143);
+    box("ivory", 0, 0.098, 0, 0.105, 0.03, 0.073);
+    part("sockets", x, y, -0.355, -3.81 + x * 1.16, -2.14 + y, -0.83);
   }
   function primary(isSpeed: boolean) {
     const x = isSpeed ? 0.625 : -0.625;
-    dial(0.523, 3.633);
+    dial(0.523, live ? null : 3.633);
     // White sector markers. Do not imply a specific dial calibration.
     for (let i = 0; i <= 8; i++) {
       const a = 3.87 - i * 0.58;
@@ -311,16 +314,17 @@ export function meters() {
         b,
       );
     }
-    sloped(
-      "orange",
-      side * 0.072 + 0.083 * Math.cos(angle),
-      0.083 * Math.sin(angle),
-      0.064,
-      0.198,
-      0.014,
-      0.012,
-      angle,
-    );
+    if (!live)
+      sloped(
+        "orange",
+        side * 0.072 + 0.083 * Math.cos(angle),
+        0.083 * Math.sin(angle),
+        0.064,
+        0.198,
+        0.014,
+        0.012,
+        angle,
+      );
     ring("oxide", 0.037, 0.042, 0, side * 0.072, 0, 0.064);
     part(
       key,
@@ -345,7 +349,15 @@ export function meters() {
     for (let i = 0; i < 7; i++) {
       const x = side * (0.207 + 0.205 * i);
       box("oxide", x, 0, 0.028, 0.176, 0.105, 0.019);
-      ring(i % 3 ? "live" : "amber", 0.025, 0.012, 0.017, x, 0, 0.044);
+      ring(
+        live ? "seal" : i % 3 ? "live" : "amber",
+        0.025,
+        0.012,
+        0.017,
+        x,
+        0,
+        0.044,
+      );
     }
   }
   box("resin", 0, 0.46, 0, 0.099, 0.782, 0.07);

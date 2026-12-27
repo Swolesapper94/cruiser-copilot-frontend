@@ -49,6 +49,7 @@ export function pathPainter(canvas: HTMLCanvasElement, route: Route) {
   const stages = timeline(route);
   const ink = (
     {
+      hydraulic: "#b34b17",
       torque: "#086586",
       induction: "#187d66",
       electrical: "#94551a",
@@ -160,6 +161,37 @@ export function pathPainter(canvas: HTMLCanvasElement, route: Route) {
         if (step === i) dot(p, 13 + progress * 6, "#fcb95648", "#e97a1a", 2);
         dot(p, i === step ? 6 : 4, i === step ? "#ed7711" : ink, "#ffffff", 2);
       }
+    if (route.domain === "hydraulic") {
+      // Label the applied members, not a fabricated sequence between them.
+      const placed: { x: number; y: number }[] = [];
+      for (const key of stages.at(-1) ?? []) {
+        const { x, y } = coords.get(key)!;
+        const u = Math.max(16, Math.min(canvas.clientWidth - 16, x));
+        let v = Math.max(14, y - 31);
+        for (let i = 0; i < placed.length; i++) {
+          if (
+            placed.some((a) => Math.abs(a.x - u) < 33 && Math.abs(a.y - v) < 22)
+          )
+            v += 23;
+        }
+        placed.push({ x: u, y: v });
+        if (v > canvas.clientHeight - 12) continue;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(u, v);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "#89470d";
+        ctx.stroke();
+        ctx.fillStyle = "#472515";
+        ctx.beginPath();
+        ctx.roundRect(u - 15, v - 10, 30, 20, 5);
+        ctx.fill();
+        ctx.textAlign = "center";
+        ctx.font = "bold 12px monospace";
+        ctx.fillStyle = "#ffdab0";
+        ctx.fillText(key.split(".")[1].toUpperCase(), u, v + 4);
+      }
+    }
     for (const p of heads) dot(p, 5, "#f7b13b", "#382e20", 2);
   }
   return { draw, layout };

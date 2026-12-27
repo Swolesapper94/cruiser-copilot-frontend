@@ -1752,6 +1752,570 @@
         ]
       },
       {
+        "id": "apply-D-1",
+        "assembly": "automatic",
+        "name": "Valve body · D / 1",
+        "domain": "hydraulic",
+        "detail": "Early A442F reference. The trace shows supply and applied elements in a steady state. It cannot predict pressure, shift timing or the path inside the casting.",
+        "requires": [
+          "transmission:1",
+          "autocode:0",
+          "engine:0",
+          "chassis:0,1"
+        ],
+        "paths": [
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c0"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c1"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-5",
+            "pdfPage": 105
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-6",
+            "pdfPage": 106
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-7",
+            "pdfPage": 107
+          }
+        ]
+      },
+      {
+        "id": "apply-D-2",
+        "assembly": "automatic",
+        "name": "Valve body · D / 2",
+        "domain": "hydraulic",
+        "detail": "Early A442F reference. The trace shows supply and applied elements in a steady state. It cannot predict pressure, shift timing or the path inside the casting.",
+        "requires": [
+          "transmission:1",
+          "autocode:0",
+          "engine:0",
+          "chassis:0,1"
+        ],
+        "paths": [
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c0"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c1"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.b2"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-5",
+            "pdfPage": 105
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-6",
+            "pdfPage": 106
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-7",
+            "pdfPage": 107
+          }
+        ]
+      },
+      {
+        "id": "apply-D-3",
+        "assembly": "automatic",
+        "name": "Valve body · D / 3",
+        "domain": "hydraulic",
+        "detail": "Early A442F reference. The trace shows supply and applied elements in a steady state. It cannot predict pressure, shift timing or the path inside the casting.",
+        "requires": [
+          "transmission:1",
+          "autocode:0",
+          "engine:0",
+          "chassis:0,1"
+        ],
+        "paths": [
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c0"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c1"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c2"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-5",
+            "pdfPage": 105
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-6",
+            "pdfPage": 106
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-7",
+            "pdfPage": 107
+          }
+        ]
+      },
+      {
+        "id": "apply-D-OD",
+        "assembly": "automatic",
+        "name": "Valve body · D / OD",
+        "domain": "hydraulic",
+        "detail": "Early A442F reference. The trace shows supply and applied elements in a steady state. It cannot predict pressure, shift timing or the path inside the casting.",
+        "requires": [
+          "transmission:1",
+          "autocode:0",
+          "engine:0",
+          "chassis:0,1"
+        ],
+        "paths": [
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c1"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c2"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.b0"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-5",
+            "pdfPage": 105
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-6",
+            "pdfPage": 106
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-7",
+            "pdfPage": 107
+          }
+        ]
+      },
+      {
+        "id": "apply-P-Park",
+        "assembly": "automatic",
+        "name": "Valve body · P / Park",
+        "domain": "hydraulic",
+        "detail": "Early A442F reference. The trace shows supply and applied elements in a steady state. It cannot predict pressure, shift timing or the path inside the casting.",
+        "requires": [
+          "transmission:1",
+          "autocode:0",
+          "engine:0",
+          "chassis:0,1"
+        ],
+        "paths": [
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c0"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-5",
+            "pdfPage": 105
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-6",
+            "pdfPage": 106
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-7",
+            "pdfPage": 107
+          }
+        ]
+      },
+      {
+        "id": "apply-R-Reverse",
+        "assembly": "automatic",
+        "name": "Valve body · R / Reverse",
+        "domain": "hydraulic",
+        "detail": "Early A442F reference. The trace shows supply and applied elements in a steady state. It cannot predict pressure, shift timing or the path inside the casting.",
+        "requires": [
+          "transmission:1",
+          "autocode:0",
+          "engine:0",
+          "chassis:0,1"
+        ],
+        "paths": [
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c0"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c2"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.b3"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-5",
+            "pdfPage": 105
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-6",
+            "pdfPage": 106
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-7",
+            "pdfPage": 107
+          }
+        ]
+      },
+      {
+        "id": "apply-N-Neutral",
+        "assembly": "automatic",
+        "name": "Valve body · N / Neutral",
+        "domain": "hydraulic",
+        "detail": "Early A442F reference. The trace shows supply and applied elements in a steady state. It cannot predict pressure, shift timing or the path inside the casting.",
+        "requires": [
+          "transmission:1",
+          "autocode:0",
+          "engine:0",
+          "chassis:0,1"
+        ],
+        "paths": [
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c0"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-5",
+            "pdfPage": 105
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-6",
+            "pdfPage": 106
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-7",
+            "pdfPage": 107
+          }
+        ]
+      },
+      {
+        "id": "apply-3-1",
+        "assembly": "automatic",
+        "name": "Valve body · 3 / 1",
+        "domain": "hydraulic",
+        "detail": "Early A442F reference. The trace shows supply and applied elements in a steady state. It cannot predict pressure, shift timing or the path inside the casting.",
+        "requires": [
+          "transmission:1",
+          "autocode:0",
+          "engine:0",
+          "chassis:0,1"
+        ],
+        "paths": [
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c0"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c1"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-5",
+            "pdfPage": 105
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-6",
+            "pdfPage": 106
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-7",
+            "pdfPage": 107
+          }
+        ]
+      },
+      {
+        "id": "apply-3-2",
+        "assembly": "automatic",
+        "name": "Valve body · 3 / 2",
+        "domain": "hydraulic",
+        "detail": "Early A442F reference. The trace shows supply and applied elements in a steady state. It cannot predict pressure, shift timing or the path inside the casting.",
+        "requires": [
+          "transmission:1",
+          "autocode:0",
+          "engine:0",
+          "chassis:0,1"
+        ],
+        "paths": [
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c0"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c1"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.b2"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-5",
+            "pdfPage": 105
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-6",
+            "pdfPage": 106
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-7",
+            "pdfPage": 107
+          }
+        ]
+      },
+      {
+        "id": "apply-3-3",
+        "assembly": "automatic",
+        "name": "Valve body · 3 / 3",
+        "domain": "hydraulic",
+        "detail": "Early A442F reference. The trace shows supply and applied elements in a steady state. It cannot predict pressure, shift timing or the path inside the casting.",
+        "requires": [
+          "transmission:1",
+          "autocode:0",
+          "engine:0",
+          "chassis:0,1"
+        ],
+        "paths": [
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c0"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c1"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c2"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-5",
+            "pdfPage": 105
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-6",
+            "pdfPage": 106
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-7",
+            "pdfPage": 107
+          }
+        ]
+      },
+      {
+        "id": "apply-2-2",
+        "assembly": "automatic",
+        "name": "Valve body · 2 / 2",
+        "domain": "hydraulic",
+        "detail": "Early A442F reference. The trace shows supply and applied elements in a steady state. It cannot predict pressure, shift timing or the path inside the casting.",
+        "requires": [
+          "transmission:1",
+          "autocode:0",
+          "engine:0",
+          "chassis:0,1"
+        ],
+        "paths": [
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c0"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c1"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.b2"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-5",
+            "pdfPage": 105
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-6",
+            "pdfPage": 106
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-7",
+            "pdfPage": 107
+          }
+        ]
+      },
+      {
+        "id": "apply-L-1",
+        "assembly": "automatic",
+        "name": "Valve body · L / 1",
+        "domain": "hydraulic",
+        "detail": "Early A442F reference. The trace shows supply and applied elements in a steady state. It cannot predict pressure, shift timing or the path inside the casting.",
+        "requires": [
+          "transmission:1",
+          "autocode:0",
+          "engine:0",
+          "chassis:0,1"
+        ],
+        "paths": [
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c0"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.c1"
+          ],
+          [
+            "automatic.strainer",
+            "automatic.pump",
+            "automatic.valve",
+            "automatic.b3"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-5",
+            "pdfPage": 105
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-6",
+            "pdfPage": 106
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "AT-7",
+            "pdfPage": 107
+          }
+        ]
+      },
+      {
         "id": "high-full",
         "assembly": "transfer",
         "name": "HF2A · high range",
@@ -1980,6 +2544,175 @@
             "pdfPage": 212
           }
         ]
+      }
+    ],
+    "hydraulic": [
+      {
+        "id": "apply-D-1",
+        "selector": "D",
+        "gear": "1",
+        "apply": [
+          "c0",
+          "c1"
+        ],
+        "mechanical": [
+          "f0",
+          "f2"
+        ]
+      },
+      {
+        "id": "apply-D-2",
+        "selector": "D",
+        "gear": "2",
+        "apply": [
+          "c0",
+          "c1",
+          "b2"
+        ],
+        "mechanical": [
+          "f0"
+        ]
+      },
+      {
+        "id": "apply-D-3",
+        "selector": "D",
+        "gear": "3",
+        "apply": [
+          "c0",
+          "c1",
+          "c2"
+        ],
+        "mechanical": [
+          "f0"
+        ]
+      },
+      {
+        "id": "apply-D-OD",
+        "selector": "D",
+        "gear": "OD",
+        "apply": [
+          "c1",
+          "c2",
+          "b0"
+        ],
+        "mechanical": []
+      },
+      {
+        "id": "apply-P-Park",
+        "selector": "P",
+        "gear": "Park",
+        "apply": [
+          "c0"
+        ],
+        "mechanical": [
+          "f0"
+        ]
+      },
+      {
+        "id": "apply-R-Reverse",
+        "selector": "R",
+        "gear": "Reverse",
+        "apply": [
+          "c0",
+          "c2",
+          "b3"
+        ],
+        "mechanical": [
+          "f0"
+        ]
+      },
+      {
+        "id": "apply-N-Neutral",
+        "selector": "N",
+        "gear": "Neutral",
+        "apply": [
+          "c0"
+        ],
+        "mechanical": [
+          "f0"
+        ]
+      },
+      {
+        "id": "apply-3-1",
+        "selector": "3",
+        "gear": "1",
+        "apply": [
+          "c0",
+          "c1"
+        ],
+        "mechanical": [
+          "f0",
+          "f2"
+        ]
+      },
+      {
+        "id": "apply-3-2",
+        "selector": "3",
+        "gear": "2",
+        "apply": [
+          "c0",
+          "c1",
+          "b2"
+        ],
+        "mechanical": [
+          "f0"
+        ]
+      },
+      {
+        "id": "apply-3-3",
+        "selector": "3",
+        "gear": "3",
+        "apply": [
+          "c0",
+          "c1",
+          "c2"
+        ],
+        "mechanical": [
+          "f0"
+        ]
+      },
+      {
+        "id": "apply-2-2",
+        "selector": "2",
+        "gear": "2",
+        "apply": [
+          "c0",
+          "c1",
+          "b2"
+        ],
+        "mechanical": [
+          "f0"
+        ]
+      },
+      {
+        "id": "apply-L-1",
+        "selector": "L",
+        "gear": "1",
+        "apply": [
+          "c0",
+          "c1",
+          "b3"
+        ],
+        "mechanical": [
+          "f0",
+          "f2"
+        ]
+      }
+    ],
+    "wiringEditions": [
+      {
+        "publication": "67336",
+        "yearMonth": "1989-10",
+        "model": "S-HDJ81V",
+        "kind": "Base",
+        "evidence": "cover"
+      },
+      {
+        "publication": "67379",
+        "yearMonth": "1991-08",
+        "model": "S-HDJ81V",
+        "kind": "Supplement",
+        "evidence": "cover"
       }
     ],
     "meter": [
@@ -2855,6 +3588,11 @@
             "manual": "RM172E",
             "printedPage": "CH-2",
             "pdfPage": 300
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "CH-6",
+            "pdfPage": 304
           }
         ]
       },
@@ -3026,6 +3764,197 @@
             "manual": "RM184E",
             "printedPage": "WG-4",
             "pdfPage": 1001
+          }
+        ]
+      },
+      {
+        "id": "tach-signal",
+        "name": "Instrument · diesel tachometer",
+        "scope": "RM184E · diesel with tachometer · comparison",
+        "condition": "Follow the pickup signal to the receiver. A speed command is not a measured pickup frequency.",
+        "requires": [
+          "engine:0",
+          "cluster:0"
+        ],
+        "steps": [
+          {
+            "target": "meters.pickup",
+            "label": "Pump pickup",
+            "mark": "Diesel signal"
+          },
+          {
+            "target": "meters.sockets",
+            "label": "Meter connectors",
+            "mark": "Instrument side"
+          },
+          {
+            "target": "meters.board",
+            "label": "Meter board",
+            "mark": "Receiver circuit"
+          },
+          {
+            "target": "meters.tach",
+            "label": "Tachometer",
+            "mark": "Engine speed"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "BE-50",
+            "pdfPage": 603
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "BE-56",
+            "pdfPage": 609
+          }
+        ]
+      },
+      {
+        "id": "oil-gauge",
+        "name": "Instrument · oil pressure",
+        "scope": "RM184E · diesel with tachometer · comparison",
+        "condition": "Gauge sender branch only. A warning switch is a different circuit. An open sender can give a low indication without establishing pressure.",
+        "requires": [
+          "engine:0",
+          "cluster:0"
+        ],
+        "steps": [
+          {
+            "target": "distribution.gauge",
+            "label": "GAUGE fuse",
+            "mark": "Switched feed"
+          },
+          {
+            "target": "meters.sockets",
+            "label": "Meter connectors",
+            "mark": "Instrument side"
+          },
+          {
+            "target": "meters.board",
+            "label": "Meter board",
+            "mark": "Receiver circuit"
+          },
+          {
+            "target": "meters.pressure",
+            "label": "Oil gauge",
+            "mark": "Receiver"
+          },
+          {
+            "target": "oil.sender",
+            "label": "Oil sender",
+            "mark": "Gauge type"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "BE-50",
+            "pdfPage": 603
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "BE-62",
+            "pdfPage": 615
+          }
+        ]
+      },
+      {
+        "id": "coolant-gauge",
+        "name": "Instrument · coolant",
+        "scope": "RM184E · diesel with tachometer · comparison",
+        "condition": "Follow the receiver to its sender. An open circuit can indicate cool even on a hot engine.",
+        "requires": [
+          "engine:0",
+          "cluster:0"
+        ],
+        "steps": [
+          {
+            "target": "distribution.gauge",
+            "label": "GAUGE fuse",
+            "mark": "Switched feed"
+          },
+          {
+            "target": "meters.sockets",
+            "label": "Meter connectors",
+            "mark": "Instrument side"
+          },
+          {
+            "target": "meters.board",
+            "label": "Meter board",
+            "mark": "Receiver circuit"
+          },
+          {
+            "target": "meters.temp",
+            "label": "Coolant gauge",
+            "mark": "Receiver"
+          },
+          {
+            "target": "meters.sender",
+            "label": "Coolant sender",
+            "mark": "Instrument sender"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "BE-50",
+            "pdfPage": 603
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "BE-60",
+            "pdfPage": 613
+          }
+        ]
+      },
+      {
+        "id": "volt-gauge",
+        "name": "Instrument · voltmeter",
+        "scope": "RM184E · diesel with tachometer · comparison",
+        "condition": "The meter reads its switched supply relative to ground. Ground is a functional return. The physical earth point and harness routing are unresolved.",
+        "requires": [
+          "engine:0",
+          "cluster:0"
+        ],
+        "steps": [
+          {
+            "target": "distribution.gauge",
+            "label": "GAUGE fuse",
+            "mark": "Switched feed"
+          },
+          {
+            "target": "meters.sockets",
+            "label": "Meter connectors",
+            "mark": "Instrument side"
+          },
+          {
+            "target": "meters.board",
+            "label": "Meter board",
+            "mark": "Receiver circuit"
+          },
+          {
+            "target": "meters.voltage",
+            "label": "Voltmeter",
+            "mark": "Board supply"
+          },
+          {
+            "target": "earth.dash",
+            "label": "Meter ground",
+            "mark": "Return only"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "BE-50",
+            "pdfPage": 603
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "BE-62",
+            "pdfPage": 615
           }
         ]
       },
@@ -3519,6 +4448,45 @@
             "manual": "RM172E",
             "printedPage": "ST-10",
             "pdfPage": 278
+          }
+        ]
+      },
+      {
+        "id": "relay-return",
+        "name": "Starter relay · timer return",
+        "scope": "HDJ80 · with converter timer",
+        "condition": "The coil return goes to the timer. Compare the conventional diagram where E returns directly to ground. Never bridge the relay.",
+        "requires": [
+          "engine:0",
+          "cranking:1"
+        ],
+        "steps": [
+          {
+            "target": "startControl.coil",
+            "label": "Relay coil",
+            "mark": "E return"
+          },
+          {
+            "target": "changeover.socket",
+            "label": "Timer plug",
+            "mark": "Return input"
+          },
+          {
+            "target": "changeover.timer",
+            "label": "Converter timer",
+            "mark": "Coil control"
+          }
+        ],
+        "sources": [
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-14",
+            "pdfPage": 282
+          },
+          {
+            "manual": "RM172E",
+            "printedPage": "ST-13",
+            "pdfPage": 281
           }
         ]
       }
@@ -14344,6 +15312,10 @@
       {
         "relation": "Located in",
         "target": "distribution.panel"
+      },
+      {
+        "relation": "Feeds meter via",
+        "target": "meters.sockets"
       }
     ],
     "changeover.hold": [
@@ -16100,6 +17072,70 @@
         "target": "dashPanel.hood"
       }
     ],
+    "meters.sockets": [
+      {
+        "relation": "Instrument feed from",
+        "target": "distribution.gauge"
+      },
+      {
+        "relation": "Receives diesel signal from",
+        "target": "meters.pickup"
+      },
+      {
+        "relation": "Terminate at",
+        "target": "meters.board"
+      },
+      {
+        "relation": "Connect to",
+        "target": "harness.dash"
+      }
+    ],
+    "meters.pickup": [
+      {
+        "relation": "Signal via",
+        "target": "meters.sockets"
+      },
+      {
+        "relation": "Sends pulses to",
+        "target": "meters.tach"
+      },
+      {
+        "relation": "Fitted to",
+        "target": "pump.body"
+      }
+    ],
+    "meters.voltage": [
+      {
+        "relation": "Returns via",
+        "target": "earth.dash"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "meters.board"
+      }
+    ],
+    "earth.dash": [
+      {
+        "relation": "Instrument return for",
+        "target": "meters.voltage"
+      },
+      {
+        "relation": "Returns from",
+        "target": "meters.board"
+      },
+      {
+        "relation": "Returns from",
+        "target": "accessory.radio"
+      },
+      {
+        "relation": "Returns from",
+        "target": "accessory.clock"
+      },
+      {
+        "relation": "Returns through",
+        "target": "harness.earth"
+      }
+    ],
     "meters.board": [
       {
         "relation": "Clips behind",
@@ -16146,16 +17182,6 @@
         "target": "earth.dash"
       }
     ],
-    "meters.sockets": [
-      {
-        "relation": "Terminate at",
-        "target": "meters.board"
-      },
-      {
-        "relation": "Connect to",
-        "target": "harness.dash"
-      }
-    ],
     "meters.speed": [
       {
         "relation": "Receives drive from",
@@ -16168,12 +17194,6 @@
       {
         "relation": "Drives",
         "target": "meters.odo"
-      }
-    ],
-    "meters.voltage": [
-      {
-        "relation": "Mounted on",
-        "target": "meters.board"
       }
     ],
     "meters.odo": [
@@ -16190,16 +17210,6 @@
       {
         "relation": "Reads",
         "target": "meters.pickup"
-      }
-    ],
-    "meters.pickup": [
-      {
-        "relation": "Sends pulses to",
-        "target": "meters.tach"
-      },
-      {
-        "relation": "Fitted to",
-        "target": "pump.body"
       }
     ],
     "meters.blank": [
@@ -17798,24 +18808,6 @@
       {
         "relation": "Returns through",
         "target": "earth.body"
-      }
-    ],
-    "earth.dash": [
-      {
-        "relation": "Returns from",
-        "target": "meters.board"
-      },
-      {
-        "relation": "Returns from",
-        "target": "accessory.radio"
-      },
-      {
-        "relation": "Returns from",
-        "target": "accessory.clock"
-      },
-      {
-        "relation": "Returns through",
-        "target": "harness.earth"
       }
     ],
     "earth.rear": [
@@ -21194,6 +22186,14 @@
     ],
     "automatic.valve": [
       {
+        "relation": "Contains",
+        "target": "automatic.manualValve"
+      },
+      {
+        "relation": "Switches flow with",
+        "target": "automatic.spools"
+      },
+      {
         "relation": "Fed by",
         "target": "automatic.pump"
       },
@@ -21252,6 +22252,30 @@
       {
         "relation": "Mounted by",
         "target": "automatic.bodyBolts"
+      }
+    ],
+    "automatic.manualValve": [
+      {
+        "relation": "Selects range in",
+        "target": "automatic.valve"
+      }
+    ],
+    "automatic.spools": [
+      {
+        "relation": "Control flow in",
+        "target": "automatic.valve"
+      },
+      {
+        "relation": "Slide in",
+        "target": "automatic.frontBody"
+      },
+      {
+        "relation": "Slide in",
+        "target": "automatic.rearBody"
+      },
+      {
+        "relation": "Slide in",
+        "target": "automatic.lowerBody"
       }
     ],
     "automatic.od": [
@@ -21540,20 +22564,6 @@
       {
         "relation": "Fastened by",
         "target": "automatic.setBolts"
-      }
-    ],
-    "automatic.spools": [
-      {
-        "relation": "Slide in",
-        "target": "automatic.frontBody"
-      },
-      {
-        "relation": "Slide in",
-        "target": "automatic.rearBody"
-      },
-      {
-        "relation": "Slide in",
-        "target": "automatic.lowerBody"
       }
     ],
     "automatic.separator": [
@@ -24170,6 +25180,10 @@
         "target": "changeover"
       },
       {
+        "relation": "Feeds meter via",
+        "target": "meters"
+      },
+      {
         "relation": "Feeds",
         "target": "switchgear"
       },
@@ -24346,20 +25360,24 @@
         "target": "dashPanel"
       },
       {
-        "relation": "Returns via",
-        "target": "earth"
+        "relation": "Instrument feed from",
+        "target": "distribution"
       },
       {
         "relation": "Connect to",
         "target": "harness"
       },
       {
-        "relation": "Receives drive from",
-        "target": "transfer"
-      },
-      {
         "relation": "Fitted to",
         "target": "pump"
+      },
+      {
+        "relation": "Returns via",
+        "target": "earth"
+      },
+      {
+        "relation": "Receives drive from",
+        "target": "transfer"
       },
       {
         "relation": "Reads",
@@ -24388,6 +25406,52 @@
       {
         "relation": "Enabled by",
         "target": "switchgear"
+      }
+    ],
+    "earth": [
+      {
+        "relation": "Instrument return for",
+        "target": "meters"
+      },
+      {
+        "relation": "Returns from",
+        "target": "accessory"
+      },
+      {
+        "relation": "Returns through",
+        "target": "harness"
+      },
+      {
+        "relation": "Bonded via",
+        "target": "battery"
+      },
+      {
+        "relation": "Part of",
+        "target": "cabin"
+      },
+      {
+        "relation": "Part of",
+        "target": "chassis"
+      },
+      {
+        "relation": "Bonds",
+        "target": "engine"
+      },
+      {
+        "relation": "Returns from",
+        "target": "headlamp"
+      },
+      {
+        "relation": "Returns from",
+        "target": "bodyLamps"
+      },
+      {
+        "relation": "Returns from",
+        "target": "blower"
+      },
+      {
+        "relation": "Returns from",
+        "target": "doorPack"
       }
     ],
     "locks": [
@@ -24580,52 +25644,6 @@
       {
         "relation": "Applied to",
         "target": "liftGate"
-      }
-    ],
-    "earth": [
-      {
-        "relation": "Bonded via",
-        "target": "battery"
-      },
-      {
-        "relation": "Part of",
-        "target": "cabin"
-      },
-      {
-        "relation": "Part of",
-        "target": "chassis"
-      },
-      {
-        "relation": "Bonds",
-        "target": "engine"
-      },
-      {
-        "relation": "Returns from",
-        "target": "headlamp"
-      },
-      {
-        "relation": "Returns from",
-        "target": "meters"
-      },
-      {
-        "relation": "Returns from",
-        "target": "accessory"
-      },
-      {
-        "relation": "Returns through",
-        "target": "harness"
-      },
-      {
-        "relation": "Returns from",
-        "target": "bodyLamps"
-      },
-      {
-        "relation": "Returns from",
-        "target": "blower"
-      },
-      {
-        "relation": "Returns from",
-        "target": "doorPack"
       }
     ],
     "panels": [
@@ -27446,6 +28464,16 @@
         },
         {
           "manual": "RM184E",
+          "printedPage": "AT-6",
+          "pdfPage": 106
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-7",
+          "pdfPage": 107
+        },
+        {
+          "manual": "RM184E",
           "printedPage": "AT-8",
           "pdfPage": 108
         },
@@ -27620,6 +28648,11 @@
           "id": "separator",
           "name": "Separator plate and gaskets",
           "role": "Port alignment and gasket order depend on the valve body revision. No check-ball placement is implied by this cutaway."
+        },
+        {
+          "id": "manualValve",
+          "name": "Manual selector valve",
+          "role": "Selects a range. Its position stays in D through automatic upshifts. Detent spacing and location in the cutaway are symbolic. See ATH021F, diagram 2, item 34 and RM184E AT-32."
         },
         {
           "id": "spools",
@@ -31121,6 +32154,11 @@
         },
         {
           "manual": "RM184E",
+          "printedPage": "BE-60",
+          "pdfPage": 613
+        },
+        {
+          "manual": "RM184E",
           "printedPage": "BE-61",
           "pdfPage": 614
         },
@@ -31154,7 +32192,7 @@
         {
           "id": "sockets",
           "name": "Meter connectors",
-          "role": "Connector letters and population depend on the cluster."
+          "role": "Four housings on BE-49 and BE-50. The BE-51 GCC layout differs. Verify connector faces and terminal population against the fitted cluster."
         },
         {
           "id": "speed",

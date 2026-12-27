@@ -46,6 +46,7 @@ export function drivetrainGroup(assembly: string, part: string | null) {
       "lowerBody",
       "separator",
       "spools",
+      "manualValve",
       "setBolts",
       "valve",
       "pickupSeal",

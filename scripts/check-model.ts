@@ -1730,6 +1730,7 @@ import { makeDistribution } from "../src/components/explorer/electricControls";
     for (let i = 1; i < pos.length; i++)
       assert(coord === "y" ? pos[i] < pos[i - 1] : pos[i] > pos[i - 1], ids[i]);
   }
+  assert.equal(cluster.filter((t) => t.mesh.name === "sockets").length, 4);
   assert(centre(cluster, "tach").x < 0 && centre(cluster, "speed").x > 0);
   assert(
     Math.abs(centre(cluster, "odo").x - centre(cluster, "speed").x) < 0.01,

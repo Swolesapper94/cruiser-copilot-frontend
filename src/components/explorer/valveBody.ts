@@ -83,7 +83,37 @@ export function hydraulicStack(m: ReturnType<typeof gearTools>) {
     plate(s, finish, 0, y, 0, finish === "steel" ? 0.039 : 0.018, "y", 0.001);
     group("separator", -0.88 + (y + 0.85) * 4, -0.27, 0.48);
   }
-  for (const z of [-0.274, 0, 0.274]) {
+  // Illustrative selector in its own clear bore. The stroke is an index
+  // for the seven ranges in ATH021F fig. 2, never a spool measurement.
+  turn(
+    "polished",
+    -0.658,
+    -0.698,
+    [
+      [0, -0.49],
+      [0.024, -0.49],
+      [0.024, -0.38],
+      [0.036, -0.38],
+      [0.036, -0.32],
+      [0.018, -0.32],
+      [0.018, -0.18],
+      [0.043, -0.18],
+      [0.043, -0.12],
+      [0.018, -0.12],
+      [0.018, -0.025],
+      [0.043, -0.025],
+      [0.043, 0.032],
+      [0.018, 0.032],
+      [0.018, 0.133],
+      [0.043, 0.133],
+      [0.043, 0.203],
+      [0, 0.203],
+    ],
+    "x",
+    0,
+  );
+  group("manualValve", -0.53, -1.18, 0.48);
+  for (const z of [-0.274, 0.274]) {
     const x = -0.7,
       y = -0.698;
     turn(

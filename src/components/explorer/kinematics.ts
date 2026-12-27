@@ -14,6 +14,7 @@ import {
 } from "./engineCycle";
 import { Vector3, type Mesh, type MeshStandardMaterial } from "three";
 import type { Route } from "./motion";
+import { hydraulicState, selectorTravel } from "./hydraulics";
 import { gearAngle, shaftY } from "./governor";
 import {
   pumpLift,
@@ -96,6 +97,27 @@ export function exposedPart(route: Route, id: string) {
   // body available for the secondary overlay and for inspection.
   if (route.paths.some((path) => path.includes(route.assembly + "." + id)))
     return true;
+  if (route.domain === "hydraulic")
+    return [
+      "pump",
+      "converter",
+      "strainer",
+      "valve",
+      "frontBody",
+      "rearBody",
+      "lowerBody",
+      "manualValve",
+      "spools",
+      "separator",
+      "c0",
+      "c1",
+      "c2",
+      "b0",
+      "b2",
+      "b3",
+      "f0",
+      "f2",
+    ].includes(id);
   if (route.assembly === "automatic")
     return [
       "converter",
@@ -132,6 +154,7 @@ function offset(hub: string, id: string) {
 // shaft before adding the independent exploded-view translation. Always solve
 // from the rest pose so seeking, orbiting and changing separation never drift.
 export function mechanism(route: Route, meshes: Mesh[]) {
+  const range = hydraulicState(route);
   const poses = meshes.map((mesh) => {
     const { name, userData } = mesh;
     const { drive, station } = userData;
@@ -147,8 +170,12 @@ export function mechanism(route: Route, meshes: Mesh[]) {
       assembly === "bottom" && name === "piston" + station
         ? route.paths.findIndex((path) => path[0] === "bottom." + name)
         : -1;
+    const applied = range?.apply.includes(name);
+    const reaction = range?.mechanical.includes(name);
     const light =
-      hot >= 0 ? (mesh.material as MeshStandardMaterial).emissive : undefined;
+      hot >= 0 || applied || reaction || (range && name === "manualValve")
+        ? (mesh.material as MeshStandardMaterial).emissive
+        : undefined;
     const tint = light?.clone();
     const start =
       assembly === "bottom" && station ? crankStation(station, 0) : undefined;
@@ -438,6 +465,14 @@ export function mechanism(route: Route, meshes: Mesh[]) {
         }
         case "automatic": {
           if (name === "converter" || drive === "impellerDrive") spin(angle);
+          if (range) {
+            // No inferred ratio or timed engagement. Keep the selected
+            // steady state through every pass of the tracing overlay.
+            if (name === "manualValve") p.x += selectorTravel(range.selector);
+            if (light)
+              light.setHex(applied ? 0x993607 : reaction ? 0x075670 : 0x14634b);
+            break;
+          }
           // Example turbine lag under fluid coupling. Only the converter and
           // pump are modelled here, without inferring a downstream gear state.
           if (["input", "turbine", "lockup"].includes(name))
