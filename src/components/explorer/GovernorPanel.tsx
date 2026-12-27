@@ -1,9 +1,11 @@
-import { ChevronRight, Orbit, Gauge } from "lucide-react";
-import { examples, type GovernorInput } from "./governor";
+import { ChevronRight, Orbit, Gauge, Wind } from "lucide-react";
+import { inputExamples } from "./compensator";
+import { balance, examples, type GovernorInput } from "./governor";
 import {
   deliveryAt,
+  boostView,
   lessonPhase,
-  requestAt,
+  spillPhaseAt,
   type MeterPart,
   type MeterState,
 } from "./metering";
@@ -35,7 +37,7 @@ export const governorText = {
   throttle:
     "The accelerator turns the adjusting lever and increases spring tension. At a given speed, the link moves the ring toward the head for a longer delivery stroke.",
   spring:
-    "The speed control spring opposes the flyweights. Its tension changes with the adjusting lever and the moving governor link.",
+    "The speed control spring opposes the flyweights. Its coils open as the anchors pull apart. As the governor link follows the throttle lever, the spring can shorten again. The small damper spring is separate.",
   cam: "The shaft and coupling drive the face cam, giving the plunger its full travel. The governor changes the portion of that travel used for delivery.",
   gear: "The pump shaft gear drives the flyweight holder in the opposite direction. The visible tooth counts are illustrative.",
 };
@@ -53,30 +55,58 @@ export function GovernorWindow({
   adjust: (input: GovernorInput, example?: boolean) => void;
 }) {
   const current = meter.governor!;
+  const boosting = boostView(meter.view);
+  const { request, limit, demand: d } = balance(current);
   const r = deliveryAt(turn, meter);
-  const d = requestAt(meter);
+
   return (
     <div className={s.panel}>
       <div className={s.presets}>
-        {examples.map(({ name, throttle, speed }) => (
-          <button
-            key={name}
-            aria-pressed={
-              Math.abs(current.throttle - throttle) < 0.001 &&
-              Math.abs(current.speed - speed) < 0.001
-            }
-            onClick={() => adjust({ throttle, speed }, true)}
-          >
-            {name}
-          </button>
-        ))}
+        {boosting
+          ? inputExamples.map(({ name, boost, loss }) => (
+              <button
+                key={name}
+                aria-pressed={
+                  current.boost === boost && (current.loss ?? 0) === loss
+                }
+                onClick={() => adjust({ ...current, boost, loss }, true)}
+              >
+                {name}
+              </button>
+            ))
+          : examples.map(({ name, throttle, speed }) => (
+              <button
+                key={name}
+                aria-pressed={
+                  Math.abs(current.throttle - throttle) < 0.001 &&
+                  Math.abs(current.speed - speed) < 0.001
+                }
+                onClick={() => adjust({ ...current, throttle, speed }, true)}
+              >
+                {name}
+              </button>
+            ))}
       </div>
-      {(["throttle", "speed"] as const).map((k) => {
-        const value = Math.round(current[k] * 100);
-        const name = k === "throttle" ? "Throttle" : "Engine speed";
+      {(boosting
+        ? (["boost", "throttle", "speed"] as const)
+        : (["throttle", "speed"] as const)
+      ).map((k) => {
+        const value = Math.round((current[k] ?? 0) * 100);
+        const name =
+          k === "boost"
+            ? "Intake boost"
+            : k === "throttle"
+              ? "Throttle"
+              : "Engine speed";
         return (
           <label key={k}>
-            {k === "throttle" ? <Gauge /> : <Orbit />}
+            {k === "boost" ? (
+              <Wind />
+            ) : k === "throttle" ? (
+              <Gauge />
+            ) : (
+              <Orbit />
+            )}
             {name}
             <input
               type="range"
@@ -87,13 +117,39 @@ export function GovernorWindow({
               aria-label={name}
               aria-valuetext={value + " percent of illustrative range"}
               onChange={(e) =>
-                adjust({ ...current, [k]: +e.target.value / 100 })
+                adjust({
+                  ...current,
+                  ...(k === "boost" ? { loss: 0 } : {}),
+                  [k]: +e.target.value / 100,
+                })
               }
             />
             <small>{value < 33 ? "Low" : value > 66 ? "High" : "Mid"}</small>
           </label>
         );
       })}
+      {current.boost !== undefined && (
+        <div className={s.limit} data-loss={!!current.loss}>
+          <span>
+            {gap
+              ? "Parts separated"
+              : current.loss === 1
+                ? "No signal at diaphragm"
+                : current.loss
+                  ? "Reduced pressure signal"
+                  : boosting
+                    ? "Pressure signal intact"
+                    : "Boost held · " + Math.round(current.boost * 100) + "%"}
+          </span>
+          <strong>
+            {gap
+              ? "Assemble to compare"
+              : request > limit
+                ? "Boost limits fuel"
+                : "Governor in control"}
+          </strong>
+        </div>
+      )}
       <div className={s.output} data-phase={r.stage}>
         <strong>
           Stroke {r.number} / {lobes}
@@ -110,6 +166,16 @@ export function GovernorWindow({
             width: (r.end - r.start) * 100 + "%",
           }}
         />
+        {boosting && !gap && request > limit && (
+          <em
+            className={s.withheld}
+            aria-label="Delivery limited by boost"
+            style={{
+              left: r.end * 100 + "%",
+              width: (spillPhaseAt(request) - r.end) * 100 + "%",
+            }}
+          />
+        )}
         <b style={{ left: r.phase * 100 + "%" }} />
         <input
           type="range"
@@ -188,6 +254,12 @@ export function GovernorInfo({
         Try Add throttle, then Speed rises. Both pause at mid-lift. The orange
         band shows delivery during one stroke. Drag the white line to scrub.
       </p>
+      {meter.governor?.boost !== undefined && (
+        <p>
+          Boost is held at the last selected setting. If delivery stays short at
+          high throttle, return to boost control and compare On boost.
+        </p>
+      )}
       <p>
         Speed and throttle are independent inputs. Higher speed pushes the
         weights out against the spring. The ring uncovers the port earlier,

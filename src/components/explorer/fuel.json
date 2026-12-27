@@ -772,6 +772,147 @@
     ]
   },
   "checks": {
+    "pumpSeal": {
+      "name": "Diaphragm pressure retention",
+      "setting": "pumpBench",
+      "tool": "Regulated pressure source, gauge and timer",
+      "observe": "Record test nozzle, feed pressure, fuel temperature, line geometry and pump speed accuracy before comparing delivery. Measure elapsed time for the specified pressure change with the boost circuit isolated.",
+      "caution": "Check the rig and hose for leakage before attributing a pressure drop to the diaphragm.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-38",
+          "pdfPage": 177
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-78",
+          "pdfPage": 217
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-70",
+          "pdfPage": 209
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-71",
+          "pdfPage": 210
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-72",
+          "pdfPage": 211
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-74",
+          "pdfPage": 213
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-13",
+          "pdfPage": 330
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "pumpBoostSpring": {
+      "name": "Compensator spring and datum heights",
+      "setting": "pumpInspection",
+      "tool": "Vernier calipers",
+      "observe": "Check free length, bushing and shim stack height and diaphragm orientation as separate dimensions.",
+      "caution": "Spring identity depends on destination and BACS. Dimension B here is unrelated to the head depth on FU-63.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-47",
+          "pdfPage": 186
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-65",
+          "pdfPage": 204
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-66",
+          "pdfPage": 205
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-11",
+          "pdfPage": 328
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-12",
+          "pdfPage": 329
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
+    "pumpBoostCurve": {
+      "name": "Boost response and hysteresis",
+      "setting": "pumpBench",
+      "tool": "Regulated air and volume collection",
+      "observe": "Record test nozzle, feed pressure, fuel temperature, line geometry and pump speed accuracy before comparing delivery. Compare minimum delivery, pressure response and the difference between rising and falling readings at the same point.",
+      "caution": "Do not mix market or BACS branches. Verify the pressure source, diaphragm and sliding mechanism first.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-84",
+          "pdfPage": 223
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-85",
+          "pdfPage": 224
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-86",
+          "pdfPage": 225
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-17",
+          "pdfPage": 334
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-70",
+          "pdfPage": 209
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-71",
+          "pdfPage": 210
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-72",
+          "pdfPage": 211
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "FU-74",
+          "pdfPage": 213
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "A-13",
+          "pdfPage": 330
+        }
+      ],
+      "requires": [
+        "engine:0"
+      ]
+    },
     "pumpHolder": {
       "name": "Flyweight holder end float",
       "setting": "pumpInspection",
@@ -9596,6 +9737,71 @@
       "pumpModes": [
         "mounted-timing",
         "wax-delay"
+      ]
+    },
+    {
+      "id": "membrane-leak",
+      "name": "Boost pressure decays too quickly",
+      "parts": [
+        "pump.boost"
+      ],
+      "observations": [
+        "power",
+        "smoke"
+      ],
+      "direct": [
+        "pumpSeal"
+      ],
+      "alternatives": [],
+      "supports": "Excessive decay with a proven sealed fixture implicates the diaphragm circuit.",
+      "alternative": "Normal pressure retention redirects investigation to boost supply, linkage and metering.",
+      "pumpModes": [
+        "membrane-leak"
+      ]
+    },
+    {
+      "id": "boost-binding",
+      "name": "Boost response sticks",
+      "parts": [
+        "pump.boost"
+      ],
+      "observations": [
+        "power",
+        "smoke",
+        "consumption"
+      ],
+      "direct": [
+        "pumpBoostCurve"
+      ],
+      "alternatives": [
+        "pumpSeal",
+        "pumpBoostSpring"
+      ],
+      "supports": "A large difference between rising and falling delivery with a sealed diaphragm suggests sliding friction.",
+      "alternative": "Verify rig repeatability, oil condition and pressure input before diagnosing friction.",
+      "pumpModes": [
+        "boost-binding"
+      ]
+    },
+    {
+      "id": "boost-preload",
+      "name": "Compensator preload mismatched",
+      "parts": [
+        "pump.boost"
+      ],
+      "observations": [
+        "service",
+        "power",
+        "smoke"
+      ],
+      "direct": [
+        "pumpBoostSpring"
+      ],
+      "alternatives": [],
+      "supports": "A mismatched branch-specific spring or stack height can displace the response curve.",
+      "alternative": "Check the pump code and actual BACS equipment. A market assumption can create a false mismatch.",
+      "pumpModes": [
+        "boost-preload"
       ]
     },
     {

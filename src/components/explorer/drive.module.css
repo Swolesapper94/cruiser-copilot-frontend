@@ -560,7 +560,39 @@
   .study[data-governor] .stage [data-anchor="throttle"] {
     display: none;
   }
-  .study[data-governor] .stage button[data-part] {
+  .study:is([data-metering="weights"], [data-metering="governor"])
+    .stage
+    button[data-part] {
     top: 81% !important;
+  }
+}
+.study[data-boost] .stage button[data-part] {
+  min-width: 0;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+.study[data-boost] .stage [data-anchor="cap"] {
+  color: #246388;
+}
+@container (max-width:405px) {
+  .study[data-boost] .stage button[data-part] {
+    font-size: 12px;
+    gap: 4px;
+    padding: 4px 7px;
+  }
+}
+@container (max-height:240px) {
+  .study[data-boost] .stage button[data-part] {
+    min-height: 44px;
+  }
+}
+@media (min-height: 790px) and (max-width: 555px) {
+  .study[data-boost]:not([data-gloves]) .layout {
+    grid-template-rows: minmax(0, 1fr) 336px;
+  }
+}
+@container (max-height: 270px) {
+  .study[data-boost] .stage button[data-part="ring"] {
+    top: 85% !important;
   }
 }

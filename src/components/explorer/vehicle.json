@@ -26854,12 +26854,12 @@
         {
           "id": "governor",
           "name": "Governor",
-          "role": "Four flyweights act through a sleeve and link to position the spill ring on the plunger. This regulates the quantity delivered as speed changes."
+          "role": "The adjusting lever tensions the speed control spring. Four flyweights act through the sleeve and governor link against the spring to position the spill ring on the plunger."
         },
         {
           "id": "boost",
           "name": "Boost compensator",
-          "role": "Boost pressure deflects the diaphragm above the governor cover. A push rod and lever transmit the movement to the fuel control linkage."
+          "role": "On the 1HD-T, intake pressure deflects the diaphragm against its spring. The push rod, connecting pin and control lever change the full-load fuel limit through the governor linkage. Verify pump identification, market and BACS equipment before using a test curve."
         },
         {
           "id": "solenoid",

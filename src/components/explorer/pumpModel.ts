@@ -4,6 +4,9 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
   shaftY,
+  springZ,
+  springY,
+  speedStretch,
   hingeX,
   hingeRadius,
   sleeveLeft,
@@ -11,6 +14,19 @@ import {
   ballX,
   ballY,
 } from "./governor";
+import {
+  bx,
+  diaphragmY,
+  baseY,
+  drop,
+  contactZ,
+  noseX,
+  pivot as boostPivot,
+  pinLength,
+  pinY,
+  shoeX,
+  compensatorAt,
+} from "./compensator";
 import { portRadius, spillPort } from "./metering";
 import { camFace, roller } from "./pumpDrive";
 import { outlets, type PumpId } from "./pumpParts";
@@ -278,7 +294,30 @@ export function makePump(detail = true) {
     const g = new T.TubeGeometry(path, turns * 12, t, 7, false);
     if (axis === "y") g.rotateZ(pi / 2);
     if (axis === "z") g.rotateY(-pi / 2);
+    // Each wire cross section translates as a unit along the helix.
+    // The spring seats, hooks and wire thickness never scale.
+    const uv = g.getAttribute("uv"),
+      index = g.index!;
     add(g, c, x, y, z);
+    return (i: number) =>
+      i < index.count ? uv.getX(index.getX(i)) : undefined;
+  }
+  function flex(
+    axis: "x" | "y",
+    displacement: (i: number, x: number, y: number, z: number) => number,
+  ) {
+    const mesh = tracks.at(-1)!.mesh;
+    const geo = mesh.geometry,
+      pos = geo.getAttribute("position");
+    const delta = new T.BufferAttribute(new Float32Array(pos.count * 3), 3);
+    for (let i = 0; i < pos.count; i++) {
+      const move = displacement(i, pos.getX(i), pos.getY(i), pos.getZ(i));
+      if (axis === "x") delta.setX(i, move);
+      else delta.setY(i, move);
+    }
+    geo.morphTargetsRelative = true;
+    geo.morphAttributes.position = [delta];
+    mesh.updateMorphTargets();
   }
   function gear(x: number, y: number, r: number, n: number) {
     rod(steel, x, y, 0, r, 0.19);
@@ -851,8 +890,8 @@ export function makePump(detail = true) {
     rod(steel, ballX, 0.248, 0, 0.042, 0.147, "z");
     rod(bright, ballX, 0.207, 0, 0.025, 0.097, "y");
     add(new T.SphereGeometry(0.037, 20, 12), brass, ballX, ballY, 0);
-    rod(bright, 0.205, 1.035, 0.096, 0.036, 0.388, "z");
-    rod(brass, 0.205, 1.035, 0.296, 0.051, 0.021, "z");
+    rod(bright, 0.205, springY, 0.094, 0.036, 0.545, "z");
+    rod(brass, 0.205, springY, springZ + 0.035, 0.051, 0.021, "z");
     gov("governorLink");
     // The adjusting lever turns a vertical spindle. Its lower arm pulls
     // the spring seat. The exterior hardware used to be part of the cover.
@@ -861,13 +900,31 @@ export function makePump(detail = true) {
     rod(bright, -0.729, 1.612, 0, 0.048, 0.021, "y");
     block(steel, -0.729, 1.557, 0.304, 0.171, 0.058, 0.81);
     rod(bright, -0.729, 1.614, 0.63, 0.055, 0.118, "y");
-    block(steel, -0.729, 1.035, 0.132, 0.087, 0.046, 0.346, 0.015);
-    rod(bright, -0.729, 1.035, 0.265, 0.035, 0.097, "y");
+    block(steel, -0.729, springY, 0.165, 0.087, 0.046, 0.41, 0.015);
+    rod(bright, -0.729, springY, springZ, 0.035, 0.118, "y");
     gov("adjustingLever");
-    spring(steel, -0.262, 1.035, 0.265, 0.046, 0.934, 0.011, "x", 19);
-    for (const x of [-0.701, 0.177])
-      sleeve(steel, x, 1.035, 0.265, 0.064, 0.034, 0.044);
+    // FU-31 and FU-61 show a tension spring, damper spring and seat.
+    const speedTurns = spring(
+      steel,
+      -0.334,
+      springY,
+      springZ,
+      0.049,
+      0.63,
+      0.011,
+      "x",
+      19,
+    );
+    sleeve(bright, -0.729, springY, springZ, 0.054, 0.035, 0.034, "y");
+    rod(bright, -0.673, springY, springZ, 0.015, 0.092);
+    rod(steel, -0.649, springY, springZ, 0.059, 0.019);
+    rod(bright, -0.018, springY, springZ, 0.061, 0.022);
+    rod(bright, 0.088, springY, springZ, 0.016, 0.185);
+    spring(bronze, 0.075, springY, springZ, 0.037, 0.139, 0.009, "x", 5);
+    rod(brass, 0.145, springY, springZ, 0.049, 0.02);
+    sleeve(bright, 0.205, springY, springZ, 0.054, 0.036, 0.036, "z");
     gov("speedSpring");
+    flex("x", (i, x) => speedStretch * (speedTurns(i) ?? (x < -0.3 ? 0 : 1)));
 
     block(seal, -0.119, 1.116, 0, 1.955, 0.033, 1.144, 0.014);
     block(cast, -0.119, 1.19, 0, 1.966, 0.139, 1.178, 0.06);
@@ -922,14 +979,151 @@ export function makePump(detail = true) {
         rod(bright, x, 1.346, 0.45 * z, 0.056, 0.13, "y", 6);
     sleeve(brass, -0.729, 1.395, 0, 0.112, 0.071, 0.19, "y");
     group("boost", -1.62, 1.342);
-    rod(steel, 0.09, 1.595, 0, 0.059, 0.773, "y");
-    spring(bright, 0.09, 1.76, 0, 0.189, 0.312, 0.026, "y", 5);
-    rod(seal, 0.09, 1.939, 0, 0.449, 0.064, "y");
-    rod(brass, 0.09, 1.981, 0, 0.246, 0.052, "y");
-    group("boost", -1.62, 1.875);
+    // 1HD-T compensator: FU-30 / 38–39 / 65–67. Keep each element
+    // selectable as part of pump.boost in the full exploded drawing.
+    function boost(drive: string, travel: number) {
+      moving("boost", -1.62, drive, travel);
+    }
+    const resting = compensatorAt(0);
+    // Guide, shim, spring and separately supported diaphragm hub.
+    sleeve(brass, bx, 1.582, 0, 0.126, 0.09, 0.106, "y");
+    sleeve(steel, bx, 1.608, 0, 0.204, 0.125, 0.037, "y");
+    sleeve(bronze, bx, baseY - 0.009, 0, 0.207, 0.096, 0.018, "y");
+    rim(bright, bx, 1.617, 0, 0.202, 0.009, "y");
+    boost("bushing", 1.59);
+    const wire = 0.014;
+    const boostTurns = spring(
+      bright,
+      bx,
+      (baseY + diaphragmY - 0.047) / 2,
+      0,
+      0.153,
+      diaphragmY - 0.047 - baseY - 2 * wire,
+      wire,
+      "y",
+      4.5,
+    );
+    boost("boostSpring", 1.94);
+    flex("y", (i) => -drop * boostTurns(i)!);
+    // Varying push-rod section bears on the transverse connecting pin.
+    const contour = [
+      [0.001, 1.335],
+      [0.066, 1.335],
+      [resting.radius, 1.355],
+      ...Array.from({ length: 33 }, (_, i) => [
+        compensatorAt(i / 32).radius,
+        pinY + (drop * i) / 32,
+      ]),
+      [0.055, diaphragmY - 0.026],
+      [0.001, diaphragmY - 0.026],
+    ];
+    add(
+      new T.LatheGeometry(
+        contour.map(([x, y]) => new T.Vector2(x, y)),
+        56,
+      ),
+      steel,
+      bx,
+      0,
+      0,
+    );
+    rod(brass, bx, diaphragmY - 0.031, 0, 0.206, 0.032, "y");
+    rod(bright, bx, diaphragmY + 0.013, 0, 0.208, 0.026, "y");
+    rod(steel, bx, diaphragmY + 0.038, 0, 0.071, 0.027, "y", 6);
+    boost("boostRod", 2.29);
+    const fold = Array.from({ length: 35 }, (_, i) => {
+      const t = i / 34;
+      return [0.18 + 0.282 * t, 0.016 * Math.sin(2 * pi * t) - 0.009 * t];
+    });
+    const skin = [
+      ...fold,
+      ...[...fold].reverse().map(([x, y]) => [x, y - 0.017]),
+      fold[0],
+    ];
+    add(
+      new T.LatheGeometry(
+        skin.map(([x, y]) => new T.Vector2(x, y)),
+        76,
+      ),
+      seal,
+      bx,
+      diaphragmY,
+      0,
+    );
+    rim(dark, bx, diaphragmY - 0.015, 0, 0.457, 0.014, "y");
+    boost("membrane", 2.29);
+    // Only the flexible web follows the hub. The perimeter is clamped.
+    flex(
+      "y",
+      (_, x, y, z) =>
+        -drop *
+        (1 - T.MathUtils.smoothstep(Math.hypot(x - bx, z), 0.209, 0.438)),
+    );
+    rod(bright, resting.pin + pinLength / 2, pinY, 0, 0.019, pinLength);
+    rod(brass, resting.pin + 0.008, pinY, 0, 0.036, 0.016);
+    boost("boostPin", 1.405);
+    // The small control spring bears on the pivoting lever from the left.
+    const springLeft = -0.479,
+      springRight = noseX - 0.032;
+    const leverTurns = spring(
+      steel,
+      (springLeft + springRight) / 2,
+      pinY,
+      0,
+      0.045,
+      springRight - springLeft - 0.018,
+      0.009,
+      "x",
+      7,
+    );
+    boost("leverSpring", 1.397);
+    flex("x", (i) => (compensatorAt(1).pin - resting.pin) * leverTurns(i)!);
+    rod(dark, -0.53, pinY, 0, 0.079, 0.102, "x", 6);
+    rim(brass, -0.486, pinY, 0, 0.078, 0.009);
+    boost("plug", 1.393);
+    rod(bright, boostPivot.x, boostPivot.y, 0, 0.034, 0.398, "z");
+    for (const sign of sides)
+      rod(
+        steel,
+        boostPivot.x,
+        boostPivot.y,
+        sign * 0.207,
+        0.053,
+        0.037,
+        "z",
+        6,
+      );
+    boost("boostPivot", 1.37);
+    rod(brass, noseX, pinY, 0, 0.032, 0.074, "z");
+    sleeve(steel, boostPivot.x, boostPivot.y, 0, 0.074, 0.035, 0.319, "z");
+    block(steel, -0.149, 1.354, 0, 0.046, 0.175, 0.046, 0.01);
+    const finger = new T.Shape();
+    finger.moveTo(-0.155, 1.304);
+    finger.lineTo(-0.162, 1.249);
+    finger.lineTo(0.096, 1.035);
+    finger.lineTo(0.105, 0.939);
+    finger.lineTo(shoeX - 0.006, 0.939);
+    finger.lineTo(shoeX - 0.006, 1.089);
+    finger.lineTo(-0.11, 1.302);
+    finger.closePath();
+    add(
+      new T.ExtrudeGeometry(finger, {
+        depth: 0.037,
+        bevelThickness: 0.006,
+        bevelSize: 0.006,
+        bevelSegments: 2,
+      }),
+      steel,
+      0,
+      0,
+      contactZ - 0.0185,
+    );
+    boost("boostLever", 1.36);
+
     // Enclose the diaphragm spring in the assembled cover.
     sleeve(cast, 0.09, 1.832, 0, 0.465, 0.431, 0.358, "y");
     rim(green, 0.09, 1.657, 0, 0.461, 0.025, "y");
+    boost("boostCup", 1.67);
     for (const sign of sides)
       for (const side of sides) {
         rod(
@@ -943,7 +1137,7 @@ export function makePump(detail = true) {
           6,
         );
       }
-    rod(green, 0.09, 2.051, 0, 0.55, 0.119, "y");
+    sleeve(green, 0.09, 2.051, 0, 0.55, 0.421, 0.119, "y");
     rim(bright, 0.09, 2.059, 0, 0.545, 0.024, "y");
     add(
       new T.SphereGeometry(0.501, 40, 18, 0, tau, 0, pi / 2).scale(1, 0.367, 1),
@@ -958,7 +1152,7 @@ export function makePump(detail = true) {
     sleeve(bright, 0.359, 2.331, 0, 0.049, 0.029, 0.087);
     rim(steel, 0.387, 2.331, 0, 0.049, 0.008);
     rod(steel, 0.226, 2.331, 0, 0.042, 0.26);
-    group("boost", -1.62, 2.59);
+    boost("cap", 2.93);
 
     rod(brass, 1.222, 0.757, 0, 0.123, 0.253, "y");
     rod(steel, 1.222, 0.863, 0, 0.186, 0.142, "y", 6);

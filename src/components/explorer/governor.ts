@@ -2,7 +2,13 @@
 // Normalized examples in the governing range. No RPM or calibrated spring law.
 import { Quaternion, Vector3, type Mesh } from "three";
 import { stroke } from "./pumpDrive";
-export type GovernorInput = { throttle: number; speed: number };
+export type GovernorInput = {
+  throttle: number;
+  speed: number;
+  boost?: number;
+  // Normalized difference between intake and chamber during signal loss.
+  loss?: number;
+};
 export const examples = [
   { name: "Light pedal", throttle: 0.16, speed: 0.29 },
   { name: "Add throttle", throttle: 0.89, speed: 0.29 },
@@ -15,8 +21,13 @@ export const hingeX = -0.527,
 export const ballX = 0.446,
   ballY = 0.161;
 const pivotY = 0.447;
-const shaftX = -0.729,
-  springZ = 0.265;
+export const shaftX = -0.729,
+  springZ = 0.33,
+  springY = 1.035,
+  springEnd = 0.205;
+export const speedSpan = springEnd - shaftX;
+export const speedStretch = 0.34;
+const freeSpan = 0.826;
 const contactX = 0.211;
 const heelX = 0.033,
   heelDepth = 0.113;
@@ -25,20 +36,90 @@ export const sleeveRight = contactX - 0.043;
 // The travel comes from the very same two spill settings as the cross port.
 export const lowSetting = 0.28,
   highSetting = 0.78;
-export function balance({ throttle, speed }: GovernorInput) {
-  // Centrifugal effort grows with the square of speed. The opposing spring
-  // bias sets the travel available between the model's two fuel stops.
-  const omega = 0.3 + 0.7 * speed;
+// FU-84–85 show a lower full-load limit, a rising region and a plateau.
+// Normalized stops illustrate this shape ONLY. There is no conversion to kPa,
+// test stand volume or a destination-specific pump calibration.
+export const boostLimit = (travel: number) => 0.32 + 0.68 * travel;
+export function boostResponse(input: GovernorInput) {
+  const pressure = Math.max(0, (input.boost ?? 1) - (input.loss ?? 0));
+  const travel = Math.max(0, Math.min(1, (pressure - 0.1) / 0.8));
+  return { pressure, travel, limit: boostLimit(travel) };
+}
+export const linkAngle = (demand: number) =>
+  Math.asin(
+    ((demand - 1) * (highSetting - lowSetting) * stroke) / (pivotY - ballY),
+  );
+export function leverSeat(lever: number) {
+  const c = Math.cos(lever),
+    s = Math.sin(lever);
+  return new Vector3(
+    ballX + (springEnd - ballX) * c - (springY - pivotY) * s,
+    pivotY + (springEnd - ballX) * s + (springY - pivotY) * c,
+    springZ,
+  );
+}
+// Quasi-static moment balance, solved at the actual moving anchors. The
+// normalized force constant covers flyweight mass, gear speed and leverage.
+// The model has no measured rates, inertia, preload or damper time constant.
+export function balance(input: GovernorInput) {
+  const { pressure, travel, limit } = boostResponse(input);
+  const omega = 0.4 + 0.6 * input.speed;
   const effort = omega ** 2;
-  const bias = 0.31 + 0.86 * throttle;
-  const demand = Math.max(0, Math.min(1, bias - 1.07 * effort));
-  return { demand, omega, effort, bias };
+  const throttle = 0.32 - 0.78 * input.throttle;
+  const start = new Vector3(
+    shaftX + springZ * Math.sin(throttle),
+    springY,
+    springZ * Math.cos(throttle),
+  );
+  function residual(demand: number) {
+    const a = linkAngle(demand);
+    const end = leverSeat(a);
+    const length = end.distanceTo(start);
+    const extension = Math.max(0, length - freeSpan);
+    const arm =
+      ((end.y - pivotY) * (end.x - start.x) -
+        (end.x - ballX) * (end.y - start.y)) /
+      length;
+    const shoe =
+      (shaftY - pivotY) * Math.cos(a) + (contactX - ballX) * Math.sin(a);
+    return extension * arm - 0.69 * effort * shoe;
+  }
+  let lo = 0,
+    hi = 1;
+  if (residual(0) <= 0) hi = 0;
+  else if (residual(1) >= 0) lo = 1;
+  else
+    for (let i = 0; i < 22; i++) {
+      const mid = (lo + hi) / 2;
+      if (residual(mid) > 0) lo = mid;
+      else hi = mid;
+    }
+  const request = (lo + hi) / 2;
+  const demand = Math.min(request, limit);
+  const lever = linkAngle(demand);
+  const end = leverSeat(lever);
+  return {
+    request,
+    demand,
+    omega,
+    effort,
+    pressure,
+    travel,
+    limit,
+    lever,
+    throttle,
+    start,
+    end,
+    extension: Math.max(0, end.distanceTo(start) - freeSpan),
+    residual: residual(demand),
+  };
 }
 export const gearAngle = (pumpAngle: number) => (-pumpAngle * 23) / 18; // mesh teeth only
 export function governorPose(input: GovernorInput) {
-  const { demand, omega } = balance(input);
+  const result = balance(input);
+  const { demand, lever } = result;
   const ringShift = (demand - 1) * (highSetting - lowSetting) * stroke;
-  const lever = Math.asin(ringShift / (pivotY - ballY));
+
   const c = Math.cos(lever),
     s = Math.sin(lever);
   // The upper shoe bears on the end of the sleeve. Its axial travel is
@@ -48,16 +129,7 @@ export function governorPose(input: GovernorInput) {
   const tilt =
     Math.asin((heelX + slide) / Math.hypot(heelX, heelDepth)) -
     Math.atan2(heelX, heelDepth);
-  const throttle = 0.32 - 0.78 * input.throttle;
-  const start = new Vector3(
-    shaftX + springZ * Math.sin(throttle),
-    1.035,
-    springZ * Math.cos(throttle),
-  );
-  const end = new Vector3(0.205 - ballX, 1.035 - pivotY, springZ)
-    .applyAxisAngle(zAxis, lever)
-    .add(pivot);
-  return { omega, demand, ringShift, lever, slide, tilt, throttle, start, end };
+  return { ...result, ringShift, slide, tilt };
 }
 const pivot = new Vector3(ballX, pivotY, 0);
 const throttleAxis = new Vector3(shaftX, 0, 0);
@@ -68,7 +140,7 @@ const axis = new Vector3(0, shaftY, 0);
 const hinge = new Vector3(hingeX, hingeRadius, 0);
 const delta = new Vector3();
 const before = new Quaternion();
-const springRest = new Vector3(shaftX, 1.035, springZ);
+const springRest = new Vector3(shaftX, springY, springZ);
 // Flyweights are drawn once in their local radial plane. Rock each on its
 // own tangential fulcrum before carrying it around the common shaft.
 export function poseWeight(mesh: Mesh, spin: number, tilt: number) {
@@ -115,16 +187,13 @@ export function poseGovernor(
       break;
     case "speedSpring":
       delta.subVectors(g.end, g.start);
-      mesh.scale.x = delta.length() / (0.205 - shaftX);
+      // Only coil pitch changes. Eyelets and damper seat translate rigidly.
+      mesh.morphTargetInfluences![0] =
+        (delta.length() - speedSpan) / speedStretch;
       mesh.quaternion.setFromUnitVectors(xAxis, delta.normalize());
       mesh.position
         .copy(g.start)
-        .sub(
-          delta
-            .copy(springRest)
-            .multiply(mesh.scale)
-            .applyQuaternion(mesh.quaternion),
-        );
+        .sub(delta.copy(springRest).applyQuaternion(mesh.quaternion));
       break;
   }
 }

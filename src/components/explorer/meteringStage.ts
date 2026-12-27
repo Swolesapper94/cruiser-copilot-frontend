@@ -7,10 +7,27 @@ import { period } from "./engineCycle";
 import { lobes, low, stroke } from "./pumpDrive";
 import type { Route } from "./motion";
 import type { DrivePose } from "./driveLink";
-import { gearAngle, governorPose, poseGovernor, shaftY } from "./governor";
+import {
+  boostPose,
+  poseBoost,
+  bx,
+  diaphragmY,
+  boostIndicators,
+} from "./compensator";
+import {
+  springZ,
+  springY,
+  speedSpan,
+  gearAngle,
+  governorPose,
+  poseGovernor,
+  shaftY,
+} from "./governor";
 import {
   deliveryAt,
   governorView,
+  boostView,
+  boostTargets,
   governorTargets,
   type GovernorPart,
   ringEdge,
@@ -19,6 +36,17 @@ import {
 
 const V = T.Vector3;
 const governorDrives: Partial<Record<string, GovernorPart>> = {
+  cap: "cap",
+  boostCup: "cap",
+  membrane: "diaphragm",
+  boostRod: "rod",
+  boostSpring: "returnCoil",
+  bushing: "guide",
+  boostLever: "rocker",
+  boostPivot: "rocker",
+  boostPin: "pin",
+  leverSpring: "followerSpring",
+  plug: "followerSpring",
   governorDrive: "gear",
   linkPivot: "link",
   weights: "weights",
@@ -30,6 +58,14 @@ const governorDrives: Partial<Record<string, GovernorPart>> = {
   speedSpring: "spring",
 };
 const colors = {
+  diaphragm: 0x44e4c7,
+  rod: 0x7de4fa,
+  pin: 0xffb653,
+  rocker: 0xf0ad58,
+  cap: 0x78b6fc,
+  returnCoil: 0xffb653,
+  guide: 0xffbf5c,
+  followerSpring: 0x83dfdc,
   gear: 0x82adde,
   cam: 0xffaa60,
   weights: 0x46ceba,
@@ -49,14 +85,15 @@ const fluids = {
   close: 0x478aa8,
   return: 0x729797,
 };
-// Cut only the head. The marker locates the real cross port even while covered.
+// Open the head or the compensator housing for the active study. The marker locates the real cross port even while covered.
 // The cut is in assembly space so the far side remains intact when orbiting.
-function windowed(mat: T.MeshStandardMaterial) {
+function windowed(mat: T.MeshStandardMaterial, boost = false) {
   const original = mat.onBeforeCompile;
   const key = mat.customProgramCacheKey();
   const section = { value: 0 };
   mat.side = T.DoubleSide;
-  mat.customProgramCacheKey = () => key + "-meter-head";
+  mat.customProgramCacheKey = () =>
+    key + (boost ? "-compensator" : "-meter-head");
   mat.onBeforeCompile = (program, renderer) => {
     original.call(mat, program, renderer);
     program.uniforms.meterCut = section;
@@ -75,7 +112,7 @@ function windowed(mat: T.MeshStandardMaterial) {
       program.fragmentShader.replace(
         "#include <opaque_fragment>",
         `
-       if (meterCut > .5 && meterPosition.x < 1.525 && dot(meterPosition.yz,vec2(.82,.57)) > -.108) discard;
+       if (meterCut > .5 && ( ${boost ? "meterPosition.z > -.031 && meterPosition.y < 2.25" : "meterPosition.x < 1.525 && dot(meterPosition.yz,vec2(.82,.57)) > -.108"} )) discard;
        if (meterCut > .5 && !gl_FrontFacing) outgoingLight *= vec3(.62,.74,.76);
        #include <opaque_fragment>
     `,
@@ -164,7 +201,8 @@ export function meteringAssembly(
     .filter(
       (t) =>
         ["plunger", "head", "delivery", "governor", "cam"].includes(t.id) ||
-        t.mesh.userData.drive === "governorDrive",
+        t.mesh.userData.drive === "governorDrive" ||
+        (t.id === "boost" && !!governorDrives[t.mesh.userData.drive]),
     )
     .map(({ mesh: src, id, travel }) => {
       const part: MeterPart =
@@ -182,7 +220,12 @@ export function meteringAssembly(
         mesh = new T.Mesh(src.geometry, mat);
       mesh.name = id;
       mesh.userData = { ...src.userData, meterPart: part };
-      const cut = part === "head" && !src.userData.drive ? windowed(mat) : null;
+      const cut =
+        part === "cap"
+          ? windowed(mat, true)
+          : part === "head" && !src.userData.drive
+            ? windowed(mat)
+            : null;
       if (!cut) shading?.include(mesh);
       mesh.receiveShadow = true;
       mesh.castShadow = !cut;
@@ -210,6 +253,15 @@ export function meteringAssembly(
     spring = get("speedSpring"),
     gear = get("governorDrive");
   const flow = stream(root);
+  const pressure = boostIndicators(root);
+  const membrane = get("membrane"),
+    cone = get("boostRod"),
+    bump = get("boostPin"),
+    rocker = get("boostLever"),
+    coil = get("boostSpring");
+  let lift = 0,
+    springExtension = 0;
+
   const chamber = new T.Mesh(
     new T.CylinderGeometry(0.084, 0.084, 1, 40).rotateZ(-Math.PI / 2),
     new T.MeshStandardMaterial({ metalness: 0.28, roughness: 0.24 }),
@@ -241,6 +293,16 @@ export function meteringAssembly(
     const detail = state.view === "weights";
     const governor =
       regulating && state.governor ? governorPose(state.governor) : undefined;
+    const compensator =
+      boostView(state.view) && state.governor
+        ? boostPose(state.governor)
+        : null;
+    const zoom = state.view === "diaphragm";
+    lift = compensator?.down ?? 0;
+    springExtension = governor
+      ? governor.end.distanceTo(governor.start) - speedSpan
+      : 0;
+    pressure.update(compensator, p.gap);
     const close = state.view === "port";
     const section = state.view === "section" || close;
     const partial = section && !p.gap;
@@ -249,7 +311,10 @@ export function meteringAssembly(
     for (const { mesh, part, cut, travel } of rigid) {
       const drive = mesh.userData.drive;
       const governorPart = part in governorTargets;
-      if (governor) {
+      if (part in boostTargets) {
+        mesh.visible = !!compensator;
+        if (compensator) poseBoost(mesh, compensator, p.gap);
+      } else if (governor) {
         poseGovernor(mesh, gearAngle(angle * Math.PI * 2), governor);
         mesh.visible = detail
           ? part === "weights" || part === "sleeve"
@@ -257,7 +322,10 @@ export function meteringAssembly(
             part === "ring" ||
             drive === "spindle" ||
             drive === "seat";
-        if (p.gap) {
+        if (zoom) mesh.visible = false;
+        if (p.gap && compensator) {
+          mesh.position.y -= 0.32;
+        } else if (p.gap) {
           if (part === "gear" || part === "cam") mesh.position.y -= 0.28;
           if (part === "cam") mesh.position.x -= 0.2;
           if (part === "weights" || part === "gear" || drive === "governorAxis")
@@ -273,7 +341,15 @@ export function meteringAssembly(
         mesh.position.x += (travel.x - 1.3) * p.gap;
       }
       if (part === "ring") mesh.position.x += r.ringShift;
-      if (cut) cut.value = partial ? 1 : 0;
+      if (cut)
+        cut.value =
+          part === "cap"
+            ? compensator && (!p.gap || drive === "boostCup")
+              ? 1
+              : 0
+            : partial
+              ? 1
+              : 0;
       const mat = mesh.material;
       const tint = colors[part];
       mat.emissive.setHex(tint);
@@ -297,12 +373,12 @@ export function meteringAssembly(
     const radial = (distance: number) =>
       new V(r.portX, Math.cos(a) * distance, Math.sin(a) * distance);
     marker.position.copy(radial(0.087));
-    marker.visible = partial || (regulating && !detail && !p.gap);
+    marker.visible = partial || (regulating && !zoom && !detail && !p.gap);
     marker.scale.setScalar(close ? 0.44 : 0.75);
     marker.material.color.setHex(r.open ? fluids.spill : 0x28464a);
     const paths: T.Vector3[] = [];
     const cavity = new V(chamber.position.x, 0, 0);
-    if (regulating && !detail && !p.gap && r.stage === "spill") {
+    if (regulating && !zoom && !detail && !p.gap && r.stage === "spill") {
       spill.visible = true;
       paths.push(
         new V(tip, 0, 0),
@@ -310,7 +386,13 @@ export function meteringAssembly(
         radial(0.128),
         radial(0.24),
       );
-    } else if (regulating && !detail && !p.gap && r.stage === "deliver") {
+    } else if (
+      regulating &&
+      !zoom &&
+      !detail &&
+      !p.gap &&
+      r.stage === "deliver"
+    ) {
       paths.push(
         new V(tip, 0, 0),
         new V(1.07 + spindle.position.x, 0, 0),
@@ -342,6 +424,22 @@ export function meteringAssembly(
     root.updateMatrixWorld(true);
   }
   function anchor(key: string) {
+    if (key === "diaphragm")
+      return new V(bx - 0.19, diaphragmY - lift, 0.06).applyMatrix4(
+        membrane.matrixWorld,
+      );
+    if (key === "returnCoil")
+      return new V(bx + 0.153, 1.78 - lift / 2, 0).applyMatrix4(
+        coil.matrixWorld,
+      );
+    if (key === "pin")
+      return new V(-0.052, 1.438, 0).applyMatrix4(bump.matrixWorld);
+    if (key === "rocker")
+      return new V(-0.14, 1.285, 0.126).applyMatrix4(rocker.matrixWorld);
+    if (key === "cap")
+      return new V(0.35, 2.331, 0).applyMatrix4(get("cap").matrixWorld);
+    if (key === "rod")
+      return new V(bx, 1.393, 0).applyMatrix4(cone.matrixWorld);
     if (key === "cam") return new V(-0.112, 0.367, 0);
     if (key === "weights")
       return new V(-0.358, shaftY - 0.23, 0).applyMatrix4(weight.matrixWorld);
@@ -352,7 +450,11 @@ export function meteringAssembly(
     if (key === "throttle")
       return new V(-0.729, 1.557, 0.519).applyMatrix4(pedal.matrixWorld);
     if (key === "spring")
-      return new V(-0.19, 1.035, 0.265).applyMatrix4(spring.matrixWorld);
+      return new V(
+        -0.24 + springExtension * 0.65,
+        springY,
+        springZ,
+      ).applyMatrix4(spring.matrixWorld);
     if (key === "gear")
       return new V(-0.806, 0, 0).applyMatrix4(gear.matrixWorld);
     if (key === "port") return marker.position.clone();
@@ -366,6 +468,11 @@ export function meteringAssembly(
   return {
     root,
     rigid,
+    membrane,
+    cone,
+    bump,
+    rocker,
+    coil,
     weight,
     slider,
     arm,
@@ -381,6 +488,7 @@ export function meteringAssembly(
     dispose() {
       for (const t of rigid) t.mesh.material.dispose();
       flow.dispose();
+      pressure.dispose();
       for (const m of highlights) {
         m.geometry.dispose();
         m.material.dispose();

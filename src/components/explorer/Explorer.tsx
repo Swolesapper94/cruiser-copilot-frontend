@@ -202,7 +202,7 @@ export function Explorer(props: {
   initial?: Part | null;
   openAssembly?: boolean;
   initialOntology?: boolean;
-  initialDrive?: boolean | "metering" | "governor";
+  initialDrive?: boolean | "metering" | "governor" | "boost";
   initialWorkspace?: boolean;
   initialMeter?: boolean;
   initialMotion?: string;

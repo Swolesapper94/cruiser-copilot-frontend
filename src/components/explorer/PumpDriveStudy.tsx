@@ -37,6 +37,9 @@ import {
 } from "./DeliveryPanel";
 import {
   meterStart,
+  boostView,
+  boostStart,
+  boostTargets,
   governorView,
   governorStart,
   governorTargets,
@@ -47,6 +50,8 @@ import {
   type MeterState,
 } from "./metering";
 import { GovernorWindow, governorViews } from "./GovernorPanel";
+import { inputExamples } from "./compensator";
+import { boostViews } from "./BoostPanel";
 import { examples, balance, type GovernorInput } from "./governor";
 import { driveReading, lobes } from "./pumpDrive";
 import {
@@ -85,6 +90,7 @@ const trace = Array.from(
 ).join(" ");
 
 type Props = {
+  branch?: string;
   engineRef: RefObject<ReturnType<typeof scene> | null>;
   modelState: string;
   route: Route;
@@ -95,6 +101,7 @@ type Props = {
   close: () => void;
 };
 export function PumpDriveStudy({
+  branch,
   engineRef,
   modelState,
   route,
@@ -116,11 +123,12 @@ export function PumpDriveStudy({
   const reduced = useReducedMotion();
   const [playing, play] = useState(!reduced && !resumePaused);
   const priorMeter = useRef<MeterState | undefined>(undefined);
+  const boosting = boostView(meter?.view);
   const regulating = governorView(meter?.view);
   const tray = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (tray.current) tray.current.scrollTop = 0;
-  }, [regulating, metering]);
+  }, [boosting, regulating, metering]);
   const transition = useRef(0);
   useEffect(() => () => cancelAnimationFrame(transition.current), []);
   function adjust(input: GovernorInput, example = false) {
@@ -132,13 +140,20 @@ export function PumpDriveStudy({
       set((p) => ({ ...p, gap: 0 }));
     }
     function move(t: number) {
-      const governor = {
+      const governor: GovernorInput = {
+        ...input,
+        ...(input.boost !== undefined && t < 1
+          ? {
+              boost: (start.boost ?? 1) * (1 - t) + input.boost * t,
+              loss: (start.loss ?? 0) * (1 - t) + (input.loss ?? 0) * t,
+            }
+          : {}),
         throttle: start.throttle * (1 - t) + input.throttle * t,
         speed: start.speed * (1 - t) + input.speed * t,
       };
       set((p) =>
         p.meter && governorView(p.meter.view)
-          ? { ...p, meter: { ...p.meter, governor } }
+          ? { ...p, meter: { ...p.meter, governor, sweep: undefined } }
           : p,
       );
     }
@@ -160,6 +175,16 @@ export function PumpDriveStudy({
       cancelAnimationFrame(transition.current);
     if (change.view === "governor" && !meter?.governor)
       change = { ...governorStart("pump.governor", meter), ...change };
+    if (
+      change.view === "governor" &&
+      !change.focus &&
+      meter &&
+      meter.focus in boostTargets
+    )
+      change.focus = "link";
+    if (change.view === "diaphragm" && !change.focus)
+      change.focus = "diaphragm";
+    if (change.view && !boostView(change.view)) change.sweep = undefined;
     if (change.view === "weights" && !change.focus) change.focus = "weights";
     if (
       change.view &&
@@ -173,7 +198,7 @@ export function PumpDriveStudy({
       change.governor = undefined;
     if (regulating && change.fault !== undefined && !change.view)
       change = { ...change, view: "port", focus: "ring" };
-    if (change.fault !== undefined) play(false);
+    if (change.fault !== undefined && !boostView(change.view)) play(false);
     set((p) =>
       p.meter
         ? {
@@ -247,6 +272,7 @@ export function PumpDriveStudy({
     viewer.current?.reset(value);
   }
   function split() {
+    if (boosting && !gap) play(false);
     if (meter?.view === "port" || meter?.view === "outlets")
       patch({ view: "section" });
     set((p) => ({ ...p, gap: p.gap ? 0 : 1 }));
@@ -262,19 +288,49 @@ export function PumpDriveStudy({
   }
   const panel = { turn, gap, patch, seek, compare };
   useGarageCommands("graph", (cmd) => {
+    if (
+      branch &&
+      (cmd === "show boost compensator" || cmd === "show diaphragm")
+    ) {
+      const next = boostStart("pump.boost", meter ?? priorMeter.current);
+      if (cmd === "show diaphragm") {
+        next.view = "diaphragm";
+        next.focus = "diaphragm";
+      }
+      cancelAnimationFrame(transition.current);
+      set((p) => ({ ...p, side: false, gap: 0, meter: next }));
+      return true;
+    }
     if (cmd === "show governor" || cmd === "show flyweights") {
       const next = governorStart("pump.governor", meter ?? priorMeter.current);
       if (cmd === "show flyweights") {
         next.view = "weights";
         next.focus = "weights";
       }
+      cancelAnimationFrame(transition.current);
       set((p) => ({ ...p, side: false, gap: 0, meter: next }));
       return true;
     }
     if (regulating && meter?.governor) {
+      const preset =
+        boosting && inputExamples.find((e) => e.name.toLowerCase() === cmd);
+      if (preset) {
+        adjust(
+          { ...meter.governor, boost: preset.boost, loss: preset.loss },
+          true,
+        );
+        return true;
+      }
       const example = examples.find((e) => e.name.toLowerCase() === cmd);
       if (example) {
-        adjust(example, true);
+        adjust(
+          {
+            ...meter.governor,
+            throttle: example.throttle,
+            speed: example.speed,
+          },
+          true,
+        );
         return true;
       }
       if (cmd === "show fuel delivery") {
@@ -444,8 +500,31 @@ export function PumpDriveStudy({
             : 1;
           const next =
             p.turn + (elapsed * p.rate * speed) / (p.meter ? 30000 : 18000);
+          // Sweep intake pressure once, independently of shaft phase.
+          // Any manual input takes over the pressure control.
+          let meter = p.meter;
+          if (
+            meter?.governor &&
+            meter.sweep !== undefined &&
+            boostView(meter.view) &&
+            !p.gap
+          ) {
+            const progress = Math.min(
+              1,
+              meter.sweep + (elapsed * p.rate) / 4400,
+            );
+            meter = {
+              ...meter,
+              sweep: progress === 1 ? undefined : progress,
+              governor: {
+                ...meter.governor,
+                boost: (1 - Math.cos(Math.PI * progress)) / 2,
+              },
+            };
+          }
           return {
             ...p,
+            meter,
             turn: next % 1,
             revolutions: (p.revolutions ?? 0) + Math.floor(next),
           };
@@ -470,6 +549,7 @@ export function PumpDriveStudy({
       data-metering={meter?.view}
       data-phase={meter && deliveryAt(turn, meter).stage}
       data-fault={meter?.fault}
+      data-boost={boosting || undefined}
       data-governor={regulating || undefined}
       data-gloves={garage?.gloves || undefined}
       data-mode={context}
@@ -480,11 +560,17 @@ export function PumpDriveStudy({
           <ArrowLeft />
         </button>
         <div>
-          <small>1HD-T · Injection pump</small>
+          <small>
+            1HD-T · {regulating ? "Training model" : "Injection pump"}
+          </small>
           <h2>
             {meter ? (
               regulating ? (
-                "Governor"
+                boosting ? (
+                  "Boost control"
+                ) : (
+                  "Governor"
+                )
               ) : (
                 "Fuel delivery"
               )
@@ -508,7 +594,12 @@ export function PumpDriveStudy({
             aria-label="Visible components"
           >
             {meter
-              ? (regulating ? governorViews : views).map(([view, name]) => (
+              ? (boosting
+                  ? boostViews
+                  : regulating
+                    ? governorViews
+                    : views
+                ).map(([view, name]) => (
                   <button
                     key={view}
                     aria-pressed={view === meter.view}
@@ -717,6 +808,7 @@ export function PumpDriveStudy({
           </div>
           {meter ? (
             <DeliveryInfo
+              branch={branch}
               meter={meter}
               {...panel}
               open={(key) => graph(state, key)}

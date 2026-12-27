@@ -41,7 +41,7 @@ import {
   useGarageCommands,
 } from "../repair/GarageControls";
 import { namedPart } from "../repair/voice";
-import { hasGovernor, hasMetering } from "./metering";
+import { hasBoost, hasGovernor, hasMetering } from "./metering";
 import { driveRoute, type PumpTarget } from "./driveLink";
 import { Ontology, Orbit } from "./Ontology";
 import { lesson } from "./training";
@@ -495,7 +495,7 @@ export function VehicleMap({
   initial?: Part | null;
   openAssembly?: boolean;
   initialOntology?: boolean;
-  initialDrive?: boolean | "metering" | "governor";
+  initialDrive?: boolean | "metering" | "governor" | "boost";
   initialWorkspace?: boolean;
   initialMeter?: boolean;
   initialMotion?: string;
@@ -624,15 +624,17 @@ export function VehicleMap({
   const [large, enlarge] = useState(!!initialWorkspace);
   const [tray, setTray] = useState<"parts" | "tools" | null>(null);
   const [graphOpen, openGraph] = useState<
-    boolean | "drive" | "metering" | "governor"
+    boolean | "drive" | "metering" | "governor" | "boost"
   >(
-    initialDrive === "governor"
-      ? "governor"
-      : initialDrive === "metering"
-        ? "metering"
-        : initialDrive
-          ? "drive"
-          : false,
+    initialDrive === "boost"
+      ? "boost"
+      : initialDrive === "governor"
+        ? "governor"
+        : initialDrive === "metering"
+          ? "metering"
+          : initialDrive
+            ? "drive"
+            : false,
   );
   function exitWorkspace() {
     setTray(null);
@@ -941,6 +943,11 @@ export function VehicleMap({
   const canStudyDrive = !!(pumpView && !engineMismatch && driveRoute(example));
   const canMeter = canStudyDrive && hasMetering(example);
   const canGovern = canMeter && hasGovernor(example);
+  const canBoost = canGovern && hasBoost(example);
+  function openBoost() {
+    setTray(null);
+    openGraph("boost");
+  }
   function openGovernor() {
     setTray(null);
     openGraph("governor");
@@ -959,17 +966,19 @@ export function VehicleMap({
     chooseSubset(undefined);
   }
   const view =
-    graphOpen === "governor" && canGovern
-      ? "governor"
-      : graphOpen === "metering" && canMeter
-        ? "metering"
-        : graphOpen === "drive" && canStudyDrive
-          ? "drive"
-          : cut
-            ? "cutaway"
-            : solo && detail === 0
-              ? "assembled"
-              : null;
+    graphOpen === "boost" && canBoost
+      ? "boost"
+      : graphOpen === "governor" && canGovern
+        ? "governor"
+        : graphOpen === "metering" && canMeter
+          ? "metering"
+          : graphOpen === "drive" && canStudyDrive
+            ? "drive"
+            : cut
+              ? "cutaway"
+              : solo && detail === 0
+                ? "assembled"
+                : null;
   useEffect(() => {
     if (children || session || local) return;
     const url = new URL(window.location.href);
@@ -1020,6 +1029,10 @@ export function VehicleMap({
   const target = selected ? selected + (active ? "." + active : "") : "";
   const focusKey = picked ? describePanel(picked, profile).target : target;
   useGarageCommands("model", (cmd) => {
+    if (canBoost && cmd === "show boost compensator") {
+      openBoost();
+      return true;
+    }
     if (canGovern && cmd === "show governor") {
       openGovernor();
       return true;
@@ -1298,11 +1311,13 @@ export function VehicleMap({
         <Orbit
           root={focusKey}
           initialDrive={
-            graphOpen === "governor" && canGovern
-              ? "governor"
-              : graphOpen === "metering" && canMeter
-                ? "metering"
-                : graphOpen === "drive" && canStudyDrive
+            graphOpen === "boost" && canBoost
+              ? "boost"
+              : graphOpen === "governor" && canGovern
+                ? "governor"
+                : graphOpen === "metering" && canMeter
+                  ? "metering"
+                  : graphOpen === "drive" && canStudyDrive
           }
           explodeDrive={explodeDrive}
           engineRef={engine}
@@ -1891,6 +1906,13 @@ export function VehicleMap({
               {canGovern && (
                 <button className={styles.studyDrive} onClick={openGovernor}>
                   <OrbitIcon size={19} /> Governor &amp; flyweights{" "}
+                  <ChevronRight size={17} />
+                </button>
+              )}
+              {canBoost && (
+                <button className={styles.studyDrive} onClick={openBoost}>
+                  <Gauge size={19} />
+                  Boost compensator
                   <ChevronRight size={17} />
                 </button>
               )}

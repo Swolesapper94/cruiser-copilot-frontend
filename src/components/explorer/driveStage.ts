@@ -1,6 +1,6 @@
 import * as T from "three";
 import { meteringAssembly } from "./meteringStage";
-import { governorView, type MeterPart } from "./metering";
+import { boostView, governorView, type MeterPart } from "./metering";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { makePump } from "./pumpModel";
 import type { contactShading } from "./occlusion";
@@ -184,32 +184,42 @@ export function driveStage(
     const close = pose.meter?.view === "port";
     const governor = governorView(pose.meter?.view);
     const weights = pose.meter?.view === "weights";
-    const width = governor
-      ? (weights ? 1.69 : 2.93) + pose.gap * 0.59
-      : close
-        ? 0.73
-        : pose.meter
-          ? face
-            ? 2.1
-            : 2.63 + pose.gap * 2.12
-          : context
-            ? 5.4 + pose.gap * 11
-            : pose.context === "pair"
-              ? 2.25 + 0.92 * pose.gap
-              : 2.67 + 1.95 * pose.gap;
-    const height = governor
-      ? weights
-        ? 1.35
-        : 2.73 + pose.gap * 0.72
-      : close
-        ? 0.6
-        : pose.meter
-          ? 2.02
-          : context
-            ? 4.48 + pose.gap * 2.6
-            : pose.context === "pair"
-              ? 1.46
-              : 1.78;
+    const boost = boostView(pose.meter?.view),
+      zoom = pose.meter?.view === "diaphragm";
+    const width = boost
+      ? zoom
+        ? 1.8 + pose.gap
+        : 3.02 + pose.gap * 0.65
+      : governor
+        ? (weights ? 1.69 : 2.93) + pose.gap * 0.59
+        : close
+          ? 0.73
+          : pose.meter
+            ? face
+              ? 2.1
+              : 2.63 + pose.gap * 2.12
+            : context
+              ? 5.4 + pose.gap * 11
+              : pose.context === "pair"
+                ? 2.25 + 0.92 * pose.gap
+                : 2.67 + 1.95 * pose.gap;
+    const height = boost
+      ? zoom
+        ? 1.81 + pose.gap * 0.65
+        : 3.37 + pose.gap * 0.94
+      : governor
+        ? weights
+          ? 1.35
+          : 2.73 + pose.gap * 0.72
+        : close
+          ? 0.6
+          : pose.meter
+            ? 2.02
+            : context
+              ? 4.48 + pose.gap * 2.6
+              : pose.context === "pair"
+                ? 1.46
+                : 1.78;
     const aspect = w / h;
     const size = Math.max(height, width / aspect);
     camera.top = size / 2;
@@ -265,6 +275,10 @@ export function driveStage(
       !pose.meter && pose.context === "pump" ? 0.5 + 0.91 * pose.gap : 0,
       0,
     );
+    if (pose.meter?.view === "boost")
+      target.set(0.08 - 0.1 * pose.gap, 0.938 + 0.15 * pose.gap, 0);
+    if (pose.meter?.view === "diaphragm")
+      target.set(0.012 - 0.24 * pose.gap, 1.665 + 0.31 * pose.gap, 0);
     if (pose.meter?.view === "governor")
       target.set(0.08 - 0.25 * pose.gap, 0.59, 0);
     if (pose.meter?.view === "weights")
@@ -277,7 +291,11 @@ export function driveStage(
     camera.zoom = 1;
     if (pose?.meter) {
       const face = pose.meter.view === "outlets" && !pose.gap;
-      if (governorView(pose.meter.view))
+      if (boostView(pose.meter.view))
+        camera.position
+          .set(side ? 0 : 1.45, side ? 0 : 1.35, 7.2)
+          .add(control.target);
+      else if (governorView(pose.meter.view))
         camera.position
           .set(
             side ? 0 : pose.meter.view === "weights" ? 3.45 : 1.64,
@@ -344,6 +362,12 @@ export function driveStage(
     );
     // A transparent section must also be open to picking.
     const hit = hits.find(({ object, point }) => {
+      if (
+        boostView(pose?.meter?.view) &&
+        (!pose?.gap || object.userData.drive === "boostCup") &&
+        object.userData.meterPart === "cap"
+      )
+        return point.z <= -0.031 || point.y >= 2.25;
       if (
         pose?.meter?.view !== "section" ||
         pose.gap ||

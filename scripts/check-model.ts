@@ -10,6 +10,11 @@ import {
   mountCandidate,
 } from "../src/components/explorer/catalogue";
 import {
+  springY,
+  springZ,
+  shaftX,
+  springEnd,
+  speedStretch,
   examples,
   balance,
   hingeX,
@@ -20,8 +25,21 @@ import {
   sleeveRight,
   sleeveLeft,
 } from "../src/components/explorer/governor";
+import {
+  compensatorAt,
+  boostPose,
+  bx,
+  shoeX,
+  pinY,
+  noseX,
+  pinLength,
+  inputExamples,
+} from "../src/components/explorer/compensator";
 import { meteringAssembly } from "../src/components/explorer/meteringStage";
 import {
+  boostBranch,
+  boostStart,
+  hasBoost,
   hasMetering,
   governorStart,
   hasGovernor,
@@ -487,13 +505,19 @@ for (let i = 0; i <= 24; i++) {
       assert(Math.abs(toe.x + 0.025 - sleeveLeft - slider.position.x) < 1e-8);
     }
     for (const [x, support] of [
-      [-0.729, pedal],
-      [0.205, arm],
+      [shaftX, pedal],
+      [springEnd, arm],
     ] as const) {
-      const end = new Vector3(x, 1.035, 0.265);
+      const end = new Vector3(x, springY, springZ);
+      assert.equal(spring.scale.x, 1);
+      if (value.demand > 0 && value.demand < 1)
+        assert(Math.abs(value.residual) < 1e-7);
+      const dx =
+        support === arm ? spring.morphTargetInfluences![0] * speedStretch : 0;
       assert(
         end
           .clone()
+          .add(new Vector3(dx, 0, 0))
           .applyMatrix4(spring.matrixWorld)
           .distanceTo(end.applyMatrix4(support.matrixWorld)) < 1e-8,
       );
@@ -534,6 +558,94 @@ assert(
 );
 console.log(
   "Verified 625 governor poses across speed and throttle, four weight pivots, heel contact, link, collar and spring seats.",
+);
+
+// The pressure reference relieves a stop. It cannot force the governor to
+// deliver more than requested. Check the actual meshes, including the web.
+assert(hasBoost({ engine: "0" }));
+assert(!hasBoost({ engine: "1" }));
+assert(!hasBoost({ engine: "2" }));
+assert.equal(boostBranch({ market: "0" }), "Europe");
+assert.notEqual(
+  boostBranch({ market: "1", bacs: "1" }),
+  boostBranch({ market: "1", bacs: "0" }),
+);
+assert.equal(boostBranch({}), "Market or BACS unconfirmed");
+assert.equal(boostStart("check:pumpBoostSpring").focus, "returnCoil");
+const boostStudy = boostStart("pump.boost");
+const boostInput = boostStudy.governor!;
+const pressureSteps = inputExamples.map((e) =>
+  deliveryAt(compareTurn, { ...boostStudy, governor: { ...boostInput, ...e } }),
+);
+assert.deepEqual(
+  pressureSteps.map((r) => r.stage),
+  ["spill", "deliver", "spill"],
+);
+assert.deepEqual(pressureSteps[0], pressureSteps[2]);
+const { membrane, bump, cone, coil, rocker, spring } = meterModel;
+const flex = spring.geometry.morphAttributes.position![0];
+assert.equal(flex.getX(0), flex.getX(2));
+assert(Math.abs(flex.getX(flex.count - 1) - speedStretch) < 1e-6);
+const skin = membrane.geometry.getAttribute("position");
+const rest = compensatorAt(0);
+let lastDelivery = 0;
+for (let i = 0; i <= 100; i++) {
+  const boost = i / 100;
+  const governor = { ...boostInput, boost };
+  const meter = { ...boostStudy, governor };
+  const b = boostPose(governor),
+    g = balance(governor);
+  const r = deliveryAt(compareTurn, meter);
+  assert(r.end >= lastDelivery);
+  lastDelivery = r.end;
+  if (i <= 10) assert.equal(b.travel, 0);
+  if (i >= 90) assert.equal(b.travel, 1);
+  assert.equal(g.demand, b.limit);
+  assert.equal(balance({ ...governor, throttle: 0 }).demand, 0);
+  assert.equal(balance({ ...governor, speed: 1 }).demand, 0);
+  meterModel.set({ ...pose, turn: compareTurn, meter });
+  assert(Math.abs(cone.position.y + b.down) < 1e-8);
+  assert(
+    Math.abs(bump.position.x + rest.pin + pinLength + b.radius - bx) < 1e-8,
+  );
+  const top = new Vector3(noseX, pinY, 0).applyMatrix4(rocker.matrixWorld);
+  assert(Math.abs(top.x + 0.032 - b.pin) < 1e-8);
+  const stop = g.end.clone().applyMatrix4(rocker.matrixWorld.clone().invert());
+  assert(Math.abs(stop.x - shoeX - 0.036) < 1e-8);
+  assert.equal(meterModel.ring.position.x, r.ringShift);
+  assert.equal(coil.morphTargetInfluences![0], b.travel);
+  assert(coil.geometry.morphAttributes.position![0].getY(0) === 0);
+  const rim = new Vector3(),
+    center = new Vector3();
+  for (let j = 0; j < skin.count; j += 97) {
+    const radius = Math.hypot(skin.getX(j) - bx, skin.getZ(j));
+    if (radius > 0.44)
+      assert.equal(membrane.getVertexPosition(j, rim).y, skin.getY(j));
+    if (radius < 0.202)
+      assert(
+        Math.abs(
+          membrane.getVertexPosition(j, center).y - skin.getY(j) + b.down,
+        ) < 1e-6,
+      );
+  }
+  assert(center.y > 0 && rim.y > 0);
+}
+meterModel.set({
+  ...pose,
+  meter: { ...boostStudy, view: "diaphragm" },
+  gap: 1,
+});
+assert(!meterModel.marker.visible && !meterModel.ring.visible);
+assert(
+  meterModel.rigid.every(({ mesh }) => !mesh.visible || mesh.name === "boost"),
+);
+assert(
+  pump.tracks
+    .filter((t) => t.mesh.morphTargetInfluences)
+    .every((t) => t.mesh.morphTargetInfluences![0] === 0),
+);
+console.log(
+  "Checked 101 boost positions, pressure loss, governor stops, rod, pin, spring and clamped diaphragm.",
 );
 
 meterModel.dispose();

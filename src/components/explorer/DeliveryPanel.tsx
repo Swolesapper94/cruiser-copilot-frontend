@@ -5,11 +5,14 @@ import {
   TriangleAlert,
   Box,
 } from "lucide-react";
+import { boostTags, boostText, BoostInfo } from "./BoostPanel";
 import { governorTags, governorText, GovernorInfo } from "./GovernorPanel";
 import { firing } from "./engineCycle";
 import { lobes } from "./pumpDrive";
 import {
   governorView,
+  boostView,
+  boostStart,
   requestAt,
   governorStart,
   deliveryAt,
@@ -31,6 +34,7 @@ export const views = [
 ] as const;
 const tags = {
   ...governorTags,
+  ...boostTags,
   ring: ["Spill ring", 21, 13],
   plunger: ["Plunger", 27, 87],
   head: ["Head", 78, 13],
@@ -39,6 +43,7 @@ const tags = {
 } as const;
 const text = {
   ...governorText,
+  ...boostText,
   ring: "The governor positions this collar. Moving it toward the head keeps the spill port covered longer. The ring stays put during each stroke at a steady request.",
   plunger:
     "The plunger rotates and strokes inside the head. Its cross port moves past the edge of the ring, ending delivery before the plunger reaches the top of its lift.",
@@ -53,7 +58,8 @@ type DetailProps = {
 export function MeterTags({ meter, patch }: DetailProps) {
   const labels = {
     ...tags,
-    ...(meter.view === "governor"
+    ...(meter.view === "boost" ? { rocker: ["Lever", 82, 43] as const } : {}),
+    ...(meter.view === "governor" || meter.view === "boost"
       ? {
           ring: ["Spill ring", 81, 89] as const,
           weights: ["Flyweights", 17, 89] as const,
@@ -61,15 +67,19 @@ export function MeterTags({ meter, patch }: DetailProps) {
       : {}),
   };
   const names: (MeterPart | "port")[] =
-    meter.view === "governor"
-      ? ["throttle", "spring", "weights", "ring"]
-      : meter.view === "weights"
-        ? ["weights", "sleeve"]
-        : meter.view === "port"
-          ? ["ring", "plunger", "port"]
-          : meter.view === "outlets"
-            ? ["valve"]
-            : ["ring", "plunger", "head"];
+    meter.view === "boost"
+      ? ["diaphragm", "cap", "rocker", "ring"]
+      : meter.view === "diaphragm"
+        ? ["diaphragm", "returnCoil", "pin", "rocker"]
+        : meter.view === "governor"
+          ? ["throttle", "spring", "weights", "ring"]
+          : meter.view === "weights"
+            ? ["weights", "sleeve"]
+            : meter.view === "port"
+              ? ["ring", "plunger", "port"]
+              : meter.view === "outlets"
+                ? ["valve"]
+                : ["ring", "plunger", "head"];
   return (
     <>
       <svg width="100%" height="100%" aria-hidden>
@@ -209,13 +219,16 @@ export function DeliveryInfo({
   open,
   explode,
   drive,
+  branch,
 }: LiveProps & {
+  branch?: string;
   open: (key: string) => void;
   explode: (key: PumpTarget) => void;
   drive: () => void;
 }) {
   const r = deliveryAt(turn, meter);
   const target = meterTargets[meter.focus];
+  const boosting = boostView(meter.view);
   const regulating = governorView(meter.view);
   return (
     <div className={s.info + " " + m.info}>
@@ -229,6 +242,14 @@ export function DeliveryInfo({
           Open exploded pump
         </button>
       </div>
+      {branch && !boosting && (
+        <button onClick={() => patch(boostStart("pump.boost", meter))}>
+          {meter.governor?.boost !== undefined
+            ? "Back to boost control"
+            : "See boost compensator"}
+          <ChevronRight />
+        </button>
+      )}
       {!regulating && (
         <>
           <button onClick={() => patch(governorStart("pump.governor", meter))}>
@@ -277,7 +298,11 @@ export function DeliveryInfo({
         <>
           <h3>{tags[meter.focus][0]}</h3>
           <p>{text[meter.focus]}</p>
-          <GovernorInfo meter={meter} open={open} patch={patch} />
+          {boosting ? (
+            <BoostInfo meter={meter} open={open} patch={patch} />
+          ) : (
+            <GovernorInfo meter={meter} open={open} patch={patch} />
+          )}
         </>
       )}
       <button onClick={drive}>
@@ -304,14 +329,27 @@ export function DeliveryInfo({
           )}
         </>
       )}
-      {regulating ? (
+      {boosting ? (
         <div className={s.source}>
-          RM172E · FU-3, FU-47, FU-56–59, FU-61
+          1HD-T · {branch}
+          <br />
+          Toyota RM172E · FU-3, 30, 38–39, 65–67, 84–86
+          <br />
+          Relative pressure and travel only. The pump tag, market and altitude
+          compensation (BACS) determine which bench data apply. The BACS sweep
+          instructions and pressure table disagree. Use the matched pump test
+          sheet for calibration.
+        </div>
+      ) : regulating ? (
+        <div className={s.source}>
+          RM172E · FU-3, FU-31, FU-47, FU-56–59, FU-61
           <br />
           Illustrative response within the governing range. Speed, gear ratio,
-          spring travel and delivery are uncalibrated. Boost and cold-start
-          effects are held constant. The governor opens as one assembly in the
-          exploded pump.
+          spring travel and delivery are uncalibrated. Cold start is excluded.{" "}
+          {meter.governor?.boost === undefined
+            ? "The boost limiter is held fully released."
+            : "The selected boost limit is retained."}{" "}
+          The governor opens as one assembly in the exploded pump.
         </div>
       ) : (
         <div className={s.source}>

@@ -13,7 +13,18 @@ import { connections } from "./graph";
 import { linkedEquipment, type Profile } from "./fuelBook";
 import fuel from "./fuel.json";
 
+export const boostTargets = {
+  diaphragm: "pump.boost",
+  rod: "pump.boost",
+  pin: "pump.boost",
+  rocker: "pump.boost",
+  cap: "pump.boost",
+  returnCoil: "pump.boost",
+  guide: "pump.boost",
+  followerSpring: "pump.boost",
+} as const;
 export const governorTargets = {
+  ...boostTargets,
   weights: "pump.governor",
   sleeve: "pump.governor",
   link: "pump.governor",
@@ -32,8 +43,17 @@ export const meterTargets = {
 } as const;
 export type MeterPart = keyof typeof meterTargets;
 export type MeterState = {
+  sweep?: number;
   focus: MeterPart;
-  view: "section" | "port" | "outlets" | "solid" | "governor" | "weights";
+  view:
+    | "section"
+    | "port"
+    | "outlets"
+    | "solid"
+    | "governor"
+    | "weights"
+    | "boost"
+    | "diaphragm";
   governor?: GovernorInput;
   fault: boolean;
   demand: number;
@@ -72,8 +92,70 @@ export function hasMetering(profile: Profile) {
     )
   );
 }
+export const boostView = (view?: MeterState["view"]) =>
+  view === "boost" || view === "diaphragm";
+export const boostFocus: Partial<Record<string, MeterPart>> = {
+  pump: "diaphragm",
+  "pump.boost": "diaphragm",
+  "pump.governor": "link",
+  "pump.plunger": "ring",
+  "turbo.intake": "cap",
+  "turbo.compressor": "cap",
+  "fault:charge-loss": "cap",
+  "check:boostPressure": "cap",
+  "fault:membrane-leak": "diaphragm",
+  "check:pumpSeal": "diaphragm",
+  "fault:boost-binding": "pin",
+  "check:pumpBoostCurve": "rod",
+  "fault:boost-preload": "returnCoil",
+  "check:pumpBoostSpring": "returnCoil",
+};
+export function hasBoost(p: Profile) {
+  return (
+    fuel.engine === "1HD-T" &&
+    hasGovernor(p) &&
+    ["turbo.intake", "turbo.compressor", "pump.boost"].every((k) =>
+      linkedEquipment(p, k),
+    ) &&
+    connections("pump", "boost").some(
+      (e) =>
+        e.target === "turbo.intake" && e.relation === "Receives pressure from",
+    ) &&
+    connections("pump", "boost").some(
+      (e) => e.target === "pump.governor" && e.relation === "Acts through",
+    ) &&
+    connections("turbo", "compressor").some(
+      (e) => e.target === "turbo.intake" && e.relation === "Feeds",
+    )
+  );
+}
+export function boostStart(id: string, saved?: MeterState): MeterState {
+  const focus =
+    saved &&
+    boostView(saved.view) &&
+    (id === "pump" || meterTargets[saved.focus] === id)
+      ? saved.focus
+      : (boostFocus[id] ?? "diaphragm");
+  return {
+    focus,
+    view:
+      saved?.view === "diaphragm" && focus in boostTargets
+        ? "diaphragm"
+        : "boost",
+    fault: false,
+    demand: saved?.demand ?? 1,
+    sweep: saved?.governor?.boost === undefined ? 0 : undefined,
+    governor: { throttle: 0.89, speed: 0.38, boost: 0, ...saved?.governor },
+  };
+}
+export function boostBranch(p: Profile) {
+  if (p.market === "0") return "Europe";
+  if (p.market === "1" && p.bacs === "0") return "Other markets · with BACS";
+  if (p.market === "1" && p.bacs === "1") return "Other markets · without BACS";
+  return "Market or BACS unconfirmed";
+}
 export const governorView = (view?: MeterState["view"]) =>
-  view === "governor" || view === "weights";
+  view === "governor" || view === "weights" || boostView(view);
 export const governorFocus: Record<string, MeterPart> = {
   pump: "weights",
   "pump.governor": "weights",
@@ -105,6 +187,7 @@ export function governorStart(id: string, saved?: MeterState): MeterState {
   const focus =
     saved &&
     (id === "pump" || meterTargets[saved.focus] === id) &&
+    !(saved.focus in boostTargets) &&
     (saved.focus in governorTargets ||
       saved.focus === "ring" ||
       saved.focus === "plunger")
@@ -148,6 +231,9 @@ const closed = 0.1;
 export const spillPort = ringEdge - low - stroke * long - portRadius;
 const startAt = (fraction: number) =>
   Math.acos(1 - 2 * fraction) / (Math.PI * 2);
+// Same port timing for the unconstrained request and the actual stop.
+export const spillPhaseAt = (demand: number) =>
+  startAt(short + (long - short) * demand);
 export const compareAt = 0.25;
 export const requestAt = (s: MeterState) =>
   s.governor ? balance(s.governor).demand : s.demand;

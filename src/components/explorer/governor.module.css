@@ -113,3 +113,31 @@
     font-size: 12px;
   }
 }
+.limit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  color: #a7dbcb;
+  font-size: 12px;
+  margin: 1px 0 7px;
+}
+.limit span {
+  color: #abdfff;
+}
+.limit[data-loss="true"] span {
+  color: #ffc37c;
+}
+.panel label:has(input[aria-label="Intake boost"]) input {
+  accent-color: #78caff;
+}
+.withheld {
+  position: absolute;
+  height: 100%;
+  background: repeating-linear-gradient(
+    125deg,
+    transparent 0 4px,
+    #ffbe69b0 4px 6px
+  );
+  border-right: 1px dashed #ffbe69;
+}

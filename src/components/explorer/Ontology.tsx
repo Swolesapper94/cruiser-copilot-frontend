@@ -57,6 +57,10 @@ import {
 } from "../repair/GarageControls";
 import { spokenIndex } from "../repair/voice";
 import {
+  boostStart,
+  boostFocus,
+  hasBoost,
+  boostBranch,
   governorStart,
   hasGovernor,
   governorFocus,
@@ -78,7 +82,7 @@ type Props = {
   renderMark?: (target: string) => ReactNode;
   study?: () => void;
   initialOpen?: boolean;
-  initialDrive?: boolean | "metering" | "governor";
+  initialDrive?: boolean | "metering" | "governor" | "boost";
   explodeDrive?: (key: PumpTarget) => void;
   onTiming?: (chapter: number) => void;
   compact?: boolean;
@@ -281,6 +285,8 @@ export function Orbit({
   const activeDrive = studying && drive;
   const canMeter = !!drive && hasMetering(profile);
   const canGovern = !!drive && hasGovernor(profile);
+  const canBoost = !!drive && hasBoost(profile);
+  const boostLink = canBoost && Object.hasOwn(boostFocus, id);
   const governorLink = canGovern && Object.hasOwn(governorFocus, id);
   const meteringLink = canMeter && meteringNodes.includes(id);
   const related = drive && (id === "pump" || driveKey(id));
@@ -441,6 +447,10 @@ export function Orbit({
   useGarageCommands(
     "graph",
     (cmd) => {
+      if (boostLink && cmd === "show boost compensator") {
+        showDrive("boost");
+        return true;
+      }
       if (governorLink && cmd === "show governor") {
         showDrive("governor");
         return true;
@@ -522,6 +532,7 @@ export function Orbit({
     >
       {activeDrive ? (
         <PumpDriveStudy
+          branch={canBoost ? boostBranch(profile) : undefined}
           engineRef={engineRef}
           modelState={modelState}
           route={activeDrive}
@@ -533,11 +544,13 @@ export function Orbit({
             rate: 1,
             ...saved,
             meter:
-              studying === "governor" && canGovern
-                ? governorStart(id, saved?.meter)
-                : studying === "metering" && canMeter
-                  ? meterStart(id, saved?.meter)
-                  : undefined,
+              studying === "boost" && canBoost
+                ? boostStart(id, saved?.meter)
+                : studying === "governor" && canGovern
+                  ? governorStart(id, saved?.meter)
+                  : studying === "metering" && canMeter
+                    ? meterStart(id, saved?.meter)
+                    : undefined,
             selected: driveKey(id) ? id : (saved?.selected ?? "pump.cam"),
             ...(id === "pump.rollers" && (!saved || saved.context === "pair")
               ? { context: "rollers" as const }
@@ -602,6 +615,14 @@ export function Orbit({
               <b>{(edge.joint?.verb ?? edge.verb).toLowerCase()}</b>{" "}
               {label(edge.joint?.to ?? (edge.reverse ? from : id))}
             </span>
+          </button>
+        )}
+        {boostLink && (
+          <button className={s.driveLink} onClick={() => showDrive("boost")}>
+            <Gauge size={18} />
+            <span>Animate boost</span>
+            <span>Diaphragm → Spill ring</span>
+            <ChevronRight size={17} />
           </button>
         )}
         {governorLink && (
