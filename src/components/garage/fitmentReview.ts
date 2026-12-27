@@ -50,13 +50,26 @@ export function baseline(pack: Edition, t: TruckRecord, p: Profile = {}) {
   );
   const eligible =
     !mismatch && !filter && p.nozzle !== "2" && v.market === "JP";
+  // A selector identifies a revision. The owner's edition must independently
+  // include it in the right view, model, engine and period.
+  const selected = eligible ? injectorCandidates(factory)?.holder : undefined;
+  const candidates =
+    pack.views["2201-0002"]?.find((r) => r.code === "23600")?.candidates ?? [];
+  const matches = candidates.filter(
+    (r) =>
+      r.part_number === selected &&
+      r.application.includes("1HDT") &&
+      r.application.includes("HDJ81") &&
+      ["Boundary", "In period"].includes(period(r, v.production_month)),
+  );
+  const holder = matches.length === 1 ? selected : undefined;
   return {
     rows,
     mismatch,
     filter,
     eligible,
     factory,
-    holder: eligible ? injectorCandidates(factory)?.holder : undefined,
+    holder,
   };
 }
 // End and start months on a printed period can overlap. Only the separately

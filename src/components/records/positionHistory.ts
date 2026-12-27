@@ -30,6 +30,13 @@ export function atSite(
     .sort((a, b) => b.date.localeCompare(a.date));
   const superseded = new Set(history.flatMap((e) => e.supersedes));
   const active = history.filter((e) => !superseded.has(e.id));
+  const latest = active.filter((e) => e.date === active[0]?.date);
+  const progress =
+    scope === "inspection"
+      ? new Set(latest.map((e) => e.decision)).size > 1
+        ? "conflicting"
+        : (latest[0]?.decision ?? "open")
+      : undefined;
   const direct = active.filter((e) =>
     ["verified", "removed", "conflicting"].includes(e.decision),
   );
@@ -42,6 +49,7 @@ export function atSite(
   const last = conflict ? undefined : current[0];
   return {
     history,
+    progress,
     active,
     conflict,
     last,

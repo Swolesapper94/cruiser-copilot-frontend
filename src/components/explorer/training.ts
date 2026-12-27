@@ -34,6 +34,9 @@ const bindings: Record<string, string[]> = {
   "tank.subSender": ["auxLevel/22", "auxLevel/24"],
   "injectors.plug": ["second/71"],
 };
+export function specificationKeys(target: string): readonly string[] {
+  return bindings[target] ?? [];
+}
 const procedures: Record<string, string> = {
   "battery.posts": "restraint",
   "battery.case": "bankId",
@@ -62,7 +65,7 @@ export function lesson(target: string, profile: Profile, book?: FuelBook) {
     ...requirements(assembly),
     ...requirements(target),
   ]);
-  const ids = bindings[target] ?? [];
+  const ids = specificationKeys(target);
   const checkKey =
     ids[0]?.split("/")[0] ??
     procedures[target] ??

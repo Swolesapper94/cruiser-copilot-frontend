@@ -2144,7 +2144,12 @@ export function VehicleMap({
           importKit={local || garage.cloud ? undefined : importKit}
           kitOpen={!!activeKit?.fuel}
         />
-        <CatalogDesk garage={garage} profile={profile} follow={visitRecord} />
+        <CatalogDesk
+          garage={garage}
+          profile={profile}
+          book={trainingBook}
+          follow={visitRecord}
+        />
         {garage.cloud && !local && truck && (
           <ReferenceLibrary
             vehicle={truck.id}

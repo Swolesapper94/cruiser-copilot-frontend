@@ -35,9 +35,7 @@ export function LocationEvidence({
   const active = atSite(t, site, scope).active;
   const [pending, preview] = useState<{ record: typeof t; entry: Assertion }>();
   const draft = pending?.record === t ? pending.entry : undefined;
-  const status = inspection
-    ? (current.active[0]?.decision ?? "open")
-    : current.status;
+  const status = inspection ? current.progress : current.status;
   return (
     <section className={s.card}>
       <h4>

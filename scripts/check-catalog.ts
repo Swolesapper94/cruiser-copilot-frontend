@@ -1,3 +1,10 @@
+import { type FuelBook } from "../src/components/explorer/fuelBook";
+import { holderJob, station } from "../src/components/garage/holderJob";
+import {
+  type Edition,
+  type Call,
+} from "../src/components/garage/catalogReview";
+import { optionKeys } from "../src/components/explorer/fuelBook";
 import {
   pumpView,
   assemblyView,
@@ -19,6 +26,7 @@ import { injectorCandidates } from "../src/components/explorer/catalogue";
 import graph from "../src/components/explorer/vehicle.json";
 import {
   injectorSite,
+  catalogueLine,
   joints,
   nozzleSheet,
   mountSheet,
@@ -91,7 +99,12 @@ assert.equal(
 async function run() {
   await assert.rejects(readEdition(new ArrayBuffer(2), "demo"));
   const file = process.env.CATALOG_REVIEW;
-  if (!file) return;
+  if (!file) {
+    console.log(
+      "SKIP private atlas checks · set CATALOG_REVIEW and supply the matching private sources",
+    );
+    return;
+  }
   const read = (path: string) => JSON.parse(readFileSync(path, "utf8"));
   const bytes = Uint8Array.from(readFileSync(file)).buffer;
   const truck = recordSchema.parse(read(process.env.P!).record);
@@ -125,6 +138,71 @@ async function run() {
   assert.equal(summary.results.Existing, 97);
   assert.equal(summary.unresolved.length, 0);
   assert.equal(summary.results.Conflict, 0);
+  const january = one.filter((d) => !d.archived);
+  assert.equal(new Set(one.map((d) => d.id)).size, 278);
+  assert.equal(new Set(january.map((d) => d.group)).size, 154);
+  assert.equal(
+    one.filter((d) => d.status === "outside_build_month").length,
+    32,
+  );
+  assert.deepEqual(
+    one
+      .filter((d) => d.status === "group_absent_from_frame_catalog")
+      .map((d) => d.group),
+    ["8711"],
+  );
+  assert(
+    one.some((d) => d.id === "6151-0001") &&
+      book.checks["6151-0001"].includes("malformed"),
+  );
+  assert.equal(counts(january).ten_character_codes, 1684);
+  assert(
+    january
+      .flatMap((d) => d.rows)
+      .filter((r) => r.code.length === 10)
+      .every((r) => r.kind === "Printed number · applicability open"),
+  );
+  console.log(
+    "PASS 1A · distinct groups and views, exclusions, malformed overlay, raw identifiers and atlas links",
+  );
+  assert.equal(book.vehicle.catalog_family, "791140");
+  assert.equal(book.vehicle.production_month, "1992-01");
+  assert.equal(book.vehicle.model_code, "HDJ81V-RNPEX");
+  assert.equal(book.vehicle.market, "JP");
+  assert.equal(book.vehicle.engine, "1HD-T");
+  assert.equal(base.rows[0].raw, truck.model);
+  assert(!baseline({ ...book, views: {} }, truck).holder);
+  assert(!baseline(book, truck, { nozzle: "2" }).holder);
+  assert(!baseline(book, { ...truck, year: 1991 }).holder);
+  assert(!baseline(book, { ...truck, engine: "other" }).holder);
+  assert.equal(base.factory.autocode, undefined);
+  assert.equal(base.factory.acsd, undefined);
+  assert.deepEqual(
+    book.queue.map((q) => q.id),
+    [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6",
+      "A7",
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+    ],
+  );
+  assert.deepEqual(
+    new Set(book.queue.flatMap((q) => q.fields_to_review)),
+    new Set(optionKeys),
+  );
+  console.log(
+    "PASS 1B–D · owner binding, original profile, model, market, period, revision and 14 prompts covering all option keys",
+  );
   const nozzle = one.find((x) => x.id === nozzleSheet)!;
   const totals = {
     sites: 0,
@@ -356,7 +434,78 @@ async function run() {
     );
   }
   const facts = read(process.env.B + "/data/manuals/fuel-specs.json").fuel
-    .facts as { id: string; sources: string[] }[];
+    .facts as {
+    id: string;
+    sources: string[];
+    locators: { manual: string; printedPage: string; pdfPage: number }[];
+  }[];
+  const manual = read(process.env.B + "/data/manuals/fuel-specs.json")
+    .fuel as FuelBook;
+  const actual = holderJob(nozzle, truck, 2, false, base.holder, manual);
+  assert(actual.evidence.every((j) => j.located && j.locked));
+  for (const j of actual.evidence) {
+    const incomplete = {
+      ...manual,
+      facts: manual.facts.filter((f) => f.id !== j.key),
+    };
+    const affected = holderJob(
+      nozzle,
+      truck,
+      2,
+      false,
+      base.holder,
+      incomplete,
+    );
+    assert.deepEqual(
+      affected.evidence.filter((k) => !k.located).map((k) => k.key),
+      [j.key],
+    );
+    const fact = facts.find((f) => f.id === j.key)!;
+    const pages = j.key === "stack/60" ? [23, 24] : [26];
+    for (const page of pages)
+      assert(
+        fact.locators.some(
+          (l) =>
+            l.manual === "RM172E" &&
+            l.printedPage === "FU-" + page &&
+            l.pdfPage === page + 139,
+        ),
+      );
+  }
+  for (const k of ["clampBolt", "clampWasher"]) {
+    const row = nozzle.rows.find((r) => r.labelKey === k)!;
+    const example = catalogueLine(book, row);
+    assert(
+      example?.quantity_source &&
+        example.catalog_quantity === 6 &&
+        example.part_number.replaceAll("-", "") === row.code,
+    );
+  }
+  const shim = nozzle.rows.find((c) => c.code === "23631")!;
+  assert.equal(shim.candidates.length, 63);
+  const earlier = pad.candidates.find((r) =>
+    r.period.endsWith("01.1992"),
+  )!.part_number;
+  const split = pad.candidates.find(
+    (r) => r.period.startsWith("01.1992") && r.application.includes("右側"),
+  )!.part_number;
+  assert.notEqual(earlier, split);
+  assert.deepEqual(
+    new Set(mountReview(pad, "Right", month).numbers),
+    new Set([earlier, split]),
+  );
+  assert.equal(mountReview(pad, "Left", month).candidate, earlier);
+  assert.deepEqual(
+    ["1991-12", month, "1992-02", "1992-08", undefined].map(
+      (m) => mountReview(pad, "Right", m).candidate,
+    ),
+    [earlier, undefined, split, undefined, undefined],
+  );
+  assert(!mountReview(pad, "Right", "1992-02", true).candidate);
+  assert(!mountReview(pad, "Left", month, false, true).candidate);
+  console.log(
+    "PASS 2A–C · original plate, quantity sources, independent RM172E printed and PDF locators, actual mount overlap",
+  );
   for (const [, target, key] of joints) {
     assert(Object.hasOwn(graph.links, target));
     assert(facts.some((f) => f.id === key));
@@ -520,6 +669,233 @@ assert(!mountReview(mount, "Right", "1992-02", false, true).candidate);
 assert.equal(
   period({ ...mount.candidates[0], period: "bad" }, "1992-01"),
   "Unknown",
+);
+
+const checklist = (
+  id: string,
+  decision: "partial" | "open" | "recorded",
+  supersedes: string[] = [],
+): Assertion => ({
+  ...evidence(2),
+  id,
+  site: "A3",
+  field: "inspection",
+  scope: "inspection",
+  decision,
+  supersedes,
+});
+const progress = withAssertion(
+  withAssertion(demo, checklist("a", "partial")),
+  checklist("b", "recorded"),
+);
+assert.equal(atSite(progress, "A3", "inspection").progress, "conflicting");
+const corrected = withAssertion(
+  progress,
+  checklist("c", "recorded", ["a", "b"]),
+);
+assert.equal(atSite(corrected, "A3", "inspection").progress, "recorded");
+assert.equal(atSite(corrected, "A2", "inspection").progress, "open");
+assert.equal(atSite(corrected, holderSite(2)).status, "Unknown");
+assert.throws(() =>
+  withAssertion(corrected, checklist("d", "partial", ["c", "c"])),
+);
+const mixed = withAssertion(
+  withAssertion(
+    withAssertion(demo, { ...second, scope: "factory", id: "built" }),
+    { ...second, scope: "proposed", decision: "purchased", id: "stock" },
+  ),
+  { ...second, id: "image", decision: "photographed" },
+);
+assert.equal(atSite(mixed, second.site).status, "Unknown");
+assert.equal(atSite(mixed, second.site, "factory").status, "Verified");
+assert.equal(
+  atSite(mixed, second.site, "proposed").active[0].decision,
+  "purchased",
+);
+const full = Array.from({ length: 2000 }, (_, i) => ({
+  ...second,
+  id: "entry" + i,
+}));
+const limit = recordSchema.parse({
+  ...demo,
+  version: "cruiser.record.2",
+  positions: full,
+});
+assert.throws(() => withAssertion(limit, second));
+console.log(
+  "PASS 1D · independent C2 change, removal, conflicts, scoped evidence, reversible v1, backlog and cap",
+);
+
+// A generated, non-owner drawing exercises every review without embedding
+// source rows, plate artwork, actual hardware numbers or a Garage identity.
+const keys = [
+  "11176",
+  "23600",
+  "23618",
+  "23619",
+  "23620",
+  "23624",
+  "23627A",
+  "23627B",
+  "23631",
+  "23659",
+  "23661",
+  "23695",
+  "23760",
+  "23770",
+  "23770B",
+  "23770C",
+  "7751",
+  "straightPin",
+  "clampBolt",
+  "clampWasher",
+  "holderRing",
+];
+const rows = keys.map((code): Call => {
+  const sites = ["23600", "23627B", "23631", "23770C"].includes(code) ? 2 : 1;
+  const size =
+    code === "23631"
+      ? 63
+      : ["23661", "23600"].includes(code)
+        ? 4
+        : ["11176", "23770"].includes(code)
+          ? 2
+          : keys.indexOf(code) >= 16
+            ? 0
+            : 1;
+  return {
+    code,
+    boxes: Array.from({ length: sites }, (_, i) => [i, 0, i + 2, 2]),
+    candidates: Array.from({ length: size }, (_, i) => ({
+      period: "01.1991 - 01.1993",
+      part_number: "example-" + i,
+      application: "demo",
+    })),
+  };
+});
+const sample: Edition = {
+  version: 1,
+  vehicleKey: "demo",
+  injectorLabels: {},
+  vehicle: {
+    model_code: "HDJ81V-RNPEX",
+    market: "JP",
+    production_month: "1992-01",
+    catalog_family: "sample",
+    engine: "1HD-T",
+    paint_code: "",
+    transmission: "",
+    grade_as_listed: "",
+  },
+  edition: "sample",
+  asOf: "",
+  drawings: [
+    {
+      id: nozzleSheet,
+      group: "2201",
+      subject: "",
+      applicability: "",
+      option: "",
+      owner_reference_ids: [],
+      source_page: 36,
+      catalog_page: 37,
+      source_drawing_sha256: "demo",
+      status: "candidate",
+      in_frame_group: true,
+      month_in_range: true,
+    },
+  ],
+  views: { [nozzleSheet]: rows },
+  usage: [],
+  pixels: { [nozzleSheet]: [64, 64] },
+  images: { demo: "synthetic" },
+  examples: [],
+  queue: [],
+  checks: {},
+  archiveGroups: [],
+  prior: {},
+  original: "",
+  inspectionLeads: [],
+};
+const [plate] = reconcile(sample);
+assert.deepEqual(reconcile(sample), [plate]);
+assert(!baseline(sample, demo).holder);
+assert.throws(() =>
+  reconcile({ ...sample, drawings: [...sample.drawings, ...sample.drawings] }),
+);
+assert.throws(() => reconcile({ ...sample, views: {} }));
+assert.equal(counts([plate]).boxes, 25);
+assert.equal(counts([plate]).candidate_rows, 86);
+assert.equal(new Set(plate.rows.map((c) => c.code)).size, 21);
+for (const r of plate.rows) {
+  for (const [box] of r.boxes.entries()) {
+    const note = injectorSite(plate.id, r.labelKey, box, 2);
+    assert(note?.source && note.reason && note.classification);
+    for (const t of note.targets) assert(Object.hasOwn(graph.links, t));
+  }
+  assert(!injectorSite(plate.id, r.labelKey, r.boxes.length, 2));
+}
+assert.equal(
+  Object.keys(graph.links).filter((t) => t.startsWith("injectors.")).length,
+  17,
+);
+console.log(
+  "PASS 2A · synthetic 21 outcomes, 25 sites, 86 alternatives, 17 reused injector definitions",
+);
+for (const all of [false, true]) {
+  const job = holderJob(plate, changed, 2, all, "A-2");
+  assert.equal(job.assemblies.length, all ? 6 : 1);
+  assert.equal(
+    job.assemblies.find((a) => a.site === second.site)?.changed,
+    true,
+  );
+  assert.equal(
+    job.assemblies.find((a) => a.site === second.site)?.catalog,
+    "Candidate",
+  );
+  assert.equal(job.lines.length, new Set(job.lines.map((l) => l.code)).size);
+  assert.deepEqual(
+    job.lines.map((l) => l.qty),
+    [...Array(6).fill(all ? 6 : 1), 1, 6, 12, 6],
+  );
+  assert.equal(
+    job.lines.find((l) => l.row?.labelKey === "clampWasher")?.bindings[0],
+    "seating/53",
+  );
+  assert.equal(
+    job.lines.find((l) => l.row?.labelKey === "23627B")?.bindings[0],
+    "leakoff/52",
+  );
+  assert(
+    !job.lines.some(
+      (l) =>
+        l.orderable ||
+        ["23620", "23631", "23624", "23661", "7751"].includes(l.code),
+    ),
+  );
+  assert(job.evidence.every((j) => j.locked && !j.located));
+  assert.deepEqual(
+    job.evidence.filter((j) => j.inScope).map((j) => j.sites.length),
+    [all ? 6 : 1, 6, 6],
+  );
+  for (const j of job.evidence)
+    for (const x of j.sites) {
+      for (const k of x.stack) assert(Object.hasOwn(graph.links, k));
+      if (j.key === "pipe/46") assert.equal(x.stack[0], "pipes.line" + x.c);
+      if (j.key === "leakoff/52")
+        assert.equal(x.stack.filter((k) => k === "pipes.washers").length, 2);
+    }
+}
+assert.equal(
+  station(conflict, second.site, "A-2").installed.status,
+  "Conflicting",
+);
+assert.equal(station(mixed, second.site, "A-2").candidate, undefined);
+console.log(
+  "PASS 2B · C2 vs six, shared return, hardware, independent spec locks, no kit duplication",
+);
+console.log(
+  "PASS 2C · independent sides, Dec/Jan/Feb/Aug, unknown month, lift and conflict",
 );
 
 void run();

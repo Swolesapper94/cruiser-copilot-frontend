@@ -29,12 +29,12 @@ import {
   catalogueLine,
   cylinders,
   injectorSite,
-  joints,
   mountSheet,
   nozzleSheet,
-  operation,
   serviceChecks,
 } from "./injectorReview";
+import { holderJob, station } from "./holderJob";
+import type { FuelBook } from "../explorer/fuelBook";
 import { LocationEvidence } from "./LocationEvidence";
 import css from "./reference.module.css";
 import s from "./catalog.module.css";
@@ -42,6 +42,7 @@ import s from "./catalog.module.css";
 type Props = {
   garage: Garage;
   profile?: Profile;
+  book?: FuelBook;
   follow?: (target: string) => void;
 };
 type Panel = "Drawing" | "Build" | "Fuel review" | "Holder job" | "Inspection";
@@ -156,6 +157,7 @@ function Shelf(props: Props) {
 function Review({
   pack,
   garage,
+  book,
   profile = {},
   follow,
   close,
@@ -211,7 +213,9 @@ function Review({
   const nozzle = d.id === nozzleSheet,
     mount = d.id === mountSheet && c?.code === "52204B";
   const site = nozzle ? holderSite(n) : mount ? "mounts.two" + side : "";
-  const installed = atSite(truck, site);
+  const holderState = station(truck, site, build.holder);
+  const installed = holderState.installed;
+  const factoryMount = atSite(truck, site, "factory");
   const holder =
     nozzle && c ? injectorSite(d.id, c.labelKey, current.box, n) : undefined;
   const body = mount
@@ -220,11 +224,18 @@ function Review({
         side,
         v.production_month,
         lift || profile.bodyLift === "1",
-        build.mismatch || build.filter || installed.conflict,
+        build.mismatch ||
+          build.filter ||
+          installed.conflict ||
+          factoryMount.conflict,
       )
     : undefined;
   const lead = c && nozzle ? catalogueLine(pack, c) : undefined;
   const [sheet, setSheet] = useState("A3");
+  function inspect(id: string) {
+    setSheet(id);
+    page("Inspection");
+  }
   const task = pack.queue.find((x) => x.id === sheet)!;
   const list = sheets.filter(
     (x) =>
@@ -500,8 +511,7 @@ function Review({
                   onClick={() => setSheet(q.id)}
                 >
                   {q.id} · {q.name} ·{" "}
-                  {atSite(truck, q.id, "inspection").active[0]?.decision ??
-                    "open"}
+                  {atSite(truck, q.id, "inspection").progress}
                 </button>
               ))}
             </section>
@@ -730,13 +740,14 @@ function Review({
                   {nozzle && c.code === "23600" && (
                     <>
                       <strong>
-                        Factory candidate · {build.holder ?? "Withheld"}
+                        Factory candidate ·{" "}
+                        {holderState.candidate ?? "Withheld"}
                       </strong>
                       <p>
                         Current · {installed.status} {installed.last?.original}
                       </p>
                       <p className={s.warn}>
-                        A3 · Verify the fitted holder and nozzle by cylinder.
+                        A3 · {holderState.blocker}. Order and service locked.
                         Loose photos cannot establish position.
                       </p>
                     </>
@@ -851,13 +862,17 @@ function Review({
                       ? "A3 · Complete holder at cylinder " + n
                       : "A7 · " + side + " No. 2 lower mount"}
                   </strong>
-                  {nozzle && c?.code !== "23600" && (
+                  <button onClick={() => inspect(nozzle ? "A3" : "A7")}>
+                    Open inspection · {nozzle ? "A3" : "A7"}
+                  </button>
+                  {nozzle && c?.code !== "23600" ? (
                     <small>
                       Position evidence applies to the complete holder only.
                       Internal parts need independent evidence.
                     </small>
+                  ) : (
+                    <LocationEvidence key={site} site={site} garage={garage} />
                   )}
-                  <LocationEvidence key={site} site={site} garage={garage} />
                 </div>
               )}
             </div>
@@ -901,6 +916,7 @@ function Review({
               all={all}
               garage={garage}
               candidate={build.holder}
+              book={book}
               go={go}
               link={link}
             />
@@ -1011,6 +1027,7 @@ function Job({
   all,
   garage,
   candidate,
+  book,
   go,
   link,
 }: {
@@ -1020,10 +1037,11 @@ function Job({
   all: boolean;
   garage: Garage;
   candidate?: string;
+  book?: FuelBook;
   go: (p: Pick) => void;
   link: (t: string) => React.ReactNode;
 }) {
-  const job = operation(sheet, n, all);
+  const job = holderJob(sheet, garage.record!, n, all, candidate, book);
   return (
     <>
       <div className={s.card}>
@@ -1036,14 +1054,24 @@ function Job({
           Factory candidate · {candidate ?? "Withheld"} · {job.sites.length}{" "}
           selected
         </p>
-        {job.sites.map((site) => {
-          const r = atSite(garage.record!, site);
-          return (
-            <small key={site}>
-              {site} · {r.status} {r.last?.original}
-            </small>
-          );
-        })}
+        {job.assemblies.map(
+          ({ site, installed, blocker, catalog, proposed }) => (
+            <div className={s.line} key={site}>
+              <strong>
+                {site} · {installed.status} {installed.last?.original}
+              </strong>
+              <small>
+                Catalog · {catalog} · Order blocked · Service locked
+              </small>
+              <p>{blocker}</p>
+              {proposed.map((p) => (
+                <small key={p.id}>
+                  {p.decision} · {p.original} · {p.date}
+                </small>
+              ))}
+            </div>
+          ),
+        )}
         <small>
           Quantities describe parts exposed by the procedure. Packaging,
           supersession and renewal are independent. Zero lines cleared for
@@ -1060,10 +1088,13 @@ function Job({
               </h4>
               <small>{l.basis}</small>
               <p>{l.blocker}</p>
+              {l.bindings.map((key) => (
+                <small key={key}>RM172E · {key} · locked</small>
+              ))}
               {example && (
                 <small>
-                  {example.catalog_quantity} per engine ·{" "}
-                  {example.quantity_source}
+                  {example.part_number} · {example.catalog_quantity} per engine
+                  · {example.quantity_source}
                 </small>
               )}
               {l.code ? (
@@ -1098,15 +1129,46 @@ function Job({
           })}
         </details>
         <h3>Joint evidence · RM172E</h3>
-        {joints.map(([title, t, key, page, condition]) => (
-          <div key={key} className={s.line}>
-            <strong>{title} · locked</strong>
+        {job.evidence.map((j) => (
+          <details key={j.key} className={s.line}>
+            <summary>
+              {j.title} ·{" "}
+              {j.inScope ? j.sites.length + " positions" : "internal only"} ·
+              locked
+            </summary>
             <small>
-              {page} · {key}
+              {j.locator} · {j.key}
             </small>
-            <p>{condition}</p>
-            {link(t)}
-          </div>
+            <p>{j.condition}</p>
+            <small>
+              {j.located
+                ? "Private reference located. Verify JP applicability and fitted hardware."
+                : "Matching private reference unavailable."}{" "}
+              Original units · kg-cm, ft-lb, N·m. No service clearance.
+            </small>
+            <div className={s.bar}>
+              {[...new Set(j.sites.flatMap((x) => x.stack))].map(link)}
+            </div>
+            {j.sites.map((x) => (
+              <small key={x.site}>
+                Cylinder {x.c} · {x.stack.join(" → ")}
+              </small>
+            ))}
+            <div className={s.bar}>
+              {sheet.rows
+                .filter((r) => j.labels.some((k) => k === r.labelKey))
+                .flatMap((r) =>
+                  r.boxes.map((_, box) => (
+                    <button
+                      key={r.code + "." + box}
+                      onClick={() => go({ id: sheet.id, code: r.code, box })}
+                    >
+                      {injectorSite(sheet.id, r.labelKey, box, n)?.title}
+                    </button>
+                  )),
+                )}
+            </div>
+          </details>
         ))}
         <details>
           <summary>Service sequence and checks</summary>

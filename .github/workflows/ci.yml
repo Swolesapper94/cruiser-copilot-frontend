@@ -25,5 +25,11 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run check:model
+      - run: npm run check:records
+      - run: npm run check:training
+      - run: npm run check:flow
+      - run: npm run check:bench
+      - run: npm run check:catalog
       - run: npm run build
       - run: npm audit --audit-level=high
