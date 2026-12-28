@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-async function review(page: Page) {
+async function review(page: Page, expectedVehicle?: string) {
   test.setTimeout(150000);
   const issues: string[] = [];
   page.on("pageerror", () => issues.push("Page error"));
@@ -11,6 +11,10 @@ async function review(page: Page) {
       issues.push("Unexpected write");
   });
   await page.goto("/?assembly=injectors&component=holder");
+  if (expectedVehicle)
+    await expect(
+      page.getByRole("button", { name: "Open vehicle records" }),
+    ).toContainText(expectedVehicle);
   await page.getByRole("button", { name: "Review service work" }).click();
   const desk = page.getByRole("dialog", { name: "Service plan" });
   const btn = (name: string) => desk.getByRole("button", { name, exact: true });
@@ -238,38 +242,11 @@ test("a sourced kit covers only matching positions and removing C5 restores the 
   await check();
 });
 
-test("price, revise and reopen a combined visit without authorizing work or writing records", async ({
-  page,
-}) => {
-  test.setTimeout(240000);
-  page.setDefaultTimeout(25000);
-  const { desk, panel, btn, check } = await review(page);
-  for (const n of ["C2", "C5", "Fuel filter"]) await btn(n).click();
-  await desk.getByLabel("Intake pipe comparison").selectOption("original");
-  await desk.getByLabel("Filter head comparison").selectOption("standard");
-  await desk.getByLabel("Transfer warning switch").selectOption("yes");
-  await btn("Parts").click();
-  const input = (label: string) => panel.getByLabel(label, { exact: true });
-  const select = (name: string) =>
-    panel.getByRole("combobox", { name, exact: true });
-  const see = (value: string) =>
-    expect(panel.getByText(value, { exact: true }).first()).toBeVisible();
-  const pairs = ["C2", "C5"];
-  const six = Array.from({ length: 6 }, (_, i) => "C" + (i + 1));
-  const sites: [string, string[], string][] = [
-    ...["holder", "seat", "seal"].map((key): [string, string[], string] => [
-      "injectors." + key,
-      pairs,
-      "holder",
-    ]),
-    [
-      "pipes.washers",
-      six.flatMap((c) => [c + " · upper", c + " · lower"]),
-      "holder",
-    ],
-    ["filter.can", ["filter head"], "standard"],
-    ["filter.ring", ["warning switch"], "standard"],
-  ];
+async function loadSites(
+  panel: import("@playwright/test").Locator,
+  sites: [string, string[], string][],
+) {
+  const input = (name: string) => panel.getByLabel(name, { exact: true });
   const source = "Synthetic exercise",
     observed = "2026-01-14",
     validThrough = "2026-01-31";
@@ -326,6 +303,45 @@ test("price, revise and reopen a combined visit without authorizing work or writ
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(packet)),
   });
+  return { source, observed, validThrough };
+}
+
+test("price, revise and reopen a combined visit without authorizing work or writing records", async ({
+  page,
+}) => {
+  test.setTimeout(240000);
+  page.setDefaultTimeout(25000);
+  const { desk, panel, btn, check } = await review(page);
+  for (const n of ["C2", "C5", "Fuel filter"]) await btn(n).click();
+  await desk.getByLabel("Intake pipe comparison").selectOption("original");
+  await desk.getByLabel("Filter head comparison").selectOption("standard");
+  await desk.getByLabel("Transfer warning switch").selectOption("yes");
+  await btn("Parts").click();
+  const input = (label: string) => panel.getByLabel(label, { exact: true });
+  const select = (name: string) =>
+    panel.getByRole("combobox", { name, exact: true });
+  const see = (value: string) =>
+    expect(panel.getByText(value, { exact: true }).first()).toBeVisible();
+  const pairs = ["C2", "C5"];
+  const six = Array.from({ length: 6 }, (_, i) => "C" + (i + 1));
+  const sites: [string, string[], string][] = [
+    ...["holder", "seat", "seal"].map((key): [string, string[], string] => [
+      "injectors." + key,
+      pairs,
+      "holder",
+    ]),
+    [
+      "pipes.washers",
+      six.flatMap((c) => [c + " · upper", c + " · lower"]),
+      "holder",
+    ],
+    ["filter.can", ["filter head"], "standard"],
+    ["filter.ring", ["warning switch"], "standard"],
+  ];
+  const { source, observed, validThrough } = await loadSites(
+    panel,
+    sites,
+  );
   for (const [id] of sites)
     await select("Selected offer for TEST-" + id).selectOption(id);
   await see("20 / 20");
@@ -466,34 +482,56 @@ test("clearing a plan or changing vehicles cannot transfer inspection evidence",
   }));
   await page.addInitScript(
     (trucks) =>
+      localStorage.getItem("cruiser-copilot:garage:v1") ||
       localStorage.setItem(
         "cruiser-copilot:garage:v1",
         JSON.stringify({ active: "alpha", trucks, cases: {} }),
       ),
     trucks,
   );
-  const { desk, panel, btn, check } = await review(page);
+  const { desk, panel, btn, check } = await review(page, "alpha");
   const editor = panel.getByLabel("Inspection reference", { exact: true });
   const open = async () => {
+    await expect(desk).toBeVisible();
+    await expect(btn("Scope")).toHaveAttribute("aria-pressed", "true");
+    await expect(btn("C2")).toBeVisible();
     await btn("C2").click();
+    await expect(btn("C2")).toHaveAttribute("aria-pressed", "true");
     await btn("Parts").click();
     await panel.getByText(/Mechanic decisions/).click();
     await expect(editor).toHaveValue("");
+    await expect(btn("Clear sourcing")).toHaveCount(0);
+    await loadSites(panel, [["injectors.holder", ["C2"], "holder"]]);
+    await expect(
+      panel.getByRole("combobox", {
+        name: "Selected offer for TEST-injectors.holder",
+      }),
+    ).toBeVisible();
     await editor.fill("SyntheticSupply – transient review");
   };
   await open();
   await btn("Scope").click();
   await btn("Clear plan").click();
   await open();
-  await btn("Close service plan").click();
-  await page.getByRole("button", { name: "Open vehicle records" }).click();
-  const records = page.getByRole("dialog", { name: "Vehicle records" });
-  await records.getByLabel("Active vehicle").selectOption("beta");
-  await records.getByRole("button", { name: "Close vehicle records" }).click();
-  await page.getByRole("button", { name: "Review service work" }).click();
-  await open();
-  await expect(desk.getByText(/1 holders/)).toBeVisible();
-  await check();
+  for (const vehicle of ["beta", "alpha", "reload"]) {
+    if (vehicle === "reload") await page.reload();
+    else {
+      await btn("Close service plan").click();
+      await page.getByRole("button", { name: "Open vehicle records" }).click();
+      const records = page.getByRole("dialog", { name: "Vehicle records" });
+      await records.getByLabel("Active vehicle").selectOption(vehicle);
+      await records
+        .getByRole("button", { name: "Close vehicle records" })
+        .click();
+    }
+    await expect(
+      page.getByRole("button", { name: "Open vehicle records" }),
+    ).toContainText(vehicle === "reload" ? "alpha" : vehicle);
+    await page.getByRole("button", { name: "Review service work" }).click();
+    await open();
+    await expect(desk.getByText(/1 holders/)).toBeVisible();
+    await check();
+  }
   expect(
     await page.evaluate(
       () =>
