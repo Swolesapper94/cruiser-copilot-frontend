@@ -78,6 +78,27 @@ test("pin, compare, restore and export only the isolated customer draft", async 
   expect(await frame.locator("html").innerHTML()).not.toMatch(denied);
   expect(await frame.locator("body").ariaSnapshot()).not.toMatch(denied);
   await expect(btn("Print draft")).toBeEnabled();
+  // Listen from the parent, keeping scripts disabled inside the document.
+  const preview = desk.locator('iframe[title="Customer draft"]');
+  await preview.evaluate((element: HTMLIFrameElement) => {
+    element.contentWindow!.addEventListener(
+      "beforeprint",
+      () => {
+        element.dataset.customerPrint = "yes";
+      },
+      { once: true },
+    );
+    window.addEventListener(
+      "beforeprint",
+      () => {
+        element.dataset.plannerPrint = "yes";
+      },
+      { once: true },
+    );
+  });
+  await click("Print draft");
+  await expect(preview).toHaveAttribute("data-customer-print", "yes");
+  await expect(preview).not.toHaveAttribute("data-planner-print", "yes");
   const pending = page.waitForEvent("download");
   await click("Save PDF");
   const download = await pending;
