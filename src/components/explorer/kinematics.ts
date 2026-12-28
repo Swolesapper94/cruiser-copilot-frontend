@@ -15,6 +15,7 @@ import {
 import { Vector3, type Mesh, type MeshStandardMaterial } from "three";
 import type { Route } from "./motion";
 import { hydraulicState, selectorTravel } from "./hydraulics";
+import { reverseTrain as rev, pairs, spacing } from "./manualDrive";
 import { gearAngle, shaftY } from "./governor";
 import {
   pumpLift,
@@ -137,16 +138,17 @@ function smooth(a: number, b: number, t: number) {
 // The ratios here match the teeth on the illustrative meshes. They are not
 // transmission specifications and must never enter the vehicle's fitment data.
 const ratios: Record<string, number> = {
-  first: 18 / 41,
-  second: 24 / 36,
-  third: 29 / 31,
-  fifth: 36 / 24,
+  first: pairs.first[1] / pairs.first[0],
+  second: pairs.second[1] / pairs.second[0],
+  third: pairs.third[1] / pairs.third[0],
+  fifth: pairs.fifth[1] / pairs.fifth[0],
 };
 function offset(hub: string, id: string) {
   if (hub === "hub1")
     return id === "first" ? 0.18 : id === "second" ? -0.16 : 0;
   if (hub === "hub2")
     return id === "third" ? 0.135 : id === "direct" ? -0.13 : 0;
+  if (hub === "hub4" && id === "reverse-manual") return -0.103;
   return hub === "hub3" && id === "fifth" ? -0.11 : 0;
 }
 
@@ -391,11 +393,22 @@ export function mechanism(route: Route, meshes: Mesh[]) {
           break;
         }
         case "manual": {
-          const counter = (-angle * 26) / 34;
-          const output = id === "direct" ? angle : -counter * ratios[id];
+          const counter = (-angle * pairs.input[0]) / pairs.input[1];
+          const output =
+            id === "direct"
+              ? angle
+              : id === "reverse-manual"
+                ? (counter * rev.lower) / rev.output
+                : -counter * ratios[id];
+          if (name === "idler" && !userData.fixed)
+            spin((-output * rev.output) / rev.idler, rev.y, rev.z);
+          if (name === "reverse")
+            spin((output * rev.output) / rev.lower, -spacing);
           if (name === "input") spin(angle);
           if (name === "counter" || name === "hub4") spin(counter, -0.88);
           if (name in ratios) spin(-counter * ratios[name]);
+          if (name === "needles")
+            spin((output - counter * ratios[userData.gear]) / 2);
           if (
             [
               "output",

@@ -1,3 +1,4 @@
+import {reverseTrain,spacing} from "../src/components/explorer/manualDrive";
 import {
   instrumentCase,
   clusterChecks,
@@ -440,10 +441,31 @@ for (const assembly of new Set(routes.map((r) => r.assembly))) {
       motion.set(r.paths[0].length);
       near(part("pinion").position.x, 0);
     } else if (assembly === "manual") {
-      near(
-        part("output").rotation.x,
-        part(r.id === "direct" ? "input" : r.id).rotation.x,
-      );
+      const main = part("output"), lower = part("reverse");
+      const spindle = meshes.find(m=>m.name==="idler"&&m.userData.fixed)!;
+      const wheel = meshes.find(m=>m.name==="idler"&&!m.userData.fixed)!;
+      assert(main.rotation.x*(r.id==="reverse-manual"?-1:1)>0);
+      if(r.id!=="reverse-manual")near(main.rotation.x,part(r.id==="direct"?"input":r.id).rotation.x);
+      else near(lower.rotation.x,part("counter").rotation.x);
+      const {y,z,pitch,output,idler,phase,lowerPhase}=reverseTrain;
+      near(Math.hypot(y,z),pitch*(output+idler));
+      near(Math.hypot(y+spacing,z),pitch*(reverseTrain.lower+idler));
+      const fixedAxis=(m:typeof main)=>{
+        const a=m.rotation.x;
+        near(m.position.y+y*Math.cos(a)-z*Math.sin(a),y);
+        near(m.position.z+y*Math.sin(a)+z*Math.cos(a),z);
+      };
+      for(let sample=1;sample<=48;sample++){
+        motion.set(sample/12);
+        near(spindle.rotation.x,0);
+        fixedAxis(spindle);fixedAxis(wheel);
+        for(const [m,dy,n,clock] of [[main,y,output,0],[lower,y+spacing,reverseTrain.lower,lowerPhase]] as const){
+          near(n*m.rotation.x+idler*wheel.rotation.x,0);
+          const direction=Math.atan2(dy,-z);
+          const contact=(n*(direction-m.rotation.x)+idler*(direction+Math.PI-wheel.rotation.x))/(2*Math.PI)-clock-phase;
+          near(contact-Math.floor(contact),0.5);
+        }
+      }
       assert(part("counter").rotation.x < 0);
     } else if (assembly === "automatic") {
       const range = hydraulicState(r);

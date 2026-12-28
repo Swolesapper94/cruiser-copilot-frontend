@@ -251,3 +251,16 @@ test("turbo load and failure training keep the crank, linked checks and garage i
   ).toBe(true);
   expect(issues).toEqual([]);
 });
+
+test("manual reverse follows No. 4 through the free idler to the output", async ({page})=>{
+  await page.goto("/?assembly=manual&trace=reverse-manual");
+  const map=page.getByRole("region",{name:"Live vehicle map"});
+  const canvas=map.locator('canvas[data-route="reverse-manual"]');
+  await expect(canvas).toHaveAttribute("data-parts","6",{timeout:80000});
+  const stages=map.getByRole("group",{name:"Operation stages"});
+  await stages.getByRole("button").nth(4).click();
+  await expect(map.getByRole("button",{name:"Reverse idler and shaft",exact:true})).toBeVisible();
+  await expect(canvas).toHaveAttribute("data-step","4");
+  await stages.getByRole("button").nth(5).click();
+  await expect(map.getByRole("button",{name:"Mainshaft",exact:true})).toBeVisible();
+});

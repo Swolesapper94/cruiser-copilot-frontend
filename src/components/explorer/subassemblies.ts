@@ -455,7 +455,7 @@ export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
     group(
       "reverse",
       "Fifth & reverse",
-      "plate fifth ring5 hub3 reverse hub4 idler rear",
+      "plate fifth ring5 hub3 reverse hub4 idler rear output counter",
     ),
     group("rails", "Shift & interlock", "forks detent sleeve1 hub2 hub3"),
     group("cluster", "Counter gear & oil pump", "input counter lays pump"),

@@ -1663,6 +1663,49 @@
         ]
       },
       {
+        "id": "reverse-manual",
+        "assembly": "manual",
+        "name": "Reverse gear",
+        "domain": "torque",
+        "detail": "No. 4 couples the countershaft to reverse. The intermediate plate holds the idler shaft still while the idler turns between the two gears, reversing output direction. Speeds and tooth counts are illustrative.",
+        "requires": [
+          "transmission:0",
+          "manualcode:0"
+        ],
+        "paths": [
+          [
+            "manual.input",
+            "manual.counter",
+            "manual.hub4",
+            "manual.reverse",
+            "manual.idler",
+            "manual.output"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-3",
+            "pdfPage": 47
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-13",
+            "pdfPage": 57
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-48",
+            "pdfPage": 92
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "MT-52",
+            "pdfPage": 96
+          }
+        ]
+      },
+      {
         "id": "fluid",
         "assembly": "automatic",
         "name": "Converter · unlocked",
@@ -29701,6 +29744,16 @@
           "manual": "RM184E",
           "printedPage": "MT-43",
           "pdfPage": 87
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-48",
+          "pdfPage": 92
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-52",
+          "pdfPage": 96
         }
       ],
       "parts": [
@@ -29827,7 +29880,7 @@
         {
           "id": "reverse",
           "name": "Counter reverse gear",
-          "role": "Engages the reverse idler via its own sleeve."
+          "role": "Runs on a needle bearing until No. 4 couples it to the countershaft. Stays in mesh with the idler."
         },
         {
           "id": "hub4",
@@ -29837,7 +29890,7 @@
         {
           "id": "idler",
           "name": "Reverse idler and shaft",
-          "role": "The extra mesh reverses rotation."
+          "role": "A needle bearing lets the gear spin around a stationary shaft in the intermediate plate. Thrust washers locate the gear."
         },
         {
           "id": "forks",

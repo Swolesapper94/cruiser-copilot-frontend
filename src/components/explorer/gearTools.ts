@@ -30,6 +30,7 @@ export function gearTools(id: string) {
     z = 0,
     internal = false,
     clock = 0,
+    clearance = false,
   ) {
     const shape = new T.Shape(),
       p = internal ? new T.Path() : shape;
@@ -39,10 +40,10 @@ export function gearTools(id: string) {
       for (const [u, d] of [
         [0, -1],
         [0.17, -1],
-        [0.27, 0],
+        [clearance ? 0.292 : 0.27, 0],
         [0.39, 0.94],
         [0.61, 0.94],
-        [0.73, 0],
+        [clearance ? 0.708 : 0.73, 0],
         [0.83, -1],
       ]) {
         const t = a + (tau * (u + clock)) / n,
@@ -58,7 +59,7 @@ export function gearTools(id: string) {
       shape.absarc(0, 0, r, 0, tau, false);
       shape.holes.push(p);
     } else hole(shape, 0, 0, b);
-    const edge = Math.min(0.004, tip * 0.21, w * 0.12);
+    const edge = clearance ? 0.0006 : Math.min(0.004, tip * 0.21, w * 0.12);
     const g = new T.ExtrudeGeometry(shape, {
       depth: w,
       steps: twist ? 4 : 1,
@@ -90,15 +91,31 @@ export function gearTools(id: string) {
     b = 0.156,
     hand = 1,
     below = 0,
+    mesh?: { count: number; phase?: number; z?: number },
   ) {
     const inner = Math.max(b + 0.014, r * 0.76);
     // At the pitch point, the bottom of this wheel meets the top
     // of the one below it. Index a tooth opposite a space.
-    const count = Math.round(68 * r);
-    const clock = below ? (((3 * count + below) / 4) % 1) - 0.5 : 0;
-    teeth(x, y, r, inner, w, count, hand * 0.36, "steel", 0, false, clock);
-    race(x, y, inner + 0.005, b, w * 0.64, "oxide");
-    race(x, y, Math.min(inner, b + 0.042), b, w + 0.034, "polished");
+    const count = mesh?.count ?? Math.round(68 * r);
+    const z = mesh?.z ?? 0;
+    const clock =
+      mesh?.phase ?? (below ? (((3 * count + below) / 4) % 1) - 0.5 : 0);
+    teeth(
+      x,
+      y,
+      r,
+      inner,
+      w,
+      count,
+      hand * 0.36,
+      "steel",
+      z,
+      false,
+      clock,
+      !!mesh,
+    );
+    race(x, y, inner + 0.005, b, w * 0.64, "oxide", z);
+    race(x, y, Math.min(inner, b + 0.042), b, w + 0.034, "polished", z);
     for (const s of [-1, 1])
       race(
         x + s * w * 0.335,
@@ -107,6 +124,7 @@ export function gearTools(id: string) {
         inner - 0.031,
         w * 0.05,
         "polished",
+        z,
       );
   }
   function shaft(x: number, y: number, r: number, w: number) {
@@ -182,7 +200,7 @@ export function gearTools(id: string) {
       race(x + s * 0.041, y, r + 0.006, r - 0.005, 0.01, "oxide");
     }
   }
-  function fork(x: number, y: number, r: number) {
+  function fork(x: number, y: number, r: number, rise = 0) {
     turn(
       "casting",
       x,
@@ -201,8 +219,8 @@ export function gearTools(id: string) {
     );
     for (const s of [-1, 1])
       box("brass", x, y - r * 0.21, s * (r + 0.025), 0.077, 0.129, 0.06);
-    box("casting", x, y + r + 0.108, 0, 0.074, 0.18, 0.125);
-    race(x, y + r + 0.195, 0.091, 0.049, 0.151, "casting");
+    box("casting", x, y + r + 0.108 + rise / 2, 0, 0.074, 0.18 + rise, 0.125);
+    race(x, y + r + 0.195 + rise, 0.091, 0.049, 0.151, "casting");
   }
   function spring(
     x: number,

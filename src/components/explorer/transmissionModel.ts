@@ -1,5 +1,11 @@
 import { hydraulicStack } from "./valveBody";
 import * as T from "three";
+import {
+  pairs,
+  pitchRadius,
+  reverseTrain as rev,
+  spacing,
+} from "./manualDrive";
 import { gearTools } from "./gearTools";
 
 // MT-12/13 and MT-27. Selected parts travel off their own axis for inspection.
@@ -30,24 +36,29 @@ export function makeManual() {
   fasteners("x", 1.04, -0.39, 0, 0.983, 12, 0.048);
   group("case", 2.179, -3.167, -1.688);
   shaft(-2.04, 0, 0.129, 1.45);
-  wheel(-1.49, 0, 0.381, 0.247, 0.128, 1, 34);
+  wheel(-1.49, 0, pitchRadius(pairs.input), 0.247, 0.128, 1, 34, { count: 26 });
   teeth(-1.324, 0, 0.31, 0.189, 0.067, 38);
   group("input", 0, -1.73);
   cage(-1.775, 0, 0.216, 0.169, true);
   group("front", 0, -2.32);
   cage(-1.287, 0, 0.091, 0.19);
   group("pilot", 0, -1.55);
-  shaft(0.51, 0, 0.132, 3.75);
-  for (const x of [-1.092, 0.066, 1.607]) teeth(x, 0, 0.17, 0.129, 0.185, 24);
+  const fifth = 1.832,
+    hub5 = fifth + 0.362;
+  shaft(0.715, 0, 0.132, 4.16);
+  wheel(rev.x, 0, rev.output * rev.pitch, 0.2, 0.132, -1, 0, {
+    count: rev.output,
+  });
+  for (const x of [-1.092, 0.066, hub5]) teeth(x, 0, 0.17, 0.129, 0.185, 24);
   group("output", -0.994, 1.18, 0.265);
   const gears = [
-    [-0.716, 0.458, -0.866, "third"],
-    [-0.319, 0.528, -0.511, "second"],
-    [0.518, 0.607, 0.62, "first"],
-    [1.25, 0.354, 1.218, "fifth"],
+    [-0.716, pitchRadius(pairs.third), -0.866, "third"],
+    [-0.319, pitchRadius(pairs.second), -0.511, "second"],
+    [0.518, pitchRadius(pairs.first), 0.62, "first"],
+    [fifth, pitchRadius(pairs.fifth), 1.218, "fifth"],
   ] as const;
   for (const [x, r, dx, id] of gears) {
-    wheel(x, 0, r, 0.235, 0.179, 1, Math.round(68 * (0.878 - r)));
+    wheel(x, 0, r, 0.235, 0.179, 1, pairs[id][1], { count: pairs[id][0] });
     box("amber", x + 0.081, r * 0.625, 0, 0.012, r * 0.17, 0.023, 0.003);
     const s = id === "third" || id === "first" ? -1 : 1;
     teeth(x + s * 0.151, 0, 0.312, 0.205, 0.05, 39);
@@ -62,7 +73,7 @@ export function makeManual() {
     [-0.927, -1.008, "ring3"],
     [-0.124, -0.27, "ring2"],
     [0.307, 0.329, "ring1"],
-    [1.453, 1.451, "ring5"],
+    [fifth + 0.203, 1.451, "ring5"],
   ] as const) {
     sync(x, 0);
     group(id, 0.075, dx);
@@ -70,7 +81,7 @@ export function makeManual() {
   for (const [x, dx, id] of [
     [-1.094, -1.117, "hub2"],
     [0.084, 0.027, "hub1"],
-    [1.612, 1.802, "hub3"],
+    [hub5, 1.802, "hub3"],
   ] as const) {
     teeth(x, 0, 0.295, 0.167, 0.153, 32, 0, "oxide");
     race(x, 0, 0.212, 0.165, 0.217, "steel");
@@ -110,36 +121,69 @@ export function makeManual() {
   group("plate", 1.817, 2.884, -0.79);
   cage(0.793, 0, 0.238, 0.17, true);
   group("rear", 0, 0.913);
-  const cy = -0.88;
-  shaft(-0.094, cy, 0.134, 3.798);
-  wheel(-1.489, cy, 0.5, 0.236, 0.13, -1);
-  for (const [x, r] of gears) wheel(x, cy, 0.878 - r, 0.234, 0.134, -1);
+  const cy = -spacing;
+  shaft(-0.005, cy, 0.134, 3.976);
+  wheel(-1.49, cy, spacing - pitchRadius(pairs.input), 0.236, 0.13, -1, 0, {
+    count: 34,
+  });
+  for (const [x, r, , id] of gears)
+    wheel(x, cy, spacing - r, 0.234, 0.134, -1, 0, { count: pairs[id][1] });
   group("counter", -0.924, -1.284, 0.11);
   for (const s of [-1, 1]) {
-    cage(-0.116 + s * 1.737, cy, 0.194, 0.182, true);
+    cage(s < 0 ? -1.853 : 0.963, cy, 0.194, 0.182, true);
     group("lays", -0.924, -1.284 + s * 0.387, 0.11);
   }
-  wheel(1.997, cy, 0.377, 0.211, 0.142, -1);
-  sync(1.827, cy, 0.292);
-  group("reverse", -0.944, 0.631);
-  slider(1.671, cy, 0.297);
-  group("hub4", -0.944, 0.267);
-  shaft(1.86, -0.426, 0.422, 0.725);
-  wheel(1.962, -0.426, 0.288, 0.184, 0.136);
+  // MT-48. The loose reverse wheel is beside the intermediate plate.
+  // No. 4 is aft of that wheel, clear of the fifth pair.
+  const fourth = 1.545;
+  wheel(rev.x, cy, rev.lower * rev.pitch, 0.2, 0.178, -1, 0, {
+    count: rev.lower,
+    phase: rev.lowerPhase,
+  });
+  sync(1.375, cy, 0.24);
+  cage(rev.x, cy, 0.156, 0.19);
+  group("reverse", -0.944, 0.25);
+  teeth(fourth, cy, 0.23, 0.134, 0.174, 32, 0, "oxide");
+  group("hub4", -0.944, 0.48);
+  slider(fourth, cy, 0.297);
+  group("hub4", -0.944, 0.48);
+  tracks.at(-1)!.mesh.userData.drive = "sleeve";
+  // MT-52. A fixed spindle, two thrust washers and a free-running
+  // needle-supported idler share one selectable ontology node.
+  const { x, y, z } = rev;
+  race(1.159, y, 0.074, 0, 0.45, "polished", z);
+  for (const side of [-1, 1])
+    race(x + side * 0.128, y, 0.147, 0.076, 0.018, "brass", z);
   group("idler", -1.626, 1.591, 0.4);
-  for (const [i, x] of [-1.094, 0.084, 1.612].entries()) {
-    fork(x, 0, 0.401);
+  tracks.at(-1)!.mesh.userData.fixed = true;
+  radial(16, (c, s) =>
+    put(
+      new T.CylinderGeometry(0.016, 0.016, 0.186, 10).rotateZ(Math.PI / 2),
+      "polished",
+      x,
+      y + c * 0.091,
+      z + s * 0.091,
+    ),
+  );
+  wheel(x, y, rev.idler * rev.pitch, 0.19, 0.109, 1, 0, {
+    count: rev.idler,
+    phase: rev.phase,
+    z,
+  });
+  group("idler", -1.626, 1.591, 0.4);
+  for (const [i, x] of [-1.094, 0.084, hub5].entries()) {
+    fork(x, 0, 0.401, 0.12);
     group("forks", 1.772, 0.442, -0.08);
     tracks.at(-1)!.mesh.userData.drive = ["hub2", "hub1", "hub3"][i];
   }
   for (let i = 0; i < 3; i++)
-    race(0.116, 0.601, 0.049, 0, 3.856, "polished", 0.115 * i);
+    race(0.276, 0.716, 0.049, 0, 4.336, "polished", 0.115 * i);
   group("forks", 1.772, 0.442, -0.08);
   for (let i = 0; i < 3; i++) {
     const x = 0.26 * i;
-    spring(x, 0.756, 0, 0.057, 0.207, "y");
-    put(new T.SphereGeometry(0.055, 14, 9), "polished", x, 0.599);
-    race(x, 0.599, 0.034, 0, 0.198, "steel", 0.148);
+    spring(x, 0.871, 0, 0.057, 0.207, "y");
+    put(new T.SphereGeometry(0.055, 14, 9), "polished", x, 0.714);
+    race(x, 0.714, 0.034, 0, 0.198, "steel", 0.148);
   }
   group("detent", 2.48, 1.391);
   race(-2.08, cy, 0.376, 0.267, 0.175, "casting");
