@@ -1,3 +1,9 @@
+import {
+  actionsFor,
+  editJob,
+  locationFor,
+} from "../src/components/garage/workActions";
+import { laborGraph } from "../src/components/explorer/labor";
 import { stagesFor } from "../src/components/garage/Technician";
 import {
   planService,
@@ -63,3 +69,50 @@ for (let subset = 0; subset < 64; subset++)
   }
 assert.equal(n, 99840);
 console.log("Stage audit passed", n, "plans and", count, "task instances");
+
+// Round-trip every map action through the authoritative service and labor graphs.
+const requested = (work: ServiceInput) =>
+  laborGraph(planService(work), {
+    vehicle: "synthetic",
+    visit: "action-check",
+  }).jobs.sort();
+assert.deepEqual(actionsFor({ part: "injectors" }), []);
+assert.deepEqual(actionsFor({ part: "injectors", cylinder: 7 }), []);
+assert.deepEqual(actionsFor({ part: "turbo", component: "turbine" }), []);
+for (let mask = 0; mask < 64; mask++) {
+  const original: ServiceInput = {
+    holders: [1, 2, 3, 4, 5, 6].filter((n) => mask & (1 << (n - 1))),
+    head: "heated",
+    transfer: "yes",
+    intakePipe: "original",
+    pump: "inspect",
+    filter: true,
+  };
+  const before = structuredClone(original);
+  for (const id of [
+    "filter",
+    "inspect",
+    "replace",
+    "radiator",
+    "intercooler",
+    ...[1, 2, 3, 4, 5, 6].map((n) => "injectors.holder@" + n),
+  ]) {
+    assert(actionsFor(locationFor(id)).includes(id));
+    const next = editJob(original, id, true);
+    assert.deepEqual(
+      requested(next),
+      [...new Set([...requested(original), id])].sort(),
+    );
+    assert.deepEqual(editJob(next, id, true), next);
+    const after = editJob(next, id, false);
+    assert.deepEqual(
+      requested(after),
+      requested(original).filter((j) => j !== id),
+    );
+    assert.equal(after.head, "heated");
+    assert.equal(after.transfer, "yes");
+    assert.equal(after.intakePipe, "original");
+    assert.deepEqual(original, before);
+  }
+}
+console.log("Map actions passed · 704 operation and position combinations");

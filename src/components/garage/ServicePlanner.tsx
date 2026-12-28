@@ -10,6 +10,7 @@ import { serviceOperations, type ServiceInput, type ServiceChoice } from "../exp
 import type { TruckRecord } from "../records/record";
 import { reviewScope, serviceSheet } from "./serviceReview";
 import { exampleWork } from "../explorer/estimateExample";
+import type { MapDesk } from "./workActions";
 import { Sourcing } from "./Sourcing";
 import { useAccount } from "../../lib/client/account";
 import { baseline } from "./fitmentReview";
@@ -32,6 +33,7 @@ export type Finding = {
 };
 
 type Context = {
+  desk?: MapDesk;
   finding?: Finding;
   profile: Profile;
   truck?: TruckRecord | null;
@@ -50,7 +52,9 @@ export function initialWork(target: string): ServiceInput {
   }
 }
 
-export function ServicePlanner({target, follow, disabled, ...context}: Context & {
+export function ServicePlanner({target, follow, disabled, map, directReview, ...context}: Context & {
+  map?: Omit<MapDesk,"open">;
+  directReview?: boolean;
   target: string;
   disabled?: boolean;
   follow: (id: string) => void;
@@ -60,7 +64,12 @@ export function ServicePlanner({target, follow, disabled, ...context}: Context &
   const [opened, setOpen] = useState(false);
   const [selection, set] = useState<ServiceInput>();
   const active = ["injectors","pipes","filter","pump","radiator","turbo"].includes(target.split(".")[0]);
-  if (!active && !selection) return null;
+  if (!map && !active && !selection) return null;
+  function launch() {
+    if(map) set(current=>current??{});
+    setOpen(true);
+    dialog.current?.showModal();
+  }
   function link(key: string) {
     const name = destination(key).name;
     return <button key={key} disabled={!linkedEquipment(context.profile,key)}
@@ -75,17 +84,20 @@ export function ServicePlanner({target, follow, disabled, ...context}: Context &
       <button aria-label="Close service plan" onClick={() => dialog.current?.close()}><X size={18}/></button>
     </div>
     <div className={s.view}>
-      {selection && <ServiceReview {...context} opened={opened} selection={selection} set={set} link={link} />}
+      {(selection || map) && <ServiceReview {...context} desk={map && {...map,open:launch}} opened={opened} selection={selection ?? {}} set={set} link={link} />}
     </div>
   </dialog>;
   return <>
-    <button disabled={disabled} className={s.launch} onClick={() => {
-      if (!selection) set(finding?.positions.length ? {holders:finding.positions} : initialWork(target));
-      setOpen(true);
-      dialog.current?.showModal();
+    {!map?.planning && <button disabled={disabled} className={s.launch} onClick={() => {
+      // Preserve the explicit review launch on a linked assembly. Browsing
+      // from the truck and opening the desk must leave an empty visit empty.
+      if (!selection && (!map || directReview)) {
+        set(finding?.positions.length ? { holders: finding.positions } : initialWork(target));
+      }
+      launch();
     }}>
       <ClipboardList size={17} /> {selection ? "Resume service plan" : finding?.label ?? "Review service work"}
-    </button>
+    </button>}
     {finding && typeof document !== "undefined" ? createPortal(desk, document.body) : desk}
   </>;
 }
@@ -121,15 +133,15 @@ function BoundReview(props: Props) {
   // Keep the real visit mounted. No real record, links or evidence enter the example.
   return <>
     <div hidden={!!exercise}>
-      <ReviewVisit key={generation} {...props} clear={clear} opened={!exercise && (props.opened ?? true)}
+      <ReviewVisit key={generation} {...props} desk={exercise?undefined:props.desk} clear={clear} opened={!exercise && (props.opened ?? true)}
         startExample={() => setExercise(structuredClone(exampleWork))} />
     </div>
-    {exercise && <ReviewVisit profile={{}} selection={exercise} set={setExercise}
+    {exercise && <ReviewVisit profile={{}} selection={exercise} set={setExercise} desk={props.desk}
       opened={props.opened} link={() => null} clear={clear} exitExample={() => setExercise(undefined)} />}
   </>;
 }
 
-function ReviewVisit({ clear, startExample, exitExample, profile, truck, book, cloud, selection, set, finding, opened = true,
+function ReviewVisit({ desk, clear, startExample, exitExample, profile, truck, book, cloud, selection, set, finding, opened = true,
   candidate, sheets, edition, go, openSheet, modified, link, inspection }: Props & { clear:()=>void; startExample?:()=>void; exitExample?:()=>void }) {
   const input: ServiceInput = {
     ...selection,
@@ -142,7 +154,8 @@ function ReviewVisit({ clear, startExample, exitExample, profile, truck, book, c
   const pack = edition ?? (owner.preview && truck && cloud && owner.library?.photos.vehicle === truck.id ? owner.edition : undefined);
   const base = truck && pack ? baseline(pack,truck,profile) : undefined;
   const reviewed = useMemo(() => sheets ?? (pack && reconcile(pack)), [sheets,pack]);
-  const {plan, positions, groups, mismatch, filterLines, sourcing, purchases} = reviewScope(input, profile, truck ?? undefined, base ? base.holder : candidate, reviewed, finding?.mismatch);
+  const scopeFor = (work:ServiceInput) => reviewScope(work, profile, truck ?? undefined, base ? base.holder : candidate, reviewed, finding?.mismatch);
+  const {plan, positions, groups, mismatch, filterLines, sourcing, purchases} = scopeFor(input);
   const {selected, tasks, slots, holds} = plan;
   const [view, tab] = useState(exitExample ? "Estimate" : finding && tasks.length ? "Technician" : "Scope");
   const [step, pick] = useState("");
@@ -255,8 +268,14 @@ function ReviewVisit({ clear, startExample, exitExample, profile, truck, book, c
       </div>
     </section>}
     <div hidden={view!=="Estimate" && (!tasks.length || (view!=="Parts"&&view!=="Labor"&&view!=="Technician"))}>
-      <Sourcing labor={view==="Labor"} technician={view==="Technician"} opened={opened}
-        work={input} restoreWork={set} estimate={view==="Estimate"} plan={plan}
+      <Sourcing desk={desk} scopeFor={w=>scopeFor(w).sourcing} labor={view==="Labor"} technician={view==="Technician"} opened={opened}
+        work={input} applyScope={edited=>{
+          // Scope edits should not turn a profile default into an equipment assertion.
+          const next={...edited};
+          if(selection.head===undefined) delete next.head;
+          if(selection.acsd===undefined) delete next.acsd;
+          set(next);
+        }} restoreWork={set} estimate={view==="Estimate"} plan={plan}
         training={!!exitExample} startExample={startExample}
         context={finding && !truck ? {...sourcing,vehicle:finding.vehicleId} : sourcing} show={show}
         tab={tab} link={link} finding={finding} />

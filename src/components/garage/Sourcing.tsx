@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useEffect, useRef, useState, type ReactNode, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ReactNode, type FormEvent } from "react";
 import {
   PackageCheck,
   ShieldCheck,
@@ -24,6 +24,8 @@ import {
   type Part,
   type Selection,
 } from "../explorer/sourcing";
+import { MapPlan } from "./MapPlan";
+import type { MapDesk } from "./workActions";
 import { EstimatePanel } from "./EstimatePanel";
 import { emptyLabor } from "../explorer/labor";
 import { estimateVisit, emptyPricing, type Visit } from "../explorer/estimate";
@@ -635,13 +637,17 @@ function Decisions({
 }
 
 export function Sourcing({
+  desk, scopeFor, applyScope,
   technician, finding, tab, link, opened, work, restoreWork, estimate, training, startExample,
   labor,
   plan,
   context,
   show,
 }: {
+  desk?: MapDesk;
+  scopeFor: (work:ServiceInput)=>Context;
   work: ServiceInput;
+  applyScope: (value:ServiceInput)=>void;
   restoreWork: (value: ServiceInput)=>void;
   estimate: boolean;
   training: boolean;
@@ -668,19 +674,26 @@ export function Sourcing({
   const asOf = training ? exampleDay : clock;
   const [premium, special] = useState(false);
   if (premium && !plan.selected.includes(5)) special(false);
-  const fixture = useMemo(() => {
+  function exercise(scope:ServiceInput) {
     if (!training) return;
-    const example = estimateExample(work, visit);
-    return premium && work.holders?.includes(5) ? exampleWithC5Rate(example) : example;
-  }, [training, work, visit, premium]);
+    const example = estimateExample(scope, visit);
+    return premium && scope.holders?.includes(5) ? exampleWithC5Rate(example) : example;
+  }
+  const fixture = exercise(work);
   const [data, store] = useState<Packet>(()=> fixture?.packet ?? emptyPacket());
   const [choices, set] = useState<Selection>(()=> fixture?.selection ?? { date: today() });
-  const selection = fixture ? {...choices, decisions:{...fixture.selection.decisions,...choices.decisions}} : choices;
   const [saved, save] = useState(emptyLabor);
   const [prices, price] = useState(()=>fixture?.pricing ?? emptyPricing());
-  const pricing = fixture ? {...prices, prices:{...fixture.pricing.prices,...prices.prices}} : prices;
-  const input: Visit = {work,context:fixture?.context ?? {...context,visit},selection,packet:data,
-    book:fixture?.book ?? saved,pricing,synthetic:training};
+  // Use the same dated inputs for the live visit and a proposed edit. Resolve
+  // newly applicable positions against their own inspection and fitment context.
+  function assemble(scope:ServiceInput, source: Context, demo?:Visit):Visit {
+    return {work:scope, context:demo?.context ?? {...source,visit},packet:data,
+      selection:demo ? {...choices, decisions:{...demo.selection.decisions,...choices.decisions}} : choices,
+      pricing:demo ? {...prices, prices:{...demo.pricing.prices,...prices.prices}} : prices,
+      book:demo?.book ?? saved, synthetic:training};
+  }
+  const input = assemble(work,context,fixture);
+  const {selection} = input;
   const {draft,graph,book,labor:calculated,summary} = estimateVisit(input,asOf);
   if (!training && (book.times.length!==saved.times.length || book.rates.length!==saved.rates.length ||
       book.reviews.length!==saved.reviews.length)) save(book);
@@ -744,6 +757,9 @@ export function Sourcing({
   }
   return (
     <>
+    {desk && <MapPlan desk={desk} input={input} value={summary} asOf={asOf}
+      opened={opened} example={startExample} review={name=>{tab(name);desk.open();}}
+      candidate={w=>assemble(w, scopeFor(w), exercise(w))} apply={applyScope} />}
     <EstimatePanel key={generation} active={opened && estimate} input={input} value={summary} asOf={asOf}
       restore={restore} save={price} tab={tab} startExample={startExample} />
     <Technician active={technician && opened} draft={draft} plan={plan} show={show} link={link}

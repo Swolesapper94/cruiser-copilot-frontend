@@ -1,0 +1,250 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const button = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true });
+const plan = (page: Page) =>
+  page.getByRole("region", { name: "Current visit" });
+const total = (page: Page) => plan(page).getByLabel("Current draft total");
+const preview = (page: Page) =>
+  page.getByRole("region", { name: "Work preview" });
+
+async function start(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.name));
+  page.on("request", (r) => {
+    if (
+      r.url().includes("/api/") &&
+      !["GET", "HEAD", "OPTIONS"].includes(r.method())
+    )
+      errors.push("Unexpected write");
+  });
+  await page.goto("/");
+  await button(page, "Plan work").click();
+  await expect(total(page)).toHaveText("Empty");
+  return async () => {
+    expect(errors).toEqual([]);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    ).toBeTruthy();
+    expect(
+      await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])),
+    ).not.toMatch(/TRAINING-|Fictional price|holder@5|28200|Synthetic example/);
+  };
+}
+
+test("hidden targets, touch cancellation, empty space and six installed holders never add work", async ({
+  page,
+}) => {
+  test.setTimeout(150000);
+  const check = await start(page);
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const canvas = map.locator("canvas").first();
+  const click = (name: string) => button(page, name).click();
+  const anchor = (site: string) =>
+    map.locator(site).evaluate((el) => ({
+      x: parseFloat((el as HTMLElement).style.left),
+      y: parseFloat((el as HTMLElement).style.top),
+    }));
+  await button(page, "Locate Hood in 3D").waitFor();
+  const hood = await anchor('[data-site="bonnet"]');
+  await expect(map.locator("[data-cylinder] button:visible")).toHaveCount(0);
+  await canvas.click({ position: { x: 3, y: 3 } });
+  const bounds = (await canvas.boundingBox())!;
+  // Cancel a primary touch before its up event. The down point is the
+  // visible hood, so a stray activation would be observable.
+  const touch = await page.context().newCDPSession(page);
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: bounds.x + hood.x, y: bounds.y + hood.y }],
+  });
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchCancel",
+    touchPoints: [],
+  });
+  await touch.detach();
+  await expect(map).toHaveAttribute("data-hood", "closed");
+  await canvas.click({ position: hood });
+  await expect(map).toHaveAttribute("data-hood", "open");
+  await click("Close hood");
+  await expect(map).toHaveAttribute("data-hood", "closed");
+  await click("Open hood");
+  await click("Locate Injectors in 3D");
+  await expect(map.locator("[data-cylinder] button:visible")).toHaveCount(6);
+  for (let n = 1; n <= 6; n++) {
+    await click("Select holder C" + n);
+    await expect(map).toHaveAttribute("data-holder", String(n));
+    await expect(total(page)).toHaveText("Empty");
+  }
+  await check();
+});
+
+test("projected hood and C5 · pick after orbit, inspect, preview, commit once and reverse", async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  const check = await start(page);
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const canvas = map.locator("canvas").first();
+  const click = (name: string) => button(page, name).click();
+  const anchor = (site: string) =>
+    map.locator(site).evaluate((el) => ({
+      x: parseFloat((el as HTMLElement).style.left),
+      y: parseFloat((el as HTMLElement).style.top),
+    }));
+  const desk = page.getByRole("dialog", { name: "Service plan" });
+  await click("Try estimate example");
+  await click("Pin as A");
+  await click("Close service plan");
+  await expect(total(page)).toHaveText("$246.00");
+  await button(page, "Locate Hood in 3D").waitFor();
+  const bounds = (await canvas.boundingBox())!;
+  await canvas.click({ position: await anchor('[data-site="bonnet"]') });
+  await expect(map).toHaveAttribute("data-hood", "open");
+  await click("Locate Injectors in 3D");
+  await click("Select holder C6");
+  await expect(total(page)).toHaveText("$246.00");
+  await button(page, "Select holder C5").waitFor();
+  const target = '[data-cylinder="5"]';
+  const before = await anchor(target);
+  await page.mouse.move(bounds.x + before.x, bounds.y + before.y);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + before.x + 6, bounds.y + before.y);
+  await page.mouse.up();
+  await expect(map).toHaveAttribute("data-holder", "6");
+  await click("Zoom in");
+  await button(page, "Select holder C5").waitFor();
+  await expect.poll(() => anchor(target)).not.toEqual(before);
+  const point = await anchor(target);
+  await canvas.click({ position: point });
+  await expect(map).toHaveAttribute("data-holder", "5");
+  await click("Explore");
+  await click("Inspect holder in 3D");
+  await expect(page).toHaveURL(/cylinder=5/);
+  await click("Explode components");
+  await click("Plan work");
+  await expect(page.getByLabel("Assembly separation")).toHaveValue("100");
+  await expect(map).toHaveAttribute("data-holder", "5");
+  await click("Back to engine bay");
+  await expect(map).toHaveAttribute("data-hood", "open");
+  await expect(map).toHaveAttribute("data-holder", "5");
+  await expect(button(page, "Select holder C5")).toBeVisible();
+  await expect.poll(() => anchor(target)).toEqual(point);
+  const action = "Preview replacement · Injector holder C5";
+  await click(action);
+  for (const value of [
+    "+$6.00",
+    "+$30.00",
+    "+15 min",
+    "+$36.00",
+    "$282.00",
+    "60 min shared",
+  ])
+    await expect(preview(page)).toContainText(value);
+  await expect(total(page)).toHaveText("$246.00");
+  await page.keyboard.press("Escape");
+  await expect(preview(page)).toHaveCount(0);
+  await click(action);
+  await click("Cancel");
+  await click(action);
+  await button(page, "Add to plan").dblclick();
+  await expect(total(page)).toHaveText("$282.00");
+  await expect(button(page, action)).toHaveCount(0);
+  await expect(button(page, "Locate Injector holder C5")).toHaveCount(1);
+  await click("Find Fuel filter");
+  await click("Find Radiator");
+  await expect(total(page)).toHaveText("$282.00");
+  await click("Preview work · Radiator replacement");
+  await expect(preview(page)).toContainText("On hold");
+  await expect(total(page)).toHaveText("$282.00");
+  await click("Cancel");
+  await click("Locate Injector holder C5");
+  await expect(map).toHaveAttribute("data-holder", "5");
+  await click("Review estimate");
+  const row = desk
+    .getByRole("row")
+    .filter({ has: page.getByRole("rowheader", { name: "Customer total" }) })
+    .getByRole("cell");
+  await expect(row).toHaveText(["$246.00", "$282.00", "+$36.00"]);
+  await click("Close service plan");
+  await click("Undo");
+  await expect(total(page)).toHaveText("$246.00");
+  await click(action);
+  await click("Add to plan");
+  await click("Remove Injector holder C5");
+  await expect(total(page)).toHaveText("$246.00");
+  await click("Review estimate");
+  await expect(row).toHaveText(["$246.00", "$246.00", "$0.00"]);
+  await check();
+});
+
+test("no WebGL · use the same visit, preserve holds and separate inspection, replacement and proposal", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value: function (type: string, ...args: unknown[]) {
+        return type === "webgl2"
+          ? null
+          : Reflect.apply(original, this, [type, ...args]);
+      },
+    });
+  });
+  const check = await start(page);
+  const click = (name: string) => button(page, name).click();
+  await expect(page.getByText(/3D needs WebGL/)).toBeVisible();
+  await click("Explore");
+  await click("Find Radiator");
+  await click("Review service work");
+  await expect(
+    page
+      .getByRole("dialog", { name: "Service plan" })
+      .getByRole("button", { name: "Radiator", exact: true }),
+  ).toHaveAttribute("aria-pressed", "false");
+  await click("Close service plan");
+  await click("Plan work");
+  await expect(total(page)).toHaveText("Empty");
+  await click("Find Injectors");
+  await expect(plan(page).getByText(/Preview replacement/)).toHaveCount(0);
+  await page
+    .getByRole("group", { name: "Holder position" })
+    .getByRole("button", { name: "C5" })
+    .press("Enter");
+  await click("Preview replacement · Injector holder C5");
+  await expect(preview(page)).toContainText("On hold");
+  await click("Find Fuel filter");
+  await expect(preview(page)).toHaveCount(0);
+  await expect(total(page)).toHaveText("Empty");
+  await click("Preview work · Fuel filter service");
+  await click("Add to plan");
+  await expect(total(page)).toHaveText("On hold");
+  await click("Find Pump");
+  await click("Preview work · Pump inspection and timing check");
+  await click("Add to plan");
+  await click("Preview work · Pump replacement and final timing check");
+  await click("Add to plan");
+  await click("Remove Pump inspection and timing check");
+  await expect(
+    button(page, "Locate Pump replacement and final timing check"),
+  ).toBeVisible();
+  await click("Find Truck");
+  await click("Intake & upgrade");
+  await click("Preview work · Intercooler proposal");
+  await expect(preview(page)).toContainText("On hold");
+  await click("Cancel");
+  await click("Review estimate");
+  const desk = page.getByRole("dialog", { name: "Service plan" });
+  await click("Scope");
+  await expect(desk.getByLabel("Injection pump work")).toHaveValue("replace");
+  await expect(
+    desk.getByRole("button", { name: "Fuel filter", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await click("Clear plan");
+  await click("Close service plan");
+  await expect(total(page)).toHaveText("Empty");
+  await expect(button(page, "Undo")).toHaveCount(0);
+  await check();
+});

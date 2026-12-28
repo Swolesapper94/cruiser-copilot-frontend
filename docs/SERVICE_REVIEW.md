@@ -142,3 +142,7 @@ Use the January comparison, including on desktop or mobile without a private pro
 | Pump and running engine | /?assembly=pump&component=timer&view=running&workspace=1 | Under load → Governor → Delivery → Pump → Connect to engine. Use Instruments for the virtual bench and trace a cylinder to its needle. |
 | Concealed fault | /?assembly=bottom&trace=running&workspace=1&practice=1 | Inspect traces, choose a diagnosis, Reveal → Compare healthy → Show fault → Next case → End practice. |
 | Manual comparison only | /?assembly=manual&trace=reverse-manual | Reverse gear → stage 5 → Reverse idler and shaft. Inspect the graph, then follow the mainshaft at stage 6. Toggle Show housings to locate the support. RM184E MT-3, MT-13, MT-48 and MT-52 support the arrangement. Tooth counts, dimensions and resulting speeds are illustrative. The January automatic baseline stays separate. |
+
+## Plan from the truck
+
+The [truck workspace walkthrough](TRUCK_WORKSPACE.md) covers the shared Explore and Plan work views, the C5 example, the keyboard path and private estimate controls.

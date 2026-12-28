@@ -94,7 +94,7 @@ export default async function HomePage({
         initialComponent={component}
         startAssembled={!!assembly && query.view === "assembled"}
         initialCylinder={
-          (assembly === "valvetrain" || assembly === "bottom") &&
+          (assembly === "valvetrain" || assembly === "bottom" || assembly === "injectors") &&
           /^[1-6]$/.test(query.cylinder ?? "")
             ? Number(query.cylinder)
             : 0

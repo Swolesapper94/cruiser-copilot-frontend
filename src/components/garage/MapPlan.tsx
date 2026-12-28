@@ -1,0 +1,312 @@
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  ArrowRight,
+  Check,
+  ChevronRight,
+  FlaskConical,
+  MapPin,
+  Undo2,
+  X,
+} from "lucide-react";
+import {
+  compareVisit,
+  estimateVisit,
+  jobName,
+  pinVisit,
+  type Estimate,
+  type Visit,
+} from "../explorer/estimate";
+import type { ServiceInput } from "../explorer/servicePlan";
+import { HolderSelector } from "../explorer/TruckTools";
+import { amount } from "./EstimatePanel";
+import { actionsFor, editJob, locationFor, type MapDesk } from "./workActions";
+import s from "./mapPlan.module.css";
+
+type Change = { job: string; add: boolean };
+type Props = {
+  desk: MapDesk;
+  input: Visit;
+  value: Estimate;
+  asOf: string;
+  candidate: (work: ServiceInput) => Visit;
+  apply: (work: ServiceInput) => void;
+  review: (name: string) => void;
+  opened: boolean;
+  example?: () => void;
+};
+
+export function MapPlan(props: Props) {
+  const { desk, input, value: b, apply, opened, review, example } = props;
+  const [undo, remember] = useState<Change & { after: string }>();
+  const fingerprint = (w: ServiceInput) =>
+    JSON.stringify(w, Object.keys(w).sort());
+  const scope = fingerprint(input.work);
+  if (undo && undo.after !== scope) remember(undefined);
+  if (!desk.host || !desk.planning) return null;
+  function commit(change: Change, work: ServiceInput) {
+    remember({ ...change, after: fingerprint(work) });
+    apply(work);
+  }
+  return createPortal(
+    <section className={s.plan} aria-label="Current visit">
+      <div className={s.head}>
+        <strong>
+          Service plan <span>{b.jobs.length}</span>
+        </strong>
+        {undo && (
+          <button
+            onClick={() => {
+              apply(editJob(input.work, undo.job, !undo.add));
+              remember(undefined);
+            }}
+          >
+            <Undo2 size={16} />
+            Undo
+          </button>
+        )}
+        <b aria-label="Current draft total">
+          {b.jobs.length ? amount(b.total, b.code) : "Empty"}
+        </b>
+      </div>
+      {b.synthetic && (
+        <div className={s.example}>
+          <FlaskConical size={14} /> Synthetic example · fictional prices
+        </div>
+      )}
+      {!opened && (
+        <Action
+          key={JSON.stringify([desk.site, scope, input.context.mismatch])}
+          {...props}
+          commit={commit}
+        />
+      )}
+      <div className={s.lines}>
+        {b.jobs.map((job) => {
+          const site = locationFor(job);
+          return (
+            <div
+              key={job}
+              data-planned={site.part}
+              data-station={site.cylinder}
+            >
+              <button
+                aria-label={"Locate " + jobName(job)}
+                onClick={() => desk.locate(site)}
+              >
+                <MapPin size={16} />
+                {jobName(job)}
+                <ChevronRight size={16} />
+              </button>
+              <button
+                aria-label={"Remove " + jobName(job)}
+                onClick={() =>
+                  commit({ job, add: false }, editJob(input.work, job, false))
+                }
+              >
+                <X size={17} />
+              </button>
+            </div>
+          );
+        })}
+        {!b.jobs.length && (
+          <p>
+            Choose a part to preview work, or select jobs in the full planner.
+          </p>
+        )}
+      </div>
+      {!!b.jobs.length && (
+        <div className={s.totals}>
+          <div>
+            Parts {b.units !== null && "· " + b.units + " units"}
+            <b>{amount(b.parts, b.code)}</b>
+          </div>
+          <div>
+            Labor {b.minutes !== null && "· " + b.minutes + " min"}
+            <b>{amount(b.charge, b.laborCode)}</b>
+          </div>
+          {b.errors[0] && (
+            <button
+              className={s.reason}
+              onClick={() => review(b.errors[0].section)}
+            >
+              {b.errors[0].section} · {b.errors[0].reason}
+            </button>
+          )}
+        </div>
+      )}
+      <button
+        className={s.primary}
+        onClick={() => review(b.jobs.length ? "Estimate" : "Scope")}
+      >
+        {b.jobs.length ? "Review estimate" : "Review service work"}
+        <ArrowRight size={17} />
+      </button>
+      {example && (
+        <button
+          className={s.try}
+          onClick={() => {
+            example();
+            desk.open();
+          }}
+        >
+          <FlaskConical size={15} />
+          Try estimate example
+        </button>
+      )}
+      <small>Draft only · Work and ordering locked</small>
+    </section>,
+    desk.host,
+  );
+}
+
+function Action({
+  desk,
+  input,
+  value: b,
+  asOf,
+  candidate,
+  commit,
+}: Props & { commit: (c: Change, w: ServiceInput) => void }) {
+  const [pending, preview] = useState<Change>();
+  useEffect(() => {
+    if (!pending) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
+        e.stopPropagation();
+        preview(undefined);
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [pending]);
+  const jobs = actionsFor(desk.site);
+  if (!pending)
+    return (
+      <div className={s.actions}>
+        {desk.site.part === "injectors" && (
+          <>
+            <div className={s.next}>
+              <strong>
+                {desk.site.cylinder
+                  ? "Injector holder · C" + desk.site.cylinder
+                  : "Choose holder position"}
+              </strong>
+              {desk.inspect && (
+                <button className={s.inspect} onClick={desk.inspect}>
+                  Inspect holder in 3D
+                </button>
+              )}
+            </div>
+            <HolderSelector
+              cylinder={desk.site.cylinder}
+              choose={desk.choose}
+              planned={input.work.holders}
+            />
+          </>
+        )}
+        {desk.site.part === "filter" && (
+          <p>
+            Head · {input.work.head} / Switch transfer ·{" "}
+            {input.work.transfer ?? "unknown"}
+          </p>
+        )}
+        {desk.site.part === "radiator" && (
+          <p>
+            Check the cooler routing, supports and removal procedure before
+            replacement.
+          </p>
+        )}
+        {input.context.mismatch && jobs.length > 0 && (
+          <p>Application withheld. Check the vehicle and equipment in Scope.</p>
+        )}
+        {jobs.map((job) => {
+          const included = b.jobs.includes(job);
+          return (
+            <button
+              key={job}
+              disabled={!!input.context.mismatch && !included}
+              onClick={() => preview({ job, add: !included })}
+            >
+              {included && <Check size={16} />} Preview{" "}
+              {included
+                ? "removal"
+                : job.startsWith("injectors.")
+                  ? "replacement"
+                  : "work"}{" "}
+              · {jobName(job)}
+            </button>
+          );
+        })}
+      </div>
+    );
+  const { job, add } = pending;
+  const work = editJob(input.work, job, add);
+  const next = candidate(work);
+  const { summary: c, graph } = estimateVisit(next, asOf);
+  // Use the same currency, expiry and evidence rules as the A/B table.
+  // This throwaway comparison never reaches EstimatePanel's pinned A.
+  const comparison = b.jobs.length
+    ? compareVisit(pinVisit(input, 1, asOf), c, asOf, next)
+    : undefined;
+  const delta = comparison?.delta ?? c;
+  const signed = (n: number | null) =>
+    n === null ? "On hold" : (n > 0 ? "+" : "") + n + " min";
+  const share = add ? c : b;
+  const holds = Object.values(graph.plan.holds).filter((h) => h.family === job);
+  const reason =
+    comparison?.conflicts[0] ?? c.errors[0]?.reason ?? b.errors[0]?.reason;
+  return (
+    <div className={s.preview} role="region" aria-label="Work preview">
+      <strong>
+        {add ? "Add" : "Remove"} · {jobName(job)}
+      </strong>
+      <div className={s.differences}>
+        <div>
+          Parts<b>{amount(delta.parts, c.code, true)}</b>
+        </div>
+        <div>
+          Labor<b>{amount(delta.charge, c.laborCode, true)}</b>
+        </div>
+        <div>
+          Time<b>{signed(delta.minutes)}</b>
+        </div>
+        <div>
+          Change<b>{amount(delta.total, c.code, true)}</b>
+        </div>
+      </div>
+      {share.savedMinutes !== null && share.savedMinutes > 0 && (
+        <details>
+          <summary>{share.savedMinutes} min shared · counted once</summary>
+          <p>{share.shared.join(" · ")}</p>
+        </details>
+      )}
+      {(!c.priced || (comparison && !comparison.valid)) && (
+        <p>
+          {!c.jobs.length
+            ? "This leaves an empty visit."
+            : reason || "Evidence required before comparison."}
+        </p>
+      )}
+      {add &&
+        holds.length > 0 &&
+        (job === "radiator" || job === "intercooler") && (
+          <details>
+            <summary>Fitment and procedure checks · {holds.length}</summary>
+            {holds.map((h) => (
+              <p key={h.reason}>{h.reason}</p>
+            ))}
+          </details>
+        )}
+      <div className={s.next}>
+        After change <b>{c.jobs.length ? amount(c.total, c.code) : "Empty"}</b>
+      </div>
+      <div className={s.confirm}>
+        <button onClick={() => preview(undefined)}>Cancel</button>
+        <button className={s.primary} onClick={() => commit(pending, work)}>
+          {add ? "Add to plan" : "Remove from plan"}
+        </button>
+      </div>
+    </div>
+  );
+}

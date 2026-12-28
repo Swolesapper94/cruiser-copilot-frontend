@@ -20,7 +20,7 @@ import s from "./catalog.module.css";
 import css from "./estimate.module.css";
 
 const held = "On hold";
-const amount = (
+export const amount = (
   n: number | null,
   code: Estimate["code"] | undefined,
   delta = false,

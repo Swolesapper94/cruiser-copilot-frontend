@@ -75,6 +75,7 @@ export function Navigation() {
         </svg>{" "}
         Cruiser Copilot
       </Link>
+      <div id="truck-modes" className={s.modes}/>
       <nav aria-label="Main navigation" className={s.nav}>
         <Link aria-current={path === "/" ? "page" : undefined} href="/">
           <Box />

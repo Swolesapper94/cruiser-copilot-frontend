@@ -274,3 +274,11 @@
 @media(max-width:600px){
   .case-views button { flex-direction:column; gap:2px; font-size:12px }
 }
+
+body:has([data-map]) .vehicle-title{height:46px;margin:0;gap:15px}
+body:has([data-map]) .vehicle-title h1{font-size:15px}
+body:has([data-map]) .vehicle-title a{font-size:12px;padding:5px 10px}
+@media(max-width:850px) {
+  body:has([data-map]) .vehicle-title{display:none}
+  [data-map]{margin-inline:-10px}
+}

@@ -1,4 +1,8 @@
 "use client";
+import { Modes, TruckDock, TruckFocus } from "./TruckTools";
+import type { Site } from "../garage/workActions";
+import truckStyle from "./truck.module.css";
+import { useAccount } from "../../lib/client/account";
 import { CatalogDesk } from "../garage/CatalogDesk";
 import { PumpLibrary } from "./PumpEvidence";
 import Link from "next/link";
@@ -567,6 +571,16 @@ export function VehicleMap({
     setKit({ photos, fuel });
     setTouring(true);
   }
+  const owner = useAccount();
+  const mapEnabled = !session && !children;
+  const [planning, planMode] = useState(false);
+  const [collapsed, collapse] = useState(false);
+  const [planHost, mountPlan] = useState<HTMLDivElement | null>(null);
+  const [hood, openHood] = useState(false);
+  const [row, showRow] = useState(false);
+  const [holder, pointTo] = useState(
+    initial === "injectors" ? initialCylinder : 0,
+  );
   const [selected, select] = useState(initial);
   const [amount, setAmount] = useState(initial ? 85 : 0);
   const [appearance, setTouring] = useState<boolean>();
@@ -791,6 +805,10 @@ export function VehicleMap({
     (route?.id === "needle" ? exposed : section && detail === 0);
   const position = solo ? detail : amount;
   function change(value: number) {
+    if (!solo) {
+      showRow(false);
+      openHood(false);
+    }
     chooseSurface(undefined);
     setPlane(undefined);
     setSection(false);
@@ -807,8 +825,17 @@ export function VehicleMap({
   const previous = trail.at(-1);
   function scrollInfo() {
     inspector.current?.scrollTo({ top: 0 });
+    if (
+      workspace.current?.hasAttribute("data-map") &&
+      window.matchMedia("(max-width:850px)").matches
+    ) {
+      window.scrollTo({ top: 0 });
+    }
   }
   function pick(id: Part) {
+    collapse(false);
+    pointTo(0);
+    showRow(false);
     if (large) setTray(null);
     listAll(false);
     chooseSurface(undefined);
@@ -828,6 +855,8 @@ export function VehicleMap({
     scrollInfo();
   }
   function jump(group: Part, id: string | null) {
+    if (group !== "injectors" || group !== selected) pointTo(0);
+    collapse(false);
     setPlane(undefined);
     chooseSubset(
       group === selected && id && sub?.parts.includes(id) ? sub.id : undefined,
@@ -889,6 +918,57 @@ export function VehicleMap({
     search("");
     scrollInfo();
   }
+  const holderPosition = selected === "injectors" ? holder : 0;
+  const deskSite: Site = {
+    part: selected,
+    component: active ?? (holderPosition ? "holder" : component),
+    cylinder: holderPosition,
+  };
+  function locate({ part, component, cylinder }: Site) {
+    whole();
+    setAmount(0);
+    openHood(!!part);
+    showRow(part === "injectors");
+    select(part);
+    pointTo(cylinder ?? 0);
+    setComponent(component ?? null);
+    collapse(false);
+    setLabels(false);
+    setMotion("");
+  }
+  function toggleHood() {
+    locate({ part: null });
+    openHood(!hood);
+  }
+  function selectHolder(n: number) {
+    if (!solo) locate({ part: "injectors", component: "holder", cylinder: n });
+    else {
+      pointTo(n);
+      setComponent("holder");
+    }
+  }
+  function inspectSite() {
+    if (!selected) return;
+    jump(
+      selected,
+      selected === "injectors" ? "holder" : (deskSite.component ?? null),
+    );
+    setMotion("");
+    setDetail(0);
+  }
+  const plainTruck = !solo && !picked && !elevation && !amount;
+  const inMap = mapEnabled && !large;
+  const servicePart = [
+    "injectors",
+    "filter",
+    "radiator",
+    "pump",
+    "turbo",
+  ].includes(selected ?? "");
+  const quickFocus =
+    inMap &&
+    ((plainTruck && (!selected || selected === "engine" || servicePart)) ||
+      (solo && !route && !sub && servicePart));
   useEffect(() => {
     let mounted = true;
     import("./scene")
@@ -896,7 +976,21 @@ export function VehicleMap({
         if (!mounted || !host.current) return;
         engine.current = scene(
           host.current,
-          (id) => {
+          (id, n, partId) => {
+            if (id === "bonnet" && n === 0) {
+              openHood((v) => !v);
+              showRow(false);
+              select(null);
+              pointTo(0);
+              setComponent(null);
+              scrollInfo();
+              return;
+            }
+            if (id === "injectors" && n !== undefined) showRow(true);
+            else showRow(false);
+            pointTo(id === "injectors" ? (n ?? 0) : 0);
+            setComponent(partId && partDetail(id, partId) ? partId : null);
+            collapse(false);
             setPlane(undefined);
             chooseSurface(undefined);
             select(id);
@@ -938,7 +1032,7 @@ export function VehicleMap({
       example,
       touring,
       cut,
-      cylinder,
+      holderPosition || cylinder,
       sub?.parts,
       body,
       elevation,
@@ -950,12 +1044,23 @@ export function VehicleMap({
       route,
       exposed,
       together,
+      mapEnabled
+        ? {
+            open: hood,
+            row: hood && row && selected === "injectors",
+            cylinder: holderPosition,
+          }
+        : undefined,
     );
   }, [
     selected,
     position,
     solo,
     state,
+    holderPosition,
+    hood,
+    row,
+    mapEnabled,
     active,
     closeup,
     example,
@@ -1054,7 +1159,8 @@ export function VehicleMap({
     else url.searchParams.delete("trace");
     if (sub) url.searchParams.set("focus", sub.id);
     else url.searchParams.delete("focus");
-    if (cylinder) url.searchParams.set("cylinder", String(cylinder));
+    if (cylinder || (solo && holderPosition))
+      url.searchParams.set("cylinder", String(cylinder || holderPosition));
     else url.searchParams.delete("cylinder");
     if (large) url.searchParams.set("workspace", "1");
     else url.searchParams.delete("workspace");
@@ -1077,6 +1183,7 @@ export function VehicleMap({
     meterEntry,
     large,
     view,
+    holderPosition,
     cylinder,
     sub,
     body,
@@ -1366,10 +1473,28 @@ export function VehicleMap({
       tabIndex={-1}
       ref={workspace}
       className={styles.explorer}
+      data-map={inMap || undefined}
+      data-quick={quickFocus || undefined}
+      data-planning={(inMap && planning) || undefined}
+      data-collapsed={(inMap && collapsed) || undefined}
+      data-hood={
+        mapEnabled && plainTruck ? (hood ? "open" : "closed") : undefined
+      }
+      data-holder={holderPosition || undefined}
       data-workspace={large || undefined}
       data-gloves={controls?.gloves || undefined}
       data-tray={large ? tray : undefined}
     >
+      {inMap && planHost && (
+        <Modes
+          planning={planning}
+          change={(mode) => {
+            planMode(mode);
+            collapse(false);
+            scrollInfo();
+          }}
+        />
+      )}
       {large && (
         <nav className={styles.dock} aria-label="3D workspace">
           <button
@@ -1724,6 +1849,29 @@ export function VehicleMap({
         data-elevation={elevation}
         className={styles.stage}
       >
+        {inMap && plainTruck && (
+          <div className={truckStyle.title}>
+            <div>
+              <strong>
+                {row && hood && selected === "injectors"
+                  ? "Injector holders"
+                  : hood
+                    ? "Engine bay"
+                    : "Land Cruiser 80"}
+              </strong>
+              <small>Jan 1992 · HDJ81V · 1HD-T · Automatic</small>
+            </div>
+            <button onClick={toggleHood}>
+              {hood ? "Close hood" : "Open hood"}
+            </button>
+          </div>
+        )}
+        {inMap && solo && !route && (
+          <button className={truckStyle.back} onClick={whole}>
+            <ArrowLeft size={16} />
+            {hood ? "Back to engine bay" : "Back to truck"}
+          </button>
+        )}
         {controls?.listening && (
           <div className={styles.listening}>
             <GarageBar compact explorer />
@@ -2008,12 +2156,42 @@ export function VehicleMap({
           )}
         </div>
       </div>
+      {inMap && <TruckDock part={selected} locate={locate} />}
       <aside
         aria-label="Part inspector"
         className={styles.inspector}
         ref={inspector}
         data-operation={routes.length > 0 || undefined}
       >
+        {inMap && (
+          <button
+            className={truckStyle.fold}
+            aria-expanded={!collapsed}
+            onClick={() => {
+              scrollInfo();
+              collapse(!collapsed);
+            }}
+          >
+            {collapsed ? "Show" : "Collapse"} {planning ? "plan" : "inspector"}
+          </button>
+        )}
+        <div ref={mountPlan} className={truckStyle.mapHost} />
+        {quickFocus && (
+          <TruckFocus
+            site={deskSite}
+            planning={planning}
+            open={hood}
+            solo={solo}
+            choose={selectHolder}
+            inspect={inspectSite}
+            locate={locate}
+            details={group?.name ?? ""}
+            hood={() => {
+              locate({ part: null });
+              chooseSurface(panelPick("bonnet", 1));
+            }}
+          />
+        )}
         {route && motionPanel}
         {pumpView &&
           !local &&
@@ -2188,8 +2366,34 @@ export function VehicleMap({
           kitOpen={!!activeKit?.fuel}
         />
         {/* A pending account can replace the vehicle key and close a newly opened plan. */}
-        {solo && !session && !garage.loading && <ServicePlanner key={scope} target={target} follow={visitRecord}
-          profile={profile} truck={truck} cloud={garage.cloud && !local} />}
+        {!session && !garage.loading && (
+          <ServicePlanner
+            key={JSON.stringify([
+              scope,
+              garage.cloud,
+              owner.phase,
+              owner.until,
+            ])}
+            target={target}
+            follow={visitRecord}
+            directReview={!!initial && initial === selected && solo}
+            map={
+              mapEnabled
+                ? {
+                    planning: planning && !large,
+                    host: planHost,
+                    choose: selectHolder,
+                    inspect: plainTruck ? inspectSite : undefined,
+                    site: deskSite,
+                    locate,
+                  }
+                : undefined
+            }
+            profile={profile}
+            truck={truck}
+            cloud={garage.cloud && !local}
+          />
+        )}
         <CatalogDesk
           garage={garage}
           profile={profile}

@@ -1314,3 +1314,94 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 .explorer[data-gloves] .slider input::-webkit-slider-thumb{transform:scale(1.6)}
 @media(max-width:530px){.explorer[data-gloves] .dock button{font-size:13px}.explorer[data-gloves] .slider button{font-size:13px}}
 .workshop .studyDrive{display:flex;align-items:center;justify-content:center;background:#ffdaa8;color:#362306;min-height:48px;font-weight:670;border-radius:10px;gap:8px;font-size:15px;width:100%}
+
+/* The map keeps its own scene, inspector, and browser. Only their grid
+   placement changes. The expanded training workspace keeps its own dock. */
+.explorer[data-map] {
+  --foam:white;
+  --accent:#006d58;
+  grid-template-columns: minmax(168px,15%) minmax(0,1fr) clamp(330px,29vw,410px);
+  grid-template-rows:minmax(0,1fr) clamp(86px,14vh,133px);
+  grid-template-areas:"browser model inspector" "browser dock inspector";
+  height:clamp(620px,calc(100dvh - 120px),1100px);
+  border-radius:12px;
+}
+.explorer[data-map] .stage {grid-area:model}
+.explorer[data-map] .list {grid-area:browser;min-width:0}
+.explorer[data-map] .inspector {grid-area:inspector;min-width:0;background:white}
+.explorer[data-map] .top>span {max-width:53%}
+.explorer[data-map]:not([data-hood]) .top:not(:has(.viewModes)){justify-content:end}
+.explorer[data-map]:not([data-hood]) .top:not(:has(.viewModes)) span:first-child {display:none}
+.explorer[data-map] .stage {background:radial-gradient(#b2d0c536 .85px,transparent .9px) 0 0 / 22px 22px,radial-gradient(ellipse at center,#fff 15%,#f0f5f3 78%)}
+.explorer[data-map][data-hood] .stage .canvas {inset:72px 0 106px}
+.explorer[data-map][data-hood] .top {top:auto;left:auto;right:20px;bottom:15px}
+.explorer[data-map][data-hood] .top>span {display:none}
+.explorer[data-map][data-hood] .tools {top:auto;right:auto;left:20px;bottom:15px;display:flex}
+.explorer[data-map][data-hood] .tools button{height:36px;width:37px}
+.explorer[data-map][data-hood] .bottom>span {display:none}
+.explorer[data-map][data-hood] .bottom .look {position:absolute;bottom:56px;left:20px}
+.explorer[data-map][data-hood] .bottom .slider {width:35%;max-width:332px}
+.explorer[data-map][data-hood] .slider input {accent-color:#006e59}
+.explorer[data-map][data-hood] .bottom .slider button {min-width:32px;font-size:0;gap:0;padding:0 7px}
+.explorer[data-map][data-hood] .bottom .slider button svg {width:17px}
+.explorer[data-map]:has([data-planned=injectors]) [data-location=injectors]::after,
+.explorer[data-map]:has([data-planned=filter]) [data-location=filter]::after,
+.explorer[data-map]:has([data-planned=pump]) [data-location=pump]::after,
+.explorer[data-map]:has([data-planned=radiator]) [data-location=radiator]::after {
+  content:"✓";position:absolute;right:4px;top:4px;border-radius:50%;background:#006b55;color:white;width:18px;line-height:18px;
+}
+@media(min-width:851px) {
+  .explorer[data-map][data-hood] {
+    grid-template-areas:"model inspector" "dock inspector" "browser inspector";
+    grid-template-columns:minmax(0,1fr) clamp(340px,29vw,410px);
+    grid-template-rows:minmax(0,1fr) clamp(92px,14vh,133px) 60px;
+  }
+  .explorer[data-map][data-hood] .list {display:flex;flex-direction:row;align-items:center;border-top:1px solid var(--border);position:relative}
+  .explorer[data-map][data-hood] .find {display:flex;align-items:center;flex-shrink:0}
+  .explorer[data-map][data-hood] .find label {width:180px}
+  .explorer[data-map][data-hood] .find>button {display:flex;align-items:center;gap:4px;padding-right:10px;font-weight:600}
+  .explorer[data-map][data-hood] .list .group {display:flex;gap:4px;padding:0 5px;white-space:nowrap;align-items:center;scrollbar-width:thin}
+  .explorer[data-map][data-hood] .group h4 {display:none}
+  .explorer[data-map][data-hood] .group button {background:#edf6f1;color:#18483e;width:auto;min-height:38px}
+  .explorer[data-map][data-hood] .list[data-browse=true] .group {
+    position:absolute;bottom:60px;left:0;max-height:48vh;z-index:5;display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));background:white;white-space:normal;padding:14px;
+    box-shadow:0 -8px 22px #13342a22;
+  }
+  .explorer[data-map][data-hood] .list[data-browse=true] {overflow:visible}
+  .explorer[data-map][data-hood] .list[data-browse=true] .group button {width:100%}
+  .explorer[data-map][data-hood] .list .group button[aria-pressed=true] {background:#135345;color:white}
+}
+@media(min-width:851px) and (max-width:1110px){
+  .explorer[data-map][data-hood] .tools button{width:30px}
+  .explorer[data-map][data-hood] .top .dimensionButton{font-size:0;gap:0}
+  .explorer[data-map][data-hood] .bottom .slider{margin-left:20%}
+}
+@media(max-width:850px) {
+  .explorer[data-map]{height:auto;min-width:0}
+  .explorer[data-map] .stage{order:0;height:clamp(359px,45dvh,500px)}
+  .explorer[data-map][data-hood] .stage .canvas{inset:58px 0 77px}
+  .explorer[data-map] .inspector{order:2;border-radius:16px 16px 0 0;position:relative}
+  .explorer[data-map] .list{order:1}
+  .explorer[data-map][data-hood] .group:not(:has(.found)) {padding-bottom:5px}
+  .explorer[data-map][data-hood] .tools{left:10px;bottom:7px}
+  .explorer[data-map][data-hood] .tools button{width:33px;height:33px}
+  .explorer[data-map][data-hood] .top{bottom:9px;right:11px}
+  .explorer[data-map][data-hood] .dimensionButton{font-size:0;gap:0;width:39px;height:38px;justify-content:center}
+  .explorer[data-map][data-hood] .bottom {bottom:55px;display:flex;align-items:center;justify-content:space-between;padding-inline:10px}
+  .explorer[data-map][data-hood] .bottom .look{position:static}
+  .explorer[data-map][data-hood] .bottom .slider{width:50%;max-width:225px;gap:4px;padding:1px}
+  .explorer[data-map][data-hood] .slider output{font-size:10px;width:29px}
+  .explorer[data-map][data-hood] .list[data-browse=false] .group{display:none}
+  .explorer[data-map][data-collapsed] .inspector {max-height:36px;overflow:hidden}
+  .explorer[data-map][data-collapsed][data-planning] .inspector{max-height:80px}
+  .explorer[data-map][data-collapsed] .stage {height:clamp(392px,calc(100dvh - 320px),680px)}
+}
+@media(max-width:850px) {
+  .explorer[data-map][data-quick] {height:clamp(740px, calc(100dvh - 92px), 1040px);position:relative}
+  .explorer[data-map][data-quick] .stage {flex-shrink:0;height:46%}
+  .explorer[data-map][data-quick] .list {flex-shrink:0}
+  .explorer[data-map][data-quick] .inspector{flex:1;min-height:0;overscroll-behavior:contain}
+  .explorer[data-map][data-quick] .list[data-browse=true] .group{position:absolute;bottom:calc(54% - 85px);z-index:4;background:white;width:100%;max-height:44%;box-shadow:0 -8px 22px #13342a22;padding-block:10px}
+  .explorer[data-map][data-quick][data-collapsed] .stage{flex:1}
+  .explorer[data-map][data-quick][data-planning][data-hood]:not([data-collapsed]) .inspector:has([aria-label="Work preview"]) {margin-top:-56px;box-shadow:0 -4px 24px #103d3226;z-index:3}
+}

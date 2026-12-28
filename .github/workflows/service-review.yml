@@ -35,6 +35,20 @@ on:
       - src/components/garage/Labor.tsx
       - src/components/records/useGarage.ts
       - src/components/explorer/VehicleMap.tsx
+      - src/components/explorer/bay.ts
+      - src/components/explorer/scene.ts
+      - src/components/explorer/TruckTools.tsx
+      - src/components/explorer/truck.module.css
+      - src/components/explorer/explorer.module.css
+      - src/components/garage/MapPlan.tsx
+      - src/components/garage/mapPlan.module.css
+      - src/components/garage/workActions.ts
+      - src/components/Navigation.tsx
+      - src/components/navigation.module.css
+      - src/app/page.tsx
+      - src/app/globals.css
+      - public/workspace/**
+      - tests/e2e/truck-plan.spec.ts
       - tests/e2e/operation.spec.ts
       - tests/e2e/visual-diagnosis.spec.ts
       - scripts/check-flow.ts
@@ -152,7 +166,7 @@ jobs:
           fi
       - name: Service and circuit checks
         if: matrix.suite == 'service'
-        run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts sourcing.spec.ts estimate.spec.ts electrical.spec.ts visual-diagnosis.spec.ts technician.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts sourcing.spec.ts estimate.spec.ts truck-plan.spec.ts electrical.spec.ts visual-diagnosis.spec.ts technician.spec.ts
       - name: January records and assemblies
         if: matrix.suite == 'assemblies'
         run: npm run test:e2e -- --project=${{ matrix.project }} records.spec.ts injector.spec.ts driveline.spec.ts operation.spec.ts body.spec.ts
