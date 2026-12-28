@@ -141,6 +141,18 @@ test("voice navigates previews and the live 3D context, rejects writes and ends 
   await say("Show me the plunger");
   const model = page.getByRole("region", { name: "Repair · Step 5" });
   await expect(model.locator("canvas")).toBeVisible({ timeout: 65000 });
+  // The canvas is inserted before the plunger scene is drawn. Let the first
+  // WebGL frame paint before issuing the command against the live model.
+  await expect(model.getByText("Preparing model…")).toHaveCount(0);
+  await expect(
+    model.locator('[data-target="pump.plunger"] canvas'),
+  ).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
   await say("Assemble");
   await expect(model.getByLabel("Explode part")).toHaveValue("0");
   await say("Show the head");

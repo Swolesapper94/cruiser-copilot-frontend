@@ -15,6 +15,7 @@ on:
       - src/components/records/useGarage.ts
       - src/components/explorer/VehicleMap.tsx
       - tests/e2e/operation.spec.ts
+      - tests/e2e/visual-diagnosis.spec.ts
       - scripts/check-flow.ts
       - src/components/explorer/gearTools.ts
       - src/components/explorer/manualDrive.ts
@@ -120,7 +121,7 @@ jobs:
         run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 --repeat-each=3 sourcing.spec.ts -g "clearing a plan"
       - name: Service and circuit checks
         if: matrix.suite == 'service'
-        run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts sourcing.spec.ts electrical.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts sourcing.spec.ts electrical.spec.ts visual-diagnosis.spec.ts
       - name: January records and assemblies
         if: matrix.suite == 'assemblies'
         run: npm run test:e2e -- --project=${{ matrix.project }} records.spec.ts injector.spec.ts driveline.spec.ts operation.spec.ts body.spec.ts

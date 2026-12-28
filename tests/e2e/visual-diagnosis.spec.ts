@@ -104,14 +104,33 @@ test("start through the interview and use check 8 only for a confirmed fitted de
   const pane = page.getByRole("region", { name: "Visual diagnosis" });
   await pane.getByText(/Test equipment · ACSD/).click();
   const device = pane.getByLabel("ACSD on this vehicle");
-  await device.selectOption("present");
+  // Equipment and observations are saved asynchronously. Assert the paired
+  // API response before checking the resulting guide, including on slow GPUs.
+  const save = async (
+    kind: "vehicle" | "actions",
+    action: () => Promise<unknown>,
+  ) => {
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.request().method() === (kind === "vehicle" ? "PATCH" : "POST") &&
+          new URL(r.url()).pathname.endsWith("/" + kind),
+      ),
+      action(),
+    ]);
+    expect(response.ok()).toBe(true);
+    expect(await response.finished()).toBeNull();
+  };
+  await save("vehicle", () => device.selectOption("present"));
   const list = pane.getByRole("navigation", { name: "Manual checks" });
   await list.getByRole("button", { name: /Cold advance/ }).click();
   await expect(pane.getByText("RM172E · EM-7")).toBeVisible();
-  await device.selectOption("absent");
+  await save("vehicle", () => device.selectOption("absent"));
   await expect(list.getByRole("button", { name: /Cold advance/ })).toHaveCount(
     0,
   );
-  await pane.getByRole("button", { name: "Unsure", exact: true }).click();
+  await save("actions", () =>
+    pane.getByRole("button", { name: "Unsure", exact: true }).click(),
+  );
   await expect(pane.getByText(/Result unknown/)).toBeVisible();
 });
