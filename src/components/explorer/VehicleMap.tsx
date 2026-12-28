@@ -2089,12 +2089,14 @@ export function VehicleMap({
                       title="Appearance only. Does not set installed equipment."
                     >
                       <button
+                        disabled={inMap && !planHost}
                         aria-pressed={!touring}
                         onClick={() => setTouring(false)}
                       >
                         Classic
                       </button>
                       <button
+                        disabled={inMap && !planHost}
                         aria-pressed={touring}
                         onClick={() => setTouring(true)}
                       >

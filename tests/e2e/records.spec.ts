@@ -142,6 +142,39 @@ test("links local history and a workshop action to the map without uploading the
   ).toBeVisible();
 });
 
+test("appearance and diagnosis inputs wait for the interactive truck", async ({
+  page,
+}) => {
+  // Keep the HTML visible while the scripts that attach the click handlers
+  // and insert the mode switch are in flight. No clock or network delay guess.
+  let release!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await ready;
+    await route.continue();
+  });
+  const touring = page.getByRole("button", { name: "Touring", exact: true });
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    await expect(touring).toBeVisible();
+    await expect(touring).toBeDisabled();
+    await expect(page.getByLabel("Observed symptom")).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Classic", exact: true }),
+    ).toBeDisabled();
+  } finally {
+    release();
+  }
+  const symptom = page.getByLabel("Observed symptom");
+  await symptom.selectOption("Will not start");
+  await touring.click();
+  await expect(symptom).toHaveValue("Will not start");
+  await expect(touring).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Assembly separation")).toHaveValue("0");
+});
+
 test("links private photo pins to components without persisting images or asserting fitment", async ({
   page,
 }) => {

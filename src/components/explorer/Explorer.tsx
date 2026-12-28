@@ -111,6 +111,7 @@ function StartCase({
         <button
           className={styles.symptom}
           type="button"
+          disabled={garage.loading}
           aria-pressed={symptom === noStart}
           onClick={() => setSymptom(noStart)}
         >
@@ -120,7 +121,7 @@ function StartCase({
       <label>
         Vehicle model
         <select
-          disabled={!!truck}
+          disabled={garage.loading || !!truck}
           value={model}
           onChange={(e) => setModel(e.target.value)}
         >
@@ -149,6 +150,7 @@ function StartCase({
         Observed symptom
         <select
           required
+          disabled={garage.loading}
           value={symptom}
           onChange={(e) => setSymptom(e.target.value)}
         >
@@ -163,6 +165,7 @@ function StartCase({
       <label>
         Observations
         <textarea
+          disabled={garage.loading}
           rows={2}
           maxLength={1800}
           value={notes}
