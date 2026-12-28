@@ -284,3 +284,45 @@ for (const action of ["logout", "expiry"]) {
     ).not.toContain("PRIVATE-MARK");
   });
 }
+
+test("removing C5 cannot revive its stale pinned selling price", async ({
+  page,
+}) => {
+  const { desk, btn, panel, row, check, click } = await visit(page);
+  await click("Estimate");
+  await click("Try estimate example");
+  await click("Scope");
+  await click("C5");
+  await click("Estimate");
+  await click("Pin as A");
+  await row("Customer total", "$282.00", "$282.00", "$0.00");
+
+  const holder = panel.locator("details").filter({
+    has: page.locator("summary", { hasText: "Holder set · C5" }),
+  });
+  await holder.locator("summary").click();
+  await holder.getByLabel("Price per selling unit").fill("3");
+  await row("Customer total", "$282.00", "$283.00", "—");
+  await click("Scope");
+  await click("C5");
+  await click("Estimate");
+  await row("Customer total", "$282.00", "$246.00", "—");
+  await expect(btn("Restore A")).toBeDisabled();
+  await click("Preview A");
+  await expect(panel).toContainText("Stale · Printing and prices withheld.");
+  await expect(btn("Print draft")).toHaveCount(0);
+  await expect(btn("Save PDF")).toHaveCount(0);
+  const body = desk.frameLocator('iframe[title="Customer draft"]').locator("body");
+  await expect(body).not.toContainText("USD 282.00");
+
+  await click("Preview B");
+  await expect(body).toContainText("USD 246.00");
+  await click("Scope");
+  await click("C5");
+  await click("Estimate");
+  await row("Customer total", "$282.00", "$283.00", "—");
+  await click("Recalculate and replace A");
+  await row("Customer total", "$283.00", "$283.00", "$0.00");
+  await expect(btn("Restore A")).toBeEnabled();
+  await check();
+});
