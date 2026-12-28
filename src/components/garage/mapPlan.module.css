@@ -226,3 +226,6 @@
   background: #ebf1ed;
   cursor: not-allowed;
 }
+.actions .compare {background:#e6f6f0;color:#00644f;border-color:#a6d9c9;}
+.actions .compare:hover {background:#c8eee1;}
+.lines button:nth-child(2) {width:40px;color:#006954;}

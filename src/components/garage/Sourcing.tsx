@@ -24,6 +24,8 @@ import {
   type Part,
   type Selection,
 } from "../explorer/sourcing";
+import { PartCompare } from "./PartCompare";
+import { usePartChoice } from "./usePartChoice";
 import { MapPlan } from "./MapPlan";
 import type { MapDesk } from "./workActions";
 import { EstimatePanel } from "./EstimatePanel";
@@ -637,7 +639,7 @@ function Decisions({
 }
 
 export function Sourcing({
-  desk, scopeFor, applyScope,
+  desk, scopeFor, applyScope, partsExample, startComparison, partsActive,
   technician, finding, tab, link, opened, work, restoreWork, estimate, training, startExample,
   labor,
   plan,
@@ -652,6 +654,9 @@ export function Sourcing({
   estimate: boolean;
   training: boolean;
   startExample?: ()=>void;
+  partsActive:boolean;
+  partsExample?:boolean;
+  startComparison?:()=>void;
   technician: boolean;
   opened: boolean;
   finding?: Finding;
@@ -676,7 +681,7 @@ export function Sourcing({
   if (premium && !plan.selected.includes(5)) special(false);
   function exercise(scope:ServiceInput) {
     if (!training) return;
-    const example = estimateExample(scope, visit);
+    const example = estimateExample(scope, visit, partsExample);
     return premium && scope.holders?.includes(5) ? exampleWithC5Rate(example) : example;
   }
   const fixture = exercise(work);
@@ -697,7 +702,11 @@ export function Sourcing({
   const {draft,graph,book,labor:calculated,summary} = estimateVisit(input,asOf);
   if (!training && (book.times.length!==saved.times.length || book.rates.length!==saved.rates.length ||
       book.reviews.length!==saved.reviews.length)) save(book);
+  const controls=usePartChoice(input,set,applyScope,()=>training?exampleDay:today());
+  const [comparison,compare]=useState<string>();
+  if(comparison!==undefined && (!opened||!partsActive)) compare(undefined);
   function restore(value: Visit) {
+    controls.forget();
     restoreWork(value.work);
     set(value.selection);
     save(value.book);
@@ -716,20 +725,21 @@ export function Sourcing({
 
   // A removed position cannot resurrect an old review on re-entry. Retain
   // other sites and offers, including selections shared by remaining tasks.
-  if (selection.decisions) {
-    const active = Object.entries(selection.decisions).filter(([id, d]) => {
+  if (choices.decisions) {
+    const active = Object.entries(choices.decisions).filter(([id, d]) => {
       const review = draft.sites.find((r) => r.id === id)?.review;
       return (
         review && review.scope === d.scope && review.revision === d.revision
       );
     });
-    if (active.length !== Object.keys(selection.decisions).length)
-      set({ ...selection, decisions: Object.fromEntries(active) });
+    if (active.length !== Object.keys(choices.decisions).length)
+      set({ ...choices, decisions: Object.fromEntries(active) });
   }
   const rows = draft.sites.filter((r) => r.kind === "required");
   const part = (id: string) => data.parts.find((p) => p.id === id)!;
   const known = rows.filter((r) => r.fit.selected).length;
   function apply(packet: Packet, replace = false) {
+    controls.forget();
     store(packet);
     if(replace && !packet.parts.length) { price(emptyPricing()); resetPricing(generation+1); }
     open(undefined);
@@ -758,7 +768,7 @@ export function Sourcing({
   return (
     <>
     {desk && <MapPlan desk={desk} input={input} value={summary} asOf={asOf}
-      opened={opened} example={startExample} review={name=>{tab(name);desk.open();}}
+      opened={opened} example={startExample} partsExample={startComparison} controls={controls} review={name=>{tab(name);desk.open();}}
       candidate={w=>assemble(w, scopeFor(w), exercise(w))} apply={applyScope} />}
     <EstimatePanel key={generation} active={opened && estimate} input={input} value={summary} asOf={asOf}
       restore={restore} save={price} tab={tab} startExample={startExample} />
@@ -776,6 +786,13 @@ export function Sourcing({
         </h3>
         <span>Private draft</span>
       </div>
+      <div className={s.bar}>
+        <button onClick={()=>compare("")}>Compare parts</button>
+        {controls.undo && <button onClick={controls.undo}>Undo part choice</button>}
+        {startComparison && <button onClick={startComparison}>Try parts comparison</button>}
+      </div>
+      {comparison!==undefined && partsActive && opened && <PartCompare key={comparison} input={input} scoped={input} asOf={asOf} controls={controls} initial={comparison}
+        close={()=>compare(undefined)} review={tab} />}
       <div className={styles.stats} aria-live="polite">
         <div>
           <strong>
@@ -868,7 +885,7 @@ export function Sourcing({
                 if (
                   raw.parts?.some(
                     (p: Part) =>
-                      p.brand === "Training" && p.number.startsWith("EXAMPLE-"),
+                      (p.brand === "Training" && p.number.startsWith("EXAMPLE-")) || (p.brand === "Fictional" && /^(TRAINING-|DEMO-)/.test(p.number)),
                   )
                 )
                   throw Error();
@@ -1004,12 +1021,11 @@ export function Sourcing({
                 Selected offer for {l.part.number}
                 <select
                   value={selection.offers?.[id] ?? ""}
-                  onChange={(e) =>
-                    set({
-                      ...selection,
-                      offers: { ...selection.offers, [id]: e.target.value },
-                    })
-                  }
+                  onChange={(e) => {
+                    const positions=l.origins.filter(key=>l.bundle||!draft.sites.find(r=>r.id===key)?.coveredBy);
+                    if(l.selected && positions.length>1 && !window.confirm("Change the shared offer for "+positions.join(", ")+"?"))return;
+                    set({...selection,offers: { ...selection.offers, [id]: e.target.value }});
+                  }}
                 >
                   <option value="">Choose an offer</option>
                   {l.candidates.map((q) => (
@@ -1128,6 +1144,7 @@ export function Sourcing({
                   ))}
                 </>
               )}
+              {r.kind==="required" && <button onClick={()=>compare(r.id)}>Compare parts · {r.slot.title} · {r.slot.place}</button>}
               {!!r.fit.options.length && (
                 <label>
                   Replacement at {r.slot.place}

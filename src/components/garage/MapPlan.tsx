@@ -5,6 +5,7 @@ import {
   Check,
   ChevronRight,
   FlaskConical,
+  GitCompareArrows,
   MapPin,
   Undo2,
   X,
@@ -21,6 +22,7 @@ import type { ServiceInput } from "../explorer/servicePlan";
 import { HolderSelector } from "../explorer/TruckTools";
 import { amount } from "./EstimatePanel";
 import { actionsFor, editJob, locationFor, type MapDesk } from "./workActions";
+import { PartCompare, type ComparisonControls } from "./PartCompare";
 import s from "./mapPlan.module.css";
 
 type Change = { job: string; add: boolean };
@@ -34,27 +36,43 @@ type Props = {
   review: (name: string) => void;
   opened: boolean;
   example?: () => void;
+  partsExample?: () => void;
+  controls: ComparisonControls;
 };
 
 export function MapPlan(props: Props) {
   const { desk, input, value: b, apply, opened, review, example } = props;
+  const [compare, open] = useState<{ job: string; view: string }>();
+  const view = JSON.stringify([desk.site, desk.planning, opened, input.work]);
+  if (compare && compare.view !== view) open(undefined);
   const [undo, remember] = useState<Change & { after: string }>();
   const fingerprint = (w: ServiceInput) =>
     JSON.stringify(w, Object.keys(w).sort());
   const scope = fingerprint(input.work);
-  if (undo && undo.after !== scope) remember(undefined);
+  if (undo && (props.controls.undo || undo.after !== scope))
+    remember(undefined);
   if (!desk.host || !desk.planning) return null;
   function commit(change: Change, work: ServiceInput) {
+    props.controls.forget();
     remember({ ...change, after: fingerprint(work) });
     apply(work);
   }
+  const job = compare?.job;
+  const add = job && !b.jobs.includes(job);
+  const compareJob = (job: string) => open({ job, view });
   return createPortal(
     <section className={s.plan} aria-label="Current visit">
       <div className={s.head}>
         <strong>
-          Service plan <span>{b.jobs.length}</span>
+          {b.synthetic ? "Example" : "Service plan"}{" "}
+          <span>{b.jobs.length}</span>
         </strong>
-        {undo && (
+        {props.controls.undo && !job && (
+          <button onClick={props.controls.undo}>
+            <Undo2 size={16} /> Undo
+          </button>
+        )}
+        {undo && !job && (
           <button
             onClick={() => {
               apply(editJob(input.work, undo.job, !undo.add));
@@ -74,87 +92,123 @@ export function MapPlan(props: Props) {
           <FlaskConical size={14} /> Synthetic example · fictional prices
         </div>
       )}
-      {!opened && (
-        <Action
-          key={JSON.stringify([desk.site, scope, input.context.mismatch])}
-          {...props}
-          commit={commit}
+      {job && !opened ? (
+        <PartCompare
+          job={job}
+          input={input}
+          scoped={add ? props.candidate(editJob(input.work, job, true)) : input}
+          asOf={props.asOf}
+          close={() => open(undefined)}
+          review={review}
+          controls={props.controls}
         />
-      )}
-      <div className={s.lines}>
-        {b.jobs.map((job) => {
-          const site = locationFor(job);
-          return (
-            <div
-              key={job}
-              data-planned={site.part}
-              data-station={site.cylinder}
-            >
-              <button
-                aria-label={"Locate " + jobName(job)}
-                onClick={() => desk.locate(site)}
-              >
-                <MapPin size={16} />
-                {jobName(job)}
-                <ChevronRight size={16} />
-              </button>
-              <button
-                aria-label={"Remove " + jobName(job)}
-                onClick={() =>
-                  commit({ job, add: false }, editJob(input.work, job, false))
-                }
-              >
-                <X size={17} />
-              </button>
+      ) : (
+        <>
+          {!opened && (
+            <Action
+              key={JSON.stringify([desk.site, scope, input.context.mismatch])}
+              {...props}
+              commit={commit}
+              compareJob={compareJob}
+            />
+          )}
+          <div className={s.lines}>
+            {b.jobs.map((job) => {
+              const site = locationFor(job);
+              return (
+                <div
+                  key={job}
+                  data-planned={site.part}
+                  data-station={site.cylinder}
+                >
+                  <button
+                    aria-label={"Locate " + jobName(job)}
+                    onClick={() => desk.locate(site)}
+                  >
+                    <MapPin size={16} />
+                    {jobName(job)}
+                    <ChevronRight size={16} />
+                  </button>
+                  <button
+                    aria-label={"Compare parts for " + jobName(job)}
+                    onClick={() => compareJob(job)}
+                  >
+                    <GitCompareArrows size={17} />
+                  </button>
+                  <button
+                    aria-label={"Remove " + jobName(job)}
+                    onClick={() =>
+                      commit(
+                        { job, add: false },
+                        editJob(input.work, job, false),
+                      )
+                    }
+                  >
+                    <X size={17} />
+                  </button>
+                </div>
+              );
+            })}
+            {!b.jobs.length && (
+              <p>
+                Choose a part to preview work, or select jobs in the full
+                planner.
+              </p>
+            )}
+          </div>
+          {!!b.jobs.length && (
+            <div className={s.totals}>
+              <div>
+                Parts {b.units !== null && "· " + b.units + " units"}
+                <b>{amount(b.parts, b.code)}</b>
+              </div>
+              <div>
+                Labor {b.minutes !== null && "· " + b.minutes + " min"}
+                <b>{amount(b.charge, b.laborCode)}</b>
+              </div>
+              {b.errors[0] && (
+                <button
+                  className={s.reason}
+                  onClick={() => review(b.errors[0].section)}
+                >
+                  {b.errors[0].section} · {b.errors[0].reason}
+                </button>
+              )}
             </div>
-          );
-        })}
-        {!b.jobs.length && (
-          <p>
-            Choose a part to preview work, or select jobs in the full planner.
-          </p>
-        )}
-      </div>
-      {!!b.jobs.length && (
-        <div className={s.totals}>
-          <div>
-            Parts {b.units !== null && "· " + b.units + " units"}
-            <b>{amount(b.parts, b.code)}</b>
-          </div>
-          <div>
-            Labor {b.minutes !== null && "· " + b.minutes + " min"}
-            <b>{amount(b.charge, b.laborCode)}</b>
-          </div>
-          {b.errors[0] && (
+          )}
+          <button
+            className={s.primary}
+            onClick={() => review(b.jobs.length ? "Estimate" : "Scope")}
+          >
+            {b.jobs.length ? "Review estimate" : "Review service work"}
+            <ArrowRight size={17} />
+          </button>
+          {example && (
             <button
-              className={s.reason}
-              onClick={() => review(b.errors[0].section)}
+              className={s.try}
+              onClick={() => {
+                example();
+                desk.open();
+              }}
             >
-              {b.errors[0].section} · {b.errors[0].reason}
+              <FlaskConical size={15} />
+              Try estimate example
             </button>
           )}
-        </div>
+          {props.partsExample && (
+            <button
+              className={s.try}
+              onClick={() => {
+                props.partsExample?.();
+                desk.open();
+              }}
+            >
+              <GitCompareArrows size={16} /> Try parts comparison
+            </button>
+          )}
+          <small>Draft only · Work and ordering locked</small>
+        </>
       )}
-      <button
-        className={s.primary}
-        onClick={() => review(b.jobs.length ? "Estimate" : "Scope")}
-      >
-        {b.jobs.length ? "Review estimate" : "Review service work"}
-        <ArrowRight size={17} />
-      </button>
-      {example && (
-        <button
-          className={s.try}
-          onClick={() => {
-            example();
-            desk.open();
-          }}
-        >
-          <FlaskConical size={15} />
-          Try estimate example
-        </button>
-      )}
-      <small>Draft only · Work and ordering locked</small>
     </section>,
     desk.host,
   );
@@ -167,7 +221,11 @@ function Action({
   asOf,
   candidate,
   commit,
-}: Props & { commit: (c: Change, w: ServiceInput) => void }) {
+  compareJob,
+}: Props & {
+  compareJob: (job: string) => void;
+  commit: (c: Change, w: ServiceInput) => void;
+}) {
   const [pending, preview] = useState<Change>();
   useEffect(() => {
     if (!pending) return;
@@ -220,6 +278,16 @@ function Action({
         {input.context.mismatch && jobs.length > 0 && (
           <p>Application withheld. Check the vehicle and equipment in Scope.</p>
         )}
+        {jobs.map((job) => (
+          <button
+            key={"compare-" + job}
+            className={s.compare}
+            onClick={() => compareJob(job)}
+          >
+            <GitCompareArrows size={16} /> Compare parts
+            {jobs.length > 1 ? " · " + jobName(job) : ""}
+          </button>
+        ))}
         {jobs.map((job) => {
           const included = b.jobs.includes(job);
           return (

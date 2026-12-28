@@ -46,3 +46,30 @@ npm run test:e2e -- --retries=0 estimate.spec.ts service-plan.spec.ts sourcing.s
 ```
 
 The browser projects use Chromium, a mobile profile and reduced motion. The map tests check real picks, projected positions, preservation of the orbit and zoom, held candidates, reversible scope, the explicit synthetic exercise and the no-WebGL path. The technician check also round-trips supported map edits through the service and labor graphs.
+
+## Compare parts in Plan work • Phase 4B
+
+Start with one of these paths.
+
+* Select a location on the truck, then **Plan work → Compare parts**. Choose the cylinder explicitly for a holder. Pump inspection and replacement have separate actions. The comparison uses a temporary scope when the job is absent. The confirmation names the job it will add.
+* Use the comparison icon on a plan line to review that operation without moving the truck. Use the location button to move to the part.
+* In **Review estimate → Parts → Compare parts**, select the physical position. The same comparison is available under **Demand by position**. Use **Parts → Load evidence** to import a reviewed local packet, even on an empty visit. Check equipment in Scope before comparing an application.
+
+The installed visit total includes all currently requested work and applicable adjustments. The difference compares a freshly resolved candidate to live B. Read the product card for the manufacturer, number, revision, evidence, contents, installation requirements and holds. Two supplier offers for a single product stay on one card. Open **Supplier offers** and preview an offer explicitly. A change to an offer used elsewhere lists the affected positions and requires confirmation. Shop costs remain in the private Parts controls. Prices, stock, service readiness and approval are independent.
+
+Review an existing product to remove its choice and keep the demand on hold. Use the X on a job to remove the work instead. Undo reapplies only the previous choice or scope bit against current evidence. Replacing the packet, restoring the estimate or leaving the private context invalidates the corresponding undo. No navigation action, diagram or direct assembly link submits work. An intentional diagnostic handoff can supply initial scope.
+
+### One minute with fictional evidence
+
+1. **0–10 s** — Plan work → Try parts comparison → Pin as A → Close service plan. C2 and filter start at $246. This is separate from both the private visit and Try estimate example.
+2. **10–22 s** — Open the hood → Fuel filter → Compare parts. See the current $246 visit, the $252 genuine example and the $258 drop-in example. The fourth product needs adapter contents, head clearance and revised installation time.
+3. **22–35 s** — Preview DEMO-DROP-IN and cancel. Preview DEMO-OEM. The item changes from $2 to $8 and the visit changes by $6. Labor remains 105 technician-minutes and $210 under the fictional bulletin. B stays at $246 until Apply to plan.
+4. **35–45 s** — Apply once → Review estimate → Parts → Demand by position → Element with gasket. Confirm DEMO-OEM. Close and Undo. B returns to $246 with the original A still pinned. Ordinary pinned A/B conflict checks still apply when the selected site proof differs.
+5. **45–55 s** — Injectors → C5 → Compare parts → preview the standard holder. The candidate adds 15 minutes and $36 including parts. The existing visit covers 60 minutes of common access and closure. The other holder requires checks of the C5 clamp, bolt and washer. C2 is unchanged.
+6. **55–60 s** — Cancel → Back → Truck → Intake & upgrade → Compare parts. Inspect the proposed route and unresolved kit requirements. No installation or gain has been assumed.
+
+### Real evidence
+
+A reviewed `cruiser.sourcing.1` file uses a single applicable root and directed manufacturer or catalog links. Use the same application for explicitly covered identical sites only. Give each supplier observation a distinct ID and the same product ID for the same revision. The optional sourced origin, purpose and application-specific installation findings are documented in the paired backend's `docs/PARTS_SOURCING.md`. The ordinary-import test is a fictional format example. A packet does not change vehicle history or assert installation.
+
+The reference remains January 1992, Japanese HDJ81V-RNPEX, 1HD-T automatic, catalog 791140. The owner and mechanic must verify the installed revisions by cylinder, clamp renewal basis, filter head, heater, switch, drain, intake and signal route. Retain the pump tag, cold-start controls, mount discrepancy, radiator and cooler routing checks. Intercooler review still requires exact application, kit list, revision, instructions, supports, clearances, airflow and test procedure. The shop supplies dated supplier, retail, rate, time, resource, tax and shared-access evidence. A priced draft never permits service, calibration or ordering.

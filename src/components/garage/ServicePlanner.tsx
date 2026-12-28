@@ -114,6 +114,7 @@ export function ServiceReview(props: Props) {
 }
 
 function BoundReview(props: Props) {
+  const [comparison, compare] = useState(false);
   const [exercise, setExercise] = useState<ServiceInput>();
   const [generation, reset] = useState(0);
   function clear() {
@@ -125,15 +126,15 @@ function BoundReview(props: Props) {
   return <>
     <div hidden={!!exercise}>
       <ReviewVisit key={generation} {...props} desk={exercise?undefined:props.desk} clear={clear} opened={!exercise && (props.opened ?? true)}
-        startExample={() => setExercise(structuredClone(exampleWork))} />
+        startExample={(parts=false) => { compare(parts); setExercise(structuredClone(exampleWork)); }} />
     </div>
-    {exercise && <ReviewVisit profile={{}} selection={exercise} set={setExercise} desk={props.desk}
+    {exercise && <ReviewVisit partsExample={comparison} profile={{}} selection={exercise} set={setExercise} desk={props.desk}
       opened={props.opened} link={() => null} clear={clear} exitExample={() => setExercise(undefined)} />}
   </>;
 }
 
-function ReviewVisit({ desk, clear, startExample, exitExample, profile, truck, book, cloud, selection, set, finding, opened = true,
-  candidate, sheets, edition, go, openSheet, modified, link, inspection }: Props & { clear:()=>void; startExample?:()=>void; exitExample?:()=>void }) {
+function ReviewVisit({ desk, clear, partsExample, startExample, exitExample, profile, truck, book, cloud, selection, set, finding, opened = true,
+  candidate, sheets, edition, go, openSheet, modified, link, inspection }: Props & { clear:()=>void; partsExample?:boolean; startExample?:(parts?:boolean)=>void; exitExample?:()=>void }) {
   const input: ServiceInput = {
     ...selection,
     head: modified ? "modified" : (selection.head ??
@@ -258,8 +259,8 @@ function ReviewVisit({ desk, clear, startExample, exitExample, profile, truck, b
         <button onClick={clear}>Clear plan</button>
       </div>
     </section>}
-    <div hidden={view!=="Estimate" && (!tasks.length || (view!=="Parts"&&view!=="Labor"&&view!=="Technician"))}>
-      <Sourcing desk={desk} scopeFor={w=>scopeFor(w).sourcing} labor={view==="Labor"} technician={view==="Technician"} opened={opened}
+    <div hidden={view!=="Estimate" && view!=="Parts" && (!tasks.length || (view!=="Labor"&&view!=="Technician"))}>
+      <Sourcing desk={desk} partsActive={view==="Parts"} scopeFor={w=>scopeFor(w).sourcing} labor={view==="Labor"} technician={view==="Technician"} opened={opened}
         work={input} applyScope={edited=>{
           // Scope edits should not turn a profile default into an equipment assertion.
           const next={...edited};
@@ -267,7 +268,7 @@ function ReviewVisit({ desk, clear, startExample, exitExample, profile, truck, b
           if(selection.acsd===undefined) delete next.acsd;
           set(next);
         }} restoreWork={set} estimate={view==="Estimate"} plan={plan}
-        training={!!exitExample} startExample={startExample}
+        training={!!exitExample} partsExample={partsExample} startExample={startExample ? ()=>startExample() : undefined} startComparison={startExample ? ()=>startExample(true) : undefined}
         context={finding && !truck ? {...sourcing,vehicle:finding.vehicleId} : sourcing} show={show}
         tab={tab} link={link} finding={finding} />
 

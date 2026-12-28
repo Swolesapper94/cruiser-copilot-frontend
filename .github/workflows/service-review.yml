@@ -49,6 +49,11 @@ on:
       - src/app/globals.css
       - public/workspace/**
       - tests/e2e/truck-plan.spec.ts
+      - tests/e2e/part-comparison.spec.ts
+      - src/components/explorer/partComparison.ts
+      - src/components/garage/PartCompare.tsx
+      - src/components/garage/usePartChoice.ts
+      - src/components/garage/partCompare.module.css
       - tests/e2e/operation.spec.ts
       - tests/e2e/visual-diagnosis.spec.ts
       - scripts/check-flow.ts
@@ -88,7 +93,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: 4969fe37b246b112b6036f3116a1137cb7248336
+          ref: f08d8fe6a4a938da73133ce83c3b7e4113bd402a
           path: companion
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -96,13 +101,13 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: companion/package-lock.json
-      - name: Compare all seven explorer exports
+      - name: Compare all eight explorer exports
         working-directory: companion
         run: |
           npm ci
           mkdir -p ../exported
           ./node_modules/.bin/tsx src/scripts/export-explorer.ts ../exported
-          for f in vehicle.json fuel.json servicePlan.ts sourcing.ts labor.ts estimate.ts estimateExample.ts; do
+          for f in vehicle.json fuel.json servicePlan.ts sourcing.ts labor.ts estimate.ts estimateExample.ts partComparison.ts; do
             cmp "../exported/$f" "../src/components/explorer/$f"
           done
   browser:
@@ -112,7 +117,7 @@ jobs:
       fail-fast: false
       matrix:
         project: [chromium, mobile, reduced-motion]
-        suite: [service, assemblies, training, practice, pump]
+        suite: [service, assemblies, training, practice, pump, comparisons, engine, explorer, journeys]
     env:
       # Match the local Next /api proxy so the simulated owner can exercise
       # signed-only manual links. The API remains bound to this runner.
@@ -128,7 +133,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: 4969fe37b246b112b6036f3116a1137cb7248336
+          ref: f08d8fe6a4a938da73133ce83c3b7e4113bd402a
           path: paired-api
           persist-credentials: false
       - name: Start the scripted API on this runner
@@ -179,3 +184,16 @@ jobs:
       - name: January pump and engine feedback
         if: matrix.suite == 'pump'
         run: npm run test:e2e -- --project=${{ matrix.project }} pump-evidence.spec.ts pump-internals.spec.ts feedback.spec.ts
+
+      - name: Product comparisons, proposals and scoped undo
+        if: matrix.suite == 'comparisons'
+        run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 part-comparison.spec.ts
+      - name: Engine, pump motion and instruments
+        if: matrix.suite == 'engine'
+        run: npm run test:e2e -- --project=${{ matrix.project }} advance.spec.ts boost.spec.ts governor.spec.ts engine.spec.ts meter.spec.ts metering.spec.ts pair.spec.ts running-pump.spec.ts running.spec.ts
+      - name: Truck, system and component navigation
+        if: matrix.suite == 'explorer'
+        run: npm run test:e2e -- --project=${{ matrix.project }} coach.spec.ts dimensions.spec.ts explorer.spec.ts fuel-flow.spec.ts fuel.spec.ts mechanical.spec.ts panels.spec.ts reference-lab.spec.ts studio.spec.ts
+      - name: Diagnosis, repair and review journeys
+        if: matrix.suite == 'journeys'
+        run: npm run test:e2e -- --project=${{ matrix.project }} history.spec.ts journey.spec.ts review.spec.ts workspace.spec.ts

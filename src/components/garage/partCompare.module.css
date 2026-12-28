@@ -1,0 +1,221 @@
+.panel,
+.card,
+.offer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  color: #193d35;
+}
+.panel {
+  padding-bottom: 8px;
+}
+.panel select {
+  display: block;
+  width: 100%;
+  background: white;
+  border: 1px solid #bdd2ca;
+  padding: 10px;
+  border-radius: 9px;
+  min-height: 44px;
+}
+.panel button,
+.panel summary {
+  min-height: 42px;
+  cursor: pointer;
+}
+.panel button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #006b55;
+  font-weight: 650;
+}
+.panel summary {
+  align-content: center;
+  color: #126554;
+  font-size: 12px;
+  font-weight: 650;
+}
+.panel details {
+  border-top: 1px solid #dfebe6;
+  padding-top: 2px;
+}
+.panel p {
+  margin: 6px 0;
+  font-size: 12px;
+}
+.panel .bar,
+.context,
+.price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.panel .bar b {
+  font-size: 15px;
+  letter-spacing: -0.025em;
+}
+.panel .bar strong {
+  font-size: 16px;
+}
+.panel > .bar {
+  scroll-margin-top: 76px;
+}
+.caption,
+.detail,
+.panel small,
+.offer {
+  font-size: 12px;
+  color: #47655d;
+}
+.caption {
+  font-weight: 600;
+}
+.chip {
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 6px;
+  background: #c9f3e5;
+  color: #005644;
+}
+.context {
+  font-size: 12px;
+}
+.card {
+  padding: 13px;
+  gap: 6px;
+  border-radius: 14px;
+  border: 1px solid #ccddd7;
+  background: #fff;
+}
+.card[data-current="true"] {
+  border-color: #7dbca9;
+  background: #f1fbf7;
+}
+.price {
+  padding: 6px 0;
+}
+.price span {
+  font-size: 11px;
+  color: #526b64;
+  display: block;
+}
+.price strong {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.price div:last-child {
+  text-align: right;
+  color: #046a54;
+}
+.panel .primary,
+.panel .open {
+  width: 100%;
+  padding: 9px;
+  border-radius: 9px;
+  background: #e3f4ed;
+  font-size: 12px;
+  margin: 3px 0;
+}
+.panel .primary {
+  background: #006653;
+  color: white;
+  font-size: 13px;
+}
+.panel .primary:hover {
+  background: #024c3e;
+}
+.card[data-current="true"] .primary {
+  background: white;
+  border: 1px solid #b5d9ce;
+  color: #0e5949;
+}
+.panel button:disabled {
+  background: #edf2f0;
+  color: #60706b;
+  cursor: default;
+}
+.panel .note {
+  padding: 10px;
+  background: #fff5e0;
+  color: #76490d;
+  border-radius: 9px;
+  text-align: left;
+  font-size: 12px;
+}
+.note svg {
+  flex: none;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.offer {
+  border-left: 3px solid #83bbaa;
+  padding-left: 10px;
+  gap: 4px;
+  margin-bottom: 9px;
+}
+@media (min-width: 900px) {
+  .panel {
+    max-width: 670px;
+  }
+}
+@media (max-width: 850px) {
+  .card {
+    gap: 4px;
+    padding: 10px;
+  }
+  .panel {
+    gap: 6px;
+  }
+  .panel > .bar {
+    scroll-margin-top: 52px;
+  }
+}
+.overview {
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid #c8dfd7;
+  background: white;
+}
+.panel .overview > * {
+  display: grid;
+  align-items: center;
+  text-align: right;
+  grid-template-columns: minmax(0, 1fr) minmax(62px, auto) minmax(58px, auto);
+  gap: 5px;
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 12px;
+  border-top: 1px solid #e2edea;
+}
+.overview > * > :first-child {
+  text-align: left;
+}
+.overview svg {
+  vertical-align: middle;
+  margin-right: 2px;
+}
+.panel .overview > div {
+  background: #e8f5ef;
+  color: #356458;
+  font-size: 11px;
+  font-weight: 650;
+  border: none;
+}
+.overview button:hover {
+  background: #ecfaf4;
+}
+.overview small {
+  font-size: 10px;
+}
