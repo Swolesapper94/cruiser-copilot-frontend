@@ -1028,6 +1028,30 @@ assert.equal(blocked.sourcing.sites["injectors.seat@C2"].installed, undefined);
 assert(reviewScope({holders:[2]}, {}, disputedFactory).sourcing.sites["injectors.holder@C2"].hold);
 assert(reviewScope({filter:true,head:"standard"}, {heater:"0"}).sourcing.sites["filter.can@filter head"].hold);
 assert(reviewScope({holders:[2]}, {}, progress).sourcing.sites["injectors.holder@C2"].hold);
+// A diagram or a holder inspection cannot establish intake or pump evidence.
+const compareWork = { intakePipe:"original", pump:"both", acsd:"yes"} as const;
+const scopeFor = (truck: Parameters<typeof reviewScope>[2]) => reviewScope({...compareWork, holders:[2,5]}, {}, truck).sourcing;
+const disputedCheck = (site:string) => withAssertion(
+  withAssertion(demo, {...checklist("a","partial"), site}),
+  {...checklist("b","recorded"), site},
+);
+const airConflict = scopeFor(disputedCheck("B4")).sites;
+const pumpConflict = scopeFor(disputedCheck("A2")).sites;
+const atHolder = scopeFor(progress).sites;
+for (const key of ["turbo.intake@pipe flange","turbo.intake@pipe bolt 2"]) {
+  assert.match(airConflict[key].hold!, /B4/);
+  assert(!pumpConflict[key].hold && !atHolder[key].hold);
+}
+for (const key of ["pump.head@original pump · plug","pump.head@replacement pump · plug","timing.case@flange 1","timing.pumpGear@gear set nut"]) {
+  assert.match(pumpConflict[key].hold!, /A2/);
+  assert(!airConflict[key].hold && !atHolder[key].hold);
+}
+assert.match(atHolder["injectors.bolt@C2"].hold!,/A3/);
+assert(blocked.sourcing.sites["injectors.bolt@C2"].hold);
+assert(!blocked.sourcing.sites["injectors.bolt@C5"].hold);
+assert.notEqual(scopeFor(demo).vehicle,scopeFor({...demo,id:"other"}).vehicle);
+console.log("PASS separate holder, intake and pump inspection conflicts and vehicle context");
+
 assert.equal(new Set(combined.filterLines.map((r) => r.site.code)).size, 6);
 const comparedHeads = (head: "unknown" | "heated" | "standard" | "modified") =>
   reviewScope({filter:true,head},{}).filterLines

@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: 2a161bc21ba7458478ed84c639ae2ae0625b400b
+          ref: c03ab546b3542a757540e08289658d527ab55fb8
           path: companion
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -80,7 +80,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: 2a161bc21ba7458478ed84c639ae2ae0625b400b
+          ref: c03ab546b3542a757540e08289658d527ab55fb8
           path: paired-api
           persist-credentials: false
       - name: Start the scripted API on this runner

@@ -198,13 +198,11 @@ test("a sourced kit covers only matching positions and removing C5 restores the 
     ],
   };
   await panel.getByLabel("Pricing date").fill("2026-01-10");
-  await panel
-    .getByLabel("Sourcing packet")
-    .setInputFiles({
-      name: "fixture.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(packet)),
-    });
+  await panel.getByLabel("Sourcing packet").setInputFiles({
+    name: "fixture.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(packet)),
+  });
   await panel
     .getByRole("spinbutton", { name: /DEMO-kit.*kit count/ })
     .fill("1");
@@ -238,4 +236,268 @@ test("a sourced kit covers only matching positions and removing C5 restores the 
     "injectors.holder@2",
   );
   await check();
+});
+
+test("price, revise and reopen a combined visit without authorizing work or writing records", async ({
+  page,
+}) => {
+  test.setTimeout(240000);
+  page.setDefaultTimeout(25000);
+  const { desk, panel, btn, check } = await review(page);
+  for (const n of ["C2", "C5", "Fuel filter"]) await btn(n).click();
+  await desk.getByLabel("Intake pipe comparison").selectOption("original");
+  await desk.getByLabel("Filter head comparison").selectOption("standard");
+  await desk.getByLabel("Transfer warning switch").selectOption("yes");
+  await btn("Parts").click();
+  const input = (label: string) => panel.getByLabel(label, { exact: true });
+  const select = (name: string) =>
+    panel.getByRole("combobox", { name, exact: true });
+  const see = (value: string) =>
+    expect(panel.getByText(value, { exact: true }).first()).toBeVisible();
+  const pairs = ["C2", "C5"];
+  const six = Array.from({ length: 6 }, (_, i) => "C" + (i + 1));
+  const sites: [string, string[], string][] = [
+    ...["holder", "seat", "seal"].map((key): [string, string[], string] => [
+      "injectors." + key,
+      pairs,
+      "holder",
+    ]),
+    [
+      "pipes.washers",
+      six.flatMap((c) => [c + " · upper", c + " · lower"]),
+      "holder",
+    ],
+    ["filter.can", ["filter head"], "standard"],
+    ["filter.ring", ["warning switch"], "standard"],
+  ];
+  const source = "Synthetic exercise",
+    observed = "2026-01-14",
+    validThrough = "2026-01-31";
+  const packet = {
+    version: "cruiser.sourcing.1",
+    kits: [],
+    parts: sites.map(([id]) => ({
+      id,
+      brand: "Fixture",
+      number: "TEST-" + id,
+      revision: "A",
+      source,
+    })),
+    applications: sites.map(([target, places, equipment]) => ({
+      target,
+      part: target,
+      places,
+      equipment,
+      model: "HDJ81V-RNPEX",
+      market: "JP",
+      engine: "1HD-T",
+      transmission: "automatic",
+      catalog: "791140",
+      from: "1992-01",
+      to: "1992-01",
+      authority: "manufacturer",
+      source,
+      inspection: source,
+    })),
+    offers: sites.map(([id]) => ({
+      id,
+      part: id,
+      sku: id,
+      source,
+      supplier: "SyntheticSupply",
+      observed,
+      validThrough,
+      currency: "USD",
+      pack: 1,
+      minimumPacks: 1,
+      unitMinor: 100,
+      stock: "available",
+      available: 99,
+      leadDays: 1,
+      shipment: "Box",
+      freight: 600,
+      tax: 0,
+      fees: 0,
+    })),
+  };
+  await input("Pricing date").fill(observed);
+  await input("Sourcing packet").setInputFiles({
+    name: "test.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(packet)),
+  });
+  for (const [id] of sites)
+    await select("Selected offer for TEST-" + id).selectOption(id);
+  await see("20 / 20");
+  await see("Known subtotal · SyntheticSupply · USD $20.00");
+  await see("Shipment total · $26.00");
+  await see("On hold");
+  await panel.getByText("Mechanic decisions · 16 of 16 open").click();
+  const position = select("Review position");
+  const pick = (id: string) => position.selectOption(id);
+  const hardware = select("Hardware decision");
+  async function record(id: string, peers: string[] = [], refit = false) {
+    await pick(id);
+    if (!refit)
+      await select("Applicable renewal rule").selectOption("permitted");
+    await select(
+      refit ? "Refit original intake pipe?" : "Hardware decision",
+    ).selectOption(refit ? "yes" : "reuse");
+    await input(
+      refit ? "Applicability evidence" : "Renewal criteria and source",
+    ).fill("Synthetic exercise §1");
+    await input("Inspection reference").fill("Fixture sheet 2");
+    await input("Reviewer").fill("Test reviewer");
+    await input("Review date").fill(observed);
+    await input("Decision rationale").fill(
+      "Fixture inspected at the listed sites",
+    );
+    for (const title of peers)
+      await panel.getByRole("checkbox", { name: title, exact: true }).check();
+    if (peers.length)
+      await btn("Apply to " + peers.length + " selected").click();
+  }
+  await record(
+    "pipes.bolts@C1",
+    six.slice(1).map((c) => "Hollow bolt · " + c),
+  );
+  await record("turbo.intake@pipe bolt 1", [
+    "Intake pipe bolt · pipe bolt 2",
+    "Intake pipe bolt · pipe bolt 3",
+  ]);
+  for (const [item, label] of [
+    ["clamp", "Clamp"],
+    ["bolt", "Clamp bolt"],
+    ["washer", "Clamp washer"],
+  ])
+    await record("injectors." + item + "@C2", [label + " · C5"]);
+  await see("Mechanic decisions · 1 of 16 open");
+  await record("turbo.intake@pipe flange", [], true);
+  await see("20 / 21");
+  await see("On hold");
+  async function add(id: string, number: string) {
+    await btn("Add fitment").click();
+    await select("Replacement site").selectOption(id);
+    for (const [key, val] of Object.entries({
+      Manufacturer: "Fixture",
+      "Original part number": number,
+      "Part revision": "A",
+      "Applicable from": "1992-01",
+      "Through month": "1992-01",
+      "Document and locator": source,
+      "Equipment inspection reference": source,
+    }))
+      await input(key).fill(val);
+    await btn("Apply evidence").click();
+    await see("On hold");
+    await btn("Add offer").click();
+    await select("Matched part").selectOption({
+      label: "Fixture · " + number + " · rev A",
+    });
+    for (const [key, val] of Object.entries({
+      Supplier: "SyntheticSupply",
+      SKU: number,
+      "Listing or quote reference": source,
+      Observed: observed,
+      "Valid through": validThrough,
+      "Price per pack": "1",
+      "Units per pack": "1",
+      "Minimum packs": "1",
+      "Shipment reference": "Box",
+      Freight: "6",
+      Tax: "0",
+      Fees: "0",
+      "Available units": "99",
+      "Lead time in days": "1",
+    }))
+      await input(key).fill(val);
+    await select("Stock state").selectOption("available");
+    await btn("Save offer in draft").click();
+    await select("Selected offer for " + number).selectOption({ index: 1 });
+  }
+  await add("turbo.intake@pipe flange", "TEST-GASKET");
+  await see("21 / 21");
+  await see("$27.00");
+  await pick("injectors.bolt@C2");
+  await hardware.selectOption("replace");
+  await see("21 / 22");
+  await see("On hold");
+  await add("injectors.bolt@C2", "TEST-BOLT");
+  await see("22 / 22");
+  await see("$28.00");
+  await hardware.selectOption("reuse");
+  await see("$27.00");
+  await btn("Scope").click();
+  await btn("C5").click();
+  await btn("Parts").click();
+  await see("$24.00");
+  await expect(
+    desk.getByText("One return pipe · 6 hollow bolts · 12 return gaskets"),
+  ).toBeVisible();
+  await input("Inspection reference").fill("");
+  await see("On hold");
+  await see("Known subtotal · SyntheticSupply · USD $18.00");
+  await input("Inspection reference").fill("Fixture sheet 2");
+  await see("$24.00");
+  await hardware.selectOption("inspect");
+  await see("On hold");
+  await check();
+  await btn("Clear sourcing").click();
+  await see("Mechanic decisions · 13 of 13 open");
+  await expect(input("Inspection reference")).toHaveValue("");
+  await input("Inspection reference").fill("Transient marker");
+  await page.reload();
+  await page.getByRole("button", { name: "Review service work" }).click();
+  await btn("C2").click();
+  await btn("Parts").click();
+  await expect(input("Inspection reference")).toHaveValue("");
+  await check();
+});
+
+test("clearing a plan or changing vehicles cannot transfer inspection evidence", async ({
+  page,
+}) => {
+  const trucks = ["alpha", "beta"].map((id) => ({
+    id,
+    name: id,
+    version: "cruiser.record.1",
+    family: "HDJ81",
+    entries: [],
+  }));
+  await page.addInitScript(
+    (trucks) =>
+      localStorage.setItem(
+        "cruiser-copilot:garage:v1",
+        JSON.stringify({ active: "alpha", trucks, cases: {} }),
+      ),
+    trucks,
+  );
+  const { desk, panel, btn, check } = await review(page);
+  const editor = panel.getByLabel("Inspection reference", { exact: true });
+  const open = async () => {
+    await btn("C2").click();
+    await btn("Parts").click();
+    await panel.getByText(/Mechanic decisions/).click();
+    await expect(editor).toHaveValue("");
+    await editor.fill("SyntheticSupply – transient review");
+  };
+  await open();
+  await btn("Scope").click();
+  await btn("Clear plan").click();
+  await open();
+  await btn("Close service plan").click();
+  await page.getByRole("button", { name: "Open vehicle records" }).click();
+  const records = page.getByRole("dialog", { name: "Vehicle records" });
+  await records.getByLabel("Active vehicle").selectOption("beta");
+  await records.getByRole("button", { name: "Close vehicle records" }).click();
+  await page.getByRole("button", { name: "Review service work" }).click();
+  await open();
+  await expect(desk.getByText(/1 holders/)).toBeVisible();
+  await check();
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("cruiser-copilot:garage:v1")!).trucks,
+    ),
+  ).toEqual(trucks);
 });

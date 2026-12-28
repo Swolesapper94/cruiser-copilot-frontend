@@ -113,3 +113,30 @@
     font-size: 11px;
   }
 }
+
+.wrap .decisions {
+  border: 1px solid #8eb9ae;
+  border-radius: 10px;
+  padding: 10px;
+  min-width: 0;
+}
+.decisions summary {
+  color: #165e50;
+  padding: 6px 0;
+}
+.decisions .editor {
+  background: transparent;
+  border: none;
+  padding: 8px 0 0;
+}
+.peers {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.peers label {
+  min-height: 44px;
+}
+.peers legend {
+  font-weight: 600;
+}

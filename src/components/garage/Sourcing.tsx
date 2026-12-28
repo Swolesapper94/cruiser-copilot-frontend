@@ -15,6 +15,8 @@ import {
   packetSchema,
   sealExercise,
   sourceVisit,
+  withFirstApplication,
+  type Decision,
   units,
   type Context,
   type Draft,
@@ -41,6 +43,17 @@ const nextId = () => crypto.randomUUID();
 const field = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const integer = (f: FormData, k: string) =>
   field(f, k) === "" ? null : Number(field(f, k));
+function sameWork(a: Row, b: Row) {
+  return (
+    a.id !== b.id &&
+    a.slot.target === b.slot.target &&
+    a.slot.title === b.slot.title &&
+    a.slot.rule === b.slot.rule &&
+    a.equipment === b.equipment &&
+    a.slot.refs.join("|") === b.slot.refs.join("|") &&
+    a.review?.sameApplication === b.review?.sameApplication
+  );
+}
 function Entry({
   mode,
   data,
@@ -55,6 +68,9 @@ function Entry({
   const [error, fail] = useState("");
   const [site, pick] = useState("");
   const selected = rows.find((r) => r.id === site);
+  const additional = selected
+    ? rows.filter((r) => sameWork(r, selected) && !r.fit.match)
+    : [];
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -76,16 +92,13 @@ function Entry({
             p.brand.toUpperCase() === item.brand.toUpperCase() &&
             p.revision.toUpperCase() === item.revision.toUpperCase(),
         );
-        const places = get("together")
-          ? rows
-              .filter(
-                (r) =>
-                  r.slot.target === selected.slot.target &&
-                  r.slot.rule === selected.slot.rule &&
-                  r.slot.title === selected.slot.title,
-              )
-              .map((r) => r.slot.place)
-          : [selected.slot.place];
+        const checked = new Set(f.getAll("also"));
+        const places = [
+          selected.slot.place,
+          ...additional
+            .filter((r) => checked.has(r.id))
+            .map((r) => r.slot.place),
+        ];
         const entry = {
           part: found?.id ?? id,
           model: "HDJ81V-RNPEX",
@@ -192,12 +205,16 @@ function Entry({
               Resolve equipment under Scope before documenting that site.
             </small>
           )}
-          {selected && (
-            <label className={styles.check}>
-              <input name="together" type="checkbox" key={selected.id} />
-              Evidence covers every listed {selected.slot.title.toLowerCase()}{" "}
-              position
-            </label>
+          {selected && additional.length > 0 && (
+            <fieldset key={selected.id} className={styles.peers}>
+              <legend>Evidence also covers these inspected positions</legend>
+              {additional.map((r) => (
+                <label className={styles.check} key={r.id}>
+                  <input type="checkbox" name="also" value={r.id} />
+                  {r.slot.title} · {r.slot.place}
+                </label>
+              ))}
+            </fieldset>
           )}
           <div className={s.grid}>
             {input("Manufacturer", "brand")}
@@ -326,6 +343,279 @@ function Example() {
     </div>
   );
 }
+function Decisions({
+  plan,
+  draft,
+  selection,
+  set,
+  show,
+}: {
+  plan: ServiceReview;
+  draft: Draft;
+  selection: Selection;
+  set: (value: Selection) => void;
+  show: (id: string) => void;
+}) {
+  const sites = draft.sites.filter((r) => r.review);
+  const [focus, pick] = useState("");
+  const [others, choose] = useState<string[]>([]);
+  const waiting = sites.filter((r) => r.note);
+  const row = sites.find((r) => r.id === focus) ?? waiting[0] ?? sites[0];
+  if (!row?.review) return null;
+  const review = row.review,
+    hardware = review.mode === "hardware";
+  const decisions = selection.decisions ?? {};
+  const value: Decision = decisions[row.id] ?? {
+    scope: review.scope,
+    revision: review.revision,
+    choice: "inspect",
+    basis: hardware ? "conflict" : "fact",
+    criteria: "",
+    inspection: "",
+    reviewer: "",
+    date: "",
+    rationale: "",
+  };
+  function update(change: Partial<Decision>) {
+    pick(row.id);
+    choose([]);
+    set({
+      ...selection,
+      decisions: { ...decisions, [row.id]: { ...value, ...change } },
+    });
+  }
+  const peers = hardware
+    ? sites.filter(
+        (r) =>
+          r.review &&
+          sameWork(row, r) &&
+          !decisions[r.id] &&
+          !r.review.mandatory,
+      )
+    : [];
+  const selected = peers.filter((p) => others.includes(p.id));
+  const opening =
+    review.mode === "refit"
+      ? "Refit original intake pipe?"
+      : "Open this pump plug?";
+  const decisionName = hardware ? "Hardware decision" : opening;
+  const evidenceField = (
+    key: "criteria" | "inspection" | "reviewer" | "date" | "rationale",
+    label: string,
+  ) => (
+    <label>
+      {label}
+      <input
+        type={key === "date" ? "date" : "text"}
+        maxLength={180}
+        autoComplete="off"
+        value={value[key]}
+        onChange={(e) => update({ [key]: e.target.value })}
+      />
+    </label>
+  );
+  const line = draft.lines.find(
+    (l) => l.part.id === (row.coveredBy ?? row.fit.selected),
+  );
+  const costIssue =
+    line?.hold ??
+    draft.deliveries.find(
+      (d) =>
+        d.supplier === line?.selected?.offer.supplier &&
+        d.shipment === line?.selected?.offer.shipment,
+    )?.hold;
+  const status = (r: Row) =>
+    r.note
+      ? "Open"
+      : r.kind === "reuse"
+        ? "Reuse"
+        : r.kind === "excluded"
+          ? "Excluded"
+          : "Replace";
+  return (
+    <details className={styles.decisions}>
+      <summary>
+        Mechanic decisions · {waiting.length} of {sites.length} open
+      </summary>
+      <div className={styles.editor}>
+        <label>
+          Review position
+          <select
+            value={row.id}
+            onChange={(e) => {
+              pick(e.target.value);
+              choose([]);
+            }}
+          >
+            {sites.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.slot.title} · {r.slot.place} · {status(r)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <strong>
+          {row.slot.title} · {row.slot.place}
+        </strong>
+        <small>
+          {row.slot.rule} · {row.equipment} · {row.slot.refs.join(" · ")}
+        </small>
+        <div className={s.bar}>
+          {row.slot.owners.map((id) => (
+            <button key={id} onClick={() => show(id)}>
+              Step · {plan.tasks.find((t) => t.id === id)?.title}
+            </button>
+          ))}
+        </div>
+        <p>
+          {review.action} Use applicable technical documentation. A seller
+          listing cannot establish a renewal rule or application.
+        </p>
+        {review.mandatory && (
+          <strong>Replacement required · {review.mandatory}</strong>
+        )}
+        {hardware && (
+          <label>
+            Applicable renewal rule
+            <select
+              value={value.basis}
+              onChange={(e) =>
+                update({
+                  basis: e.target.value as Decision["basis"],
+                  ...(value.basis === "mandatory"
+                    ? {
+                        choice: "inspect",
+                        criteria: "",
+                        inspection: "",
+                        rationale: "",
+                      }
+                    : {}),
+                })
+              }
+            >
+              <option value="conflict">Unverified or conflicting</option>
+              <option value="permitted" disabled={!!review.mandatory}>
+                Reuse permitted after inspection
+              </option>
+              <option value="mandatory">Replacement mandatory</option>
+            </select>
+          </label>
+        )}
+        <label>
+          {decisionName}
+          <select
+            value={value.choice}
+            onChange={(e) =>
+              update({ choice: e.target.value as Decision["choice"] })
+            }
+          >
+            <option value="inspect">
+              {hardware ? "Needs inspection" : "Unknown"}
+            </option>
+            {hardware ? (
+              <>
+                <option
+                  value="reuse"
+                  disabled={value.basis === "mandatory" || !!review.mandatory}
+                >
+                  Reuse
+                </option>
+                <option value="replace">Replace</option>
+              </>
+            ) : (
+              <>
+                <option value="yes">Yes · renew gasket</option>
+                <option value="no">No · document exclusion</option>
+              </>
+            )}
+          </select>
+        </label>
+        <div className={s.grid}>
+          {evidenceField(
+            "criteria",
+            hardware ? "Renewal criteria and source" : "Applicability evidence",
+          )}
+          {evidenceField("inspection", "Inspection reference")}
+          {evidenceField("reviewer", "Reviewer")}
+          {evidenceField("date", "Review date")}
+        </div>
+        {evidenceField("rationale", "Decision rationale")}
+        <p
+          role="status"
+          className={
+            row.note || row.fit.reason || costIssue ? styles.block : undefined
+          }
+        >
+          {row.note ??
+            row.fit.reason ??
+            costIssue ??
+            (row.kind === "required"
+              ? "Replacement priced · check stock and lead time separately."
+              : status(row) + " · no purchase demand.")}
+        </p>
+        <small aria-live="polite">
+          {draft.landed
+            ? "Visit parts total · " +
+              format(draft.landed.amount, draft.landed.currency)
+            : "Visit total on hold"}{" "}
+          · service, calibration and ordering locked
+        </small>
+        {!row.note && peers.length > 0 && (
+          <fieldset className={styles.peers}>
+            <legend>Same evidence covers these additional positions</legend>
+            <small>
+              Select only inspected positions with the same criteria and result.
+              Existing decisions stay separate.
+            </small>
+            {peers.map((p) => (
+              <label key={p.id} className={styles.check}>
+                <input
+                  type="checkbox"
+                  checked={others.includes(p.id)}
+                  onChange={(e) =>
+                    choose(
+                      e.target.checked
+                        ? [...others, p.id]
+                        : others.filter((id) => id !== p.id),
+                    )
+                  }
+                />
+                {p.slot.title} · {p.slot.place}
+              </label>
+            ))}
+            <button
+              disabled={!selected.length}
+              onClick={() => {
+                const next = { ...decisions };
+                for (const p of selected)
+                  next[p.id] = {
+                    ...value,
+                    scope: p.review!.scope,
+                    revision: p.review!.revision,
+                  };
+                set({ ...selection, decisions: next });
+                choose([]);
+              }}
+            >
+              Apply to {selected.length} selected
+            </button>
+          </fieldset>
+        )}
+        {waiting.some((r) => r.id !== row.id) && (
+          <button
+            onClick={() => {
+              choose([]);
+              pick(waiting.find((r) => r.id !== row.id)!.id);
+            }}
+          >
+            Next open position
+          </button>
+        )}
+      </div>
+    </details>
+  );
+}
+
 export function Sourcing({
   plan,
   context,
@@ -340,14 +630,35 @@ export function Sourcing({
   const [example, toggle] = useState(false);
   const [edit, open] = useState<"part" | "offer">();
   const [message, say] = useState("");
-  const draft = sourceVisit(plan, data, selection, context);
+  const [visit] = useState(nextId);
+  const draft = sourceVisit(plan, data, selection, { ...context, visit });
+  // A removed position cannot resurrect an old review on re-entry. Retain
+  // other sites and offers, including selections shared by remaining tasks.
+  if (selection.decisions) {
+    const active = Object.entries(selection.decisions).filter(([id, d]) => {
+      const review = draft.sites.find((r) => r.id === id)?.review;
+      return (
+        review && review.scope === d.scope && review.revision === d.revision
+      );
+    });
+    if (active.length !== Object.keys(selection.decisions).length)
+      set({ ...selection, decisions: Object.fromEntries(active) });
+  }
   const rows = draft.sites.filter((r) => r.kind === "required");
   const part = (id: string) => data.parts.find((p) => p.id === id)!;
   const known = rows.filter((r) => r.fit.selected).length;
   function apply(packet: Packet, replace = false) {
     store(packet);
     open(undefined);
-    if (replace) set({ date: selection.date });
+    // An import replaces catalog/price selections. Only still-applicable
+    // mechanic evidence can survive. Explicit clear discards everything.
+    const next = withFirstApplication(plan, data, packet, selection);
+    if (replace)
+      set({
+        date: selection.date,
+        decisions: packet.parts.length ? next.decisions : undefined,
+      });
+    else set(next);
     say(
       packet.parts.length
         ? "Draft updated. Review supplier choices."
@@ -369,7 +680,7 @@ export function Sourcing({
         </h3>
         <span>Private draft</span>
       </div>
-      <div className={styles.stats}>
+      <div className={styles.stats} aria-live="polite">
         <div>
           <strong>
             {known} / {rows.length}
@@ -390,8 +701,9 @@ export function Sourcing({
         </div>
       </div>
       <small>
-        Service and ordering locked. Private inputs stay in memory for this
-        plan. Reloading the page or clearing the plan discards them.
+        Service and ordering locked. Calibration remains locked. Private inputs
+        stay in memory for this plan. Reloading the page or clearing the plan
+        discards them.
       </small>
       <div className={styles.toolbar}>
         <label>
@@ -410,6 +722,13 @@ export function Sourcing({
           {example ? "Hide example" : "Try seal example"}
         </button>
       </div>
+      <Decisions
+        plan={plan}
+        draft={draft}
+        selection={selection}
+        set={set}
+        show={show}
+      />
       {example && <Example />}
       {draft.reasons.length > 0 && (
         <details className={styles.block}>
@@ -466,19 +785,27 @@ export function Sourcing({
             }}
           />
         </label>
-        {data.parts.length > 0 && (
+        {(data.parts.length > 0 ||
+          Object.keys(selection.decisions ?? {}).length > 0) && (
           <button onClick={() => apply(emptyPacket(), true)}>
             Clear sourcing
           </button>
         )}
       </div>
       <small>
-        Load a reviewed cruiser.sourcing.1 JSON file to replace this draft,
-        including kit lists and replacement links.
+        Load a reviewed cruiser.sourcing.1 JSON file to replace fitment, kits
+        and offers. Recheck supplier selections. Only matching site reviews
+        carry forward.
       </small>
       {message && <small role="status">{message}</small>}
       {edit && (
-        <Entry key={edit} mode={edit} rows={rows} data={data} apply={apply} />
+        <Entry
+          key={JSON.stringify([edit, rows.map((r) => [r.id, r.equipment])])}
+          mode={edit}
+          rows={rows}
+          data={data}
+          apply={apply}
+        />
       )}
       {data.kits.length > 0 && (
         <>
@@ -669,6 +996,14 @@ export function Sourcing({
                 {r.slot.place} · {r.slot.rule}
               </strong>
               <small>{r.slot.refs.join(" · ")}</small>
+              {r.review?.decision && (
+                <small>
+                  {r.review.decision.choice} · {r.review.decision.basis} ·{" "}
+                  {r.review.decision.criteria} · {r.review.decision.inspection}{" "}
+                  · {r.review.decision.reviewer} · {r.review.decision.date} ·{" "}
+                  {r.review.decision.rationale}
+                </small>
+              )}
               {r.included.map((x) => (
                 <small key={x}>{x} · included once</small>
               ))}

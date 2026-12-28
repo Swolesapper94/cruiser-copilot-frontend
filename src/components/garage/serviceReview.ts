@@ -6,7 +6,7 @@ import {
 import { comparison, plateCode, type TruckRecord } from "../records/record";
 import type { Profile } from "../explorer/fuelBook";
 import { circuits, headBoxes, reviewAlternatives } from "./fuelSites";
-import { siteKey, type SiteReview } from "../explorer/sourcing";
+import { siteKey, siteFamily, type SiteReview } from "../explorer/sourcing";
 import { atSite, holderSite } from "../records/positionHistory";
 import { station } from "./holderJob";
 import type { Sheet } from "./catalogReview";
@@ -112,7 +112,8 @@ export function reviewScope(
     sites[siteKey(slot)] = state;
     const holder = slot.target === "injectors.holder";
     const filter = slot.target.startsWith("filter.");
-    const pump = slot.owners.includes("pump-mount");
+    const family = siteFamily(slot);
+    const pump = family === "pump";
     const stationRow =
       holder &&
       positions.find(
@@ -218,8 +219,37 @@ export function reviewScope(
           });
       }
     }
-    const check = filter ? "A4" : pump ? "A2" : "A3";
-    if (truck && atSite(truck, check, "inspection").progress === "conflicting")
+    const check = filter
+      ? "A4"
+      : pump
+        ? "A2"
+        : family === "intake"
+          ? "B4"
+          : "A3";
+    const stationEvidence =
+      truck &&
+      slot.target.startsWith("injectors.") &&
+      /^C[1-6]$/.test(slot.place)
+        ? atSite(truck, holderSite(Number(slot.place.slice(1))))
+        : undefined;
+    if (stationEvidence?.conflict || stationEvidence?.status === "Removed")
+      state.hold = "A3 · Reconcile holder history at " + slot.place + ".";
+    const inspection = truck && atSite(truck, check, "inspection");
+    state.revision = JSON.stringify([
+      inspection?.active.map((a) => [a.id, a.date, a.decision, a.normalized]),
+      stationEvidence?.active.map((a) => [
+        a.id,
+        a.date,
+        a.decision,
+        a.normalized,
+      ]),
+      family === "holder"
+        ? [profile.nozzle, candidate]
+        : pump
+          ? profile.acsd
+          : undefined,
+    ]);
+    if (inspection?.progress === "conflicting")
       state.hold = check + " · Resolve the inspection conflict.";
     if (filter && heater && profile.heater && profile.heater !== heater)
       state.hold = "A4 · Resolve the heater mismatch.";
@@ -229,7 +259,7 @@ export function reviewScope(
       profile.acsd !== (input.acsd === "yes" ? "0" : "1")
     )
       state.hold = "A2 · Check the actual cold start configuration.";
-    if (!filter && !pump && profile.nozzle === "2")
+    if (family === "holder" && profile.nozzle === "2")
       state.hold = "A3 · Confirm the nozzle revision.";
   }
   return {
@@ -238,7 +268,7 @@ export function reviewScope(
     positions,
     filterLines,
     purchases: [...purchases.values()],
-    sourcing: { sites, mismatch },
+    sourcing: { sites, mismatch, vehicle: truck?.id ?? "comparison" },
     groups: [...groups.values()],
   };
 }

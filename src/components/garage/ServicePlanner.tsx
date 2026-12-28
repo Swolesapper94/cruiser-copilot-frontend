@@ -193,7 +193,7 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
       </div>
     </section>}
     {!!tasks.length && <div hidden={view!=="Parts"}>
-      <Sourcing key={JSON.stringify([truck?.id,cloud])} plan={plan} context={sourcing} show={show} />
+      <Sourcing key={JSON.stringify([truck?.id,cloud,owner.phase,owner.until])} plan={plan} context={sourcing} show={show} />
     </div>}
     {view==="Parts" && <>
       {!!purchases.length && <section className={s.card}>
@@ -285,6 +285,7 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
       </div>}
       {evidence.map((j) => <p key={j.key}>{j.title} · {j.locator} · {j.located ? "Reference located" : "Value withheld"} · locked</p>)}
       {inspection && input.filter && <button onClick={()=>inspection("A4")}>Filter inspection · A4</button>}
+      {inspection && selected.length>0 && <button onClick={()=>inspection("B4")}>Intake inspection · B4</button>}
       {inspection && input.radiator && <button onClick={()=>inspection("B4")}>Cooling inspection · B4</button>}
       {filterLines.map((l)=><details key={l.site.code+"-"+l.site.box}><summary>{l.label} · {l.site.code}</summary>
         <p>{l.review}</p>{drawing(l.site)}
