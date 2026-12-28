@@ -11,10 +11,12 @@ async function review(page: Page, expectedVehicle?: string) {
       issues.push("Unexpected write");
   });
   await page.goto("/?assembly=injectors&component=holder");
-  if (expectedVehicle)
+  if (expectedVehicle) {
+    await page.getByRole("button", { name: "Review service work" }).waitFor();
     await expect(
       page.getByRole("button", { name: "Open vehicle records" }),
     ).toContainText(expectedVehicle);
+  }
   await page.getByRole("button", { name: "Review service work" }).click();
   const desk = page.getByRole("dialog", { name: "Service plan" });
   const btn = (name: string) => desk.getByRole("button", { name, exact: true });
@@ -338,10 +340,7 @@ test("price, revise and reopen a combined visit without authorizing work or writ
     ["filter.can", ["filter head"], "standard"],
     ["filter.ring", ["warning switch"], "standard"],
   ];
-  const { source, observed, validThrough } = await loadSites(
-    panel,
-    sites,
-  );
+  const { source, observed, validThrough } = await loadSites(panel, sites);
   for (const [id] of sites)
     await select("Selected offer for TEST-" + id).selectOption(id);
   await see("20 / 20");
@@ -434,6 +433,15 @@ test("price, revise and reopen a combined visit without authorizing work or writ
   await add("turbo.intake@pipe flange", "TEST-GASKET");
   await see("21 / 21");
   await see("$27.00");
+  await btn("Labor").click();
+  await btn("Try labor example").click();
+  const labor = desk.getByRole("region", { name: "Labor planning" });
+  for (const price of ["$240.00", "$27.00"])
+    await expect(labor.getByText(price, { exact: true })).toBeVisible();
+  await btn("Try C5 at $150/h").click();
+  await expect(labor.getByText("$247.50", { exact: true })).toBeVisible();
+  await btn("Parts").click();
+  await see("$27.00");
   await pick("injectors.bolt@C2");
   await hardware.selectOption("replace");
   await see("21 / 22");
@@ -508,14 +516,44 @@ test("clearing a plan or changing vehicles cannot transfer inspection evidence",
       }),
     ).toBeVisible();
     await editor.fill("SyntheticSupply – transient review");
+    await btn("Labor").click();
+    const lab = desk.getByRole("region", { name: "Labor planning" });
+    await lab.getByText("Enter time, rates or shared work").click();
+    await expect(lab.getByLabel("Hourly charge")).toHaveValue("");
+    await expect(btn("Clear labor")).toHaveCount(0);
+    await lab.getByLabel("Hourly charge").fill("987");
+    await lab.getByLabel("Rate currency").selectOption("USD");
+    await lab.getByLabel("Labor source type").selectOption("shop");
+    for (const [key, value] of Object.entries({
+      "Effective from": "2025-01-01",
+      "Effective through": "2099-01-01",
+      "Source and locator": "SyntheticSupply rate",
+      "Evidence revision": "A",
+      "Reviewed by": "Fixture",
+      "Reviewed on": "2025-01-01",
+      "Basis or change reason": "Synthetic only",
+    }))
+      await lab.getByLabel(key, { exact: true }).fill(value);
+    await btn("Apply labor evidence").click();
+    await expect(btn("Clear labor")).toBeVisible();
+    await lab
+      .getByLabel("Evidence for")
+      .selectOption("time:injectors.holder@2");
+    await expect(lab.getByLabel("Source and locator")).toHaveValue("");
+    await lab.getByLabel("Source and locator").fill("SyntheticSupply override");
+    await btn("Parts").click();
   };
   await open();
   await btn("Scope").click();
   await btn("Clear plan").click();
   await open();
   for (const vehicle of ["beta", "alpha", "reload"]) {
-    if (vehicle === "reload") await page.reload();
-    else {
+    if (vehicle === "reload") {
+      await page.reload();
+      // Initial HTML has no active Garage. Wait for the hydrated planner,
+      // then assert the actual binding before the first click.
+      await page.getByRole("button", { name: "Review service work" }).waitFor();
+    } else {
       await btn("Close service plan").click();
       await page.getByRole("button", { name: "Open vehicle records" }).click();
       const records = page.getByRole("dialog", { name: "Vehicle records" });
@@ -538,4 +576,119 @@ test("clearing a plan or changing vehicles cannot transfer inspection evidence",
         JSON.parse(localStorage.getItem("cruiser-copilot:garage:v1")!).trucks,
     ),
   ).toEqual(trucks);
+});
+test("labor uses supported times and rates and separates the continuous holder example", async ({
+  page,
+}) => {
+  const { desk, btn, check } = await review(page);
+  const lab = desk.getByRole("region", { name: "Labor planning" });
+  const select = (name: string) => lab.getByLabel(name, { exact: true });
+  const verify = async (...labels: string[]) => {
+    for (const text of labels)
+      await expect(lab.getByText(text, { exact: true }).first()).toBeVisible();
+  };
+  await btn("Labor").click();
+  await expect(desk.getByText(/Select work in Scope/)).toBeVisible();
+  await btn("Scope").click();
+  await btn("C2").click();
+  await btn("Fuel filter").click();
+  await desk.getByLabel("Intake pipe comparison").selectOption("original");
+  await desk.getByLabel("Filter head comparison").selectOption("standard");
+  await desk.getByLabel("Transfer warning switch").selectOption("yes");
+  await btn("Labor").click();
+  await btn("Try labor example").click();
+  await verify("105 min", "$210.00", "On hold");
+  await btn("Scope").click();
+  await btn("C5").click();
+  await btn("Labor").click();
+  await verify("120 min", "$240.00");
+  await expect(lab.getByText(/Separate · 180 min · \$360.00/)).toBeVisible();
+  await expect(
+    lab.getByText(/Saved together · 60 min · \$120.00/),
+  ).toBeVisible();
+  await lab.getByText("C5 · add 15 min · $30.00").click();
+  await expect(lab.getByText(/Alone · 75 min · \$150.00/).last()).toBeVisible();
+  await expect(
+    lab.getByText(/Already covered · Intake access/).last(),
+  ).toBeVisible();
+  await btn("Try C5 at $150/h").click();
+  await verify("120 min", "$247.50");
+  await btn("Restore C5 rate").click();
+  await lab
+    .locator("summary")
+    .filter({ hasText: /^\d+\. Holder at C5/ })
+    .click();
+  await btn("Step · Holder at C5").click();
+  await expect(desk.getByLabel("Review dependencies")).toHaveValue(
+    "injectors.holder@5",
+  );
+  await btn("Evidence").click();
+  await btn("Parts").click();
+  await btn("Labor").click();
+  await verify("120 min", "$240.00");
+  await btn("Scope").click();
+  await btn("C5").click();
+  await btn("Labor").click();
+  await verify("105 min", "$210.00");
+  await btn("Scope").click();
+  await btn("All holders").click();
+  await btn("Labor").click();
+  await verify("180 min", "$360.00");
+  await btn("Return to private labor").click();
+  await btn("Scope").click();
+  await btn("No holders").click();
+  await btn("Labor").click();
+  await lab.getByText("Enter time, rates or shared work").click();
+  const proof = async () => {
+    await lab
+      .getByRole("combobox", { name: "Labor source type", exact: true })
+      .selectOption("shop");
+    for (const [key, value] of Object.entries({
+      "Source and locator": "SyntheticSupply training",
+      "Evidence revision": "Demo 1",
+      "Reviewed by": "Fixture",
+      "Reviewed on": "2025-01-01",
+      "Basis or change reason": "Testing only",
+    }))
+      await select(key).fill(value);
+    await btn("Apply labor evidence").click();
+    await expect(lab.getByRole("status")).toHaveText(/Evidence applied/);
+  };
+  await lab
+    .getByRole("combobox", { name: "Evidence for", exact: true })
+    .selectOption("time:filter-review");
+  for (const [key, value] of Object.entries({
+    "Active minutes per technician": "10",
+    Technicians: "2",
+    "Waiting minutes": "5",
+    "Required skill": "Test skill",
+    "Additional tools or resources": "Example tools",
+  }))
+    await select(key).fill(value);
+  await lab
+    .getByRole("combobox", { name: "Bill active effort", exact: true })
+    .selectOption("yes");
+  await lab.getByText("Other steps included in this time").click();
+  for (const box of await lab.locator('input[name="covers"]').all())
+    await box.check();
+  await proof();
+  await verify("20 min", "On hold");
+  await lab
+    .getByRole("combobox", { name: "Evidence for", exact: true })
+    .selectOption("shop");
+  await select("Hourly charge").fill("120");
+  await lab
+    .getByRole("combobox", { name: "Rate currency", exact: true })
+    .selectOption("USD");
+  await select("Effective from").fill("2025-01-01");
+  await select("Effective through").fill("2099-01-01");
+  await proof();
+  await verify("20 min", "$40.00");
+  await expect(lab.getByText(/verify 2 × Test skill/).first()).toBeVisible();
+  await select("Hourly charge").fill("150");
+  await btn("Apply labor evidence").click();
+  await verify("20 min", "$50.00");
+  await btn("Clear labor").click();
+  await expect(lab.getByText("$50.00", { exact: true })).toHaveCount(0);
+  await check();
 });

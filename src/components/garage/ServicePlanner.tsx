@@ -121,7 +121,7 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
       {!!overlap.length && <p className={s.warn}>{overlap.length} shared nozzle ends · confirm one continuous opening. Pump ends remain separate.</p>}
       <small>Comparison only. No changes to installed equipment. Service and ordering locked.</small>
       <div className={s.bar} role="group" aria-label="Service review sections">
-        {["Scope","Parts","Steps","Evidence"].map((v) =>
+        {["Scope","Parts","Labor","Steps","Evidence"].map((v) =>
           <button key={v} aria-pressed={view===v} onClick={() => tab(v)}>{v}</button>)}
       </div>
     </section>
@@ -192,9 +192,10 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
         <button onClick={() => { set({}); pick(""); }}>Clear plan</button>
       </div>
     </section>}
-    {!!tasks.length && <div hidden={view!=="Parts"}>
-      <Sourcing key={JSON.stringify([truck?.id,cloud,owner.phase,owner.until])} plan={plan} context={sourcing} show={show} />
+    {!!tasks.length && <div hidden={view!=="Parts"&&view!=="Labor"}>
+      <Sourcing labor={view==="Labor"} key={JSON.stringify([truck?.id,cloud,owner.phase,owner.until])} plan={plan} context={sourcing} show={show} />
     </div>}
+    {view==="Labor" && !tasks.length && <p>Select work in Scope to review labor.</p>}
     {view==="Parts" && <>
       {!!purchases.length && <section className={s.card}>
         <h3>Earlier purchases</h3>

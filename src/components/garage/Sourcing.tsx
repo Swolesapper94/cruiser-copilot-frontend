@@ -26,6 +26,7 @@ import {
   type Selection,
 } from "../explorer/sourcing";
 import type { ServiceReview } from "../explorer/servicePlan";
+import { Labor } from "./Labor";
 import s from "./catalog.module.css";
 import styles from "./sourcing.module.css";
 
@@ -617,10 +618,12 @@ function Decisions({
 }
 
 export function Sourcing({
+  labor,
   plan,
   context,
   show,
 }: {
+  labor: boolean;
   plan: ServiceReview;
   context: Context;
   show: (id: string) => void;
@@ -673,6 +676,11 @@ export function Sourcing({
     groups.set(id, group);
   }
   return (
+    <>
+    <div hidden={!labor}>
+      <Labor visible={labor} plan={plan} context={{ ...context, visit }} draft={draft} show={show}/>
+    </div>
+    <div hidden={labor}>
     <section className={s.card + " " + styles.wrap} aria-label="Parts sourcing">
       <div className={styles.top}>
         <h3>
@@ -1070,5 +1078,7 @@ export function Sourcing({
         </details>
       ))}
     </section>
+    </div>
+    </>
   );
 }

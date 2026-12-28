@@ -10,6 +10,18 @@ on:
       - tests/e2e/service-plan.spec.ts
       - tests/e2e/sourcing.spec.ts
       - tests/e2e/records.spec.ts
+      - src/components/explorer/labor.ts
+      - src/components/garage/Labor.tsx
+      - src/components/records/useGarage.ts
+      - src/components/explorer/VehicleMap.tsx
+      - tests/e2e/operation.spec.ts
+      - scripts/check-flow.ts
+      - src/components/explorer/gearTools.ts
+      - src/components/explorer/manualDrive.ts
+      - src/components/explorer/kinematics.ts
+      - src/components/explorer/transmissionModel.ts
+      - src/components/explorer/subassemblies.ts
+      - src/components/explorer/vehicle.json
       - src/components/explorer/servicePlan.ts
       - src/components/explorer/sourcing.ts
       - src/components/garage/Sourcing.tsx
@@ -40,7 +52,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: c03ab546b3542a757540e08289658d527ab55fb8
+          ref: dc4a6b129a2f076b22f4e38a2c9480b1494de3ba
           path: companion
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -48,13 +60,13 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: companion/package-lock.json
-      - name: Compare all four explorer exports
+      - name: Compare all five explorer exports
         working-directory: companion
         run: |
           npm ci
           mkdir -p ../exported
           ./node_modules/.bin/tsx src/scripts/export-explorer.ts ../exported
-          for f in vehicle.json fuel.json servicePlan.ts sourcing.ts; do
+          for f in vehicle.json fuel.json servicePlan.ts sourcing.ts labor.ts; do
             cmp "../exported/$f" "../src/components/explorer/$f"
           done
   browser:
@@ -80,7 +92,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: c03ab546b3542a757540e08289658d527ab55fb8
+          ref: dc4a6b129a2f076b22f4e38a2c9480b1494de3ba
           path: paired-api
           persist-credentials: false
       - name: Start the scripted API on this runner
@@ -103,12 +115,15 @@ jobs:
         run: |
           if npm run check:private > "$RUNNER_TEMP/guard.log" 2>&1; then exit 1; fi
           grep -Fx "Run through npm on a private workstation." "$RUNNER_TEMP/guard.log"
+      - name: Repeat vehicle isolation without retries
+        if: matrix.suite == 'service'
+        run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 --repeat-each=3 sourcing.spec.ts -g "clearing a plan"
       - name: Service and circuit checks
         if: matrix.suite == 'service'
         run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts sourcing.spec.ts electrical.spec.ts
       - name: January records and assemblies
         if: matrix.suite == 'assemblies'
-        run: npm run test:e2e -- --project=${{ matrix.project }} records.spec.ts injector.spec.ts driveline.spec.ts body.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} records.spec.ts injector.spec.ts driveline.spec.ts operation.spec.ts body.spec.ts
       - name: January training
         if: matrix.suite == 'training'
         run: npm run test:e2e -- --project=${{ matrix.project }} training.spec.ts

@@ -82,3 +82,24 @@ Run [January acceptance](JANUARY_ACCEPTANCE.md) and the backend tests. The publi
 Public tests cover cross-date conflicts and explicit supersession, side-specific mount comparison across the January overlap, independent cylinder history, quantity agreement with the holder job, filter options, closed service gates and shared work. An installed match never selects a unique factory mount at an overlap. An installed discrepancy never rewrites factory history. A report can create a conflict without verifying an installation.
 
 The parts draft excludes labor, sales policy and performance estimates. Physical inspection, documented fitment and private acceptance remain independent of public CI.
+
+## Labor in the same service plan
+
+Use the January comparison, including on desktop or mobile without a private profile. Start from the injector holder at /?assembly=injectors&component=holder. Use a test session when presenting. Opening the service planner waits for the Garage to finish loading the vehicle. A vehicle change replaces the planner. The underlying records remain unchanged.
+
+1. Choose **Review service work → Scope → C2 → Fuel filter**. Select **Original 1HD-T pipe**, **Standard** and **Transfer warning switch → Yes**. Leave pump work off.
+2. **Labor → Try labor example** shows a clearly labeled synthetic visit. C2 takes 75 technician-minutes and the filter takes 30. Combined labor is 105 minutes and $210. Parts remain on hold. All monetary figures in this section are fictional.
+3. **Scope → C5 → Labor** adds 15 technician-minutes at $120 per hour. Together the jobs take 120 minutes and cost $240. Separately they take 180 minutes and cost $360. Expand **C5 · add 15 min · $30.00**. C5 alone is $150. The other $120 covers an hour of access, common return work, closure and checking already present for C2. Removing C5 subtracts $30. Only a reviewed continuous visit supports sharing.
+4. Expand **Holder at C5** in Work sequence, then choose **Step · Holder at C5**. The existing Steps section links to the underlying components. Inspect Evidence and return to Labor. **Try C5 at $150/h** changes just this task to $37.50 and the visit to $247.50. **Restore C5 rate → Scope → C5 → Labor** restores the original 105 minutes and $210. All holders plus the filter total 180 minutes and $360.
+5. **Return to private labor → Enter time, rates or shared work** opens the separate in-memory editor. Use **Evidence for** to choose the shop rate, step time, skill rate, task rate or applicable work review. Enter a source, locator and revision, reviewer, date and reason. Confirm qualifications and resources only with evidence. For a time covering several steps, select the included steps on the first entry. Save using **Apply labor evidence**. When changing the active task, apply any edits before leaving the form.
+6. Use the **Pricing date** in Parts for both sides. Missing or stale labor rates leave supported effort visible. Per-step arithmetic uses whole technician-minutes multiplied by the hourly rate in minor units and divided by 60. Round once per billed occurrence, half up. See the companion backend's docs/SERVICE_LABOR.md for scope, evidence, coverage, rate precedence and comparison rules.
+7. In Parts, inspect **Mechanic decisions**. Synthetic charges never establish reuse, compatibility or fitment. **Try seal example → Example kit → No kit** changes the independent exercise from $66 to $42. **Scope → Clear plan**, reload or switching vehicles discards private visit inputs. No labor approval, service permission or ordering action exists.
+
+### Other demo paths
+
+| Use case | Start path | What to show |
+|---|---|---|
+| Visual diagnosis | /?symptom=no-start | Start visual diagnosis → Engine bay → Locate Injection pipes → Return to current check → View linked test → Return to starting node → Open in 3D. Review the fuel-delivery evidence before trying a simulated result. |
+| Pump and running engine | /?assembly=pump&component=timer&view=running&workspace=1 | Under load → Governor → Delivery → Pump → Connect to engine. Use Instruments for the virtual bench and trace a cylinder to its needle. |
+| Concealed fault | /?assembly=bottom&trace=running&workspace=1&practice=1 | Inspect traces, choose a diagnosis, Reveal → Compare healthy → Show fault → Next case → End practice. |
+| Manual comparison only | /?assembly=manual&trace=reverse-manual | Reverse gear → stage 5 → Reverse idler and shaft. Inspect the graph, then follow the mainshaft at stage 6. Toggle Show housings to locate the support. RM184E MT-3, MT-13, MT-48 and MT-52 support the arrangement. Tooth counts, dimensions and resulting speeds are illustrative. The January automatic baseline stays separate. |
