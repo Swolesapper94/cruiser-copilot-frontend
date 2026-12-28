@@ -1501,6 +1501,8 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
   }
   .explorer[data-collapsed] .inspector {flex:none;height:var(--drawer-head)}
   .explorer[data-collapsed] .stage {flex:1}
+  /* Leave the highlighted clearance area visible above the expanded sheet. */
+  .explorer[data-sheet]:has([data-mount]) .inspector { top: 42% }
   .explorer[data-sheet] .inspector {
     position:absolute;
     inset:17% 0 0;

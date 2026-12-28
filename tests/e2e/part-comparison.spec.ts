@@ -66,6 +66,8 @@ test("compare in the bay, preview separately, apply once and undo with A intact"
   await expect(oem).toContainText("+$6.00");
   await click("Preview · DEMO-DROP-IN");
   await expect(panel).toContainText("$258.00");
+  await expect(panel).toContainText("Labor $210.00 · 105 min");
+  await expect(panel.getByLabel("Performance comparison")).toHaveCount(0);
   await expect(button("Work")).toBeInViewport();
   await expect(panel).toContainText("+$12.00");
   await expect(total).toHaveText("$246.00");
@@ -77,6 +79,7 @@ test("compare in the bay, preview separately, apply once and undo with A intact"
   await expect(products).toHaveCount(4);
   await click("Preview · DEMO-OEM");
   await expect(panel).toContainText("$252.00");
+  await expect(panel).toContainText("Labor $210.00 · 105 min");
   await expect(panel).toContainText("Backordered");
   await expect(panel).not.toContainText("$6.00 freight");
   await expect(total).toHaveText("$246.00");
@@ -286,5 +289,134 @@ test("ordinary packet, one application and two products, expired preview cannot 
       exact: true,
     }),
   ).toHaveValue("");
+  await check();
+});
+
+test("top and front mount previews keep the live truck and B intact, then commit and undo the route", async ({
+  page,
+}) => {
+  test.setTimeout(150000);
+  const { click, button, panel, total, desk, check } = await start(page);
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  await click("Try parts comparison");
+  await click("Pin as A");
+  await click("Close service plan");
+  await click("Open hood");
+  await click("Intake & upgrade");
+  await click("Compare parts");
+  await expect(button("Add proposal to plan")).toBeDisabled();
+  await button("Top mount").press("Enter");
+  const performance = panel.getByLabel("Performance comparison");
+  for (const value of ["+6 hp", "+14 N·m", "+4 g/s", "Fictional bench"])
+    await expect(performance).toContainText(value);
+  await expect(map.locator('[data-mount="top"]')).toBeVisible();
+  await expect(map).toHaveAttribute("data-hood", "open");
+  await expect(panel).toContainText("exact kit revision");
+  await expect(panel).toContainText("signal routing");
+  const table = panel.getByRole("table");
+  for (const [i, v] of ["$36.00", "$210.00", "105 min", "$246.00"].entries())
+    await expect(table.locator("tbody tr").nth(i).getByRole("cell")).toHaveText(
+      [v, "On hold"],
+    );
+  await expect(total).toHaveText("$246.00");
+  await click("Front mount");
+  await expect(map.locator('[data-mount="front"]')).toBeVisible();
+  await expect(performance.getByText("Unknown", { exact: true })).toHaveCount(
+    3,
+  );
+  await expect(performance).not.toContainText(
+    /hp.*126|299|94 g|\+6 hp|\+14|\+4|Demo T1|3,000/,
+  );
+  await expect(panel).toContainText("grille, condenser and radiator");
+  await click("Cancel");
+  await expect(map.locator("[data-mount]")).toHaveCount(0);
+  await expect(total).toHaveText("$246.00");
+  await click("Compare parts");
+  await click("Top mount");
+  await button("Add proposal to plan").dblclick();
+  await expect(total).toHaveText("On hold");
+  await expect(map.locator("[data-mount]")).toHaveCount(0);
+  await click("Review estimate");
+  await click("Scope");
+  await expect(desk.getByLabel("Proposed intercooler location")).toHaveValue(
+    "top",
+  );
+  await click("Estimate");
+  await click("Preview B");
+  const doc = desk
+    .frameLocator('iframe[title="Customer draft"]')
+    .locator("body");
+  await expect(doc).toContainText(/Incomplete|On hold/i);
+  expect(await doc.innerHTML()).not.toMatch(/bench|Demo T1|hp|N·m|g\/s/i);
+  await expect(button("Print draft")).toHaveCount(0);
+  await click("Close preview");
+  await click("Close service plan");
+  await click("Undo");
+  await expect(total).toHaveText("$246.00");
+  await click("Review estimate");
+  await expect(
+    desk
+      .getByRole("table", { name: "Visit totals" })
+      .getByRole("row")
+      .filter({ hasText: "Customer total" })
+      .getByRole("cell"),
+  ).toHaveText(["$246.00", "$246.00", "$0.00"]);
+  await click("End estimate example");
+  await click("Close service plan");
+  await expect(total).toHaveText("Empty");
+  await click("Compare parts");
+  await click("Top mount");
+  await expect(performance.getByText("Unknown", { exact: true })).toHaveCount(
+    3,
+  );
+  await expect(panel).not.toContainText(
+    /Fictional bench|Demo T1|\+6 hp|3,000|246\.00/,
+  );
+  expect(
+    await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])),
+  ).not.toMatch(/bench|Demo T1|Fictional|chargeRoute/i);
+  await check();
+});
+
+test("without WebGL, keyboard and navigation discard a proposal and scope undo keeps unrelated edits", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const { click, button, panel, total, desk, check } = await start(page, false);
+  await click("Intake & upgrade");
+  await click("Compare parts");
+  await button("Front mount").press("Space");
+  await expect(panel).toContainText("grille, condenser and radiator");
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await click("Compare parts");
+  await click("Top mount");
+  await click("Explore");
+  await click("Work");
+  await expect(panel).toHaveCount(0);
+  await expect(total).toHaveText("Empty");
+  await click("Compare parts");
+  await click("Front mount");
+  await click("Find Fuel filter");
+  await expect(panel).toHaveCount(0);
+  await click("Review service work");
+  await click("Intercooler proposal");
+  const select = desk.getByLabel("Proposed intercooler location");
+  await select.selectOption("top");
+  await click("Close service plan");
+  await click("Compare parts for Intercooler proposal");
+  await expect(button("Top mount")).toHaveAttribute("aria-pressed", "true");
+  await click("Front mount");
+  await click("Update proposed route");
+  await click("Review estimate");
+  await click("Scope");
+  await expect(select).toHaveValue("front");
+  await click("C5");
+  await click("Close service plan");
+  await click("Undo");
+  await click("Review estimate");
+  await click("Scope");
+  await expect(select).toHaveValue("top");
+  await expect(button("C5")).toHaveAttribute("aria-pressed", "true");
   await check();
 });

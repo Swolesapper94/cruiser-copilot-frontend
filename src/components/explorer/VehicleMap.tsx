@@ -6,6 +6,7 @@ import {
   SystemPicker,
   type SystemName,
 } from "./TruckTools";
+import type { Route as MountRoute } from "./upgradeComparison";
 import { locationFor, type Site } from "../garage/workActions";
 import { serviceOperations } from "./servicePlan";
 import truckStyle from "./truck.module.css";
@@ -596,6 +597,7 @@ export function VehicleMap({
   const owner = useAccount();
   const mapEnabled = !session && !children;
   const [planning, planMode] = useState(false);
+  const [mount, highlightMount] = useState<MountRoute>("unknown");
   const [collapsed, collapse] = useState(false);
   const [planHost, mountPlan] = useState<HTMLDivElement | null>(null);
   const [hood, openHood] = useState(false);
@@ -1122,6 +1124,9 @@ export function VehicleMap({
     exposed,
     together,
   ]);
+  useEffect(() => {
+    engine.current?.proposal(mount);
+  }, [mount, state]);
   useEffect(() => {
     engine.current?.labels(labels && !elevation && !picked);
   }, [labels, state, elevation, picked]);
@@ -2113,6 +2118,11 @@ export function VehicleMap({
         </div>
         <div ref={host} className={styles.canvas} />
         {state && <span className={styles.canvas}>{state}</span>}
+        {inMap && mount !== "unknown" && (
+          <span className={truckStyle.proposal} data-mount={mount}>
+            Proposed · {mount === "top" ? "Hood & intake" : "Front cooling stack"}
+          </span>
+        )}
         {active && node && !state && (
           <button
             className={styles.closeup}
@@ -2551,6 +2561,7 @@ export function VehicleMap({
                 ? {
                     planning: planning && !large,
                     host: planHost,
+                    highlightMount,
                     choose: selectHolder,
                     inspect: plainTruck ? inspectSite : undefined,
                     site: deskSite,

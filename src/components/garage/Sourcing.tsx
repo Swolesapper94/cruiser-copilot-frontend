@@ -806,6 +806,7 @@ export function Sourcing({
   return (
     <>
     {desk && <MapPlan desk={desk} input={input} value={summary} asOf={asOf}
+      bench={!!partsExample && training} issueDay={()=>training ? exampleDay : today()}
       opened={opened} example={startExample} partsExample={startComparison} controls={controls} review={name=>{tab(name);desk.open();}}
       candidate={w=>assemble(w, scopeFor(w), exercise(w))} apply={applyScope} />}
     <EstimatePanel key={generation} active={opened && estimate} input={input} value={summary} asOf={asOf}

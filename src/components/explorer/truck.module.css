@@ -346,3 +346,26 @@
   .title strong {font-size:15px}
   .title button {padding-inline:6px}
 }
+
+.proposal {
+  position: absolute;
+  top: 77px;
+  left: 22px;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: #074638;
+  background: #c5f4e5;
+  border: 1px dashed #2a8b72;
+  font-size: 12px;
+  font-weight: 600;
+}
+.proposal[data-mount="front"] {
+  background: #fff0cf;
+  border-color: #c07e1b;
+  color: #734807;
+}
+@media(max-width: 850px) {
+  .proposal {left: 12px; top: 44px; padding: 2px 7px; font-size: 11px;}
+}

@@ -23,6 +23,7 @@ import { HolderSelector } from "../explorer/TruckTools";
 import { amount } from "./EstimatePanel";
 import { actionsFor, editJob, locationFor, type MapDesk } from "./workActions";
 import { guardPlanChange, PartCompare, type ComparisonControls } from "./PartCompare";
+import { UpgradeCompare } from "./UpgradeCompare";
 import s from "./mapPlan.module.css";
 
 type Change = { job: string; add: boolean };
@@ -31,6 +32,8 @@ type Props = {
   input: Visit;
   value: Estimate;
   asOf: string;
+  bench: boolean;
+  issueDay: () => string;
   candidate: (work: ServiceInput) => Visit;
   apply: (work: ServiceInput) => void;
   review: (name: string) => void;
@@ -43,19 +46,28 @@ type Props = {
 export function MapPlan(props: Props) {
   const { desk, input, value: b, apply, opened, review, example } = props;
   const [compare, open] = useState<{ job: string; view: string }>();
-  const view = JSON.stringify([desk.site, desk.planning, opened, input.work]);
+  const view = JSON.stringify([desk.site, !!desk.inspect, desk.planning, opened, input.work]);
   if (compare && compare.view !== view) open(undefined);
-  const [undo, remember] = useState<Change & { after: string }>();
+  const [undo, remember] = useState<Change & {
+    after: string;
+    previous?: Pick<ServiceInput, "intercooler" | "chargeRoute">;
+  }>();
   const fingerprint = (w: ServiceInput) =>
     JSON.stringify(w, Object.keys(w).sort());
   const scope = fingerprint(input.work);
-  if (undo && (props.controls.undo || undo.after !== scope))
+  // A mount edit owns only these two fields. Keep other Scope edits on undo.
+  const mountKey = (w: ServiceInput) => JSON.stringify([w.intercooler, w.chargeRoute]);
+  if (undo && (props.controls.undo || undo.after !== (undo.previous ? mountKey(input.work) : scope)))
     remember(undefined);
   if (!desk.host || !desk.planning) return null;
   function commit(change: Change, work: ServiceInput) {
     guardPlanChange();
     props.controls.forget();
-    remember({ ...change, after: fingerprint(work) });
+    if (change.job === "intercooler") {
+      const { intercooler, chargeRoute } = input.work;
+      remember({ ...change, after: mountKey(work), previous: { intercooler, chargeRoute } });
+    } else remember({ ...change, after: fingerprint(work) });
+    open(undefined);
     apply(work);
   }
   const job = compare?.job;
@@ -76,7 +88,7 @@ export function MapPlan(props: Props) {
         {undo && !job && (
           <button
             onClick={() => {
-              apply(editJob(input.work, undo.job, !undo.add));
+              apply(undo.previous ? { ...input.work, ...undo.previous } : editJob(input.work, undo.job, !undo.add));
               remember(undefined);
             }}
           >
@@ -93,7 +105,15 @@ export function MapPlan(props: Props) {
           <FlaskConical size={14} /> Synthetic example · fictional prices
         </div>
       )}
-      {job && !opened ? (
+      {job === "intercooler" && !opened ? (
+        <UpgradeCompare
+          input={input} current={b} asOf={props.asOf} issueDay={props.issueDay}
+          candidate={props.candidate} bench={props.bench}
+          highlight={desk.highlightMount}
+          close={() => open(undefined)}
+          commit={work => commit({job, add: true}, work)}
+        />
+      ) : job && !opened ? (
         <PartCompare
           job={job}
           input={input}
@@ -270,6 +290,9 @@ function Action({
             Head · {input.work.head} / Switch transfer ·{" "}
             {input.work.transfer ?? "unknown"}
           </p>
+        )}
+        {jobs.includes("intercooler") && (
+          <p>Intercooler · Compare front and top mounts before adding a proposal.</p>
         )}
         {desk.site.part === "radiator" && (
           <p>

@@ -80,3 +80,37 @@ Review an existing product to remove its choice and keep the demand on hold. Use
 A reviewed `cruiser.sourcing.1` file uses a single applicable root and directed manufacturer or catalog links. Use the same application for explicitly covered identical sites only. Give each supplier observation a distinct ID and the same product ID for the same revision. The optional sourced origin, purpose and application-specific installation findings are documented in the paired backend's `docs/PARTS_SOURCING.md`. The ordinary-import test is a fictional format example. A packet does not change vehicle history or assert installation.
 
 The reference remains January 1992, Japanese HDJ81V-RNPEX, 1HD-T automatic, catalog 791140. The owner and mechanic must verify the installed revisions by cylinder, clamp renewal basis, filter head, heater, switch, drain, intake and signal route. Retain the pump tag, cold-start controls, mount discrepancy, radiator and cooler routing checks. Intercooler review still requires exact application, kit list, revision, instructions, supports, clearances, airflow and test procedure. The shop supplies dated supplier, retail, rate, time, resource, tax and shared-access evidence. A priced draft never permits service, calibration or ordering.
+
+## Compare intercooler routes in Work
+
+1. From the whole truck choose **Work → Try parts comparison → Pin as A →
+   Close service plan**. This opts into a fictional $246 visit. For an ordinary
+   estimate skip the example and use the same Work controls.
+2. Choose **Open hood → Intake & upgrade → Compare parts**. The Intercooler
+   entry in Systems also selects the intake. On a phone, expand the Work sheet
+   or scroll within it. Keep the truck in view.
+3. Choose **Top mount**. Teal highlights the hood and intake. Only the parts
+   exercise supplies paired bench readings at 3,000 rpm. The fictional changes
+   are +6 hp, +14 N·m and +4 g/s. Expand the test basis to see measurement
+   points and conditions. The current $36 parts and $210 labor (105 minutes)
+   remain separate from the unpriced proposal. The baseline is a paired
+   measurement, never the saved A estimate.
+4. Switch to **Front mount**. Amber highlights the front cooling stack. All
+   three readings become Unknown. Expand **Fitment & installation checks**.
+   Cancel, Escape, leaving this location or switching to Explore discards the
+   preview. No kit is modeled and highlights cannot verify clearance.
+5. Choose a route and **Add proposal to plan → Review estimate → Scope**.
+   Check the proposed location. Close the planner and use **Undo** to restore
+   the previous route and scope. **Review estimate → End estimate example**
+   returns to the private visit. Neither printing nor purchasing is authorized
+   by a proposed installation.
+
+Before relying on this comparison the owner must identify the installed intake,
+boost signal and cooling layout. The shop needs manufacturer application and
+revision, instructions, component and hardware lists, bracket support and
+clearances through movement, cooling airflow, pipe crossings, ducting, shared
+intake access and the leak/boost test method. The estimator needs verified
+offers, selling prices and attributable labor. The test operator needs paired
+measurements with the same configuration, load, RPM, measurement points,
+units, test conditions, method, dates and source. Pricing and measured results
+do not validate each other.

@@ -17,6 +17,7 @@ export type MapDesk = {
   inspect?: () => void;
   locate: (site: Site) => void;
   planning: boolean;
+  highlightMount: (route: NonNullable<ServiceInput["chargeRoute"]>) => void;
   open: () => void;
 };
 

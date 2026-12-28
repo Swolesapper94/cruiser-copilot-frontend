@@ -1,3 +1,4 @@
+import type { Route as MountRoute } from "./upgradeComparison";
 import { engineStage, installedPump, cues } from "./engineStage";
 import { firing, turboAt } from "./engineCycle";
 import { chambers } from "./chambers";
@@ -489,6 +490,34 @@ export function scene(
     });
   }
   const shown: T.Mesh[] = [];
+  // Reuse only visible model surfaces. No new kit, pick targets, bounds
+  // or camera changes. The tint is a clearance review, not a fit check.
+  const tint = new T.MeshBasicMaterial({
+    transparent: true, opacity: 0.24, depthTest: false, depthWrite: false,
+    toneMapped: false,
+  });
+  const highlights = new T.Group();
+  world.add(highlights);
+  let mount: MountRoute = "unknown";
+  function paintProposal() {
+    highlights.clear();
+    if (mount === "unknown") return;
+    tint.color.setHex(mount === "top" ? 0x008e80 : 0xf49c18);
+    for (const mesh of shown) {
+      const target = assemblyOf(mesh) + "." + mesh.name;
+      const match = mount === "top"
+        ? target === "bonnet.panel" || target === "turbo.intake"
+        : mesh.userData.panel?.id === "grille" || target === "cooler.condenser" || target === "radiator.core";
+      if (!match || !mesh.visible) continue;
+      const surface = new T.Mesh(mesh.geometry, tint);
+      mesh.updateWorldMatrix(true, false);
+      surface.matrixAutoUpdate = false;
+      surface.matrix.copy(mesh.matrixWorld);
+      surface.renderOrder = 7;
+      surface.raycast = () => {};
+      highlights.add(surface);
+    }
+  }
   // Fit the transformed corners of each visible rigid part, not the outer
   // world box. Long thin stacks otherwise shrink to a fraction of the stage.
   function fit() {
@@ -1131,6 +1160,7 @@ export function scene(
         !!diagnosis.projectFlow,
       );
     buildLabels();
+    paintProposal();
     pins.bind(showLabels ? undefined : bay, shown, assemblyOf);
     if (returning && bay && returning.row === bay.row) {
       camera = perspective;
@@ -1542,7 +1572,14 @@ export function scene(
       camera.updateProjectionMatrix();
       draw();
     },
+    proposal(route: MountRoute) {
+      mount = route;
+      paintProposal();
+      requestDraw();
+    },
     dispose: () => {
+      highlights.clear();
+      tint.dispose();
       releaseStage();
       network?.dispose();
       network = undefined;
