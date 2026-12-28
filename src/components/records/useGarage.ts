@@ -150,6 +150,7 @@ export function useGarage(seed?: TruckRecord, vehicle?: Vehicle) {
     error,
     cloud,
     blocked,
+    loading: blocked && account.phase === "loading",
     library:
       cloud && record && account.library?.photos.vehicle === record.id
         ? account.library

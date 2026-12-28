@@ -2187,7 +2187,8 @@ export function VehicleMap({
           importKit={local || garage.cloud ? undefined : importKit}
           kitOpen={!!activeKit?.fuel}
         />
-        {solo && !session && <ServicePlanner key={scope} target={target} follow={visitRecord}
+        {/* A pending account can replace the vehicle key and close a newly opened plan. */}
+        {solo && !session && !garage.loading && <ServicePlanner key={scope} target={target} follow={visitRecord}
           profile={profile} truck={truck} cloud={garage.cloud && !local} />}
         <CatalogDesk
           garage={garage}
