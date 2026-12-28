@@ -765,6 +765,44 @@ export function Sourcing({
     group.push(r);
     groups.set(id, group);
   }
+  const packetControls = <>
+        <label className={styles.import}>
+          <FileUp size={16} />
+          Load evidence
+          <input
+            type="file"
+            aria-label="Sourcing packet"
+            accept=".json,application/json"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              try {
+                if (file.size > 1_000_000) throw Error();
+                const raw = JSON.parse(await file.text());
+                if (
+                  raw.parts?.some(
+                    (p: Part) =>
+                      (p.brand === "Training" && p.number.startsWith("EXAMPLE-")) || (p.brand === "Fictional" && /^(TRAINING-|DEMO-)/.test(p.number)),
+                  )
+                )
+                  throw Error();
+                apply(packetSchema.parse(raw), true);
+              } catch {
+                say(
+                  "Invalid sourcing packet. Current draft retained. Check references, units and revisions.",
+                );
+              }
+            }}
+          />
+        </label>
+        {(data.parts.length > 0 ||
+          Object.keys(selection.decisions ?? {}).length > 0) && (
+          <button onClick={() => apply(emptyPacket(), true)}>
+            Clear sourcing
+          </button>
+        )}
+  </>;
   return (
     <>
     {desk && <MapPlan desk={desk} input={input} value={summary} asOf={asOf}
@@ -779,7 +817,15 @@ export function Sourcing({
         training={training} override={premium} changeRate={special} draft={draft} show={show}/>}
     </div>
     <div hidden={labor || technician || estimate}>
-    <section className={s.card + " " + styles.wrap} aria-label="Parts sourcing">
+    {!plan.tasks.length ? <div className={s.card+" "+styles.wrap}>
+      <p>Choose work in Scope or preview a job from the truck. No purchasing demand yet.</p>
+      <div className={s.bar}>
+        <button onClick={()=>tab("Scope")}>Choose work</button>
+        {!training && packetControls}
+        {startComparison && <button onClick={startComparison}>Try parts comparison</button>}
+      </div>
+      {message && <small role="status">{message}</small>}
+    </div> : <section className={s.card + " " + styles.wrap} aria-label="Parts sourcing">
       <div className={styles.top}>
         <h3>
           <PackageCheck size={19} /> Parts sourcing
@@ -868,42 +914,7 @@ export function Sourcing({
           <Plus size={16} />
           Add offer
         </button>
-        <label className={styles.import}>
-          <FileUp size={16} />
-          Load evidence
-          <input
-            type="file"
-            aria-label="Sourcing packet"
-            accept=".json,application/json"
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (!file) return;
-              try {
-                if (file.size > 1_000_000) throw Error();
-                const raw = JSON.parse(await file.text());
-                if (
-                  raw.parts?.some(
-                    (p: Part) =>
-                      (p.brand === "Training" && p.number.startsWith("EXAMPLE-")) || (p.brand === "Fictional" && /^(TRAINING-|DEMO-)/.test(p.number)),
-                  )
-                )
-                  throw Error();
-                apply(packetSchema.parse(raw), true);
-              } catch {
-                say(
-                  "Invalid sourcing packet. Current draft retained. Check references, units and revisions.",
-                );
-              }
-            }}
-          />
-        </label>
-        {(data.parts.length > 0 ||
-          Object.keys(selection.decisions ?? {}).length > 0) && (
-          <button onClick={() => apply(emptyPacket(), true)}>
-            Clear sourcing
-          </button>
-        )}
+        {packetControls}
       </div>}
       {!training && <small>
         Load a reviewed cruiser.sourcing.1 JSON file to replace fitment, kits
@@ -1182,7 +1193,7 @@ export function Sourcing({
           ))}
         </details>
       ))}
-    </section>
+    </section>}
     </div>
     </>
   );

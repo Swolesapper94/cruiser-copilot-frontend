@@ -29,7 +29,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run dev",
+    command: process.env.CRUISER_E2E_BUILT === "1"
+      ? "npm run start -- --hostname 127.0.0.1"
+      : "npm run dev",
     url: "http://127.0.0.1:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

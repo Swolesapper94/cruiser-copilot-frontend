@@ -1405,3 +1405,13 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
   .explorer[data-map][data-quick][data-collapsed] .stage{flex:1}
   .explorer[data-map][data-quick][data-planning][data-hood]:not([data-collapsed]) .inspector:has([aria-label="Work preview"]) {margin-top:-56px;box-shadow:0 -4px 24px #103d3226;z-index:3}
 }
+@media (max-width: 850px) {
+  /* Use the search row's space while comparing, keeping the dock, hood and
+     renderer in place. Back, Escape or a location change returns the row. */
+  .explorer[data-map][data-quick][data-planning]:not([data-collapsed])
+    .inspector:has([data-map-compare]) {
+    margin-top: -56px;
+    box-shadow: 0 -4px 24px #103d3226;
+    z-index: 3;
+  }
+}

@@ -64,7 +64,7 @@ export function MapPlan(props: Props) {
     <section className={s.plan} aria-label="Current visit">
       <div className={s.head}>
         <strong>
-          {b.synthetic ? "Example" : "Service plan"}{" "}
+          {b.synthetic ? "Synthetic" : "Service plan"}{" "}
           <span>{b.jobs.length}</span>
         </strong>
         {props.controls.undo && !job && (
@@ -87,7 +87,7 @@ export function MapPlan(props: Props) {
           {b.jobs.length ? amount(b.total, b.code) : "Empty"}
         </b>
       </div>
-      {b.synthetic && (
+      {b.synthetic && !job && (
         <div className={s.example}>
           <FlaskConical size={14} /> Synthetic example · fictional prices
         </div>

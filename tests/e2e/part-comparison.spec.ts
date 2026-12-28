@@ -58,6 +58,7 @@ test("compare in the bay, preview separately, apply once and undo with A intact"
   await click("Open hood");
   await click("Find Fuel filter");
   await click("Compare parts");
+  await expect(button("Explore")).toBeInViewport();
   const products = panel.getByRole("article");
   await expect(products).toHaveCount(4);
   const oem = products.filter({ hasText: "Genuine Toyota" });
@@ -65,6 +66,7 @@ test("compare in the bay, preview separately, apply once and undo with A intact"
   await expect(oem).toContainText("+$6.00");
   await click("Preview · DEMO-DROP-IN");
   await expect(panel).toContainText("$258.00");
+  await expect(button("Plan work")).toBeInViewport();
   await expect(panel).toContainText("+$12.00");
   await expect(total).toHaveText("$246.00");
   await click("Cancel");
@@ -188,6 +190,12 @@ test("ordinary packet, one application and two products, expired preview cannot 
   await expect(panel).toContainText("No verified options");
   await expect(total).toHaveText("Empty");
   await click("Check equipment in Scope");
+  await click("Parts");
+  await expect(
+    desk.getByRole("region", { name: "Parts sourcing" }),
+  ).toHaveCount(0);
+  await expect(desk.getByLabel("Sourcing packet")).toBeAttached();
+  await click("Choose work");
   await desk.getByRole("button", { name: "Fuel filter", exact: true }).click();
   await desk.getByLabel("Filter head comparison").selectOption("standard");
   await desk.getByLabel("Transfer warning switch").selectOption("no");

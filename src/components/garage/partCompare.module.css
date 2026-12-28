@@ -219,3 +219,18 @@
 .overview small {
   font-size: 10px;
 }
+.panel[data-map-compare] > .bar strong {
+  text-align: right;
+  font-size: 14px;
+}
+.panel[data-map-compare] > .bar button {
+  flex: none;
+}
+@media (max-width: 850px) {
+  .panel[data-map-compare] {
+    gap: 4px;
+  }
+  .panel[data-map-compare] .overview button {
+    min-height: 40px;
+  }
+}

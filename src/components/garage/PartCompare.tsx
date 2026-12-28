@@ -63,7 +63,11 @@ export function PartCompare({
   };
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
-    heading.current?.parentElement?.scrollIntoView({ block: "start" });
+    // Keep the truck and mode switch stationary. Only move the inspector
+    // containing the comparison. The full planner has its own scroll area.
+    const inspector = heading.current?.closest("aside");
+    if (inspector) inspector.scrollTo({ top: 0 });
+    else heading.current?.parentElement?.scrollIntoView({ block: "nearest" });
   }, [stage, position]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -119,36 +123,24 @@ export function PartCompare({
     stage ? result : previewPart(input, scoped, option(id), asOf),
   );
   return (
-    <section aria-label="Part comparison" className={s.panel}>
+    <section
+      aria-label="Part comparison"
+      data-map-compare={job ? true : undefined}
+      className={s.panel}
+    >
       <div className={s.bar}>
         <button ref={heading} onClick={stage ? back : close}>
           <ArrowLeft size={16} />
           {stage ? "Cancel" : "Back"}
         </button>
-        <strong>{stage ? "Preview choice" : "Compare parts"}</strong>
+        <strong>
+          {job
+            ? (adding ? "Proposed · " : "In plan · ") + jobName(job)
+            : stage
+              ? "Preview choice"
+              : "Compare parts"}
+        </strong>
       </div>
-      {job && (
-        <div className={s.caption}>
-          {adding ? "Proposed · " : "In plan · "}
-          {jobName(job)}
-        </div>
-      )}
-      {!stage && rows.length > 1 && (
-        <label>
-          Position
-          <select
-            aria-label="Comparison position"
-            value={row.id}
-            onChange={(e) => select(e.target.value)}
-          >
-            {rows.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.slot.title} · {r.slot.place}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
       {row && (
         <div className={s.context}>
           <b>
@@ -195,6 +187,22 @@ export function PartCompare({
               ),
           )}
         </div>
+      )}
+      {!stage && rows.length > 1 && (
+        <label>
+          Compare another position
+          <select
+            aria-label="Comparison position"
+            value={row.id}
+            onChange={(e) => select(e.target.value)}
+          >
+            {rows.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.slot.title} · {r.slot.place}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
       {!stage && !products.length && (
         <>
