@@ -99,7 +99,7 @@ test("carry a structured finding once, review stages and return to the same held
   await pane
     .getByLabel("Workshop observation")
     .fill("Synthetic reference. C3 mentioned but not selected.");
-  await button(pane, "Issue found").click();
+  await saveInspection(pane, "Issue found");
   await button(pane, "Compare C2 + C5 holders").click();
   const d = page.getByRole("dialog", { name: "Service plan" });
   const click = (name: string) => button(d, name).click();
@@ -170,7 +170,7 @@ test("carry a structured finding once, review stages and return to the same held
   await button(pane, "Compare C2 + C5 holders").click();
   await expect(d.getByText("$240.00", { exact: true })).toHaveCount(0);
   await click("Close service plan");
-  await button(pane, "Reopen").click();
+  await saveInspection(pane, "Reopen");
   await expect(
     pane.getByRole("button", { name: /Compare .*holders|Resume service plan/ }),
   ).toHaveCount(0);
@@ -183,7 +183,7 @@ test("unstructured text cannot select cylinders or override a different vehicle 
 }) => {
   const pane = await startCheck(page, "HDJ80");
   await pane.getByLabel("Workshop observation").fill("C2 + C5");
-  await button(pane, "Issue found").click();
+  await saveInspection(pane, "Issue found");
   await button(pane, "Compare holder service").click();
   const d = page.getByRole("dialog", { name: "Service plan" });
   await expect(d.getByText(/Application withheld/)).toBeVisible();
@@ -195,7 +195,7 @@ test("pump supply stays a filter comparison, including after locating the head i
   page,
 }) => {
   const pane = await startCheck(page, "HDJ81V", "Pump supply");
-  await button(pane, "Issue found").click();
+  await saveInspection(pane, "Issue found");
   await button(pane, "Compare filter service").click();
   const d = page.getByRole("dialog", { name: "Service plan" });
   await expect(d.getByText(/One visit · 0 holders · 1 filter/)).toBeVisible();
@@ -217,10 +217,10 @@ test("timing comparison is inspection only and never preselects pump replacement
   page,
 }) => {
   const pane = await startCheck(page, "HDJ81V", "Injection timing");
-  await button(pane, "Unsure").click();
+  await saveInspection(pane, "Unsure");
   await expect(pane.getByText(/Result unknown/)).toBeVisible();
   await expect(button(pane, "Review pump inspection")).toHaveCount(0);
-  await button(pane, "Issue found").click();
+  await saveInspection(pane, "Issue found");
   await button(pane, "Review pump inspection").click();
   const d = page.getByRole("dialog", { name: "Service plan" });
   await expect(button(d, "Pump identity and application")).toBeVisible();
@@ -233,3 +233,23 @@ test("timing comparison is inspection only and never preselects pump replacement
     "false",
   );
 });
+
+// The guide changes only after the paired API confirms this session's action.
+// Check the save before starting the assertions on the updated controls.
+async function saveInspection(
+  pane: Locator,
+  choice: "Unsure" | "Issue found" | "Reopen",
+) {
+  const page = pane.page();
+  const id = new URL(page.url()).pathname.split("/").at(-1);
+  const [response] = await Promise.all([
+    page.waitForResponse(
+      (r) =>
+        r.request().method() === "POST" &&
+        new URL(r.url()).pathname === `/api/sessions/${id}/actions`,
+    ),
+    button(pane, choice).click(),
+  ]);
+  expect(response.ok()).toBe(true);
+  expect(await response.finished()).toBeNull();
+}
