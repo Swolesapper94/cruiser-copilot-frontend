@@ -3,6 +3,7 @@ import {
   type ServiceFamily,
   type ServiceInput,
 } from "../explorer/servicePlan";
+import type { MountPreview } from "../explorer/kitModel";
 import type { Part } from "../explorer/parts";
 
 export type Site = {
@@ -17,7 +18,7 @@ export type MapDesk = {
   inspect?: () => void;
   locate: (site: Site) => void;
   planning: boolean;
-  highlightMount: (route: NonNullable<ServiceInput["chargeRoute"]>) => void;
+  highlightMount: (preview?: MountPreview) => void;
   open: () => void;
 };
 
@@ -84,7 +85,8 @@ export function editJob(
       pump: add ? (keep ? "both" : job) : keep ? other : "off",
     };
   }
-  if (job === "filter" || job === "radiator" || job === "intercooler")
+  if (job === "intercooler") return { ...work, intercooler:add, chargeKit:undefined };
+  if (job === "filter" || job === "radiator")
     return { ...work, [job]: add };
   throw Error("Unsupported service");
 }

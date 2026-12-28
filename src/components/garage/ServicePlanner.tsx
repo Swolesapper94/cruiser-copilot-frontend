@@ -206,7 +206,7 @@ function ReviewVisit({ desk, clear, partsExample, startExample, exitExample, pro
       <div className={s.bar}>
         <button aria-pressed={!!input.filter} onClick={() => update({filter:!input.filter})}>Fuel filter</button>
         <button aria-pressed={!!input.radiator} onClick={() => update({radiator:!input.radiator})}>Radiator</button>
-        <button aria-pressed={!!input.intercooler} onClick={() => update({intercooler:!input.intercooler})}>Intercooler proposal</button>
+        <button aria-pressed={!!input.intercooler} onClick={() => update({intercooler:!input.intercooler,chargeKit:undefined})}>Intercooler proposal</button>
       </div>
       {input.filter && <div className={s.grid}>
         <label>Filter head comparison
@@ -237,12 +237,13 @@ function ReviewVisit({ desk, clear, partsExample, startExample, exitExample, pro
         </select>
       </label>}
       {input.intercooler && <label>Proposed intercooler location
-        <select value={input.chargeRoute ?? "unknown"} onChange={(e)=>update({chargeRoute:e.target.value as ServiceInput["chargeRoute"]})}>
+        <select value={input.chargeRoute ?? "unknown"} onChange={(e)=>update({chargeKit:undefined,chargeRoute:e.target.value as ServiceInput["chargeRoute"]})}>
           <option value="unknown">Compare routes</option>
           <option value="front">Front mount</option>
           <option value="top">Top mount</option>
         </select>
       </label>}
+      {input.intercooler && input.chargeKit && <p>Proposed · {input.chargeKit.sku} · {input.chargeKit.revision ?? "Revision unverified"}. Fitment open.</p>}
       <label>Injection pump work
         <select value={input.pump ?? "off"} onChange={(e)=>update({pump:e.target.value as ServiceInput["pump"]})}>
           <option value="off">None</option><option value="inspect">Inspect timing</option>

@@ -420,3 +420,229 @@ test("without WebGL, keyboard and navigation discard a proposal and scope undo k
   await expect(button("C5")).toHaveAttribute("aria-pressed", "true");
   await check();
 });
+
+test("physical kit picks follow the hinge, route and privacy boundary", async ({
+  page,
+}) => {
+  test.setTimeout(160000);
+  const { click, button, total, panel, check } = await start(page);
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const canvas = map.locator("canvas[data-kit]");
+  await click("Open hood");
+  await click("Intake & upgrade");
+  await click("Compare parts");
+  await click("Top mount");
+  await click("Close-up");
+  await expect(canvas).toHaveAttribute("data-kit", "IK-801HZ-T");
+  await expect(panel).toContainText("280 × 300 × 76 mm");
+  await expect(
+    panel
+      .getByLabel("Performance comparison")
+      .getByText("Unknown", { exact: true }),
+  ).toHaveCount(3);
+  const pick = async (id: string) => {
+    await expect(canvas).toHaveAttribute("data-kit-focus", /.+,/);
+    const p = await canvas.evaluate((c) => {
+      const [x, y] = c.getAttribute("data-kit-focus")!.split(",").map(Number);
+      return { x: c.clientWidth * x, y: c.clientHeight * y };
+    });
+    if (await page.evaluate(() => navigator.maxTouchPoints > 0))
+      await canvas.tap({ position: p });
+    else await canvas.click({ position: p });
+    await expect(button(id)).toHaveAttribute("aria-pressed", "true");
+  };
+  await pick("Thermo fan");
+  await click("Checks");
+  await panel.getByRole("button", { name: /Hood & movement/ }).click();
+  await expect(map.locator("[data-mount]")).toContainText("Check gap");
+  await click("Close hood");
+  await expect(map).toHaveAttribute("data-hood", "closed");
+  await pick("Bonnet scoop");
+  await expect(panel).toContainText("450 × 470 × 60");
+  await click("Open hood");
+  await click("Front mount");
+  await expect(canvas).toHaveAttribute("data-kit", "IK-801HZ-S2F");
+  await expect(panel).toContainText("automatic cooler");
+  await click("Components");
+  await expect(button("Thermo fan")).toHaveCount(0);
+  await expect(button("Front core")).toBeVisible();
+  await click("Factory reference");
+  await expect(canvas).toHaveCount(0);
+  await click("Top mount");
+  await click("Cancel");
+  await expect(canvas).toHaveCount(0);
+  await expect(total).toHaveText("Empty");
+  await check();
+});
+test("catalog-only geometry stays proposed until clear", async ({ page }) => {
+  test.setTimeout(90000);
+  const { click, total, check } = await start(page);
+  const canvas = page
+    .getByRole("region", { name: "Live vehicle map" })
+    .locator("canvas[data-kit]");
+  await click("Open hood");
+  await click("Intake & upgrade");
+  await click("Compare parts");
+  await click("Top mount");
+  await click("Add proposal to plan");
+  await expect(total).toHaveText("On hold");
+  await expect(canvas).toHaveCount(1);
+  await click("Review estimate");
+  await click("Scope");
+  await expect(
+    page.getByText(/Proposed · IK-801HZ-T · Revision/),
+  ).toBeVisible();
+  await click("Clear plan");
+  await click("Close service plan");
+  await expect(canvas).toHaveCount(0);
+  await expect(total).toHaveText("Empty");
+  await check();
+});
+test("documented training package shares exactly two operations and never reprices pinned A", async ({
+  page,
+}) => {
+  test.setTimeout(150000);
+  const { click, button, total, panel, desk, check } = await start(page, false);
+  await click("Try parts comparison");
+  await click("Pin as A");
+  await click("Close service plan");
+  await click("Open hood");
+  await click("Intake & upgrade");
+  await click("Compare parts");
+  await click("Top mount");
+  await button("Fictional kit").press("Enter");
+  const table = panel.getByRole("table");
+  const after = table.locator("tbody tr td:last-child");
+  await expect(after).toHaveText(["$966.00", "On hold", "On hold", "On hold"]);
+  await click("Components");
+  await click("Clamps");
+  await expect(panel).toContainText("Qty 4");
+  await click("Separate access");
+  await expect(after).toHaveText([
+    "$966.00",
+    "$570.00",
+    "285 min",
+    "$1,536.00",
+  ]);
+  await expect(panel).toContainText("+$1,290.00");
+  await click("Shared access");
+  await expect(after).toHaveText([
+    "$966.00",
+    "$530.00",
+    "265 min",
+    "$1,496.00",
+  ]);
+  await expect(panel).toContainText("+$1,250.00");
+  await expect(total).toHaveText("$246.00");
+  await click("HPD IK-801HZ-T");
+  await expect(after).toHaveText(["On hold", "On hold", "On hold", "On hold"]);
+  await expect(panel).not.toContainText(/1,496|EXERCISE-TM|\+6 hp/);
+  await click("Cancel");
+  await expect(total).toHaveText("$246.00");
+  await click("Compare parts");
+  await click("Top mount");
+  await click("Fictional kit");
+  await click("Shared access");
+  await button("Add proposal to plan").dblclick();
+  await expect(total).toHaveText("$1,496.00");
+  await click("Review estimate");
+  const totals = desk
+    .getByRole("table", { name: "Visit totals" })
+    .getByRole("row")
+    .filter({ hasText: "Customer total" })
+    .getByRole("cell");
+  await expect(totals).toHaveText(["$246.00", "$1,496.00", "+$1,250.00"]);
+  await click("Preview B");
+  const doc = desk
+    .frameLocator('iframe[title="Customer draft"]')
+    .locator("body");
+  await expect(doc).toContainText("Customer totalUSD 1496.00");
+  expect(await doc.innerHTML()).not.toMatch(
+    /EXERCISE-TM|Demo T1|EX-1|Fictional 4D|bench|g\/s|turbo.intake|61000/,
+  );
+  await click("Close preview");
+  await click("Scope");
+  await expect(desk.getByText(/Proposed · EXERCISE-TM · EX-1/)).toBeVisible();
+  await click("Close service plan");
+  await click("Undo");
+  await expect(total).toHaveText("$246.00");
+  await click("Review estimate");
+  await expect(totals).toHaveText(["$246.00", "$246.00", "$0.00"]);
+  await click("End estimate example");
+  await click("Close service plan");
+  await expect(total).toHaveText("Empty");
+  await expect(page.locator("body")).not.toContainText("EXERCISE-TM");
+  expect(
+    await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])),
+  ).not.toMatch(/EXERCISE-TM|Training rig|chargeKit/);
+  await page.reload();
+  await click("Work");
+  await expect(total).toHaveText("Empty");
+  await check();
+});
+
+test("proposal revisions, removed scope and vehicle boundaries never inherit a preview", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const trucks = ["alpha", "beta"].map((id) => ({
+    id,
+    name: id,
+    version: "cruiser.record.1",
+    family: "HDJ81",
+    entries: [],
+  }));
+  await page.addInitScript(
+    (trucks) =>
+      localStorage.setItem(
+        "cruiser-copilot:garage:v1",
+        JSON.stringify({ active: "alpha", trucks, cases: {} }),
+      ),
+    trucks,
+  );
+  await page.clock.install({ time: new Date("2026-01-14T10:00:00Z") });
+  const { click, button, panel, total, check } = await start(page, false);
+  await expect(button("Open vehicle records")).toContainText("alpha");
+  await click("Intake & upgrade");
+  const propose = async () => {
+    await click("Compare parts");
+    await click("Top mount");
+    await click("Add proposal to plan");
+  };
+  await click("Compare parts");
+  await click("Top mount");
+  await page.clock.setFixedTime(new Date("2026-01-15T10:00:00Z"));
+  await click("Add proposal to plan");
+  await expect(total).toHaveText("Empty");
+  await propose();
+  await expect(total).toHaveText("On hold");
+  await click("Remove Intercooler proposal");
+  await expect(total).toHaveText("Empty");
+  await click("Undo");
+  await expect(total).toHaveText("On hold");
+  await click("Compare parts for Intercooler proposal");
+  await expect(button("HPD IK-801HZ-T")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  for (const id of ["beta", "alpha"]) {
+    await click("Open vehicle records");
+    const records = page.getByRole("dialog", { name: "Vehicle records" });
+    await records.getByLabel("Active vehicle").selectOption(id);
+    await records
+      .getByRole("button", { name: "Close vehicle records" })
+      .click();
+    await expect(button("Open vehicle records")).toContainText(id);
+    await expect(panel).toHaveCount(0);
+    await expect(total).toHaveText("Empty");
+    await expect(button("Undo")).toHaveCount(0);
+    await expect(page.locator("[data-mount]")).toHaveCount(0);
+  }
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("cruiser-copilot:garage:v1")!).trucks,
+    ),
+  ).toEqual(trucks);
+  await check();
+});

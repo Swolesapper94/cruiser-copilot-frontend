@@ -169,3 +169,97 @@
     font-size: 13px;
   }
 }
+.upgrade .routes button,
+.upgrade .products button,
+.upgrade .list button {
+  font-size: 12px;
+  min-width: 0;
+  padding: 6px 4px;
+  line-height: 1.2;
+  min-height: 42px;
+}
+.catalog,
+.component {
+  background: linear-gradient(125deg, #113833, #19584c);
+  color: white;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.upgrade .catalog p,
+.upgrade .component p {
+  color: #def1eb;
+  margin-top: 5px;
+}
+.catalog a {
+  display: inline-block;
+  font-size: 12px;
+  color: #95f3d6;
+  text-decoration: underline;
+  margin-top: 6px;
+}
+.upgrade .catalog button {
+  color: #b5ffe6;
+  background: #ffffff14;
+  border: 1px solid #ffffff40;
+  font-size: 12px;
+  min-height: 35px;
+  padding: 6px;
+}
+.products,
+.list,
+.checks,
+.components {
+  display: grid;
+  gap: 5px;
+}
+.products {
+  grid-template-columns: 1fr minmax(108px, 1.3fr) 1fr;
+}
+.list {
+  grid-template-columns: 1fr 1fr;
+}
+.upgrade .products button,
+.upgrade .list button,
+.upgrade .checks button {
+  border: 1px solid #c9deda;
+  border-radius: 9px;
+}
+.upgrade .products button[aria-pressed="true"],
+.upgrade .list button[aria-pressed="true"] {
+  color: #065947;
+  border-color: #35927e;
+  background: #d7f9eb;
+}
+.upgrade .checks button {
+  display: block;
+  text-align: left;
+  line-height: 1.45;
+  font-size: 12px;
+  padding: 9px;
+}
+.upgrade .checks button[aria-pressed="true"] {
+  background: #fff0d8;
+  border-color: #df843e;
+  color: #703807;
+}
+.upgrade .title button:focus-visible,
+.upgrade button:focus-visible {
+  outline: 2px solid #108869;
+  outline-offset: 1px;
+}
+.upgrade .products button:only-child {
+  grid-column: 1 / -1;
+}
+.upgrade .catalog,
+.upgrade .component {
+  overflow-wrap: anywhere;
+}
+.upgrade .catalog .caption button {
+  border-radius: 8px;
+}
+@media (max-width: 400px) {
+  .upgrade .products button:nth-child(2) {
+    min-width: 0;
+  }
+}

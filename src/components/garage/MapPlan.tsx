@@ -1,3 +1,4 @@
+import type { ItemId } from "../explorer/intercooler";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -45,27 +46,37 @@ type Props = {
 
 export function MapPlan(props: Props) {
   const { desk, input, value: b, apply, opened, review, example } = props;
-  const [compare, open] = useState<{ job: string; view: string }>();
+  const [compare, open] = useState<{ job: string; view: string; item?:ItemId }>();
   const view = JSON.stringify([desk.site, !!desk.inspect, desk.planning, opened, input.work]);
   if (compare && compare.view !== view) open(undefined);
   const [undo, remember] = useState<Change & {
     after: string;
-    previous?: Pick<ServiceInput, "intercooler" | "chargeRoute">;
+    previous?: Pick<ServiceInput, "intercooler" | "chargeRoute" | "chargeKit">;
   }>();
   const fingerprint = (w: ServiceInput) =>
     JSON.stringify(w, Object.keys(w).sort());
   const scope = fingerprint(input.work);
-  // A mount edit owns only these two fields. Keep other Scope edits on undo.
-  const mountKey = (w: ServiceInput) => JSON.stringify([w.intercooler, w.chargeRoute]);
+  // A mount edit owns only the route, kit and proposal flag. Keep other Scope edits on undo.
+  const mountKey = (w: ServiceInput) => JSON.stringify([w.intercooler, w.chargeRoute, w.chargeKit]);
   if (undo && (props.controls.undo || undo.after !== (undo.previous ? mountKey(input.work) : scope)))
     remember(undefined);
+  const {highlightMount,planning}=desk;
+  const {intercooler,chargeKit,chargeRoute}=input.work;
+  // A temporary configuration owns the overlay only while comparing.
+  const overlay = compare?.job==="intercooler" && !opened;
+  const sku=chargeKit?.sku;
+  useEffect(()=>{
+    if (overlay || !planning || !intercooler || !sku || !chargeRoute) return;
+    highlightMount({route:chargeRoute,sku,planned:true,pick:item=>open({job:"intercooler",view,item})});
+    return ()=>highlightMount();
+  },[overlay,planning,intercooler,sku,chargeRoute,highlightMount,view]);
   if (!desk.host || !desk.planning) return null;
   function commit(change: Change, work: ServiceInput) {
     guardPlanChange();
     props.controls.forget();
     if (change.job === "intercooler") {
-      const { intercooler, chargeRoute } = input.work;
-      remember({ ...change, after: mountKey(work), previous: { intercooler, chargeRoute } });
+      const { intercooler, chargeRoute, chargeKit } = input.work;
+      remember({ ...change, after: mountKey(work), previous: { intercooler, chargeRoute, chargeKit } });
     } else remember({ ...change, after: fingerprint(work) });
     open(undefined);
     apply(work);
@@ -109,7 +120,7 @@ export function MapPlan(props: Props) {
         <UpgradeCompare
           input={input} current={b} asOf={props.asOf} issueDay={props.issueDay}
           candidate={props.candidate} bench={props.bench}
-          highlight={desk.highlightMount}
+          highlight={desk.highlightMount} initial={compare?.item}
           close={() => open(undefined)}
           commit={work => commit({job, add: true}, work)}
         />

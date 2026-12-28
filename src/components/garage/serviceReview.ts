@@ -225,7 +225,7 @@ export function reviewScope(
       ? "A4"
       : pump
         ? "A2"
-        : family === "intake"
+        : family === "intake" || family === "charge"
           ? "B4"
           : "A3";
     const stationEvidence =

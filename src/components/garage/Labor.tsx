@@ -25,6 +25,7 @@ import s from "./catalog.module.css";
 import styles from "./sourcing.module.css";
 
 const sharingNames = {
+  intake: "Intake access and closure",
   holders: "Holder opening and closure",
   nozzles: "Six nozzle ends",
   identity: "Pump identification",
@@ -82,12 +83,13 @@ function Entry({
   const review = book.reviews.find((r) => r.group === group);
   const previous = time ?? review ?? rate;
   const target = choice.startsWith("task:") ? choice.slice(5) : "";
+  const blocked = (id: string) => id === "radiator" || (id === "proposal" && !graph.plan.study);
   const peers = graph.rows.filter(
     (r) =>
       current &&
       r !== current &&
       current.jobs.join() === r.jobs.join() &&
-      !["radiator", "proposal"].includes(r.task.id),
+      !blocked(r.task.id),
   );
   const expired = rate && (rate.effective > date || rate.expires < date);
   const cleared = {
@@ -138,7 +140,7 @@ function Entry({
         );
       } else if (group) {
         const continuous = get("opening") === "yes",
-          split = continuous && group === "nozzles";
+          split = continuous && (group === "nozzles" || group === "intake");
         if (split && !(number("openMinutes") > 0 && number("closeMinutes") > 0))
           throw Error();
         cleared.reviews.push(
@@ -198,7 +200,7 @@ function Entry({
             <option
               key={t.id}
               value={"time:" + t.id}
-              disabled={["radiator", "proposal"].includes(t.id)}
+              disabled={blocked(t.id)}
             >
               Time · {t.title}
             </option>
@@ -212,7 +214,7 @@ function Entry({
             <option
               key={t.id}
               value={"task:" + t.id}
-              disabled={["radiator", "proposal"].includes(t.id)}
+              disabled={blocked(t.id)}
             >
               Rate · {t.title}
             </option>
@@ -338,7 +340,7 @@ function Entry({
                 <option value="no">Separate openings</option>
               </select>
             </label>
-            {group === "nozzles" && (
+            {(group === "nozzles" || group === "intake") && (
               <>
                 <small>
                   Attribute only the portion already covered by holder work.

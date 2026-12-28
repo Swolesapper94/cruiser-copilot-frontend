@@ -6,7 +6,7 @@ import {
   SystemPicker,
   type SystemName,
 } from "./TruckTools";
-import type { Route as MountRoute } from "./upgradeComparison";
+import type { MountPreview } from "./kitModel";
 import { locationFor, type Site } from "../garage/workActions";
 import { serviceOperations } from "./servicePlan";
 import truckStyle from "./truck.module.css";
@@ -597,7 +597,9 @@ export function VehicleMap({
   const owner = useAccount();
   const mapEnabled = !session && !children;
   const [planning, planMode] = useState(false);
-  const [mount, highlightMount] = useState<MountRoute>("unknown");
+  const [mount, highlightMount] = useState<MountPreview>();
+  const comparing=useRef(false);
+  useEffect(()=>{comparing.current=!!mount && !mount.planned},[mount]);
   const [collapsed, collapse] = useState(false);
   const [planHost, mountPlan] = useState<HTMLDivElement | null>(null);
   const [hood, openHood] = useState(false);
@@ -981,7 +983,7 @@ export function VehicleMap({
     setMotion("");
   }
   function toggleHood() {
-    locate({ part: null });
+    if (!comparing.current) locate({ part: null });
     openHood(!hood);
   }
   function selectHolder(n: number) {
@@ -1024,6 +1026,7 @@ export function VehicleMap({
             collapse(false);
             if (id === "bonnet" && n === 0) {
               openHood((v) => !v);
+              if (comparing.current) return;
               showRow(false);
               select(null);
               pointTo(0);
@@ -2118,9 +2121,9 @@ export function VehicleMap({
         </div>
         <div ref={host} className={styles.canvas} />
         {state && <span className={styles.canvas}>{state}</span>}
-        {inMap && mount !== "unknown" && (
-          <span className={truckStyle.proposal} data-mount={mount}>
-            Proposed · {mount === "top" ? "Hood & intake" : "Front cooling stack"}
+        {inMap && mount && mount.route !== "unknown" && (
+          <span className={truckStyle.proposal} data-mount={mount.route}>
+            Proposed · {mount.sku ?? (mount.route === "top" ? "Hood & intake" : "Front cooling stack")}{mount.conflict && " · Check gap"}
           </span>
         )}
         {active && node && !state && (

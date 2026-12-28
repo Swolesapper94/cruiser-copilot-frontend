@@ -685,15 +685,18 @@ export function Sourcing({
     return premium && scope.holders?.includes(5) ? exampleWithC5Rate(example) : example;
   }
   const fixture = exercise(work);
-  const [data, store] = useState<Packet>(()=> fixture?.packet ?? emptyPacket());
+  const [privateData, store] = useState<Packet>(emptyPacket);
+  const data = fixture?.packet ?? privateData;
   const [choices, set] = useState<Selection>(()=> fixture?.selection ?? { date: today() });
   const [saved, save] = useState(emptyLabor);
   const [prices, price] = useState(()=>fixture?.pricing ?? emptyPricing());
   // Use the same dated inputs for the live visit and a proposed edit. Resolve
   // newly applicable positions against their own inspection and fitment context.
   function assemble(scope:ServiceInput, source: Context, demo?:Visit):Visit {
-    return {work:scope, context:demo?.context ?? {...source,visit},packet:data,
-      selection:demo ? {...choices, decisions:{...demo.selection.decisions,...choices.decisions}} : choices,
+    return {work:scope, context:demo?.context ?? {...source,visit},packet:demo?.packet ?? privateData,
+      selection:demo ? {...choices,
+        kits:{...demo.selection.kits,...choices.kits},
+        offers:{...demo.selection.offers,...choices.offers}, decisions:{...demo.selection.decisions,...choices.decisions}} : choices,
       pricing:demo ? {...prices, prices:{...demo.pricing.prices,...prices.prices}} : prices,
       book:demo?.book ?? saved, synthetic:training};
   }
@@ -806,7 +809,11 @@ export function Sourcing({
   return (
     <>
     {desk && <MapPlan desk={desk} input={input} value={summary} asOf={asOf}
-      bench={!!partsExample && training} issueDay={()=>training ? exampleDay : today()}
+      bench={!!partsExample && training} issueDay={()=>{
+        const issue = training ? exampleDay : today();
+        if (issue !== asOf) tick(issue);
+        return issue;
+      }}
       opened={opened} example={startExample} partsExample={startComparison} controls={controls} review={name=>{tab(name);desk.open();}}
       candidate={w=>assemble(w, scopeFor(w), exercise(w))} apply={applyScope} />}
     <EstimatePanel key={generation} active={opened && estimate} input={input} value={summary} asOf={asOf}

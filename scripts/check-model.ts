@@ -1759,3 +1759,51 @@ import { makeDistribution } from "../src/components/explorer/electricControls";
     "Checked assembly stack order, transfer extension ends, instrument orientation, relay housing mix and captive fuse blades.",
   );
 }
+
+// A proposal lives outside the installed truck. Check scale, parent transforms,
+// ray targets and removal using the same object factories as the renderer.
+import { kitModel,mm as kitMM } from "../src/components/explorer/kitModel";
+import {topSku, frontSku, items as kitItems} from "../src/components/explorer/intercooler";
+{
+  const anchor=(id:"engine"|"bonnet"|"cooler",name:string)=>{
+    const candidates=truck.get(id)!.tracks.filter(t=>t.mesh.name===name).map(t=>t.mesh);
+    for(const m of candidates)m.geometry.computeBoundingBox();
+    const size=(m:typeof candidates[number])=>m.geometry.boundingBox!.getSize(new Vector3()).length();
+    return candidates.sort((a,b)=>size(b)-size(a))[0];
+  };
+  const sheet=anchor("bonnet","panel");
+  const anchors={"engine.cover":anchor("engine","cover"),"bonnet.panel":sheet,"cooler.condenser":anchor("cooler","condenser")};
+  assert.equal(wheelbase*kitMM,2.85);
+  for(const sku of [topSku,frontSku,topSku] as const){
+    const model=kitModel(sku);
+    const top=sku===topSku;
+    const selection={sku,route:top?"top" as const:"front" as const,pick:()=>{}};
+    model.align(anchors,true,selection);
+    const dims=new Box3().setFromObject(model.core).getSize(new Vector3()).toArray().map(x=>Math.round(x/kitMM));
+    assert.deepEqual(dims,top?[300,76,280]:[76,300,450]);
+    assert.deepEqual(new Set(model.targets().map(m=>m.userData.kitItem)),new Set(top?kitItems.map(i=>i[0]):["core"]));
+    if(top){
+      const center=model.core.getWorldPosition(new Vector3());
+      const ray=new Raycaster(center.clone().add(new Vector3(0,.8,0)),new Vector3(0,-1,0));
+      const scoop=model.targets().find(m=>m.userData.kitItem==="scoop")!;
+      const before=scoop.getWorldPosition(new Vector3());
+      const angle=sheet.rotation.z;
+      sheet.rotation.z=-1.08;
+      model.align(anchors,true,selection);
+      assert.equal(ray.intersectObjects(model.targets())[0].object.userData.kitItem,"fan");
+      assert.ok(scoop.getWorldPosition(new Vector3()).distanceTo(before)>.1);
+      assert.ok(center.equals(model.core.getWorldPosition(new Vector3())));
+      sheet.rotation.z=angle;
+      model.align(anchors,false,selection);
+      assert.ok(model.targets().every(m=>m.userData.kitItem==="scoop"));
+      assert.ok(scoop.getWorldPosition(new Vector3()).equals(before));
+    }
+    let retired=0;
+    for(const m of model.meshes)m.geometry.addEventListener("dispose",()=>retired++);
+    model.dispose();
+    assert.equal(retired,model.meshes.length);
+    assert.equal(model.root.children.length,0);
+    assert.equal(model.targets().length,0);
+  }
+  console.log("Verified intercooler envelope scale, hinge, picking, hidden targets and disposal.");
+}

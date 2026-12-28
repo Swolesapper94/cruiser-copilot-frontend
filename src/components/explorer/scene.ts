@@ -1,4 +1,4 @@
-import type { Route as MountRoute } from "./upgradeComparison";
+import {kitModel,type MountPreview} from "./kitModel";
 import { engineStage, installedPump, cues } from "./engineStage";
 import { firing, turboAt } from "./engineCycle";
 import { chambers } from "./chambers";
@@ -439,6 +439,7 @@ export function scene(
     if (inspection) renderer.shadowMap.needsUpdate = true;
     shading.prepare(camera, fast);
     renderer.render(world, camera);
+    projection();
     pins.paint(camera, fast);
     if (layer) projectLayer();
     if (diagnosis) overlay?.paint(diagnosis, renderer, world, camera);
@@ -498,14 +499,74 @@ export function scene(
   });
   const highlights = new T.Group();
   world.add(highlights);
-  let mount: MountRoute = "unknown";
+  let mount: MountPreview | undefined;
+  let model:ReturnType<typeof kitModel>|undefined;
+  let originalView:{eye:T.Vector3; target:T.Vector3;zoom:number}|undefined;
+  function projection(){
+    if(!model){delete canvas.dataset.kitFocus;return}
+    // Normalized projected inspection point, never a substitute for the ray test.
+    const object=model.targets().find(m=>m.userData.kitItem==="fan")??model.targets()[0];
+    if(!object){delete canvas.dataset.kitFocus;return}
+    const p=object.getWorldPosition(new T.Vector3()).project(camera);
+    canvas.dataset.kitFocus=[(1+p.x)/2,(1-p.y)/2].join(",");
+  }
   function paintProposal() {
     highlights.clear();
-    if (mount === "unknown") return;
-    tint.color.setHex(mount === "top" ? 0x008e80 : 0xf49c18);
+    const active=mount && !solo && !diagnosis && !elevation && !picked && mount.route!=="unknown"?mount:undefined;
+    if(model && model.sku!==active?.sku){
+      model.dispose();
+      model=undefined;
+      delete canvas.dataset.kit;
+      delete canvas.dataset.kitFocus;
+    }
+    if(originalView && (!active?.detail || !active.sku || !bay)){
+      if(bay && camera===perspective){
+        camera.position.copy(originalView.eye);
+        controls.target.copy(originalView.target);
+        camera.zoom=originalView.zoom;
+        camera.updateProjectionMatrix();controls.update();
+      }
+      originalView=undefined;
+    }
+    // The illustrative intake reaches beyond the closed outer skin. Do not
+    // draw internal selection colours or allow engine picks through the lid.
+    for(const m of shown)if(assemblyOf(m)==="turbo" && !solo && !diagnosis)
+      m.visible=!(active && bay && !bay.open && !active.conflict);
+    if(!active)return;
+    if(active.sku){
+      if(!model){
+        model=kitModel(active.sku);
+        world.add(model.root);
+        canvas.dataset.kit=active.sku;
+      }
+      function anchor(id:string){
+        let best:T.Mesh|undefined,span=0;
+        for(const mesh of shown){
+          if(assemblyOf(mesh)+"."+mesh.name!==id)continue;
+          const g=mesh.geometry;
+          if(!g.boundingBox) g.computeBoundingBox();
+          const length=g.boundingBox!.getSize(new T.Vector3()).length();
+          if(length>span){best=mesh;span=length;}
+        }
+        return best;
+      }
+      model.align({"engine.cover":anchor("engine.cover"),"bonnet.panel":anchor("bonnet.panel"),
+        "cooler.condenser":anchor("cooler.condenser")},bay?.open || amount>0,active);
+      if(active.detail && !originalView && bay && camera===perspective){
+        originalView={eye:camera.position.clone(),target:controls.target.clone(),zoom:camera.zoom};
+        controls.target.set(-1.48,1.14,0);
+        camera.position.copy(controls.target).add(new T.Vector3(-1.4,1.48,1.14).normalize().multiplyScalar(1.05/Math.tan(T.MathUtils.degToRad(camera.fov/2))));
+        camera.zoom=1;
+        camera.updateProjectionMatrix();controls.update();
+      }
+    }
+    tint.color.setHex(active.conflict?0xff6914:active.route==="top"?0x008e80:0xf49c18);
+    tint.opacity=active.conflict?.48:active.sku?.135:.24;
     for (const mesh of shown) {
       const target = assemblyOf(mesh) + "." + mesh.name;
-      const match = mount === "top"
+      const match = active.conflict ? target===active.conflict ||
+          (active.conflict==="pump.boost" && assemblyOf(mesh)==="pump") :
+        active.route === "top"
         ? target === "bonnet.panel" || target === "turbo.intake"
         : mesh.userData.panel?.id === "grille" || target === "cooler.condenser" || target === "radiator.core";
       if (!match || !mesh.visible) continue;
@@ -877,7 +938,7 @@ export function scene(
       !plane &&
       !surface &&
       !view &&
-      before.open === workspace.open &&
+      (before.open === workspace.open || !!mount) &&
       before.row === workspace.row &&
       body === reference &&
       profile === appliedProfile &&
@@ -1161,7 +1222,7 @@ export function scene(
       );
     buildLabels();
     paintProposal();
-    pins.bind(showLabels ? undefined : bay, shown, assemblyOf);
+    pins.bind(showLabels || model ? undefined : bay, shown, assemblyOf);
     if (returning && bay && returning.row === bay.row) {
       camera = perspective;
       controls.object = camera;
@@ -1204,7 +1265,7 @@ export function scene(
       return hit;
     }
     return ray.intersectObjects(
-      shown.filter((m) => m.visible),
+      [...shown.filter((m) => m.visible),...(model?.targets()??[])],
       false,
     )[0]?.object;
   }
@@ -1233,6 +1294,7 @@ export function scene(
       return;
     const p = hit(e);
     if (p) {
+      if(p.userData.kitItem){mount?.pick(p.userData.kitItem);return}
       if (inspection && p === inspection.tool) {
         inspection.onGauge();
         return;
@@ -1274,6 +1336,10 @@ export function scene(
     canvas.style.cursor = p ? "pointer" : "grab";
     tooltip.hidden = !p;
     if (!p) return;
+    if(p.userData.kitItem){
+      displayTip("turbo.intake",e.offsetX,e.offsetY,"Proposed · "+p.name);
+      return;
+    }
     if (p === inspection?.tool) {
       tooltip.hidden = true;
       return;
@@ -1559,7 +1625,7 @@ export function scene(
     save,
     labels(value: boolean) {
       showLabels = value;
-      pins.bind(showLabels ? undefined : bay, shown, assemblyOf);
+      pins.bind(showLabels || model ? undefined : bay, shown, assemblyOf);
       buildLabels();
       requestDraw();
     },
@@ -1572,13 +1638,15 @@ export function scene(
       camera.updateProjectionMatrix();
       draw();
     },
-    proposal(route: MountRoute) {
+    proposal(route?: MountPreview) {
       mount = route;
       paintProposal();
+      pins.bind(showLabels || model ? undefined : bay, shown, assemblyOf);
       requestDraw();
     },
     dispose: () => {
       highlights.clear();
+      model?.dispose();
       tint.dispose();
       releaseStage();
       network?.dispose();
