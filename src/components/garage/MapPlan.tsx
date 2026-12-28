@@ -22,7 +22,7 @@ import type { ServiceInput } from "../explorer/servicePlan";
 import { HolderSelector } from "../explorer/TruckTools";
 import { amount } from "./EstimatePanel";
 import { actionsFor, editJob, locationFor, type MapDesk } from "./workActions";
-import { PartCompare, type ComparisonControls } from "./PartCompare";
+import { guardPlanChange, PartCompare, type ComparisonControls } from "./PartCompare";
 import s from "./mapPlan.module.css";
 
 type Change = { job: string; add: boolean };
@@ -53,6 +53,7 @@ export function MapPlan(props: Props) {
     remember(undefined);
   if (!desk.host || !desk.planning) return null;
   function commit(change: Change, work: ServiceInput) {
+    guardPlanChange();
     props.controls.forget();
     remember({ ...change, after: fingerprint(work) });
     apply(work);

@@ -88,6 +88,8 @@ test("compare in the bay, preview separately, apply once and undo with A intact"
   await click("Preview · DEMO-OEM");
   await button("Apply to plan").dblclick();
   await expect(total).toHaveText("$252.00");
+  await expect(desk).not.toBeVisible();
+  await expect(panel).not.toBeVisible();
   await click("Review estimate");
   await click("Parts");
   await desk

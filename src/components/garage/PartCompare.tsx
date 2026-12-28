@@ -41,6 +41,23 @@ const days = (n: number) => (n === 1 ? "1 day" : n + " days");
 const time = (min: number | null, signed = false) =>
   min === null ? "On hold" : (signed && min > 0 ? "+" : "") + min + " min";
 
+// Applying a choice removes the preview. The second half of a double click
+// can otherwise activate the newly exposed control under the same pointer.
+// Consume only a continuation of that gesture, never a new click or keypress.
+function ignoreRepeatedClick(event: MouseEvent) {
+  if (event.detail > 1) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}
+
+export function guardPlanChange() {
+  document.addEventListener("click", ignoreRepeatedClick, {
+    capture: true,
+    once: true,
+  });
+}
+
 export function PartCompare({
   input,
   scoped,
@@ -114,6 +131,10 @@ export function PartCompare({
   function go(section: string) {
     close();
     review(section);
+  }
+  function finishChange() {
+    guardPlanChange();
+    close();
   }
   const result =
     stage && !stale ? previewPart(input, scoped, stage.pick, asOf) : undefined;
@@ -370,7 +391,7 @@ export function PartCompare({
                           adding ? job : undefined,
                         )
                       )
-                        close();
+                        finishChange();
                       else fail(true);
                     }}
                   >
@@ -399,7 +420,7 @@ export function PartCompare({
                           false,
                         )
                       )
-                        close();
+                        finishChange();
                       else fail(true);
                     }}
                   >

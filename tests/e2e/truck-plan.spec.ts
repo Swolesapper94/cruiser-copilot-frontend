@@ -150,6 +150,8 @@ test("projected hood and C5 · pick after orbit, inspect, preview, commit once a
   await click(action);
   await button(page, "Add to plan").dblclick();
   await expect(total(page)).toHaveText("$282.00");
+  await expect(desk).not.toBeVisible();
+  await expect(page.getByRole("region", { name: "Part comparison" })).not.toBeVisible();
   await expect(button(page, action)).toHaveCount(0);
   await expect(button(page, "Locate Injector holder C5")).toHaveCount(1);
   await click("Find Fuel filter");
