@@ -80,7 +80,19 @@ export function scene(
   host.append(canvas);
   const world = new T.Scene();
   const ortho = new T.OrthographicCamera(-4, 4, 4, -4, 0.01, 100);
-  const perspective = new T.PerspectiveCamera(17, 1, 0.04, 110);
+  const fieldOfView = 17;
+  const slope = Math.tan(T.MathUtils.degToRad(fieldOfView / 2));
+  const perspective = new T.PerspectiveCamera(fieldOfView, 1, 0.04, 110);
+  // Drawer resizing changes the aspect ratio. Keep the fitted width available
+  // without moving the orbit target, changing user zoom or accumulating drift.
+  let fittedAspect = 0;
+  function framePerspective(aspect: number) {
+    perspective.aspect = aspect;
+    perspective.fov = aspect < fittedAspect
+      ? 2 * T.MathUtils.radToDeg(Math.atan(slope * fittedAspect / aspect))
+      : fieldOfView;
+    perspective.updateProjectionMatrix();
+  }
   let camera: T.PerspectiveCamera | T.OrthographicCamera = perspective;
   const controls = new OrbitControls<T.Camera>(camera, canvas);
   const gl = renderer.getContext();
@@ -539,14 +551,21 @@ export function scene(
     if (camera instanceof T.PerspectiveCamera) {
       // A photographic view for the assembled truck. Include the depth
       // of the near fender in the fit rather than clipping it on phones.
-      camera.aspect = aspect;
       const reach =
         Math.max(size.y * (diagnosis ? 1.27 : 1), size.x / aspect) / 2;
       distance =
         (reach *
           (bay?.row ? 1.36 : bay ? 0.97 : panelGuide.visible ? 1.155 : 1.053)) /
-          Math.tan(T.MathUtils.degToRad(camera.fov / 2)) +
+          slope +
         size.z * 0.35;
+      // The nearest face of the truck bounds the width at the bumper.
+      // Retain the established close-up framing for the injector row.
+      fittedAspect = !bay
+        ? 0
+        : bay.row
+          ? Math.min(aspect, size.x / size.y)
+          : (size.x * 1.06) / (2 * slope * (distance - size.z / 2));
+      framePerspective(aspect);
       controls.minDistance = 0.56;
       controls.maxDistance = distance * 2;
     } else {
@@ -556,8 +575,8 @@ export function scene(
       camera.bottom = -camera.top;
       controls.minDistance = 0;
       controls.maxDistance = Infinity;
+      camera.updateProjectionMatrix();
     }
-    camera.updateProjectionMatrix();
     camera.position.copy(center).addScaledVector(direction, -distance);
     controls.target.copy(center);
     controls.update();
@@ -792,6 +811,7 @@ export function scene(
         position: T.Vector3;
         target: T.Vector3;
         zoom: number;
+        fittedAspect: number;
         row: boolean;
         limit: number;
       }
@@ -839,6 +859,7 @@ export function scene(
         position: camera.position.clone(),
         target: controls.target.clone(),
         zoom: camera.zoom,
+        fittedAspect,
         row: before.row,
         limit: controls.maxDistance,
       };
@@ -1118,8 +1139,8 @@ export function scene(
       controls.target.copy(returning.target);
       camera.position.copy(returning.position);
       camera.zoom = returning.zoom;
-      camera.aspect = host.clientWidth / Math.max(host.clientHeight, 1);
-      camera.updateProjectionMatrix();
+      fittedAspect = returning.fittedAspect;
+      framePerspective(host.clientWidth / Math.max(host.clientHeight, 1));
       controls.update();
       requestDraw();
     } else if (
@@ -1287,8 +1308,7 @@ export function scene(
     // The inspector and exploded list change the canvas box. Re-fitting the
     // bay here would overwrite the orbit centre just restored by update().
     if (bay && camera === perspective) {
-      perspective.aspect = w / h;
-      perspective.updateProjectionMatrix();
+      framePerspective(w / h);
       requestDraw();
     } else fit();
   }

@@ -31,7 +31,7 @@ async function start(page: Page, webGL = true) {
   const desk = page.getByRole("dialog", { name: "Service plan" });
   const total = live.getByLabel("Current draft total");
   await page.goto("/");
-  await click("Plan work");
+  await click("Work");
   await expect(total).toHaveText("Empty");
   const check = async () => {
     expect(issues).toEqual([]);
@@ -66,7 +66,7 @@ test("compare in the bay, preview separately, apply once and undo with A intact"
   await expect(oem).toContainText("+$6.00");
   await click("Preview · DEMO-DROP-IN");
   await expect(panel).toContainText("$258.00");
-  await expect(button("Plan work")).toBeInViewport();
+  await expect(button("Work")).toBeInViewport();
   await expect(panel).toContainText("+$12.00");
   await expect(total).toHaveText("$246.00");
   await click("Cancel");
@@ -81,7 +81,7 @@ test("compare in the bay, preview separately, apply once and undo with A intact"
   await expect(panel).not.toContainText("$6.00 freight");
   await expect(total).toHaveText("$246.00");
   await click("Explore");
-  await click("Plan work");
+  await click("Work");
   await expect(panel).toHaveCount(0);
   await expect(total).toHaveText("$246.00");
   await click("Compare parts for Fuel filter service");

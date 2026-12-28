@@ -125,7 +125,7 @@ test("assembly links, browsing and reload only focus parts, even without WebGL",
       await expect(desk.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "false");
     await expect(desk.getByLabel("Injection pump work")).toHaveValue("off");
     await click("Close service plan");
-    await click("Plan work");
+    await click("Work");
     await expect(page.getByLabel("Current draft total")).toHaveText("Empty");
   }
   await click("Review service work");

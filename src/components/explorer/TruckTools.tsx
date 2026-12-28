@@ -1,10 +1,58 @@
 import Image from "next/image";
 import { createPortal } from "react-dom";
-import { Box, ClipboardList, ChevronRight } from "lucide-react";
-import type { Part } from "./parts";
+import {
+  Box,
+  ClipboardList,
+  ChevronRight,
+  CarFront,
+  Cog,
+  Fan,
+  Fuel,
+  Zap,
+  Disc3,
+} from "lucide-react";
+import { ids, parts, type Part } from "./parts";
+
 import type { Site } from "../garage/workActions";
 import { cylinders } from "../garage/injectorReview";
 import s from "./truck.module.css";
+
+export type SystemName = (typeof parts)[Part][0];
+const systemIcons = {
+  "Engine & fuel": Fuel,
+  Drivetrain: Cog,
+  "Running gear": Disc3,
+  Electrical: Zap,
+  Body: CarFront,
+  Cooling: Fan,
+};
+const groups = Array.from(new Set(ids.map((id) => parts[id][0])));
+
+export function SystemPicker({
+  current,
+  choose,
+}: {
+  current: SystemName;
+  choose: (name: SystemName) => void;
+}) {
+  return (
+    <div className={s.systems} role="group" aria-label="Vehicle systems">
+      {groups.map((name) => {
+        const Icon = systemIcons[name];
+        return (
+          <button
+            key={name}
+            aria-pressed={current === name}
+            onClick={() => choose(name)}
+          >
+            <Icon size={17} />
+            {name}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 const shortcuts = [
   ["truck", "Truck"],
@@ -32,7 +80,7 @@ export function Modes({
         </button>
         <button aria-pressed={planning} onClick={() => change(true)}>
           <ClipboardList />
-          Plan work
+          Work
         </button>
       </div>,
       host,
@@ -123,34 +171,32 @@ export function TruckFocus({
     ? cylinder
       ? "Injector holder · C" + cylinder
       : "Injector holders"
-    : details || (open ? "Engine bay" : "Land Cruiser 80");
+    : details || (open ? "Engine bay" : "Factory baseline");
   return (
     <div className={s.focus}>
-      <div className={s.path} aria-label="Current location">
-        <button onClick={() => locate({ part: null })}>Truck</button>
-        {(open || part) && (
-          <>
-            <ChevronRight />
-            <button onClick={() => locate({ part: "engine" })}>
-              Engine bay
-            </button>
-          </>
-        )}
-        {holder && (
-          <>
-            <ChevronRight />
-            <button onClick={() => locate({ part: "injectors" })}>
-              Injectors
-            </button>
-          </>
-        )}
-        {!!cylinder && (
-          <>
-            <ChevronRight />
-            <b>C{cylinder}</b>
-          </>
-        )}
-      </div>
+      {(open || part) && (
+        <div className={s.path} aria-label="Current location">
+          <button onClick={() => locate({ part: null })}>Truck</button>
+          <ChevronRight />
+          <button onClick={() => locate({ part: "engine" })}>
+            Engine bay
+          </button>
+          {holder && (
+            <>
+              <ChevronRight />
+              <button onClick={() => locate({ part: "injectors" })}>
+                Injectors
+              </button>
+            </>
+          )}
+          {!!cylinder && (
+            <>
+              <ChevronRight />
+              <b>C{cylinder}</b>
+            </>
+          )}
+        </div>
+      )}
       <strong>{label}</strong>
       {holder && !planning && (
         <HolderSelector cylinder={cylinder} choose={choose} />
@@ -164,7 +210,7 @@ export function TruckFocus({
       )}
       {!part && (
         <p>
-          January 1992 · Japan · HDJ81V-RNPEX
+          HDJ81V-RNPEX · Japan · January 1992
           <br />
           1HD-T automatic · Catalog 791140
         </p>
@@ -188,7 +234,7 @@ export function TruckFocus({
           )}
         </div>
       )}
-      <small>Catalog reference · Confirm installed equipment</small>
+      <small>Catalog reference · Verify installed equipment</small>
     </div>
   );
 }

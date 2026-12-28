@@ -1,13 +1,35 @@
 "use client";
-import { Modes, TruckDock, TruckFocus } from "./TruckTools";
-import type { Site } from "../garage/workActions";
+import {
+  Modes,
+  TruckDock,
+  TruckFocus,
+  SystemPicker,
+  type SystemName,
+} from "./TruckTools";
+import { locationFor, type Site } from "../garage/workActions";
+import { serviceOperations } from "./servicePlan";
 import truckStyle from "./truck.module.css";
 import { useAccount } from "../../lib/client/account";
 import { CatalogDesk } from "../garage/CatalogDesk";
 import { PumpLibrary } from "./PumpEvidence";
 import Link from "next/link";
-import { useState, useRef, useEffect, useMemo, type ReactNode } from "react";
 import {
+  useCallback,
+  useState,
+  useRef,
+  useEffect,
+  useMemo,
+  type ReactNode,
+} from "react";
+import {
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
+  ChevronDown,
+  ChevronUp,
+  SlidersHorizontal,
+  Wrench,
   ScanLine,
   Ruler,
   Box,
@@ -581,7 +603,21 @@ export function VehicleMap({
   const [holder, pointTo] = useState(
     initial === "injectors" ? initialCylinder : 0,
   );
-  const [selected, select] = useState(initial);
+  const [selected, setSelected] = useState(initial);
+  const [systemsClosed, closeSystems] = useState(false);
+  const [expandedSheet, expandSheet] = useState(false);
+  const [category, setCategory] = useState<SystemName>(
+    parts[initial ?? "engine"][0],
+  );
+  // Moving to a location updates the browser. Browsing a category alone
+  // never selects a part, changes the camera or supplies a service job.
+  const select = useCallback(
+    (id: Part | null) => {
+      setSelected(id);
+      if (id) setCategory(parts[id][0]);
+    },
+    [setSelected, setCategory],
+  );
   const [amount, setAmount] = useState(initial ? 85 : 0);
   const [appearance, setTouring] = useState<boolean>();
   const touring = appearance ?? !!(local?.photos || garage.library);
@@ -838,6 +874,7 @@ export function VehicleMap({
     showRow(false);
     if (large) setTray(null);
     listAll(false);
+    if (mapEnabled && !large) search("");
     chooseSurface(undefined);
     setPlane(undefined);
     if (!amount && !["grille", "bonnet", "cabin", "wheels"].includes(id))
@@ -849,12 +886,15 @@ export function VehicleMap({
     scrollInfo();
   }
   function reveal(id: string | null) {
+    collapse(false);
     setComponent(id);
     if (!id) setCloseup(false);
     if (id && !route && !cut && detail < 48 && !closeup) setDetail(100);
     scrollInfo();
   }
   function jump(group: Part, id: string | null) {
+    expandSheet(false);
+    listAll(false);
     if (group !== "injectors" || group !== selected) pointTo(0);
     collapse(false);
     setPlane(undefined);
@@ -906,6 +946,9 @@ export function VehicleMap({
     visitPart(group, id);
   };
   function whole() {
+    collapse(false);
+    expandSheet(false);
+    listAll(false);
     chooseSurface(undefined);
     setPlane(undefined);
     chooseSubset(undefined);
@@ -932,7 +975,6 @@ export function VehicleMap({
     select(part);
     pointTo(cylinder ?? 0);
     setComponent(component ?? null);
-    collapse(false);
     setLabels(false);
     setMotion("");
   }
@@ -977,6 +1019,7 @@ export function VehicleMap({
         engine.current = scene(
           host.current,
           (id, n, partId) => {
+            collapse(false);
             if (id === "bonnet" && n === 0) {
               openHood((v) => !v);
               showRow(false);
@@ -990,7 +1033,6 @@ export function VehicleMap({
             else showRow(false);
             pointTo(id === "injectors" ? (n ?? 0) : 0);
             setComponent(partId && partDetail(id, partId) ? partId : null);
-            collapse(false);
             setPlane(undefined);
             chooseSurface(undefined);
             select(id);
@@ -999,10 +1041,12 @@ export function VehicleMap({
             scrollInfo();
           },
           (id) => {
+            collapse(false);
             setComponent(id);
             scrollInfo();
           },
           (hit) => {
+            collapse(false);
             select(null);
             chooseSurface(hit);
             search("");
@@ -1021,7 +1065,7 @@ export function VehicleMap({
       engine.current?.dispose();
       engine.current = null;
     };
-  }, []);
+  }, [select]);
   useEffect(() => {
     engine.current?.update(
       selected,
@@ -1297,15 +1341,17 @@ export function VehicleMap({
     follow(d.assembly, d.id);
   }
   const visible = ids.filter((id) =>
-    [
-      ...parts[id].slice(0, 3),
-      ...systems[id].parts
-        .filter((p) => available(profile, id + "." + p.id))
-        .map((p) => p.name),
-    ]
-      .join(" ")
-      .toLowerCase()
-      .includes(term),
+    inMap && !term
+      ? parts[id][0] === category
+      : [
+          ...parts[id].slice(0, 3),
+          ...systems[id].parts
+            .filter((p) => available(profile, id + "." + p.id))
+            .map((p) => p.name),
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(term),
   );
   const title = node?.name ?? group?.name;
   const listing = selected && catalogueReference(selected, active);
@@ -1467,6 +1513,34 @@ export function VehicleMap({
       busy={!!state}
     />
   );
+  const showReference = inMap && plainTruck;
+  const exteriorStyles = (
+    <div
+      className={styles.paintOptions}
+      role="group"
+      aria-label="Illustrative exterior styles"
+      title="Appearance only. Does not set installed equipment."
+    >
+      <button
+        disabled={inMap && !planHost}
+        aria-pressed={!touring}
+        onClick={() => setTouring(false)}
+      >
+        Classic
+      </button>
+      <button
+        disabled={inMap && !planHost}
+        aria-pressed={touring}
+        onClick={() => setTouring(true)}
+      >
+        Touring
+      </button>
+    </div>
+  );
+  const bodyReference = (
+    <ReferenceData body={body} change={setBody} measuring={!!elevation} />
+  );
+  const rightLabel = planning ? "plan" : "inspector";
   const content = (
     <section
       aria-label="Live vehicle map"
@@ -1475,6 +1549,8 @@ export function VehicleMap({
       className={styles.explorer}
       data-map={inMap || undefined}
       data-quick={quickFocus || undefined}
+      data-systems-closed={(inMap && systemsClosed) || undefined}
+      data-sheet={(inMap && expandedSheet && !collapsed) || undefined}
       data-planning={(inMap && planning) || undefined}
       data-collapsed={(inMap && collapsed) || undefined}
       data-hood={
@@ -1490,6 +1566,9 @@ export function VehicleMap({
           planning={planning}
           change={(mode) => {
             planMode(mode);
+            if (window.matchMedia("(max-width:850px)").matches) search("");
+            expandSheet(false);
+            listAll(false);
             collapse(false);
             scrollInfo();
           }}
@@ -1585,9 +1664,34 @@ export function VehicleMap({
           const button = (e.target as HTMLElement).closest("button");
           if (button && !button.closest("." + styles.find)) setTray(null);
         }}
+        onFocusCapture={() => {
+          if (inMap && expandedSheet) expandSheet(false);
+        }}
+        onKeyDown={(e) => {
+          if (!inMap || e.key !== "Escape" || !(browseAll || term)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          listAll(false);
+          search("");
+          e.currentTarget.querySelector("input")?.focus();
+        }}
         data-browse={browseAll || !!term}
         data-detail={solo}
       >
+        {inMap && (
+          <button
+            className={styles.systemsToggle}
+            aria-label={systemsClosed ? "Show systems" : "Collapse systems"}
+            aria-expanded={!systemsClosed}
+            onClick={() => closeSystems(!systemsClosed)}
+          >
+            <span>
+              <LayoutGrid size={16} />
+              {solo ? "Components" : "Systems"}
+            </span>
+            {systemsClosed ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </button>
+        )}
         {solo && group && selected ? (
           <>
             <button
@@ -1792,6 +1896,44 @@ export function VehicleMap({
                 <Truck size={16} />
                 Whole truck
               </button>
+              {inMap && planning && !term && (
+                <div
+                  className={styles.locations}
+                  role="group"
+                  aria-label="Work locations"
+                >
+                  <h4>Work locations</h4>
+                  {Object.entries(serviceOperations).map(
+                    ([family, operation]) => {
+                      const site = locationFor(family);
+                      return (
+                        site.part && (
+                          <button
+                            key={family}
+                            aria-label={"View " + operation.name + " location"}
+                            aria-pressed={
+                              selected === site.part &&
+                              (family !== "intercooler" ||
+                                component === site.component)
+                            }
+                            onClick={() => locate(site)}
+                          >
+                            <PartIcon group={site.part} />
+                            <span>
+                              {operation.name}
+                              <small>{operation.intent}</small>
+                            </span>
+                            <ChevronRight size={14} />
+                          </button>
+                        )
+                      );
+                    },
+                  )}
+                </div>
+              )}
+              {inMap && !term && (
+                <SystemPicker current={category} choose={setCategory} />
+              )}
               {linked.length > 0 && (
                 <>
                   <h4>Vehicle records</h4>
@@ -1806,7 +1948,10 @@ export function VehicleMap({
               {visible.map((id, i) => (
                 <div key={id}>
                   {(!i || parts[id][0] !== parts[visible[i - 1]][0]) && (
-                    <h4>{parts[id][0]}</h4>
+                    <h4>
+                      {parts[id][0]}
+                      {inMap && !term && <span>{visible.length}</span>}
+                    </h4>
                   )}
                   <button
                     title={lesson(id, profile, trainingBook).hint}
@@ -1862,6 +2007,7 @@ export function VehicleMap({
               <small>Jan 1992 · HDJ81V · 1HD-T · Automatic</small>
             </div>
             <button onClick={toggleHood}>
+              {hood ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
               {hood ? "Close hood" : "Open hood"}
             </button>
           </div>
@@ -1896,6 +2042,7 @@ export function VehicleMap({
               {!elevation && (
                 <button
                   className={styles.dimensionButton}
+                  title={picked ? "Back to 3D" : "Panels"}
                   aria-pressed={!!picked}
                   onClick={() => {
                     whole();
@@ -1919,6 +2066,7 @@ export function VehicleMap({
               )}
               <button
                 className={styles.dimensionButton}
+                title={elevation ? "Back to 3D" : "Dimensions"}
                 onClick={() => {
                   if (elevation) {
                     setPlane(undefined);
@@ -2081,29 +2229,7 @@ export function VehicleMap({
                       follow={visitRecord}
                     />
                   )}
-                  {!solo && (
-                    <div
-                      className={styles.paintOptions}
-                      role="group"
-                      aria-label="Illustrative exterior styles"
-                      title="Appearance only. Does not set installed equipment."
-                    >
-                      <button
-                        disabled={inMap && !planHost}
-                        aria-pressed={!touring}
-                        onClick={() => setTouring(false)}
-                      >
-                        Classic
-                      </button>
-                      <button
-                        disabled={inMap && !planHost}
-                        aria-pressed={touring}
-                        onClick={() => setTouring(true)}
-                      >
-                        Touring
-                      </button>
-                    </div>
-                  )}
+                  {!solo && !showReference && exteriorStyles}
                 </div>
               )}
             </>
@@ -2163,19 +2289,47 @@ export function VehicleMap({
         aria-label="Part inspector"
         className={styles.inspector}
         ref={inspector}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && expandedSheet && !e.defaultPrevented) {
+            expandSheet(false);
+          }
+        }}
         data-operation={routes.length > 0 || undefined}
       >
         {inMap && (
-          <button
-            className={truckStyle.fold}
-            aria-expanded={!collapsed}
-            onClick={() => {
-              scrollInfo();
-              collapse(!collapsed);
-            }}
-          >
-            {collapsed ? "Show" : "Collapse"} {planning ? "plan" : "inspector"}
-          </button>
+          <div className={styles.inspectorBar}>
+            <button
+              aria-label={(collapsed ? "Show " : "Collapse ") + rightLabel}
+              aria-expanded={!collapsed}
+              onClick={() => {
+                scrollInfo();
+                expandSheet(false);
+                collapse(!collapsed);
+              }}
+            >
+              <span>
+                {planning ? (
+                  <Wrench size={16} />
+                ) : (
+                  <SlidersHorizontal size={16} />
+                )}
+                {planning ? "Work" : "Inspector"}
+              </span>
+              {collapsed ? <PanelRightOpen /> : <PanelRightClose />}
+              {collapsed ? <ChevronUp /> : <ChevronDown />}
+            </button>
+            {!collapsed && (
+              <button
+                aria-label={
+                  (expandedSheet ? "Reduce " : "Expand ") + rightLabel
+                }
+                aria-expanded={expandedSheet}
+                onClick={() => expandSheet(!expandedSheet)}
+              >
+                {expandedSheet ? <Minimize2 /> : <Maximize2 />}
+              </button>
+            )}
+          </div>
         )}
         <div ref={mountPlan} className={truckStyle.mapHost} />
         {quickFocus && (
@@ -2193,6 +2347,20 @@ export function VehicleMap({
               chooseSurface(panelPick("bonnet", 1));
             }}
           />
+        )}
+        {showReference && (
+          <div className={styles.reference}>
+            {!selected && (
+              <>
+                <h4>Body reference</h4>
+                {bodyReference}
+              </>
+            )}
+            <div>
+              <h4>Appearance</h4>
+              {exteriorStyles}
+            </div>
+          </div>
         )}
         {route && motionPanel}
         {pumpView &&
@@ -2756,13 +2924,13 @@ export function VehicleMap({
               </>
             ) : (
               <>
-                <h4>Vehicle overview</h4>
-                <h2>Land Cruiser 80</h2>
-                <ReferenceData
-                  body={body}
-                  change={setBody}
-                  measuring={!!elevation}
-                />
+                {!showReference && (
+                  <>
+                    <h4>Vehicle overview</h4>
+                    <h2>Land Cruiser 80</h2>
+                    {bodyReference}
+                  </>
+                )}
                 {!elevation && !session && (
                   <div className={styles.shortcuts}>
                     <h4>Practice</h4>

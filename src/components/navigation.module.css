@@ -210,3 +210,12 @@ body:has([data-map]) .bar .nav :is(a,button){padding-inline:9px}
   body:has([data-map]) .bar .nav>a,body:has([data-map]) .bar .nav>div>button{font-size:11px;gap:5px;min-height:32px;padding:5px}
   body:has([data-map]) .bar .account {max-width:24%;font-size:11px}
 }
+
+@media(min-width:1250px) {
+  body:has([data-map]) .bar {justify-content:flex-end;gap:22px}
+  body:has([data-map]) .bar .brand {margin-right:auto}
+  body:has([data-map]) .bar .modes {position:absolute;left:50%;transform:translateX(-50%)}
+}
+@media(max-width:850px) {
+  body:has([data-map]) .bar {position:sticky;top:0}
+}

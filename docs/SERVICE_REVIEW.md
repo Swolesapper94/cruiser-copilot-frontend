@@ -145,4 +145,4 @@ Use the January comparison, including on desktop or mobile without a private pro
 
 ## Plan from the truck
 
-The [truck workspace walkthrough](TRUCK_WORKSPACE.md) covers the shared Explore and Plan work views, the C5 example, the keyboard path and private estimate controls.
+The [truck workspace walkthrough](TRUCK_WORKSPACE.md) covers the shared Explore and Work views, the C5 example, the keyboard path and private estimate controls.

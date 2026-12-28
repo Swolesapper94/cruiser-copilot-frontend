@@ -91,7 +91,7 @@
 }
 .dock {
   grid-area: dock;
-  padding: 10px 22px 13px;
+  padding: 7px max(12px, (100% - 750px) / 2) 12px;
   gap: 10px;
   min-width: 0;
   background: #f0f5f3;
@@ -175,7 +175,7 @@
   border-color: #006e59;
 }
 .focus {
-  padding: 18px 21px;
+  padding: 16px 18px;
   display: grid;
   gap: 12px;
   border-bottom: 1px solid #dce9e4;
@@ -196,7 +196,7 @@
   width: 13px;
 }
 .focus strong {
-  font-size: 21px;
+  font-size: 20px;
 }
 .focus p,
 .focus small {
@@ -220,32 +220,12 @@
   padding: 0;
   min-width: 32px;
 }
-.fold {
-  display: none;
-}
 @media (max-width: 850px) {
-  .fold {
-    display: block;
-    font-size: 11px;
-    font-weight: 650;
-    min-height: 34px;
-    width: 100%;
-    color: #3a6259;
-    background: #fff;
-  }
-  .fold:before {
-    content: "";
-    width: 34px;
-    height: 4px;
-    background: #bbcec8;
-    display: block;
-    margin: 0 auto 2px;
-    border-radius: 3px;
-  }
   .dock {
     gap: 5px;
-    padding: 5px 9px 10px;
-    height: 85px;
+    padding: 3px 8px 6px;
+    height: 65px;
+    flex: none;
   }
   .dock button {
     font-size: 10px;
@@ -267,7 +247,7 @@
     margin-top: 2px;
   }
   .focus {
-    padding: 4px 16px 14px;
+    padding: 12px 16px 14px;
     gap: 8px;
   }
   .back {
@@ -316,4 +296,53 @@
 }
 .cylinders button[aria-pressed="true"]::after {
   background: #fff;
+}
+
+.title button {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:#163e36;
+  color:white;
+  border-color:#163e36;
+}
+.title button:hover {background:#006c56}
+.systems {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px;
+  border-bottom:1px solid #e0ebe6;
+  padding:1px 0 12px;
+}
+[data-map] [data-detail] .systems button {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:5px;
+  min-width:0;
+  min-height:56px;
+  border-radius:8px;
+  background:#f2f6f4;
+  color:#365a51;
+  font-size:11px;
+  text-align:center;
+  line-height:1.15;
+  font-weight:600;
+  padding:6px 1px;
+}
+[data-map] [data-detail] .systems button svg {margin:0;color:inherit;display:block}
+[data-map] [data-detail] .systems button:hover {background:#e5f1ec}
+@media(max-width:850px) {
+  .systems {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@container (max-width:539px) {
+  .title {top:11px;inset-inline:12px;min-height:38px}
+  .title button {min-height:38px;font-size:11px;padding-inline:9px}
+  .title small {display:none}
+  .title strong {font-size:18px}
+}
+@container (max-width:364px) {
+  .title strong {font-size:15px}
+  .title button {padding-inline:6px}
 }

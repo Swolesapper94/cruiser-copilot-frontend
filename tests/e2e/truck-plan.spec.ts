@@ -19,7 +19,7 @@ async function start(page: Page) {
       errors.push("Unexpected write");
   });
   await page.goto("/");
-  await button(page, "Plan work").click();
+  await button(page, "Work").click();
   await expect(total(page)).toHaveText("Empty");
   return async () => {
     expect(errors).toEqual([]);
@@ -123,7 +123,7 @@ test("projected hood and C5 · pick after orbit, inspect, preview, commit once a
   await click("Inspect holder in 3D");
   await expect(page).toHaveURL(/cylinder=5/);
   await click("Explode components");
-  await click("Plan work");
+  await click("Work");
   await expect(page.getByLabel("Assembly separation")).toHaveValue("100");
   await expect(map).toHaveAttribute("data-holder", "5");
   await click("Back to engine bay");
@@ -151,7 +151,9 @@ test("projected hood and C5 · pick after orbit, inspect, preview, commit once a
   await button(page, "Add to plan").dblclick();
   await expect(total(page)).toHaveText("$282.00");
   await expect(desk).not.toBeVisible();
-  await expect(page.getByRole("region", { name: "Part comparison" })).not.toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Part comparison" }),
+  ).not.toBeVisible();
   await expect(button(page, action)).toHaveCount(0);
   await expect(button(page, "Locate Injector holder C5")).toHaveCount(1);
   await click("Find Fuel filter");
@@ -207,7 +209,7 @@ test("no WebGL · use the same visit, preserve holds and separate inspection, re
       .getByRole("button", { name: "Radiator", exact: true }),
   ).toHaveAttribute("aria-pressed", "false");
   await click("Close service plan");
-  await click("Plan work");
+  await click("Work");
   await expect(total(page)).toHaveText("Empty");
   await click("Find Injectors");
   await expect(plan(page).getByText(/Preview replacement/)).toHaveCount(0);
@@ -248,5 +250,85 @@ test("no WebGL · use the same visit, preserve holds and separate inspection, re
   await click("Close service plan");
   await expect(total(page)).toHaveText("Empty");
   await expect(button(page, "Undo")).toHaveCount(0);
+  await check();
+});
+
+test("truck drawers browse systems and work locations without changing the visit", async ({
+  page,
+}) => {
+  test.setTimeout(150000);
+  const check = await start(page);
+  const click = (name: string) => button(page, name).click();
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const list = page.getByLabel("Parts browser", { exact: true });
+  const drawer = page.getByLabel("Part inspector", { exact: true });
+  const work = list.getByRole("group", { name: "Work locations" });
+  const systems = list.getByRole("group", { name: "Vehicle systems" });
+  const mobile = await page.evaluate(
+    () => matchMedia("(max-width:850px)").matches,
+  );
+  await button(page, "Locate Hood in 3D").waitFor();
+  const canvas = map.locator("canvas").first();
+  const scene = await canvas.elementHandle();
+  const initial = (await canvas.boundingBox())!;
+  await click("Explore");
+  if (mobile) await click("Systems");
+  await expect(work).toHaveCount(0);
+  await expect(systems.getByRole("button")).toHaveCount(6);
+  await systems.getByRole("button", { name: "Cooling" }).click();
+  await expect(
+    list.getByRole("button", { name: "Radiator & cooling", exact: true }),
+  ).toBeVisible();
+  await expect(map).toHaveAttribute("data-hood", "closed");
+  if (mobile) {
+    await page.keyboard.press("Escape");
+    await expect(systems).toBeHidden();
+    await click("Expand inspector");
+    await expect(drawer.getByLabel("Body reference")).toBeInViewport();
+    await click("Reduce inspector");
+  } else {
+    await click("Collapse systems");
+    await expect(systems).toBeHidden();
+    await expect(drawer.getByLabel("Body reference")).toBeVisible();
+  }
+  await click("Collapse inspector");
+  await expect(drawer.getByLabel("Body reference")).toBeHidden();
+  const large = (await canvas.boundingBox())!;
+  expect(mobile ? large.height : large.width).toBeGreaterThan(
+    mobile ? initial.height : initial.width,
+  );
+  await click("Show inspector");
+  if (!mobile) await click("Show systems");
+  await click("Work");
+  if (mobile) await click("Systems");
+  await expect(work.getByRole("button")).toHaveCount(5);
+  await click("View Injector holder location");
+  await expect(total(page)).toHaveText("Empty");
+  await expect(button(page, "Select holder C5")).toBeVisible();
+  await click("Select holder C5");
+  await click("Preview replacement · Injector holder C5");
+  await click("Add to plan");
+  await expect(total(page)).toHaveText("On hold");
+  const c5 = () =>
+    map.locator('[data-cylinder="5"]').evaluate((pin) => [
+      (pin as HTMLElement).style.left,
+      (pin as HTMLElement).style.top,
+    ]);
+  const original = await c5();
+  await click("Zoom out");
+  await expect.poll(c5).not.toEqual(original);
+  const zoomed = await c5();
+  await click("Collapse plan");
+  await expect.poll(c5).not.toEqual(zoomed);
+  await click("Show plan");
+  await expect.poll(c5).toEqual(zoomed);
+  await click("Explore");
+  await expect(map).toHaveAttribute("data-holder", "5");
+  await expect(button(page, "Inspect holder in 3D")).toBeVisible();
+  await click("Work");
+  await expect(button(page, "Locate Injector holder C5")).toHaveCount(1);
+  await expect(total(page)).toHaveText("On hold");
+  await expect(button(page, "Explore")).toBeInViewport();
+  expect(await scene.evaluate((el) => el.isConnected)).toBe(true);
   await check();
 });

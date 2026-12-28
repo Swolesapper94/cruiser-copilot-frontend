@@ -1,8 +1,15 @@
 # Truck workspace · Phase 4A
 
-The vehicle map and the service planner share a visit. Explore identifies a part. Plan work offers scope changes. Neither mode treats the rendering as evidence of installed equipment.
+The vehicle map and the service planner share a visit. Explore identifies a part. Work offers scope changes. Neither mode treats the rendering as evidence of installed equipment.
 
 The service comparison uses January 1992, Japanese market, HDJ81V-RNPEX, 1HD-T automatic, Toyota catalog 791140. Exterior style and body reference are independent illustration controls. The dimensions selector retains its own dated body sources. Confirm each service application separately.
+
+## The two drawers
+
+- **Explore** keeps the 3D model between Systems and Inspector. Pick a system to filter the assembly list. Search covers all systems. Isolating an assembly changes the list to its components. Use **Show whole truck** to return.
+- **Inspector** shows the selected location. On the whole truck, the January 1992 catalog baseline stays separate from the dated body reference and the Classic or Touring appearance. Changing the reference or styling never changes installed equipment.
+- **Work** puts the five service locations above the system groups. Their targets come from the service operations. Choosing one focuses the part. Use the right drawer to choose a position, compare parts, preview work or review the visit. Opening a location never adds it to the visit.
+- On desktop, collapse either drawer from its heading. The icon on the remaining rail reopens it. On a phone, tap **Systems** below the truck. The lower drawer expands with the diagonal arrows, collapses with its heading and scrolls independently. Use the mode switch to go back to the same part.
 
 ## One-minute walkthrough
 
@@ -10,9 +17,9 @@ Start at **/** on a local frontend paired with the scripted test API. Use a fres
 
 | Time | Action | What to check |
 | --- | --- | --- |
-| 0–10 s | Select **Plan work → Try estimate example → Pin as A**. Close the service plan. | C2 and the filter make two jobs. A and B each cost $246 in the exercise. |
+| 0–10 s | Select **Work → Try estimate example → Pin as A**. Close the service plan. | C2 and the filter make two jobs. A and B each cost $246 in the exercise. |
 | 10–20 s | Switch to **Explore**. Tap the hood or **Open hood**. Choose **Injectors** and **C5**. | The selected holder belongs to cylinder 5. The other five positions are independent. |
-| 20–30 s | Choose **Inspect holder in 3D → Explode components**. Switch to **Plan work**. | The exploded stack stays put. B still shows two jobs. |
+| 20–30 s | Choose **Inspect holder in 3D → Explode components**. Switch to **Work**. | The exploded stack stays put. B still shows two jobs. |
 | 30–40 s | Select **Back to engine bay → Preview replacement · Injector holder C5**. Expand **60 min shared**. | A preview shows $282 after the change. Current B stays at $246. Cancel or Escape discards the candidate. |
 | 40–50 s | Choose **Add to plan → Review estimate**. | B now has three jobs. Its customer total is $282. A stays pinned at $246. The labor comparison explains the shared work. |
 | 50–60 s | Close the planner, choose the C5 plan line, then **Undo**. | The map locates C5. B returns to $246, with A intact. The remove control on the line also removes that job. |
@@ -47,11 +54,11 @@ npm run test:e2e -- --retries=0 estimate.spec.ts service-plan.spec.ts sourcing.s
 
 The browser projects use Chromium, a mobile profile and reduced motion. The map tests check real picks, projected positions, preservation of the orbit and zoom, held candidates, reversible scope, the explicit synthetic exercise and the no-WebGL path. The technician check also round-trips supported map edits through the service and labor graphs.
 
-## Compare parts in Plan work • Phase 4B
+## Compare parts in Work • Phase 4B
 
 Start with one of these paths.
 
-* Select a location on the truck, then **Plan work → Compare parts**. Choose the cylinder explicitly for a holder. Pump inspection and replacement have separate actions. The comparison uses a temporary scope when the job is absent. The confirmation names the job it will add.
+* Select a location on the truck, then **Work → Compare parts**. Choose the cylinder explicitly for a holder. Pump inspection and replacement have separate actions. The comparison uses a temporary scope when the job is absent. The confirmation names the job it will add.
 * Use the comparison icon on a plan line to review that operation without moving the truck. Use the location button to move to the part.
 * In **Review estimate → Parts → Compare parts**, select the physical position. The same comparison is available under **Demand by position**. Use **Parts → Load evidence** to import a reviewed local packet, even on an empty visit. Check equipment in Scope before comparing an application.
 
@@ -61,7 +68,7 @@ Review an existing product to remove its choice and keep the demand on hold. Use
 
 ### One minute with fictional evidence
 
-1. **0–10 s** — Plan work → Try parts comparison → Pin as A → Close service plan. C2 and filter start at $246. This is separate from both the private visit and Try estimate example.
+1. **0–10 s** — Work → Try parts comparison → Pin as A → Close service plan. C2 and filter start at $246. This is separate from both the private visit and Try estimate example.
 2. **10–22 s** — Open the hood → Fuel filter → Compare parts. See the current $246 visit, the $252 genuine example and the $258 drop-in example. The fourth product needs adapter contents, head clearance and revised installation time.
 3. **22–35 s** — Preview DEMO-DROP-IN and cancel. Preview DEMO-OEM. The item changes from $2 to $8 and the visit changes by $6. Labor remains 105 technician-minutes and $210 under the fictional bulletin. B stays at $246 until Apply to plan.
 4. **35–45 s** — Apply once → Review estimate → Parts → Demand by position → Element with gasket. Confirm DEMO-OEM. Close and Undo. B returns to $246 with the original A still pinned. Ordinary pinned A/B conflict checks still apply when the selected site proof differs.

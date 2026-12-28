@@ -150,10 +150,11 @@ export function MapPlan(props: Props) {
                 </div>
               );
             })}
-            {!b.jobs.length && (
+            {!b.jobs.length && !actionsFor(desk.site).length && desk.site.part !== "injectors" && (
               <p>
-                Choose a part to preview work, or select jobs in the full
-                planner.
+                {desk.site.part
+                  ? "No direct service action here. Choose a work location in Systems."
+                  : "Select a part on the truck or choose a work location in Systems."}
               </p>
             )}
           </div>
