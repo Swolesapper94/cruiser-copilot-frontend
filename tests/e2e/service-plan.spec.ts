@@ -55,6 +55,8 @@ test("reviews cooling and proposed charge routes without asserting a kit or open
   await page.getByRole("button",{name:"Review service work"}).click();
   const desk=page.getByRole("dialog",{name:"Service plan"});
   const button=(name:string)=>desk.getByRole("button",{name,exact:true});
+  await expect(button("Radiator")).toHaveAttribute("aria-pressed","false");
+  await button("Radiator").click();
   await expect(button("Radiator")).toHaveAttribute("aria-pressed","true");
   await desk.getByLabel("Transmission cooler comparison").selectOption("external");
   await expect(desk.getByText(/tank is bypassed/)).toBeVisible();
@@ -94,4 +96,52 @@ test("reviews cooling and proposed charge routes without asserting a kit or open
   await button("Bonnet panel").click();
   await expect(page).toHaveURL(/assembly=bonnet&component=panel/);
   expect(requests).toEqual([]);
+});
+
+test("assembly links, browsing and reload only focus parts, even without WebGL", async ({ page }) => {
+  test.setTimeout(120_000);
+  const writes: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/api/") && !["GET", "OPTIONS", "HEAD"].includes(r.method())) writes.push(r.method());
+  });
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value: function (type: string, ...args: unknown[]) {
+        return type === "webgl2" ? null : Reflect.apply(original, this, [type, ...args]);
+      },
+    });
+  });
+  const desk = page.getByRole("dialog", { name: "Service plan" });
+  const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  for (const link of [
+    "radiator&component=core", "filter&component=can", "pump", "turbo",
+    "turbo&component=intake", "pipes&component=line5", "injectors&component=holder&cylinder=5",
+  ]) {
+    await page.goto("/?assembly=" + link);
+    await click("Review service work");
+    await expect(desk.getByText(/One visit · 0 holders · 0 filter/)).toBeVisible();
+    for (const name of ["Radiator", "Fuel filter", "Intercooler proposal", "C5"])
+      await expect(desk.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "false");
+    await expect(desk.getByLabel("Injection pump work")).toHaveValue("off");
+    await click("Close service plan");
+    await click("Plan work");
+    await expect(page.getByLabel("Current draft total")).toHaveText("Empty");
+  }
+  await click("Review service work");
+  await desk.getByRole("button", { name: "C2", exact: true }).click();
+  await click("Close service plan");
+  await click("Find Radiator");
+  await click("Explore");
+  await click("Resume service plan");
+  await expect(desk.getByRole("button", { name: "C2", exact: true })).toHaveAttribute("aria-pressed","true");
+  await expect(desk.getByRole("button", { name: "Radiator", exact: true })).toHaveAttribute("aria-pressed","false");
+  await click("Close service plan");
+  await click("Inspect assembly");
+  await expect(page).toHaveURL(/assembly=radiator/);
+  await page.reload();
+  await click("Review service work");
+  await expect(desk.getByText(/One visit · 0 holders · 0 filter/)).toBeVisible();
+  await expect(desk.getByRole("button", { name: "Radiator", exact: true })).toHaveAttribute("aria-pressed","false");
+  expect(writes).toEqual([]);
 });

@@ -21,6 +21,7 @@ import type { PickSite } from "./fuelSites";
 import s from "./catalog.module.css";
 
 export type Finding = {
+  family: "filter" | "pump" | "holder";
   title: string;
   source: string;
   label: string;
@@ -41,20 +42,17 @@ type Context = {
   book?: FuelBook;
 };
 
-export function initialWork(target: string): ServiceInput {
-  const n = /^pipes\.line([1-6])$/.exec(target);
-  switch (target.split(".")[0]) {
-    case "filter": return {filter:true};
-    case "pump": return {pump:"inspect"};
-    case "radiator": return {radiator:true};
-    case "turbo": return {intercooler:true};
-    default: return {holders:n ? [Number(n[1])] : []};
+// Only a reviewed diagnostic finding can bring work into an empty visit.
+function findingWork(finding: Finding): ServiceInput {
+  switch (finding.family) {
+    case "pump": return { pump: "inspect" };
+    case "filter": return { filter: true };
+    case "holder": return { holders: [...finding.positions] };
   }
 }
 
-export function ServicePlanner({target, follow, disabled, map, directReview, ...context}: Context & {
+export function ServicePlanner({target, follow, disabled, map, ...context}: Context & {
   map?: Omit<MapDesk,"open">;
-  directReview?: boolean;
   target: string;
   disabled?: boolean;
   follow: (id: string) => void;
@@ -66,7 +64,7 @@ export function ServicePlanner({target, follow, disabled, map, directReview, ...
   const active = ["injectors","pipes","filter","pump","radiator","turbo"].includes(target.split(".")[0]);
   if (!map && !active && !selection) return null;
   function launch() {
-    if(map) set(current=>current??{});
+    set(current => current ?? (finding ? findingWork(finding) : {}));
     setOpen(true);
     dialog.current?.showModal();
   }
@@ -88,14 +86,7 @@ export function ServicePlanner({target, follow, disabled, map, directReview, ...
     </div>
   </dialog>;
   return <>
-    {!map?.planning && <button disabled={disabled} className={s.launch} onClick={() => {
-      // Preserve the explicit review launch on a linked assembly. Browsing
-      // from the truck and opening the desk must leave an empty visit empty.
-      if (!selection && (!map || directReview)) {
-        set(finding?.positions.length ? { holders: finding.positions } : initialWork(target));
-      }
-      launch();
-    }}>
+    {!map?.planning && <button disabled={disabled} className={s.launch} onClick={launch}>
       <ClipboardList size={17} /> {selection ? "Resume service plan" : finding?.label ?? "Review service work"}
     </button>}
     {finding && typeof document !== "undefined" ? createPortal(desk, document.body) : desk}

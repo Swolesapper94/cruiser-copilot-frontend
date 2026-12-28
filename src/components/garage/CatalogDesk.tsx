@@ -48,7 +48,7 @@ import {
 } from "./injectorReview";
 import { holderJob, station } from "./holderJob";
 import type { FuelBook } from "../explorer/fuelBook";
-import { serviceDrawings, type ServiceInput } from "../explorer/servicePlan";
+import { type ServiceInput } from "../explorer/servicePlan";
 import { ServiceReview } from "./ServicePlanner";
 import { useAccount } from "../../lib/client/account";
 import { LocationEvidence } from "./LocationEvidence";
@@ -286,15 +286,7 @@ function Review({
   );
   const view = useRef<HTMLDivElement>(null);
   function page(p: Panel) {
-    if (p === "Service plan" && !plan) {
-      const holders = all ? [...cylinders] : [n];
-      const context = panel === "Drawing" && serviceDrawings.find((ref) => ref.id === d.id);
-      setPlan(context && !d.archived
-        ? context.family === "radiator" ? {radiator:true} : {intercooler:true}
-        : panel === "Holder job" || (panel === "Drawing" && nozzle)
-        ? {holders} : d.id === filterView ? {filter:true}
-        : [pumpView,controlView,"2202-0002"].includes(d.id) ? {pump:"inspect"} : {});
-    }
+    if (p === "Service plan" && !plan) setPlan({});
     tab(p);
     if (view.current) view.current.scrollTop = 0;
   }

@@ -4,7 +4,7 @@ This comparison applies to the January 1992 HDJ81V-RNPEX, Toyota family 791140, 
 
 ## Inspect a visit
 
-Open the map at `/?assembly=injectors&component=holder` and choose **Review service work**. The matching private atlas also has a **Service plan** tab. The map does not require an owner file. The atlas adds the active drawing, selected cylinder, private joint references when available, and inspection links. Each review is transient and scoped to the current context.
+Open the map at `/?assembly=injectors&component=holder` and choose **Review service work**. The matching private atlas also has a **Service plan** tab. The map does not require an owner file. The atlas retains the active drawing and selected cylinder as context, private joint references when available, and inspection links. Each review is transient and scoped to the current context.
 
 1. Choose **C2**, **C5**, **Fuel filter** and **Transfer warning switch → Yes**. Under **Parts**, check two holders, seats, O-rings and clamp sets. The common pipe has six hollow bolts and twelve seal faces. The filter adds one element with a gasket and a switch seal. The drain seal stays separate for inspection.
 2. Expand a hardware row and select its part or task. **Steps** shows prerequisites, known tools, materials, source locators and links to the existing exploded parts. **Evidence** separates the position journal, catalog comparison, proposed equipment and unresolved checks.
@@ -60,7 +60,7 @@ The backend owns `src/lib/knowledge/servicePlan.ts`. The paired explorer export 
 
 ## Cooling and intake comparison
 
-In the map choose **Radiator → Review service work**, then open **Evidence**. The private atlas opens each confirmed source sheet. The public view names the sheet and original page. The page numbers belong to the illustrated parts index, including its earlier and later drawings.
+In the map choose **Radiator → Review service work → Scope → Radiator**, then open **Evidence**. The private atlas opens each confirmed source sheet. The public view names the sheet and original page. The page numbers belong to the illustrated parts index, including its earlier and later drawings.
 
 | Factory context | Source view and page | What to check |
 | --- | --- | --- |

@@ -2378,7 +2378,6 @@ export function VehicleMap({
             ])}
             target={target}
             follow={visitRecord}
-            directReview={!!initial && initial === selected && solo}
             map={
               mapEnabled
                 ? {

@@ -118,6 +118,7 @@ export function CasePlanner({
         cloud={garage.cloud}
         disabled={busy}
         finding={{
+          family,
           label,
           positions,
           mismatch,
