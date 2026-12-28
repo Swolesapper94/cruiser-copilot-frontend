@@ -407,6 +407,25 @@ test("first shared offer, revision and clearing name both physical sites before 
     await sharedOffer(page, listing, value, sites, true);
     await sharedOffer(page, listing, value, sites, true);
   }
+
+  // The same two sites are protected by an inline confirmation when
+  // previewing the offer through the comparison panel instead.
+  await btn("Compare parts").click();
+  const comparison = desk.getByRole("region", { name: "Part comparison" });
+  await comparison.getByLabel("Comparison position").selectOption(sites[1]);
+  await comparison.getByText("Supplier offers (2)").click();
+  await btn("Preview offer · second").click();
+  await expect(comparison).toContainText("Holder set · C5");
+  const consent = comparison.getByRole("checkbox", {
+    name: "Change the shared offer also at " + sites[0],
+  });
+  const apply = btn("Apply to plan · on hold");
+  await expect(consent).not.toBeChecked();
+  await expect(apply).toBeDisabled();
+  await expect(listing).toHaveValue("");
+  await consent.check();
+  await apply.click();
+  await expect(listing).toHaveValue("second");
   await check();
 });
 
