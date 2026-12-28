@@ -66,9 +66,7 @@ test("range select and the pressure trace keep mechanical reaction separate", as
   expect(errors).toEqual([]);
 });
 
-test("running engine drives the reference face and sender checks hand off to the exact diagram", async ({
-  page,
-}) => {
+async function engineCluster(page: Page) {
   const { map, errors, button } = await workspace(
     page,
     "meters&component=tach",
@@ -80,7 +78,15 @@ test("running engine drives the reference face and sender checks hand off to the
   await expect(
     panel.getByRole("button", { name: "Inspect tachometer" }),
   ).toContainText("2850");
-  const choose = panel.getByLabel("Cluster exercise");
+  return { panel, errors, choose: panel.getByLabel("Cluster exercise") };
+}
+
+// Exercise the transition after restoring coolant as well as the oil branch
+// from a fresh cluster. A previous sender selection cannot mask a bad default.
+test("running engine drives the reference face and sender checks hand off to the exact diagram", async ({
+  page,
+}) => {
+  const { panel, choose, errors } = await engineCluster(page);
   await choose.selectOption("lamp");
   await expect(panel).toContainText("Charge lamp · On");
   await choose.selectOption("cool-open");
@@ -94,6 +100,16 @@ test("running engine drives the reference face and sender checks hand off to the
   await coolant.getByRole("button", { name: "Restore path" }).click();
   await coolant.getByRole("button", { name: "Close wiring diagrams" }).click();
   await expect(choose).toHaveValue("run");
+  await choose.selectOption("oil-load");
+  await expect(choose).toHaveValue("oil-load");
+  await expect(panel).toContainText("Oil · Toward high");
+  expect(errors).toEqual([]);
+});
+
+test("oil receiver load survives wiring inspection and links to the pressure gauge", async ({
+  page,
+}) => {
+  const { panel, choose, errors } = await engineCluster(page);
   await choose.selectOption("oil-load");
   await expect(panel).toContainText("Oil · Toward high");
   await panel.getByRole("button", { name: "Trace" }).click();
