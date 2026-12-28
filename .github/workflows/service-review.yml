@@ -22,6 +22,15 @@ on:
       - src/types/index.ts
       - tests/e2e/sourcing.spec.ts
       - tests/e2e/records.spec.ts
+      - src/components/explorer/estimate.ts
+      - src/components/explorer/estimateExample.ts
+      - src/components/garage/EstimatePanel.tsx
+      - src/components/garage/CustomerPreview.tsx
+      - src/components/garage/estimate.module.css
+      - tests/e2e/estimate.spec.ts
+      - package.json
+      - package-lock.json
+      - public/draft-fonts/**
       - src/components/explorer/labor.ts
       - src/components/garage/Labor.tsx
       - src/components/records/useGarage.ts
@@ -65,7 +74,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: 03daf9bfbacf8cca7fc4b66b65d6b44f4867c208
+          ref: 5e4656eebd1cf7947ad40bbf1f2524182b8318d3
           path: companion
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -73,13 +82,13 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: companion/package-lock.json
-      - name: Compare all five explorer exports
+      - name: Compare all seven explorer exports
         working-directory: companion
         run: |
           npm ci
           mkdir -p ../exported
           ./node_modules/.bin/tsx src/scripts/export-explorer.ts ../exported
-          for f in vehicle.json fuel.json servicePlan.ts sourcing.ts labor.ts; do
+          for f in vehicle.json fuel.json servicePlan.ts sourcing.ts labor.ts estimate.ts estimateExample.ts; do
             cmp "../exported/$f" "../src/components/explorer/$f"
           done
   browser:
@@ -105,7 +114,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: 03daf9bfbacf8cca7fc4b66b65d6b44f4867c208
+          ref: 5e4656eebd1cf7947ad40bbf1f2524182b8318d3
           path: paired-api
           persist-credentials: false
       - name: Start the scripted API on this runner
@@ -134,9 +143,16 @@ jobs:
       - name: Repeat vehicle isolation without retries
         if: matrix.suite == 'service'
         run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 --repeat-each=3 sourcing.spec.ts -g "clearing a plan"
+      - name: Ensure local PDF text and metadata tools
+        if: matrix.suite == 'service'
+        run: |
+          if ! command -v pdftotext || ! command -v pdfinfo || ! command -v pdffonts; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
       - name: Service and circuit checks
         if: matrix.suite == 'service'
-        run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts sourcing.spec.ts electrical.spec.ts visual-diagnosis.spec.ts technician.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts sourcing.spec.ts estimate.spec.ts electrical.spec.ts visual-diagnosis.spec.ts technician.spec.ts
       - name: January records and assemblies
         if: matrix.suite == 'assemblies'
         run: npm run test:e2e -- --project=${{ matrix.project }} records.spec.ts injector.spec.ts driveline.spec.ts operation.spec.ts body.spec.ts

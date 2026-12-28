@@ -91,13 +91,36 @@ Open **Wiring diagrams → Terminals & checks** on the alternator or starter. Ch
 - ST-13 and ST-14 separate the start request, conventional and converter circuits. ST-26 distinguishes the starter relay coil ST/E and switched contacts B/MG. ST-28 uses the timer harness view. ST-29 distinguishes converter coil e/g from contact E. ST-30 covers the hold warning relay.
 - Return-path labels identify functional endpoints. Japanese connector assignments, splices, physical earth codes and loom routing still need matching evidence. Toyota 67336 and 67379 remain cover leads. Never bridge an interlock, battery bank or relay. Starter voltage cannot establish alternator voltage.
 
+## Compare two customer drafts
+
+Open [the holder](/?assembly=injectors&component=holder) on the local paired site and select **Review service work → Estimate**. The same section is available inside **Service plan** in an authorized atlas. Changes stay in this planner instance. Closing a preview preserves the visit. Clearing the plan, switching vehicles or access, or reloading discards it. A saved document is a local copy under your control.
+
+### Reproduce the fictional visit
+
+1. Select **Try estimate example**. This opens an isolated example with no truck packet. The banner identifies the synthetic date. **Scope** shows C2, original intake, standard filter and switch transfer Yes. **Parts → Mechanic decisions** shows the documented pretend reuse and the single refit gasket. **Labor** uses the 3C task breakdown. The seal and labor exercises in a private visit never feed its customer figures.
+2. In **Estimate**, read the 18 positions, $24 private landed cost, $36 retail parts, 105 minutes, $210 labor and $246 total. Choose **Pin as A**. The pin is frozen.
+3. Select **Scope → C5 → Estimate**. Read A, B and the signed difference. Each additional holder has its own holder, seat and O-ring. The 12 return seals and intake gasket already belong to the visit. The extra three pieces add $6. The second holder adds 15 minutes and $30 because both jobs use the same documented access, return, closure and test. B totals $282, up $36. Standalone C5 labor is $150. The three jobs separately require 180 minutes and $360 labor. Combined labor uses 120 minutes and $240. The $120 difference is already reflected in the charge. There is no separate-parts savings claim.
+4. Use **Preview A** or **Preview B**. Check the date, revision, work and exclusions. Use **Print draft** or **Save PDF** only in the sanitized preview. The browser can save a local PDF. No file is automatically sent. **Close preview** returns to the visit.
+5. In **Parts → Mechanic decisions → Review position**, choose **Clamp bolt · C2** and change **Hardware decision** to **Replace**. This example includes alternate evidence. **Estimate** now shows 22 units, $28 landed, $44 retail and $284 total. Restore **Reuse** at that position.
+6. Choose **Labor → Try C5 at $150/h → Estimate**. Labor becomes $247.50 and B becomes $289.50. The differing rate basis withholds the delta. Select **Labor → Restore C5 rate**, then **Scope → C5** to deselect it. **Estimate** returns to $246. Add C5 again and choose **Restore A** to return explicitly.
+7. To exercise a hold, open any selling line and blank its price. A customer preview loses all amounts and both output actions. Restoring the documented price restores the result. **Parts → Pricing date** beyond January 14, 2026 also holds this example because its rate expires. **End estimate example** resumes the original private plan. **Clear plan** clears both.
+
+### Enter real evidence privately
+
+- Use **Scope** for service, position, equipment and routing, **Parts** for documented mechanic decisions, fitment, kits, dated offers and shipment terms, and **Labor** for supported time, rate and sharing evidence. Resolve evidence conflicts at their source. Viewing a part or photograph never adds work.
+- Under **Estimate → Pricing and charges**, document the policy, source revision, reviewer, validity, currency, freight, fee, tax basis and discount. Amounts require explicit values, including zero. Excluded amounts must stay blank. The supported tax base is customer parts plus combined labor, passed freight and fee less discount, rounded once half up in minor units. Use whole basis points. Keep other tax structures unresolved.
+- Expand each selling line to check the exact manufacturer revision, steps, positions, pack size and surplus. Enter the documented unit, selling price, source, revision, dates and reviewer or explicitly document a waiver or inclusion. Do not sell kit-covered positions twice. A supplier offer is evidence of cost only.
+- Check **Fitment, equipment and service checks**, **Evidence** and the outstanding inspection prompts. Missing tools or skills need attention even on a priced estimate. Explicit confirmed labor-only inspection requires a documented unopened pump plug and no required parts. The radiator and intercooler evidence holds still apply.
+- The private screen retains A when B changes. A stale A is historical. Reconcile a changed price, rate, date or revision, or choose **Recalculate and replace A** to pin the reviewed B as a new version. Never use a historical draft to authorize work. The earliest applicable expiry governs. A local saved copy does not update.
+- Run the paired browser test with Playwright and Poppler (pdftotext and pdfinfo) installed. Use a throwaway synthetic API and a fresh browser context. The test checks private markers, the printable frame and its accessibility tree, metadata, downloaded PDF text, zero writes and access isolation.
+
 ## Acceptance
 
-Run [January acceptance](JANUARY_ACCEPTANCE.md) and the backend tests. The public **Service review** workflow compares all five exports with the pinned backend revision and exercises Chromium, mobile and reduced motion against a local server. Advance the pin alongside a reviewed backend export. Keep owner kits, personal records, photos, manuals, raw atlas and benchmark outside Git and hosted runners.
+Run [January acceptance](JANUARY_ACCEPTANCE.md) and the backend tests. The public **Service review** workflow compares all seven exports with the pinned backend revision and exercises Chromium, mobile and reduced motion against a local server. Advance the pin alongside a reviewed backend export. Keep owner kits, personal records, photos, manuals, raw atlas and benchmark outside Git and hosted runners.
 
 Public tests cover cross-date conflicts and explicit supersession, side-specific mount comparison across the January overlap, independent cylinder history, quantity agreement with the holder job, filter options, closed service gates and shared work. An installed match never selects a unique factory mount at an overlap. An installed discrepancy never rewrites factory history. A report can create a conflict without verifying an installation.
 
-The parts draft excludes labor, sales policy and performance estimates. Physical inspection, documented fitment and private acceptance remain independent of public CI.
+The parts draft remains independent of the labor and customer calculations. Performance estimates stay outside the service planner. Physical inspection, documented fitment and private acceptance remain independent of public CI.
 
 ## Labor in the same service plan
 

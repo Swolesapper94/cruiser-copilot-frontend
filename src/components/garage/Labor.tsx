@@ -2,8 +2,6 @@
 import { useState, type FormEvent } from "react";
 import { Clock3 } from "lucide-react";
 import {
-  laborGraph,
-  applicable,
   emptyLabor,
   laborExercise,
   estimateLabor,
@@ -20,7 +18,6 @@ import {
   currencyCodes,
   minor,
   units,
-  type Context,
   type Draft,
 } from "../explorer/sourcing";
 import type { ServiceReview } from "../explorer/servicePlan";
@@ -489,34 +486,34 @@ export function Labor({
   visible,
   summary,
   plan,
-  context,
+  graph, active, save, calculated, training, override, changeRate,
   draft,
   show,
 }: {
   visible: boolean;
   summary?: boolean;
   plan: ServiceReview;
-  context: Context;
+  graph: LaborGraph;
+  active: LaborBook;
+  save: (book:LaborBook)=>void;
+  calculated: ReturnType<typeof estimateLabor>;
+  training: boolean;
+  override: boolean;
+  changeRate: (premium:boolean)=>void;
   draft: Draft;
   show: (id: string) => void;
 }) {
-  const graph = laborGraph(plan, context);
-  const [saved, save] = useState<LaborBook>(emptyLabor);
-  const [exercise, toggle] = useState(false);
-  const [premium, special] = useState(false);
-  const active = applicable(graph, saved);
-  if (
-    active.times.length !== saved.times.length ||
-    active.rates.length !== saved.rates.length ||
-    active.reviews.length !== saved.reviews.length
-  )
-    save(active);
-  const book = exercise ? laborExercise(graph, draft.date) : active;
+  const [local, toggle] = useState(false);
+  const [localRate, change] = useState(false);
+  const exercise = training || local;
+  const premium = training ? override : localRate;
+  const special = training ? changeRate : change;
+  const book = local ? laborExercise(graph, draft.date) : active;
   const c5 = "task:injectors.holder@5";
   const showRate =
     exercise && book.times.some((t) => t.covers.includes("injectors.holder@5"));
-  if (premium && !showRate) special(false);
-  if (showRate && premium)
+  if (local && premium && !showRate) special(false);
+  if (local && showRate && premium)
     book.rates.push({
       ...book.rates[0],
       target: c5,
@@ -529,7 +526,7 @@ export function Labor({
     separate,
     savedMinutes,
     savings,
-  } = estimateLabor(graph, book, draft.date);
+  } = local ? estimateLabor(graph, book, draft.date) : calculated;
   const cost = (amount: number | null) => formatCharge(amount, r.currency);
   const title = (id: string) =>
     plan.tasks.find((t) => t.id === id.split("#")[0])?.title ?? id;
@@ -566,9 +563,9 @@ export function Labor({
       </small>
       <div hidden={summary}>
       <div className={s.bar}>
-        <button aria-pressed={exercise} onClick={() => toggle(!exercise)}>
+        {!training && <button aria-pressed={exercise} onClick={() => toggle(!exercise)}>
           {exercise ? "Return to private labor" : "Try labor example"}
-        </button>
+        </button>}
         {showRate && (
           <button aria-pressed={premium} onClick={() => special(!premium)}>
             {premium ? "Restore C5 rate" : "Try C5 at $150/h"}

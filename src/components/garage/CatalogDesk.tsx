@@ -1098,10 +1098,12 @@ function Review({
             </div>
           </div>
         )}
-        {panel === "Service plan" && plan && (
-          <ServiceReview opened={visible} edition={pack} profile={comparisonProfile} truck={truck} cloud={garage.cloud} book={book}
+        {plan && (
+          <div hidden={panel !== "Service plan"}>
+          <ServiceReview opened={visible && panel === "Service plan"} edition={pack} profile={comparisonProfile} truck={truck} cloud={garage.cloud} book={book}
             selection={plan} set={setPlan} sheets={sheets} go={go} openSheet={jump} link={link} inspection={inspect}
             modified={modified} candidate={build.holder} />
+          </div>
         )}
         {panel === "Fuel review" && (
           <FuelWork

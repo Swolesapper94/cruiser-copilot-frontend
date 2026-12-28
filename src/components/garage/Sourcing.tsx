@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode, type FormEvent } from "react";
+import { useMemo, useEffect, useRef, useState, type ReactNode, type FormEvent } from "react";
 import {
   PackageCheck,
   ShieldCheck,
@@ -14,7 +14,6 @@ import {
   normalizeNumber,
   packetSchema,
   sealExercise,
-  sourceVisit,
   withFirstApplication,
   type Decision,
   units,
@@ -25,7 +24,11 @@ import {
   type Part,
   type Selection,
 } from "../explorer/sourcing";
-import type { ServiceReview } from "../explorer/servicePlan";
+import { EstimatePanel } from "./EstimatePanel";
+import { emptyLabor } from "../explorer/labor";
+import { estimateVisit, emptyPricing, type Visit } from "../explorer/estimate";
+import { estimateExample, exampleDay, exampleWithC5Rate } from "../explorer/estimateExample";
+import type { ServiceInput, ServiceReview } from "../explorer/servicePlan";
 import { Labor } from "./Labor";
 import { Technician } from "./Technician";
 import type { Finding } from "./ServicePlanner";
@@ -632,12 +635,17 @@ function Decisions({
 }
 
 export function Sourcing({
-  technician, finding, tab, link, opened,
+  technician, finding, tab, link, opened, work, restoreWork, estimate, training, startExample,
   labor,
   plan,
   context,
   show,
 }: {
+  work: ServiceInput;
+  restoreWork: (value: ServiceInput)=>void;
+  estimate: boolean;
+  training: boolean;
+  startExample?: ()=>void;
   technician: boolean;
   opened: boolean;
   finding?: Finding;
@@ -648,18 +656,51 @@ export function Sourcing({
   context: Context;
   show: (id: string) => void;
 }) {
-  const [data, store] = useState<Packet>(emptyPacket);
-  const [selection, set] = useState<Selection>(() => ({ date: today() }));
+  const [visit] = useState(nextId);
+  const [generation, resetPricing] = useState(0);
+  const [clock, tick] = useState(today);
+  useEffect(() => {
+    const refresh = () => tick(today());
+    const timer = setInterval(refresh, 15000);
+    window.addEventListener("focus", refresh);
+    return () => { clearInterval(timer); window.removeEventListener("focus",refresh); };
+  }, []);
+  const asOf = training ? exampleDay : clock;
+  const [premium, special] = useState(false);
+  if (premium && !plan.selected.includes(5)) special(false);
+  const fixture = useMemo(() => {
+    if (!training) return;
+    const example = estimateExample(work, visit);
+    return premium && work.holders?.includes(5) ? exampleWithC5Rate(example) : example;
+  }, [training, work, visit, premium]);
+  const [data, store] = useState<Packet>(()=> fixture?.packet ?? emptyPacket());
+  const [choices, set] = useState<Selection>(()=> fixture?.selection ?? { date: today() });
+  const selection = fixture ? {...choices, decisions:{...fixture.selection.decisions,...choices.decisions}} : choices;
+  const [saved, save] = useState(emptyLabor);
+  const [prices, price] = useState(()=>fixture?.pricing ?? emptyPricing());
+  const pricing = fixture ? {...prices, prices:{...fixture.pricing.prices,...prices.prices}} : prices;
+  const input: Visit = {work,context:fixture?.context ?? {...context,visit},selection,packet:data,
+    book:fixture?.book ?? saved,pricing,synthetic:training};
+  const {draft,graph,book,labor:calculated,summary} = estimateVisit(input,asOf);
+  if (!training && (book.times.length!==saved.times.length || book.rates.length!==saved.rates.length ||
+      book.reviews.length!==saved.reviews.length)) save(book);
+  function restore(value: Visit) {
+    restoreWork(value.work);
+    set(value.selection);
+    save(value.book);
+    price(value.pricing);
+    special(training && value.book.rates.some(r=>r.target==="task:injectors.holder@5"));
+  }
   const [example, toggle] = useState(false);
   const [edit, open] = useState<"part" | "offer">();
   const [message, say] = useState("");
-  const [visit] = useState(nextId);
+
   const [request, focus] = useState({id:"", revision:0});
   function review(id:string) {
     focus({id,revision:request.revision+1});
     tab("Parts");
   }
-  const draft = sourceVisit(plan, data, selection, { ...context, visit });
+
   // A removed position cannot resurrect an old review on re-entry. Retain
   // other sites and offers, including selections shared by remaining tasks.
   if (selection.decisions) {
@@ -677,6 +718,7 @@ export function Sourcing({
   const known = rows.filter((r) => r.fit.selected).length;
   function apply(packet: Packet, replace = false) {
     store(packet);
+    if(replace && !packet.parts.length) { price(emptyPricing()); resetPricing(generation+1); }
     open(undefined);
     // An import replaces catalog/price selections. Only still-applicable
     // mechanic evidence can survive. Explicit clear discards everything.
@@ -702,12 +744,15 @@ export function Sourcing({
   }
   return (
     <>
+    <EstimatePanel key={generation} active={opened && estimate} input={input} value={summary} asOf={asOf}
+      restore={restore} save={price} tab={tab} startExample={startExample} />
     <Technician active={technician && opened} draft={draft} plan={plan} show={show} link={link}
       finding={finding} review={review} />
     <div hidden={!labor && !technician}>
-      <Labor visible={labor} summary={technician} plan={plan} context={{ ...context, visit }} draft={draft} show={show}/>
+      {!!plan.tasks.length && <Labor visible={labor} summary={technician} plan={plan} graph={graph} active={book} save={save} calculated={calculated}
+        training={training} override={premium} changeRate={special} draft={draft} show={show}/>}
     </div>
-    <div hidden={labor || technician}>
+    <div hidden={labor || technician || estimate}>
     <section className={s.card + " " + styles.wrap} aria-label="Parts sourcing">
       <div className={styles.top}>
         <h3>
@@ -773,7 +818,7 @@ export function Sourcing({
           ))}
         </details>
       )}
-      <div className={s.bar}>
+      {!training && <div className={s.bar}>
         <button
           aria-pressed={edit === "part"}
           disabled={!rows.length}
@@ -826,12 +871,12 @@ export function Sourcing({
             Clear sourcing
           </button>
         )}
-      </div>
-      <small>
+      </div>}
+      {!training && <small>
         Load a reviewed cruiser.sourcing.1 JSON file to replace fitment, kits
         and offers. Recheck supplier selections. Only matching site reviews
         carry forward.
-      </small>
+      </small>}
       {message && <small role="status">{message}</small>}
       {edit && (
         <Entry

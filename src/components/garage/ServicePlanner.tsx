@@ -9,6 +9,7 @@ import { checks, linkedEquipment, type FuelBook, type Profile } from "../explore
 import { serviceOperations, type ServiceInput, type ServiceChoice } from "../explorer/servicePlan";
 import type { TruckRecord } from "../records/record";
 import { reviewScope, serviceSheet } from "./serviceReview";
+import { exampleWork } from "../explorer/estimateExample";
 import { Sourcing } from "./Sourcing";
 import { useAccount } from "../../lib/client/account";
 import { baseline } from "./fitmentReview";
@@ -103,8 +104,33 @@ type Props = Context & {
   inspection?: (id: string) => void;
 };
 
-export function ServiceReview({ profile, truck, book, cloud, selection, set, finding, opened = true,
-  candidate, sheets, edition, go, openSheet, modified, link, inspection }: Props) {
+export function ServiceReview(props: Props) {
+  const owner = useAccount();
+  const scope = JSON.stringify([props.truck?.id, props.finding?.vehicleId, props.cloud, owner.phase, owner.until]);
+  return <BoundReview key={scope} {...props} />;
+}
+
+function BoundReview(props: Props) {
+  const [exercise, setExercise] = useState<ServiceInput>();
+  const [generation, reset] = useState(0);
+  function clear() {
+    props.set({});
+    setExercise(undefined);
+    reset(generation+1);
+  }
+  // Keep the real visit mounted. No real record, links or evidence enter the example.
+  return <>
+    <div hidden={!!exercise}>
+      <ReviewVisit key={generation} {...props} clear={clear} opened={!exercise && (props.opened ?? true)}
+        startExample={() => setExercise(structuredClone(exampleWork))} />
+    </div>
+    {exercise && <ReviewVisit profile={{}} selection={exercise} set={setExercise}
+      opened={props.opened} link={() => null} clear={clear} exitExample={() => setExercise(undefined)} />}
+  </>;
+}
+
+function ReviewVisit({ clear, startExample, exitExample, profile, truck, book, cloud, selection, set, finding, opened = true,
+  candidate, sheets, edition, go, openSheet, modified, link, inspection }: Props & { clear:()=>void; startExample?:()=>void; exitExample?:()=>void }) {
   const input: ServiceInput = {
     ...selection,
     head: modified ? "modified" : (selection.head ??
@@ -118,7 +144,7 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set, fin
   const reviewed = useMemo(() => sheets ?? (pack && reconcile(pack)), [sheets,pack]);
   const {plan, positions, groups, mismatch, filterLines, sourcing, purchases} = reviewScope(input, profile, truck ?? undefined, base ? base.holder : candidate, reviewed, finding?.mismatch);
   const {selected, tasks, slots, holds} = plan;
-  const [view, tab] = useState(finding && tasks.length ? "Technician" : "Scope");
+  const [view, tab] = useState(exitExample ? "Estimate" : finding && tasks.length ? "Technician" : "Scope");
   const [step, pick] = useState("");
   const task = tasks.find((t) => t.id === step) ?? tasks[0];
   const overlap = slots.filter((r) => r.owners.length > 1);
@@ -136,6 +162,11 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set, fin
   function show(id: string) { pick(id); tab("Steps"); }
   return <div className={s.stack}>
     <section className={s.card}>
+      {exitExample && <div className={s.warn}>
+        <strong>Synthetic example · fictional inputs · January 14, 2026</strong>
+        <p>No shop or truck data. End the example to resume the private plan.</p>
+        <button onClick={exitExample}>End estimate example</button>
+      </div>}
       {finding && <details>
         <summary>{finding.title} · {finding.source}</summary>
         <p>{finding.note}</p>
@@ -152,7 +183,7 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set, fin
       {!!overlap.length && <p className={s.warn}>{overlap.length} shared nozzle ends · confirm one continuous opening. Pump ends remain separate.</p>}
       {view !== "Technician" && <small>Comparison only. No changes to installed equipment. Service and ordering locked.</small>}
       <div className={s.bar} role="group" aria-label="Service review sections">
-        {["Scope","Technician","Parts","Labor","Steps","Evidence"].map((v) =>
+        {["Scope","Technician","Parts","Labor","Estimate","Steps","Evidence"].map((v) =>
           <button key={v} aria-pressed={view===v} onClick={() => tab(v)}>{v}</button>)}
       </div>
     </section>
@@ -220,16 +251,17 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set, fin
       </label>}
       <div className={s.bar}>
         <button className={s.primary} disabled={!tasks.length} onClick={() => tab("Parts")}>Review parts and tools</button>
-        <button onClick={() => { set({}); pick(""); }}>Clear plan</button>
+        <button onClick={clear}>Clear plan</button>
       </div>
     </section>}
-    {!!tasks.length && <div hidden={view!=="Parts"&&view!=="Labor"&&view!=="Technician"}>
+    <div hidden={view!=="Estimate" && (!tasks.length || (view!=="Parts"&&view!=="Labor"&&view!=="Technician"))}>
       <Sourcing labor={view==="Labor"} technician={view==="Technician"} opened={opened}
-        key={JSON.stringify([truck?.id,cloud,owner.phase,owner.until])} plan={plan}
+        work={input} restoreWork={set} estimate={view==="Estimate"} plan={plan}
+        training={!!exitExample} startExample={startExample}
         context={finding && !truck ? {...sourcing,vehicle:finding.vehicleId} : sourcing} show={show}
         tab={tab} link={link} finding={finding} />
 
-    </div>}
+    </div>
     {view==="Labor" && !tasks.length && <p>Select work in Scope to review labor.</p>}
     {view==="Parts" && <>
       {!!purchases.length && <section className={s.card}>
