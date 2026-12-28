@@ -19,6 +19,7 @@ import {
   useState,
   useRef,
   useEffect,
+  useLayoutEffect,
   useMemo,
   type ReactNode,
 } from "react";
@@ -599,7 +600,7 @@ export function VehicleMap({
   const [planning, planMode] = useState(false);
   const [mount, highlightMount] = useState<MountPreview>();
   const comparing=useRef(false);
-  useEffect(()=>{comparing.current=!!mount && !mount.planned},[mount]);
+  useLayoutEffect(()=>{comparing.current=!!mount && !mount.planned},[mount]);
   const [collapsed, collapse] = useState(false);
   const [planHost, mountPlan] = useState<HTMLDivElement | null>(null);
   const [hood, openHood] = useState(false);
@@ -1127,7 +1128,7 @@ export function VehicleMap({
     exposed,
     together,
   ]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     engine.current?.proposal(mount);
   }, [mount, state]);
   useEffect(() => {

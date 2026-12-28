@@ -463,6 +463,7 @@ test("physical kit picks follow the hinge, route and privacy boundary", async ({
   await click("Front mount");
   await expect(canvas).toHaveAttribute("data-kit", "IK-801HZ-S2F");
   await expect(panel).toContainText("automatic cooler");
+  await pick("Front core");
   await click("Components");
   await expect(button("Thermo fan")).toHaveCount(0);
   await expect(button("Front core")).toBeVisible();

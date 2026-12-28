@@ -1,3 +1,4 @@
+import {frontSku} from "./intercooler";
 import {kitModel,type MountPreview} from "./kitModel";
 import { engineStage, installedPump, cues } from "./engineStage";
 import { firing, turboAt } from "./engineCycle";
@@ -1264,8 +1265,15 @@ export function scene(
       if (hit && hit.parent !== pump.root) return inspection.tool;
       return hit;
     }
+    // The front reference is deliberately painted over the grille. Match its
+    // visible overlay, without enabling hidden picks on the rest of the truck.
+    const proposals=model?.targets()??[];
+    if(model?.sku===frontSku){
+      const envelope=ray.intersectObjects(proposals,false)[0];
+      if(envelope)return envelope.object;
+    }
     return ray.intersectObjects(
-      [...shown.filter((m) => m.visible),...(model?.targets()??[])],
+      [...shown.filter((m) => m.visible),...proposals],
       false,
     )[0]?.object;
   }

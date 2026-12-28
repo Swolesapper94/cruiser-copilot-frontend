@@ -685,15 +685,21 @@ export function Sourcing({
     return premium && scope.holders?.includes(5) ? exampleWithC5Rate(example) : example;
   }
   const fixture = exercise(work);
-  const [privateData, store] = useState<Packet>(emptyPacket);
-  const data = fixture?.packet ?? privateData;
+  // Part-choice undo is intentionally bound to packet identity. Only the
+  // isolated exercise regenerates a packet on render. Keep its identity until
+  // the actual packet changes (e.g. entering or leaving the priced kit).
+  // Real imports always replace identity, even for identical file contents.
+  const [stored, store] = useState<Packet>(()=>fixture?.packet ?? emptyPacket());
+  const data = fixture && JSON.stringify(fixture.packet) !== JSON.stringify(stored)
+    ? fixture.packet : stored;
+  if (data !== stored) store(data);
   const [choices, set] = useState<Selection>(()=> fixture?.selection ?? { date: today() });
   const [saved, save] = useState(emptyLabor);
   const [prices, price] = useState(()=>fixture?.pricing ?? emptyPricing());
   // Use the same dated inputs for the live visit and a proposed edit. Resolve
   // newly applicable positions against their own inspection and fitment context.
   function assemble(scope:ServiceInput, source: Context, demo?:Visit):Visit {
-    return {work:scope, context:demo?.context ?? {...source,visit},packet:demo?.packet ?? privateData,
+    return {work:scope, context:demo?.context ?? {...source,visit},packet:scope === work ? data : demo?.packet ?? data,
       selection:demo ? {...choices,
         kits:{...demo.selection.kits,...choices.kits},
         offers:{...demo.selection.offers,...choices.offers}, decisions:{...demo.selection.decisions,...choices.decisions}} : choices,
@@ -897,7 +903,7 @@ export function Sourcing({
         show={show}
       />
       {example && <Example />}
-      {draft.reasons.length > 0 && (
+      {partsActive && draft.reasons.length > 0 && (
         <details className={styles.block}>
           <summary>What needs checking · {draft.reasons.length}</summary>
           {draft.reasons.map((reason) => (

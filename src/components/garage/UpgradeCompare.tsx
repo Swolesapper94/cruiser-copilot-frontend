@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, FlaskConical } from "lucide-react";
 import type { Estimate, Visit } from "../explorer/estimate";
 import type { MountPreview } from "../explorer/kitModel";
@@ -208,7 +208,8 @@ export function UpgradeCompare({
     warn(undefined);
     show("Cost");
   }
-  useEffect(() => {
+  // Retire the previous route's geometry before the next frame or input.
+  useLayoutEffect(() => {
     highlight(
       stale
         ? undefined
