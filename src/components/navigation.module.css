@@ -180,27 +180,33 @@
 }
 
 .modes:empty {display:none}
-.bar:has(.modes:not(:empty)) {
+/* The map is server rendered. Reserve the height of its mode switch before
+   the portal mounts, so loading cannot move a target during a tap. */
+body:has([data-map]) .modes:empty {display:block;min-height:51px}
+@media(max-width:640px){
+  body:has([data-map]) .modes:empty {min-height:45px}
+}
+body:has([data-map]) .bar {
   background:#102f2c;
   margin:0 -24px;
   padding:0 clamp(16px,2.1vw,36px);
   min-height:72px;
 }
-.bar:has(.modes:not(:empty)) .brand svg {color:#a6f5da}
-.bar:has(.modes:not(:empty)) .nav>a:first-child {display:none}
-.bar:has(.modes:not(:empty)) .nav {gap:0}
-.bar:has(.modes:not(:empty)) .nav :is(a,button){padding-inline:9px}
+body:has([data-map]) .bar .brand svg {color:#a6f5da}
+body:has([data-map]) .bar .nav>a:first-child {display:none}
+body:has([data-map]) .bar .nav {gap:0}
+body:has([data-map]) .bar .nav :is(a,button){padding-inline:9px}
 @media(max-width:1150px){
-  .bar:has(.modes:not(:empty)) .nav>a,.bar:has(.modes:not(:empty)) .nav>div>button {font-size:0;gap:0;min-height:42px}
-  .bar:has(.modes:not(:empty)) .brand {font-size:0;gap:0}
+  body:has([data-map]) .bar .nav>a,body:has([data-map]) .bar .nav>div>button {font-size:0;gap:0;min-height:42px}
+  body:has([data-map]) .bar .brand {font-size:0;gap:0}
 }
 @media(max-width:920px){
-  .bar:has(.modes:not(:empty)) { padding:8px 14px;gap:5px;min-height:62px }
-  .bar:has(.modes:not(:empty)) .nav {width:auto;order:initial}
+  body:has([data-map]) .bar { padding:8px 14px;gap:5px;min-height:62px }
+  body:has([data-map]) .bar .nav {width:auto;order:initial}
 }
 @media(max-width:639px) {
-  .bar:has(.modes:not(:empty)) {margin:0 -10px;padding:7px 10px 2px}
-  .bar:has(.modes:not(:empty)) .nav {width:100%;order:3}
-  .bar:has(.modes:not(:empty)) .nav>a,.bar:has(.modes:not(:empty)) .nav>div>button{font-size:11px;gap:5px;min-height:32px;padding:5px}
-  .bar:has(.modes:not(:empty)) .account {max-width:24%;font-size:11px}
+  body:has([data-map]) .bar {margin:0 -10px;padding:7px 10px 2px}
+  body:has([data-map]) .bar .nav {width:100%;order:3}
+  body:has([data-map]) .bar .nav>a,body:has([data-map]) .bar .nav>div>button{font-size:11px;gap:5px;min-height:32px;padding:5px}
+  body:has([data-map]) .bar .account {max-width:24%;font-size:11px}
 }

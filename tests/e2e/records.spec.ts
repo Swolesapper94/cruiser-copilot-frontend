@@ -156,10 +156,14 @@ test("appearance and diagnosis inputs wait for the interactive truck", async ({
     await route.continue();
   });
   const touring = page.getByRole("button", { name: "Touring", exact: true });
+  const mapTop = () => page.getByRole("region", { name: "Live vehicle map" })
+    .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  let initialTop: number;
   try {
     await page.goto("/", { waitUntil: "commit" });
     await expect(touring).toBeVisible();
     await expect(touring).toBeDisabled();
+    initialTop = await mapTop();
     await expect(page.getByLabel("Observed symptom")).toBeDisabled();
     await expect(
       page.getByRole("button", { name: "Classic", exact: true }),
@@ -169,6 +173,8 @@ test("appearance and diagnosis inputs wait for the interactive truck", async ({
   }
   const symptom = page.getByLabel("Observed symptom");
   await symptom.selectOption("Will not start");
+  // No layout shift between pointer-down and pointer-up on an inspector link.
+  expect(Math.abs((await mapTop()) - initialTop)).toBeLessThan(1);
   await touring.click();
   await expect(symptom).toHaveValue("Will not start");
   await expect(touring).toHaveAttribute("aria-pressed", "true");
