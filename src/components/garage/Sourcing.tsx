@@ -1033,9 +1033,20 @@ export function Sourcing({
                 <select
                   value={selection.offers?.[id] ?? ""}
                   onChange={(e) => {
-                    const positions=l.origins.filter(key=>l.bundle||!draft.sites.find(r=>r.id===key)?.coveredBy);
-                    if(l.selected && positions.length>1 && !window.confirm("Change the shared offer for "+positions.join(", ")+"?"))return;
-                    set({...selection,offers: { ...selection.offers, [id]: e.target.value }});
+                    const next = e.currentTarget.value;
+                    if (next === (selection.offers?.[id] ?? "")) return;
+                    // Kit origins are the resolver's actual allocations. A loose
+                    // line lists every demand site, including the covered ones.
+                    const sites = new Set(l.origins);
+                    if (!l.bundle) {
+                      for (const site of draft.sites)
+                        if (site.coveredBy) sites.delete(site.id);
+                    }
+                    if (
+                      sites.size > 1 &&
+                      !window.confirm("Change the shared offer for " + [...sites].join(", ") + "?")
+                    ) return;
+                    set({ ...selection, offers: { ...selection.offers, [id]: next } });
                   }}
                 >
                   <option value="">Choose an offer</option>

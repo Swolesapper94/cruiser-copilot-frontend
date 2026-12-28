@@ -146,3 +146,9 @@ Use the January comparison, including on desktop or mobile without a private pro
 ## Plan from the truck
 
 The [truck workspace walkthrough](TRUCK_WORKSPACE.md) covers the shared Explore and Work views, the C5 example, the keyboard path and private estimate controls.
+
+### Shared supplier selections
+
+In **Parts → Net quantities and supplier comparison**, selecting, replacing or clearing an offer asks once when it changes more than one purchasing position. The confirmation names the affected physical sites. A kit uses its allocated positions. The loose line excludes those positions. Canceling keeps the visit unchanged. The individual product comparison still previews and requires its own site-specific confirmation.
+
+The regression in `sourcing.spec.ts` uses two fictional, dated holder offers with C2 and C5 uncovered. Previously the first selection took effect with no prompt because the selector checked for an existing resolved offer. The test also exercises a split between a kit and a loose holder, both holders in a kit, and the twelve separate return seals.

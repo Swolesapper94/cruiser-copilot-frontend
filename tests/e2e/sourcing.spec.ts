@@ -216,6 +216,12 @@ test("a sourced kit covers only matching positions and removing C5 restores the 
       },
     ],
   };
+  packet.offers.push({
+    ...packet.offers[0],
+    id: "loose",
+    part: "holder",
+    sku: "LOOSE",
+  });
   await panel.getByLabel("Pricing date").fill("2026-01-10");
   await panel.getByLabel("Sourcing packet").setInputFiles({
     name: "fixture.json",
@@ -228,7 +234,9 @@ test("a sourced kit covers only matching positions and removing C5 restores the 
   const listing = panel.getByRole("combobox", {
     name: "Selected offer for DEMO-kit",
   });
-  await listing.selectOption("kit-offer");
+  const c2 = "injectors.holder@C2";
+  const c5 = "injectors.holder@C5";
+  await sharedOffer(page, listing, "kit-offer", [c2], true);
   await expect(
     panel.getByText("1 required · 1 included · 0 loose needed"),
   ).toBeVisible();
@@ -242,6 +250,18 @@ test("a sourced kit covers only matching positions and removing C5 restores the 
     panel.getByText("2 required · 1 included · 1 loose needed"),
   ).toBeVisible();
   await expect(panel.getByText(/Known subtotal.*USD.*42.00/)).toBeVisible();
+  const loose = panel.getByRole("combobox", {
+    name: "Selected offer for DEMO-holder",
+  });
+  await sharedOffer(page, loose, "loose", [c5], true);
+  await sharedOffer(page, loose, "", [c5], true);
+  await sharedOffer(page, listing, "", [c2], true);
+  const count = panel.getByRole("spinbutton", { name: /DEMO-kit.*kit count/ });
+  await count.fill("2");
+  await expect(loose).toHaveCount(0);
+  await sharedOffer(page, listing, "kit-offer", [c2, c5], false);
+  await sharedOffer(page, listing, "kit-offer", [c2, c5], true);
+  await count.fill("1");
   await btn("Scope").click();
   await btn("C5").click();
   await btn("Parts").click();
@@ -260,6 +280,7 @@ test("a sourced kit covers only matching positions and removing C5 restores the 
 async function loadSites(
   panel: import("@playwright/test").Locator,
   sites: [string, string[], string][],
+  alternative = false,
 ) {
   const input = (name: string) => panel.getByLabel(name, { exact: true });
   const source = "Synthetic exercise",
@@ -312,6 +333,13 @@ async function loadSites(
       fees: 0,
     })),
   };
+  if (alternative)
+    packet.offers.push({
+      ...packet.offers[0],
+      id: "second",
+      sku: "second",
+      unitMinor: 170,
+    });
   await input("Pricing date").fill(observed);
   await input("Sourcing packet").setInputFiles({
     name: "test.json",
@@ -320,6 +348,67 @@ async function loadSites(
   });
   return { source, observed, validThrough };
 }
+
+async function sharedOffer(
+  page: Page,
+  listing: import("@playwright/test").Locator,
+  value: string,
+  sites: string[],
+  accept: boolean,
+) {
+  const before = await listing.inputValue();
+  const messages: string[] = [];
+  const handler = async (dialog: import("@playwright/test").Dialog) => {
+    messages.push(dialog.message());
+    if (
+      accept &&
+      dialog.type() === "confirm" &&
+      dialog.message() ===
+        "Change the shared offer for " + sites.join(", ") + "?"
+    )
+      await dialog.accept();
+    else await dialog.dismiss();
+  };
+  page.on("dialog", handler);
+  try {
+    await listing.selectOption(value);
+  } finally {
+    page.off("dialog", handler);
+  }
+  expect(messages).toEqual(
+    sites.length > 1 && value !== before
+      ? ["Change the shared offer for " + sites.join(", ") + "?"]
+      : [],
+  );
+  await expect(listing).toHaveValue(accept ? value : before);
+}
+
+test("first shared offer, revision and clearing name both physical sites before any change", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-01-14T12:00:00Z"));
+  const { desk, panel, btn, check } = await review(page);
+  for (const n of ["C2", "C5", "Fuel filter"]) await btn(n).click();
+  await desk.getByLabel("Intake pipe comparison").selectOption("original");
+  await desk.getByLabel("Filter head comparison").selectOption("standard");
+  await desk.getByLabel("Transfer warning switch").selectOption("yes");
+  await btn("Parts").click();
+  await loadSites(panel, [["injectors.holder", ["C2", "C5"], "holder"]], true);
+  const listing = panel.getByRole("combobox", {
+    name: "Selected offer for TEST-injectors.holder",
+    exact: true,
+  });
+  const sites = ["injectors.holder@C2", "injectors.holder@C5"];
+  await expect(listing).toHaveValue("");
+  for (const value of ["injectors.holder", "second", ""]) {
+    const snapshot = await panel.innerText();
+    await sharedOffer(page, listing, value, sites, false);
+    expect(await panel.innerText()).toBe(snapshot);
+    await sharedOffer(page, listing, value, sites, true);
+    await sharedOffer(page, listing, value, sites, true);
+  }
+  await check();
+});
 
 test("price, revise and reopen a combined visit without authorizing work or writing records", async ({
   page,
@@ -355,8 +444,14 @@ test("price, revise and reopen a combined visit without authorizing work or writ
     ["filter.ring", ["warning switch"], "standard"],
   ];
   const { source, observed, validThrough } = await loadSites(panel, sites);
-  for (const [id] of sites)
-    await select("Selected offer for TEST-" + id).selectOption(id);
+  for (const [id, places] of sites)
+    await sharedOffer(
+      page,
+      select("Selected offer for TEST-" + id),
+      id,
+      places.map((place) => id + "@" + place),
+      true,
+    );
   await see("20 / 20");
   await see("Known subtotal · SyntheticSupply · USD $20.00");
   await see("Shipment total · $26.00");
@@ -556,16 +651,19 @@ test("clearing a plan or changing vehicles cannot transfer inspection evidence",
     await expect(lab.getByLabel("Source and locator")).toHaveValue("");
     await lab.getByLabel("Source and locator").fill("SyntheticSupply override");
     await btn("Estimate").click();
-    const estimate=desk.getByRole("region",{name:"Visit estimate"});
+    const estimate = desk.getByRole("region", { name: "Visit estimate" });
     await expect(btn("Restore A")).toHaveCount(0);
     await expect(desk.locator("iframe")).toHaveCount(0);
     await estimate.getByText("Pricing and charges · private policy").click();
-    const basis=estimate.getByLabel("Policy and tax basis");
+    const basis = estimate.getByLabel("Policy and tax basis");
     await expect(basis).toHaveValue("");
     await basis.fill("SyntheticSupply policy");
-    const holder = estimate.locator("details").filter({hasText:"TEST-injectors.holder"}).last();
+    const holder = estimate
+      .locator("details")
+      .filter({ hasText: "TEST-injectors.holder" })
+      .last();
     await holder.locator("summary").click();
-    const treatment=holder.getByLabel("Customer treatment");
+    const treatment = holder.getByLabel("Customer treatment");
     await expect(treatment).toHaveValue("");
     await treatment.selectOption("sell");
     await holder.getByLabel("Price per selling unit").fill("987.65");
