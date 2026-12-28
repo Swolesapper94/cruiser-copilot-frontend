@@ -72,6 +72,7 @@ test("combined job is reversible and the fictional calculator cannot enter the t
 test("document a filter application and compare dated private manual offers without saving or inferring stock", async ({
   page,
 }) => {
+  await page.clock.setFixedTime(new Date("2026-01-14T12:00:00Z"));
   const { desk, panel, btn, check } = await review(page);
   await btn("Fuel filter").click();
   await desk.getByLabel("Filter head comparison").selectOption("standard");
@@ -127,6 +128,17 @@ test("document a filter application and compare dated private manual offers with
   await expect(
     panel.getByText("Stale offer", { exact: true }).last(),
   ).toBeVisible();
+  // A historical pricing date must not revive an expired offer on issue.
+  await label("Pricing date").fill("2026-01-14");
+  await expect(panel.getByText("$15.00", { exact: true })).toBeVisible();
+  await page.clock.setFixedTime(new Date("2026-02-01T12:00:00Z"));
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(label("Pricing date")).toHaveValue("2026-01-14");
+  await expect(panel.getByText("On hold", { exact: true })).toBeVisible();
+  await expect(panel.getByText("$15.00", { exact: true })).toHaveCount(0);
+  await expect(
+    panel.getByText("Stale offer", { exact: true }).last(),
+  ).toBeVisible();
   await label("Sourcing packet").setInputFiles({
     name: "test.json",
     mimeType: "application/json",
@@ -141,6 +153,7 @@ test("document a filter application and compare dated private manual offers with
 test("a sourced kit covers only matching positions and removing C5 restores the original offer and allocations", async ({
   page,
 }) => {
+  await page.clock.setFixedTime(new Date("2026-01-14T12:00:00Z"));
   const { desk, panel, btn, check } = await review(page);
   for (const n of ["C2", "Fuel filter"]) await btn(n).click();
   await btn("Parts").click();
@@ -313,6 +326,7 @@ test("price, revise and reopen a combined visit without authorizing work or writ
 }) => {
   test.setTimeout(240000);
   page.setDefaultTimeout(25000);
+  await page.clock.setFixedTime(new Date("2026-01-14T12:00:00Z"));
   const { desk, panel, btn, check } = await review(page);
   for (const n of ["C2", "C5", "Fuel filter"]) await btn(n).click();
   await desk.getByLabel("Intake pipe comparison").selectOption("original");
