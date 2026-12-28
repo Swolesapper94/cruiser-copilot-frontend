@@ -217,7 +217,14 @@ test("timing comparison is inspection only and never preselects pump replacement
   page,
 }) => {
   const pane = await startCheck(page, "HDJ81V", "Injection timing");
+  // The guide heading precedes the first WebGL frame. Observe both the
+  // projected timing pin and its saved state before checking the guidance.
+  const timing = 'g[data-anchor="timing"][data-selected="true"]';
+  await pane.locator(timing + " line[x2]").waitFor({ state: "attached" });
   await saveInspection(pane, "Unsure");
+  await pane
+    .locator(timing + '[data-tone="uncertain"]')
+    .waitFor({ state: "attached" });
   await expect(pane.getByText(/Result unknown/)).toBeVisible();
   await expect(button(pane, "Review pump inspection")).toHaveCount(0);
   await saveInspection(pane, "Issue found");
