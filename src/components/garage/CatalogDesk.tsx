@@ -75,6 +75,7 @@ function Shelf(props: Props) {
   const [opened, load] = useState<Edition | null>(),
     [error, fail] = useState(false);
   const [away, leave] = useState(false);
+  const [visible, display] = useState(false);
   const truck = props.garage.record!;
   const owner = useAccount();
   const pack = opened === undefined && props.garage.cloud && owner.preview &&
@@ -86,6 +87,7 @@ function Shelf(props: Props) {
         className={s.launch}
         onClick={() => {
           leave(false);
+          display(true);
           ref.current?.showModal();
         }}
       >
@@ -96,7 +98,8 @@ function Shelf(props: Props) {
             ? "Factory atlas · " + pack.vehicle.production_month
             : "Private factory atlas"}
       </button>
-      <dialog className={s.desk} ref={ref} aria-label="Factory evidence">
+      <dialog className={s.desk} ref={ref} aria-label="Factory evidence" data-service-desk=""
+        onClose={e => { if (e.target === e.currentTarget) display(false); }}>
         <div className={s.head}>
           <div>
             <small>Private · {truck.name}</small>
@@ -156,6 +159,7 @@ function Shelf(props: Props) {
           </div>
         ) : (
           <Review
+            visible={visible}
             pack={pack}
             {...props}
             close={() => {
@@ -174,6 +178,7 @@ function Shelf(props: Props) {
 }
 
 function Review({
+  visible,
   pack,
   garage,
   book,
@@ -181,7 +186,7 @@ function Review({
   follow,
   close,
   unload,
-}: Props & { pack: Edition; close: () => void; unload: () => void }) {
+}: Props & { visible: boolean; pack: Edition; close: () => void; unload: () => void }) {
   const truck = garage.record!;
   const [currentLinks, setCurrentLinks] =
     useState<ReturnType<typeof ownerLinks>>();
@@ -1094,7 +1099,7 @@ function Review({
           </div>
         )}
         {panel === "Service plan" && plan && (
-          <ServiceReview edition={pack} profile={comparisonProfile} truck={truck} cloud={garage.cloud} book={book}
+          <ServiceReview opened={visible} edition={pack} profile={comparisonProfile} truck={truck} cloud={garage.cloud} book={book}
             selection={plan} set={setPlan} sheets={sheets} go={go} openSheet={jump} link={link} inspection={inspect}
             modified={modified} candidate={build.holder} />
         )}

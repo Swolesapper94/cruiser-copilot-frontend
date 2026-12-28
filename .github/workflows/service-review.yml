@@ -6,8 +6,20 @@ on:
     paths:
       - .github/workflows/service-review.yml
       - scripts/check-private.ts
+      - scripts/check-technician.ts
       - scripts/evidence.ts
       - tests/e2e/service-plan.spec.ts
+      - tests/e2e/technician.spec.ts
+      - tests/e2e/voice-fixture.ts
+      - src/components/diagnosis/CasePlanner.tsx
+      - src/components/diagnosis/DiagnosticWorkspace.tsx
+      - src/components/diagnosis/VisualDiagnosis.tsx
+      - src/components/diagnosis/visual.module.css
+      - src/components/garage/CatalogDesk.tsx
+      - src/components/garage/Technician.tsx
+      - src/components/garage/technician.module.css
+      - src/components/repair/GarageControls.tsx
+      - src/types/index.ts
       - tests/e2e/sourcing.spec.ts
       - tests/e2e/records.spec.ts
       - src/components/explorer/labor.ts
@@ -53,7 +65,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: dc4a6b129a2f076b22f4e38a2c9480b1494de3ba
+          ref: 03daf9bfbacf8cca7fc4b66b65d6b44f4867c208
           path: companion
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -93,7 +105,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: dc4a6b129a2f076b22f4e38a2c9480b1494de3ba
+          ref: 03daf9bfbacf8cca7fc4b66b65d6b44f4867c208
           path: paired-api
           persist-credentials: false
       - name: Start the scripted API on this runner
@@ -111,6 +123,9 @@ jobs:
           curl -fsS http://127.0.0.1:4000/api/assemblies/1hd-t/injection-pump > /dev/null
       - run: npm ci
       - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify the work stages against the service graph
+        if: matrix.suite == 'service' && matrix.project == 'chromium'
+        run: npm run check:technician
       - name: Check the hosted privacy guard without any owner files
         if: matrix.suite == 'service' && matrix.project == 'chromium'
         run: |
@@ -121,7 +136,7 @@ jobs:
         run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 --repeat-each=3 sourcing.spec.ts -g "clearing a plan"
       - name: Service and circuit checks
         if: matrix.suite == 'service'
-        run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts sourcing.spec.ts electrical.spec.ts visual-diagnosis.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} service-plan.spec.ts sourcing.spec.ts electrical.spec.ts visual-diagnosis.spec.ts technician.spec.ts
       - name: January records and assemblies
         if: matrix.suite == 'assemblies'
         run: npm run test:e2e -- --project=${{ matrix.project }} records.spec.ts injector.spec.ts driveline.spec.ts operation.spec.ts body.spec.ts

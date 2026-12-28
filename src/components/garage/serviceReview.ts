@@ -42,8 +42,10 @@ export function reviewScope(
   truck?: TruckRecord,
   candidate?: string,
   sheets?: Sheet[],
+  caseMismatch = false,
 ) {
   const mismatch = !!(
+    caseMismatch ||
     (truck && truck.family !== "HDJ81") ||
     (truck?.model && plateCode(truck.model) !== "HDJ81V-RNPEX") ||
     (truck?.market &&

@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ReactNode, type FormEvent } from "react";
 import {
   PackageCheck,
   ShieldCheck,
@@ -27,6 +27,8 @@ import {
 } from "../explorer/sourcing";
 import type { ServiceReview } from "../explorer/servicePlan";
 import { Labor } from "./Labor";
+import { Technician } from "./Technician";
+import type { Finding } from "./ServicePlanner";
 import s from "./catalog.module.css";
 import styles from "./sourcing.module.css";
 
@@ -345,12 +347,15 @@ function Example() {
   );
 }
 function Decisions({
+  back, focusSite,
   plan,
   draft,
   selection,
   set,
   show,
 }: {
+  back: () => void;
+  focusSite?: string;
   plan: ServiceReview;
   draft: Draft;
   selection: Selection;
@@ -358,7 +363,15 @@ function Decisions({
   show: (id: string) => void;
 }) {
   const sites = draft.sites.filter((r) => r.review);
-  const [focus, pick] = useState("");
+  const [focus, pick] = useState(focusSite ?? "");
+  const editor = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (focusSite && editor.current) {
+      editor.current.open = true;
+      editor.current.querySelector("select")?.focus({preventScroll:true});
+      editor.current.scrollIntoView({block:"start"});
+    }
+  }, [focusSite]);
   const [others, choose] = useState<string[]>([]);
   const waiting = sites.filter((r) => r.note);
   const row = sites.find((r) => r.id === focus) ?? waiting[0] ?? sites[0];
@@ -434,7 +447,7 @@ function Decisions({
           ? "Excluded"
           : "Replace";
   return (
-    <details className={styles.decisions}>
+    <details ref={editor} className={styles.decisions}>
       <summary>
         Mechanic decisions · {waiting.length} of {sites.length} open
       </summary>
@@ -541,6 +554,7 @@ function Decisions({
           {evidenceField("date", "Review date")}
         </div>
         {evidenceField("rationale", "Decision rationale")}
+        {focusSite && <button onClick={back}>Back to stage</button>}
         <p
           role="status"
           className={
@@ -618,11 +632,17 @@ function Decisions({
 }
 
 export function Sourcing({
+  technician, finding, tab, link, opened,
   labor,
   plan,
   context,
   show,
 }: {
+  technician: boolean;
+  opened: boolean;
+  finding?: Finding;
+  tab: (name:string)=>void;
+  link: (id:string)=>ReactNode;
   labor: boolean;
   plan: ServiceReview;
   context: Context;
@@ -634,6 +654,11 @@ export function Sourcing({
   const [edit, open] = useState<"part" | "offer">();
   const [message, say] = useState("");
   const [visit] = useState(nextId);
+  const [request, focus] = useState({id:"", revision:0});
+  function review(id:string) {
+    focus({id,revision:request.revision+1});
+    tab("Parts");
+  }
   const draft = sourceVisit(plan, data, selection, { ...context, visit });
   // A removed position cannot resurrect an old review on re-entry. Retain
   // other sites and offers, including selections shared by remaining tasks.
@@ -677,10 +702,12 @@ export function Sourcing({
   }
   return (
     <>
-    <div hidden={!labor}>
-      <Labor visible={labor} plan={plan} context={{ ...context, visit }} draft={draft} show={show}/>
+    <Technician active={technician && opened} draft={draft} plan={plan} show={show} link={link}
+      finding={finding} review={review} />
+    <div hidden={!labor && !technician}>
+      <Labor visible={labor} summary={technician} plan={plan} context={{ ...context, visit }} draft={draft} show={show}/>
     </div>
-    <div hidden={labor}>
+    <div hidden={labor || technician}>
     <section className={s.card + " " + styles.wrap} aria-label="Parts sourcing">
       <div className={styles.top}>
         <h3>
@@ -730,7 +757,7 @@ export function Sourcing({
           {example ? "Hide example" : "Try seal example"}
         </button>
       </div>
-      <Decisions
+      <Decisions key={request.revision} focusSite={request.id} back={() => tab("Technician")}
         plan={plan}
         draft={draft}
         selection={selection}

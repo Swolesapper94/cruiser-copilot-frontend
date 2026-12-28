@@ -487,12 +487,14 @@ function Entry({
 
 export function Labor({
   visible,
+  summary,
   plan,
   context,
   draft,
   show,
 }: {
   visible: boolean;
+  summary?: boolean;
   plan: ServiceReview;
   context: Context;
   draft: Draft;
@@ -562,6 +564,7 @@ export function Labor({
         {draft.date} · Pricing date from Parts. No customer parts price, wages
         or completion time. Ordering, calibration and service locked.
       </small>
+      <div hidden={summary}>
       <div className={s.bar}>
         <button aria-pressed={exercise} onClick={() => toggle(!exercise)}>
           {exercise ? "Return to private labor" : "Try labor example"}
@@ -590,6 +593,7 @@ export function Labor({
           save={save}
         />
       )}
+      </div>
       {/* Keep editing state across tabs. Render procedure text only in the active review. */}
       {visible && (
         <>

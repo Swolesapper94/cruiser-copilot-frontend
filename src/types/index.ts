@@ -275,7 +275,7 @@ export const actionKinds = [
 ] as const;
 export type InspectionState = "clear" | "concern" | "uncertain" | "reopened";
 export interface WorkshopAction {
-  inspection?: { flow: string; check: string; state: InspectionState };
+  inspection?: { flow: string; check: string; state: InspectionState; cylinders?: number[] };
   target?: string;
   id: string;
   kind: (typeof actionKinds)[number];
@@ -315,6 +315,7 @@ export type VisualRoute = {
   path: string[];
   current: string;
   phase: "check" | "hold" | "review";
+  comparison?: { family: "holder" | "filter" | "pump"; findingId?: string };
   message: string;
   sites: Record<
     string,

@@ -15,7 +15,7 @@ import { phrase, recognitionType, type Recognition } from "./voice";
 import g from "./garage.module.css";
 
 type Command = (text: string) => boolean;
-type Layer = "guide" | "model" | "graph";
+type Layer = "guide" | "model" | "graph" | "stage";
 const key = "cruiser:gloves";
 function stopRecognition(r: Recognition | null) {
   try {
@@ -144,11 +144,17 @@ function useControls() {
           stop();
           return;
         }
-        if (document.querySelector("dialog[open]:not([data-ontology])")) return;
-        const { graph, model, guide } = handlers.current;
+        const { graph, model, guide, stage } = handlers.current;
+        // Only the stage navigator may receive commands inside a service
+        // dialog. All nested dialogs and any underlying model stay inert.
+        if (stage) {
+          if (!document.querySelector("dialog[open][data-service-desk]") ||
+              document.querySelector("dialog[open]:not([data-service-desk])")) return;
+        } else if (document.querySelector("dialog[open]:not([data-ontology])")) return;
         let ok = true;
         if (cmd === "gloves on" || cmd === "gloves off")
           toggle(cmd.endsWith("on"));
+        else if (stage) ok = stage(cmd);
         else if (graph) ok = graph(cmd);
         else ok = !!(model?.(cmd) || guide?.(cmd));
         if (mic.current !== r) return;
@@ -230,10 +236,12 @@ export function GarageBar({
   compact = false,
   readStep,
   explorer = false,
+  stages = false,
 }: {
   compact?: boolean;
   readStep?: string;
   explorer?: boolean;
+  stages?: boolean;
 }) {
   const api = useGarage();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -280,7 +288,7 @@ export function GarageBar({
           onClick={() => api.read(readStep)}
         >
           <Volume2 />
-          {reading ? "Stop" : "Read"}
+          {!stages && (reading ? "Stop" : "Read")}
         </button>
       )}
       {message && (
@@ -303,7 +311,10 @@ export function GarageBar({
             ? "Your browser may send audio to its speech provider. Cruiser Copilot stores no audio or transcripts."
             : "Speech recognition is unavailable in this browser. Use the buttons or try a supported browser over HTTPS."}
         </p>
-        <dl>
+        {stages ? <dl><dt>Stage review</dt>
+          <dd>Next stage · Previous stage · Read stage · Gloves on · Gloves off</dd>
+          <dd>Navigation only. Voice cannot approve service or record a decision.</dd>
+        </dl> : <dl>
           {!explorer && (
             <>
               <dt>Repair guide</dt>
@@ -352,7 +363,7 @@ export function GarageBar({
             Show tests · Show links · Show list · Open one · Go back · Close
             ontology
           </dd>
-        </dl>
+        </dl>}
         <p>
           English commands only. Say “stop listening” or tap the lit mic.
           Listening ends after 60 seconds without a command or when you leave

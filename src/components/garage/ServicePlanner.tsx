@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import type { RepairProgress } from "@/types";
 import { Box, ClipboardList, X } from "lucide-react";
 import { destination } from "../explorer/graph";
 import { checks, linkedEquipment, type FuelBook, type Profile } from "../explorer/fuelBook";
@@ -16,7 +18,20 @@ import { reconcile, type Sheet, type Edition } from "./catalogReview";
 import type { PickSite } from "./fuelSites";
 import s from "./catalog.module.css";
 
+export type Finding = {
+  title: string;
+  source: string;
+  label: string;
+  positions: number[];
+  note: string;
+  sessionId: string;
+  vehicleId: string;
+  mismatch: boolean;
+  repair?: RepairProgress;
+};
+
 type Context = {
+  finding?: Finding;
   profile: Profile;
   truck?: TruckRecord | null;
   cloud?: boolean;
@@ -34,11 +49,14 @@ export function initialWork(target: string): ServiceInput {
   }
 }
 
-export function ServicePlanner({target, follow, ...context}: Context & {
+export function ServicePlanner({target, follow, disabled, ...context}: Context & {
   target: string;
+  disabled?: boolean;
   follow: (id: string) => void;
 }) {
+  const { finding } = context;
   const dialog = useRef<HTMLDialogElement>(null);
+  const [opened, setOpen] = useState(false);
   const [selection, set] = useState<ServiceInput>();
   const active = ["injectors","pipes","filter","pump","radiator","turbo"].includes(target.split(".")[0]);
   if (!active && !selection) return null;
@@ -49,26 +67,30 @@ export function ServicePlanner({target, follow, ...context}: Context & {
       <Box size={16} /> {name}
     </button>;
   }
+  const desk = <dialog ref={dialog} aria-label="Service plan" className={s.desk}
+    data-service-desk="" onClose={e => { if (e.target === e.currentTarget) setOpen(false); }}>
+    <div className={s.head}>
+      <div><small>Workshop · read only</small><h2>Service plan</h2></div>
+      <button aria-label="Close service plan" onClick={() => dialog.current?.close()}><X size={18}/></button>
+    </div>
+    <div className={s.view}>
+      {selection && <ServiceReview {...context} opened={opened} selection={selection} set={set} link={link} />}
+    </div>
+  </dialog>;
   return <>
-    <button className={s.launch} onClick={() => {
-      if (!selection) set(initialWork(target));
+    <button disabled={disabled} className={s.launch} onClick={() => {
+      if (!selection) set(finding?.positions.length ? {holders:finding.positions} : initialWork(target));
+      setOpen(true);
       dialog.current?.showModal();
     }}>
-      <ClipboardList size={17} /> {selection ? "Resume service plan" : "Review service work"}
+      <ClipboardList size={17} /> {selection ? "Resume service plan" : finding?.label ?? "Review service work"}
     </button>
-    <dialog ref={dialog} aria-label="Service plan" className={s.desk}>
-      <div className={s.head}>
-        <div><small>Workshop · read only</small><h2>Service plan</h2></div>
-        <button aria-label="Close service plan" onClick={() => dialog.current?.close()}><X size={18}/></button>
-      </div>
-      <div className={s.view}>
-        {selection && <ServiceReview {...context} selection={selection} set={set} link={link} />}
-      </div>
-    </dialog>
+    {finding && typeof document !== "undefined" ? createPortal(desk, document.body) : desk}
   </>;
 }
 
 type Props = Context & {
+  opened?: boolean;
   selection: ServiceInput;
   set: (value: ServiceInput) => void;
   link: (id: string) => ReactNode;
@@ -81,7 +103,7 @@ type Props = Context & {
   inspection?: (id: string) => void;
 };
 
-export function ServiceReview({ profile, truck, book, cloud, selection, set,
+export function ServiceReview({ profile, truck, book, cloud, selection, set, finding, opened = true,
   candidate, sheets, edition, go, openSheet, modified, link, inspection }: Props) {
   const input: ServiceInput = {
     ...selection,
@@ -94,9 +116,9 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
   const pack = edition ?? (owner.preview && truck && cloud && owner.library?.photos.vehicle === truck.id ? owner.edition : undefined);
   const base = truck && pack ? baseline(pack,truck,profile) : undefined;
   const reviewed = useMemo(() => sheets ?? (pack && reconcile(pack)), [sheets,pack]);
-  const {plan, positions, groups, mismatch, filterLines, sourcing, purchases} = reviewScope(input, profile, truck ?? undefined, base ? base.holder : candidate, reviewed);
+  const {plan, positions, groups, mismatch, filterLines, sourcing, purchases} = reviewScope(input, profile, truck ?? undefined, base ? base.holder : candidate, reviewed, finding?.mismatch);
   const {selected, tasks, slots, holds} = plan;
-  const [view, tab] = useState("Scope");
+  const [view, tab] = useState(finding && tasks.length ? "Technician" : "Scope");
   const [step, pick] = useState("");
   const task = tasks.find((t) => t.id === step) ?? tasks[0];
   const overlap = slots.filter((r) => r.owners.length > 1);
@@ -114,14 +136,23 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
   function show(id: string) { pick(id); tab("Steps"); }
   return <div className={s.stack}>
     <section className={s.card}>
-      <small>Factory reference · {plan.baseline}</small>
+      {finding && <details>
+        <summary>{finding.title} · {finding.source}</summary>
+        <p>{finding.note}</p>
+        <small>Specialist review required. This comparison cannot confirm a cause or authorize replacement.</small>
+      </details>}
+      {view !== "Technician" && <small>Factory reference · {plan.baseline}</small>}
       {mismatch && <p className={s.warn}>Vehicle or comparison settings differ from this baseline. Application withheld.</p>}
       <strong>One visit · {selected.length} holders · {count("filter.can")} filter elements</strong>
-      {selected.length > 0 && <p>One return pipe · {count("pipes.bolts")} hollow bolts · {count("pipes.washers")} return gaskets</p>}
+      {view==="Technician" && !!selected.length && !!finding?.positions.length && <button
+        aria-pressed={!!input.filter} onClick={()=>update({filter:!input.filter})}>
+        {input.filter ? "Remove filter service" : "Add separate filter service"}
+      </button>}
+      {view !== "Technician" && selected.length > 0 && <p>One return pipe · {count("pipes.bolts")} hollow bolts · {count("pipes.washers")} return gaskets</p>}
       {!!overlap.length && <p className={s.warn}>{overlap.length} shared nozzle ends · confirm one continuous opening. Pump ends remain separate.</p>}
-      <small>Comparison only. No changes to installed equipment. Service and ordering locked.</small>
+      {view !== "Technician" && <small>Comparison only. No changes to installed equipment. Service and ordering locked.</small>}
       <div className={s.bar} role="group" aria-label="Service review sections">
-        {["Scope","Parts","Labor","Steps","Evidence"].map((v) =>
+        {["Scope","Technician","Parts","Labor","Steps","Evidence"].map((v) =>
           <button key={v} aria-pressed={view===v} onClick={() => tab(v)}>{v}</button>)}
       </div>
     </section>
@@ -192,8 +223,12 @@ export function ServiceReview({ profile, truck, book, cloud, selection, set,
         <button onClick={() => { set({}); pick(""); }}>Clear plan</button>
       </div>
     </section>}
-    {!!tasks.length && <div hidden={view!=="Parts"&&view!=="Labor"}>
-      <Sourcing labor={view==="Labor"} key={JSON.stringify([truck?.id,cloud,owner.phase,owner.until])} plan={plan} context={sourcing} show={show} />
+    {!!tasks.length && <div hidden={view!=="Parts"&&view!=="Labor"&&view!=="Technician"}>
+      <Sourcing labor={view==="Labor"} technician={view==="Technician"} opened={opened}
+        key={JSON.stringify([truck?.id,cloud,owner.phase,owner.until])} plan={plan}
+        context={finding && !truck ? {...sourcing,vehicle:finding.vehicleId} : sourcing} show={show}
+        tab={tab} link={link} finding={finding} />
+
     </div>}
     {view==="Labor" && !tasks.length && <p>Select work in Scope to review labor.</p>}
     {view==="Parts" && <>

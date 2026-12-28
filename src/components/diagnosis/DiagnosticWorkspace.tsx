@@ -238,6 +238,7 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
                   session={session}
                   guide={update.guide}
                   route={visual}
+                  repairs={update.repairs}
                   save={saveMark}
                   busy={busy}
                   error={error}

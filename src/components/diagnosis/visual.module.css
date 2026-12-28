@@ -523,3 +523,28 @@ body:has(.root[data-full]){overflow:hidden;overscroll-behavior:none}
 
 .root[data-full] .notice[data-phase="hold"]{position:sticky;top:0;z-index:1}
 .root[data-full] .body button[data-state]{min-height:46px}
+.positions {
+  min-width: 0;
+  font-weight: 650;
+}
+.positions div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px,1fr));
+  gap: 5px;
+  margin: 7px 0;
+}
+.positions button {
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 9px;
+  border: 1px solid #57746d;
+  background: #1a3233;
+}
+.positions button[aria-pressed="true"] {
+  color: #062f25;
+  background: #a8eed4;
+}
+.positions small {
+  color: #b6ccca;
+  font-weight: 400;
+}

@@ -23,6 +23,7 @@
     "evidence": "esbuild scripts/evidence-cli.ts --bundle --platform=node --outfile=out/evidence.cjs && node out/evidence.cjs",
     "check:evidence": "esbuild scripts/check-evidence.ts --bundle --platform=node --outfile=out/check-evidence.cjs && node out/check-evidence.cjs",
     "check:private": "esbuild scripts/check-private.ts --bundle --platform=node --outfile=out/check-private.cjs && node out/check-private.cjs",
+    "check:technician": "esbuild scripts/check-technician.ts --bundle --platform=node --loader:.module.css=local-css --outfile=out/check-technician.cjs && node out/check-technician.cjs",
     "check:catalog": "esbuild scripts/check-catalog.ts --bundle --platform=node --outfile=out/check-catalog.cjs && node out/check-catalog.cjs"
   },
   "dependencies": {

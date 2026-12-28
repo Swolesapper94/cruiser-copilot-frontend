@@ -24,6 +24,7 @@ import type {
   DiagnosticSession,
   Guide,
   InspectionState,
+  RepairProgress,
   VisualRoute,
   WorkshopAction,
 } from "@/types";
@@ -34,6 +35,8 @@ import { checks, type Profile } from "../explorer/fuelBook";
 import type { scene } from "../explorer/scene";
 import type { Pin, PinTone } from "../explorer/diagnosticOverlay";
 import { ComponentMark, Marks, observation } from "./InspectionPath";
+import { CasePlanner } from "./CasePlanner";
+import { cylinders } from "../garage/injectorReview";
 import { FuelFlow } from "../explorer/FuelFlow";
 import flow from "../explorer/flow.module.css";
 import s from "./visual.module.css";
@@ -42,6 +45,7 @@ type Props = {
   session: DiagnosticSession;
   guide: Guide;
   route: VisualRoute;
+  repairs?: RepairProgress[];
   busy: boolean;
   save: (a: WorkshopAction) => Promise<boolean>;
   fit: (value: string) => Promise<boolean>;
@@ -84,6 +88,7 @@ export function VisualDiagnosis({
   session,
   guide,
   route,
+  repairs,
   busy,
   save,
   fit,
@@ -98,6 +103,7 @@ export function VisualDiagnosis({
   const [mode, setMode] = useState<Mode>("truck");
   const [detail, explore] = useState("");
   const [all, showAll] = useState(false);
+  const [positions, markPositions] = useState<number[]>([]);
   const [drafts, write] = useState<Record<string, string>>({});
   const [loading, status] = useState("Preparing the 3D truck…");
   const container = useRef<HTMLDivElement>(null);
@@ -130,6 +136,7 @@ export function VisualDiagnosis({
   const onPath = path.includes(step.check);
   const active = step.check === current;
   const canRecord = onPath && (active || !!site.state);
+  const pickHolders = active && route.comparison?.family === "holder" && site.state !== "concern";
   const target = mode === "detail" && detail ? detail : step.target;
   const related = target !== step.target;
   const checked = path.filter((k) => sites[k].state).length;
@@ -239,7 +246,12 @@ export function VisualDiagnosis({
       note,
       caption(site, state),
     );
+    if (pickHolders && state === "concern" && result.inspection && positions.length) {
+      result.inspection.cylinders = positions;
+      result.note += " · Reported positions " + positions.map(c => "C" + c).join(", ");
+    }
     if (await save(result)) {
+      markPositions([]);
       write((d) => ({ ...d, [step.check]: "" }));
       select("");
       showAll(false);
@@ -457,6 +469,13 @@ export function VisualDiagnosis({
             {route.message}
           </div>
           <div className={s.body}>
+            <CasePlanner displayed={step.check} session={session} route={route} guide={guide} repairs={repairs}
+              busy={busy} follow={(part) => {
+                choose("");
+                explore(part);
+                setMode("detail");
+                container.current?.scrollIntoView({block: "center"});
+              }} />
             <div className={s.ref}>
               <small>Check {String(site.item).padStart(2, "0")}</small>
               {account.phase === "signed" ? (
@@ -528,6 +547,16 @@ export function VisualDiagnosis({
               />
             ) : canRecord ? (
               <>
+                {pickHolders && <fieldset className={s.positions} disabled={busy}>
+                  <legend>Cylinders flagged in the report</legend>
+                  <div>{cylinders.map(c => <button type="button" key={c}
+                    aria-pressed={positions.includes(c)}
+                    onClick={() => markPositions(positions.includes(c)
+                      ? positions.filter(n => n !== c) : [...positions, c].sort((a,b) => a-b))}>
+                    C{c}
+                  </button>)}</div>
+                  <small>Optional. Saved only with “Issue found”. Leave blank if unspecified.</small>
+                </fieldset>}
                 <label>
                   Workshop observation
                   <input

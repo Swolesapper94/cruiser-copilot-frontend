@@ -21,6 +21,22 @@ Open the map at `/?assembly=injectors&component=holder` and choose **Review serv
 5. Select one supported replacement per position and the number of documented kits. **Add offer** records a dated supplier observation. Select the desired listing explicitly under **Net quantities and supplier comparison**. Price and minimum refer to packs. Available quantity refers to individual units. Enter known freight, taxes and fees for each shipment, including zero only if documented. Mixed currencies, missing amounts or unresolved replacement decisions prevent a full landed total. Check availability and lead time separately.
 6. Use **Clear sourcing** before another comparison. Inputs stay in the browser tab. The draft cannot place an order, authorize a repair, change a calibration or write to vehicle history.
 
+### From a no-start finding to a service comparison
+
+Use a training case for the walkthrough. A recorded check belongs to that case. Everything inside **Service plan** is a temporary comparison, including flags, sourcing and time entries.
+
+1. Open **Cranks but won’t start → HDJ81V → Start visual diagnosis**. For this fictional branch only, record **Fuel present → No leaks → Looks OK → Looks OK → Looks OK**. The active check should be **Nozzle pressure**. These are workshop report inputs. Do not perform a live injection or pressure test for the demo.
+2. Select **C2** and **C5** only if the report identifies them. Choose **Issue found → Compare C2 + C5 holders**. The planner opens on **Technician**. Without positions, **Compare holder service** opens Scope with no inferred cylinders. An uncertain result keeps the hold and cannot prefill a comparison.
+3. Tap the right arrow to **Holder positions**, or use **Voice navigation → Start listening → Next stage**. Voice is optional. Voice navigation never approves work, posts evidence or closes a check. **Read stage** uses an available local English voice. Glove mode enlarges controls. The browser may send speech to its recognition provider.
+4. Open **Positions and exceptions**. Choose **C2 · Clamp bolt** under **Find position**. **Flag** adds one reminder to **Visit follow-ups**. **Review** opens the existing Parts decision at C2. C5 stays independent. **Back to stage** returns to the selected work. A flag grants no credit for inspection or reuse.
+5. Use **Locate in 3D** to inspect a component in the case, then **Resume service plan**. Click a task title to review its prerequisites under **Steps**. The stage selector groups adjacent tasks in service-plan order and leaves the actual tasks, joint counts, tests and timing evidence intact. Navigation never marks a step done.
+6. Choose **Add separate filter service**. In **Scope**, set the comparison head to Standard, switch transfer to Yes and the intake to Original. Under **Labor → Try labor example**, the synthetic combined job is 120 technician-minutes and $240 against $360 separately. Parts can remain on hold. The Technician summary uses the same calculator. Only the existing evidence controls can resolve a Parts hold.
+7. Close the planner to resume the same case. Removing a position discards its reminder. Clearing the plan, reloading or changing vehicle or finding clears the private draft. **Reopen** invalidates a previous issue handoff. Reloading a saved case can recover the original reported positions, never the discarded draft.
+
+The server identifies a comparison by the current held check and exact inspection action. It never scans notes for cylinder numbers. A pump supply concern offers filter comparison. Injection timing and applicable cold advance concerns offer pump inspection. A timing guide is linked only when the case supplies that procedure. A suspected pipe leak keeps the stop instruction. The vehicle association comes from the case binding, never from a model string or whichever Garage truck is open. A conflicting application withholds fitment. Neither the finding nor the visit confirms the installed equipment.
+
+Run `npm run check:technician` to compare the stage navigator with the original service graph for all 64 holder subsets, three intake layouts, 13 filter options, ten pump options and four radiator/intercooler selections. The audit checks task identity and order, parent dependencies, cylinder coverage and distinct closure and test stages. The browser checks use the paired local scripted API with fictional cases.
+
 ### Mechanic decisions
 
 1. Open **Review service work → Scope**. Select C2 and C5, the original intake pipe, fuel filter, standard head and switch transfer **Yes**. Under **Parts**, there are 20 initial replacement positions. Under **Mechanic decisions**, 15 hardware positions and one refit question are open.
@@ -77,7 +93,7 @@ Open **Wiring diagrams → Terminals & checks** on the alternator or starter. Ch
 
 ## Acceptance
 
-Run [January acceptance](JANUARY_ACCEPTANCE.md) and the backend tests. The public **Service review** workflow compares all four exports with the pinned backend revision and exercises Chromium, mobile and reduced motion against a local server. Advance the pin alongside a reviewed backend export. Keep owner kits, personal records, photos, manuals, raw atlas and benchmark outside Git and hosted runners.
+Run [January acceptance](JANUARY_ACCEPTANCE.md) and the backend tests. The public **Service review** workflow compares all five exports with the pinned backend revision and exercises Chromium, mobile and reduced motion against a local server. Advance the pin alongside a reviewed backend export. Keep owner kits, personal records, photos, manuals, raw atlas and benchmark outside Git and hosted runners.
 
 Public tests cover cross-date conflicts and explicit supersession, side-specific mount comparison across the January overlap, independent cylinder history, quantity agreement with the holder job, filter options, closed service gates and shared work. An installed match never selects a unique factory mount at an overlap. An installed discrepancy never rewrites factory history. A report can create a conflict without verifying an installation.
 

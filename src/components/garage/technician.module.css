@@ -1,0 +1,81 @@
+.stages {
+  margin-bottom: 12px;
+}
+.inner,
+.content {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.title,
+.title strong,
+.row,
+.actions,
+.lock,
+.controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.title,
+.row {
+  justify-content: space-between;
+}
+.title strong {
+  font-size: 17px;
+}
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  scroll-margin-block: 12px;
+}
+.stages .inner .controls :is(button, select) {
+  min-height: 52px;
+  padding: 7px;
+}
+.stages .inner .controls button {
+  min-width: 48px;
+  background: #e2f3ed;
+}
+.stages .inner .controls select {
+  font-weight: 700;
+  font-size: 16px;
+}
+.stages .inner[data-gloves="true"] :is(button, select, summary, a) {
+  min-height: 58px;
+  font-size: 16px;
+}
+.stages .inner summary {
+  padding: 12px 0;
+  min-height: 46px;
+}
+.lock,
+.stages .inner .caution {
+  color: #854211;
+}
+.lock {
+  font-size: 13px;
+  font-weight: 650;
+  display: grid;
+  grid-template-columns: auto 1fr;
+}
+.task,
+.row {
+  border-top: 1px solid #dfebe6;
+  padding-block: 9px;
+}
+.stages .inner .task button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  background: #edf6f2;
+  margin-bottom: 6px;
+}
+.actions {
+  margin-left: auto;
+}
+.row > div:first-child {
+  min-width: 0;
+  flex: 1 1 210px;
+}
