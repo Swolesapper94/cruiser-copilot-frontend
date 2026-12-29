@@ -53,6 +53,7 @@ import {
   ownerLinks,
   linkSummary,
   readEdition,
+  inspectionFields,
   counts,
   reconcile,
   rectangle,
@@ -63,6 +64,11 @@ import { resolveDrawing } from "../src/components/garage/callouts";
 import { referenceIndex } from "../src/components/garage/referenceIndex";
 import { recordSchema } from "../src/components/records/record";
 import { readOwnerInput } from "./privateSources";
+const oldPrompt = { id: "A6", fields_to_review: ["carrier", "rearcarrier"] };
+assert.deepEqual(inspectionFields(oldPrompt), ["carrier", "rearcarrier", "rearend"]);
+assert.deepEqual(oldPrompt.fields_to_review, ["carrier", "rearcarrier"]);
+assert.deepEqual(inspectionFields({...oldPrompt, id: "B1"}), oldPrompt.fields_to_review);
+assert.deepEqual(inspectionFields({id:"A6",fields_to_review:["rearend"]}),["rearend"]);
 const call = (code: string) => ({ code, boxes: [], candidates: [] });
 const prior = {
   page: 1,
@@ -227,10 +233,11 @@ async function run() {
       "B7",
     ],
   );
-  assert.deepEqual(
-    new Set(book.queue.flatMap((q) => q.fields_to_review)),
-    new Set(optionKeys),
-  );
+  // Pin the original field set separately from the current app checklist.
+  const originalKeys = new Set(book.queue.flatMap(q => q.fields_to_review));
+  const encodedKeys = new Set(optionKeys.filter(k => k !== "rearend"));
+  assert.deepEqual(originalKeys, originalKeys.has("rearend") ? new Set(optionKeys) : encodedKeys);
+  assert.deepEqual(new Set(book.queue.flatMap(inspectionFields)), new Set(optionKeys));
   console.log(
     "PASS 1B–D · owner binding, original profile, model, market, period, revision and 14 prompts covering all option keys",
   );
@@ -660,13 +667,36 @@ async function run() {
   assert.deepEqual(one, two);
   assert(JSON.stringify([truck, atlas]) === original);
   const b = read(process.env.W + "/Review_baseline.json").benchmark;
+  // The signed benchmark predates the differential and hub links. All of
+  // the additional matches were formerly unmapped. Check each group before
+  // applying only its reviewed increment to the old aggregate.
+  const increments = [
+    { group: "4101", direct: 38, choices: 14, original: 0 },
+    { group: "4301", direct: 41, choices: 6, original: 2 },
+    { group: "4303", direct: 2, choices: 1, original: 12 },
+  ];
+  for (const inc of increments) {
+    const plates = january.filter(d => d.group === inc.group);
+    const summary = counts(plates);
+    assert.equal(summary.direct, inc.original + inc.direct, inc.group);
+    assert.equal(summary.ambiguous, inc.choices, inc.group);
+    assert(!plates.flatMap(d => d.rows).some(r=>r.status==="Stale" || r.status==="Conflict"),inc.group);
+  }
+  const added = increments.reduce((n,g)=>n+g.direct,0);
+  const choices = increments.reduce((n,g)=>n+g.choices,0);
   for (const [k, ds] of Object.entries({
     unfiltered: one,
     january: one.filter((d) => !d.archived),
     archived: one.filter((d) => d.archived),
   })) {
     const totals = counts(ds);
-    assert.deepEqual(totals, b[k]);
+    const expected = { ...b[k] };
+    if (k !== "archived") {
+      expected.direct += added;
+      expected.ambiguous += choices;
+      expected.no_link -= added + choices;
+    }
+    assert.deepEqual(totals, expected);
     const rows = ds.flatMap((d) => d.rows);
     console.log(
       k,
