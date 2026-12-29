@@ -8,7 +8,7 @@
   font-size: 13px;
   line-height: 1.42;
   overflow-wrap: anywhere;
-  color: #193d35;
+  color: var(--ink);
 }
 .panel {
   padding-bottom: 8px;
@@ -17,9 +17,9 @@
   display: block;
   width: 100%;
   background: white;
-  border: 1px solid #bdd2ca;
+  border: 1px solid var(--rule-deep);
   padding: 10px;
-  border-radius: 9px;
+  border-radius: 4px;
   min-height: 44px;
 }
 .panel button,
@@ -32,17 +32,17 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: #006b55;
+  color: var(--brick);
   font-weight: 650;
 }
 .panel summary {
   align-content: center;
-  color: #126554;
+  color: var(--brick);
   font-size: 12px;
   font-weight: 650;
 }
 .panel details {
-  border-top: 1px solid #dfebe6;
+  border-top: 1px solid var(--rule);
   padding-top: 2px;
 }
 .panel p {
@@ -72,21 +72,21 @@
 .panel small,
 .offer {
   font-size: 12px;
-  color: #47655d;
+  color: var(--caption);
 }
 .caption {
   font-weight: 600;
 }
 .chip {
-  border-radius: 6px;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   gap: 4px;
   font-size: 11px;
   font-weight: 700;
   padding: 4px 6px;
-  background: #c9f3e5;
-  color: #005644;
+  background: var(--tint);
+  color: var(--brick-dark);
 }
 .context {
   font-size: 12px;
@@ -94,20 +94,20 @@
 .card {
   padding: 13px;
   gap: 6px;
-  border-radius: 14px;
-  border: 1px solid #ccddd7;
+  border-radius: 4px;
+  border: 1px solid var(--rule);
   background: #fff;
 }
 .card[data-current="true"] {
-  border-color: #7dbca9;
-  background: #f1fbf7;
+  border-color: var(--rule-deep);
+  background: var(--tint);
 }
 .price {
   padding: 6px 0;
 }
 .price span {
   font-size: 11px;
-  color: #526b64;
+  color: var(--caption);
   display: block;
 }
 .price strong {
@@ -117,40 +117,40 @@
 }
 .price div:last-child {
   text-align: right;
-  color: #046a54;
+  color: var(--brick);
 }
 .panel .primary,
 .panel .open {
   width: 100%;
   padding: 9px;
-  border-radius: 9px;
-  background: #e3f4ed;
+  border-radius: 4px;
+  background: var(--tint);
   font-size: 12px;
   margin: 3px 0;
 }
 .panel .primary {
-  background: #006653;
+  background: var(--brick);
   color: white;
   font-size: 13px;
 }
 .panel .primary:hover {
-  background: #024c3e;
+  background: var(--brick-dark);
 }
 .card[data-current="true"] .primary {
   background: white;
-  border: 1px solid #b5d9ce;
-  color: #0e5949;
+  border: 1px solid var(--rule-deep);
+  color: var(--brick);
 }
 .panel button:disabled {
-  background: #edf2f0;
-  color: #60706b;
+  background: var(--linen);
+  color: var(--caption);
   cursor: default;
 }
 .panel .note {
   padding: 10px;
   background: #fff5e0;
   color: #76490d;
-  border-radius: 9px;
+  border-radius: 4px;
   text-align: left;
   font-size: 12px;
 }
@@ -160,7 +160,7 @@
   margin-right: 6px;
 }
 .offer {
-  border-left: 3px solid #83bbaa;
+  border-left: 3px solid var(--rule-deep);
   padding-left: 10px;
   gap: 4px;
   margin-bottom: 9px;
@@ -183,9 +183,9 @@
   }
 }
 .overview {
-  border-radius: 9px;
+  border-radius: 4px;
   overflow: hidden;
-  border: 1px solid #c8dfd7;
+  border: 1px solid var(--rule);
   background: white;
 }
 .panel .overview > * {
@@ -197,7 +197,7 @@
   width: 100%;
   padding: 6px 8px;
   font-size: 12px;
-  border-top: 1px solid #e2edea;
+  border-top: 1px solid var(--linen);
 }
 .overview > * > :first-child {
   text-align: left;
@@ -207,14 +207,14 @@
   margin-right: 2px;
 }
 .panel .overview > div {
-  background: #e8f5ef;
-  color: #356458;
+  background: var(--linen);
+  color: var(--ink-soft);
   font-size: 11px;
   font-weight: 650;
   border: none;
 }
 .overview button:hover {
-  background: #ecfaf4;
+  background: var(--tint);
 }
 .overview small {
   font-size: 10px;

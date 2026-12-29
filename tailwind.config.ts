@@ -6,24 +6,24 @@ const config: Config = {
     extend: {
       colors: {
         shop: {
-          void: "#07080A",
-          deep: "#0B0D10",
-          panel: "#12151A",
-          raised: "#181C22",
-          line: "#242A32",
-          muted: "#8A94A2",
-          text: "#E6EAF0",
+          void: "#252321",
+          deep: "#1C1A18",
+          panel: "#302D28",
+          raised: "#39352E",
+          line: "#5C5346",
+          muted: "#C0B6A7",
+          text: "#FBF6EB",
         },
         practical: {
-          DEFAULT: "#F2A93B",
+          DEFAULT: "#FFB966",
           dim: "#8A6220",
         },
         technical: {
-          DEFAULT: "#5AD2E6",
-          dim: "#1F5A66",
+          DEFAULT: "#F6C689",
+          dim: "#765632",
         },
         oem: {
-          DEFAULT: "#5AD2E6",
+          DEFAULT: "#72D8E6",
         },
         community: {
           DEFAULT: "#C58BF2",
@@ -44,7 +44,7 @@ const config: Config = {
       },
       boxShadow: {
         panel: "0 1px 0 0 rgba(255,255,255,0.03) inset, 0 20px 40px -24px rgba(0,0,0,0.9)",
-        focusRing: "0 0 0 2px #0B0D10, 0 0 0 4px #5AD2E6",
+        focusRing: "0 0 0 2px #1C1A18, 0 0 0 4px #F6C689",
       },
       backgroundImage: {
         "shop-floor":

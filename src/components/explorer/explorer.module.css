@@ -2,13 +2,13 @@
   display: grid;
   grid-template-columns: 218px minmax(0, 1fr) 304px;
   height: clamp(640px, calc(100dvh - 165px), 960px);
-  background: #edf1ef;
-  color: #182e30;
-  border-radius: 14px;
+  background: var(--linen);
+  color: var(--ink);
+  border-radius: 4px;
   overflow: hidden;
   color-scheme: light;
   --accent: #ac480c;
-  --border: #d2dad6;
+  --border: var(--rule);
   --foam: #fafbf9;
   font-size: 14px;
 }
@@ -18,7 +18,7 @@
   background: var(--foam);
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: #bcc8c3 transparent;
+  scrollbar-color: var(--rule-deep) transparent;
 }
 .list {
   border-right: 1px solid var(--border);
@@ -30,8 +30,8 @@
   align-items: center;
   padding: 10px;
   gap: 7px;
-  border-radius: 7px;
-  background: #edf2ef;
+  border-radius: 4px;
+  background: var(--linen);
   border: 1px solid var(--border);
   margin: 16px 12px;
 }
@@ -44,7 +44,7 @@
 }
 .list input::placeholder,
 .start textarea::placeholder {
-  color: #697a75;
+  color: var(--caption);
 }
 .group {
   overflow: auto;
@@ -58,22 +58,22 @@
   text-align: left;
   width: 100%;
   padding: 9px 11px;
-  border-radius: 6px;
+  border-radius: 4px;
   font-weight: 500;
   font-size: 13px;
 }
 .group button svg:last-child {
   margin-left: auto;
-  color: #768781;
+  color: var(--caption);
 }
 .group button:hover,
 .tools button:hover,
 .slider button:hover,
 .inspect:hover {
-  background: #dde6e0;
+  background: var(--rule);
 }
 .group button[aria-pressed="true"] {
-  background: #193b38;
+  background: var(--ink);
   color: #fff;
 }
 .explorer h4,
@@ -81,7 +81,7 @@
   font: 600 10px/1.4 var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.11em;
-  color: #5c7169;
+  color: var(--caption);
 }
 .group h4 {
   padding: 18px 11px 6px;
@@ -90,7 +90,7 @@
   position: relative;
   min-width: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at 45% 30%, #fafcfb, #dde5e1);
+  background: radial-gradient(ellipse at 45% 30%, var(--paper), var(--rule));
 }
 .canvas {
   position: absolute;
@@ -119,7 +119,7 @@
 }
 .top span:first-child:before {
   content: "";
-  background: #228166;
+  background: var(--brick);
   width: 7px;
   height: 7px;
   display: inline-block;
@@ -128,9 +128,9 @@
 }
 .tools,
 .slider {
-  background: #ffffffec;
-  border: 1px solid #c8d3cd;
-  border-radius: 10px;
+  background: #fffdf8f2;
+  border: 1px solid var(--rule-deep);
+  border-radius: 4px;
   box-shadow: 0 3px 10px #2445360c;
   padding: 4px;
 }
@@ -145,7 +145,7 @@
   width: 32px;
   display: grid;
   place-items: center;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 .tools svg,
 .slider svg {
@@ -159,7 +159,7 @@
   display: grid;
   justify-items: center;
   gap: 9px;
-  color: #526761;
+  color: var(--caption);
   font-size: 11px;
   pointer-events: none;
 }
@@ -203,13 +203,13 @@
 .group p {
   font-size: 13px;
   line-height: 1.54;
-  color: #536561;
+  color: var(--caption);
 }
 .info .prompt {
   margin-top: 14px;
   padding-left: 12px;
   border-left: 2px solid #de792c;
-  color: #243a36;
+  color: var(--ink);
 }
 .inspect,
 .primary {
@@ -220,19 +220,16 @@
   font-size: 13px;
   font-weight: 600;
   padding: 11px 9px;
-  border-radius: 7px;
+  border-radius: 4px;
 }
 .inspect {
-  border: 1px solid #bfcfc8;
+  border: 1px solid var(--rule-deep);
   margin-top: 14px;
   width: 100%;
 }
 .start {
   display: grid;
   gap: 13px;
-}
-.start h3 {
-  font-size: 17px;
 }
 .start label {
   font-size: 12px;
@@ -243,9 +240,9 @@
   display: block;
   width: 100%;
   margin-top: 5px;
-  background: white;
-  border: 1px solid #bfcfc8;
-  border-radius: 6px;
+  background: var(--paper);
+  border: 1px solid var(--rule-deep);
+  border-radius: 4px;
   padding: 10px;
   font-weight: 400;
   font-size: 14px;
@@ -256,14 +253,14 @@
   font-size: 13px;
 }
 .primary {
-  background: #1b403b;
+  background: var(--ink);
   color: white;
 }
 .primary:hover {
-  background: #28655b;
+  background: var(--ink-soft);
 }
 .inspector :global(.panel) {
-  background: #172320;
+  background: var(--ink);
   color: #f8f9f6;
   border: 0;
   border-radius: 0;
@@ -340,7 +337,7 @@
 
 .back {
   padding: 16px;
-  color: #28483f;
+  color: var(--ink);
   font-size: 13px;
   font-weight: 600;
   display: flex;
@@ -353,7 +350,7 @@
 }
 .number {
   font: 11px var(--font-mono);
-  color: #637771;
+  color: var(--caption);
 }
 .group button[aria-pressed="true"] .number {
   color: #ffb366;
@@ -370,14 +367,14 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: #254940;
+  color: var(--ink);
   font-weight: 600;
   text-align: left;
 }
 .relations button {
   padding: 7px 9px;
-  border-radius: 6px;
-  background: #e9f0ec;
+  border-radius: 4px;
+  background: var(--linen);
 }
 .relations span {
   font-weight: 400;
@@ -433,8 +430,8 @@
   display: block;
   width: 100%;
   min-width: 0;
-  background: white;
-  border-radius: 6px;
+  background: var(--paper);
+  border-radius: 4px;
   border: 1px solid var(--border);
   padding: 8px 4px;
   margin-top: 4px;
@@ -451,18 +448,18 @@
   position: absolute;
   bottom: 105px;
   left: 16px;
-  background: #193b38;
+  background: var(--ink);
   display: flex;
   align-items: center;
   gap: 7px;
   padding: 9px 12px;
-  border-radius: 8px;
+  border-radius: 4px;
   font-weight: 600;
   font-size: 12px;
   color: white;
 }
 .closeup:hover {
-  background: #285851;
+  background: var(--ink-soft);
 }
 @media (max-width: 850px) {
   .tools {
@@ -483,7 +480,7 @@
   font: 600 12px/23px var(--font-mono);
   width: 23px;
   border-radius: 50%;
-  background: #173a38;
+  background: var(--ink);
   color: white;
   outline: 2px solid #fafbf9;
 }
@@ -493,10 +490,10 @@
 
 .partIcon {
   flex-shrink: 0;
-  color: #497369;
+  color: var(--caption);
 }
 .group button[aria-pressed="true"] .partIcon {
-  color: #9ee2c7;
+  color: var(--rule-deep);
 }
 .group button {
   padding: 10px 9px;
@@ -508,8 +505,8 @@
 }
 .group .found {
   font-size: 12px;
-  background: #edf2ef;
-  color: #20453c;
+  background: var(--linen);
+  color: var(--ink);
   margin-top: 3px;
 }
 .group .found svg:first-child {
@@ -518,18 +515,14 @@
 .group button:hover:not([aria-pressed="true"]) .partIcon {
   color: var(--accent);
 }
-.start h3,
 .relations h4,
 .trail {
   display: flex;
   gap: 8px;
   align-items: center;
 }
-.start h3 svg {
-  color: #246451;
-}
 .relations h4 {
-  color: #536b65;
+  color: var(--caption);
   padding: 6px 0;
 }
 .relations {
@@ -539,13 +532,13 @@
   gap: 10px;
   padding: 9px 10px;
   line-height: 1.25;
-  background: #edf3ef;
-  border: 1px solid #e0e9e3;
-  border-radius: 8px;
+  background: var(--linen);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
 }
 .relations button:hover {
-  background: #e3eee7;
-  border-color: #afc5b6;
+  background: var(--linen);
+  border-color: var(--rule-deep);
 }
 .relations .partIcon,
 .relations h4 svg {
@@ -557,12 +550,12 @@
   align-items: start;
   gap: 3px;
   font-size: 11px;
-  color: #4f6a61;
+  color: var(--caption);
 }
 .relations .verb b {
   font-weight: 650;
   font-size: 13px;
-  color: #163d35;
+  color: var(--ink);
 }
 .relations button:hover b {
   color: #963b0c;
@@ -571,19 +564,19 @@
   padding: 13px 18px;
   width: 100%;
   font-weight: 600;
-  color: #1d4b41;
-  background: #e5efea;
+  color: var(--ink);
+  background: var(--linen);
   font-size: 12px;
   text-align: left;
 }
 .trail:hover {
-  background: #d7e6dc;
+  background: var(--rule);
 }
 .sources {
   margin-top: 12px;
 }
 .tools button[aria-pressed="true"] {
-  background: #17483c;
+  background: var(--brick);
   color: white;
 }
 .tools button:disabled {
@@ -600,8 +593,8 @@
   z-index: 1;
   color: white;
   font: 600 11px/1.3 var(--font-sans, system-ui);
-  background: #163b35;
-  border-radius: 6px;
+  background: var(--ink);
+  border-radius: 4px;
   box-shadow: 0 2px 12px #17352730;
 }
 .tip strong,
@@ -645,7 +638,7 @@
 .pin:hover:after,
 .pin:focus-visible:after {
   content: attr(title);
-  background: #163b35;
+  background: var(--ink);
   position: absolute;
   left: 27px;
   white-space: nowrap;
@@ -703,7 +696,7 @@
   margin-left: 0;
 }
 .group button[aria-pressed="true"] svg:first-child:last-child {
-  color: #a7dec6;
+  color: var(--rule-deep);
 }
 .look {
   display: flex;
@@ -715,9 +708,9 @@
   display: flex;
   gap: 2px;
   align-items: center;
-  border: 1px solid #c9d3ce;
+  border: 1px solid var(--rule-deep);
   background: #ffffffa6;
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 2px;
 }
 .paintOptions button,
@@ -726,32 +719,32 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font: 600 12px/1 system-ui;
+  font: 600 12px/1 var(--font-sans);
   cursor: pointer;
 }
 .paintOptions button {
   padding: 7px 11px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 .paintOptions button[aria-pressed="true"] {
-  background: #dae3df;
-  color: #163832;
+  background: var(--rule);
+  color: var(--ink);
 }
 .slider .explode {
   width: auto;
   padding: 0 9px;
-  background: #1a403a;
+  background: var(--ink);
   color: white;
 }
 .slider .explode:hover {
-  background: #235e53;
+  background: var(--ink-soft);
 }
 .stage {
   background: radial-gradient(
     ellipse at 43% 35%,
     #ffffff,
-    #eaecea 65%,
-    #d9deda
+    var(--linen) 65%,
+    var(--rule)
   );
 }
 .stage .canvas {
@@ -778,16 +771,16 @@
   width: auto;
   padding: 0 9px;
   gap: 5px;
-  background: #eaf0ec;
-  color: #24433e;
-  font: 600 12px/1 system-ui;
+  background: var(--linen);
+  color: var(--ink);
+  font: 600 12px/1 var(--font-sans);
 }
 .slider[data-labeled="true"] button[aria-pressed="true"] {
-  background: #193b38;
+  background: var(--ink);
   color: white;
 }
 .slider[data-labeled="true"] button:hover {
-  box-shadow: inset 0 0 0 1px #68877d;
+  box-shadow: inset 0 0 0 1px var(--caption);
 }
 @media (max-width: 440px) {
   .slider[data-labeled="true"] .assemble,
@@ -822,7 +815,7 @@
   }
 }
 .catalogue {
-  color: #186353;
+  color: var(--brick);
   font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -841,16 +834,16 @@
   min-width: 0;
   min-height: 36px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 13px;
   font-weight: 600;
 }
 .cylinders button[aria-pressed="true"] {
-  background: #184d44;
+  background: var(--brick);
   color: white;
 }
 .cylinders button:hover {
-  border-color: #184d44;
+  border-color: var(--brick);
 }
 
 .subassembly {
@@ -867,8 +860,8 @@
   line-height: 1.35;
   color: inherit;
   padding: 8px;
-  border: 1px solid #a9bab8;
-  border-radius: 7px;
+  border: 1px solid var(--rule-deep);
+  border-radius: 4px;
   background: transparent;
   width: 100%;
   min-height: 42px;
@@ -877,10 +870,10 @@
 .trace {
   margin: 12px 0;
   padding: 10px 12px;
-  border: 1px solid #c7d8d2;
-  border-radius: 9px;
-  background: #f1f7f4;
-  color: #1e4842;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--linen);
+  color: var(--ink);
 }
 .trace .subassembly {
   margin: 0;
@@ -902,13 +895,13 @@
   text-decoration: underline;
 }
 .trace > button + button {
-  border-top: 1px solid #d3e0da;
+  border-top: 1px solid var(--rule);
 }
 .trace > button svg {
   flex-shrink: 0;
 }
 .trace small {
-  color: #556d66;
+  color: var(--caption);
   display: block;
   font-size: 12px;
   font-weight: 400;
@@ -929,16 +922,16 @@
   height: 40px;
   font-size: 12px;
   border-radius: 5px;
-  background: white;
+  background: var(--paper);
   color: inherit;
-  border: 1px solid #cbdbd5;
+  border: 1px solid var(--rule);
 }
 .traceProgress button[aria-current="step"] {
-  background: #184d44;
+  background: var(--brick);
   color: white;
 }
 .trace .subassembly:not(:first-child) {
-  border-top: 1px solid #c7d8d2;
+  border-top: 1px solid var(--rule);
   padding-top: 10px;
   margin-top: 6px;
 }
@@ -949,15 +942,15 @@
 }
 .shared button {
   min-height: 40px;
-  background: white;
+  background: var(--paper);
   color: inherit;
   font-size: 13px;
-  border: 1px solid #cbdbd5;
-  border-radius: 6px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
 }
 .shared button:hover,
 .shared button[aria-pressed="true"] {
-  background: #184d44;
+  background: var(--brick);
   color: white;
 }
 
@@ -967,16 +960,16 @@
   gap: 6px;
   margin-top: -6px;
   padding: 7px 10px;
-  border: 1px solid #bdcec6;
-  border-radius: 8px;
+  border: 1px solid var(--rule-deep);
+  border-radius: 4px;
   background: #fffffff0;
-  color: #17483d;
-  font: 600 12px/1 system-ui;
+  color: var(--brick);
+  font: 600 12px/1 var(--font-sans);
   pointer-events: auto;
   cursor: pointer;
 }
 .top .dimensionButton:hover {
-  background: #e5f0eb;
+  background: var(--linen);
 }
 .stage[data-elevation] .canvas {
   inset: 48px 55px 124px 12px;
@@ -994,27 +987,27 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  font: 600 12px/1.4 system-ui;
-  color: #123e33;
-  border: 1px solid #c2d3ca;
+  font: 600 12px/1.4 var(--font-sans);
+  color: var(--brick-dark);
+  border: 1px solid var(--rule-deep);
   background: #fffffff2;
   padding: 7px;
-  border-radius: 7px;
+  border-radius: 4px;
 }
 .bodyInfo {
   margin: 12px 0;
   font-size: 12px;
-  color: #214c40;
+  color: var(--ink);
 }
 .bodyInfo small {
-  color: #586c65;
+  color: var(--caption);
   display: block;
-  font: 11px/1.45 system-ui;
+  font: 11px/1.45 var(--font-sans);
 }
 .bodyInfo summary {
   cursor: pointer;
   padding: 7px 0;
-  color: #1a624e;
+  color: var(--brick);
   font-weight: 600;
 }
 .bodyInfo summary svg {
@@ -1030,21 +1023,21 @@
   justify-content: space-between;
   gap: 6px;
   padding: 4px 0;
-  border-bottom: 1px solid #e4e8e5;
+  border-bottom: 1px solid var(--linen);
 }
 .bodyInfo dd {
   font-weight: 600;
   text-align: right;
 }
 .info .bodyInfo p {
-  font: 12px/1.45 system-ui;
+  font: 12px/1.45 var(--font-sans);
   margin: 8px 0;
 }
 .bodyInfo a {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #186353;
+  color: var(--brick);
   text-decoration: underline;
   text-underline-offset: 3px;
   margin-bottom: 8px;
@@ -1089,27 +1082,27 @@
   cursor: pointer;
 }
 .surfaceControls .enterPanel {
-  background: #163f38;
+  background: var(--ink);
   color: white;
-  border-radius: 8px;
+  border-radius: 4px;
   min-height: 34px;
-  font: 600 12px system-ui;
+  font: 600 12px var(--font-sans);
   justify-content: center;
   cursor: pointer;
   padding: 5px 8px;
 }
 .surfaceControls .enterPanel:hover {
-  background: #26594d;
+  background: var(--ink-soft);
 }
 .surfaceControls .enterPanel:disabled {
-  background: #56645e;
+  background: var(--caption);
   cursor: default;
 }
 .surfaceDetails fieldset {
   margin-top: 12px;
   padding: 10px 12px 5px;
-  border: 1px solid #d5e0da;
-  border-radius: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
 }
 .surfaceDetails legend {
   font-size: 12px;
@@ -1122,7 +1115,7 @@
   min-height: 28px;
 }
 .surfaceDetails input {
-  accent-color: #175345;
+  accent-color: var(--brick);
 }
 .stage[data-panel] .canvas {
   inset: 9% 34px 21% 0;
@@ -1172,15 +1165,15 @@
   justify-content: center;
   min-height: 33px;
   padding: 4px 10px;
-  background: white;
-  border: 1px solid #b8c8bf;
-  border-radius: 8px;
-  font: 600 12px system-ui;
+  background: var(--paper);
+  border: 1px solid var(--rule-deep);
+  border-radius: 4px;
+  font: 600 12px var(--font-sans);
   cursor: pointer;
 }
 .surfaceActions .pullPanel[aria-pressed="true"] {
-  color: #184d43;
-  background: #d9e8e0;
+  color: var(--brick);
+  background: var(--rule);
 }
 @media (max-width: 425px) {
   .surfaceControls .enterPanel,
@@ -1195,15 +1188,7 @@
 }
 
 .find>button {display:none}
-.shortcuts {display:grid;gap:7px;margin-top:15px}
-.shortcuts a,.symptom {display:flex;align-items:center;gap:10px;color:#1d4941;border:1px solid #ccdad3;background:white;border-radius:9px;text-align:left;padding:10px 11px;font-size:13px;font-weight:600}
-.shortcuts a:hover,.symptom:hover,.symptom[aria-pressed=true]{background:#e0f0e9;border-color:#80a99b}
-.shortcuts a>svg:last-child,.symptom svg{margin-left:auto}
-.shortcuts a>span{font-size:12px;font-weight:400;color:#536b64}
-.shortcuts b {display:block;font-weight:650;font-size:14px;color:#1c463f}
-.shortcuts h4{margin-bottom:2px}
-.start {background:#f2f6f3;scroll-margin-top:12px}
-.start h3 {display:flex;gap:8px;align-items:center;font-weight:650;color:#183d36}
+.start {background:var(--linen);scroll-margin-top:12px}
 @media(min-width:851px) {
  .explorer {height:clamp(580px,calc(100dvh - 150px),1050px)}
  .find label {margin:12px}
@@ -1213,8 +1198,8 @@
  .find {display:flex;padding:9px;gap:8px}
  .find label {margin:0;flex:1;min-width:0}
  .find input,.start select,.start textarea {font-size:16px}
- .find>button {display:flex;gap:5px;font-weight:600;align-items:center;padding:0 11px;border-radius:8px;border:1px solid var(--border);font-size:13px}
- .find>button[aria-expanded=true]{color:white;background:#193b38}
+ .find>button {display:flex;gap:5px;font-weight:600;align-items:center;padding:0 11px;border-radius:4px;border:1px solid var(--border);font-size:13px}
+ .find>button[aria-expanded=true]{color:white;background:var(--ink)}
  .list[data-browse=true] .group {display:grid;grid-template-columns:1fr 1fr;max-height:46dvh;align-items:start}
  .list[data-browse=true] .group button {white-space:normal;text-align:left;padding:9px;min-height:44px;line-height:1.25}
  .list[data-browse=true] .group div {min-width:0}
@@ -1224,11 +1209,6 @@
  .list[data-detail=true] .back svg {flex-shrink:0}
  .list[data-detail=true] .group {padding:0 6px}
  .inspector[data-operation] {order:0}
- .shortcuts {grid-template-columns:1fr 1fr}
- .shortcuts h4{grid-column:1/-1}
- .shortcuts a{align-items:flex-start;flex-direction:column;gap:4px}
- .shortcuts a>svg:last-child{display:none}
- .shortcuts b{font-size:13px}
 }
 
 /* The workspace changes layout without replacing the renderer or tools. */
@@ -1236,7 +1216,7 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 .explorer[data-workspace] {
  position:fixed;inset:0;z-index:60;border-radius:0;
  width:100%; height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
- background:#102826;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);
+ background:var(--ink);display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);
  grid-template-areas:"model" "dock";outline:0;
 }
 .explorer[data-workspace]:focus{box-shadow:none}
@@ -1263,13 +1243,13 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 .explorer[data-tray] .list .group h4{display:block}
 .explorer[data-workspace] .dock{
  grid-area:dock;display:flex;gap:5px;padding:6px 8px;justify-content:center;align-items:center;
- color:#dbf4ec;background:#102826;border-top:1px solid #38504c
+ color:var(--tint);background:var(--ink);border-top:1px solid var(--ink-soft)
 }
 .dock button {display:flex;min-height:50px;gap:7px;align-items:center;justify-content:center;flex:1;max-width:168px;
- font-size:14px;font-weight:600;border-radius:9px}
+ font-size:14px;font-weight:600;border-radius:4px}
 .dock button:disabled{opacity:.46}
-.dock button:hover:not(:disabled){background:#214440}
-.dock button[aria-pressed=true]{background:#b8f2df;color:#15322e}
+.dock button:hover:not(:disabled){background:var(--ink)}
+.dock button[aria-pressed=true]{background:var(--amber);color:var(--ink)}
 .dock svg{width:19px;height:19px}
 .dock button:last-child{color:#ffc575}
 
@@ -1298,22 +1278,22 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
  .explorer[data-workspace] .bottom>span {display:none}
  .explorer[data-workspace] .closeup{bottom:62px}
 }
-.dock button[aria-pressed=true]:hover:not(:disabled){background:#b8f2df;color:#15322e}
+.dock button[aria-pressed=true]:hover:not(:disabled){background:var(--amber);color:var(--ink)}
 @media(max-width:850px) {
- .tools .maximize{width:44px;height:44px;background:#193b38;color:#fff}
- .tools .maximize:hover{background:#315c56}
+ .tools .maximize{width:44px;height:44px;background:var(--ink);color:#fff}
+ .tools .maximize:hover{background:var(--ink-soft)}
  .stage .canvas{right:43px}
  .stage .tools{justify-items:center}
 }
-.workshop{padding:10px 14px;display:grid;gap:8px;background:#102826;border-bottom:1px solid #4c6c67}
-.workshop a{display:flex;align-items:center;justify-content:center;background:#bef2de;color:#0b332c;min-height:48px;font-weight:650;border-radius:10px;gap:8px;font-size:15px}
+.workshop{padding:10px 14px;display:grid;gap:8px;background:var(--ink);border-bottom:1px solid var(--caption)}
+.workshop a{display:flex;align-items:center;justify-content:center;background:var(--amber);color:var(--brick-dark);min-height:48px;font-weight:650;border-radius:4px;gap:8px;font-size:15px}
 .listening{position:absolute;z-index:11;left:10px;top:49px}
 .explorer[data-gloves] :is(.dock,.slider,.group,.workshop) :is(button,a){min-height:58px;font-size:16px;touch-action:manipulation}
 .explorer[data-gloves] .tools button{min-height:50px;min-width:50px}
 .explorer[data-gloves] .slider input{height:48px}
 .explorer[data-gloves] .slider input::-webkit-slider-thumb{transform:scale(1.6)}
 @media(max-width:530px){.explorer[data-gloves] .dock button{font-size:13px}.explorer[data-gloves] .slider button{font-size:13px}}
-.workshop .studyDrive{display:flex;align-items:center;justify-content:center;background:#ffdaa8;color:#362306;min-height:48px;font-weight:670;border-radius:10px;gap:8px;font-size:15px;width:100%}
+.workshop .studyDrive{display:flex;align-items:center;justify-content:center;background:#ffdaa8;color:#362306;min-height:48px;font-weight:670;border-radius:4px;gap:8px;font-size:15px;width:100%}
 
 /* The map keeps its own scene, inspector, and browser. Only their grid
    placement changes. The expanded training workspace keeps its own dock. */
@@ -1328,8 +1308,8 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 }
 .explorer[data-map] {
   position:relative;
-  --foam:white;
-  --accent:#006d58;
+  --foam:var(--paper);
+  --accent:var(--brick);
   --left: clamp(215px, 17vw, 264px);
   --right: clamp(304px, 24vw, 380px);
   --rail: 46px;
@@ -1337,16 +1317,15 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
   grid-template-columns: var(--left) minmax(0,1fr) var(--right);
   grid-template-rows:minmax(0,1fr) clamp(84px,12vh,110px);
   grid-template-areas:"browser model inspector" "browser dock inspector";
-  height:clamp(565px,calc(100dvh - 112px),1140px);
-  border-radius:12px;
+  height:clamp(565px,calc(100dvh - var(--cab-height)),1140px);
+  border-radius:0;
 }
-.explorer[data-map] .stage {grid-area:model}
+.explorer[data-map] .stage {grid-area:model;background:var(--drawing)}
 .explorer[data-map] .list {grid-area:browser;min-width:0}
-.explorer[data-map] .inspector {grid-area:inspector;min-width:0;background:white}
+.explorer[data-map] .inspector {grid-area:inspector;min-width:0;background:var(--paper)}
 .explorer[data-map] .top>span {max-width:53%}
 .explorer[data-map]:not([data-hood]) .top:not(:has(.viewModes)){justify-content:end}
 .explorer[data-map]:not([data-hood]) .top:not(:has(.viewModes)) span:first-child {display:none}
-.explorer[data-map] .stage {background:radial-gradient(#b2d0c536 .85px,transparent .9px) 0 0 / 22px 22px,radial-gradient(ellipse at center,#fff 15%,#f0f5f3 78%)}
 .explorer[data-map][data-hood] .stage .canvas {inset:82px 0 64px}
 .explorer[data-map][data-hood] .top {top:auto;left:auto;right:20px;bottom:15px}
 .explorer[data-map][data-hood] .top>span {display:none}
@@ -1355,7 +1334,7 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 .explorer[data-map][data-hood] .bottom>span {display:none}
 .explorer[data-map][data-hood] .bottom .look {position:absolute;bottom:56px;left:20px}
 .explorer[data-map][data-hood] .bottom .slider {width:35%;max-width:332px}
-.explorer[data-map][data-hood] .slider input {accent-color:#006e59}
+.explorer[data-map][data-hood] .slider input {accent-color:var(--brick)}
 .explorer[data-map][data-hood] .bottom .slider button {min-width:32px;font-size:0;gap:0;padding:0 7px}
 .explorer[data-map][data-hood] .bottom .slider button svg {width:17px}
 .explorer[data-map]:has([data-planned=injectors]) [data-location=injectors]::after,
@@ -1363,7 +1342,7 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 .explorer[data-map]:has([data-planned=filter]) [data-location=filter]::after,
 .explorer[data-map]:has([data-planned=pump]) [data-location=pump]::after,
 .explorer[data-map]:has([data-planned=radiator]) [data-location=radiator]::after {
-  content:"✓";position:absolute;right:4px;top:4px;border-radius:50%;background:#006b55;color:white;width:18px;line-height:18px;
+  content:"✓";position:absolute;right:4px;top:4px;border-radius:50%;background:var(--brick);color:white;width:18px;line-height:18px;
 }
 /* Both drawers keep their contents mounted, including the live visit. */
 .explorer[data-map] .stage {container-type:inline-size}
@@ -1374,9 +1353,9 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
   z-index:4;
   top:0;
   background:#fff;
-  border-bottom:1px solid #dbe6e1;
+  border-bottom:1px solid var(--rule);
   height:var(--drawer-head);
-  color:#20463e;
+  color:var(--ink);
 }
 .systemsToggle, .inspectorBar button {
   padding:0 15px;
@@ -1393,33 +1372,33 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
   gap:9px;
 }
 .inspectorBar button:first-child {flex:1}
-.systemsToggle:hover, .inspectorBar button:hover {background:#eff9f5}
-.systemsToggle>svg, .inspectorBar button>svg {width:18px;height:18px;color:#40695f}
+.systemsToggle:hover, .inspectorBar button:hover {background:var(--tint)}
+.systemsToggle>svg, .inspectorBar button>svg {width:18px;height:18px;color:var(--ink-soft)}
 .inspectorBar button:last-child:not(:first-child),
 .inspectorBar button:first-child>svg:last-child {display:none}
 .explorer[data-collapsed] .inspector > :not(.inspectorBar) {display:none}
 .explorer[data-map] .inspector {scroll-padding-top:calc(var(--drawer-head) + 8px)}
 .explorer[data-planning] .inspector {scroll-padding-top:calc(var(--drawer-head) + 60px)}
 .locations {padding-bottom:10px}
-.locations small {display:block;font-size:11px;color:#54736b;font-weight:400}
+.locations small {display:block;font-size:11px;color:var(--caption);font-weight:400}
 .explorer[data-map] .group .locations button {line-height:1.35;padding-block:6px}
-.reference {padding:17px 18px;border-bottom:1px solid #dce9e4}
-.reference h4 {color:#44675e}
+.reference {padding:17px 18px;border-bottom:1px solid var(--rule)}
+.reference h4 {color:var(--caption)}
 .reference>div {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .reference .bodyInfo {margin:9px 0 16px}
-.reference .paintOptions {background:#edf3f0;border:0}
+.reference .paintOptions {background:var(--linen);border:0}
 .reference .paintOptions button {min-height:32px}
-.reference .paintOptions button[aria-pressed=true] {background:#fff;box-shadow:0 1px 4px #183d3626;color:#00644f}
-.explorer[data-map] .list h4 {display:flex;align-items:center;justify-content:space-between;gap:8px;color:#497168}
+.reference .paintOptions button[aria-pressed=true] {background:#fff;box-shadow:0 1px 4px #183d3626;color:var(--brick)}
+.explorer[data-map] .list h4 {display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--caption)}
 .explorer[data-map] .list h4 span {letter-spacing:normal}
-.explorer[data-map] .list .group button[aria-pressed=true] {background:#d9f6eb;color:#004f42;font-weight:650}
-.explorer[data-map] .list .group button[aria-pressed=true] svg {color:#006452}
+.explorer[data-map] .list .group button[aria-pressed=true] {background:var(--tint);color:var(--brick-dark);font-weight:650}
+.explorer[data-map] .list .group button[aria-pressed=true] svg {color:var(--brick)}
 .explorer[data-map] .list .group .partIcon {flex-shrink:0}
 .explorer[data-map] .list .group>button:first-child {min-height:40px;margin-bottom:6px}
-.explorer[data-map] .list .group>button:first-child[aria-pressed=true] {background:#123e37;color:white}
-.explorer[data-map] .list .group>button:first-child[aria-pressed=true] svg {color:#a5f1d6}
+.explorer[data-map] .list .group>button:first-child[aria-pressed=true] {background:var(--brick-dark);color:white}
+.explorer[data-map] .list .group>button:first-child[aria-pressed=true] svg {color:var(--amber)}
 @media(min-width:851px) {
-  .explorer[data-map] {margin-inline:-12px}
+  .explorer[data-map] {margin-inline:-24px}
   .explorer[data-systems-closed] {--left:var(--rail)}
   .explorer[data-collapsed] {--right:var(--rail)}
   .explorer[data-systems-closed] .list > :not(.systemsToggle),
@@ -1427,9 +1406,9 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
   .explorer[data-collapsed] .inspectorBar span {display:none}
   .explorer[data-systems-closed] .systemsToggle,
   .explorer[data-collapsed] .inspectorBar button {padding:0;justify-content:center}
-  .explorer[data-map] .group {padding:0 10px 18px}
+  .explorer[data-map] .group {padding:0 12px 18px}
   .explorer[data-map] .group button {padding:9px 8px;gap:7px}
-  .explorer[data-map] .list label {margin:12px 10px 9px;background:#f5f8f7}
+  .explorer[data-map] .list label {margin:12px 10px 9px;background:var(--linen)}
   .explorer[data-map] .list .group h4 {margin:16px 8px 7px}
 }
 @media(min-width:851px) and (max-width:1050px) {
@@ -1465,8 +1444,7 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 @media(max-width:850px) {
   .explorer[data-map] {
     --drawer-head:38px;
-    --bar-height:68px;
-    height:clamp(565px,calc(100dvh - var(--bar-height)),1060px);
+    height:clamp(565px,calc(100dvh - var(--cab-height)),1060px);
     min-width:0;
     position:relative;
     border-radius:0;
@@ -1486,7 +1464,7 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
     bottom:100%;
     left:0;
     z-index:6;
-    background:white;
+    background:var(--paper);
     width:100%;
     display:block;
     max-height:min(48dvh, 442px);
@@ -1501,7 +1479,7 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
   .inspectorBar button:first-child>svg:last-child,
   .inspectorBar button:last-child:not(:first-child) {display:flex}
   .inspectorBar button:first-child {justify-content:flex-start;font-size:13px}
-  .inspectorBar button:last-child:not(:first-child) {border-left:1px solid #e2eee9}
+  .inspectorBar button:last-child:not(:first-child) {border-left:1px solid var(--linen)}
   .explorer[data-map] .inspector {
     order:2;
     flex:1;
@@ -1522,10 +1500,70 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
     box-shadow:0 -12px 50px #092e2840;
   }
 }
-@media(max-width:639px) {
-  .explorer[data-map] {--bar-height:92px}
-}
 
 @media(max-width:539px) {
   .explorer[data-map][data-hood] .stage .canvas {inset:57px 0 56px}
+}
+
+
+/* The inspector owns the case form. It stays mounted while changing modes. */
+.triage { border-bottom: 1px solid var(--rule); background: var(--paper) }
+.triage > button {
+  display: flex;
+  width: 100%;
+  gap: 9px;
+  align-items: center;
+  text-align: left;
+  font-weight: 670;
+  min-height: 49px;
+  padding: 10px 17px;
+  color: var(--brick-dark);
+}
+.triage > button svg:last-child { margin-left: auto }
+.triage > button:hover, .triage > button[aria-expanded=true] { background: var(--linen) }
+.triage .start { padding-top: 4px; gap: 12px }
+.triage .prompt { padding: 0 17px 15px }
+.triage .prompt a { text-decoration: underline }
+.triage .start label { font-size: 13px; line-height: 1.45 }
+.triage .primary { margin-top: 0 }
+.triage .start :is(input,select,textarea) { accent-color: var(--brick) }
+.explorer .info:has(> .coverage) { padding: 0; border: 0 }
+.explorer .info .coverage { font-size: 12px; line-height: 1.55; margin: 16px 18px; color: var(--caption) }
+.explorer .info:empty {display:none}
+.systemsToggle span, .inspectorBar span {
+  font-weight: 750;
+  font-size: 12px;
+  letter-spacing: .115em;
+  text-transform: uppercase;
+}
+.systemsToggle span svg, .inspectorBar span svg { color: var(--brick) }
+.explorer :is(button, input, select, textarea, a, summary):focus-visible {
+  outline: 2px solid var(--brick);
+  outline-offset: -2px;
+}
+.explorer .tools, .explorer .slider { border-color: var(--rule-deep); box-shadow: 0 2px 5px #5133100b }
+
+/* Reuse the Build catalog sprite and the assembly rail thumbnails offline. */
+.still {
+  container-type: size;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.still p { max-width: 44ch; text-wrap: balance; line-height: 1.35 }
+.truckStill {
+  width: min(100cqw, 560px, max(0px, (100cqh - 54px) * 1.7));
+  aspect-ratio: 1.7;
+  background: url("/build/front0.webp") 0 0 / 200% 400% no-repeat;
+}
+.partStill {
+  width: min(100cqw, 280px, max(0px, (100cqh - 54px) * 1.6));
+  aspect-ratio: 1.6;
+  background: center / contain no-repeat;
 }

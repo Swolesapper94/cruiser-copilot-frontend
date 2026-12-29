@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { openTroubleshooting } from "./workspace-controls";
 
 const sample = {
   version: "cruiser.record.1",
@@ -85,6 +86,7 @@ test("separates factory, shipped and fitted identifiers across vehicles and relo
   await dialog.getByRole("button", { name: "Close vehicle records" }).click();
   await page.reload();
   await expect(page.getByRole("button", { name: "Open vehicle records" })).toBeEnabled({ timeout: 30000 });
+  await openTroubleshooting(page);
   await expect(page.getByText(/Fuel diagnosis requires a 1HD-T/)).toBeVisible();
   await expect(page.getByRole("button", { name: /Diagnose HDJ/ })).toHaveCount(
     0,
@@ -105,6 +107,7 @@ test("links local history and a workshop action to the map without uploading the
     if (req.postData()) bodies.push(req.postData()!);
   });
   await loadProfile(page);
+  await openTroubleshooting(page);
   const start = page.getByRole("button", { name: /Diagnose HDJ81/ });
   await expect(start).toBeDisabled();
   await page.getByLabel(/Confirm 1HD-T/).check();
@@ -171,6 +174,7 @@ test("appearance and diagnosis inputs wait for the interactive truck", async ({
   } finally {
     release();
   }
+  await openTroubleshooting(page);
   const symptom = page.getByLabel("Observed symptom");
   await symptom.selectOption("Will not start");
   // No layout shift between pointer-down and pointer-up on an inspector link.

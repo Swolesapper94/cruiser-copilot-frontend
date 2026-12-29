@@ -4,10 +4,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Box,
+  SlidersHorizontal,
   ChevronDown,
   GraduationCap,
   Warehouse,
-  Stethoscope,
+  ClipboardList,
   Activity,
   Route,
   Gauge,
@@ -58,28 +59,30 @@ export function Navigation() {
   return (
     <header className={s.bar}>
       <Link className={s.brand} href="/" aria-label="Cruiser Copilot home">
-        <svg
-          aria-hidden="true"
-          width="44"
-          height="29"
-          viewBox="0 0 48 30"
-          stroke="currentColor"
-          strokeWidth="2"
-          fill="none"
-          strokeLinejoin="round"
-        >
-          <path d="M2 22V10l2-5 24-1 7 9 9 2 1 7h-4m-10 0H17m-11 0H2M6 13h29M15 5v8m9-8v8M5 2h21" />
-          <circle cx="11.5" cy="22" r="5" />
-          <circle cx="36" cy="22" r="5" />
-          <path d="M41 18h4M5 16h3" />
-        </svg>{" "}
-        Cruiser Copilot
+        <svg aria-hidden="true" width="45" height="26" viewBox="0 0 45 26">
+          <path fill="#F4BD44" d="M10 1h10L10 25H0z"/>
+          <path fill="#EF792B" d="M22 1h10L22 25H12z"/>
+          <path fill="#D94128" d="M34 1h10L34 25H24z"/>
+        </svg>
+        <span>Cruiser <b>Copilot</b></span>
       </Link>
       <div id="truck-modes" className={s.modes}/>
       <nav aria-label="Main navigation" className={s.nav}>
-        <Link aria-current={path === "/" ? "page" : undefined} href="/">
+        <Link className={s.backMode} aria-current={path === "/" ? "page" : undefined} href="/">
           <Box />
           Explore
+        </Link>
+        <Link className={s.backMode} href="/?build=1">
+          <SlidersHorizontal />
+          Build
+        </Link>
+        <Link
+          className={s.backMode}
+          href="/?work=1"
+          aria-current={/^\/(identify|diagnose|repair)/.test(path) ? "page" : undefined}
+        >
+          <ClipboardList />
+          Work
         </Link>
         <div ref={practice}>
           <button ref={button} aria-expanded={open} onClick={() => show(!open)}>
@@ -126,15 +129,6 @@ export function Navigation() {
             </div>
           )}
         </div>
-        <Link
-          href="/identify"
-          aria-current={
-            /^\/(identify|diagnose|repair)/.test(path) ? "page" : undefined
-          }
-        >
-          <Stethoscope />
-          Diagnose
-        </Link>
         <Link
           aria-current={path === "/garage" ? "page" : undefined}
           href="/garage"

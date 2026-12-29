@@ -86,3 +86,43 @@ test("Build, Work and Explore stay in the current truck and keep an inspection a
   await button("Explore").click();
   await expect(page).toHaveURL(/assembly=rearFull.*component=rightInner/);
 });
+
+test("old diagnosis links open Work and keep the observation through a mode switch", async ({page}) => {
+  test.setTimeout(95000);
+  const button = (name: string) => page.getByRole("button", {name, exact: true});
+  await page.goto("/#diagnosis");
+  await expect(button("Work")).toHaveAttribute("aria-pressed", "true", {timeout: 30000});
+  await expect(page.getByRole("navigation", {name: "Main navigation"})
+    .getByRole("link", {name: "Diagnose"})).toHaveCount(0);
+  await expect(button("Try estimate example")).toBeHidden();
+  const symptom = page.getByLabel("Observed symptom");
+  await symptom.selectOption("Noise or vibration");
+  await expect(button("Record symptom · 1HD-T")).toBeVisible();
+  await symptom.selectOption("Hard to start");
+  await button("Troubleshoot a symptom").click();
+  await expect(symptom).toBeHidden();
+  await button("Explore").click();
+  await expect(button("Troubleshoot a symptom")).toBeHidden();
+  await button("Build").click();
+  await button("Work").click();
+  await button("Troubleshoot a symptom").click();
+  await expect(symptom).toHaveValue("Hard to start");
+});
+
+test("Garage links directly to Build and Work", async ({page}) => {
+  test.setTimeout(95000);
+  const nav = page.getByRole("navigation", {name: "Main navigation"});
+  for (const name of ["Build", "Work"]) {
+    await page.goto("/garage");
+    await nav.getByRole("link", {name, exact: true}).click();
+    await expect(page.getByRole("button", {name, exact: true}))
+      .toHaveAttribute("aria-pressed", "true", {timeout: 30000});
+    if (name === "Build") {
+      await expect(page.getByRole("region", {name: "Build studio"})).toBeVisible({timeout: 30000});
+    } else {
+      await expect(page.getByRole("button", {name: "Troubleshoot a symptom"})).toBeVisible();
+    }
+    await page.getByRole("button", {name: "Explore", exact: true}).click();
+    await expect(page).not.toHaveURL(/[?&](work|build)=1/);
+  }
+});

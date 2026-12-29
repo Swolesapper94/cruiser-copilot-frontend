@@ -2,13 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Archivo variable, Latin subset. The license lives next to the font. */
+@font-face {
+  font-family: Archivo;
+  src: url("/type/archivo-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
 :root {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  --font-sans: Archivo, "Helvetica Neue", Arial, sans-serif;
+  --cab-height: 72px;
+  --dash: #252321;
+  --ink: #2c2924;
+  --ink-soft: #504940;
+  --caption: #6d6255;
+  --paper: #fffdf8;
+  --linen: #f5f0e6;
+  --sand: #eae1d3;
+  --rule: #dcd3c5;
+  --rule-deep: #bfb1a0;
+  --brick: #a4331f;
+  --brick-dark: #812713;
+  --tint: #f9e6d6;
+  --amber: #ffbd60;
+  --drawing:
+    radial-gradient(#8a6c4226 .75px, transparent .92px) 0 0 / 22px 22px,
+    radial-gradient(ellipse at 52% 42%, #fffef9 10%, #f5efe4 75%, #eee5d7 100%);
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
   --stage-duration: 900ms;
-  --paper: #f4eee3;
   --orange: #f0a548;
 }
 
@@ -19,7 +43,9 @@
 
   body {
     @apply bg-shop-void text-shop-text antialiased;
-    background: #101b1b;
+    background: var(--dash);
+    font-family: var(--font-sans);
+    font-weight: 430;
     min-height: 100dvh;
   }
 
@@ -35,6 +61,7 @@
   h2,
   h3 {
     @apply font-semibold tracking-tight;
+    font-weight: 690;
   }
 }
 
@@ -68,17 +95,17 @@
   }
 
   .field {
-    @apply w-full rounded-xl border border-[#3a3b38] bg-[#111312] px-4 py-3.5 text-[15px] text-shop-text placeholder:text-shop-muted/60;
+    @apply w-full rounded-xl border border-[#3a3b38] bg-[#211e1b] px-4 py-3.5 text-[15px] text-shop-text placeholder:text-shop-muted/60;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
   }
 
   .intake-shell {
-    @apply grid overflow-hidden rounded-[22px] border border-[#343633] bg-[#0e100f] shadow-panel lg:grid-cols-[1.18fr_.82fr];
+    @apply grid overflow-hidden rounded-[22px] border border-[#343633] bg-[#201d19] shadow-panel lg:grid-cols-[1.18fr_.82fr];
     min-height: 620px;
   }
 
   .intake-visual {
-    @apply relative border-b border-shop-line bg-[#101210] lg:border-b-0 lg:border-r;
+    @apply relative border-b border-shop-line bg-[#211f1c] lg:border-b-0 lg:border-r;
   }
 
   .vehicle-stage {
@@ -115,15 +142,15 @@
   }
 
   .stage-footer {
-    @apply relative z-20 flex items-center justify-between gap-3 border-t border-[#2d302d] bg-[#101210]/90 px-5 py-4 sm:px-7;
+    @apply relative z-20 flex items-center justify-between gap-3 border-t border-[#51483c] bg-[#211f1c]/90 px-5 py-4 sm:px-7;
   }
 
   .evidence-strip {
-    @apply grid grid-cols-1 border-t border-[#2d302d] bg-[#0b0d0c] px-5 py-3 text-[10px] uppercase tracking-[.08em] text-shop-muted sm:grid-cols-3 sm:px-7;
+    @apply grid grid-cols-1 border-t border-[#51483c] bg-[#1e1b18] px-5 py-3 text-[10px] uppercase tracking-[.08em] text-shop-muted sm:grid-cols-3 sm:px-7;
   }
 
   .evidence-strip span {
-    @apply flex items-center gap-2 py-1.5 sm:justify-center sm:border-r sm:border-[#2d302d] sm:px-3;
+    @apply flex items-center gap-2 py-1.5 sm:justify-center sm:border-r sm:border-[#51483c] sm:px-3;
   }
 
   .evidence-strip span:last-child {
@@ -135,11 +162,11 @@
   }
 
   .question-panel {
-    @apply flex min-h-[540px] flex-col bg-[#161817] p-6 sm:p-8 lg:min-h-0 lg:p-10;
+    @apply flex min-h-[540px] flex-col bg-[#2c2823] p-6 sm:p-8 lg:min-h-0 lg:p-10;
   }
 
   .question-progress {
-    @apply border-b border-[#30322f] pb-6;
+    @apply border-b border-[#564d41] pb-6;
   }
 
   .progress-track {
@@ -172,7 +199,7 @@
   }
 
   .answer-card {
-    @apply flex w-full items-center gap-4 rounded-xl border border-[#353734] bg-[#1b1d1b] px-4 py-4 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#72593a] hover:bg-[#20211e] disabled:opacity-40;
+    @apply flex w-full items-center gap-4 rounded-xl border border-[#5b5145] bg-[#38332c] px-4 py-4 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#72593a] hover:bg-[#484136] disabled:opacity-40;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
   }
 
@@ -181,7 +208,7 @@
   }
 
   .question-actions {
-    @apply mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-[#30322f] pt-7;
+    @apply mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-[#564d41] pt-7;
   }
 
   .skip-link {
@@ -189,7 +216,7 @@
   }
 
   .required-note {
-    @apply font-mono text-[10px] uppercase tracking-[.12em] text-[#777d76];
+    @apply font-mono text-[10px] uppercase tracking-[.12em] text-[#c1b4a3];
   }
 }
 
@@ -220,21 +247,6 @@
   transition-duration: 0.001ms !important;
 }
 
-.vehicle-title {display:flex;align-items:center;gap:16px;margin:0 0 13px}
-.vehicle-title h1 {font-size:20px;color:#e9f1ef;letter-spacing:-.035em}
-.vehicle-title h1 span {font-weight:450;color:#bed0cb}
-.vehicle-title>span {font:500 12px var(--font-mono);color:#a6c8c0}
-.vehicle-title small {font-size:12px;color:#afc1bc}
-.vehicle-title a {display:flex;align-items:center;gap:7px;margin-left:auto;font-size:13px;font-weight:600;border-radius:8px;border:1px solid #546d67;padding:8px 13px;color:#eefff9}
-.vehicle-title a:hover {background:#274742}
-@media(max-width:1000px){.vehicle-title small {display:none}}
-@media(max-width:740px){
- .vehicle-title{gap:6px;justify-content:space-between;margin:0 3px 10px}
- .vehicle-title h1{font-size:16px}
- .vehicle-title>span {font-size:11px}
- .vehicle-title a {display:none}
-}
-@media(max-width:375px){.vehicle-title>span{display:none}}
 @media(max-width:1023px){
  .intake-shell {min-height:0}
  .intake-visual {order:2}
@@ -253,8 +265,8 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0,1fr));
   gap: 5px;
-  border-block: 1px solid #314441;
-  background: #101d1c;
+  border-block: 1px solid #50483c;
+  background: var(--dash);
   padding: 6px 0;
 }
 .case-views button {
@@ -263,22 +275,29 @@
   justify-content: center;
   min-height: 44px;
   gap: 7px;
-  color: #c2d3ce;
+  color: #e5dbcb;
   font-size: 14px;
   font-weight: 550;
   border-radius: 8px;
 }
-.case-views button:hover { background:#1a312d }
-.case-views button[aria-pressed=true] { color:#bcf6e2; background:#20413a }
+
 #case-views ~ div :is([aria-label="Live vehicle map"],button,input,select,textarea) { scroll-margin-top: 65px }
 @media(max-width:600px){
   .case-views button { flex-direction:column; gap:2px; font-size:12px }
 }
 
-body:has([data-map]) .vehicle-title{height:40px;margin:0 -8px;gap:15px}
-body:has([data-map]) .vehicle-title h1{font-size:15px}
-body:has([data-map]) .vehicle-title a{font-size:12px;padding:5px 10px}
 @media(max-width:850px) {
-  body:has([data-map]) .vehicle-title{display:none}
-  [data-map]{margin-inline:-10px}
+  :root { --cab-height: 68px }
+  [data-map] { margin-inline: -10px }
 }
+@media(max-width:739px) {
+  :root { --cab-height: 92px }
+}
+@media(min-width:740px) and (max-width:850px) {
+  [data-map] { margin-inline: -24px }
+}
+.label-caps, .question-eyebrow { letter-spacing: .16em; font-weight: 700 }
+.panel, .panel-raised, .field, .btn, .btn-primary, .btn-secondary, .btn-ghost,
+.intake-shell, .answer-card, .case-views button { border-radius: 5px }
+.case-views button:hover { background: #44392f }
+.case-views button[aria-pressed=true] { background: var(--sand); color: var(--ink) }

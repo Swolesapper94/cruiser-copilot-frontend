@@ -4,18 +4,18 @@
   text-align: left;
   width: 100%;
   gap: 12px;
-  color: #edf5ed;
-  background: #173a36;
+  color: var(--linen);
+  background: var(--ink);
   padding: 14px 18px;
   font-size: 14px;
   line-height: 1.45;
-  border-radius: 10px;
+  border-radius: 4px;
 }
 aside .launch {
   border-radius: 0;
 }
 .launch:hover {
-  background: #225049;
+  background: var(--ink);
 }
 .launch span {
   flex: 1;
@@ -27,7 +27,7 @@ aside .launch {
   font-size: 11px;
 }
 .launch small {
-  color: #adcebf;
+  color: var(--rule-deep);
 }
 .dialog {
   width: min(1360px, 96vw);
@@ -36,16 +36,16 @@ aside .launch {
   max-width: 100vw;
   max-height: 100dvh;
   overflow: hidden;
-  border: 1px solid #56665f;
+  border: 1px solid var(--caption);
   border-radius: 16px;
   background: #f4f6f2;
-  color: #172e2c;
+  color: var(--ink);
   color-scheme: light;
   font: 14px/1.4 var(--font-sans);
   padding: 0;
   box-shadow: 0 24px 90px #0814114d;
-  --line: #d7dfdb;
-  --green: #15554a;
+  --line: var(--rule);
+  --green: var(--brick);
 }
 .dialog::backdrop {
   background: #080f10b8;
@@ -59,10 +59,10 @@ aside .launch {
 .dialog select,
 .search {
   background: white;
-  color: #25433c;
-  border-radius: 7px;
+  color: var(--ink);
+  border-radius: 4px;
   min-height: 35px;
-  border: 1px solid #cbd6d0;
+  border: 1px solid var(--rule);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -72,8 +72,8 @@ aside .launch {
   font-size: 13px;
 }
 .dialog :is(button, select):hover {
-  border-color: #779e94;
-  background: #e5eee9;
+  border-color: var(--caption);
+  background: var(--linen);
 }
 .dialog :focus-visible {
   outline: 2px solid #dc811f;
@@ -110,7 +110,7 @@ aside .launch {
   border-bottom: 1px solid var(--line);
 }
 .header {
-  background: #142f2c;
+  background: var(--ink);
   color: white;
 }
 .header strong {
@@ -124,13 +124,13 @@ aside .launch {
   gap: 4px;
 }
 .dialog .header a {
-  color: #d3e8dd;
+  color: var(--rule);
   margin-right: 10px;
 }
 .header button {
   background: transparent;
   color: white;
-  border-color: #5a706b;
+  border-color: var(--caption);
 }
 .header button:hover {
   color: var(--green);
@@ -149,7 +149,7 @@ aside .launch {
   min-width: 0;
   flex: 1;
   background: white;
-  color: #172e2c;
+  color: var(--ink);
   outline: 0;
   font-weight: 450;
 }
@@ -173,7 +173,7 @@ aside .launch {
 .notes h3 {
   font-size: 11px;
   font-weight: 700;
-  color: #4c665d;
+  color: var(--caption);
   letter-spacing: 0.065em;
   text-transform: uppercase;
 }
@@ -249,7 +249,7 @@ aside .launch {
 }
 .image {
   flex: 1;
-  background: #dce3de;
+  background: var(--rule);
   display: flex;
   align-items: safe center;
 }
@@ -307,9 +307,9 @@ aside .launch {
 .match {
   margin-top: 10px;
   padding: 10px;
-  border: 1px solid #bbd4ca;
-  background: #f2f7f5;
-  border-radius: 9px;
+  border: 1px solid var(--rule-deep);
+  background: var(--linen);
+  border-radius: 4px;
 }
 .part {
   font-size: 12px;
@@ -331,7 +331,7 @@ aside .launch {
   flex-shrink: 0;
 }
 .dialog .cross {
-  background: #e6eee6;
+  background: var(--linen);
   margin-top: 16px;
 }
 .empty {
@@ -344,7 +344,7 @@ aside .launch {
   }
   .results {
     border: 0;
-    background: #e8eee9;
+    background: var(--linen);
     padding: 8px 12px;
     flex-direction: row;
     align-items: center;
@@ -416,7 +416,7 @@ aside .launch {
   color: white;
 }
 .dialog .list button[aria-pressed="false"]:hover {
-  background: #e1ebe6;
+  background: var(--linen);
 }
 .canvas rect[data-match="open"]:not(:hover):not([data-active="true"]) {
   fill: #60718712;
@@ -440,10 +440,10 @@ aside .launch {
   font-size: 12px;
   color: inherit;
   padding: 6px 9px;
-  border: 1px solid #647b77;
-  border-radius: 6px;
+  border: 1px solid var(--caption);
+  border-radius: 4px;
 }
 .coverage button[aria-pressed="true"] {
-  background: #1d544b;
+  background: var(--ink);
   color: white;
 }

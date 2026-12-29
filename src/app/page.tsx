@@ -1,9 +1,7 @@
 import { FuelFlowDemo } from "@/components/explorer/FuelFlow";
-import { ScanLine } from "lucide-react";
-import Link from "next/link";
 import { Explorer } from "@/components/explorer/Explorer";
 import { ids } from "@/components/explorer/parts";
-import { systems, partDetail } from "@/components/explorer/graph";
+import { partDetail } from "@/components/explorer/graph";
 export default async function HomePage({
   searchParams,
 }: {
@@ -11,6 +9,8 @@ export default async function HomePage({
     workspace?: string;
     practice?: string;
     symptom?: string;
+    work?: string;
+    build?: string;
     assembly?: string;
     component?: string;
     view?: string;
@@ -48,27 +48,7 @@ export default async function HomePage({
               : query.view === "drive");
   return (
     <>
-      <div className="vehicle-title">
-        <h1>
-          Land Cruiser <span>80 Series</span>
-        </h1>
-        <span>HDJ80 / HDJ81 · 1HD-T</span>
-        <small>
-          {ids.length} assemblies ·{" "}
-          {Object.values(systems)
-            .reduce((sum, a) => sum + a.parts.length, 0)
-            .toLocaleString("en-US")}{" "}
-          component groups · Illustrative models
-        </small>
-        <Link
-          href="/?symptom=no-start"
-          scroll={false}
-          aria-label="Visual diagnosis · Cranks but won’t start"
-        >
-          <ScanLine size={16} />
-          Cranks but won’t start
-        </Link>
-      </div>
+      <h1 className="sr-only">Land Cruiser 80 Series</h1>
       <Explorer
         key={
           (practice ? "case-" : "") +
@@ -81,6 +61,8 @@ export default async function HomePage({
         initialDrive={drive}
         initialWorkspace={query.workspace === "1"}
         initialMeter={!!assembly && query.view === "meter"}
+        initialWork={query.work === "1"}
+        initialBuild={query.build === "1" && query.workspace !== "1" && query.work !== "1" && query.symptom !== "no-start"}
         initialNoStart={query.symptom === "no-start"}
         initial={assembly}
         initialMotion={query.trace}

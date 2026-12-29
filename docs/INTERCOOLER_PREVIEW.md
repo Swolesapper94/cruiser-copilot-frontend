@@ -4,7 +4,7 @@ Use the existing truck on the signed-out workspace to demonstrate the exercise. 
 
 ## One-minute demonstration
 
-1. **Work → Try parts comparison → Pin as A → Close service plan**. Read the $246 fictional visit for C2 and the filter.
+1. **Work → Practice examples → Try parts comparison → Pin as A → Close service plan**. Read the $246 fictional visit for C2 and the filter.
 2. **Open hood → Intake & upgrade → Compare parts → Top mount → HPD IK-801HZ-T → Close-up**. The initial route exercise has its own fictional test. Selecting a product drops that data. The HPD item has no supported gain or installed price.
 3. Tap the fan or use **Components → Thermo fan**. Choose **Checks → Hood & movement**. Look for the highlighted pair and the missing dimension. **Close hood** and tap the scoop. The camera stays in the bay. Reopen the hood.
 4. **Front mount** shows only the proposed front envelope and points out the automatic cooler option. **Factory reference** removes the preview. **Cancel** leaves both visits unchanged.

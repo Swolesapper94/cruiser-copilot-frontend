@@ -1,20 +1,20 @@
 .box {
   display: grid;
   gap: 5px;
-  color: #193d35;
+  color: var(--ink);
   padding: 12px;
   margin: 10px 0;
-  background: #f0f7f4;
-  border: 1px solid #cfe2da;
-  border-radius: 10px;
+  background: var(--linen);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
   font-size: 13px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-.box p { margin: 0; color: #47655d; }
+.box p { margin: 0; color: var(--caption); }
 .box a, .box button, .box summary {
   min-height: 44px;
-  color: #006653;
+  color: var(--brick);
   font-weight: 650;
   cursor: pointer;
   align-content: center;
@@ -25,12 +25,12 @@
   justify-content: center;
   gap: 6px;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: 4px;
   width: 100%;
 }
-.box a { background: #006653; color: white; }
-.box a:hover { background: #024c3e; }
-.box button { border: 1px solid #80af9d; background: white; }
-.box :focus-visible { outline: 2px solid #177462; outline-offset: 2px; }
+.box a { background: var(--brick); color: white; }
+.box a:hover { background: var(--brick-dark); }
+.box button { border: 1px solid var(--rule-deep); background: white; }
+.box :focus-visible { outline: 2px solid var(--brick); outline-offset: 2px; }
 .box .request { margin: 4px 0 12px; user-select: text; }
 .box [role=status] { display: block; font-size: 12px; }

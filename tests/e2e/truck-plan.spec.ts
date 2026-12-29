@@ -102,6 +102,7 @@ test("projected hood and C5 · pick after orbit, inspect, preview, commit once a
       y: parseFloat((el as HTMLElement).style.top),
     }));
   const desk = page.getByRole("dialog", { name: "Service plan" });
+  await page.getByText("Practice examples", { exact: true }).click();
   await click("Try estimate example");
   await click("Pin as A");
   await click("Close service plan");
@@ -355,6 +356,7 @@ test("quick locations keep Truck pinned and navigate every system without editin
   await withoutWebGL(page);
   const check = await start(page);
   const click = (name: string) => button(page, name).click();
+  await page.getByText("Practice examples", { exact: true }).click();
   await click("Try estimate example");
   await click("Close service plan");
   const home = button(page, "Find Truck");

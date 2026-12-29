@@ -1,12 +1,12 @@
 .hub,
 .entry {
-  --ink: #163835;
-  --muted: #536963;
-  --line: #d2dfd9;
-  --accentink: #0e6557;
+  --ink: #2c2924;
+  --muted: var(--caption);
+  --line: var(--rule);
+  --accentink: var(--brick);
 }
 .hub {
-  background: #eef5f1;
+  background: var(--linen);
   color: var(--ink);
   border-bottom: 1px solid var(--line);
   padding: 12px 16px;
@@ -19,7 +19,7 @@
 }
 .hub[data-full="true"] {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 4px;
 }
 .hub :is(button, select, input, textarea) {
   color: inherit;
@@ -39,7 +39,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 7px;
+  border-radius: 4px;
   font-weight: 600;
 }
 .hub button:hover,
@@ -76,7 +76,7 @@
   margin-top: 10px;
   background: white;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 4px;
   overflow: hidden;
 }
 .compare div {
@@ -101,7 +101,7 @@
   font-weight: 500;
 }
 .compare div + div {
-  border-top: 1px solid #e3ebe7;
+  border-top: 1px solid var(--linen);
 }
 .compare strong {
   display: block;
@@ -132,7 +132,7 @@
   font-size: 12px;
 }
 .hub .dialog {
-  background: #f6f9f7;
+  background: var(--linen);
   box-shadow: 0 20px 100px #071c1e55;
   color: var(--ink);
   border: none;
@@ -160,7 +160,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  background: #153834;
+  background: var(--ink);
   color: white;
   padding: 17px 24px;
 }
@@ -173,7 +173,7 @@
     600 10px/1.4 ui-monospace,
     monospace;
   letter-spacing: 0.08em;
-  color: #aee4cc;
+  color: var(--rule-deep);
 }
 .dialog h2 {
   font: 650 clamp(18px, 3vw, 24px)/1.25 system-ui;
@@ -243,20 +243,20 @@
   align-items: center;
   gap: 6px;
   background: white;
-  border: 1px solid #c9d7d2;
+  border: 1px solid var(--rule);
   min-height: 36px;
-  border-radius: 7px;
+  border-radius: 4px;
   padding: 7px 9px;
   font-size: 13px;
 }
 .dialog .tools .primary,
 .form .primary {
-  background: #135c50;
+  background: var(--brick);
   color: white;
 }
 .dialog .tools button:hover,
 .form button:hover {
-  border-color: #00745a;
+  border-color: var(--brick);
   box-shadow: 0 1px 4px #0a221655;
 }
 .summary {
@@ -264,13 +264,13 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   background: white;
-  border-radius: 9px;
+  border-radius: 4px;
   border: 1px solid var(--line);
   margin: 14px 0 8px;
   padding: 12px;
 }
 .summary small {
-  color: #55776d;
+  color: var(--caption);
 }
 .summary strong {
   font-size: 13px;
@@ -280,14 +280,14 @@
   font-size: 12px;
   color: #864115;
   background: #fff1df;
-  border-radius: 7px;
+  border-radius: 4px;
   padding: 9px 12px;
   margin-bottom: 16px;
 }
 .entry {
   background: white;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 14px 16px;
   margin: 0 0 10px;
   color: var(--ink);
@@ -298,8 +298,8 @@
 .line span {
   font-size: 11px;
   font-weight: 650;
-  color: #176052;
-  background: #e6f6f0;
+  color: var(--brick);
+  background: var(--tint);
   padding: 3px 7px;
   border-radius: 5px;
 }
@@ -333,31 +333,31 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #175c52;
-  background: #edf6f2;
-  border: 1px solid #c5dcd4;
+  color: var(--brick);
+  background: var(--linen);
+  border: 1px solid var(--rule);
   font: 600 12px/1.4 system-ui;
   padding: 5px 7px;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: pointer;
 }
 .chips button:hover,
 .hub .chips button:hover {
-  background: #cce6d9;
+  background: var(--rule);
 }
 .hub > .chips {
   max-height: 94px;
   overflow: auto;
 }
 .entry footer {
-  border-top: 1px solid #e3ebe7;
+  border-top: 1px solid var(--linen);
   margin-top: 11px;
   padding-top: 9px;
   color: var(--muted);
   font-size: 11px;
 }
 .entry footer a {
-  color: #106454;
+  color: var(--brick);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -396,7 +396,7 @@
 }
 .dialog input::placeholder,
 .dialog textarea::placeholder {
-  color: #687b75;
+  color: var(--caption);
 }
 @media (max-width: 630px) {
   .body {
@@ -434,7 +434,7 @@
   width: 20px;
   height: 20px;
   flex: none;
-  accent-color: #126155;
+  accent-color: var(--brick);
 }
 .entry {
   overflow-wrap: anywhere;
@@ -442,14 +442,14 @@
 .campaign .steps {
   padding: 12px;
   margin: 16px 0;
-  background: #f2f8f6;
-  border-radius: 12px;
+  background: var(--linen);
+  border-radius: 4px;
   border: 1px solid var(--line);
 }
 .steps ol {
   margin: 8px 0;
   padding-left: 22px;
-  color: #425e59;
+  color: var(--ink-soft);
   line-height: 1.45;
 }
 .steps li {
@@ -464,7 +464,7 @@
   min-height: 44px;
   padding: 10px 16px;
   color: white;
-  background: #135c50;
+  background: var(--brick);
 }
 .campaign .line button {
   min-height: 44px;

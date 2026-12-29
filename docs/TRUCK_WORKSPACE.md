@@ -27,7 +27,7 @@ Start at **/** on a local frontend paired with the scripted test API. Use a fres
 
 | Time | Action | What to check |
 | --- | --- | --- |
-| 0–10 s | Select **Work → Try estimate example → Pin as A**. Close the service plan. | C2 and the filter make two jobs. A and B each cost $246 in the exercise. |
+| 0–10 s | Select **Work → Practice examples → Try estimate example → Pin as A**. Close the service plan. | C2 and the filter make two jobs. A and B each cost $246 in the exercise. |
 | 10–20 s | Switch to **Explore**. Tap the hood or **Open hood**. Choose **Injectors** and **C5**. | The selected holder belongs to cylinder 5. The other five positions are independent. |
 | 20–30 s | Choose **Inspect holder in 3D → Explode components**. Switch to **Work**. | The exploded stack stays put. B still shows two jobs. |
 | 30–40 s | Select **Back to engine bay → Preview replacement · Injector holder C5**. Expand **60 min shared**. | A preview shows $282 after the change. Current B stays at $246. Cancel or Escape discards the candidate. |
@@ -78,7 +78,7 @@ Review an existing product to remove its choice and keep the demand on hold. Use
 
 ### One minute with fictional evidence
 
-1. **0–10 s** — Work → Try parts comparison → Pin as A → Close service plan. C2 and filter start at $246. This is separate from both the private visit and Try estimate example.
+1. **0–10 s** — Work → Practice examples → Try parts comparison → Pin as A → Close service plan. C2 and filter start at $246. This is separate from both the private visit and Try estimate example.
 2. **10–22 s** — Open the hood → Fuel filter → Compare parts. See the current $246 visit, the $252 genuine example and the $258 drop-in example. The fourth product needs adapter contents, head clearance and revised installation time.
 3. **22–35 s** — Preview DEMO-DROP-IN and cancel. Preview DEMO-OEM. The item changes from $2 to $8 and the visit changes by $6. Labor remains 105 technician-minutes and $210 under the fictional bulletin. B stays at $246 until Apply to plan.
 4. **35–45 s** — Apply once → Review estimate → Parts → Demand by position → Element with gasket. Confirm DEMO-OEM. Close and Undo. B returns to $246 with the original A still pinned. Ordinary pinned A/B conflict checks still apply when the selected site proof differs.
@@ -93,7 +93,7 @@ The reference remains January 1992, Japanese HDJ81V-RNPEX, 1HD-T automatic, cata
 
 ## Compare intercooler routes in Work
 
-1. From the whole truck choose **Work → Try parts comparison → Pin as A →
+1. From the whole truck choose **Work → Practice examples → Try parts comparison → Pin as A →
    Close service plan**. This opts into a fictional $246 visit. For an ordinary
    estimate skip the example and use the same Work controls.
 2. Choose **Open hood → Intake & upgrade → Compare parts**. The Intercooler

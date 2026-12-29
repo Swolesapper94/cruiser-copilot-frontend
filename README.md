@@ -1,7 +1,8 @@
 # Cruiser Copilot — frontend
 
-Next.js UI for Cruiser Copilot, the evidence-driven diagnostic assistant for
-Toyota Land Cruiser 70/80 Series 1HZ / 1HD-T diesel engines.
+[Workspace review and navigation guide](docs/WORKSPACE_REVIEW.md) · Explore, Build, Work, Practice and Garage
+
+Next.js UI for exploring the 80 Series Land Cruiser, comparing builds and preparing shop requests. The diagnostic workflow covers selected Toyota Land Cruiser 70/80 Series 1HZ and 1HD-T diesel configurations.
 
 This app renders the journey — vehicle identification, symptom interview,
 evidence capture, ranked workspace, guided repair, outcome — but it makes none
@@ -25,8 +26,8 @@ API. This app is a thin, honest renderer of that API's response.
 
 ## 1HD-T fuel flow
 
-Open **Fuel flow** on the home page (`/?view=fuel-flow`) for a read-only tour.
-For a case, open **Visual diagnosis → Start visual diagnosis → Fuel flow**.
+Open **Practice → Fuel flow** on the home page (`/?view=fuel-flow`) for a read-only tour.
+For a case, use **Work → Troubleshoot a symptom** and confirm the correct starting symptom before opening **Fuel flow**.
 Select a numbered pipe for a repeating close-up, **All six** for the complete
 tour, or a component followed by **View component map** (**Flow map** in a case).
 The player supports pause, scrub, restart, speed changes and reduced motion.
@@ -207,7 +208,7 @@ The separation control moves assemblies apart. In isolation it separates the
 illustrative pieces within the current assembly. These positions do not
 describe fitment, removal order or an exact vehicle configuration.
 
-The quick diagnosis form records the selected area and any viewed component
+The **Work → Troubleshoot a symptom** form records the selected area and any viewed component
 in the complaint. Only the observed symptom starts the interview. The default
 leaves the model code unset. Choose HDJ80 or HDJ81V only if identified, or use
 `/identify` for another configuration. WebGL 2 is optional for list navigation.
@@ -433,13 +434,13 @@ The graph borrows the explorer's WebGL context, detailed geometry and material s
 
 The 80 Series diagram resolver uses a catalogue group and code together. Unambiguous component matches, multiple positions, related families and drawing-only references are distinct. Signed-in library data is resolved in memory. Neither a component link nor a manual reference proves installed equipment. A manual comparison is temporary and does not edit the truck. The spec tooltip uses explicit bindings in `training.ts` and withholds private numbers in cases.
 
-On **Start a diagnosis**, choose **Will not start** or **Hard to start**. Answer the cranking question, select a check and save an observation. **Mark part** captures visual condition separately from completion of a workshop check. Returning to a case keeps a pending concern in view. A mark never changes the scoring or grants permission to perform a procedure.
+Under **Work → Troubleshoot a symptom**, choose **Will not start** or **Hard to start**. Answer the cranking question, select a check and save an observation. **Mark part** captures visual condition separately from completion of a workshop check. Returning to a case keeps a pending concern in view. A mark never changes the scoring or grants permission to perform a procedure.
 
 Run `npm run check:training` to exercise every graph target, equipment filtering, private value gates and catalogue ambiguity. `tests/e2e/training.spec.ts` exercises navigation, reload and cranking follow-up against a local API.
 
 ### Visual diagnosis in the truck
 
-Choose **Visual diagnosis · Cranks but won’t start** on the home page. The shortcut selects the specific symptom. Submit only after confirming normal cranking and no eventual start. The general interview reaches the same view via **Will not start → Normal speed → No**.
+Choose **Work → Troubleshoot a symptom → Cranks normally but won’t start**, or use [the no-start link](https://cruiser-copilot.vercel.app/?symptom=no-start). Submit only after confirming normal cranking and no eventual start. The general interview reaches the same view via **Will not start → Normal speed → No**.
 
 Follow a projected marker or the checklist to the engine bay, exploded assembly, component map or linked test. The installed view locates an assembly when the detailed part only exists in the exploded model. Colors describe observations at a location. They do not identify a failed part. The server provides route membership, applicability and progress. **Show all checks** also lets you preview bypassed items. Use the equipment section to record verified ACSD fitment for this case. Signed-in manual links open private RM172E pages. The signed-out view uses public page locators.
 
