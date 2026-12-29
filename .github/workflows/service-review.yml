@@ -36,6 +36,14 @@ on:
       - src/components/explorer/VehicleMap.tsx
       - src/components/explorer/bay.ts
       - src/components/explorer/scene.ts
+      - src/components/explorer/PartStudy.tsx
+      - src/components/explorer/viewMotion.ts
+      - src/components/explorer/motionDetail.ts
+      - src/components/explorer/meshopt.d.ts
+      - src/components/explorer/catalogue.ts
+      - src/components/explorer/PartsRequest.tsx
+      - src/components/explorer/partsRequest.module.css
+      - src/components/garage/filterSelection.ts
       - src/components/explorer/TruckTools.tsx
       - public/workspace/**
       - src/components/explorer/Ontology.tsx
@@ -94,7 +102,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: 1937757e29105de02a50f427036adf3da7d3987e
+          ref: 4877df08814cda50fd57482cb35457fe27635848
           path: companion
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -134,7 +142,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: 1937757e29105de02a50f427036adf3da7d3987e
+          ref: 4877df08814cda50fd57482cb35457fe27635848
           path: paired-api
           persist-credentials: false
       - name: Start the scripted API on this runner
@@ -175,7 +183,7 @@ jobs:
         run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 service-plan.spec.ts sourcing.spec.ts estimate.spec.ts truck-plan.spec.ts electrical.spec.ts visual-diagnosis.spec.ts technician.spec.ts
       - name: January records and assemblies
         if: matrix.suite == 'assemblies'
-        run: npm run test:e2e -- --project=${{ matrix.project }} injector.spec.ts driveline.spec.ts operation.spec.ts body.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} injector.spec.ts driveline.spec.ts operation.spec.ts body.spec.ts build-studio.spec.ts
       - name: January training
         if: matrix.suite == 'training'
         run: npm run test:e2e -- --project=${{ matrix.project }} training.spec.ts
@@ -191,10 +199,10 @@ jobs:
         run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 records.spec.ts history.spec.ts garage-controls.spec.ts vehicle-evidence.spec.ts
       - name: Product and physical kit comparisons, proposals and scoped undo
         if: matrix.suite == 'comparisons'
-        run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 part-comparison.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 part-comparison.spec.ts filter-counter.spec.ts
       - name: Engine, pump motion and instruments
         if: matrix.suite == 'engine'
-        run: npm run test:e2e -- --project=${{ matrix.project }} advance.spec.ts boost.spec.ts governor.spec.ts engine.spec.ts meter.spec.ts metering.spec.ts pair.spec.ts running-pump.spec.ts running.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 advance.spec.ts boost.spec.ts governor.spec.ts engine.spec.ts meter.spec.ts metering.spec.ts pair.spec.ts running-pump.spec.ts running.spec.ts
       - name: Truck, system and component navigation
         if: matrix.suite == 'explorer'
         run: npm run test:e2e -- --project=${{ matrix.project }} coach.spec.ts dimensions.spec.ts explorer.spec.ts fuel-flow.spec.ts fuel.spec.ts mechanical.spec.ts panels.spec.ts reference-lab.spec.ts studio.spec.ts
@@ -205,4 +213,5 @@ jobs:
           CRUISER_E2E_BUILT: "1"
         run: |
           npm run build:preview
+          npm run test:e2e -- --project=${{ matrix.project }} --retries=0 view-motion.spec.ts
           npm run test:e2e -- --project=${{ matrix.project }} journey.spec.ts review.spec.ts workspace.spec.ts

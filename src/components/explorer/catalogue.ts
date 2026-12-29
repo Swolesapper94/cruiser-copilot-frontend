@@ -6,6 +6,19 @@ import { holderWindow, type Profile } from "./fuelBook";
 // frame, selected equipment or record values to a third-party catalogue.
 const autoExample = "HDJ81V-RNPEX";
 export const catalogueGroup: Record<Part, string> = {
+  frontProp: "3701",
+  rearProp: "3701",
+  rearFull: "4102",
+  rearSemi: "4102",
+  atCooler: "3514",
+  supports: "1107",
+  airBox: "1703",
+  exhaustMounts: "1702",
+  throttle: "7851",
+  column: "4501",
+  brakePipes: "4708",
+  ventilation: "1201",
+  damper: "4803",
   engine: "1104",
   bottom: "1301",
   timing: "1302",
@@ -256,6 +269,13 @@ const otherGroup: Record<string, string> = {
   "grille.bumper": "5252",
   "bonnet.latch": "5354",
   "bonnet.hinges": "5354",
+  "axles.prop": "3701",
+  "rearDiff.axle": "4102",
+  "knuckle.top": "4802",
+  "knuckle.bottom": "4802",
+  "knuckle.cap": "4802",
+  "knuckle.topShim": "4802",
+  "knuckle.lowShim": "4802",
   "axles.rear": "4101",
   "steering.column": "4501",
   "steering.wheel": "4504",
@@ -421,6 +441,20 @@ const photoExamples: Record<string, string> = {
   filter: "23303-64010",
   "filter.can": "23303-64010",
 };
+// Public reference links only. A diagram callout is not an order number.
+// Never substitute an assembly, sibling seal or another supplier's SKU.
+const sellerExamples = new Map([
+  ["filter.can", { number: "23303-64010", contents: "Filter element",
+    url: "https://yoshiparts.com/parts/toyota-2330364010" }],
+  ["injectors.holder", { number: "23600-17010", contents: "Holder and nozzle set",
+    url: "https://yoshiparts.com/parts/toyota-2360017010" }],
+  ["injectors.nozzle", { number: "23620-17010", contents: "Nozzle assembly",
+    url: "https://yoshiparts.com/parts/toyota-2362017010" }],
+]);
+function supplierExample(target: string) {
+  const seller = sellerExamples.get(target);
+  return seller?.number === photoExamples[target] ? seller : undefined;
+}
 function photoReference(group: Part, target: string) {
   const number = photoExamples[target];
   if (number)
@@ -461,6 +495,7 @@ export function catalogueReference(group: Part, part: string | null) {
     code,
     example,
     photo: photoReference(group, part ? target : group),
+    supplier: part ? supplierExample(target) : undefined,
     url:
       "https://www.toyodiy.com/parts/p_J_1992_TOYOTA_LAND+CRUISER_" +
       example +

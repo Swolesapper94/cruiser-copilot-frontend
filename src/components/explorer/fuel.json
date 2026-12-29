@@ -348,6 +348,10 @@
       "Progressive (PPS)",
       "Manual / other steering"
     ],
+    "rearend": [
+      "Full-floating",
+      "Semi-floating"
+    ],
     "rearbrake": [
       "Disc with parking shoes",
       "Service drum",
@@ -675,11 +679,18 @@
     "acsd:0": [
       "pump.acsd"
     ],
+    "rearend:0": [
+      "rearFull"
+    ],
+    "rearend:1": [
+      "rearSemi"
+    ],
     "rearbrake:0": [
       "rearDisc"
     ],
     "rearbrake:1": [
-      "rearDrum"
+      "rearDrum",
+      "rearSemi"
     ],
     "loadvalve:0": [
       "bias"
@@ -738,7 +749,8 @@
     "transmission:1": [
       "startControl.neutral",
       "bottom.plate",
-      "automatic"
+      "automatic",
+      "atCooler"
     ],
     "carrier:1": [
       "locks.front",

@@ -1,0 +1,36 @@
+.box {
+  display: grid;
+  gap: 5px;
+  color: #193d35;
+  padding: 12px;
+  margin: 10px 0;
+  background: #f0f7f4;
+  border: 1px solid #cfe2da;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.box p { margin: 0; color: #47655d; }
+.box a, .box button, .box summary {
+  min-height: 44px;
+  color: #006653;
+  font-weight: 650;
+  cursor: pointer;
+  align-content: center;
+}
+.box a, .box button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  width: 100%;
+}
+.box a { background: #006653; color: white; }
+.box a:hover { background: #024c3e; }
+.box button { border: 1px solid #80af9d; background: white; }
+.box :focus-visible { outline: 2px solid #177462; outline-offset: 2px; }
+.box .request { margin: 4px 0 12px; user-select: text; }
+.box [role=status] { display: block; font-size: 12px; }

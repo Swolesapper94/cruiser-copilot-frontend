@@ -28,7 +28,9 @@ import { makeOil } from "./oilModel";
 import { makeAxle, makeKnuckle, makeHub } from "./axleModel";
 
 // Only the small installed representations exist at startup.
+import { workshopBuilders, addWorkshop } from "./workshopModels";
 export const detailBuilders = {
+  ...workshopBuilders,
   ...coachBuilders,
   ...bodyBuilders,
   battery: makeBattery,
@@ -2433,6 +2435,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     box(dark, 0.412 + i * 0.048, 0.555, 0.289, 0.013, 0.327, 0.022, 0.005);
   finish("gearbox", 0.352, 0.496, 0.303);
   fitBody(assemblies, bodies[body]);
+  addWorkshop(assemblies);
   if (includeDetails)
     for (const [id, build] of Object.entries(detailBuilders))
       assemblies.get(id as Part)!.tracks.push(...build());

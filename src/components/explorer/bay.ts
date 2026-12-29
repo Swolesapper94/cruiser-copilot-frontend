@@ -4,6 +4,9 @@ import styles from "./truck.module.css";
 
 export type Bay = { open: boolean; row: boolean; cylinder: number };
 export const underHood = [
+  "ventilation",
+  "airBox",
+  "throttle",
   "injectors",
   "pump",
   "filter",

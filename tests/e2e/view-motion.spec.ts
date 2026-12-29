@@ -1,0 +1,166 @@
+import * as T from "three";
+import { moveBetween, takePose } from "../../src/components/explorer/viewMotion";
+import { test, expect, type Page } from "@playwright/test";
+import { catalogueReference } from "../../src/components/explorer/catalogue";
+
+const button = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true });
+
+test("seller links are component examples and never inferred from a diagram", () => {
+  const ref = catalogueReference;
+  expect(ref("filter", null).supplier).toBeUndefined();
+  expect(ref("filter", "can").supplier).toEqual({
+    number: "23303-64010",
+    contents: "Filter element",
+    url: "https://yoshiparts.com/parts/toyota-2330364010",
+  });
+  for (const part of ["ring", "drainRing", "drain", "gasket", "media", "head", "unknown"])
+    expect(ref("filter", part).supplier).toBeUndefined();
+  expect(ref("injectors", "holder").supplier?.number).toBe("23600-17010");
+  expect(ref("injectors", "nozzle").supplier?.number).toBe("23620-17010");
+  expect(ref("injectors", "needle").supplier).toBeUndefined();
+});
+
+test("truck and component motion is reversible, scrubbable and respects reduced motion", async ({ page }) => {
+  test.setTimeout(300000);
+  const unexpected: string[] = [];
+  page.on("pageerror", (e) => unexpected.push(e.message));
+  page.on("request", (r) => {
+    if (/yoshiparts\.com/.test(r.url()) || !["GET", "HEAD", "OPTIONS"].includes(r.method()))
+      unexpected.push(r.url());
+  });
+  await page.goto("/");
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const stage = map.locator("canvas").first();
+  const slider = map.getByLabel("Assembly separation");
+  const reduced = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const at = async (n: number) => {
+    await expect(stage).toHaveAttribute("data-separation", String(n), { timeout: 120000 });
+    await expect(stage).not.toHaveAttribute("data-moving", "true", { timeout: 120000 });
+  };
+  const press = async (name: string) => button(page, name).click();
+  await at(0);
+  await stage.evaluate((el) => {
+    const data = (window as Window & { log?: number[] }).log = [] as number[];
+    new MutationObserver(() => {
+      if (el.dataset.moving) data.push(Number(el.dataset.separation));
+    }).observe(el, { attributes: true, attributeFilter: ["data-separation"] });
+  });
+  await press("Explode truck");
+  await at(100);
+  await press("Assemble truck");
+  await at(0);
+  await press("Find Fuel filter");
+  await press("Inspect assembly");
+  await expect(page).toHaveURL(/assembly=filter/);
+  await at(0);
+  await press("Explode components");
+  await at(100);
+  await press("Assemble components");
+  await at(0);
+  await slider.focus();
+  await slider.press("ArrowRight");
+  await at(1);
+  await slider.press("Home");
+  await at(0);
+  const progress = await page.evaluate(() => (window as Window & { log?: number[] }).log ?? []);
+  expect(progress.some((value) => value > 1 && value < 100)).toBe(!reduced);
+  const link = page.getByRole("link", {name: /YoshiParts/});
+  await expect(link).toHaveCount(0);
+  await map.getByRole("button", { name: /^08 Filter canister/ }).click();
+  await at(100);
+  await expect(link).toHaveAttribute("href", "https://yoshiparts.com/parts/toyota-2330364010");
+  await expect(link).toHaveAttribute("referrerpolicy", "no-referrer");
+  await map.getByRole("button", { name: /^15 Switch O-ring/ }).click();
+  await expect(link).toHaveCount(0);
+  await map.getByRole("button", { name: /^17 Drain plug O-ring/ }).click();
+  await expect(link).toHaveCount(0);
+  await press("Assemble components");
+  await at(0);
+  await press("Back to engine bay");
+  await at(0);
+  expect(unexpected).toEqual([]);
+});
+
+
+test("a half-open stack reverses from the displayed geometry and lands without drift", () => {
+  const origin = new T.Vector3();
+  const camera = new T.OrthographicCamera(-3, 3, 3, -3, 0.01, 60);
+  camera.position.z = 14;
+  const mesh = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial());
+  const neighbor = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial());
+  const scene = [mesh, neighbor];
+  const closed = takePose(scene, camera, origin, 0);
+  for (let i = 0; i < 12; i++) {
+    mesh.position.set(4, -2, 1);
+    mesh.material.emissive.setHex(0xb74806);
+    neighbor.visible = false;
+    const out = moveBetween(closed, takePose(scene, camera, origin, 1), origin, 730);
+    out.advance(0, 1);
+    for (let j = 1; j <= 10; j++) out.advance(j * 36.5, 1);
+    expect(mesh.position.toArray()).toEqual([2, -1, 0.5]);
+    const halfway = out.sample();
+    const opacity = neighbor.material.opacity;
+    out.finish();
+    mesh.position.copy(origin);
+    mesh.material.emissive.setHex(0);
+    neighbor.visible = true;
+    const back = moveBetween(halfway, closed, origin, 400);
+    back.advance(365, 1);
+    expect(mesh.position.toArray()).toEqual([2, -1, 0.5]);
+    expect(neighbor.material.opacity).toBeCloseTo(opacity);
+    expect(back.amount).toBeCloseTo(0.5);
+    for (let j = 1; j <= 10; j++) back.advance(365 + j * 20, 1);
+    expect(mesh.position.toArray()).toEqual([1, -0.5, 0.25]);
+    for (let j = 1; j < 10; j++) back.advance(565 + j * 20, 1);
+    expect(back.advance(765, 1)).toBe(false);
+    back.finish();
+    expect(mesh.position.equals(origin)).toBe(true);
+    expect(mesh.material.emissive.getHex()).toBe(0);
+    expect(neighbor.visible).toBe(true);
+    expect(neighbor.material.opacity).toBe(1);
+    expect(neighbor.material.transparent).toBe(false);
+  }
+});
+
+test("hood pivots about its pin while camera changes projection", () => {
+  const bonnet = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial());
+  bonnet.userData.assembly = "bonnet";
+  const pivot = new T.Vector3(-0.912, 1.271, 0);
+  const target = new T.Vector3();
+  const truck = new T.PerspectiveCamera(17, 1.5, 0.01, 100);
+  const exploded = new T.OrthographicCamera(-6, 6, 4, -4, 0.01, 100);
+  truck.position.z = 12;
+  exploded.position.z = 14;
+  const begin = takePose([bonnet], truck, target, 0);
+  bonnet.rotation.z = -1.08;
+  bonnet.position.copy(pivot).sub(pivot.clone().applyQuaternion(bonnet.quaternion));
+  const end = takePose([bonnet], exploded, target, 0);
+  const motion = moveBetween(begin, end, pivot, 450);
+  for (let ms = 0; ms < 450; ms += 10) {
+    motion.advance(ms, 1.5);
+    const pin = pivot.clone().applyQuaternion(bonnet.quaternion).add(bonnet.position);
+    expect(pin.distanceTo(pivot)).toBeLessThan(1e-10);
+    expect(motion.camera!.projectionMatrix.elements.every(Number.isFinite)).toBeTruthy();
+  }
+  motion.finish();
+  expect(bonnet.rotation.z).toBeCloseTo(-1.08);
+});
+
+
+test("a long frame cannot skip the middle of a separation", () => {
+  const camera = new T.OrthographicCamera();
+  const origin = new T.Vector3();
+  const mesh = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial());
+  const start = takePose([mesh], camera, origin, 0);
+  mesh.position.y = 1;
+  const open = moveBetween(start, takePose([mesh], camera, origin, 1), origin, 890);
+  let previous = 0;
+  for (let ms = 0; ms < 20000; ms += 1000) {
+    if (!open.advance(ms, 1)) { open.finish(); break; }
+    expect(mesh.position.y).toBeGreaterThanOrEqual(previous);
+    expect(mesh.position.y - previous).toBeLessThanOrEqual(0.15);
+    previous = mesh.position.y;
+  }
+  expect(mesh.position.y).toBe(1);
+});

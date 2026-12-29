@@ -107,15 +107,31 @@ test("shows owner-only page links and drops reference rows on mismatch", async (
       },
     }),
   );
-  await page.goto("/?assembly=valvetrain&component=shims&cylinder=4");
   const map = page.getByRole("region", { name: "Live vehicle map" });
-  await map
-    .getByRole("button", { name: /Cold valve clearance.*EM-19/ })
-    .click();
+  // Loading the truck can beat the signed-in account and the reference fetch.
+  // Listen before clicking so even a cached, immediate fixture response counts.
+  async function openPrivateCheck(path: string, button: RegExp, id: string) {
+    await page.goto(path);
+    await expect(page.getByRole("button", { name: /^Private garage/ }))
+      .toBeEnabled({ timeout: 15000 });
+    const [reply] = await Promise.all([
+      page.waitForResponse(
+        (response) => new URL(response.url()).pathname === "/api/garage/reference/" + id,
+        { timeout: 20000 },
+      ),
+      map.getByRole("button", { name: button }).click(),
+    ]);
+    expect(reply.ok()).toBeTruthy();
+  }
+  await openPrivateCheck(
+    "/?assembly=valvetrain&component=shims&cylinder=4",
+    /Cold valve clearance.*EM-19/,
+    "lash",
+  );
   const dialog = page.getByRole("dialog", {
     name: "Engine & systems diagnostics",
   });
-  await expect(dialog.getByText("Synthetic gap")).toBeVisible();
+  await expect(dialog.getByText("Synthetic gap")).toBeVisible({ timeout: 15000 });
   await expect(dialog.getByRole("link", { name: /EM-19/ })).toHaveAttribute(
     "href",
     "/api/garage/files/engine#page=30",
@@ -147,10 +163,11 @@ test("shows owner-only page links and drops reference rows on mismatch", async (
       },
     }),
   );
-  await page.goto("/?assembly=hub&component=adjust");
-  await map
-    .getByRole("button", { name: /Wheel bearing starting force.*SA-20/ })
-    .click();
+  await openPrivateCheck(
+    "/?assembly=hub&component=adjust",
+    /Wheel bearing starting force.*SA-20/,
+    "hubDrag",
+  );
   const axle = page.getByRole("dialog", { name: "Front axle diagnostics" });
   await expect(axle.getByText("Synthetic bearing drag")).toBeVisible({
     timeout: 15000,

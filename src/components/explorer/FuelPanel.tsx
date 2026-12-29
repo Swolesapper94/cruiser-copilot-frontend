@@ -77,6 +77,7 @@ const labels: Record<Option, string> = {
   assist: "Steering assist",
   brakebuild: "Brake design",
   padmarket: "Front pad market",
+  rearend: "Rear axle design",
   rearbrake: "Rear service brake",
   loadvalve: "Brake load valve",
   manualcode: "Manual gearbox code",
@@ -190,20 +191,20 @@ export function FuelPanel({
       ? "Electrical"
       : /^(frontRide|rearRide)(\.|$)/.test(target)
         ? "Suspension"
-        : /^(steerPump|steerBox)(\.|$)/.test(target)
+        : /^(steerPump|steerBox|column)(\.|$)/.test(target)
           ? "Steering"
-          : /^(pedal|vacuum|bias|frontBrake|rearDisc|rearDrum)(\.|$)/.test(
+          : /^(pedal|vacuum|bias|frontBrake|rearDisc|rearDrum|brakePipes)(\.|$)/.test(
                 target,
               )
             ? "Brake"
             : "";
   const scoped =
     !!running ||
-    /^(manual|automatic|transfer|rearDiff|locks)(\.|$)/.test(target);
+    /^(manual|automatic|transfer|rearDiff|locks|rearFull|rearSemi|atCooler|frontProp|rearProp|supports)(\.|$)/.test(target);
   const mechanical =
     scoped ||
     axle ||
-    /^(bottom|timing|oil|valvetrain|engine|turbo|radiator|exhaust)(\.|$)/.test(
+    /^(bottom|timing|oil|valvetrain|engine|turbo|radiator|exhaust|airBox|throttle|exhaustMounts)(\.|$)/.test(
       target,
     );
   const label = scoped

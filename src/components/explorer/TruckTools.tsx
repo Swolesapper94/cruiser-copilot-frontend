@@ -3,6 +3,7 @@ import Image from "next/image";
 import { createPortal } from "react-dom";
 import {
   Box,
+  SlidersHorizontal,
   ClipboardList,
   ChevronLeft,
   ChevronRight,
@@ -67,6 +68,19 @@ const locations = Array.from(
 );
 
 const captions: Partial<Record<Part, string>> = {
+  ventilation: "Breather",
+  damper: "Damper",
+  airBox: "Air cleaner",
+  throttle: "Accelerator",
+  brakePipes: "Brake lines",
+  column: "Column",
+  exhaustMounts: "Hangers",
+  supports: "Supports",
+  frontProp: "Front shaft",
+  rearProp: "Rear shaft",
+  atCooler: "AT cooler",
+  rearSemi: "Semi float",
+  rearFull: "Full float",
   injectors: "Injectors",
   pump: "Pump",
   radiator: "Radiator",
@@ -132,9 +146,11 @@ const captions: Partial<Record<Part, string>> = {
 };
 
 export function Modes({
+  build,
   planning,
   change,
 }: {
+  build: () => void;
   planning: boolean;
   change: (plan: boolean) => void;
 }) {
@@ -146,6 +162,10 @@ export function Modes({
         <button aria-pressed={!planning} onClick={() => change(false)}>
           <Box />
           Explore
+        </button>
+        <button onClick={build} aria-haspopup="dialog">
+          <SlidersHorizontal />
+          Build
         </button>
         <button aria-pressed={planning} onClick={() => change(true)}>
           <ClipboardList />

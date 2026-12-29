@@ -1,4 +1,239 @@
 {
+  "buildSites": {
+    "front": {
+      "label": "Front bumper",
+      "targets": [
+        "grille.bumper",
+        "chassis.rails"
+      ],
+      "options": [
+        "Standard",
+        "Low-profile winch bar",
+        "Full bull bar"
+      ]
+    },
+    "rear": {
+      "label": "Rear bumper",
+      "targets": [
+        "cabin.rearBumper",
+        "chassis.rails"
+      ],
+      "options": [
+        "Standard",
+        "High clearance",
+        "Single swing-out",
+        "Twin swing-out"
+      ]
+    },
+    "side": {
+      "label": "Sill protection",
+      "targets": [
+        "cabin.steps",
+        "panels.sill"
+      ],
+      "options": [
+        "Factory steps",
+        "Rock sliders",
+        "Side skirts",
+        "Bare sills",
+        "Sliders with kick-out"
+      ]
+    },
+    "roof": {
+      "label": "Roof rack",
+      "targets": [
+        "cabin.roof",
+        "panels.roof"
+      ],
+      "options": [
+        "Bare roof",
+        "Crossbars",
+        "Flat platform",
+        "Basket"
+      ]
+    },
+    "lift": {
+      "label": "Suspension lift",
+      "targets": [
+        "frontRide.coil",
+        "rearRide.coil",
+        "frontRide.lateral",
+        "rearRide.lateral"
+      ],
+      "options": [
+        "Stock height",
+        "2 in",
+        "3 in",
+        "4 in"
+      ]
+    },
+    "wheels": {
+      "label": "Wheel design",
+      "targets": [
+        "wheels.rim",
+        "wheels.nuts"
+      ],
+      "options": [
+        "Factory",
+        "Eight spoke",
+        "Modular steel",
+        "Split spoke"
+      ]
+    },
+    "finish": {
+      "label": "Wheel finish",
+      "targets": [
+        "wheels.rim"
+      ],
+      "options": [
+        "Silver",
+        "Graphite",
+        "Bronze",
+        "Body teal"
+      ]
+    },
+    "rim": {
+      "label": "Rim diameter",
+      "targets": [
+        "wheels.rim"
+      ],
+      "options": [
+        "Reference",
+        "15 in",
+        "16 in",
+        "17 in",
+        "18 in"
+      ]
+    },
+    "offset": {
+      "label": "Offset change",
+      "targets": [
+        "wheels.hub",
+        "wheels.rim"
+      ],
+      "options": [
+        "Reference",
+        "−12 mm",
+        "−25 mm",
+        "+12 mm"
+      ]
+    },
+    "tyre": {
+      "label": "Tyre diameter",
+      "targets": [
+        "wheels.tyre"
+      ],
+      "options": [
+        "Reference",
+        "31 in",
+        "33 in",
+        "35 in",
+        "37 in"
+      ]
+    },
+    "width": {
+      "label": "Tyre width",
+      "targets": [
+        "wheels.tyre",
+        "cabin.arches"
+      ],
+      "options": [
+        "Reference",
+        "265 mm",
+        "285 mm",
+        "315 mm"
+      ]
+    },
+    "tread": {
+      "label": "Tread pattern",
+      "targets": [
+        "wheels.tyre"
+      ],
+      "options": [
+        "Road",
+        "All terrain",
+        "Mud terrain"
+      ]
+    },
+    "winch": {
+      "label": "Winch",
+      "targets": [
+        "grille.bumper",
+        "battery.case"
+      ],
+      "options": [
+        "No winch",
+        "Drum and fairlead"
+      ]
+    },
+    "protection": {
+      "label": "Underbody",
+      "targets": [
+        "chassis.members",
+        "chassis.rails"
+      ],
+      "options": [
+        "No extra plates",
+        "Skid plates"
+      ]
+    },
+    "recovery": {
+      "label": "Recovery points",
+      "targets": [
+        "chassis.rails",
+        "grille.bumper"
+      ],
+      "options": [
+        "None",
+        "Front pair"
+      ]
+    },
+    "snorkel": {
+      "label": "Snorkel",
+      "targets": [
+        "airBox.inlet",
+        "panels.fender"
+      ],
+      "options": [
+        "None",
+        "Raised intake"
+      ]
+    },
+    "lights": {
+      "label": "Driving lights",
+      "targets": [
+        "grille.bumper",
+        "headlamp.lamp"
+      ],
+      "options": [
+        "None",
+        "Driving pair",
+        "LED light bar"
+      ]
+    },
+    "awning": {
+      "label": "Awning",
+      "targets": [
+        "cabin.roof",
+        "panels.roof"
+      ],
+      "options": [
+        "None",
+        "Side awning"
+      ]
+    },
+    "tent": {
+      "label": "Roof tent",
+      "targets": [
+        "cabin.roof",
+        "panels.roof"
+      ],
+      "options": [
+        "None",
+        "Closed hard shell"
+      ]
+    }
+  },
   "pumpDetails": [
     {
       "id": "housing",
@@ -6841,6 +7076,10 @@
       {
         "relation": "Influenced by",
         "target": "pump.boost"
+      },
+      {
+        "relation": "Driver input",
+        "target": "throttle.arm"
       }
     ],
     "pump.boost": [
@@ -8443,6 +8682,10 @@
       {
         "relation": "Feeds",
         "target": "exhaust.silencer"
+      },
+      {
+        "relation": "Connection",
+        "target": "exhaustMounts.flanges"
       }
     ],
     "turbo.drain": [
@@ -8539,6 +8782,14 @@
       {
         "relation": "Bonded via",
         "target": "earth.strap"
+      },
+      {
+        "relation": "Supported by",
+        "target": "supports.left"
+      },
+      {
+        "relation": "Supported by",
+        "target": "supports.right"
       }
     ],
     "turbo.stay": [
@@ -8663,6 +8914,10 @@
       {
         "relation": "Seals",
         "target": "engine.head"
+      },
+      {
+        "relation": "Breather path",
+        "target": "ventilation.hose"
       }
     ],
     "valvetrain.gasket": [
@@ -9559,6 +9814,14 @@
       {
         "relation": "Drives",
         "target": "rearDiff.flange"
+      },
+      {
+        "relation": "Includes",
+        "target": "frontProp.tube"
+      },
+      {
+        "relation": "Includes",
+        "target": "rearProp.tube"
       }
     ],
     "axles.front": [
@@ -9683,6 +9946,22 @@
       {
         "relation": "Houses",
         "target": "rearDiff.axle"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearFull.leftHousing"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearSemi.leftHousing"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearFull.rightHousing"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearSemi.rightHousing"
       }
     ],
     "chassis.springs": [
@@ -9841,6 +10120,18 @@
       {
         "relation": "Carries",
         "target": "mounts.rails"
+      },
+      {
+        "relation": "Carry",
+        "target": "supports.feet"
+      },
+      {
+        "relation": "Joined by",
+        "target": "supports.beam"
+      },
+      {
+        "relation": "Support",
+        "target": "exhaustMounts.brackets"
       }
     ],
     "cabin.shell": [
@@ -10041,6 +10332,10 @@
       {
         "relation": "Above",
         "target": "dashPanel.lower"
+      },
+      {
+        "relation": "Shaft detail",
+        "target": "column.shaft"
       }
     ],
     "grille.indicators": [
@@ -10093,6 +10388,10 @@
       {
         "relation": "Automatic layout",
         "target": "automatic.case"
+      },
+      {
+        "relation": "Supported by",
+        "target": "supports.rear"
       }
     ],
     "tank.straps": [
@@ -10391,6 +10690,10 @@
       {
         "relation": "Feeds",
         "target": "turbo.intake"
+      },
+      {
+        "relation": "Draws from",
+        "target": "airBox.hose"
       }
     ],
     "turbo.signal": [
@@ -10481,6 +10784,10 @@
       {
         "relation": "Discharges to",
         "target": "exhaust.tail"
+      },
+      {
+        "relation": "Supported by",
+        "target": "exhaustMounts.strap"
       }
     ],
     "exhaust.tail": [
@@ -10505,6 +10812,10 @@
       {
         "relation": "Distribute to",
         "target": "radiator.core"
+      },
+      {
+        "relation": "Automatic circuit",
+        "target": "atCooler.unit"
       }
     ],
     "radiator.cap": [
@@ -10625,6 +10936,22 @@
       {
         "relation": "Clamped by",
         "target": "wheels.nuts"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "rearFull.leftStuds"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "rearSemi.leftStuds"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "rearFull.rightStuds"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "rearSemi.rightStuds"
       }
     ],
     "wheels.nuts": [
@@ -10673,6 +11000,10 @@
       {
         "relation": "Turns",
         "target": "steering.column"
+      },
+      {
+        "relation": "Turns",
+        "target": "column.shaft"
       }
     ],
     "steering.gear": [
@@ -12415,6 +12746,10 @@
       {
         "relation": "Via front prop from",
         "target": "transfer.front"
+      },
+      {
+        "relation": "Mates with",
+        "target": "frontProp.slipFlange"
       }
     ],
     "frontAxle.pinion": [
@@ -13301,6 +13636,10 @@
       {
         "relation": "Mounted by",
         "target": "frontRide.foot"
+      },
+      {
+        "relation": "Compare principle",
+        "target": "damper.reservoir"
       }
     ],
     "frontRide.rod": [
@@ -13311,6 +13650,10 @@
       {
         "relation": "Located by",
         "target": "frontRide.top"
+      },
+      {
+        "relation": "Compare principle",
+        "target": "damper.shaft"
       }
     ],
     "frontRide.top": [
@@ -13511,6 +13854,10 @@
       {
         "relation": "Mounted by",
         "target": "rearRide.foot"
+      },
+      {
+        "relation": "Compare principle",
+        "target": "damper.reservoir"
       }
     ],
     "rearRide.rod": [
@@ -13521,6 +13868,10 @@
       {
         "relation": "Mounted in",
         "target": "rearRide.top"
+      },
+      {
+        "relation": "Compare principle",
+        "target": "damper.shaft"
       }
     ],
     "rearRide.top": [
@@ -14011,6 +14362,10 @@
       {
         "relation": "Loads",
         "target": "steerBox.balls"
+      },
+      {
+        "relation": "Driven by",
+        "target": "column.intermediate"
       }
     ],
     "steerBox.balls": [
@@ -14475,6 +14830,10 @@
       {
         "relation": "Holds",
         "target": "pedal.grommets"
+      },
+      {
+        "relation": "Line outlets",
+        "target": "brakePipes.master"
       }
     ],
     "pedal.primary": [
@@ -14517,6 +14876,10 @@
       {
         "relation": "Feeds",
         "target": "frontBrake.body"
+      },
+      {
+        "relation": "Fed by",
+        "target": "brakePipes.frontFlex"
       }
     ],
     "bias.tube": [
@@ -14527,6 +14890,14 @@
       {
         "relation": "Connect to",
         "target": "bias.body"
+      },
+      {
+        "relation": "Chassis side",
+        "target": "brakePipes.trunk"
+      },
+      {
+        "relation": "Rear hose context",
+        "target": "brakePipes.rearFlex"
       }
     ],
     "pedal.stop": [
@@ -14741,6 +15112,14 @@
       {
         "relation": "Feeds",
         "target": "rearDisc.body"
+      },
+      {
+        "relation": "Supplied by",
+        "target": "brakePipes.left"
+      },
+      {
+        "relation": "Supplied by",
+        "target": "brakePipes.right"
       }
     ],
     "rearDrum.pipe": [
@@ -14751,6 +15130,14 @@
       {
         "relation": "Feeds",
         "target": "rearDrum.cylinder"
+      },
+      {
+        "relation": "Supplied by",
+        "target": "brakePipes.left"
+      },
+      {
+        "relation": "Supplied by",
+        "target": "brakePipes.right"
       }
     ],
     "bias.bleed": [
@@ -15103,6 +15490,14 @@
       {
         "relation": "Clamped by",
         "target": "rearDisc.outer"
+      },
+      {
+        "relation": "Mounts on",
+        "target": "rearFull.leftHub"
+      },
+      {
+        "relation": "Mounts on",
+        "target": "rearFull.rightHub"
       }
     ],
     "rearDisc.hat": [
@@ -15143,6 +15538,22 @@
       {
         "relation": "Carries",
         "target": "rearDiff.sleeve"
+      },
+      {
+        "relation": "Compare",
+        "target": "rearFull.leftShaft"
+      },
+      {
+        "relation": "Compare",
+        "target": "rearSemi.leftShaft"
+      },
+      {
+        "relation": "Compare",
+        "target": "rearFull.rightShaft"
+      },
+      {
+        "relation": "Compare",
+        "target": "rearSemi.rightShaft"
       }
     ],
     "rearDisc.bracket": [
@@ -15431,6 +15842,22 @@
       {
         "relation": "Held by",
         "target": "rearDrum.rear"
+      },
+      {
+        "relation": "Mounts on",
+        "target": "rearFull.leftHub"
+      },
+      {
+        "relation": "Wheel end",
+        "target": "rearSemi.leftDrum"
+      },
+      {
+        "relation": "Mounts on",
+        "target": "rearFull.rightHub"
+      },
+      {
+        "relation": "Wheel end",
+        "target": "rearSemi.rightDrum"
       }
     ],
     "rearDrum.back": [
@@ -16317,6 +16744,10 @@
       {
         "relation": "Turns",
         "target": "startControl.switch"
+      },
+      {
+        "relation": "Mechanical lock",
+        "target": "column.lock"
       }
     ],
     "startControl.switch": [
@@ -16499,6 +16930,10 @@
       {
         "relation": "Monitored by",
         "target": "automatic.sender"
+      },
+      {
+        "relation": "Line connections",
+        "target": "atCooler.ends"
       }
     ],
     "startControl.coil": [
@@ -24471,6 +24906,10 @@
       {
         "relation": "Supported by",
         "target": "transfer.frontHousing"
+      },
+      {
+        "relation": "Mates with",
+        "target": "frontProp.fixedFlange"
       }
     ],
     "transfer.rear": [
@@ -24501,6 +24940,10 @@
       {
         "relation": "Turns",
         "target": "transfer.pump"
+      },
+      {
+        "relation": "Mates with",
+        "target": "rearProp.slipFlange"
       }
     ],
     "transfer.centre": [
@@ -24763,6 +25206,10 @@
       {
         "relation": "Sealed by",
         "target": "rearDiff.seal"
+      },
+      {
+        "relation": "Mates with",
+        "target": "rearProp.fixedFlange"
       }
     ],
     "rearDiff.pinion": [
@@ -25037,6 +25484,14 @@
       {
         "relation": "Biased by",
         "target": "rearDiff.clutches"
+      },
+      {
+        "relation": "Drives",
+        "target": "rearFull.leftShaft"
+      },
+      {
+        "relation": "Drives",
+        "target": "rearSemi.leftShaft"
       }
     ],
     "rearDiff.right": [
@@ -25059,6 +25514,14 @@
       {
         "relation": "Biased by",
         "target": "rearDiff.clutches"
+      },
+      {
+        "relation": "Drives",
+        "target": "rearFull.rightShaft"
+      },
+      {
+        "relation": "Drives",
+        "target": "rearSemi.rightShaft"
       }
     ],
     "rearDiff.washers": [
@@ -25359,6 +25822,1710 @@
         "target": "locks.lamps"
       }
     ],
+    "ventilation.hose": [
+      {
+        "relation": "Vent interface",
+        "target": "engine.cover"
+      },
+      {
+        "relation": "Secured by",
+        "target": "ventilation.clip"
+      },
+      {
+        "relation": "Links to",
+        "target": "ventilation.pipe"
+      }
+    ],
+    "ventilation.clip": [
+      {
+        "relation": "Secures",
+        "target": "ventilation.hose"
+      }
+    ],
+    "ventilation.pipe": [
+      {
+        "relation": "Links to",
+        "target": "ventilation.hose"
+      },
+      {
+        "relation": "Held by",
+        "target": "ventilation.stay"
+      },
+      {
+        "relation": "Links to",
+        "target": "ventilation.return"
+      }
+    ],
+    "ventilation.stay": [
+      {
+        "relation": "Locates",
+        "target": "ventilation.pipe"
+      }
+    ],
+    "ventilation.return": [
+      {
+        "relation": "Links to",
+        "target": "ventilation.pipe"
+      },
+      {
+        "relation": "Intake context",
+        "target": "airBox.hose"
+      },
+      {
+        "relation": "Secured by",
+        "target": "ventilation.bands"
+      }
+    ],
+    "airBox.hose": [
+      {
+        "relation": "Breather interface",
+        "target": "ventilation.return"
+      },
+      {
+        "relation": "Draws through",
+        "target": "airBox.filter"
+      },
+      {
+        "relation": "Clamped by",
+        "target": "airBox.bands"
+      },
+      {
+        "relation": "Feeds",
+        "target": "turbo.compressor"
+      }
+    ],
+    "ventilation.bands": [
+      {
+        "relation": "Secure",
+        "target": "ventilation.return"
+      }
+    ],
+    "damper.reservoir": [
+      {
+        "relation": "Installed assembly reference",
+        "target": "frontRide.shock"
+      },
+      {
+        "relation": "Installed assembly reference",
+        "target": "rearRide.shock"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "damper.barrel"
+      },
+      {
+        "relation": "Connected through",
+        "target": "damper.base"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "damper.foot"
+      }
+    ],
+    "damper.shaft": [
+      {
+        "relation": "Rod reference",
+        "target": "frontRide.rod"
+      },
+      {
+        "relation": "Rod reference",
+        "target": "rearRide.rod"
+      },
+      {
+        "relation": "Guided by",
+        "target": "damper.guide"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "damper.seal"
+      },
+      {
+        "relation": "Moves",
+        "target": "damper.piston"
+      }
+    ],
+    "damper.barrel": [
+      {
+        "relation": "Runs inside",
+        "target": "damper.reservoir"
+      },
+      {
+        "relation": "Contains",
+        "target": "damper.piston"
+      }
+    ],
+    "damper.guide": [
+      {
+        "relation": "Guides",
+        "target": "damper.shaft"
+      }
+    ],
+    "damper.seal": [
+      {
+        "relation": "Seals",
+        "target": "damper.shaft"
+      }
+    ],
+    "damper.piston": [
+      {
+        "relation": "Runs in",
+        "target": "damper.barrel"
+      },
+      {
+        "relation": "Moved by",
+        "target": "damper.shaft"
+      },
+      {
+        "relation": "Metered by",
+        "target": "damper.valves"
+      }
+    ],
+    "damper.valves": [
+      {
+        "relation": "Meter flow at",
+        "target": "damper.piston"
+      },
+      {
+        "relation": "Held by",
+        "target": "damper.nut"
+      }
+    ],
+    "damper.nut": [
+      {
+        "relation": "Retains",
+        "target": "damper.valves"
+      }
+    ],
+    "damper.base": [
+      {
+        "relation": "Controls flow to",
+        "target": "damper.reservoir"
+      }
+    ],
+    "damper.foot": [
+      {
+        "relation": "Supports",
+        "target": "damper.reservoir"
+      },
+      {
+        "relation": "Isolated by",
+        "target": "damper.bush"
+      }
+    ],
+    "damper.bush": [
+      {
+        "relation": "Isolates",
+        "target": "damper.foot"
+      }
+    ],
+    "frontProp.tube": [
+      {
+        "relation": "Shown in",
+        "target": "axles.prop"
+      },
+      {
+        "relation": "Carries",
+        "target": "frontProp.spline"
+      },
+      {
+        "relation": "Drives through",
+        "target": "frontProp.fixedSpider"
+      }
+    ],
+    "frontProp.spline": [
+      {
+        "relation": "Integral with",
+        "target": "frontProp.tube"
+      },
+      {
+        "relation": "Slides in",
+        "target": "frontProp.sleeve"
+      },
+      {
+        "relation": "Shielded by",
+        "target": "frontProp.cover"
+      }
+    ],
+    "frontProp.sleeve": [
+      {
+        "relation": "Engages",
+        "target": "frontProp.spline"
+      },
+      {
+        "relation": "Greased via",
+        "target": "frontProp.nipple"
+      },
+      {
+        "relation": "Drives through",
+        "target": "frontProp.slipSpider"
+      }
+    ],
+    "frontProp.cover": [
+      {
+        "relation": "Protects",
+        "target": "frontProp.spline"
+      }
+    ],
+    "frontProp.nipple": [
+      {
+        "relation": "Lubricates",
+        "target": "frontProp.sleeve"
+      }
+    ],
+    "frontProp.slipFlange": [
+      {
+        "relation": "Connects through",
+        "target": "frontProp.slipSpider"
+      },
+      {
+        "relation": "Secured by",
+        "target": "frontProp.slipBolts"
+      },
+      {
+        "relation": "Mates with",
+        "target": "frontAxle.flange"
+      }
+    ],
+    "frontProp.slipSpider": [
+      {
+        "relation": "Couples",
+        "target": "frontProp.slipFlange"
+      },
+      {
+        "relation": "Runs in",
+        "target": "frontProp.slipCups"
+      },
+      {
+        "relation": "Greased via",
+        "target": "frontProp.slipGrease"
+      },
+      {
+        "relation": "Couples",
+        "target": "frontProp.sleeve"
+      }
+    ],
+    "frontProp.slipCups": [
+      {
+        "relation": "Support",
+        "target": "frontProp.slipSpider"
+      },
+      {
+        "relation": "Held by",
+        "target": "frontProp.slipRings"
+      }
+    ],
+    "frontProp.slipRings": [
+      {
+        "relation": "Retain",
+        "target": "frontProp.slipCups"
+      }
+    ],
+    "frontProp.slipGrease": [
+      {
+        "relation": "Feeds",
+        "target": "frontProp.slipSpider"
+      }
+    ],
+    "frontProp.slipBolts": [
+      {
+        "relation": "Secure",
+        "target": "frontProp.slipFlange"
+      }
+    ],
+    "frontProp.fixedFlange": [
+      {
+        "relation": "Connects through",
+        "target": "frontProp.fixedSpider"
+      },
+      {
+        "relation": "Secured by",
+        "target": "frontProp.fixedBolts"
+      },
+      {
+        "relation": "Mates with",
+        "target": "transfer.front"
+      }
+    ],
+    "frontProp.fixedSpider": [
+      {
+        "relation": "Couples",
+        "target": "frontProp.fixedFlange"
+      },
+      {
+        "relation": "Runs in",
+        "target": "frontProp.fixedCups"
+      },
+      {
+        "relation": "Greased via",
+        "target": "frontProp.fixedGrease"
+      },
+      {
+        "relation": "Couples",
+        "target": "frontProp.tube"
+      }
+    ],
+    "frontProp.fixedCups": [
+      {
+        "relation": "Support",
+        "target": "frontProp.fixedSpider"
+      },
+      {
+        "relation": "Held by",
+        "target": "frontProp.fixedRings"
+      }
+    ],
+    "frontProp.fixedRings": [
+      {
+        "relation": "Retain",
+        "target": "frontProp.fixedCups"
+      }
+    ],
+    "frontProp.fixedGrease": [
+      {
+        "relation": "Feeds",
+        "target": "frontProp.fixedSpider"
+      }
+    ],
+    "frontProp.fixedBolts": [
+      {
+        "relation": "Secure",
+        "target": "frontProp.fixedFlange"
+      }
+    ],
+    "rearProp.tube": [
+      {
+        "relation": "Shown in",
+        "target": "axles.prop"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearProp.spline"
+      },
+      {
+        "relation": "Drives through",
+        "target": "rearProp.fixedSpider"
+      }
+    ],
+    "rearProp.spline": [
+      {
+        "relation": "Integral with",
+        "target": "rearProp.tube"
+      },
+      {
+        "relation": "Slides in",
+        "target": "rearProp.sleeve"
+      },
+      {
+        "relation": "Shielded by",
+        "target": "rearProp.cover"
+      }
+    ],
+    "rearProp.sleeve": [
+      {
+        "relation": "Engages",
+        "target": "rearProp.spline"
+      },
+      {
+        "relation": "Greased via",
+        "target": "rearProp.nipple"
+      },
+      {
+        "relation": "Drives through",
+        "target": "rearProp.slipSpider"
+      }
+    ],
+    "rearProp.cover": [
+      {
+        "relation": "Protects",
+        "target": "rearProp.spline"
+      }
+    ],
+    "rearProp.nipple": [
+      {
+        "relation": "Lubricates",
+        "target": "rearProp.sleeve"
+      }
+    ],
+    "rearProp.slipFlange": [
+      {
+        "relation": "Connects through",
+        "target": "rearProp.slipSpider"
+      },
+      {
+        "relation": "Secured by",
+        "target": "rearProp.slipBolts"
+      },
+      {
+        "relation": "Mates with",
+        "target": "transfer.rear"
+      }
+    ],
+    "rearProp.slipSpider": [
+      {
+        "relation": "Couples",
+        "target": "rearProp.slipFlange"
+      },
+      {
+        "relation": "Runs in",
+        "target": "rearProp.slipCups"
+      },
+      {
+        "relation": "Greased via",
+        "target": "rearProp.slipGrease"
+      },
+      {
+        "relation": "Couples",
+        "target": "rearProp.sleeve"
+      }
+    ],
+    "rearProp.slipCups": [
+      {
+        "relation": "Support",
+        "target": "rearProp.slipSpider"
+      },
+      {
+        "relation": "Held by",
+        "target": "rearProp.slipRings"
+      }
+    ],
+    "rearProp.slipRings": [
+      {
+        "relation": "Retain",
+        "target": "rearProp.slipCups"
+      }
+    ],
+    "rearProp.slipGrease": [
+      {
+        "relation": "Feeds",
+        "target": "rearProp.slipSpider"
+      }
+    ],
+    "rearProp.slipBolts": [
+      {
+        "relation": "Secure",
+        "target": "rearProp.slipFlange"
+      }
+    ],
+    "rearProp.fixedFlange": [
+      {
+        "relation": "Connects through",
+        "target": "rearProp.fixedSpider"
+      },
+      {
+        "relation": "Secured by",
+        "target": "rearProp.fixedBolts"
+      },
+      {
+        "relation": "Mates with",
+        "target": "rearDiff.flange"
+      }
+    ],
+    "rearProp.fixedSpider": [
+      {
+        "relation": "Couples",
+        "target": "rearProp.fixedFlange"
+      },
+      {
+        "relation": "Runs in",
+        "target": "rearProp.fixedCups"
+      },
+      {
+        "relation": "Greased via",
+        "target": "rearProp.fixedGrease"
+      },
+      {
+        "relation": "Couples",
+        "target": "rearProp.tube"
+      }
+    ],
+    "rearProp.fixedCups": [
+      {
+        "relation": "Support",
+        "target": "rearProp.fixedSpider"
+      },
+      {
+        "relation": "Held by",
+        "target": "rearProp.fixedRings"
+      }
+    ],
+    "rearProp.fixedRings": [
+      {
+        "relation": "Retain",
+        "target": "rearProp.fixedCups"
+      }
+    ],
+    "rearProp.fixedGrease": [
+      {
+        "relation": "Feeds",
+        "target": "rearProp.fixedSpider"
+      }
+    ],
+    "rearProp.fixedBolts": [
+      {
+        "relation": "Secure",
+        "target": "rearProp.fixedFlange"
+      }
+    ],
+    "rearFull.leftShaft": [
+      {
+        "relation": "Driven by",
+        "target": "rearDiff.left"
+      },
+      {
+        "relation": "Detailed from",
+        "target": "rearDiff.axle"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "rearFull.leftGasket"
+      },
+      {
+        "relation": "Turns",
+        "target": "rearFull.leftHub"
+      },
+      {
+        "relation": "Centred by",
+        "target": "rearFull.leftCones"
+      }
+    ],
+    "rearFull.leftHousing": [
+      {
+        "relation": "End of",
+        "target": "axles.rear"
+      },
+      {
+        "relation": "Holds",
+        "target": "rearFull.leftSeal"
+      },
+      {
+        "relation": "Supports",
+        "target": "rearFull.leftBack"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearFull.leftInner"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearFull.leftOuter"
+      }
+    ],
+    "rearFull.leftSeal": [
+      {
+        "relation": "Seats in",
+        "target": "rearFull.leftHousing"
+      }
+    ],
+    "rearFull.leftStuds": [
+      {
+        "relation": "Fasten",
+        "target": "wheels.rim"
+      },
+      {
+        "relation": "Located by",
+        "target": "rearFull.leftHub"
+      }
+    ],
+    "rearFull.leftHub": [
+      {
+        "relation": "Carries",
+        "target": "rearFull.leftStuds"
+      },
+      {
+        "relation": "Driven by",
+        "target": "rearFull.leftShaft"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "rearFull.leftGrease"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearFull.leftInnerCup"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearFull.leftOuterCup"
+      },
+      {
+        "relation": "Disc option",
+        "target": "rearDisc.disc"
+      },
+      {
+        "relation": "Drum option",
+        "target": "rearDrum.drum"
+      }
+    ],
+    "rearFull.leftGasket": [
+      {
+        "relation": "Seals against",
+        "target": "rearFull.leftShaft"
+      }
+    ],
+    "rearFull.leftCones": [
+      {
+        "relation": "Centre",
+        "target": "rearFull.leftShaft"
+      },
+      {
+        "relation": "Held by",
+        "target": "rearFull.leftNuts"
+      }
+    ],
+    "rearFull.leftNuts": [
+      {
+        "relation": "Clamp",
+        "target": "rearFull.leftCones"
+      }
+    ],
+    "rearFull.leftBack": [
+      {
+        "relation": "Mounted on",
+        "target": "rearFull.leftHousing"
+      }
+    ],
+    "rearFull.leftGrease": [
+      {
+        "relation": "Seals",
+        "target": "rearFull.leftHub"
+      }
+    ],
+    "rearFull.leftInner": [
+      {
+        "relation": "Rolls against",
+        "target": "rearFull.leftInnerCup"
+      },
+      {
+        "relation": "Located by",
+        "target": "rearFull.leftHousing"
+      }
+    ],
+    "rearFull.leftInnerCup": [
+      {
+        "relation": "Supports",
+        "target": "rearFull.leftInner"
+      },
+      {
+        "relation": "Seats in",
+        "target": "rearFull.leftHub"
+      }
+    ],
+    "rearFull.leftOuter": [
+      {
+        "relation": "Rolls against",
+        "target": "rearFull.leftOuterCup"
+      },
+      {
+        "relation": "Located by",
+        "target": "rearFull.leftHousing"
+      },
+      {
+        "relation": "Retained by",
+        "target": "rearFull.leftNut"
+      }
+    ],
+    "rearFull.leftOuterCup": [
+      {
+        "relation": "Supports",
+        "target": "rearFull.leftOuter"
+      },
+      {
+        "relation": "Seats in",
+        "target": "rearFull.leftHub"
+      }
+    ],
+    "rearFull.leftNut": [
+      {
+        "relation": "Locates",
+        "target": "rearFull.leftOuter"
+      },
+      {
+        "relation": "Secured by",
+        "target": "rearFull.leftPlate"
+      }
+    ],
+    "rearFull.leftPlate": [
+      {
+        "relation": "Locks",
+        "target": "rearFull.leftNut"
+      }
+    ],
+    "rearSemi.leftShaft": [
+      {
+        "relation": "Driven by",
+        "target": "rearDiff.left"
+      },
+      {
+        "relation": "Detailed from",
+        "target": "rearDiff.axle"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearSemi.leftStuds"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "rearSemi.leftGasket"
+      },
+      {
+        "relation": "Retained by",
+        "target": "rearSemi.leftLock"
+      },
+      {
+        "relation": "Runs in",
+        "target": "rearSemi.leftBearing"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearSemi.leftDrum"
+      }
+    ],
+    "rearSemi.leftHousing": [
+      {
+        "relation": "End of",
+        "target": "axles.rear"
+      },
+      {
+        "relation": "Holds",
+        "target": "rearSemi.leftSeal"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearSemi.leftBearing"
+      }
+    ],
+    "rearSemi.leftSeal": [
+      {
+        "relation": "Seats in",
+        "target": "rearSemi.leftHousing"
+      }
+    ],
+    "rearSemi.leftStuds": [
+      {
+        "relation": "Fasten",
+        "target": "wheels.rim"
+      },
+      {
+        "relation": "Located by",
+        "target": "rearSemi.leftShaft"
+      }
+    ],
+    "rearSemi.leftGasket": [
+      {
+        "relation": "Seals against",
+        "target": "rearSemi.leftShaft"
+      },
+      {
+        "relation": "Seals",
+        "target": "rearSemi.leftDeflector"
+      }
+    ],
+    "rearSemi.leftLock": [
+      {
+        "relation": "Retains",
+        "target": "rearSemi.leftShaft"
+      }
+    ],
+    "rearSemi.leftBearing": [
+      {
+        "relation": "Supports",
+        "target": "rearSemi.leftShaft"
+      },
+      {
+        "relation": "Seats in",
+        "target": "rearSemi.leftHousing"
+      }
+    ],
+    "rearSemi.leftDeflector": [
+      {
+        "relation": "Seats against",
+        "target": "rearSemi.leftGasket"
+      }
+    ],
+    "rearSemi.leftDrum": [
+      {
+        "relation": "Mounted on",
+        "target": "rearSemi.leftShaft"
+      },
+      {
+        "relation": "Brake detail",
+        "target": "rearDrum.drum"
+      }
+    ],
+    "supports.left": [
+      {
+        "relation": "Bolted to",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Isolated by",
+        "target": "supports.leftPad"
+      }
+    ],
+    "supports.leftPad": [
+      {
+        "relation": "Isolates",
+        "target": "supports.left"
+      },
+      {
+        "relation": "Sits on",
+        "target": "supports.feet"
+      }
+    ],
+    "supports.feet": [
+      {
+        "relation": "Carry",
+        "target": "supports.leftPad"
+      },
+      {
+        "relation": "Carry",
+        "target": "supports.rightPad"
+      },
+      {
+        "relation": "Part of",
+        "target": "chassis.rails"
+      }
+    ],
+    "brakePipes.left": [
+      {
+        "relation": "Disc option",
+        "target": "rearDisc.line"
+      },
+      {
+        "relation": "Drum option",
+        "target": "rearDrum.pipe"
+      },
+      {
+        "relation": "Branches from",
+        "target": "brakePipes.tee"
+      }
+    ],
+    "brakePipes.tee": [
+      {
+        "relation": "Feeds",
+        "target": "brakePipes.left"
+      },
+      {
+        "relation": "Feeds",
+        "target": "brakePipes.right"
+      },
+      {
+        "relation": "Fed by",
+        "target": "brakePipes.rearFlex"
+      }
+    ],
+    "rearFull.rightShaft": [
+      {
+        "relation": "Driven by",
+        "target": "rearDiff.right"
+      },
+      {
+        "relation": "Detailed from",
+        "target": "rearDiff.axle"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "rearFull.rightGasket"
+      },
+      {
+        "relation": "Turns",
+        "target": "rearFull.rightHub"
+      },
+      {
+        "relation": "Centred by",
+        "target": "rearFull.rightCones"
+      }
+    ],
+    "rearFull.rightHousing": [
+      {
+        "relation": "End of",
+        "target": "axles.rear"
+      },
+      {
+        "relation": "Holds",
+        "target": "rearFull.rightSeal"
+      },
+      {
+        "relation": "Supports",
+        "target": "rearFull.rightBack"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearFull.rightInner"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearFull.rightOuter"
+      }
+    ],
+    "rearFull.rightSeal": [
+      {
+        "relation": "Seats in",
+        "target": "rearFull.rightHousing"
+      }
+    ],
+    "rearFull.rightStuds": [
+      {
+        "relation": "Fasten",
+        "target": "wheels.rim"
+      },
+      {
+        "relation": "Located by",
+        "target": "rearFull.rightHub"
+      }
+    ],
+    "rearFull.rightHub": [
+      {
+        "relation": "Carries",
+        "target": "rearFull.rightStuds"
+      },
+      {
+        "relation": "Driven by",
+        "target": "rearFull.rightShaft"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "rearFull.rightGrease"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearFull.rightInnerCup"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearFull.rightOuterCup"
+      },
+      {
+        "relation": "Disc option",
+        "target": "rearDisc.disc"
+      },
+      {
+        "relation": "Drum option",
+        "target": "rearDrum.drum"
+      }
+    ],
+    "rearFull.rightGasket": [
+      {
+        "relation": "Seals against",
+        "target": "rearFull.rightShaft"
+      }
+    ],
+    "rearFull.rightCones": [
+      {
+        "relation": "Centre",
+        "target": "rearFull.rightShaft"
+      },
+      {
+        "relation": "Held by",
+        "target": "rearFull.rightNuts"
+      }
+    ],
+    "rearFull.rightNuts": [
+      {
+        "relation": "Clamp",
+        "target": "rearFull.rightCones"
+      }
+    ],
+    "rearFull.rightBack": [
+      {
+        "relation": "Mounted on",
+        "target": "rearFull.rightHousing"
+      }
+    ],
+    "rearFull.rightGrease": [
+      {
+        "relation": "Seals",
+        "target": "rearFull.rightHub"
+      }
+    ],
+    "rearFull.rightInner": [
+      {
+        "relation": "Rolls against",
+        "target": "rearFull.rightInnerCup"
+      },
+      {
+        "relation": "Located by",
+        "target": "rearFull.rightHousing"
+      }
+    ],
+    "rearFull.rightInnerCup": [
+      {
+        "relation": "Supports",
+        "target": "rearFull.rightInner"
+      },
+      {
+        "relation": "Seats in",
+        "target": "rearFull.rightHub"
+      }
+    ],
+    "rearFull.rightOuter": [
+      {
+        "relation": "Rolls against",
+        "target": "rearFull.rightOuterCup"
+      },
+      {
+        "relation": "Located by",
+        "target": "rearFull.rightHousing"
+      },
+      {
+        "relation": "Retained by",
+        "target": "rearFull.rightNut"
+      }
+    ],
+    "rearFull.rightOuterCup": [
+      {
+        "relation": "Supports",
+        "target": "rearFull.rightOuter"
+      },
+      {
+        "relation": "Seats in",
+        "target": "rearFull.rightHub"
+      }
+    ],
+    "rearFull.rightNut": [
+      {
+        "relation": "Locates",
+        "target": "rearFull.rightOuter"
+      },
+      {
+        "relation": "Secured by",
+        "target": "rearFull.rightPlate"
+      }
+    ],
+    "rearFull.rightPlate": [
+      {
+        "relation": "Locks",
+        "target": "rearFull.rightNut"
+      }
+    ],
+    "rearSemi.rightShaft": [
+      {
+        "relation": "Driven by",
+        "target": "rearDiff.right"
+      },
+      {
+        "relation": "Detailed from",
+        "target": "rearDiff.axle"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearSemi.rightStuds"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "rearSemi.rightGasket"
+      },
+      {
+        "relation": "Retained by",
+        "target": "rearSemi.rightLock"
+      },
+      {
+        "relation": "Runs in",
+        "target": "rearSemi.rightBearing"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearSemi.rightDrum"
+      }
+    ],
+    "rearSemi.rightHousing": [
+      {
+        "relation": "End of",
+        "target": "axles.rear"
+      },
+      {
+        "relation": "Holds",
+        "target": "rearSemi.rightSeal"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearSemi.rightBearing"
+      }
+    ],
+    "rearSemi.rightSeal": [
+      {
+        "relation": "Seats in",
+        "target": "rearSemi.rightHousing"
+      }
+    ],
+    "rearSemi.rightStuds": [
+      {
+        "relation": "Fasten",
+        "target": "wheels.rim"
+      },
+      {
+        "relation": "Located by",
+        "target": "rearSemi.rightShaft"
+      }
+    ],
+    "rearSemi.rightGasket": [
+      {
+        "relation": "Seals against",
+        "target": "rearSemi.rightShaft"
+      },
+      {
+        "relation": "Seals",
+        "target": "rearSemi.rightDeflector"
+      }
+    ],
+    "rearSemi.rightLock": [
+      {
+        "relation": "Retains",
+        "target": "rearSemi.rightShaft"
+      }
+    ],
+    "rearSemi.rightBearing": [
+      {
+        "relation": "Supports",
+        "target": "rearSemi.rightShaft"
+      },
+      {
+        "relation": "Seats in",
+        "target": "rearSemi.rightHousing"
+      }
+    ],
+    "rearSemi.rightDeflector": [
+      {
+        "relation": "Seats against",
+        "target": "rearSemi.rightGasket"
+      }
+    ],
+    "rearSemi.rightDrum": [
+      {
+        "relation": "Mounted on",
+        "target": "rearSemi.rightShaft"
+      },
+      {
+        "relation": "Brake detail",
+        "target": "rearDrum.drum"
+      }
+    ],
+    "supports.right": [
+      {
+        "relation": "Bolted to",
+        "target": "engine.block"
+      },
+      {
+        "relation": "Isolated by",
+        "target": "supports.rightPad"
+      }
+    ],
+    "supports.rightPad": [
+      {
+        "relation": "Isolates",
+        "target": "supports.right"
+      },
+      {
+        "relation": "Sits on",
+        "target": "supports.feet"
+      }
+    ],
+    "brakePipes.right": [
+      {
+        "relation": "Disc option",
+        "target": "rearDisc.line"
+      },
+      {
+        "relation": "Drum option",
+        "target": "rearDrum.pipe"
+      },
+      {
+        "relation": "Branches from",
+        "target": "brakePipes.tee"
+      }
+    ],
+    "supports.rear": [
+      {
+        "relation": "Supports",
+        "target": "gearbox.case"
+      },
+      {
+        "relation": "Supported by",
+        "target": "supports.beam"
+      }
+    ],
+    "supports.beam": [
+      {
+        "relation": "Carries",
+        "target": "supports.rear"
+      },
+      {
+        "relation": "Retained by",
+        "target": "supports.bolts"
+      },
+      {
+        "relation": "Spans",
+        "target": "chassis.rails"
+      }
+    ],
+    "supports.bolts": [
+      {
+        "relation": "Secure",
+        "target": "supports.beam"
+      }
+    ],
+    "airBox.inlet": [
+      {
+        "relation": "Feeds",
+        "target": "airBox.body"
+      }
+    ],
+    "airBox.body": [
+      {
+        "relation": "Receives from",
+        "target": "airBox.inlet"
+      },
+      {
+        "relation": "Houses",
+        "target": "airBox.filter"
+      },
+      {
+        "relation": "Closed by",
+        "target": "airBox.cover"
+      }
+    ],
+    "airBox.filter": [
+      {
+        "relation": "Seats in",
+        "target": "airBox.body"
+      },
+      {
+        "relation": "Supported by",
+        "target": "airBox.core"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "airBox.seals"
+      },
+      {
+        "relation": "Feeds",
+        "target": "airBox.hose"
+      }
+    ],
+    "airBox.core": [
+      {
+        "relation": "Supports",
+        "target": "airBox.filter"
+      }
+    ],
+    "airBox.seals": [
+      {
+        "relation": "Seal",
+        "target": "airBox.filter"
+      }
+    ],
+    "airBox.cover": [
+      {
+        "relation": "Closes",
+        "target": "airBox.body"
+      },
+      {
+        "relation": "Held by",
+        "target": "airBox.clips"
+      }
+    ],
+    "airBox.clips": [
+      {
+        "relation": "Retain",
+        "target": "airBox.cover"
+      }
+    ],
+    "airBox.bands": [
+      {
+        "relation": "Secure",
+        "target": "airBox.hose"
+      }
+    ],
+    "atCooler.lineA": [
+      {
+        "relation": "Joined by",
+        "target": "atCooler.ends"
+      },
+      {
+        "relation": "Held by",
+        "target": "atCooler.clamp"
+      },
+      {
+        "relation": "Connects to",
+        "target": "atCooler.hoses"
+      }
+    ],
+    "atCooler.ends": [
+      {
+        "relation": "Connect to",
+        "target": "atCooler.lineA"
+      },
+      {
+        "relation": "Connect to",
+        "target": "atCooler.lineB"
+      },
+      {
+        "relation": "Interface with",
+        "target": "automatic.case"
+      }
+    ],
+    "atCooler.clamp": [
+      {
+        "relation": "Locates",
+        "target": "atCooler.lineA"
+      },
+      {
+        "relation": "Locates",
+        "target": "atCooler.lineB"
+      }
+    ],
+    "atCooler.hoses": [
+      {
+        "relation": "Connect to",
+        "target": "atCooler.lineA"
+      },
+      {
+        "relation": "Connect to",
+        "target": "atCooler.lineB"
+      },
+      {
+        "relation": "Connect to",
+        "target": "atCooler.unit"
+      }
+    ],
+    "atCooler.lineB": [
+      {
+        "relation": "Joined by",
+        "target": "atCooler.ends"
+      },
+      {
+        "relation": "Held by",
+        "target": "atCooler.clamp"
+      },
+      {
+        "relation": "Connects to",
+        "target": "atCooler.hoses"
+      }
+    ],
+    "atCooler.unit": [
+      {
+        "relation": "Connections",
+        "target": "atCooler.hoses"
+      },
+      {
+        "relation": "Cooling pack context",
+        "target": "radiator.tanks"
+      }
+    ],
+    "column.shaft": [
+      {
+        "relation": "Driven by",
+        "target": "steering.wheel"
+      },
+      {
+        "relation": "Detail of",
+        "target": "steering.column"
+      },
+      {
+        "relation": "Runs in",
+        "target": "column.bearing"
+      },
+      {
+        "relation": "Inside",
+        "target": "column.jacket"
+      },
+      {
+        "relation": "Turns",
+        "target": "column.joint"
+      }
+    ],
+    "column.bearing": [
+      {
+        "relation": "Supports",
+        "target": "column.shaft"
+      },
+      {
+        "relation": "Located in",
+        "target": "column.upper"
+      }
+    ],
+    "column.upper": [
+      {
+        "relation": "Carries",
+        "target": "column.bearing"
+      },
+      {
+        "relation": "Adjusted by",
+        "target": "column.lever"
+      }
+    ],
+    "column.lever": [
+      {
+        "relation": "Locks",
+        "target": "column.upper"
+      }
+    ],
+    "column.jacket": [
+      {
+        "relation": "Surrounds",
+        "target": "column.shaft"
+      },
+      {
+        "relation": "Secured by",
+        "target": "column.bracket"
+      }
+    ],
+    "column.bracket": [
+      {
+        "relation": "Supports",
+        "target": "column.jacket"
+      },
+      {
+        "relation": "Carries",
+        "target": "column.lock"
+      }
+    ],
+    "column.lock": [
+      {
+        "relation": "Mounted at",
+        "target": "column.bracket"
+      },
+      {
+        "relation": "Switch interface",
+        "target": "startControl.key"
+      }
+    ],
+    "column.joint": [
+      {
+        "relation": "Driven by",
+        "target": "column.shaft"
+      },
+      {
+        "relation": "Drives",
+        "target": "column.intermediate"
+      }
+    ],
+    "column.intermediate": [
+      {
+        "relation": "Driven by",
+        "target": "column.joint"
+      },
+      {
+        "relation": "Turns",
+        "target": "steerBox.worm"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "column.seal"
+      }
+    ],
+    "column.cover": [
+      {
+        "relation": "Carries",
+        "target": "column.seal"
+      }
+    ],
+    "column.seal": [
+      {
+        "relation": "Located in",
+        "target": "column.cover"
+      },
+      {
+        "relation": "Surrounds",
+        "target": "column.intermediate"
+      }
+    ],
+    "exhaustMounts.flanges": [
+      {
+        "relation": "Join",
+        "target": "exhaust.down"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "exhaustMounts.gasket"
+      },
+      {
+        "relation": "Held by",
+        "target": "exhaustMounts.bolts"
+      }
+    ],
+    "exhaustMounts.gasket": [
+      {
+        "relation": "Seals",
+        "target": "exhaustMounts.flanges"
+      }
+    ],
+    "exhaustMounts.bolts": [
+      {
+        "relation": "Clamp",
+        "target": "exhaustMounts.flanges"
+      }
+    ],
+    "exhaustMounts.strap": [
+      {
+        "relation": "Supports",
+        "target": "exhaust.silencer"
+      },
+      {
+        "relation": "Hangs on",
+        "target": "exhaustMounts.rods"
+      }
+    ],
+    "exhaustMounts.rods": [
+      {
+        "relation": "Suspend",
+        "target": "exhaustMounts.strap"
+      },
+      {
+        "relation": "Isolated by",
+        "target": "exhaustMounts.rubber"
+      }
+    ],
+    "exhaustMounts.rubber": [
+      {
+        "relation": "Isolates",
+        "target": "exhaustMounts.rods"
+      },
+      {
+        "relation": "Held by",
+        "target": "exhaustMounts.brackets"
+      }
+    ],
+    "exhaustMounts.brackets": [
+      {
+        "relation": "Carry",
+        "target": "exhaustMounts.rubber"
+      },
+      {
+        "relation": "Attach to",
+        "target": "chassis.rails"
+      }
+    ],
+    "throttle.pad": [
+      {
+        "relation": "Moves",
+        "target": "throttle.pivot"
+      }
+    ],
+    "throttle.pivot": [
+      {
+        "relation": "Pedal input",
+        "target": "throttle.pad"
+      },
+      {
+        "relation": "Pulls",
+        "target": "throttle.cable"
+      }
+    ],
+    "throttle.cable": [
+      {
+        "relation": "Driven by",
+        "target": "throttle.pivot"
+      },
+      {
+        "relation": "Guided by",
+        "target": "throttle.sheath"
+      },
+      {
+        "relation": "Pulls",
+        "target": "throttle.arm"
+      }
+    ],
+    "throttle.sheath": [
+      {
+        "relation": "Guides",
+        "target": "throttle.cable"
+      },
+      {
+        "relation": "Held by",
+        "target": "throttle.nuts"
+      }
+    ],
+    "throttle.nuts": [
+      {
+        "relation": "Locate",
+        "target": "throttle.sheath"
+      }
+    ],
+    "throttle.arm": [
+      {
+        "relation": "Moved by",
+        "target": "throttle.cable"
+      },
+      {
+        "relation": "Returned by",
+        "target": "throttle.spring"
+      },
+      {
+        "relation": "Controls",
+        "target": "pump.governor"
+      }
+    ],
+    "throttle.spring": [
+      {
+        "relation": "Returns",
+        "target": "throttle.arm"
+      }
+    ],
+    "brakePipes.master": [
+      {
+        "relation": "At",
+        "target": "pedal.bore"
+      },
+      {
+        "relation": "Feeds",
+        "target": "brakePipes.front"
+      },
+      {
+        "relation": "Rear circuit",
+        "target": "brakePipes.trunk"
+      }
+    ],
+    "brakePipes.front": [
+      {
+        "relation": "Fed by",
+        "target": "brakePipes.master"
+      },
+      {
+        "relation": "Feeds",
+        "target": "brakePipes.frontFlex"
+      }
+    ],
+    "brakePipes.frontFlex": [
+      {
+        "relation": "Fed by",
+        "target": "brakePipes.front"
+      },
+      {
+        "relation": "Supplies",
+        "target": "frontBrake.pipe"
+      }
+    ],
+    "brakePipes.trunk": [
+      {
+        "relation": "Runs from",
+        "target": "brakePipes.master"
+      },
+      {
+        "relation": "Held by",
+        "target": "brakePipes.clips"
+      },
+      {
+        "relation": "Valve interface",
+        "target": "bias.tube"
+      }
+    ],
+    "brakePipes.clips": [
+      {
+        "relation": "Retain",
+        "target": "brakePipes.trunk"
+      }
+    ],
+    "brakePipes.rearFlex": [
+      {
+        "relation": "Valve side",
+        "target": "bias.tube"
+      },
+      {
+        "relation": "Feeds",
+        "target": "brakePipes.tee"
+      }
+    ],
     "pump": [
       {
         "relation": "Returns fuel to",
@@ -25391,6 +27558,10 @@
       {
         "relation": "Clamped by",
         "target": "pipes"
+      },
+      {
+        "relation": "Driver input",
+        "target": "throttle"
       },
       {
         "relation": "Receives pressure from",
@@ -25473,6 +27644,10 @@
       {
         "relation": "Shares coolant with",
         "target": "radiator"
+      },
+      {
+        "relation": "Draws from",
+        "target": "airBox"
       }
     ],
     "engine": [
@@ -25543,6 +27718,14 @@
       {
         "relation": "Bonded via",
         "target": "earth"
+      },
+      {
+        "relation": "Supported by",
+        "target": "supports"
+      },
+      {
+        "relation": "Breather path",
+        "target": "ventilation"
       }
     ],
     "tank": [
@@ -25739,6 +27922,10 @@
       {
         "relation": "Receives gas from",
         "target": "turbo"
+      },
+      {
+        "relation": "Connection",
+        "target": "exhaustMounts"
       }
     ],
     "radiator": [
@@ -25765,6 +27952,10 @@
       {
         "relation": "Behind",
         "target": "cooler"
+      },
+      {
+        "relation": "Automatic circuit",
+        "target": "atCooler"
       },
       {
         "relation": "Receives coolant from",
@@ -25851,6 +28042,10 @@
       {
         "relation": "Supported by",
         "target": "chassis"
+      },
+      {
+        "relation": "Supported by",
+        "target": "supports"
       }
     ],
     "axles": [
@@ -25869,6 +28064,14 @@
       {
         "relation": "Drives",
         "target": "rearDiff"
+      },
+      {
+        "relation": "Includes",
+        "target": "frontProp"
+      },
+      {
+        "relation": "Includes",
+        "target": "rearProp"
       },
       {
         "relation": "Locates",
@@ -25905,6 +28108,14 @@
       {
         "relation": "Supports",
         "target": "rearDrum"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearFull"
+      },
+      {
+        "relation": "Carries",
+        "target": "rearSemi"
       }
     ],
     "wheels": [
@@ -25923,6 +28134,14 @@
       {
         "relation": "Moves within",
         "target": "cabin"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "rearFull"
+      },
+      {
+        "relation": "Mounted on",
+        "target": "rearSemi"
       }
     ],
     "steering": [
@@ -25949,6 +28168,10 @@
       {
         "relation": "Above",
         "target": "dashPanel"
+      },
+      {
+        "relation": "Shaft detail",
+        "target": "column"
       }
     ],
     "chassis": [
@@ -25995,6 +28218,14 @@
       {
         "relation": "Carries",
         "target": "mounts"
+      },
+      {
+        "relation": "Carry",
+        "target": "supports"
+      },
+      {
+        "relation": "Support",
+        "target": "exhaustMounts"
       },
       {
         "relation": "Support",
@@ -26255,6 +28486,10 @@
         "target": "transfer"
       },
       {
+        "relation": "Mates with",
+        "target": "frontProp"
+      },
+      {
         "relation": "Check ratio against",
         "target": "rearDiff"
       },
@@ -26319,6 +28554,10 @@
       {
         "relation": "Welded to",
         "target": "frontAxle"
+      },
+      {
+        "relation": "Compare principle",
+        "target": "damper"
       }
     ],
     "rearRide": [
@@ -26333,6 +28572,10 @@
       {
         "relation": "Moves with",
         "target": "bias"
+      },
+      {
+        "relation": "Compare principle",
+        "target": "damper"
       }
     ],
     "steerPump": [
@@ -26357,6 +28600,10 @@
       {
         "relation": "Mounted to",
         "target": "chassis"
+      },
+      {
+        "relation": "Driven by",
+        "target": "column"
       },
       {
         "relation": "Trace drive to",
@@ -26397,8 +28644,16 @@
         "target": "frontAxle"
       },
       {
+        "relation": "Mates with",
+        "target": "frontProp"
+      },
+      {
         "relation": "Drives",
         "target": "axles"
+      },
+      {
+        "relation": "Mates with",
+        "target": "rearProp"
       }
     ],
     "pedal": [
@@ -26417,6 +28672,10 @@
       {
         "relation": "Hydraulic feed to",
         "target": "bias"
+      },
+      {
+        "relation": "Line outlets",
+        "target": "brakePipes"
       }
     ],
     "vacuum": [
@@ -26439,6 +28698,10 @@
         "target": "pedal"
       },
       {
+        "relation": "Fed by",
+        "target": "brakePipes"
+      },
+      {
         "relation": "Details",
         "target": "hub"
       },
@@ -26455,6 +28718,10 @@
       {
         "relation": "Supplied by",
         "target": "pedal"
+      },
+      {
+        "relation": "Chassis side",
+        "target": "brakePipes"
       },
       {
         "relation": "Feeds disc circuit",
@@ -26483,6 +28750,14 @@
         "target": "bias"
       },
       {
+        "relation": "Supplied by",
+        "target": "brakePipes"
+      },
+      {
+        "relation": "Mounts on",
+        "target": "rearFull"
+      },
+      {
         "relation": "Rotates with",
         "target": "rearDiff"
       },
@@ -26497,8 +28772,20 @@
         "target": "bias"
       },
       {
+        "relation": "Supplied by",
+        "target": "brakePipes"
+      },
+      {
         "relation": "Rotates with",
         "target": "rearDiff"
+      },
+      {
+        "relation": "Mounts on",
+        "target": "rearFull"
+      },
+      {
+        "relation": "Wheel end",
+        "target": "rearSemi"
       },
       {
         "relation": "Mounted to",
@@ -26517,6 +28804,18 @@
       {
         "relation": "Run inside",
         "target": "axles"
+      },
+      {
+        "relation": "Compare",
+        "target": "rearFull"
+      },
+      {
+        "relation": "Compare",
+        "target": "rearSemi"
+      },
+      {
+        "relation": "Mates with",
+        "target": "rearProp"
       },
       {
         "relation": "Check ratio against",
@@ -26586,6 +28885,10 @@
       }
     ],
     "startControl": [
+      {
+        "relation": "Mechanical lock",
+        "target": "column"
+      },
       {
         "relation": "Supplied by",
         "target": "distribution"
@@ -26661,6 +28964,10 @@
       {
         "relation": "Details",
         "target": "gearbox"
+      },
+      {
+        "relation": "Line connections",
+        "target": "atCooler"
       },
       {
         "relation": "Bolts to",
@@ -27398,9 +29705,1291 @@
         "relation": "Drives",
         "target": "transfer"
       }
+    ],
+    "ventilation": [
+      {
+        "relation": "Vent interface",
+        "target": "engine"
+      },
+      {
+        "relation": "Intake context",
+        "target": "airBox"
+      }
+    ],
+    "airBox": [
+      {
+        "relation": "Breather interface",
+        "target": "ventilation"
+      },
+      {
+        "relation": "Feeds",
+        "target": "turbo"
+      }
+    ],
+    "damper": [
+      {
+        "relation": "Installed assembly reference",
+        "target": "frontRide"
+      },
+      {
+        "relation": "Installed assembly reference",
+        "target": "rearRide"
+      }
+    ],
+    "frontProp": [
+      {
+        "relation": "Shown in",
+        "target": "axles"
+      },
+      {
+        "relation": "Mates with",
+        "target": "frontAxle"
+      },
+      {
+        "relation": "Mates with",
+        "target": "transfer"
+      }
+    ],
+    "rearProp": [
+      {
+        "relation": "Shown in",
+        "target": "axles"
+      },
+      {
+        "relation": "Mates with",
+        "target": "transfer"
+      },
+      {
+        "relation": "Mates with",
+        "target": "rearDiff"
+      }
+    ],
+    "rearFull": [
+      {
+        "relation": "Driven by",
+        "target": "rearDiff"
+      },
+      {
+        "relation": "End of",
+        "target": "axles"
+      },
+      {
+        "relation": "Fasten",
+        "target": "wheels"
+      },
+      {
+        "relation": "Disc option",
+        "target": "rearDisc"
+      },
+      {
+        "relation": "Drum option",
+        "target": "rearDrum"
+      }
+    ],
+    "rearSemi": [
+      {
+        "relation": "Driven by",
+        "target": "rearDiff"
+      },
+      {
+        "relation": "End of",
+        "target": "axles"
+      },
+      {
+        "relation": "Fasten",
+        "target": "wheels"
+      },
+      {
+        "relation": "Brake detail",
+        "target": "rearDrum"
+      }
+    ],
+    "supports": [
+      {
+        "relation": "Bolted to",
+        "target": "engine"
+      },
+      {
+        "relation": "Part of",
+        "target": "chassis"
+      },
+      {
+        "relation": "Supports",
+        "target": "gearbox"
+      }
+    ],
+    "brakePipes": [
+      {
+        "relation": "Disc option",
+        "target": "rearDisc"
+      },
+      {
+        "relation": "Drum option",
+        "target": "rearDrum"
+      },
+      {
+        "relation": "At",
+        "target": "pedal"
+      },
+      {
+        "relation": "Supplies",
+        "target": "frontBrake"
+      },
+      {
+        "relation": "Valve interface",
+        "target": "bias"
+      }
+    ],
+    "atCooler": [
+      {
+        "relation": "Interface with",
+        "target": "automatic"
+      },
+      {
+        "relation": "Cooling pack context",
+        "target": "radiator"
+      }
+    ],
+    "column": [
+      {
+        "relation": "Driven by",
+        "target": "steering"
+      },
+      {
+        "relation": "Switch interface",
+        "target": "startControl"
+      },
+      {
+        "relation": "Turns",
+        "target": "steerBox"
+      }
+    ],
+    "exhaustMounts": [
+      {
+        "relation": "Join",
+        "target": "exhaust"
+      },
+      {
+        "relation": "Attach to",
+        "target": "chassis"
+      }
+    ],
+    "throttle": [
+      {
+        "relation": "Controls",
+        "target": "pump"
+      }
     ]
   },
   "systems": {
+    "ventilation": {
+      "name": "Crankcase ventilation",
+      "scope": "1HD-T ventilation group 12-01. Two hoses, two clip positions and an intermediate pipe, based on the 1990–95 engine family diagram. Confirm hose form and endpoints on the installed engine.",
+      "sources": [],
+      "parts": [
+        {
+          "id": "hose",
+          "name": "Breather hose",
+          "role": "Flexible connection at the rocker cover end of the breather path."
+        },
+        {
+          "id": "clip",
+          "name": "Breather clip set",
+          "role": "Retains the hose at its connections."
+        },
+        {
+          "id": "pipe",
+          "name": "Ventilation pipe",
+          "role": "Rigid intermediate section in the ventilation circuit."
+        },
+        {
+          "id": "stay",
+          "name": "Pipe mounting point",
+          "role": "Illustrative attachment for the rigid pipe."
+        },
+        {
+          "id": "return",
+          "name": "Ventilation hose No. 2",
+          "role": "Flexible return towards the air inlet."
+        },
+        {
+          "id": "bands",
+          "name": "No. 2 hose clips",
+          "role": "Secure the second hose at its joints."
+        }
+      ]
+    },
+    "damper": {
+      "name": "Twin-tube damper principle",
+      "scope": "Educational section of a twin-tube unit. SA pages locate the vehicle mounts only. Internal design and valve layout are illustrative and do not identify a fitted shock. Sealed, potentially pressurised unit. Do not open.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-67",
+          "pdfPage": 317
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-145",
+          "pdfPage": 395
+        }
+      ],
+      "parts": [
+        {
+          "id": "reservoir",
+          "name": "Reserve tube",
+          "role": "Outer shell and oil reserve, cut away to reveal the working cylinder."
+        },
+        {
+          "id": "barrel",
+          "name": "Working cylinder",
+          "role": "Houses the piston and its fluid chambers."
+        },
+        {
+          "id": "shaft",
+          "name": "Piston rod",
+          "role": "Carries the piston as the suspension moves."
+        },
+        {
+          "id": "guide",
+          "name": "Rod guide",
+          "role": "Keeps the rod aligned with the cylinder."
+        },
+        {
+          "id": "seal",
+          "name": "Rod seal",
+          "role": "Retains fluid at the rod exit."
+        },
+        {
+          "id": "piston",
+          "name": "Ported piston",
+          "role": "Transfers fluid between working chambers through valved passages."
+        },
+        {
+          "id": "valves",
+          "name": "Piston valve discs",
+          "role": "Illustrative flow-control stack. Disc sequence and tuning are unit specific."
+        },
+        {
+          "id": "nut",
+          "name": "Piston retainer",
+          "role": "Secures the internal stack to the rod."
+        },
+        {
+          "id": "base",
+          "name": "Base valve",
+          "role": "Meters fluid between the cylinder and reserve space."
+        },
+        {
+          "id": "foot",
+          "name": "Lower eye",
+          "role": "Connects the example unit to the axle bracket."
+        },
+        {
+          "id": "bush",
+          "name": "Eye bushing",
+          "role": "Isolates the lower mounting eye."
+        }
+      ]
+    },
+    "frontProp": {
+      "name": "Front propeller shaft",
+      "scope": "PR drawings show the sliding end first. Keep the two shafts and their matchmarks distinct. Length and spline count are schematic.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "PR-2",
+          "pdfPage": 243
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "PR-3",
+          "pdfPage": 244
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "PR-4",
+          "pdfPage": 245
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "PR-6",
+          "pdfPage": 247
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "PR-8",
+          "pdfPage": 249
+        }
+      ],
+      "parts": [
+        {
+          "id": "tube",
+          "name": "Propeller tube and welded fork",
+          "role": "Carries torque between the fixed yoke and the splined stub."
+        },
+        {
+          "id": "spline",
+          "name": "Male slip spline",
+          "role": "Slides inside the sleeve to accommodate axle movement."
+        },
+        {
+          "id": "cover",
+          "name": "Slip joint dust cover",
+          "role": "Surrounds the sliding connection."
+        },
+        {
+          "id": "sleeve",
+          "name": "Sleeve yoke",
+          "role": "Female splines and fork at the sliding end."
+        },
+        {
+          "id": "nipple",
+          "name": "Slip grease fitting",
+          "role": "Lubrication point for the sliding surfaces."
+        },
+        {
+          "id": "slipFlange",
+          "name": "Slip end flange yoke",
+          "role": "Couples the joint to the mating drive flange."
+        },
+        {
+          "id": "slipSpider",
+          "name": "Slip end universal joint spider",
+          "role": "Four trunnions connect the two perpendicular forks."
+        },
+        {
+          "id": "slipCups",
+          "name": "Slip end bearing cups",
+          "role": "Four bearing assemblies support the cross."
+        },
+        {
+          "id": "slipRings",
+          "name": "Slip end snap rings",
+          "role": "Seat in the yoke grooves to retain the bearings."
+        },
+        {
+          "id": "slipGrease",
+          "name": "Slip end spider grease fitting",
+          "role": "Lubricates the bearing cross. Fitting orientation varies by shaft."
+        },
+        {
+          "id": "slipBolts",
+          "name": "Slip end flange hardware",
+          "role": "Clamps the two mating flanges."
+        },
+        {
+          "id": "fixedFlange",
+          "name": "Fixed end flange yoke",
+          "role": "Couples the joint to the mating drive flange."
+        },
+        {
+          "id": "fixedSpider",
+          "name": "Fixed end universal joint spider",
+          "role": "Four trunnions connect the two perpendicular forks."
+        },
+        {
+          "id": "fixedCups",
+          "name": "Fixed end bearing cups",
+          "role": "Four bearing assemblies support the cross."
+        },
+        {
+          "id": "fixedRings",
+          "name": "Fixed end snap rings",
+          "role": "Seat in the yoke grooves to retain the bearings."
+        },
+        {
+          "id": "fixedGrease",
+          "name": "Fixed end spider grease fitting",
+          "role": "Lubricates the bearing cross. Fitting orientation varies by shaft."
+        },
+        {
+          "id": "fixedBolts",
+          "name": "Fixed end flange hardware",
+          "role": "Clamps the two mating flanges."
+        }
+      ]
+    },
+    "rearProp": {
+      "name": "Rear propeller shaft",
+      "scope": "PR drawings show the sliding end first. Keep the two shafts and their matchmarks distinct. Length and spline count are schematic.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "PR-2",
+          "pdfPage": 243
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "PR-3",
+          "pdfPage": 244
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "PR-4",
+          "pdfPage": 245
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "PR-6",
+          "pdfPage": 247
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "PR-8",
+          "pdfPage": 249
+        }
+      ],
+      "parts": [
+        {
+          "id": "tube",
+          "name": "Propeller tube and welded fork",
+          "role": "Carries torque between the fixed yoke and the splined stub."
+        },
+        {
+          "id": "spline",
+          "name": "Male slip spline",
+          "role": "Slides inside the sleeve to accommodate axle movement."
+        },
+        {
+          "id": "cover",
+          "name": "Slip joint dust cover",
+          "role": "Surrounds the sliding connection."
+        },
+        {
+          "id": "sleeve",
+          "name": "Sleeve yoke",
+          "role": "Female splines and fork at the sliding end."
+        },
+        {
+          "id": "nipple",
+          "name": "Slip grease fitting",
+          "role": "Lubrication point for the sliding surfaces."
+        },
+        {
+          "id": "slipFlange",
+          "name": "Slip end flange yoke",
+          "role": "Couples the joint to the mating drive flange."
+        },
+        {
+          "id": "slipSpider",
+          "name": "Slip end universal joint spider",
+          "role": "Four trunnions connect the two perpendicular forks."
+        },
+        {
+          "id": "slipCups",
+          "name": "Slip end bearing cups",
+          "role": "Four bearing assemblies support the cross."
+        },
+        {
+          "id": "slipRings",
+          "name": "Slip end snap rings",
+          "role": "Seat in the yoke grooves to retain the bearings."
+        },
+        {
+          "id": "slipGrease",
+          "name": "Slip end spider grease fitting",
+          "role": "Lubricates the bearing cross. Fitting orientation varies by shaft."
+        },
+        {
+          "id": "slipBolts",
+          "name": "Slip end flange hardware",
+          "role": "Clamps the two mating flanges."
+        },
+        {
+          "id": "fixedFlange",
+          "name": "Fixed end flange yoke",
+          "role": "Couples the joint to the mating drive flange."
+        },
+        {
+          "id": "fixedSpider",
+          "name": "Fixed end universal joint spider",
+          "role": "Four trunnions connect the two perpendicular forks."
+        },
+        {
+          "id": "fixedCups",
+          "name": "Fixed end bearing cups",
+          "role": "Four bearing assemblies support the cross."
+        },
+        {
+          "id": "fixedRings",
+          "name": "Fixed end snap rings",
+          "role": "Seat in the yoke grooves to retain the bearings."
+        },
+        {
+          "id": "fixedGrease",
+          "name": "Fixed end spider grease fitting",
+          "role": "Lubricates the bearing cross. Fitting orientation varies by shaft."
+        },
+        {
+          "id": "fixedBolts",
+          "name": "Fixed end flange hardware",
+          "role": "Clamps the two mating flanges."
+        }
+      ]
+    },
+    "rearFull": {
+      "name": "Full-floating rear hubs",
+      "scope": "Left and right drive shafts with independent hubs. Confirm the axle and disc or drum equipment on the vehicle.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-84",
+          "pdfPage": 334
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-85",
+          "pdfPage": 335
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-88",
+          "pdfPage": 338
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-89",
+          "pdfPage": 339
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-90",
+          "pdfPage": 340
+        }
+      ],
+      "parts": [
+        {
+          "id": "leftShaft",
+          "name": "LH axle shaft",
+          "role": "Transmits torque to a separate wheel hub."
+        },
+        {
+          "id": "leftHousing",
+          "name": "LH housing end",
+          "role": "Spindle carries the separate hub bearings."
+        },
+        {
+          "id": "leftSeal",
+          "name": "LH oil seal",
+          "role": "Separates the axle lubricant from the wheel end."
+        },
+        {
+          "id": "leftStuds",
+          "name": "LH wheel studs",
+          "role": "Tie the road wheel to its mounting face."
+        },
+        {
+          "id": "leftGasket",
+          "name": "LH gasket",
+          "role": "Seals the hub to the drive flange."
+        },
+        {
+          "id": "leftBack",
+          "name": "LH backing plate",
+          "role": "Locates the brake hardware at the housing end."
+        },
+        {
+          "id": "leftGrease",
+          "name": "LH hub seal",
+          "role": "Closes the inner end of the hub behind the bearing."
+        },
+        {
+          "id": "leftInner",
+          "name": "LH inner bearing",
+          "role": "Supports the hub at its inboard seat."
+        },
+        {
+          "id": "leftInnerCup",
+          "name": "LH inner bearing race",
+          "role": "Pressed into the inboard hub bore."
+        },
+        {
+          "id": "leftHub",
+          "name": "LH wheel hub",
+          "role": "Runs independently of the removable drive shaft."
+        },
+        {
+          "id": "leftOuterCup",
+          "name": "LH outer bearing race",
+          "role": "Locates the outer bearing in the hub."
+        },
+        {
+          "id": "leftOuter",
+          "name": "LH outer bearing",
+          "role": "Works against the outboard race."
+        },
+        {
+          "id": "leftNut",
+          "name": "LH bearing lock nut",
+          "role": "Locates the bearing stack on the spindle."
+        },
+        {
+          "id": "leftPlate",
+          "name": "LH lock plate and screws",
+          "role": "Retain the lock nut setting."
+        },
+        {
+          "id": "leftCones",
+          "name": "LH cone washers",
+          "role": "Locate the drive flange on its studs."
+        },
+        {
+          "id": "leftNuts",
+          "name": "LH set nuts and washers",
+          "role": "Retain the shaft flange against the hub."
+        },
+        {
+          "id": "rightShaft",
+          "name": "RH axle shaft",
+          "role": "Transmits torque to a separate wheel hub."
+        },
+        {
+          "id": "rightHousing",
+          "name": "RH housing end",
+          "role": "Spindle carries the separate hub bearings."
+        },
+        {
+          "id": "rightSeal",
+          "name": "RH oil seal",
+          "role": "Separates the axle lubricant from the wheel end."
+        },
+        {
+          "id": "rightStuds",
+          "name": "RH wheel studs",
+          "role": "Tie the road wheel to its mounting face."
+        },
+        {
+          "id": "rightGasket",
+          "name": "RH gasket",
+          "role": "Seals the hub to the drive flange."
+        },
+        {
+          "id": "rightBack",
+          "name": "RH backing plate",
+          "role": "Locates the brake hardware at the housing end."
+        },
+        {
+          "id": "rightGrease",
+          "name": "RH hub seal",
+          "role": "Closes the inner end of the hub behind the bearing."
+        },
+        {
+          "id": "rightInner",
+          "name": "RH inner bearing",
+          "role": "Supports the hub at its inboard seat."
+        },
+        {
+          "id": "rightInnerCup",
+          "name": "RH inner bearing race",
+          "role": "Pressed into the inboard hub bore."
+        },
+        {
+          "id": "rightHub",
+          "name": "RH wheel hub",
+          "role": "Runs independently of the removable drive shaft."
+        },
+        {
+          "id": "rightOuterCup",
+          "name": "RH outer bearing race",
+          "role": "Locates the outer bearing in the hub."
+        },
+        {
+          "id": "rightOuter",
+          "name": "RH outer bearing",
+          "role": "Works against the outboard race."
+        },
+        {
+          "id": "rightNut",
+          "name": "RH bearing lock nut",
+          "role": "Locates the bearing stack on the spindle."
+        },
+        {
+          "id": "rightPlate",
+          "name": "RH lock plate and screws",
+          "role": "Retain the lock nut setting."
+        },
+        {
+          "id": "rightCones",
+          "name": "RH cone washers",
+          "role": "Locate the drive flange on its studs."
+        },
+        {
+          "id": "rightNuts",
+          "name": "RH set nuts and washers",
+          "role": "Retain the shaft flange against the hub."
+        }
+      ]
+    },
+    "rearSemi": {
+      "name": "Semi-floating rear axles",
+      "scope": "Drum-brake example. The inboard locks retain the shafts. Do not substitute the full-floating bearing arrangement.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-78",
+          "pdfPage": 328
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-80",
+          "pdfPage": 330
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-81",
+          "pdfPage": 331
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SA-82",
+          "pdfPage": 332
+        }
+      ],
+      "parts": [
+        {
+          "id": "leftShaft",
+          "name": "LH axle shaft",
+          "role": "Carries the wheel flange and transmits drive torque."
+        },
+        {
+          "id": "leftHousing",
+          "name": "LH housing end",
+          "role": "Locates the bearing and radial oil seal."
+        },
+        {
+          "id": "leftSeal",
+          "name": "LH oil seal",
+          "role": "Separates the axle lubricant from the wheel end."
+        },
+        {
+          "id": "leftStuds",
+          "name": "LH wheel studs",
+          "role": "Tie the road wheel to its mounting face."
+        },
+        {
+          "id": "leftGasket",
+          "name": "LH gasket",
+          "role": "Seals the deflector interface."
+        },
+        {
+          "id": "leftBearing",
+          "name": "LH axle bearing",
+          "role": "Supports the shaft directly in the housing end."
+        },
+        {
+          "id": "leftLock",
+          "name": "LH axle shaft lock",
+          "role": "Retains the inner end at the differential side gear."
+        },
+        {
+          "id": "leftDeflector",
+          "name": "LH oil deflector",
+          "role": "Sits against the flange gasket at the wheel end."
+        },
+        {
+          "id": "leftDrum",
+          "name": "LH brake drum",
+          "role": "Fits over the flange studs on this illustrated version."
+        },
+        {
+          "id": "rightShaft",
+          "name": "RH axle shaft",
+          "role": "Carries the wheel flange and transmits drive torque."
+        },
+        {
+          "id": "rightHousing",
+          "name": "RH housing end",
+          "role": "Locates the bearing and radial oil seal."
+        },
+        {
+          "id": "rightSeal",
+          "name": "RH oil seal",
+          "role": "Separates the axle lubricant from the wheel end."
+        },
+        {
+          "id": "rightStuds",
+          "name": "RH wheel studs",
+          "role": "Tie the road wheel to its mounting face."
+        },
+        {
+          "id": "rightGasket",
+          "name": "RH gasket",
+          "role": "Seals the deflector interface."
+        },
+        {
+          "id": "rightBearing",
+          "name": "RH axle bearing",
+          "role": "Supports the shaft directly in the housing end."
+        },
+        {
+          "id": "rightLock",
+          "name": "RH axle shaft lock",
+          "role": "Retains the inner end at the differential side gear."
+        },
+        {
+          "id": "rightDeflector",
+          "name": "RH oil deflector",
+          "role": "Sits against the flange gasket at the wheel end."
+        },
+        {
+          "id": "rightDrum",
+          "name": "RH brake drum",
+          "role": "Fits over the flange studs on this illustrated version."
+        }
+      ]
+    },
+    "supports": {
+      "name": "Engine & transmission mounts",
+      "scope": "Powertrain supports, separate from the cab mounts. Bracket contours and rubber profiles are representative.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-85",
+          "pdfPage": 96
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-113",
+          "pdfPage": 124
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "MT-7",
+          "pdfPage": 51
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-37",
+          "pdfPage": 137
+        }
+      ],
+      "parts": [
+        {
+          "id": "left",
+          "name": "LH engine bracket",
+          "role": "Carries the left side of the block."
+        },
+        {
+          "id": "right",
+          "name": "RH engine bracket",
+          "role": "Carries the right side of the block."
+        },
+        {
+          "id": "leftPad",
+          "name": "LH isolator",
+          "role": "Compliant interface at the left rail."
+        },
+        {
+          "id": "rightPad",
+          "name": "RH isolator",
+          "role": "Compliant interface at the right rail."
+        },
+        {
+          "id": "feet",
+          "name": "Frame perches",
+          "role": "Support the two engine insulators."
+        },
+        {
+          "id": "rear",
+          "name": "Rear mounting",
+          "role": "Isolates the transmission support."
+        },
+        {
+          "id": "beam",
+          "name": "Removable crossmember",
+          "role": "Spans the rails under the transmission."
+        },
+        {
+          "id": "bolts",
+          "name": "Mounting fasteners",
+          "role": "Locate the supports at their mounting faces."
+        }
+      ]
+    },
+    "airBox": {
+      "name": "Air cleaner & intake duct",
+      "scope": "Dry element reference with schematic ducting. Check canister, lid and intake routing against the vehicle.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-18",
+          "pdfPage": 29
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-5",
+          "pdfPage": 129
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-8",
+          "pdfPage": 132
+        }
+      ],
+      "parts": [
+        {
+          "id": "inlet",
+          "name": "Fresh air duct",
+          "role": "Directs outside air to the dirty side of the canister."
+        },
+        {
+          "id": "body",
+          "name": "Air cleaner housing",
+          "role": "Supports the element and collects dust."
+        },
+        {
+          "id": "filter",
+          "name": "Pleated filter element",
+          "role": "Separates intake dust from the clean airstream."
+        },
+        {
+          "id": "core",
+          "name": "Element support screen",
+          "role": "Supports the pleated media around the centre passage."
+        },
+        {
+          "id": "seals",
+          "name": "Element end seals",
+          "role": "Separate the clean and unfiltered sides."
+        },
+        {
+          "id": "cover",
+          "name": "Case cover",
+          "role": "Closes the service opening."
+        },
+        {
+          "id": "clips",
+          "name": "Cover clips",
+          "role": "Hold the cover on the rim."
+        },
+        {
+          "id": "hose",
+          "name": "Turbo inlet hose",
+          "role": "Connects the clean side to the compressor inlet."
+        },
+        {
+          "id": "bands",
+          "name": "Hose clamps",
+          "role": "Secure the inlet hose ends."
+        }
+      ]
+    },
+    "atCooler": {
+      "name": "Automatic oil cooler lines",
+      "scope": "Two-tube automatic transmission circuit. Cooler layout is illustrative. Tube A and B identify paths only and do not specify flow direction.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-36",
+          "pdfPage": 136
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-41",
+          "pdfPage": 141
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "AT-46",
+          "pdfPage": 146
+        }
+      ],
+      "parts": [
+        {
+          "id": "unit",
+          "name": "Cooler interface",
+          "role": "Heat exchange boundary at the cooling pack. Verify the installed type."
+        },
+        {
+          "id": "lineA",
+          "name": "Oil cooler tube A",
+          "role": "First hard line from the transmission case."
+        },
+        {
+          "id": "lineB",
+          "name": "Oil cooler tube B",
+          "role": "Second hard line to the cooler circuit."
+        },
+        {
+          "id": "hoses",
+          "name": "Flexible connections",
+          "role": "Accommodate movement at the cooling pack."
+        },
+        {
+          "id": "ends",
+          "name": "Case unions",
+          "role": "Seal the hard lines at the case."
+        },
+        {
+          "id": "clamp",
+          "name": "Tube clamp",
+          "role": "Keeps both lines separated and supported."
+        }
+      ]
+    },
+    "column": {
+      "name": "Steering column & joints",
+      "scope": "Tilt column example. Compare the non-tilt illustration before identifying the upper hardware.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "SR-4",
+          "pdfPage": 484
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SR-6",
+          "pdfPage": 486
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SR-10",
+          "pdfPage": 490
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "SR-11",
+          "pdfPage": 491
+        }
+      ],
+      "parts": [
+        {
+          "id": "shaft",
+          "name": "Main shaft",
+          "role": "Transmits steering wheel rotation."
+        },
+        {
+          "id": "upper",
+          "name": "Upper column tube",
+          "role": "Carries the upper bearing and tilt pivot."
+        },
+        {
+          "id": "bearing",
+          "name": "Bearing and thrust collar",
+          "role": "Locate the steering shaft."
+        },
+        {
+          "id": "lever",
+          "name": "Tilt lever and pawls",
+          "role": "Hold the selected tilt position."
+        },
+        {
+          "id": "jacket",
+          "name": "Column tube",
+          "role": "Surrounds the shaft under the instrument panel."
+        },
+        {
+          "id": "bracket",
+          "name": "Upper bracket and clamp",
+          "role": "Secure the column structure."
+        },
+        {
+          "id": "lock",
+          "name": "Key cylinder and steering bolt",
+          "role": "Mechanical locking interface at the column."
+        },
+        {
+          "id": "joint",
+          "name": "Universal joint",
+          "role": "Accommodates the angle between the steering shafts."
+        },
+        {
+          "id": "cover",
+          "name": "Column hole cover",
+          "role": "Closes the bulkhead opening."
+        },
+        {
+          "id": "seal",
+          "name": "Dust seal",
+          "role": "Seals the shaft passage."
+        },
+        {
+          "id": "intermediate",
+          "name": "Intermediate shaft",
+          "role": "Carries steering input towards the gear."
+        }
+      ]
+    },
+    "exhaustMounts": {
+      "name": "Exhaust joints & hangers",
+      "scope": "Representative joints and supports along the exhaust run. TC-8 locates the pipe interface. Hanger count and positions require a build-specific diagram.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "TC-8",
+          "pdfPage": 132
+        }
+      ],
+      "parts": [
+        {
+          "id": "flanges",
+          "name": "Pipe flanges",
+          "role": "Join adjacent pipe sections."
+        },
+        {
+          "id": "gasket",
+          "name": "Exhaust joint gasket",
+          "role": "Seals the mating faces."
+        },
+        {
+          "id": "bolts",
+          "name": "Flange studs and nuts",
+          "role": "Clamp the joint together."
+        },
+        {
+          "id": "strap",
+          "name": "Silencer strap",
+          "role": "Supports the silencer shell."
+        },
+        {
+          "id": "rods",
+          "name": "Hanger rods",
+          "role": "Connect the pipe supports to compliant mounts."
+        },
+        {
+          "id": "rubber",
+          "name": "Hanger insulators",
+          "role": "Isolate movement from the frame."
+        },
+        {
+          "id": "brackets",
+          "name": "Frame brackets",
+          "role": "Anchor the insulated hangers."
+        }
+      ]
+    },
+    "throttle": {
+      "name": "Accelerator pedal & cable",
+      "scope": "Mechanical accelerator path. Pump lever checks are referenced, routing and pedal contours are schematic.",
+      "sources": [
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-8",
+          "pdfPage": 19
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-10",
+          "pdfPage": 21
+        },
+        {
+          "manual": "RM172E",
+          "printedPage": "EM-13",
+          "pdfPage": 24
+        }
+      ],
+      "parts": [
+        {
+          "id": "pad",
+          "name": "Accelerator pedal",
+          "role": "Driver input to the mechanical linkage."
+        },
+        {
+          "id": "pivot",
+          "name": "Pedal arm and pivot",
+          "role": "Converts pedal motion into cable travel."
+        },
+        {
+          "id": "cable",
+          "name": "Accelerator cable",
+          "role": "Connects pedal travel to the injection pump lever."
+        },
+        {
+          "id": "sheath",
+          "name": "Cable housing",
+          "role": "Anchors the outer cable at the bulkhead and pump."
+        },
+        {
+          "id": "nuts",
+          "name": "Adjusting nuts and stay",
+          "role": "Locate the cable housing."
+        },
+        {
+          "id": "arm",
+          "name": "Pump adjusting lever",
+          "role": "Transfers cable motion to the governor."
+        },
+        {
+          "id": "spring",
+          "name": "Return spring",
+          "role": "Biases the linkage towards the rest position."
+        }
+      ]
+    },
+    "brakePipes": {
+      "name": "Brake lines & supports",
+      "scope": "Schematic circuit landmarks with an LSP & BV example. Confirm valve, ABS and pipe layout separately. Do not use as a plumbing diagram.",
+      "sources": [
+        {
+          "manual": "RM184E",
+          "printedPage": "BR-9",
+          "pdfPage": 417
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BR-34",
+          "pdfPage": 442
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BR-68",
+          "pdfPage": 476
+        },
+        {
+          "manual": "RM184E",
+          "printedPage": "BR-71",
+          "pdfPage": 479
+        }
+      ],
+      "parts": [
+        {
+          "id": "master",
+          "name": "Master cylinder unions",
+          "role": "Connect the hard lines at the master cylinder."
+        },
+        {
+          "id": "front",
+          "name": "Front hard line pair",
+          "role": "Follow the front lines towards the brake hoses."
+        },
+        {
+          "id": "frontFlex",
+          "name": "Front brake hoses",
+          "role": "Provide compliance at the steering axle."
+        },
+        {
+          "id": "trunk",
+          "name": "Rear chassis pipes",
+          "role": "Run along the frame towards the rear pressure control."
+        },
+        {
+          "id": "clips",
+          "name": "Line retaining clips",
+          "role": "Hold adjacent pipes along the rail."
+        },
+        {
+          "id": "rearFlex",
+          "name": "Rear flexible hose",
+          "role": "Accommodates rear axle travel."
+        },
+        {
+          "id": "tee",
+          "name": "Axle junction",
+          "role": "Connects the rear hose to the two wheel pipes."
+        },
+        {
+          "id": "left",
+          "name": "Left wheel pipe",
+          "role": "Continues to the left rear brake."
+        },
+        {
+          "id": "right",
+          "name": "Right wheel pipe",
+          "role": "Continues to the right rear brake."
+        }
+      ]
+    },
     "engine": {
       "name": "Diesel engine",
       "scope": "Inline six. The view groups the long block, valve gear and crank train.",

@@ -1,4 +1,6 @@
 "use client";
+import dynamic from "next/dynamic";
+import { buildSites, slots, inspections, quickResults, type Slot } from "./buildChoices";
 import {
   Modes,
   TruckDock,
@@ -16,6 +18,7 @@ import { PumpLibrary } from "./PumpEvidence";
 import Link from "next/link";
 import {
   useCallback,
+  useEffectEvent,
   useState,
   useRef,
   useEffect,
@@ -103,6 +106,8 @@ import type { DiagnosticSession } from "../../types";
 import { systems, partDetail, destination } from "./graph";
 import { catalogueReference, mountCandidate } from "./catalogue";
 import { WiringLab } from "./WiringLab";
+import { PartsRequest } from "./PartsRequest";
+import { referenceMismatch } from "../garage/serviceReview";
 import { ServicePlanner } from "../garage/ServicePlanner";
 import { CircuitTrace } from "./CircuitTrace";
 import { FuelPanel } from "./FuelPanel";
@@ -112,6 +117,7 @@ import {
   coachSystem,
   coachAssemblies,
   bodySystem,
+  restriction,
   requirements,
   type FuelBook,
   type Profile,
@@ -126,7 +132,13 @@ import styles from "./explorer.module.css";
 import type { scene } from "./scene";
 import type { PumpReference, PumpFact } from "../../types/pump";
 import { findSubset, subassemblies } from "./subassemblies";
+const BuildStudio = dynamic(() => import("./BuildStudio"), {ssr:false});
 type Choice = { key: keyof Profile; label: string; values: string[] };
+const endChoice: Choice = {
+  key: "rearend",
+  label: "Rear axle",
+  values: ["Compare", "Full float", "Semi float"],
+};
 const rearChoice: Choice = {
   key: "rearbrake",
   label: "Rear brakes",
@@ -301,6 +313,8 @@ const hardwareChoices: Partial<Record<Part, Choice>> = {
   },
   steerPump: assistChoice,
   steerBox: assistChoice,
+  rearFull: endChoice,
+  rearSemi: endChoice,
   rearDisc: rearChoice,
   rearDrum: rearChoice,
   frontBrake: {
@@ -349,6 +363,21 @@ function ExploreLinks({
   if (coachSystem(selected))
     deeper.push(selected === "mounts" ? "chassis" : "cabin");
   const nearby: Partial<Record<Part, Part[]>> = {
+    axles: ["frontProp","rearProp","rearFull","rearSemi"],
+    rearDiff: ["rearFull","rearSemi","rearProp"],
+    transfer: ["frontProp","rearProp"],
+    exhaust: ["exhaustMounts"],
+    turbo: ["airBox","ventilation"],
+    airBox: ["ventilation","turbo"],
+    ventilation: ["airBox","engine"],
+    frontRide: ["damper"],
+    rearRide: ["damper"],
+    damper: ["frontRide","rearRide"],
+    engine: ["airBox","supports","throttle"],
+    steering: ["column"],
+    gearbox: ["supports","atCooler"],
+    brakes: ["brakePipes"],
+    automatic: ["atCooler"],
     panels: ["mounts", "frontDoor", "rearDoor", "seals"],
     frontDoor: ["doorPack", "seals", "rearDoor"],
     rearDoor: ["doorPack", "seals", "frontDoor"],
@@ -629,6 +658,7 @@ export function VehicleMap({
   const [appearance, setTouring] = useState<boolean>();
   const touring = appearance ?? !!(local?.photos || garage.library);
   const [solo, isolate] = useState(openAssembly);
+  const [builder, openBuilder] = useState<Slot | null>(null);
   const [body, setBody] = useState(() => readBody(initialBody));
   const [plane, setPlane] = useState<Elevation | undefined>(() =>
     !initial ? readElevation(initialElevation) : undefined,
@@ -819,6 +849,11 @@ export function VehicleMap({
     )
       p = { ...p, taildoor: "" };
     compare(p);
+    if ((selected === "rearFull" || selected === "rearSemi") &&
+        (switchLayout || p.rearend !== profile.rearend) && p.rearend) {
+      const next = p.rearend === "1" ? "rearSemi" : "rearFull";
+      if (next !== selected) jump(next, null);
+    }
     if (
       (selected === "liftGate" || selected === "swingGate") &&
       p.gateType &&
@@ -1018,6 +1053,7 @@ export function VehicleMap({
     setMotion("");
     setDetail(0);
   }
+  const pickPiece = useEffectEvent(reveal);
   const plainTruck = !solo && !picked && !elevation && !amount;
   const inMap = mapEnabled && !large;
   const servicePart = [
@@ -1061,11 +1097,7 @@ export function VehicleMap({
             search("");
             scrollInfo();
           },
-          (id) => {
-            collapse(false);
-            setComponent(id);
-            scrollInfo();
-          },
+          (id) => pickPiece(id),
           (hit) => {
             collapse(false);
             select(null);
@@ -1310,9 +1342,12 @@ export function VehicleMap({
         engine.current?.reset();
         break;
       case "explode":
+      case "exploded view":
+      case "explode view":
+      case "reassemble":
       case "assemble":
         setCloseup(false);
-        change(cmd === "explode" ? 100 : 0);
+        change(cmd.startsWith("explode") ? 100 : 0);
         setTray(null);
         break;
       case "open ontology":
@@ -1364,13 +1399,23 @@ export function VehicleMap({
     }
     follow(d.assembly, d.id);
   }
+  const shortcuts = quickResults(term);
+  function focusStudy(id: Part, focus: string) {
+    if (large) setTray(null);
+    follow(id, null);
+    chooseSubset(focus);
+  }
+  function equipmentNote(target: string) {
+    const rules = [...new Set([...requirements(target.split(".")[0]), ...requirements(target)])];
+    const hidden = rules.filter(rule => restriction(profile,[rule]).conflict);
+    return hidden.length ? "Requires " + restriction(profile, hidden).label + " · see Variants" : "";
+  }
   const visible = ids.filter((id) =>
     inMap && !term
       ? parts[id][0] === category
       : [
           ...parts[id].slice(0, 3),
           ...systems[id].parts
-            .filter((p) => available(profile, id + "." + p.id))
             .map((p) => p.name),
         ]
           .join(" ")
@@ -1378,7 +1423,12 @@ export function VehicleMap({
           .includes(term),
   );
   const title = node?.name ?? group?.name;
-  const listing = selected && catalogueReference(selected, active);
+  const ambiguousDiff = selected === "axles" && active === "diff";
+  const listing = selected && selected!=="damper" && !ambiguousDiff && catalogueReference(selected, active);
+  const buildSlot = selected && slots.find(k=>buildSites[k].targets.some(t=>
+    active ? t===selected+"."+active : t.startsWith(selected+".")));
+  const suppressExample = referenceMismatch(profile, truck, engineMismatch) ||
+    (selected === "injectors" && profile.nozzle === "2");
   const relations = selected && (
     <>
       {[
@@ -1425,6 +1475,8 @@ export function VehicleMap({
         "frontBrake",
         "rearDisc",
         "rearDrum",
+        "frontProp", "rearProp", "rearFull", "rearSemi", "airBox", "atCooler",
+        "supports", "throttle", "column", "brakePipes", "exhaustMounts",
         "manual",
         "automatic",
         "transfer",
@@ -1449,6 +1501,16 @@ export function VehicleMap({
           book={book}
           load={load}
         />
+      )}
+      {selected==="damper" && <p className={styles.prompt}>
+        <a href="https://www.monroe.com/technical-resources/shocks-101/twin-tube-vs--monotube-shocks.html" target="_blank" rel="noreferrer">Twin-tube design reference · Monroe ↗</a>
+      </p>}
+      {ambiguousDiff && (
+        <div className={styles.prompt}>
+          Choose the axle for the parts catalogue
+          <button className={styles.inspect} onClick={()=>focusStudy("frontAxle","differential")}>Front differential · 43-01</button>
+          <button className={styles.inspect} onClick={()=>focusStudy("rearDiff","gears")}>Rear differential · 41-01</button>
+        </div>
       )}
       {listing && (
         <details className={styles.sources} key={selected + "." + active}>
@@ -1585,8 +1647,17 @@ export function VehicleMap({
       data-gloves={controls?.gloves || undefined}
       data-tray={large ? tray : undefined}
     >
+      {builder && <BuildStudio initial={builder} body={body} close={()=>openBuilder(null)}
+        inspect={(key)=>{
+          const target=destination(key);
+          openBuilder(null);
+          planMode(false);
+          setTray(null);
+          follow(target.assembly,target.id);
+        }}/>}
       {inMap && planHost && (
         <Modes
+          build={()=>openBuilder("front")}
           planning={planning}
           change={(mode) => {
             planMode(mode);
@@ -1959,6 +2030,18 @@ export function VehicleMap({
               {inMap && !term && (
                 <SystemPicker current={category} choose={setCategory} />
               )}
+              {shortcuts.parts.length>0 && <h4>Inspect together</h4>}
+              {shortcuts.parts.map(([label,id,focus])=>(
+                <button key={id} onClick={()=>focusStudy(id,focus)}>
+                  <Focus size={14}/>{label} {equipmentNote(id)}
+                </button>
+              ))}
+              {shortcuts.builds.length>0 && <h4>Build options</h4>}
+              {shortcuts.builds.map(k=>(
+                <button key={k} onClick={()=>openBuilder(k)}>
+                  <PartIcon group="cabin"/>Preview {buildSites[k].label.toLowerCase()}
+                </button>
+              ))}
               {linked.length > 0 && (
                 <>
                   <h4>Vehicle records</h4>
@@ -1985,13 +2068,13 @@ export function VehicleMap({
                   >
                     <PartIcon group={id} />
                     {systems[id].name}
+                    {term && equipmentNote(id) && <small>{equipmentNote(id)}</small>}
                     <ChevronRight size={14} />
                   </button>
                   {term &&
                     systems[id].parts
                       .filter(
                         (p) =>
-                          available(profile, id + "." + p.id) &&
                           p.name.toLowerCase().includes(term),
                       )
                       .map((p) => (
@@ -2001,15 +2084,16 @@ export function VehicleMap({
                           }
                           className={styles.found}
                           key={p.id}
-                          onClick={() => jump(id, p.id)}
+                          onClick={() => jump(id, available(profile,id+"."+p.id)?p.id:null)}
                         >
                           <Focus size={14} />
                           {p.name}
+                          {equipmentNote(id+"."+p.id) && <small>{equipmentNote(id+"."+p.id)}</small>}
                         </button>
                       ))}
                 </div>
               ))}
-              {!visible.length && !linked.length && <p>No matching parts</p>}
+              {!visible.length && !linked.length && !shortcuts.parts.length && !shortcuts.builds.length && <p>No matching parts</p>}
             </div>
           </>
         )}
@@ -2297,7 +2381,10 @@ export function VehicleMap({
                 type="range"
                 aria-label="Assembly separation"
                 value={position}
-                onChange={(e) => change(+e.target.value)}
+                onChange={(e) => {
+                  if (+e.target.value !== position) engine.current?.scrub();
+                  change(+e.target.value);
+                }}
               />
               <button
                 className={styles.explode}
@@ -2369,6 +2456,27 @@ export function VehicleMap({
           </div>
         )}
         <div ref={mountPlan} className={truckStyle.mapHost} />
+        {!planning && !route && (selected==="axles" || selected==="chassis" || selected==="rearDiff" || selected==="wheels") && (
+          <div className={truckStyle.studies} role="group" aria-label="Direct inspections">
+            {inspections.filter(([,id])=>selected!=="rearDiff" && selected!=="wheels" || ["hub","rearFull","rearSemi","rearProp"].includes(id))
+              .map(([label,id,focus])=>(
+                <button key={id} onClick={()=>focusStudy(id,focus)}>{label}
+                  {equipmentNote(id) && <small>{equipmentNote(id)}</small>}
+                </button>
+              ))}
+          </div>
+        )}
+        {!planning && !route && buildSlot && <button className={styles.inspect} onClick={()=>openBuilder(buildSlot)}>Build · {buildSites[buildSlot].label}</button>}
+        {selected && !planning && equipmentNote(selected) && <p className={styles.prompt}>Comparison only · {equipmentNote(selected)}</p>}
+        {selected && active && !planning && !session && !local && !route &&
+          (selected === "filter" || selected === "injectors") && (
+          <PartsRequest
+            key={JSON.stringify([selected, active, scope, suppressExample])}
+            group={selected}
+            piece={active}
+            mismatch={suppressExample}
+          />
+        )}
         {quickFocus && (
           <TruckFocus
             site={deskSite}
@@ -2691,7 +2799,7 @@ export function VehicleMap({
                             onClick={() => {
                               configure(
                                 { ...profile, [switchKey]: value },
-                                switchKey === "rearbrake" ||
+                                switchKey === "rearbrake" || switchKey === "rearend" ||
                                   switchKey === "gateType",
                               );
                             }}

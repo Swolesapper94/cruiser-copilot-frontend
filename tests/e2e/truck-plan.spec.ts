@@ -72,10 +72,17 @@ test("hidden targets, touch cancellation, empty space and six installed holders 
   await expect(map).toHaveAttribute("data-hood", "closed");
   await click("Open hood");
   await click("Locate Injectors in 3D");
+  // Projection pins are hidden during camera motion. Check all six at rest.
+  await map.locator("canvas[data-separation]:not([data-moving])").waitFor();
   await expect(map.locator("[data-cylinder] button:visible")).toHaveCount(6);
   for (let n = 1; n <= 6; n++) {
     await click("Select holder C" + n);
     await expect(map).toHaveAttribute("data-holder", String(n));
+    await expect(button(page, "Select holder C" + n)).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(map.locator("[data-cylinder] button:visible")).toHaveCount(6);
     await expect(total(page)).toHaveText("Empty");
   }
   await check();
@@ -130,6 +137,7 @@ test("projected hood and C5 · pick after orbit, inspect, preview, commit once a
   await click("Back to engine bay");
   await expect(map).toHaveAttribute("data-hood", "open");
   await expect(map).toHaveAttribute("data-holder", "5");
+  await map.locator("canvas[data-separation]:not([data-moving])").waitFor();
   await expect(button(page, "Select holder C5")).toBeVisible();
   await expect.poll(() => anchor(target)).toEqual(point);
   const action = "Preview replacement · Injector holder C5";
@@ -296,6 +304,7 @@ test("truck drawers browse systems and work locations without changing the visit
   await expect(work.getByRole("button")).toHaveCount(5);
   await click("View Injector holder location");
   await expect(total(page)).toHaveText("Empty");
+  await map.locator("canvas[data-separation]:not([data-moving])").waitFor();
   await expect(button(page, "Select holder C5")).toBeVisible();
   await click("Select holder C5");
   await click("Preview replacement · Injector holder C5");
