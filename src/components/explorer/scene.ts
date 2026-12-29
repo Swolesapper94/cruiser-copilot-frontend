@@ -1,3 +1,5 @@
+import { motionDetail } from "./motionDetail";
+import { moveBetween, takePose } from "./viewMotion";
 import {frontSku} from "./intercooler";
 import {kitModel,type MountPreview} from "./kitModel";
 import { engineStage, installedPump, cues } from "./engineStage";
@@ -104,6 +106,7 @@ export function scene(
     /swiftshader|llvmpipe|software/i.test(
       gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),
     );
+  const coarse = software ? motionDetail() : undefined;
   controls.minZoom = 0.56;
   controls.maxZoom = 12;
   controls.enablePan = true;
@@ -367,8 +370,36 @@ export function scene(
   let reduced = false;
   let density = 1;
   let settle = 0;
+  const prefersQuiet = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let movement: ReturnType<typeof moveBetween> | undefined;
+  let displayedCamera: typeof camera | undefined;
+  let direct = false;
+  let pendingFit = false;
+  function capture() {
+    return takePose(
+      [...shown, pump.root, shadow, grid, guide, panelGuide],
+      camera, controls.target, amount,
+    );
+  }
+  function settleView(redraw = true) {
+    if (!movement) return;
+    movement.finish();
+    movement = undefined;
+    displayedCamera = undefined;
+    renderer.shadowMap.needsUpdate = true;
+    delete canvas.dataset.moving;
+    canvas.dataset.separation = String(Math.round(amount * 100));
+    if (pendingFit) {
+      pendingFit = false;
+      if (bay && camera === perspective)
+        framePerspective(host.clientWidth / Math.max(1, host.clientHeight));
+      else fit();
+    }
+    if (redraw) requestDraw();
+  }
   function orbit() {
     if (interacting) {
+      settleView();
       reduced = true;
       clearTimeout(settle);
       settle = window.setTimeout(() => {
@@ -380,11 +411,22 @@ export function scene(
   }
   function requestDraw() {
     if (!frame)
-      frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame((time) => {
         frame = 0;
         if (network) return;
+        if (movement) {
+          if (prefersQuiet.matches ||
+              !movement.advance(time, host.clientWidth / Math.max(1, host.clientHeight))) {
+            settleView(false);
+          } else {
+            displayedCamera = movement.camera;
+            canvas.dataset.separation = String(Math.round(movement.amount * 100));
+            renderer.shadowMap.needsUpdate = !software;
+            requestDraw();
+          }
+        }
         const fast =
-          reduced || (!!(drive || engineDetail || inspection) && playing);
+          !!movement || reduced || (!!(drive || engineDetail || inspection) && playing);
         const pixelRatio = fast
           ? Math.min(software ? 0.64 : 1.1, density)
           : density;
@@ -438,10 +480,18 @@ export function scene(
       if (!fast || !software) renderer.shadowMap.needsUpdate = true;
     }
     if (inspection) renderer.shadowMap.needsUpdate = true;
-    shading.prepare(camera, fast);
-    renderer.render(world, camera);
+    const view = displayedCamera ?? camera;
+    shading.prepare(view, fast);
+    if (coarse && movement?.large)
+      coarse.render(world, () => renderer.render(world, view));
+    else renderer.render(world, view);
     projection();
-    pins.paint(camera, fast);
+    pins.paint(view, fast);
+    for (const tag of labels) tag.style.visibility = movement ? "hidden" : "";
+    if (movement) {
+      for (const tag of tags) tag.hidden = true;
+      return;
+    }
     if (layer) projectLayer();
     if (diagnosis) overlay?.paint(diagnosis, renderer, world, camera);
     if (elevation)
@@ -931,6 +981,20 @@ export function scene(
     workspace?: Bay,
   ) {
     const before = bay;
+    const spread = Math.abs(amount - percent / 100);
+    const nextBay = workspace && !isolate && !percent && !plane && !surface && !view ? workspace : undefined;
+    const scope = solo !== isolate || (isolate && selected !== id) ||
+      focus !== (closeup ? component : null) || before?.row !== nextBay?.row;
+    const pick = selected !== id || active !== (isolate ? component : null) ||
+      before?.cylinder !== nextBay?.cylinder || before?.open !== nextBay?.open ||
+      picked?.id !== surface?.id || picked?.side !== surface?.side || detached !== panelGuide.visible;
+    const animate = !direct && !prefersQuiet.matches && shown.length &&
+      !(interacting || network || layer || inspection || drive || engineDetail || mount ||
+        route || view || diagnosis || elevation || plane || combination || body !== reference) &&
+      (spread > 0.00001 || scope || pick || movement);
+    direct = false;
+    const start = animate ? movement?.sample() ?? capture() : undefined;
+    settleView();
     const stationary =
       before &&
       workspace &&
@@ -955,10 +1019,7 @@ export function scene(
         limit: controls.maxDistance,
       };
     const returning = solo && !isolate && parked;
-    bay =
-      workspace && !isolate && !percent && !plane && !surface && !view
-        ? workspace
-        : undefined;
+    bay = nextBay;
     const hinge = new T.Vector3(...fitPipe(bodies[body])(-0.912, 1.271, 0));
     const switchStage =
       !!inspection ||
@@ -1245,6 +1306,16 @@ export function scene(
       reset();
     else if (diagnosis || bay) requestDraw();
     else fit();
+    canvas.dataset.separation = String(Math.round(percent));
+    if (start) {
+      const delta = Math.abs(start.amount - amount);
+      const duration = delta > 0.001 ? 240 + (solo ? 490 : 650) * delta
+        : scope ? 640 : before?.open !== bay?.open || surface ? 450 : 220;
+      movement = moveBetween(start, capture(), hinge, duration);
+      canvas.dataset.moving = "true";
+      canvas.dataset.separation = String(Math.round(start.amount * 100));
+      requestDraw();
+    }
   }
   const ray = new T.Raycaster();
   let tap: PointerEvent | undefined;
@@ -1255,7 +1326,7 @@ export function scene(
         (2 * (e.clientX - a.left)) / a.width - 1,
         1 - (2 * (e.clientY - a.top)) / a.height,
       ),
-      camera,
+      displayedCamera ?? camera,
     );
     ray.layers.set(diagnosis ? 2 : 0);
     if (inspection) {
@@ -1409,6 +1480,11 @@ export function scene(
     renderer.setDrawingBufferSize(w, h, density);
     canvas.style.width = "100%";
     canvas.style.height = "100%";
+    if (movement) {
+      pendingFit = true;
+      requestDraw();
+      return;
+    }
     // The inspector and exploded list change the canvas box. Re-fitting the
     // bay here would overwrite the orbit centre just restored by update().
     if (bay && camera === perspective) {
@@ -1417,6 +1493,7 @@ export function scene(
     } else fit();
   }
   function save() {
+    settleView();
     // Temporarily supersample the current camera, without changing the
     // interactive canvas's CSS dimensions or requiring a second GL context.
     const w = Math.max(1, host.clientWidth),
@@ -1477,6 +1554,7 @@ export function scene(
   ) {
     tooltip.hidden = true;
     const before = canvas.nextSibling;
+    settleView();
     const stage = driveStage(
       field,
       renderer,
@@ -1508,6 +1586,7 @@ export function scene(
     bench?: BenchView,
   ) {
     tooltip.hidden = true;
+    settleView();
     // The ontology borrows geometry, but its instances need rest transforms.
     drive?.reset();
     const before = canvas.nextSibling;
@@ -1579,6 +1658,7 @@ export function scene(
     mountDrive,
     timing(time: number, running: boolean, onGauge: () => void) {
       if (!inspection) {
+        direct = true;
         update("pump", 0, true, null, false);
         inspection = pumpTiming(pump, onGauge);
         shown.splice(0, shown.length, ...inspection.meshes);
@@ -1632,27 +1712,38 @@ export function scene(
     },
     save,
     labels(value: boolean) {
+      if (value && !showLabels) settleView();
       showLabels = value;
       pins.bind(showLabels || model ? undefined : bay, shown, assemblyOf);
       buildLabels();
       requestDraw();
     },
     update,
-    reset,
+    scrub() {
+      direct = true;
+      settleView();
+    },
+    reset() {
+      settleView();
+      reset();
+    },
     zoom: (factor: number) => {
       if (elevation) return;
+      settleView();
       if (inspection) inspection.autoFrame = false;
       camera.zoom = T.MathUtils.clamp(camera.zoom * factor, 0.56, 12);
       camera.updateProjectionMatrix();
       draw();
     },
     proposal(route?: MountPreview) {
+      settleView();
       mount = route;
       paintProposal();
       pins.bind(showLabels || model ? undefined : bay, shown, assemblyOf);
       requestDraw();
     },
     dispose: () => {
+      settleView(false);
       highlights.clear();
       model?.dispose();
       tint.dispose();
@@ -1679,6 +1770,7 @@ export function scene(
       grid.dispose();
       light.shadow.dispose();
       overlay?.dispose();
+      coarse?.dispose();
       shading.dispose();
       map.dispose();
       environment.dispose();

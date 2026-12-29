@@ -172,9 +172,11 @@ export function PartStudy({
         detail(point.target);
         break;
       case "explode":
+      case "explode view":
       case "exploded view":
         detail(target);
         break;
+      case "reassemble":
       case "assemble":
         view("detail");
         inspect(target === point.target ? "" : target);
@@ -470,7 +472,10 @@ export function PartStudy({
                   aria-label="Explode part"
                   type="range"
                   value={gap}
-                  onChange={(e) => separate(+e.target.value)}
+                  onChange={(e) => {
+                    if (+e.target.value !== gap) engine.current?.scrub();
+                    separate(+e.target.value);
+                  }}
                 />
               </label>
             ) : points.length > 6 ? (

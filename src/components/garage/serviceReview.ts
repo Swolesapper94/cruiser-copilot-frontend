@@ -34,17 +34,9 @@ export function serviceSheet(
   return matches?.length === 1 ? matches[0] : undefined;
 }
 
-// An atlas candidate is meaningful only alongside its active truck and profile.
-// Keep history read-only and let the existing position journal arbitrate claims.
-export function reviewScope(
-  input: ServiceInput,
-  profile: Profile,
-  truck?: TruckRecord,
-  candidate?: string,
-  sheets?: Sheet[],
-  caseMismatch = false,
-) {
-  const mismatch = !!(
+// Public seller examples and the service planner share one reference vehicle.
+export function referenceMismatch(profile: Profile, truck?: TruckRecord, caseMismatch = false) {
+  return !!(
     caseMismatch ||
     (truck && truck.family !== "HDJ81") ||
     (truck?.model && plateCode(truck.model) !== "HDJ81V-RNPEX") ||
@@ -60,6 +52,19 @@ export function reviewScope(
     profile.market === "0" ||
     profile.transmission === "0"
   );
+}
+
+// An atlas candidate is meaningful only alongside its active truck and profile.
+// Keep history read-only and let the existing position journal arbitrate claims.
+export function reviewScope(
+  input: ServiceInput,
+  profile: Profile,
+  truck?: TruckRecord,
+  candidate?: string,
+  sheets?: Sheet[],
+  caseMismatch = false,
+) {
+  const mismatch = referenceMismatch(profile, truck, caseMismatch);
   const plan = planService(input);
   const positions = truck
     ? plan.selected.map((n) =>

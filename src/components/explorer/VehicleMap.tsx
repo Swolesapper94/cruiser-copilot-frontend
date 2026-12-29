@@ -16,6 +16,7 @@ import { PumpLibrary } from "./PumpEvidence";
 import Link from "next/link";
 import {
   useCallback,
+  useEffectEvent,
   useState,
   useRef,
   useEffect,
@@ -103,6 +104,8 @@ import type { DiagnosticSession } from "../../types";
 import { systems, partDetail, destination } from "./graph";
 import { catalogueReference, mountCandidate } from "./catalogue";
 import { WiringLab } from "./WiringLab";
+import { PartsRequest } from "./PartsRequest";
+import { referenceMismatch } from "../garage/serviceReview";
 import { ServicePlanner } from "../garage/ServicePlanner";
 import { CircuitTrace } from "./CircuitTrace";
 import { FuelPanel } from "./FuelPanel";
@@ -1018,6 +1021,7 @@ export function VehicleMap({
     setMotion("");
     setDetail(0);
   }
+  const pickPiece = useEffectEvent(reveal);
   const plainTruck = !solo && !picked && !elevation && !amount;
   const inMap = mapEnabled && !large;
   const servicePart = [
@@ -1061,11 +1065,7 @@ export function VehicleMap({
             search("");
             scrollInfo();
           },
-          (id) => {
-            collapse(false);
-            setComponent(id);
-            scrollInfo();
-          },
+          (id) => pickPiece(id),
           (hit) => {
             collapse(false);
             select(null);
@@ -1310,9 +1310,12 @@ export function VehicleMap({
         engine.current?.reset();
         break;
       case "explode":
+      case "exploded view":
+      case "explode view":
+      case "reassemble":
       case "assemble":
         setCloseup(false);
-        change(cmd === "explode" ? 100 : 0);
+        change(cmd.startsWith("explode") ? 100 : 0);
         setTray(null);
         break;
       case "open ontology":
@@ -1379,6 +1382,8 @@ export function VehicleMap({
   );
   const title = node?.name ?? group?.name;
   const listing = selected && catalogueReference(selected, active);
+  const suppressExample = referenceMismatch(profile, truck, engineMismatch) ||
+    (selected === "injectors" && profile.nozzle === "2");
   const relations = selected && (
     <>
       {[
@@ -2297,7 +2302,10 @@ export function VehicleMap({
                 type="range"
                 aria-label="Assembly separation"
                 value={position}
-                onChange={(e) => change(+e.target.value)}
+                onChange={(e) => {
+                  if (+e.target.value !== position) engine.current?.scrub();
+                  change(+e.target.value);
+                }}
               />
               <button
                 className={styles.explode}
@@ -2369,6 +2377,15 @@ export function VehicleMap({
           </div>
         )}
         <div ref={mountPlan} className={truckStyle.mapHost} />
+        {selected && active && !planning && !session && !local && !route &&
+          (selected === "filter" || selected === "injectors") && (
+          <PartsRequest
+            key={JSON.stringify([selected, active, scope, suppressExample])}
+            group={selected}
+            piece={active}
+            mismatch={suppressExample}
+          />
+        )}
         {quickFocus && (
           <TruckFocus
             site={deskSite}

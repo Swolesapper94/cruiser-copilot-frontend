@@ -49,7 +49,12 @@ type Props = {
 
 export function MapPlan(props: Props) {
   const { desk, input, value: b, apply, opened, review, example } = props;
-  const [compare, open] = useState<{ job: string; view: string; item?:ItemId }>();
+  const [compare, open] = useState<{
+    job: string;
+    view: string;
+    item?: ItemId;
+    filterPiece?: string;
+  }>();
   const view = JSON.stringify([desk.site, !!desk.inspect, desk.planning, opened, input.work]);
   if (compare && compare.view !== view) open(undefined);
   const [undo, remember] = useState<Change & {
@@ -88,7 +93,10 @@ export function MapPlan(props: Props) {
   }
   const job = compare?.job;
   const add = job && !b.jobs.includes(job);
-  const compareJob = (job: string) => open({ job, view });
+  // A job line compares the service. The inspector compares the piece picked
+  // on the model or in the list, even if that piece has no purchasable row.
+  const compareJob = (job: string, filterPiece?: string) =>
+    open({ job, view, filterPiece });
   return createPortal(
     // Keep the same evidence disclosure mounted across compare, apply and mode changes.
     <>{desk.planning && <section className={s.plan} aria-label="Current visit">
@@ -133,6 +141,7 @@ export function MapPlan(props: Props) {
       ) : job && !opened ? (
         <PartCompare
           job={job}
+          filterPiece={compare?.filterPiece}
           input={input}
           scoped={add ? props.candidate(editJob(input.work, job, true)) : input}
           asOf={props.asOf}
@@ -147,7 +156,9 @@ export function MapPlan(props: Props) {
               key={JSON.stringify([desk.site, scope, input.context.mismatch])}
               {...props}
               commit={commit}
-              compareJob={compareJob}
+              compareJob={(job) =>
+                compareJob(job, job === "filter" ? desk.site.component || undefined : undefined)
+              }
             />
           )}
           <div className={s.lines}>

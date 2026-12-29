@@ -9,6 +9,8 @@ import {
 import { siteKey } from "../explorer/sourcing";
 import { amount } from "./EstimatePanel";
 import { locationFor } from "./workActions";
+import { partDetail } from "../explorer/graph";
+import { filterHold } from "./filterSelection";
 import s from "./partCompare.module.css";
 
 export type ComparisonControls = {
@@ -28,6 +30,7 @@ type Props = {
   asOf: string;
   job?: string;
   initial?: string;
+  filterPiece?: string;
   close: () => void;
   review: (section: string) => void;
   controls: ComparisonControls;
@@ -64,6 +67,7 @@ export function PartCompare({
   asOf,
   job,
   initial,
+  filterPiece,
   close,
   review,
   controls,
@@ -105,24 +109,51 @@ export function PartCompare({
   const relevant = draft.sites.filter((r) =>
     ops.some((o) => o.positions.includes(r.slot.id)),
   );
-  const rows = relevant.filter((r) => r.kind === "required");
+  // Only a job-level comparison may default to the job's primary item.
+  // For a picked piece, require a unique, orderable physical position.
+  const exact = filterPiece
+    ? relevant.filter((r) => r.slot.target === "filter." + filterPiece)
+    : undefined;
+  const rows = (exact ?? relevant).filter((r) => r.kind === "required");
   const target = job && locationFor(job);
-  const row =
-    rows.find((r) => r.id === position) ??
-    rows.find(
-      (r) => target && r.slot.target === target.part + "." + target.component,
-    ) ??
-    rows[0];
+  const row = exact
+    ? rows[0]
+    : rows.find((r) => r.id === position) ??
+      rows.find(
+        (r) => target && r.slot.target === target.part + "." + target.component,
+      ) ??
+      rows[0];
+  if (filterPiece && (exact?.length !== 1 || !row)) {
+    const hold = filterHold(filterPiece, scoped.work, exact?.length ?? 0, exact?.[0]?.kind);
+    return (
+      <section aria-label="Part comparison" data-map-compare className={s.panel}>
+        <div className={s.bar}>
+          <button ref={heading} onClick={close}>
+            <ArrowLeft size={16} /> Back
+          </button>
+          <strong>{partDetail("filter", filterPiece)?.name ?? "Selected filter part"}</strong>
+        </div>
+        <div className={s.note}>
+          <b>{hold.title}</b>
+          <p>{hold.reason}</p>
+        </div>
+        {hold.scope && (
+          <button className={s.open} onClick={() => go("Scope")}>
+            Check equipment in Scope <ChevronRight size={16} />
+          </button>
+        )}
+      </section>
+    );
+  }
   const packet = scoped.packet;
   const name = (id: string) => packet.parts.find((p) => p.id === id)?.number;
   const issues = Object.values(graph.plan.holds).filter(
     (h) => h.family === job || (!job && !rows.length),
   );
-  const option = (part: string, offer?: string) => ({
-    site: siteKey(row.slot),
-    part,
-    offer,
-  });
+  const option = (part: string, offer?: string) => {
+    if (!row) throw Error("A comparison requires a physical position.");
+    return { site: siteKey(row.slot), part, offer };
+  };
   function start(pick: Intent) {
     show({ pick, revision });
     confirm(false);

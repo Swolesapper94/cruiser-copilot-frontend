@@ -421,6 +421,20 @@ const photoExamples: Record<string, string> = {
   filter: "23303-64010",
   "filter.can": "23303-64010",
 };
+// Public reference links only. A diagram callout is not an order number.
+// Never substitute an assembly, sibling seal or another supplier's SKU.
+const sellerExamples = new Map([
+  ["filter.can", { number: "23303-64010", contents: "Filter element",
+    url: "https://yoshiparts.com/parts/toyota-2330364010" }],
+  ["injectors.holder", { number: "23600-17010", contents: "Holder and nozzle set",
+    url: "https://yoshiparts.com/parts/toyota-2360017010" }],
+  ["injectors.nozzle", { number: "23620-17010", contents: "Nozzle assembly",
+    url: "https://yoshiparts.com/parts/toyota-2362017010" }],
+]);
+function supplierExample(target: string) {
+  const seller = sellerExamples.get(target);
+  return seller?.number === photoExamples[target] ? seller : undefined;
+}
 function photoReference(group: Part, target: string) {
   const number = photoExamples[target];
   if (number)
@@ -461,6 +475,7 @@ export function catalogueReference(group: Part, part: string | null) {
     code,
     example,
     photo: photoReference(group, part ? target : group),
+    supplier: part ? supplierExample(target) : undefined,
     url:
       "https://www.toyodiy.com/parts/p_J_1992_TOYOTA_LAND+CRUISER_" +
       example +
