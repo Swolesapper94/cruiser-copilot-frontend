@@ -1,5 +1,6 @@
 import { buildLayer, type Preview } from "./buildStage";
 import type { Slot } from "./buildChoices";
+import { closedProfile } from "./assemblyExample";
 import { motionDetail } from "./motionDetail";
 import { moveBetween, takePose } from "./viewMotion";
 import {frontSku} from "./intercooler";
@@ -357,7 +358,9 @@ export function scene(
   let heat: ReturnType<typeof chambers> | undefined;
   let restoreTurbo: (() => void) | undefined;
   let inspection: ReturnType<typeof pumpTiming> | undefined;
+  const restoreShell: (() => void)[] = [];
   function releaseStage() {
+    restoreShell.splice(0).forEach(restore => restore());
     inspection?.dispose();
     inspection = undefined;
     drive?.reset();
@@ -960,74 +963,6 @@ export function scene(
     camera.lookAt(controls.target);
     fit();
   }
-  function closedProfile(
-    id: Part | null,
-    profile: Profile,
-    active: string | null,
-    subset?: string[],
-  ) {
-    const bodyOptions: Partial<Record<Part, keyof Profile>> = {
-      frontDoor: "windows",
-      rearDoor: "windows",
-      seals: "quarterType",
-      frontSeat: "seatDrive",
-      rearSeats: "thirdRow",
-      restraints: "beltType",
-      headlamp: "opticsType",
-      switchgear: "beamCircuit",
-      meters: "cluster",
-      wash: "taildoor",
-      blower: "fanType",
-      climate: "climatePanel",
-    };
-    const option =
-      id && bodyOptions[id]
-        ? bodyOptions[id]
-        : id === "alternator"
-          ? "brushstyle"
-          : id === "preheat"
-            ? "preheattype"
-            : id === "startControl"
-              ? "cranking"
-              : id === "rearDiff"
-                ? "rearcarrier"
-                : id === "transfer"
-                  ? "transfercase"
-                  : id === "bottom"
-                    ? "transmission"
-                    : id === "hub"
-                      ? "coupling"
-                      : id === "frontAxle"
-                        ? "carrier"
-                        : null;
-    // An active optional part takes precedence over the example in a closed view.
-    const defaultPart = subset?.includes("slider")
-      ? "slider"
-      : subset?.includes("jump")
-        ? "jump"
-        : subset?.includes("bench")
-          ? "bench"
-          : subset?.includes("room")
-            ? "room"
-            : subset?.includes("fixed")
-              ? "fixed"
-              : subset?.includes("clutches")
-                ? "clutches"
-                : subset?.includes("sleeve")
-                  ? "sleeve"
-                  : "";
-    const choice = (part: string) =>
-      requirements(id + "." + part)
-        .find((r) => r.startsWith(option + ":"))
-        ?.split(":")[1]
-        .split(",")[0];
-    return option && !profile[option]
-      ? {
-          ...profile,
-          [option]: choice(active ?? "") ?? choice(defaultPart) ?? "0",
-        }
-      : profile;
-  }
   let parked:
     | {
         position: T.Vector3;
@@ -1062,6 +997,7 @@ export function scene(
     together = false,
     workspace?: Bay,
     swing = false,
+    separatedGroups?: ReadonlySet<string>,
   ) {
     const before = bay;
     const spread = Math.abs(amount - percent / 100);
@@ -1082,7 +1018,9 @@ export function scene(
     const animate = !direct && !prefersQuiet.matches && shown.length &&
       !(interacting || network || layer || inspection || drive || engineDetail || mount ||
         route || view || diagnosis || elevation || plane || combination || body !== reference) &&
-      (spread > 0.00001 || scope || pick || movement);
+      (spread > 0.00001 || scope || pick || movement || !!separatedGroups || !!canvas.dataset.study);
+    if(separatedGroups) canvas.dataset.study=String(separatedGroups.size);
+    else delete canvas.dataset.study;
     direct = false;
     const start = animate ? movement?.sample() ?? capture() : undefined;
     settleView();
@@ -1211,6 +1149,12 @@ export function scene(
               available(profile, key) &&
               !restriction(profile, requirements(key)).pending &&
               !restriction(profile, requirements(node)).pending);
+        // The LH and RH output views must not include the other seal.
+        if(id==="frontAxle" && mesh.name==="innerSeals" && subset?.includes("innerSeals") &&
+           subset.includes("left")!==subset.includes("right")){
+          const x=mesh.geometry.boundingBox?.getCenter(new T.Vector3()).x ?? 0;
+          if((x>0)!==subset.includes("left")) mesh.visible=false;
+        }
         if (!mesh.visible) continue;
         mesh.receiveShadow = true;
         shown.push(mesh);
@@ -1342,7 +1286,15 @@ export function scene(
     if (!available(profile, "pump.acsd"))
       for (const t of pump.tracks) if (t.id === "acsd") t.mesh.visible = false;
     if (pump.root.visible)
-      for (const t of pump.tracks) if (t.mesh.visible) shown.push(t.mesh);
+      for (const t of pump.tracks) {
+        if (pumpView() && subset && !subset.includes(t.id)) t.mesh.visible=false;
+        if (t.mesh.visible) shown.push(t.mesh);
+      }
+    // Each step keeps the previous groups separated. Work in the same
+    // local frame as the normal explosion slider and camera interpolation.
+    if(solo && separatedGroups) for(const mesh of shown){
+      if(!separatedGroups.has(mesh.name)) mesh.position.set(0,0,0);
+    }
     if (solo && route && route.assembly === id) {
       if (exposed)
         for (let i = shown.length - 1; i >= 0; i--) {
@@ -1350,6 +1302,19 @@ export function scene(
             shown[i].visible = false;
             shown.splice(i, 1);
           }
+        }
+      // Ghost the rotating cover without losing its pick or path endpoint.
+      if (exposed && (id==="rearDrum" || id==="frontAxle" || id==="rearDiff"))
+        for(const mesh of shown) {
+          if(mesh.name !== (id==="rearDrum" ? "drum" : "case") || mesh.name === active) continue;
+          const mat=mesh.material;
+          if(Array.isArray(mat)) continue;
+          const {transparent, opacity, depthWrite}=mat;
+          mat.transparent=true;
+          mat.opacity=0.14;
+          mat.depthWrite=false;
+          mat.needsUpdate=true;
+          restoreShell.push(()=>Object.assign(mat,{transparent,opacity,depthWrite,needsUpdate:true}));
         }
       // Keep the belts seated in the grooves while the pulley lifts away.
       if (id === "alternator") {

@@ -982,3 +982,20 @@ assert.deepEqual(
   ["1−","E"],
 );
 console.log("PASS terminal paths, equipment conflicts and separate relay returns");
+
+import { differential } from "../src/components/explorer/runningGear";
+for (const end of ["front","rear"]) {
+  for (const turn of [-3,0,0.38,19]) {
+    const left=differential(end+"-left",turn);
+    const right=differential(end+"-right",turn);
+    const locked=differential(end+"-locked",turn);
+    assert(Math.abs((left.left+left.right)/2-turn)<1e-10);
+    assert.equal(left.left,right.right);
+    assert.equal(left.right,right.left);
+    assert.equal(Math.abs(locked.spider),0);
+    assert.equal(locked.left,locked.right);
+    assert.equal(locked.carrier,turn);
+    if(turn>0)assert(left.left<left.right);
+  }
+}
+console.log("PASS differential speeds in both directions, open and locked");

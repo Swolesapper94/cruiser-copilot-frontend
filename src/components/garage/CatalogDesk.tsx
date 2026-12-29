@@ -30,6 +30,7 @@ import { CalloutOverlay, readOwnerAtlas } from "./ReferenceLibrary";
 import { targetURL, normalise } from "./referenceIndex";
 import {
   readEdition,
+  inspectionFields,
   counts,
   reconcile,
   ownerLinks,
@@ -565,9 +566,17 @@ function Review({
                 <p>{task.ask}</p>
                 <p>{task.guidance}</p>
                 <small>
-                  Review fields · {task.fields_to_review.join(", ")}
+                  Review fields · {inspectionFields(task).map((key) =>
+                    key === "rearend" ? "rear axle type" :
+                    key === "carrier" ? "front differential" :
+                    key === "rearcarrier" ? "rear differential" : key
+                  ).join(", ")}
                 </small>
                 <div className={s.bar}>
+                  {inspectionFields(task).includes("rearend") && <>
+                    {link("rearFull")}
+                    {link("rearSemi")}
+                  </>}
                   {task.related_catalog_groups.map((g) => {
                     const line = sheets.find(
                       (x) => !x.archived && x.group === g,

@@ -69,6 +69,13 @@ export type Edition = {
   original: string;
   inspectionLeads: { id: string; groups: string[]; targets: string[] }[];
 };
+// The original A6 prompt covers axle type, but its field list predates
+// rearend. Extend the displayed checklist only. Never change the source
+// edition or infer a wheel end from a differential or brake choice.
+export function inspectionFields(task: Pick<Edition["queue"][number], "id" | "fields_to_review">) {
+  const keys = task.fields_to_review;
+  return task.id === "A6" && !keys.includes("rearend") ? [...keys, "rearend"] : keys;
+}
 export const digest = async (bytes: ArrayBuffer) =>
   Array.from(
     new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),

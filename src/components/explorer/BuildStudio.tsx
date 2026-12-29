@@ -1,8 +1,10 @@
 "use client";
+import Link from "next/link";
 import {useEffect, useLayoutEffect, useRef, useState, type RefObject} from "react";
 import {ArrowUpRight, Check, Columns2, Plus, Save, RotateCcw, X, Maximize2, Minimize2, Package, ChevronRight, CarFront} from "lucide-react";
 import {bodies, distanceLabel, type BodyKey} from "./dimensions";
 import type {scene} from "./scene";
+import {Clearances} from "./Clearances";
 import {buildSites, slots, tabs, type Slot} from "./buildChoices";
 import {destination, systems} from "./graph";
 import {Delivery, PricingFields, Tracking} from "./QuotePanels";
@@ -40,6 +42,11 @@ export default function BuildStudio({visit,body,record,close,inspect,stage,statu
     let d=empty;
     try{d=restoreVisual(localStorage.getItem(storageKey))??empty}catch{/* optional storage */}
     return visit.request?addRepair(d,visit.request):d;
+  });
+  const [oldBuild]=useState(()=>{
+    if(body!=="jp91spare")return false;
+    try{return !!restoreVisual(localStorage.getItem("cruiser.visual-build.v1.jp92"))}
+    catch{return false}
   });
   const [last,remember]=useState(visit);
   const [notice,announce]=useState("");
@@ -212,6 +219,7 @@ export default function BuildStudio({visit,body,record,close,inspect,stage,statu
 
         {tab==="Parts"?storefront:tab==="My truck"?<div className={s.form}>
           <h3>My truck</h3>
+          {oldBuild&&<Link className={s.secondary} href="/?shell=jp92&build=1" target="_blank" rel="noopener">Open saved August 1992 VX in a new tab</Link>}
           <p>Use your own vehicle details for fitment review. The illustration keeps its reference dimensions.</p>
           {lines.length>0&&<p>Changing vehicle details clears entered costs and hours. Your shop rate stays in place.</p>}
           {record&&<button className={s.secondary} onClick={()=>updateTruck({...truck,chassis:record.family,
@@ -274,6 +282,7 @@ export default function BuildStudio({visit,body,record,close,inspect,stage,statu
             </label>)}
             <button onClick={()=>move([0,0,0,0])}>Level axles</button>
           </section>}
+          <Clearances build={choices} body={bodies[body]} travel={travel}/>
           <section className={styles.links}>
             <h3>{picked||site.label}</h3>
             <p>Inspect linked assemblies</p>

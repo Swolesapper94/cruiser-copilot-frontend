@@ -1,6 +1,6 @@
 # Cruiser Copilot — frontend
 
-[Workspace review and navigation guide](docs/WORKSPACE_REVIEW.md) · Explore, Build, Work, Practice and Garage
+[Workspace review and navigation guide](docs/WORKSPACE_REVIEW.md) · Explore, Build, Work, How it works and Garage
 
 Next.js UI for exploring the 80 Series Land Cruiser, comparing builds and preparing shop requests. The diagnostic workflow covers selected Toyota Land Cruiser 70/80 Series 1HZ and 1HD-T diesel configurations.
 
@@ -26,7 +26,7 @@ API. This app is a thin, honest renderer of that API's response.
 
 ## 1HD-T fuel flow
 
-Open **Practice → Fuel flow** on the home page (`/?view=fuel-flow`) for a read-only tour.
+Open **How it works → Fuel flow** on the home page (`/?view=fuel-flow`) for a read-only tour.
 For a case, use **Work → Troubleshoot a symptom** and confirm the correct starting symptom before opening **Fuel flow**.
 Select a numbered pipe for a repeating close-up, **All six** for the complete
 tour, or a component followed by **View component map** (**Flow map** in a case).
@@ -448,7 +448,7 @@ The renderer reuses the existing WebGL context and a separate picking layer for 
 
 ### Electrical training
 
-Choose **Practice → Virtual multimeter** or [open the conventional starter relay](http://127.0.0.1:3000/?assembly=startControl&component=plug12&view=meter). Pick a station. To practice from symptoms, choose **Blind fault** before placing the leads. Select a lead and tap a terminal on the model or its label. Use **Log** to compare the same pair under different switch conditions. **Check diagnosis** grades a selection. **Reveal** ends the blind attempt with an explanation. The log is temporary and the exercise does not add observations to a real case.
+Choose **How it works → Virtual multimeter** or [open the conventional starter relay](http://127.0.0.1:3000/?assembly=startControl&component=plug12&view=meter). Pick a station. To practice from symptoms, choose **Blind fault** before placing the leads. Select a lead and tap a terminal on the model or its label. Use **Log** to compare the same pair under different switch conditions. **Check diagnosis** grades a selection. **Reveal** ends the blind attempt with an explanation. The log is temporary and the exercise does not add observations to a real case.
 
 The bench uses the backend's exported `motion.meter` rows. They define the variant, source pages, test condition, terminal pair and qualitative outcome. Faults are simulations. Unsupported pairs give no result. A cold rotor range can appear with a matching private reference. Pin locations are illustrative. Verify the installed equipment before applying a procedure. Never check resistance on an energized circuit.
 
@@ -459,7 +459,7 @@ The bench uses the backend's exported `motion.meter` rows. They define the varia
 - **Explore → Expand view** fills the available browser viewport, including on phones without native fullscreen. [Open the workspace](https://cruiser-copilot.vercel.app/?workspace=1) or [start at the running engine](https://cruiser-copilot.vercel.app/?assembly=bottom&trace=running&workspace=1). Systems and Parts open the browser. Inspect or Controls opens the selected part's existing tools. Tap the active button again to put the panel away. Exit keeps the current view and part. The component map reuses the renderer.
 - **Diagnosis → Results → Visual results** shows the locations supplied for a matching 80 Series 1HD-T case. Choose Checks to review observations on the active route and saved part marks. Possibilities shows how interview evidence supports or weighs against a hypothesis. Locations are illustrative. A highlighted assembly may stand in for an internal part. Select Exploded to see the detailed model. The model and the bench never turn a possibility into a confirmed failure.
 - **Results → Repair guides** opens a reference in the current case. A saved guide also appears in Checks. The current step comes from the authenticated case, including applicability and specification locks. The first unfinished prerequisite takes priority. Preview next and All steps let you read ahead without recording work. Only a successful save advances the guide. Opening an outcome form does not mark the suggested diagnostic test as performed.
-- **Practice → Repair guide preview** opens the [read-only pump timing guide](https://cruiser-copilot.vercel.app/repair/proc-injection-pump-timing) without accessing any case. The catalog currently contains this one eight-step guide. Placeholder source records cannot establish a timing value. Use a verified factory procedure matched to the actual equipment before any physical work.
+- **Work → Repair guide preview** opens the [read-only pump timing guide](https://cruiser-copilot.vercel.app/repair/proc-injection-pump-timing) without accessing any case. The catalog currently contains this one eight-step guide. Placeholder source records cannot establish a timing value. Use a verified factory procedure matched to the actual equipment before any physical work.
 
 Use the local backend and run `npm run test:e2e -- workspace.spec.ts` to exercise the handoffs with test data. The case tests require a local backend on port 4000 or the localhost URL in `TEST_LOCAL_API`. Only the two read-only flows are designed for production checks.
 

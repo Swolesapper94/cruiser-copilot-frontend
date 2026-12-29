@@ -1,3 +1,4 @@
+import { bevel } from "./bevel";
 import * as T from "three";
 import { machining, tau } from "./machining";
 
@@ -38,8 +39,8 @@ export function makeAxle() {
     const x = s < 0 ? -2.933 : 4.19;
     sleeve("seal", x, 0, 0.198, 0.104, 0.126, "x");
     sleeve("copper", x + 0.057, 0, 0.142, 0.116, 0.036, "x");
+    group("innerSeals", 1.729, 0, -1.175);
   }
-  group("innerSeals", 1.729, 0, -1.175);
   turn(
     "casting",
     0,
@@ -64,8 +65,16 @@ export function makeAxle() {
   fasteners("z", 0, py, 1.921, 0.367, 4, 0.067);
   group("flange", -1.19, 2.106, 2.876);
   sleeve("seal", 0, py, 0.328, 0.213, 0.138, "z", 1.486);
-  sleeve("steel", 0, py, 0.395, 0.21, 0.042, "z", 1.578);
   group("seal", -0.926, 1.423, 2.26);
+  sleeve("steel", 0, py, 0.345, 0.145, 0.022, "z", 1.408);
+  group("slinger", -0.985, 1.165, 2.101);
+  sleeve("steel", 0, py, 0.395, 0.21, 0.042, "z", 1.578);
+  sleeve("steel", 0, py, 0.395, 0.374, 0.078, "z", 1.547);
+  group("deflector", -1.12, 1.728, 2.537);
+  sleeve("oxide", 0, py, 0.212, 0.137, 0.149, "z", 1.984, 6);
+  group("flangeNut", -1.26, 2.55, 3.226);
+  sleeve("brass", 0, py, 0.242, 0.145, 0.022, "z", 0.694);
+  group("depthWasher", -0.572, -0.258, 0.983);
   sleeve("steel", 0, py, 0.145, 0, 1.484, "z", 1.063);
   turn(
     "oxide",
@@ -106,8 +115,9 @@ export function makeAxle() {
   );
   spiralTeeth({ put, radial }, py, 46, true);
   sleeve("oxide", -0.277, 0, 0.716, 0.416, 0.201, "x");
-  fasteners("x", -0.16, 0, 0, 0.518, 10, 0.051);
   group("ring", 0, -1.589);
+  fasteners("x", -0.16, 0, 0, 0.518, 10, 0.051);
+  group("ringBolts", 0.917, -1.312);
   for (const s of [-1, 1]) {
     sleeve("oxide", s * 0.39, 0, 0.465, 0.145, 0.151, "x");
     sleeve("steel", s * 0.501, 0, 0.232, 0.129, 0.317, "x");
@@ -138,17 +148,33 @@ export function makeAxle() {
     for (const k of [-1, 1])
       sleeve("steel", s * 0.626, 0.112, 0.074, 0, 0.361, "y", s * 0.439 * k, 6);
     group("caps", 0.711, s * 2.269);
-    gear("steel", s * 0.235, 0, 0, 0.232, 0.104, 0.148, 14, "x");
+    box("steel", s * 0.771, 0.411, 0, 0.106, 0.114, 0.105);
+    sleeve("oxide",s*0.77,0.493,0.045,0,0.09,"y",0,6);
+    group("adjustLock",0.66,s * 2.824);
+    bevel(put, "x", s);
+    group(s > 0 ? "leftGear" : "rightGear", -0.08, s*0.628, 0.341);
+    sleeve("brass",s*0.285,0,0.235,0.124,0.025,"x");
+    group("sideWashers",0.218,s*0.808,0.193);
+    gear("steel", s * 0.219, 0, 0, 0.132, 0.1, 0.158, 22, "x");
     group("sides", -0.54, s * 0.561, 0.439);
   }
   sleeve("polished", 0, 0, 0.054, 0, 0.86);
-  for (const s of [-1, 1])
-    gear("oxide", 0, 0.199 * s, 0, 0.181, 0.045, 0.126, 12, "y");
-  group("spiders", -0.564, 0, 0.474);
-  for (const s of [-1, 1])
-    gear("oxide", 0, 0, 0.206 * s, 0.181, 0.049, 0.126, 12, "z");
-  group("extra", 0.792, 0.803);
+  group("pinShaft", -0.54, 0, -0.418);
+  sleeve("polished", 0, 0, 0.046, 0, 0.778, "z");
+  group("spiderCross",0.836,0.537);
+  for (const s of [-1, 1]) {
+    bevel(put,"y",s);
+    group("spiders", s*0.414, 0, 0.474);
+    sleeve("brass",0,s*0.316,0.155,0.056,0.029);
+    group("pinWashers",s*0.721,0,0.474);
+    bevel(put,"z",s);
+    group("extra", 0.597, 0.403,s*0.666);
+  }
   sleeve("steel", 0.755, 0, 0.297, 0.172, 0.256, "x");
+  for(const x of [0.676,0.834]) sleeve("oxide",x,0,0.33,0.293,0.025,"x");
+  group("sleeve", 0.377, 0.851);
+  radial(12, (c,s,a)=>put(new T.BoxGeometry(0.115,0.074,0.055).rotateX(a),"steel",0.604,c*0.231,s*0.231));
+  group("dog",0.016,1.028);
   turn(
     "brass",
     0.756,
@@ -166,7 +192,7 @@ export function makeAxle() {
     3.878,
   );
   box("brass", 0.755, 0.505, 0, 0.121, 0.456, 0.16);
-  group("sleeve", 0.377, 0.851);
+  group("fork", 1.133, 0.937);
   box("oxide", 0.694, 0.744, 0.151, 0.681, 0.39, 0.596, 0.076);
   sleeve("steel", 0.693, 0.78, 0.213, 0, 0.63, "z", 0.521);
   sleeve("brass", 0.889, 0.973, 0.083, 0, 0.287, "y", 0.211, 6);
@@ -329,16 +355,10 @@ export function makeKnuckle() {
     tau / 12,
   );
   group("cage", 0, 2.184);
-  radial(6, (c, s) =>
-    put(
-      new T.SphereGeometry(0.107, 24, 16),
-      "polished",
-      -0.09,
-      c * 0.291,
-      s * 0.291,
-    ),
-  );
-  group("balls", 0, 2.967);
+  radial(6, (c, s, _a, i) => {
+    put(new T.SphereGeometry(0.107,24,16),"polished",-0.09,c*0.291,s*0.291);
+    group("balls",0.105*c,2.967,0.105*s,i+1);
+  });
   turn(
     "steel",
     0,

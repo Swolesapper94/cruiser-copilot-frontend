@@ -1,3 +1,4 @@
+import { bevel } from "./bevel";
 import * as T from "three";
 import { gearTools } from "./gearTools";
 import { spiralTeeth } from "./axleModel";
@@ -164,7 +165,7 @@ export function makeRear() {
     group("adjust", 0.064, s * 2.732);
     race(s * 0.761, 0, 0.391, 0.296, 0.065, "steel");
     group("plates", 0.061, s * 3.112);
-    gear("steel", s * 0.214, 0, 0, 0.219, 0.107, 0.143, 16, "x");
+    bevel(put,"x",s,true);
     race(s * 0.285, 0, 0.187, 0.108, 0.062, "oxide");
     group(s === -1 ? "left" : "right", 0.053, s * 0.421);
     race(s * 0.341, 0, 0.265, 0.102, 0.032, "brass");
@@ -188,16 +189,17 @@ export function makeRear() {
   race(0, 0.367, 0.017, 0, 0.242, "oxide");
   group("shaft", 0.067, 0);
   for (const s of [-1, 1]) {
-    gear("steel", 0, 0.213 * s, 0, 0.176, 0.053, 0.129, 13, "y");
+    bevel(put,"y",s,true);
     sleeve("brass", 0, 0.303 * s, 0.132, 0.043, 0.022);
   }
   group("spiders", 0.035, 0);
   sleeve("polished", 0, 0, 0.048, 0, 0.839);
   sleeve("polished", 0, 0, 0.049, 0, 0.787, "z");
   group("cross", 1.2, 0.871, -0.496);
-  for (const s of [-1, 1])
-    gear("steel", 0, 0, 0.205 * s, 0.167, 0.051, 0.139, 13, "z");
-  group("extra", 1.11, 0.924, -0.114);
+  for (const s of [-1, 1]) {
+    bevel(put,"z",s,true);
+    group("extra",1.11,0.924,s*0.449);
+  }
   sleeve("polished", 0, 0, 0.05, 0, 0.712);
   sleeve("polished", 0, 0, 0.052, 0, 0.711, "z");
   race(0, 0, 0.161, 0.098, 0.146, "oxide");

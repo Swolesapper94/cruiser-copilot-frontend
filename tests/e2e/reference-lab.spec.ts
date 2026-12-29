@@ -1,5 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 
+// Leave time to exercise the controls after the 60s canvas and 45s panel
+// readiness checks. The default 30s test budget could expire during setup.
+test.describe.configure({ timeout: 150_000 });
+
 async function workspace(page: Page, assembly: string) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

@@ -2822,6 +2822,909 @@
             "pdfPage": 212
           }
         ]
+      },
+      {
+        "id": "front-left",
+        "assembly": "frontAxle",
+        "name": "Turning left · open",
+        "domain": "torque",
+        "detail": "The left shaft is on the inside. The spider gears let it slow down while the outside shaft speeds up by the same amount.",
+        "requires": [
+          "carrier:0"
+        ],
+        "paths": [
+          [
+            "frontAxle.flange",
+            "frontAxle.pinion",
+            "frontAxle.ring",
+            "frontAxle.case",
+            "frontAxle.spiders",
+            "frontAxle.leftGear",
+            "frontAxle.left"
+          ],
+          [
+            "frontAxle.flange",
+            "frontAxle.pinion",
+            "frontAxle.ring",
+            "frontAxle.case",
+            "frontAxle.spiders",
+            "frontAxle.rightGear",
+            "frontAxle.right"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-41",
+            "pdfPage": 291
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-62",
+            "pdfPage": 312
+          }
+        ]
+      },
+      {
+        "id": "front-right",
+        "assembly": "frontAxle",
+        "name": "Turning right · open",
+        "domain": "torque",
+        "detail": "The right shaft is on the inside. The spider gears let it slow down while the outside shaft speeds up by the same amount.",
+        "requires": [
+          "carrier:0"
+        ],
+        "paths": [
+          [
+            "frontAxle.flange",
+            "frontAxle.pinion",
+            "frontAxle.ring",
+            "frontAxle.case",
+            "frontAxle.spiders",
+            "frontAxle.leftGear",
+            "frontAxle.left"
+          ],
+          [
+            "frontAxle.flange",
+            "frontAxle.pinion",
+            "frontAxle.ring",
+            "frontAxle.case",
+            "frontAxle.spiders",
+            "frontAxle.rightGear",
+            "frontAxle.right"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-41",
+            "pdfPage": 291
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-62",
+            "pdfPage": 312
+          }
+        ]
+      },
+      {
+        "id": "front-straight",
+        "assembly": "frontAxle",
+        "name": "Straight ahead",
+        "domain": "torque",
+        "detail": "Both shafts follow the case. The internal pinions orbit without spinning on the cross shaft.",
+        "requires": [
+          "carrier:0"
+        ],
+        "paths": [
+          [
+            "frontAxle.flange",
+            "frontAxle.pinion",
+            "frontAxle.ring",
+            "frontAxle.case",
+            "frontAxle.spiders",
+            "frontAxle.leftGear",
+            "frontAxle.left"
+          ],
+          [
+            "frontAxle.flange",
+            "frontAxle.pinion",
+            "frontAxle.ring",
+            "frontAxle.case",
+            "frontAxle.spiders",
+            "frontAxle.rightGear",
+            "frontAxle.right"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-41",
+            "pdfPage": 291
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-62",
+            "pdfPage": 312
+          }
+        ]
+      },
+      {
+        "id": "front-locked",
+        "assembly": "frontAxle",
+        "name": "Locked · equal output speeds",
+        "domain": "torque",
+        "detail": "The engaged sleeve couples the case to one output. The two shafts turn together and the pinions stop rolling on their own axes.",
+        "requires": [
+          "carrier:1"
+        ],
+        "paths": [
+          [
+            "frontAxle.flange",
+            "frontAxle.pinion",
+            "frontAxle.ring",
+            "frontAxle.case",
+            "frontAxle.spiders",
+            "frontAxle.leftGear",
+            "frontAxle.left"
+          ],
+          [
+            "frontAxle.flange",
+            "frontAxle.pinion",
+            "frontAxle.ring",
+            "frontAxle.case",
+            "frontAxle.spiders",
+            "frontAxle.rightGear",
+            "frontAxle.right"
+          ],
+          [
+            "frontAxle.actuator",
+            "frontAxle.fork",
+            "frontAxle.sleeve",
+            "frontAxle.dog",
+            "frontAxle.case"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-41",
+            "pdfPage": 291
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-64",
+            "pdfPage": 314
+          }
+        ]
+      },
+      {
+        "id": "rear-left",
+        "assembly": "rearDiff",
+        "name": "Turning left · open",
+        "domain": "torque",
+        "detail": "The left shaft is on the inside. The spider gears let it slow down while the outside shaft speeds up by the same amount.",
+        "requires": [
+          "rearcarrier:0"
+        ],
+        "paths": [
+          [
+            "rearDiff.flange",
+            "rearDiff.pinion",
+            "rearDiff.ring",
+            "rearDiff.case",
+            "rearDiff.shaft",
+            "rearDiff.spiders",
+            "rearDiff.left",
+            "rearDiff.axle"
+          ],
+          [
+            "rearDiff.flange",
+            "rearDiff.pinion",
+            "rearDiff.ring",
+            "rearDiff.case",
+            "rearDiff.shaft",
+            "rearDiff.spiders",
+            "rearDiff.right",
+            "rearDiff.axle"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-101",
+            "pdfPage": 351
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-118",
+            "pdfPage": 368
+          }
+        ]
+      },
+      {
+        "id": "rear-right",
+        "assembly": "rearDiff",
+        "name": "Turning right · open",
+        "domain": "torque",
+        "detail": "The right shaft is on the inside. The spider gears let it slow down while the outside shaft speeds up by the same amount.",
+        "requires": [
+          "rearcarrier:0"
+        ],
+        "paths": [
+          [
+            "rearDiff.flange",
+            "rearDiff.pinion",
+            "rearDiff.ring",
+            "rearDiff.case",
+            "rearDiff.shaft",
+            "rearDiff.spiders",
+            "rearDiff.left",
+            "rearDiff.axle"
+          ],
+          [
+            "rearDiff.flange",
+            "rearDiff.pinion",
+            "rearDiff.ring",
+            "rearDiff.case",
+            "rearDiff.shaft",
+            "rearDiff.spiders",
+            "rearDiff.right",
+            "rearDiff.axle"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-101",
+            "pdfPage": 351
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-118",
+            "pdfPage": 368
+          }
+        ]
+      },
+      {
+        "id": "rear-straight",
+        "assembly": "rearDiff",
+        "name": "Straight ahead",
+        "domain": "torque",
+        "detail": "Both shafts follow the case. The internal pinions orbit without spinning on the cross shaft.",
+        "requires": [
+          "rearcarrier:0"
+        ],
+        "paths": [
+          [
+            "rearDiff.flange",
+            "rearDiff.pinion",
+            "rearDiff.ring",
+            "rearDiff.case",
+            "rearDiff.shaft",
+            "rearDiff.spiders",
+            "rearDiff.left",
+            "rearDiff.axle"
+          ],
+          [
+            "rearDiff.flange",
+            "rearDiff.pinion",
+            "rearDiff.ring",
+            "rearDiff.case",
+            "rearDiff.shaft",
+            "rearDiff.spiders",
+            "rearDiff.right",
+            "rearDiff.axle"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-101",
+            "pdfPage": 351
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-118",
+            "pdfPage": 368
+          }
+        ]
+      },
+      {
+        "id": "rear-locked",
+        "assembly": "rearDiff",
+        "name": "Locked · equal output speeds",
+        "domain": "torque",
+        "detail": "The engaged sleeve couples the case to one output. The two shafts turn together and the pinions stop rolling on their own axes.",
+        "requires": [
+          "rearcarrier:2"
+        ],
+        "paths": [
+          [
+            "rearDiff.flange",
+            "rearDiff.pinion",
+            "rearDiff.ring",
+            "rearDiff.case",
+            "rearDiff.cross",
+            "rearDiff.spiders",
+            "rearDiff.left",
+            "rearDiff.axle"
+          ],
+          [
+            "rearDiff.flange",
+            "rearDiff.pinion",
+            "rearDiff.ring",
+            "rearDiff.case",
+            "rearDiff.cross",
+            "rearDiff.spiders",
+            "rearDiff.right",
+            "rearDiff.axle"
+          ],
+          [
+            "rearDiff.fork",
+            "rearDiff.sleeve",
+            "rearDiff.case"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-101",
+            "pdfPage": 351
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-126",
+            "pdfPage": 376
+          }
+        ]
+      },
+      {
+        "id": "steer-drive",
+        "assembly": "knuckle",
+        "name": "Steer under drive",
+        "domain": "mechanical",
+        "detail": "The inner race rotates about the shaft axis. The cage bisects the steering angle as the outer bell turns with the spindle axis. Ball tracks are simplified.",
+        "requires": [],
+        "paths": [
+          [
+            "knuckle.race",
+            "knuckle.balls",
+            "knuckle.bell"
+          ],
+          [
+            "knuckle.race",
+            "knuckle.cage",
+            "knuckle.balls"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-23",
+            "pdfPage": 273
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-26",
+            "pdfPage": 276
+          }
+        ]
+      },
+      {
+        "id": "hub-flange",
+        "assembly": "hub",
+        "name": "Fixed drive flange",
+        "domain": "mechanical",
+        "detail": "The coupling drives the barrel, studs and disc. The bearing cups turn with the hub while the adjustment hardware stays on the spindle.",
+        "requires": [
+          "coupling:0"
+        ],
+        "paths": [
+          [
+            "hub.flange",
+            "hub.barrel",
+            "hub.disc"
+          ],
+          [
+            "hub.flange",
+            "hub.barrel",
+            "hub.studs"
+          ],
+          [
+            "hub.inCup",
+            "hub.barrel",
+            "hub.outCup"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-15",
+            "pdfPage": 265
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-20",
+            "pdfPage": 270
+          }
+        ]
+      },
+      {
+        "id": "hub-clutch",
+        "assembly": "hub",
+        "name": "Manual hub · engaged",
+        "domain": "mechanical",
+        "detail": "The coupling drives the barrel, studs and disc. The bearing cups turn with the hub while the adjustment hardware stays on the spindle.",
+        "requires": [
+          "coupling:1"
+        ],
+        "paths": [
+          [
+            "hub.clutch",
+            "hub.barrel",
+            "hub.disc"
+          ],
+          [
+            "hub.clutch",
+            "hub.barrel",
+            "hub.studs"
+          ],
+          [
+            "hub.inCup",
+            "hub.barrel",
+            "hub.outCup"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-6",
+            "pdfPage": 256
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-15",
+            "pdfPage": 265
+          }
+        ]
+      },
+      {
+        "id": "frontRide-travel",
+        "assembly": "frontRide",
+        "name": "Compression & rebound",
+        "domain": "mechanical",
+        "detail": "The lower seat moves toward the tower as the damper telescopes. Follow one corner through a short illustrative stroke. Link geometry is shown at rest.",
+        "requires": [],
+        "paths": [
+          [
+            "frontRide.seat",
+            "frontRide.coil",
+            "frontRide.tower"
+          ],
+          [
+            "frontRide.foot",
+            "frontRide.shock",
+            "frontRide.rod",
+            "frontRide.top"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-67",
+            "pdfPage": 317
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-68",
+            "pdfPage": 318
+          }
+        ]
+      },
+      {
+        "id": "rearRide-travel",
+        "assembly": "rearRide",
+        "name": "Compression & rebound",
+        "domain": "mechanical",
+        "detail": "The lower seat moves toward the tower as the damper telescopes. Follow one corner through a short illustrative stroke. Link geometry is shown at rest.",
+        "requires": [],
+        "paths": [
+          [
+            "rearRide.seat",
+            "rearRide.coil",
+            "rearRide.pad",
+            "rearRide.tower"
+          ],
+          [
+            "rearRide.foot",
+            "rearRide.shock",
+            "rearRide.rod",
+            "rearRide.top"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-145",
+            "pdfPage": 395
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-146",
+            "pdfPage": 396
+          }
+        ]
+      },
+      {
+        "id": "damper-stroke",
+        "assembly": "damper",
+        "name": "Damper stroke",
+        "domain": "mechanical",
+        "detail": "The shaft carries the piston and shim stack through the working cylinder. This visualizes travel only.",
+        "requires": [],
+        "paths": [
+          [
+            "damper.shaft",
+            "damper.piston",
+            "damper.valves",
+            "damper.nut"
+          ],
+          [
+            "damper.shaft",
+            "damper.piston",
+            "damper.barrel"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-67",
+            "pdfPage": 317
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-145",
+            "pdfPage": 395
+          }
+        ]
+      },
+      {
+        "id": "frontProp-drive",
+        "assembly": "frontProp",
+        "name": "Propeller shaft drive",
+        "domain": "torque",
+        "detail": "Trace torque from the transfer end to the axle with both joints in line. Shaft length stays fixed in this view.",
+        "requires": [],
+        "paths": [
+          [
+            "frontProp.fixedFlange",
+            "frontProp.fixedSpider",
+            "frontProp.tube",
+            "frontProp.spline",
+            "frontProp.sleeve",
+            "frontProp.slipSpider",
+            "frontProp.slipFlange"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "PR-2",
+            "pdfPage": 243
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "PR-4",
+            "pdfPage": 245
+          }
+        ]
+      },
+      {
+        "id": "rearProp-drive",
+        "assembly": "rearProp",
+        "name": "Propeller shaft drive",
+        "domain": "torque",
+        "detail": "Trace torque from the transfer end to the axle with both joints in line. Shaft length stays fixed in this view.",
+        "requires": [],
+        "paths": [
+          [
+            "rearProp.slipFlange",
+            "rearProp.slipSpider",
+            "rearProp.sleeve",
+            "rearProp.spline",
+            "rearProp.tube",
+            "rearProp.fixedSpider",
+            "rearProp.fixedFlange"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "PR-2",
+            "pdfPage": 243
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "PR-4",
+            "pdfPage": 245
+          }
+        ]
+      },
+      {
+        "id": "full-drive",
+        "assembly": "rearFull",
+        "name": "Wheel-end drive",
+        "domain": "torque",
+        "detail": "Compare the turning shaft and wheel fasteners with the stationary housing. Both sides travel straight.",
+        "requires": [
+          "rearend:0"
+        ],
+        "paths": [
+          [
+            "rearFull.leftShaft",
+            "rearFull.leftHub",
+            "rearFull.leftStuds"
+          ],
+          [
+            "rearFull.rightShaft",
+            "rearFull.rightHub",
+            "rearFull.rightStuds"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-84",
+            "pdfPage": 334
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-88",
+            "pdfPage": 338
+          }
+        ]
+      },
+      {
+        "id": "semi-drive",
+        "assembly": "rearSemi",
+        "name": "Wheel-end drive",
+        "domain": "torque",
+        "detail": "Compare the turning shaft and wheel fasteners with the stationary housing. Both sides travel straight.",
+        "requires": [
+          "rearend:1",
+          "rearbrake:1"
+        ],
+        "paths": [
+          [
+            "rearSemi.leftShaft",
+            "rearSemi.leftStuds"
+          ],
+          [
+            "rearSemi.rightShaft",
+            "rearSemi.rightStuds"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-78",
+            "pdfPage": 328
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SA-80",
+            "pdfPage": 330
+          }
+        ]
+      },
+      {
+        "id": "steering-assist",
+        "assembly": "steerBox",
+        "name": "Steering input",
+        "domain": "mechanical",
+        "detail": "Worm rotation displaces the ball nut and piston. The sector and pitman arm pivot together. Linkage beyond the arm is shown at rest.",
+        "requires": [
+          "assist:0,1"
+        ],
+        "paths": [
+          [
+            "steerBox.rotary",
+            "steerBox.worm",
+            "steerBox.balls",
+            "steerBox.piston",
+            "steerBox.sector",
+            "steerBox.pitman"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SR-54",
+            "pdfPage": 534
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SR-56",
+            "pdfPage": 536
+          }
+        ]
+      },
+      {
+        "id": "vane-feed",
+        "assembly": "steerPump",
+        "name": "Power steering pump",
+        "domain": "mechanical",
+        "detail": "The rotor carries the vanes. Each vane follows the double-lobed cam as the pockets expand and contract.",
+        "requires": [
+          "assist:0,1",
+          "engine:0"
+        ],
+        "paths": [
+          [
+            "steerPump.drive",
+            "steerPump.key",
+            "steerPump.shaft",
+            "steerPump.rotor",
+            "steerPump.vanes",
+            "steerPump.cam"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "SR-33",
+            "pdfPage": 513
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "SR-35",
+            "pdfPage": 515
+          }
+        ]
+      },
+      {
+        "id": "vacuum-drive",
+        "assembly": "vacuum",
+        "name": "Vacuum pump",
+        "domain": "mechanical",
+        "detail": "Blades slide in the eccentric rotor as it turns inside the pump. The changing chamber volumes illustrate suction.",
+        "requires": [
+          "engine:0"
+        ],
+        "paths": [
+          [
+            "vacuum.gear",
+            "vacuum.key",
+            "vacuum.shaft",
+            "vacuum.rotor",
+            "vacuum.blades"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "BR-28",
+            "pdfPage": 436
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "BR-30",
+            "pdfPage": 438
+          }
+        ]
+      },
+      {
+        "id": "front-clamp",
+        "assembly": "frontBrake",
+        "name": "Caliper apply & release",
+        "domain": "mechanical",
+        "detail": "Opposing pistons press both pads toward the disc. Travel is exaggerated for inspection.",
+        "requires": [],
+        "paths": [
+          [
+            "frontBrake.in1",
+            "frontBrake.inner",
+            "frontBrake.disc"
+          ],
+          [
+            "frontBrake.out1",
+            "frontBrake.outer",
+            "frontBrake.disc"
+          ],
+          [
+            "frontBrake.in2",
+            "frontBrake.inner",
+            "frontBrake.disc"
+          ],
+          [
+            "frontBrake.out2",
+            "frontBrake.outer",
+            "frontBrake.disc"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "BR-34",
+            "pdfPage": 442
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "BR-38",
+            "pdfPage": 446
+          }
+        ]
+      },
+      {
+        "id": "rear-clamp",
+        "assembly": "rearDisc",
+        "name": "Sliding caliper",
+        "domain": "mechanical",
+        "detail": "The piston applies the inner pad. The floating body moves in the other direction and draws the outer pad inward. Travel is exaggerated.",
+        "requires": [
+          "rearbrake:0"
+        ],
+        "paths": [
+          [
+            "rearDisc.piston",
+            "rearDisc.inner",
+            "rearDisc.disc"
+          ],
+          [
+            "rearDisc.body",
+            "rearDisc.outer",
+            "rearDisc.disc"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "BR-50",
+            "pdfPage": 458
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "BR-53",
+            "pdfPage": 461
+          }
+        ]
+      },
+      {
+        "id": "shoes",
+        "assembly": "rearDrum",
+        "name": "Drum apply & release",
+        "domain": "mechanical",
+        "detail": "The wheel cylinder moves the two shoe ends apart. The illustration exaggerates the running clearance.",
+        "requires": [
+          "rearbrake:1"
+        ],
+        "paths": [
+          [
+            "rearDrum.cylinder",
+            "rearDrum.pistons",
+            "rearDrum.front",
+            "rearDrum.drum"
+          ],
+          [
+            "rearDrum.cylinder",
+            "rearDrum.pistons",
+            "rearDrum.rear",
+            "rearDrum.drum"
+          ]
+        ],
+        "sources": [
+          {
+            "manual": "RM184E",
+            "printedPage": "BR-41",
+            "pdfPage": 449
+          },
+          {
+            "manual": "RM184E",
+            "printedPage": "BR-43",
+            "pdfPage": 451
+          }
+        ]
       }
     ],
     "hydraulic": [
@@ -12632,6 +13535,410 @@
         "target": "oil.gallery"
       }
     ],
+    "frontAxle.slinger": [
+      {
+        "relation": "Turns with",
+        "target": "frontAxle.flange"
+      }
+    ],
+    "frontAxle.flange": [
+      {
+        "relation": "Carries",
+        "target": "frontAxle.slinger"
+      },
+      {
+        "relation": "Carries",
+        "target": "frontAxle.deflector"
+      },
+      {
+        "relation": "Retained by",
+        "target": "frontAxle.flangeNut"
+      },
+      {
+        "relation": "Driven by",
+        "target": "axles.prop"
+      },
+      {
+        "relation": "Splined to",
+        "target": "frontAxle.pinion"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "frontAxle.seal"
+      },
+      {
+        "relation": "Via front prop from",
+        "target": "transfer.front"
+      },
+      {
+        "relation": "Mates with",
+        "target": "frontProp.slipFlange"
+      }
+    ],
+    "frontAxle.deflector": [
+      {
+        "relation": "Pressed onto",
+        "target": "frontAxle.flange"
+      }
+    ],
+    "frontAxle.flangeNut": [
+      {
+        "relation": "Clamps",
+        "target": "frontAxle.flange"
+      }
+    ],
+    "frontAxle.depthWasher": [
+      {
+        "relation": "Locates",
+        "target": "frontAxle.tail"
+      }
+    ],
+    "frontAxle.tail": [
+      {
+        "relation": "Located by",
+        "target": "frontAxle.depthWasher"
+      },
+      {
+        "relation": "Supports",
+        "target": "frontAxle.pinion"
+      },
+      {
+        "relation": "Seats in",
+        "target": "frontAxle.carrier"
+      },
+      {
+        "relation": "Located by",
+        "target": "frontAxle.spacer"
+      }
+    ],
+    "frontAxle.ringBolts": [
+      {
+        "relation": "Fasten",
+        "target": "frontAxle.ring"
+      },
+      {
+        "relation": "Thread into",
+        "target": "frontAxle.case"
+      }
+    ],
+    "frontAxle.ring": [
+      {
+        "relation": "Fastened by",
+        "target": "frontAxle.ringBolts"
+      },
+      {
+        "relation": "Driven by",
+        "target": "frontAxle.pinion"
+      },
+      {
+        "relation": "Turns",
+        "target": "frontAxle.case"
+      }
+    ],
+    "frontAxle.adjustLock": [
+      {
+        "relation": "Secure",
+        "target": "frontAxle.adjusters"
+      }
+    ],
+    "frontAxle.adjusters": [
+      {
+        "relation": "Held by",
+        "target": "frontAxle.adjustLock"
+      },
+      {
+        "relation": "Set preload on",
+        "target": "frontAxle.bearings"
+      },
+      {
+        "relation": "Located by",
+        "target": "frontAxle.caps"
+      }
+    ],
+    "frontAxle.pinShaft": [
+      {
+        "relation": "Supports",
+        "target": "frontAxle.spiders"
+      },
+      {
+        "relation": "Turns with",
+        "target": "frontAxle.case"
+      }
+    ],
+    "frontAxle.spiders": [
+      {
+        "relation": "Turn on",
+        "target": "frontAxle.pinShaft"
+      },
+      {
+        "relation": "Run against",
+        "target": "frontAxle.pinWashers"
+      },
+      {
+        "relation": "Drive",
+        "target": "frontAxle.leftGear"
+      },
+      {
+        "relation": "Drive",
+        "target": "frontAxle.rightGear"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "frontAxle.sides"
+      },
+      {
+        "relation": "Supported in",
+        "target": "frontAxle.case"
+      }
+    ],
+    "frontAxle.pinWashers": [
+      {
+        "relation": "Back",
+        "target": "frontAxle.spiders"
+      }
+    ],
+    "frontAxle.sideWashers": [
+      {
+        "relation": "Back",
+        "target": "frontAxle.sides"
+      }
+    ],
+    "frontAxle.sides": [
+      {
+        "relation": "Run against",
+        "target": "frontAxle.sideWashers"
+      },
+      {
+        "relation": "Splined to",
+        "target": "frontAxle.leftGear"
+      },
+      {
+        "relation": "Splined to",
+        "target": "frontAxle.rightGear"
+      },
+      {
+        "relation": "Turn in",
+        "target": "frontAxle.case"
+      },
+      {
+        "relation": "Drive",
+        "target": "frontAxle.left"
+      },
+      {
+        "relation": "Drive",
+        "target": "frontAxle.right"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "frontAxle.spiders"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "frontAxle.extra"
+      }
+    ],
+    "frontAxle.leftGear": [
+      {
+        "relation": "Drive",
+        "target": "frontAxle.left"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "frontAxle.spiders"
+      },
+      {
+        "relation": "Turns with",
+        "target": "frontAxle.sides"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "frontAxle.extra"
+      }
+    ],
+    "frontAxle.left": [
+      {
+        "relation": "Driven by",
+        "target": "frontAxle.leftGear"
+      },
+      {
+        "relation": "Driven by",
+        "target": "frontAxle.sides"
+      },
+      {
+        "relation": "Splined to",
+        "target": "knuckle.race"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "frontAxle.innerSeals"
+      }
+    ],
+    "frontAxle.rightGear": [
+      {
+        "relation": "Drive",
+        "target": "frontAxle.right"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "frontAxle.spiders"
+      },
+      {
+        "relation": "Turns with",
+        "target": "frontAxle.sides"
+      },
+      {
+        "relation": "Meshes with",
+        "target": "frontAxle.extra"
+      }
+    ],
+    "frontAxle.right": [
+      {
+        "relation": "Driven by",
+        "target": "frontAxle.rightGear"
+      },
+      {
+        "relation": "Driven by",
+        "target": "frontAxle.sides"
+      },
+      {
+        "relation": "Splined to",
+        "target": "knuckle.race"
+      },
+      {
+        "relation": "Sealed by",
+        "target": "frontAxle.innerSeals"
+      }
+    ],
+    "frontAxle.spiderCross": [
+      {
+        "relation": "Supports",
+        "target": "frontAxle.extra"
+      }
+    ],
+    "frontAxle.extra": [
+      {
+        "relation": "Turn on",
+        "target": "frontAxle.spiderCross"
+      },
+      {
+        "relation": "Drive",
+        "target": "frontAxle.leftGear"
+      },
+      {
+        "relation": "Drive",
+        "target": "frontAxle.rightGear"
+      },
+      {
+        "relation": "Mesh with",
+        "target": "frontAxle.sides"
+      },
+      {
+        "relation": "Supported in",
+        "target": "frontAxle.case"
+      }
+    ],
+    "frontAxle.fork": [
+      {
+        "relation": "Shifts",
+        "target": "frontAxle.sleeve"
+      },
+      {
+        "relation": "Shifted by",
+        "target": "frontAxle.actuator"
+      }
+    ],
+    "frontAxle.sleeve": [
+      {
+        "relation": "Shifted by",
+        "target": "frontAxle.fork"
+      },
+      {
+        "relation": "Engages",
+        "target": "frontAxle.dog"
+      },
+      {
+        "relation": "Engage",
+        "target": "frontAxle.case"
+      },
+      {
+        "relation": "Moved by",
+        "target": "frontAxle.actuator"
+      },
+      {
+        "relation": "Shifted by",
+        "target": "locks.pinion"
+      },
+      {
+        "relation": "Indicated by",
+        "target": "locks.frontSwitch"
+      }
+    ],
+    "frontAxle.dog": [
+      {
+        "relation": "Engage",
+        "target": "frontAxle.sleeve"
+      },
+      {
+        "relation": "Turns with",
+        "target": "frontAxle.case"
+      }
+    ],
+    "frontAxle.case": [
+      {
+        "relation": "Carries",
+        "target": "frontAxle.pinShaft"
+      },
+      {
+        "relation": "Carries",
+        "target": "frontAxle.dog"
+      },
+      {
+        "relation": "Secured by",
+        "target": "frontAxle.ringBolts"
+      },
+      {
+        "relation": "Driven by",
+        "target": "frontAxle.ring"
+      },
+      {
+        "relation": "Houses",
+        "target": "frontAxle.sides"
+      },
+      {
+        "relation": "Supported by",
+        "target": "frontAxle.bearings"
+      },
+      {
+        "relation": "Houses",
+        "target": "frontAxle.spiders"
+      },
+      {
+        "relation": "Houses",
+        "target": "frontAxle.extra"
+      },
+      {
+        "relation": "Locked by",
+        "target": "frontAxle.sleeve"
+      }
+    ],
+    "frontAxle.actuator": [
+      {
+        "relation": "Moves",
+        "target": "frontAxle.fork"
+      },
+      {
+        "relation": "Shifts",
+        "target": "frontAxle.sleeve"
+      },
+      {
+        "relation": "Mount on",
+        "target": "frontAxle.carrier"
+      },
+      {
+        "relation": "Control path",
+        "target": "locks.front"
+      }
+    ],
     "frontAxle.beam": [
       {
         "relation": "Details",
@@ -12730,28 +14037,6 @@
         "target": "frontAxle.actuator"
       }
     ],
-    "frontAxle.flange": [
-      {
-        "relation": "Driven by",
-        "target": "axles.prop"
-      },
-      {
-        "relation": "Splined to",
-        "target": "frontAxle.pinion"
-      },
-      {
-        "relation": "Sealed by",
-        "target": "frontAxle.seal"
-      },
-      {
-        "relation": "Via front prop from",
-        "target": "transfer.front"
-      },
-      {
-        "relation": "Mates with",
-        "target": "frontProp.slipFlange"
-      }
-    ],
     "frontAxle.pinion": [
       {
         "relation": "Turns with",
@@ -12784,31 +14069,7 @@
         "target": "frontAxle.carrier"
       }
     ],
-    "frontAxle.ring": [
-      {
-        "relation": "Driven by",
-        "target": "frontAxle.pinion"
-      },
-      {
-        "relation": "Turns",
-        "target": "frontAxle.case"
-      }
-    ],
     "frontAxle.nose": [
-      {
-        "relation": "Supports",
-        "target": "frontAxle.pinion"
-      },
-      {
-        "relation": "Seats in",
-        "target": "frontAxle.carrier"
-      },
-      {
-        "relation": "Located by",
-        "target": "frontAxle.spacer"
-      }
-    ],
-    "frontAxle.tail": [
       {
         "relation": "Supports",
         "target": "frontAxle.pinion"
@@ -12832,54 +14093,6 @@
         "target": "frontAxle.tail"
       }
     ],
-    "frontAxle.case": [
-      {
-        "relation": "Driven by",
-        "target": "frontAxle.ring"
-      },
-      {
-        "relation": "Houses",
-        "target": "frontAxle.sides"
-      },
-      {
-        "relation": "Supported by",
-        "target": "frontAxle.bearings"
-      },
-      {
-        "relation": "Houses",
-        "target": "frontAxle.spiders"
-      },
-      {
-        "relation": "Houses",
-        "target": "frontAxle.extra"
-      },
-      {
-        "relation": "Locked by",
-        "target": "frontAxle.sleeve"
-      }
-    ],
-    "frontAxle.sides": [
-      {
-        "relation": "Turn in",
-        "target": "frontAxle.case"
-      },
-      {
-        "relation": "Drive",
-        "target": "frontAxle.left"
-      },
-      {
-        "relation": "Drive",
-        "target": "frontAxle.right"
-      },
-      {
-        "relation": "Mesh with",
-        "target": "frontAxle.spiders"
-      },
-      {
-        "relation": "Mesh with",
-        "target": "frontAxle.extra"
-      }
-    ],
     "frontAxle.bearings": [
       {
         "relation": "Support",
@@ -12898,16 +14111,6 @@
         "target": "frontAxle.caps"
       }
     ],
-    "frontAxle.adjusters": [
-      {
-        "relation": "Set preload on",
-        "target": "frontAxle.bearings"
-      },
-      {
-        "relation": "Located by",
-        "target": "frontAxle.caps"
-      }
-    ],
     "frontAxle.caps": [
       {
         "relation": "Hold",
@@ -12920,86 +14123,6 @@
       {
         "relation": "Retain",
         "target": "frontAxle.bearings"
-      }
-    ],
-    "frontAxle.left": [
-      {
-        "relation": "Driven by",
-        "target": "frontAxle.sides"
-      },
-      {
-        "relation": "Splined to",
-        "target": "knuckle.race"
-      },
-      {
-        "relation": "Sealed by",
-        "target": "frontAxle.innerSeals"
-      }
-    ],
-    "frontAxle.right": [
-      {
-        "relation": "Driven by",
-        "target": "frontAxle.sides"
-      },
-      {
-        "relation": "Splined to",
-        "target": "knuckle.race"
-      },
-      {
-        "relation": "Sealed by",
-        "target": "frontAxle.innerSeals"
-      }
-    ],
-    "frontAxle.spiders": [
-      {
-        "relation": "Mesh with",
-        "target": "frontAxle.sides"
-      },
-      {
-        "relation": "Supported in",
-        "target": "frontAxle.case"
-      }
-    ],
-    "frontAxle.extra": [
-      {
-        "relation": "Mesh with",
-        "target": "frontAxle.sides"
-      },
-      {
-        "relation": "Supported in",
-        "target": "frontAxle.case"
-      }
-    ],
-    "frontAxle.sleeve": [
-      {
-        "relation": "Engage",
-        "target": "frontAxle.case"
-      },
-      {
-        "relation": "Moved by",
-        "target": "frontAxle.actuator"
-      },
-      {
-        "relation": "Shifted by",
-        "target": "locks.pinion"
-      },
-      {
-        "relation": "Indicated by",
-        "target": "locks.frontSwitch"
-      }
-    ],
-    "frontAxle.actuator": [
-      {
-        "relation": "Shifts",
-        "target": "frontAxle.sleeve"
-      },
-      {
-        "relation": "Mount on",
-        "target": "frontAxle.carrier"
-      },
-      {
-        "relation": "Control path",
-        "target": "locks.front"
       }
     ],
     "knuckle.race": [
@@ -28470,16 +29593,8 @@
     ],
     "frontAxle": [
       {
-        "relation": "Details",
+        "relation": "Driven by",
         "target": "axles"
-      },
-      {
-        "relation": "Ends at",
-        "target": "knuckle"
-      },
-      {
-        "relation": "Carries",
-        "target": "frontRide"
       },
       {
         "relation": "Via front prop from",
@@ -28490,12 +29605,20 @@
         "target": "frontProp"
       },
       {
-        "relation": "Check ratio against",
-        "target": "rearDiff"
+        "relation": "Splined to",
+        "target": "knuckle"
       },
       {
         "relation": "Shifted by",
         "target": "locks"
+      },
+      {
+        "relation": "Carries",
+        "target": "frontRide"
+      },
+      {
+        "relation": "Check ratio against",
+        "target": "rearDiff"
       }
     ],
     "knuckle": [
@@ -31499,6 +32622,76 @@
       ],
       "parts": [
         {
+          "id": "slinger",
+          "name": "Pinion oil slinger",
+          "role": "Diverts oil at the pinion nose. Separate from the lip seal."
+        },
+        {
+          "id": "deflector",
+          "name": "Flange dust deflector",
+          "role": "Shields the outer lip at the companion flange."
+        },
+        {
+          "id": "flangeNut",
+          "name": "Pinion flange nut",
+          "role": "Retains the flange on the drive pinion. Preload is a separate measurement."
+        },
+        {
+          "id": "depthWasher",
+          "name": "Pinion depth washer",
+          "role": "Locates the pinion relative to the ring gear. Keep the bearing and washer positions distinct."
+        },
+        {
+          "id": "ringBolts",
+          "name": "Ring gear bolts",
+          "role": "Clamp the ring gear to the case through the flange."
+        },
+        {
+          "id": "adjustLock",
+          "name": "Bearing adjuster locks",
+          "role": "Restrain the adjusters after bearing and mesh checks."
+        },
+        {
+          "id": "pinShaft",
+          "name": "Differential pinion shaft",
+          "role": "Carries the opposed pinion gears across the carrier axis."
+        },
+        {
+          "id": "pinWashers",
+          "name": "Pinion thrust washers",
+          "role": "Back the internal differential pinions against the case."
+        },
+        {
+          "id": "sideWashers",
+          "name": "Side gear thrust washers",
+          "role": "Seat behind the side gears. Compare side-gear play separately from the final drive."
+        },
+        {
+          "id": "leftGear",
+          "name": "LH side gear teeth",
+          "role": "The left bevel drives the splined centre of the left inner shaft."
+        },
+        {
+          "id": "rightGear",
+          "name": "RH side gear teeth",
+          "role": "The right bevel drives the splined centre of the right inner shaft."
+        },
+        {
+          "id": "spiderCross",
+          "name": "Additional spider arm · locking",
+          "role": "Represents the perpendicular axis of the four-pinion spider."
+        },
+        {
+          "id": "fork",
+          "name": "Shift fork · locking",
+          "role": "Moves the dog sleeve. The fork stays stationary as the sleeve rotates."
+        },
+        {
+          "id": "dog",
+          "name": "Locking dog teeth",
+          "role": "Transmit rotation between the engaged sleeve and differential case."
+        },
+        {
           "id": "beam",
           "name": "Front axle housing",
           "role": "Supports the axle ends and contains differential lubricant. Housing offset is schematic."
@@ -31515,8 +32708,8 @@
         },
         {
           "id": "seal",
-          "name": "Pinion oil seal & slinger",
-          "role": "Contain gear oil where the companion flange enters the carrier."
+          "name": "Pinion oil seal",
+          "role": "Contains gear oil where the companion flange enters the carrier."
         },
         {
           "id": "pinion",
@@ -31565,12 +32758,12 @@
         },
         {
           "id": "sides",
-          "name": "Side gears",
-          "role": "The two splined side gears transmit torque to the inner shafts."
+          "name": "Side gears · splined centres",
+          "role": "Compare the two splined centres or select the LH and RH bevels independently."
         },
         {
           "id": "spiders",
-          "name": "Pinion gears & cross shaft",
+          "name": "Differential pinion gears",
           "role": "Opposed internal gears allow different wheel speeds."
         },
         {
@@ -31580,8 +32773,8 @@
         },
         {
           "id": "sleeve",
-          "name": "Locking sleeve & fork",
-          "role": "Engage a side with the case on the locking type only."
+          "name": "Locking sleeve",
+          "role": "Engages a side with the case on the locking type only."
         },
         {
           "id": "actuator",

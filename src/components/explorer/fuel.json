@@ -756,6 +756,9 @@
       "locks.front",
       "locks.pinion",
       "locks.frontSwitch",
+      "frontAxle.fork",
+      "frontAxle.spiderCross",
+      "frontAxle.dog",
       "frontAxle.extra",
       "frontAxle.sleeve",
       "frontAxle.actuator"
@@ -11579,6 +11582,8 @@
         "frontAxle.beam",
         "frontAxle.carrier",
         "frontAxle.ring",
+        "frontAxle.ringBolts",
+        "frontAxle.adjustLock",
         "frontAxle.case",
         "frontAxle.bearings",
         "frontAxle.adjusters",
@@ -11603,6 +11608,7 @@
       "name": "Pinion bearing wear or lost preload",
       "parts": [
         "frontAxle.pinion",
+        "frontAxle.depthWasher",
         "frontAxle.nose",
         "frontAxle.tail",
         "frontAxle.spacer",
@@ -11630,6 +11636,11 @@
       "name": "Open differential side gear play",
       "parts": [
         "frontAxle.sides",
+        "frontAxle.leftGear",
+        "frontAxle.rightGear",
+        "frontAxle.pinShaft",
+        "frontAxle.sideWashers",
+        "frontAxle.pinWashers",
         "frontAxle.spiders",
         "frontAxle.case"
       ],
@@ -11653,6 +11664,9 @@
       "name": "Lock sleeve or engagement fault",
       "parts": [
         "frontAxle.sleeve",
+        "frontAxle.fork",
+        "frontAxle.dog",
+        "frontAxle.spiderCross",
         "frontAxle.actuator",
         "frontAxle.extra",
         "frontAxle.sides",
@@ -11702,6 +11716,9 @@
       "name": "Pinion seal leakage",
       "parts": [
         "frontAxle.flange",
+        "frontAxle.flangeNut",
+        "frontAxle.deflector",
+        "frontAxle.slinger",
         "frontAxle.seal",
         "frontAxle.carrier"
       ],
