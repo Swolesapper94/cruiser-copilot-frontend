@@ -658,7 +658,19 @@ export function VehicleMap({
   const [appearance, setTouring] = useState<boolean>();
   const touring = appearance ?? !!(local?.photos || garage.library);
   const [solo, isolate] = useState(openAssembly);
-  const [builder, openBuilder] = useState<Slot | null>(null);
+  const [builder, visitBuild] = useState<import("./BuildStudio").Visit>();
+  const buildAngle=useRef<number[]|null>(null);
+  function openBuilder(slot?:Slot,request?:string) {
+    if(large)exitWorkspace();
+    expandSheet(false);
+    setTray(null);
+    buildAngle.current=null;
+    visitBuild({active:true,slot,request,direction:plainTruck&&!hood?engine.current?.viewDirection():undefined});
+  }
+  function hideBuild(){
+    if(builder?.active&&plainTruck&&!hood&&buildAngle.current)engine.current?.faceFromBuild(buildAngle.current);
+    visitBuild(current=>current?.active?{...current,active:false}:current);
+  }
   const [body, setBody] = useState(() => readBody(initialBody));
   const [plane, setPlane] = useState<Elevation | undefined>(() =>
     !initial ? readElevation(initialElevation) : undefined,
@@ -1635,10 +1647,11 @@ export function VehicleMap({
       className={styles.explorer}
       data-map={inMap || undefined}
       data-quick={quickFocus || undefined}
-      data-systems-closed={(inMap && systemsClosed) || undefined}
+      data-building={builder?.active||undefined}
+      data-systems-closed={(inMap && !builder?.active && systemsClosed) || undefined}
       data-sheet={(inMap && expandedSheet && !collapsed) || undefined}
       data-planning={(inMap && planning) || undefined}
-      data-collapsed={(inMap && collapsed) || undefined}
+      data-collapsed={(inMap && !builder?.active && collapsed) || undefined}
       data-hood={
         mapEnabled && plainTruck ? (hood ? "open" : "closed") : undefined
       }
@@ -1647,19 +1660,22 @@ export function VehicleMap({
       data-gloves={controls?.gloves || undefined}
       data-tray={large ? tray : undefined}
     >
-      {builder && <BuildStudio initial={builder} body={body} close={()=>openBuilder(null)}
+      {builder && <BuildStudio key={body} visit={builder} body={body} close={hideBuild} angle={buildAngle}
+        record={local||session?undefined:truck??undefined}
         inspect={(key)=>{
           const target=destination(key);
-          openBuilder(null);
+          hideBuild();
           planMode(false);
           setTray(null);
           follow(target.assembly,target.id);
         }}/>}
       {inMap && planHost && (
         <Modes
-          build={()=>openBuilder("front")}
+          build={()=>{if(!builder?.active)openBuilder()}}
+          building={!!builder?.active}
           planning={planning}
           change={(mode) => {
+            hideBuild();
             planMode(mode);
             if (window.matchMedia("(max-width:850px)").matches) search("");
             expandSheet(false);
@@ -1754,6 +1770,8 @@ export function VehicleMap({
 
       <aside
         className={styles.list}
+        inert={builder?.active}
+        aria-hidden={builder?.active}
         aria-label="Parts browser"
         onClick={(e) => {
           if (!large) return;
@@ -2102,6 +2120,8 @@ export function VehicleMap({
         data-panel={picked?.id}
         data-elevation={elevation}
         className={styles.stage}
+        aria-hidden={builder?.active}
+        inert={builder?.active}
       >
         {inMap && plainTruck && (
           <div className={truckStyle.title}>
@@ -2410,6 +2430,8 @@ export function VehicleMap({
         />
       )}
       <aside
+        inert={builder?.active}
+        aria-hidden={builder?.active}
         aria-label="Part inspector"
         className={styles.inspector}
         ref={inspector}
@@ -2466,6 +2488,10 @@ export function VehicleMap({
               ))}
           </div>
         )}
+        {mapEnabled && selected && active && !route && partDetail(selected,active) &&
+          <button className={styles.inspect} onClick={()=>openBuilder(undefined,selected+"."+active)}>
+            Request inspection
+          </button>}
         {!planning && !route && buildSlot && <button className={styles.inspect} onClick={()=>openBuilder(buildSlot)}>Build · {buildSites[buildSlot].label}</button>}
         {selected && !planning && equipmentNote(selected) && <p className={styles.prompt}>Comparison only · {equipmentNote(selected)}</p>}
         {selected && active && !planning && !session && !local && !route &&

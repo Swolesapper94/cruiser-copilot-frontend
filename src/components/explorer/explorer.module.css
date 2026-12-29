@@ -1317,7 +1317,17 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 
 /* The map keeps its own scene, inspector, and browser. Only their grid
    placement changes. The expanded training workspace keeps its own dock. */
+.explorer[data-building] {position:relative;isolation:isolate}
+.explorer:has(> [data-studio="active"]) > :not([data-studio]) {
+  visibility:hidden;
+  pointer-events:none;
+  transition: visibility 0s .28s;
+}
+@media(prefers-reduced-motion:reduce) {
+  .explorer:has(> [data-studio="active"]) > :not([data-studio]) {transition:none}
+}
 .explorer[data-map] {
+  position:relative;
   --foam:white;
   --accent:#006d58;
   --left: clamp(215px, 17vw, 264px);

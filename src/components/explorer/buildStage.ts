@@ -1,5 +1,6 @@
 import * as T from "three";
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
+import {motionDetail} from "./motionDetail";
 import {makeTruck, type Track} from "./model";
 import {bodies, type BodyKey} from "./dimensions";
 import {installed} from "./fitBody";
@@ -35,32 +36,37 @@ function split(mesh:Mesh, axleOnly=false) {
   });
 }
 
-export function buildStage(canvas:HTMLCanvasElement, key:BodyKey, pick:(slot:Slot,label:string)=>void) {
+export function buildStage(canvas:HTMLCanvasElement, key:BodyKey, pick:(slot:Slot,label:string)=>void, direction?:number[], remember?:(view:number[])=>void) {
   const body=bodies[key], baseline=dimensions(stock,body);
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.65));
+  const gl=renderer.getContext();
+  const debug=gl.getExtension("WEBGL_debug_renderer_info");
+  const software=!!debug&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
+  const coarse=software?motionDetail():undefined;
+  const density=Math.min(window.devicePixelRatio,software?1:1.65);
+  renderer.setPixelRatio(density);
   renderer.setClearColor(0x000000,0);
   renderer.toneMapping=T.NeutralToneMapping;
-  renderer.toneMappingExposure=1.03;
+  renderer.toneMappingExposure=.94;
   const world=new T.Scene(),env=studioEnvironment();
   world.environment=env;
-  world.environmentIntensity=.73;
-  const light=new T.DirectionalLight(0xfff5eb,2.12);
+  world.environmentIntensity=.67;
+  const light=new T.DirectionalLight(0xfff5eb,2.15);
   light.position.set(-4,8,3);
-  const rim=new T.DirectionalLight(0xdce9ff,1.37);
+  const rim=new T.DirectionalLight(0xdce9ff,1.23);
   rim.position.set(4,2,-4);
-  world.add(light,rim,new T.HemisphereLight(0xffffff,0x898f97,.39));
+  world.add(light,rim,new T.HemisphereLight(0xffffff,0x898f97,.21));
   const map=contactMap(),shadow=new T.Mesh(new T.PlaneGeometry(8,4),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;shadow.position.y=-.015;world.add(shadow);
   const camera=new T.OrthographicCamera(-3,3,2,-2,.02,100);
   const controls=new OrbitControls(camera,canvas);
   controls.target.set(.124,1.075,0);
-  controls.enableDamping=true;
+  controls.enableDamping=!software;
   controls.dampingFactor=.156;
   controls.enablePan=false;
   controls.minZoom=.62;controls.maxZoom=4.8;
   controls.maxPolarAngle=Math.PI*.613;
-  const front=new T.Vector3(-.94,.438,1).normalize();
+  const front=direction?new T.Vector3().fromArray(direction).normalize():new T.Vector3(-.92,.213,1).normalize();
   camera.position.copy(controls.target).addScaledVector(front,18);
   controls.update();
   const shell:Mesh[]=[],wheels:Wheel[]=[],axles:{mesh:Mesh;corner:number}[]=[],springs:typeof axles=[];
@@ -102,8 +108,8 @@ export function buildStage(canvas:HTMLCanvasElement, key:BodyKey, pick:(slot:Slo
   let plan:Preview={build:stock,compare:false,separation:0,travel:[0,0,0,0]};
   const home={...baseline,separation:0,travel:[0,0,0,0]};
   let from=home,now=home,to=home,changed=new Set<Slot>(),since=-1000;
-  let first=true,frame=0,w=0,h=0,stack=false;
-  const queue=()=>{if(!frame)frame=requestAnimationFrame(draw)};
+  let first=true,frame=0,w=0,h=0,stack=false,paused=false;
+  const queue=()=>{if(!frame&&!paused)frame=requestAnimationFrame(draw)};
   controls.addEventListener("change",queue);
   const observer=new ResizeObserver(queue);
   observer.observe(canvas);
@@ -111,6 +117,7 @@ export function buildStage(canvas:HTMLCanvasElement, key:BodyKey, pick:(slot:Slo
     changed=new Set((Object.keys(stock) as Slot[]).filter(k=>plan.build[k]!==next[k]));
     if(changed.has("front"))changed.add("lights");
     if(!changed.size)return;
+    coarse?.dispose();
     // Height and offset use the fitted meshes without rebuilding the kit.
     if([...changed].every(k=>k==="lift"||k==="offset"))return;
     for(const item of old){world.remove(item.mesh);dispose(item.mesh)}
@@ -140,6 +147,10 @@ export function buildStage(canvas:HTMLCanvasElement, key:BodyKey, pick:(slot:Slo
   };
 
   function update(p:Preview){
+    // Switching the split view changes the viewport, not the physical pose.
+    if(!first&&plan.build===p.build&&plan.separation===p.separation&&p.travel.every((v,i)=>v===plan.travel[i])){
+      plan=p;queue();return;
+    }
     if(plan.build!==p.build)replace(p.build);
     to={...dimensions(p.build,body),separation:p.separation,travel:[...p.travel]};
     from=first?to:now;
@@ -241,12 +252,18 @@ export function buildStage(canvas:HTMLCanvasElement, key:BodyKey, pick:(slot:Slo
     Object.assign(camera,{left:-aspect*half,right:aspect*half,top:half,bottom:-half});
     camera.updateProjectionMatrix();
     controls.update();
+    remember?.(camera.position.clone().sub(controls.target).normalize().toArray());
+    const moving=p<1||!!orbitStart;
+    const scale=moving&&software?Math.min(.64,density):density;
+    if(renderer.getPixelRatio()!==scale)renderer.setPixelRatio(scale);
     renderer.setScissorTest(true);
     const render=(x:number,y:number,ref:boolean)=>{
       renderer.setViewport(x,y,ww,hh);
       renderer.setScissor(x,y,ww,hh);
       pose(ref,p);
-      renderer.render(world,camera);
+      const drawScene=()=>renderer.render(world,camera);
+      if(coarse&&moving)coarse.render(world,drawScene);
+      else drawScene();
     };
     if(plan.compare)render(0,stack?hh:0,true);
     render(plan.compare&&!stack?ww:0,0,false);
@@ -274,7 +291,15 @@ export function buildStage(canvas:HTMLCanvasElement, key:BodyKey, pick:(slot:Slo
   canvas.addEventListener("pointerdown",down);
   canvas.addEventListener("pointerup",up);
   queue();
-  return {update,orient,dispose(){
+  return {update,orient,align(direction:number[]){
+    orbitStart=0;
+    camera.position.copy(controls.target).addScaledVector(new T.Vector3().fromArray(direction),18);
+    controls.update();queue();
+  },pause(value:boolean){
+    paused=value;
+    if(paused){cancelAnimationFrame(frame);frame=0;}
+    else queue();
+  },dispose(){
     observer.disconnect();
     canvas.removeEventListener("pointerdown",down);
     canvas.removeEventListener("pointerup",up);
@@ -283,6 +308,6 @@ export function buildStage(canvas:HTMLCanvasElement, key:BodyKey, pick:(slot:Slo
     controls.dispose();
     cancelAnimationFrame(frame);
     world.traverse(m=>{if(m instanceof T.Mesh)dispose(m as Mesh)});
-    map.dispose();env.dispose();renderer.dispose();
+    coarse?.dispose();map.dispose();env.dispose();renderer.dispose();
   }};
 }
