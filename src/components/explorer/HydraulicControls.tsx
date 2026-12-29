@@ -126,7 +126,7 @@ export function HydraulicControls({
           Valve spools
         </button>
         <button onClick={() => explore("automatic.valve")}>
-          View ontology
+          View component map
         </button>
       </div>
       <small>

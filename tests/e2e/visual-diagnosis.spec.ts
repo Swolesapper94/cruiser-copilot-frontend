@@ -36,7 +36,7 @@ test("no-start map follows delivery, holds a leak and restores the actual nozzle
   );
   await click("Return to current check");
   await click("View linked test");
-  const dlg = page.getByRole("dialog", { name: "Component ontology" });
+  const dlg = page.getByRole("dialog", { name: "Component map" });
   await expect(
     dlg.getByRole("heading", { name: "Fuel delivery at the nozzle", level: 2 }),
   ).toBeVisible({ timeout: 30000 });

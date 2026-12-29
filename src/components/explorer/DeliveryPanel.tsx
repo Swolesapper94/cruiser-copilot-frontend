@@ -235,7 +235,7 @@ export function DeliveryInfo({
       <div className={m.actions}>
         <button onClick={() => open(target)}>
           <Network />
-          View ontology
+          View component map
         </button>
         <button onClick={() => explode(target)}>
           <Box />

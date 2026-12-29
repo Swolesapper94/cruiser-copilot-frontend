@@ -42,9 +42,9 @@ test("transfer the running pump to the crank, compare pressure and timing, then 
   await btn("Instruments").click();
   await btn("Virtual pump bench").click();
   await expect(
-    page.getByRole("dialog", { name: "Component ontology" }),
+    page.getByRole("dialog", { name: "Component map" }),
   ).toContainText("Open private reference");
-  await btn("Close ontology").click();
+  await btn("Close component map").click();
   const fault = map.getByLabel("Simulated fault");
   const meter = (name: string) => map.getByRole("meter", { name, exact: true });
   const pressure = await meter("Housing pressure").getAttribute("value");
@@ -61,9 +61,9 @@ test("transfer the running pump to the crank, compare pressure and timing, then 
   await expect(meter("Diaphragm pressure")).toHaveAttribute("value", "0");
   await expect(meter("Intake signal")).not.toHaveAttribute("value", "0");
   await btn("Fault & tests").click();
-  const graph = page.getByRole("dialog", { name: "Component ontology" });
+  const graph = page.getByRole("dialog", { name: "Component map" });
   await expect(graph.getByText(/boost pressure decays/i).first()).toBeVisible();
-  await btn("Close ontology").click();
+  await btn("Close component map").click();
   await btn("Restore healthy engine").click();
   await btn("Inspect delivery on cylinder 5").click();
   await expect
@@ -95,7 +95,7 @@ test("transfer the running pump to the crank, compare pressure and timing, then 
   await expect(
     graph.getByText("Compression as an alternative").first(),
   ).toBeVisible();
-  await btn("Close ontology").click();
+  await btn("Close component map").click();
   await fault.selectOption("drag");
   await expect(map.getByText("No. 4 · Stuck closed")).toBeVisible();
   expect(issues).toEqual([]);

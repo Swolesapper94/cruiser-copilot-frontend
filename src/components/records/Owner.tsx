@@ -200,7 +200,7 @@ export function Owner() {
       <div className="mb-4 grid gap-2">
         {[
           ["Holder and filter service", "/?assembly=injectors&component=holder"],
-          ["Injector clamp and ontology", "/?assembly=injectors&component=bolt"],
+          ["Injector clamp and component map", "/?assembly=injectors&component=bolt"],
           ["Blind engine diagnosis", "/?assembly=bottom&trace=running&workspace=1&practice=1"],
           ["Running injection pump", "/?assembly=pump&component=timer&view=running&workspace=1"],
           ["Radiator and intercooler", "/?assembly=radiator&component=core"],

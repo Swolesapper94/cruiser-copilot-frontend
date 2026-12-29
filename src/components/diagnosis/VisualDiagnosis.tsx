@@ -196,7 +196,7 @@ export function VisualDiagnosis({
       })
       .catch(() => {
         if (live)
-          status("WebGL 2 unavailable. Use the check list and ontology below.");
+          status("WebGL 2 unavailable. Use the check list and component map below.");
       });
     return () => {
       live = false;

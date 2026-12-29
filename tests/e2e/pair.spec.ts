@@ -5,7 +5,7 @@ const dock = (page: Page) =>
 const button = (el: Page | Locator, name: string) =>
   el.getByRole("button", { name, exact: true });
 const openGraph = (page: Page) =>
-  page.getByRole("dialog", { name: "Component ontology" });
+  page.getByRole("dialog", { name: "Component map" });
 function observe(page: Page) {
   test.setTimeout(160000);
   const errors: string[] = [];
@@ -65,7 +65,7 @@ test("1HD-T drive scrubs, picks the real mesh, follows ontology and returns to t
   await button(study, "Assemble").click();
   await expect(study).toHaveAttribute("data-spread", "false");
   await button(study, "With rollers").click();
-  await button(study, "View ontology").click();
+  await button(study, "View component map").click();
   await expect(
     graph.getByRole("heading", { name: "Plunger & spill ring" }).first(),
   ).toBeVisible();
@@ -125,7 +125,7 @@ test("pump controls, gloved inspection and the inverse Driven by link share one 
   );
   await expect(button(graph, "Play")).toBeVisible();
   await expect(angle).toHaveValue("345");
-  await button(graph, "Close ontology").click();
+  await button(graph, "Close component map").click();
   await expect(graph).toHaveCount(0);
   await expect(page.getByLabel("Assembly separation")).toHaveValue("0");
   await expect(page).toHaveURL(/component=plunger/);

@@ -17,14 +17,14 @@ test("animated operation uses the exploded mesh, keeps the slider and reopens th
   await btn("Next stage").click();
   await btn("Next stage").click();
   await btn("Claw pole rotor").click();
-  await btn("View ontology").click();
-  const dlg = page.getByRole("dialog", { name: "Component ontology" });
+  await btn("View component map").click();
+  const dlg = page.getByRole("dialog", { name: "Component map" });
   await expect(dlg.locator("canvas[data-models]")).toHaveAttribute(
     "data-models",
     /alternator.rotor/,
     { timeout: 55000 },
   );
-  await dlg.getByRole("button", { name: "Close ontology" }).click();
+  await dlg.getByRole("button", { name: "Close component map" }).click();
   await btn("Assemble components").click();
   await expect(
     map.getByRole("slider", { name: "Assembly separation" }),
@@ -133,14 +133,14 @@ test("the running engine keeps one crank position through all six detail views a
   await btn("Reseat").click();
   await expect(map.getByText("No. 4 · Seated")).toBeVisible();
   await btn("Needle").click();
-  await btn("View ontology").click();
-  const dlg = page.getByRole("dialog", { name: "Component ontology" });
+  await btn("View component map").click();
+  const dlg = page.getByRole("dialog", { name: "Component map" });
   await expect(dlg.locator("canvas[data-models]")).toHaveAttribute(
     "data-models",
     /injectors.needle/,
     { timeout: 60000 },
   );
-  await dlg.getByRole("button", { name: "Close ontology" }).click();
+  await dlg.getByRole("button", { name: "Close component map" }).click();
   const phase = await scrub.inputValue();
   await btn("View running engine").click();
   await expect(layer).toHaveAttribute("data-route", "running");
@@ -168,8 +168,8 @@ test("Open in 3D follows the camshaft to the timing pulley without resetting the
     timeout: 75000,
   });
   await scrub.fill("2.75");
-  await map.getByRole("button", { name: "View ontology", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Component ontology" });
+  await map.getByRole("button", { name: "View component map", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Component map" });
   const pulley = dialog.locator('[data-model="timing.upper"]');
   for (let i = 0; i < 4 && !(await pulley.count()); i++) {
     const next = dialog.getByRole("button", { name: "Next connections" });
@@ -220,9 +220,9 @@ test("turbo load and failure training keep the crank, linked checks and garage i
   await choose.selectOption("boost-control");
   await expect(map.getByText("Gate stuck open", { exact: true })).toBeVisible();
   await btn("Fault & tests").click();
-  const dialog = page.getByRole("dialog", { name: "Component ontology" });
+  const dialog = page.getByRole("dialog", { name: "Component map" });
   await expect(dialog.getByText("Wastegate actuator travel")).toBeVisible();
-  await btn("Close ontology").click();
+  await btn("Close component map").click();
   await choose.selectOption("rotor-contact");
   await crank.fill("2.5");
   await expect(map.getByText("Shaft stopped")).toBeVisible();
@@ -238,7 +238,7 @@ test("turbo load and failure training keep the crank, linked checks and garage i
   await btn("Fault & tests").click();
   await dialog.getByRole("button", { name: /Needle free return/ }).click();
   await expect(dialog.getByText(/gravity return/i)).toBeVisible();
-  await btn("Close ontology").click();
+  await btn("Close component map").click();
   await btn("Restore healthy engine").click();
   await expect(map.getByText("No. 4 · Main lift")).toBeVisible();
   await btn("View running engine").click();

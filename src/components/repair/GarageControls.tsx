@@ -150,7 +150,7 @@ function useControls() {
         if (stage) {
           if (!document.querySelector("dialog[open][data-service-desk]") ||
               document.querySelector("dialog[open]:not([data-service-desk])")) return;
-        } else if (document.querySelector("dialog[open]:not([data-ontology])")) return;
+        } else if (document.querySelector("dialog[open]:not([data-component-map])")) return;
         let ok = true;
         if (cmd === "gloves on" || cmd === "gloves off")
           toggle(cmd.endsWith("on"));
@@ -330,7 +330,7 @@ export function GarageBar({
           <dt>Pump model</dt>
           <dd>
             Show the plunger · Show the head · Explode · Assemble · Zoom in ·
-            Zoom out · Open ontology
+            Zoom out · Open component map
           </dd>
           <dt>Camplate and plunger</dt>
           <dd>
@@ -358,10 +358,10 @@ export function GarageBar({
             Show fuel delivery · Compare · Stuck low · Normal · More fuel · Less
             fuel · Show the spill ring · Outlets · Cutaway
           </dd>
-          <dt>Ontology</dt>
+          <dt>Component map</dt>
           <dd>
             Show tests · Show links · Show list · Open one · Go back · Close
-            ontology
+            component map
           </dd>
         </dl>}
         <p>

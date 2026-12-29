@@ -5,7 +5,7 @@ const dock = (page: Page) =>
 const button = (el: Page | Locator, name: string) =>
   el.getByRole("button", { name, exact: true });
 const openGraph = (page: Page) =>
-  page.getByRole("dialog", { name: "Component ontology" });
+  page.getByRole("dialog", { name: "Component map" });
 function observe(page: Page) {
   test.setTimeout(160000);
   const errors: string[] = [];
@@ -108,7 +108,7 @@ test("follow the holder inspection back into the rotating assembly", async ({
   await button(graph, "Pause").click();
   await button(graph, "Linkage").click();
   await button(graph, "Follow spring").click();
-  await button(graph, "View ontology").click();
+  await button(graph, "View component map").click();
   await expect(graph).toContainText("Governor");
   await graph.getByRole("button", { name: /Animate governor/ }).click();
   await expect(button(graph, "Spring")).toHaveAttribute("aria-pressed", "true");

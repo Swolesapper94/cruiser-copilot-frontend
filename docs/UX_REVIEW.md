@@ -13,7 +13,7 @@ The redesign gives those tasks separate destinations. It keeps the truck central
 | Intent | Path | What changed |
 | --- | --- | --- |
 | Find a physical part | Explore → Systems or Find a part → assembly → part | The phone shows the model first. Browse systems without scrolling through a whole truck inventory. Desktop keeps the system list and part information beside the model. |
-| Understand a connection | Select a part → View ontology → Links, Faults or Tests | The existing exploded models remain available. Electrical bench checks can open the relevant test, part or supported circuit. |
+| Understand a connection | Select a part → View component map → Links, Faults or Tests | The existing exploded models remain available. Electrical bench checks can open the relevant test, part or supported circuit. |
 | See the engine work | Practice → Running 1HD-T or Fuel flow | Animation shortcuts share one menu. The home inspector highlights just the running engine and the meter. |
 | Trace an electrical issue | Practice → Virtual multimeter, or an electrical assembly → Wiring diagrams → Test on bench | Select a station, compare conditions and log readings. Blind fault hides the explanation until the exercise ends. The log is temporary. |
 | Work a real complaint | Diagnose → identify the vehicle, or Explore → Start a diagnosis | On phones the first identification question comes before the vehicle illustration. The specific no-start shortcut requires normal cranking. If speed is unknown use the general interview. |

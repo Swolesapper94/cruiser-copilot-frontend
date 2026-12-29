@@ -15,7 +15,7 @@ async function bench(page: Page, url: string) {
   await page.goto("/?" + url);
   const map = page.getByRole("region", { name: "Live vehicle map" });
   const btn = (name: string) => map.getByRole("button", { name, exact: true });
-  const dialog = page.getByRole("dialog", { name: "Component ontology" });
+  const dialog = page.getByRole("dialog", { name: "Component map" });
   const check = async () => {
     expect(
       await page.evaluate(
@@ -66,7 +66,7 @@ test("blind practice can be solved from the engine traces without changing the t
   await expect(
     dialog.getByText("Compression as an alternative").first(),
   ).toBeVisible();
-  await btn("Close ontology").click();
+  await btn("Close component map").click();
   // Diagnose using only the public traces and gauges at the default
   // warm high-load point. No answer key in the URL, DOM or test harness.
   const missingNeedle = (channel = "needle") =>
@@ -151,7 +151,7 @@ test("blind practice can be solved from the engine traces without changing the t
   expect(await missingNeedle()).toBe(stuck);
   await btn("Fault & tests").click();
   await expect(dialog).toBeVisible();
-  await btn("Close ontology").click();
+  await btn("Close component map").click();
   await btn("Next case").click();
   await expect(exercise).toContainText("Unknown fault");
   await expect(guess).toHaveValue("");
@@ -191,9 +191,9 @@ test("circuit path traces stop at a simulated break and link to the source parts
   await btn("Simulate open").click();
   await expect(field.locator("[data-beyond=true]")).toHaveCount(1);
   await expect(diagram).toContainText("Downstream voltage is unknown");
-  await diagram.getByRole("button", { name: "View ontology" }).click();
+  await diagram.getByRole("button", { name: "View component map" }).click();
   await expect(dialog).toContainText("CHG");
-  await btn("Close ontology").click();
+  await btn("Close component map").click();
   await btn("Restore path").click();
   await expect(field.locator("[data-beyond=true]")).toHaveCount(0);
   await branch.selectOption("fuel-cut");

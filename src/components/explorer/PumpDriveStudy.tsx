@@ -879,7 +879,7 @@ export function PumpDriveStudy({
           </h2>
         </div>
         {garage && <GarageBar compact explorer />}
-        <button aria-label="Close ontology" onClick={close}>
+        <button aria-label="Close component map" onClick={close}>
           <X />
         </button>
       </div>
@@ -1225,7 +1225,7 @@ export function PumpDriveStudy({
               <p>{explanations[selected]}</p>
               <button onClick={() => graph(state, target)}>
                 <Network />
-                View ontology
+                View component map
                 <ChevronRight />
               </button>
               <button onClick={() => explode(target)}>

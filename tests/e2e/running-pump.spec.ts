@@ -5,7 +5,7 @@ const dock = (page: Page) =>
 const button = (el: Page | Locator, name: string) =>
   el.getByRole("button", { name, exact: true });
 const openGraph = (page: Page) =>
-  page.getByRole("dialog", { name: "Component ontology" });
+  page.getByRole("dialog", { name: "Component map" });
 function observe(page: Page) {
   test.setTimeout(160000);
   const errors: string[] = [];
@@ -65,7 +65,7 @@ test("1HD-T cold lever releases advance and idle-up, linked to the ACSD checks a
   await graph.getByRole("button", { name: /Animate cold start/ }).click();
   await expect(temp).toHaveValue("0");
   await button(study, "Follow idle-up lever").click();
-  await button(study, "View ontology").click();
+  await button(study, "View component map").click();
   await graph.getByRole("button", { name: /Run injection pump/ }).click();
   await expect(button(study, "Follow idle-up lever")).toHaveAttribute(
     "aria-pressed",
@@ -120,7 +120,7 @@ test("one running pump keeps shaft position, governor and fuel controls through 
     await study.evaluate((el) => el.scrollWidth - el.clientWidth),
   ).toBeLessThanOrEqual(1);
   await button(study, "Follow spill ring").click();
-  await button(study, "View ontology").click();
+  await button(study, "View component map").click();
   await openGraph(page)
     .getByRole("button", { name: /Run injection pump/ })
     .click();

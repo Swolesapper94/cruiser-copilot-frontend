@@ -41,7 +41,7 @@ values remain independent.
 
 ## Explore 1HD-T pump evidence
 
-Open the injection pump, choose **View ontology → Evidence**, then select
+Open the injection pump, choose **View component map → Evidence**, then select
 a layer. From a running pump or engine, open **Pump calibration → View pump
 evidence** to reach the same graph.
 

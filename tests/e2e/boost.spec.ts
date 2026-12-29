@@ -5,7 +5,7 @@ const dock = (page: Page) =>
 const button = (el: Page | Locator, name: string) =>
   el.getByRole("button", { name, exact: true });
 const openGraph = (page: Page) =>
-  page.getByRole("dialog", { name: "Component ontology" });
+  page.getByRole("dialog", { name: "Component map" });
 function observe(page: Page) {
   test.setTimeout(160000);
   const errors: string[] = [];
@@ -144,7 +144,7 @@ test("follow boost control through the leak test, turbo and exploded compensator
     "true",
   );
   await button(graph, "Follow push rod").click();
-  await button(graph, "View ontology").click();
+  await button(graph, "View component map").click();
   await animate.click();
   await expect(button(graph, "Follow push rod")).toHaveAttribute(
     "aria-pressed",

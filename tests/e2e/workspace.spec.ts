@@ -44,8 +44,8 @@ test("workspace retains the selected pump, explosion and controls through ontolo
   await expect(button(page, "Wiring diagrams")).toBeVisible();
   await button(dock, "Parts").click();
   await expect(button(page, "Show whole truck")).toBeVisible();
-  await button(dock, "Ontology").click();
-  const graph = page.getByRole("dialog", { name: "Component ontology" });
+  await button(dock, "Component map").click();
+  const graph = page.getByRole("dialog", { name: "Component map" });
   await expect(graph).toContainText(/Plunger/i);
   await page.keyboard.press("Escape");
   await expect(graph).toHaveCount(0);
@@ -81,9 +81,9 @@ test("read-only guide previews steps, locates a part and returns from a linked t
   await expect(study.locator("canvas").first()).toBeVisible({ timeout: 80000 });
   await expect(study.locator('[data-target="pump.plunger"]')).toHaveCount(1);
   await button(study, "Linked test").click();
-  const graph = page.getByRole("dialog", { name: "Component ontology" });
+  const graph = page.getByRole("dialog", { name: "Component map" });
   await expect(graph).toContainText("Installed pump timing");
-  await button(graph, "Close ontology").click();
+  await button(graph, "Close component map").click();
   await button(study, "Exit full screen").click();
   await expect(region.getByText(/Preview · 2 of 8/)).toBeVisible();
   await expect(
@@ -172,10 +172,10 @@ test("case results separate interview evidence and checks, repair resumes on the
   ).toBeVisible();
   await button(map, "Exploded").click();
   await expect(map.locator('[data-target="pump.shaft"]')).toHaveCount(1);
-  await button(map, "View ontology").click();
-  const graph = page.getByRole("dialog", { name: "Component ontology" });
+  await button(map, "View component map").click();
+  const graph = page.getByRole("dialog", { name: "Component map" });
   await expect(graph).toContainText("Drive shaft");
-  await button(graph, "Close ontology").click();
+  await button(graph, "Close component map").click();
   await button(map, "Checks · 4").click();
   await expect(
     map.getByText("To check", { exact: true }).first(),

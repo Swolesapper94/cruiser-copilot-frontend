@@ -507,7 +507,7 @@ export function Meter({
           {!blind && (
             <div className={s.links}>
               <button onClick={study}>
-                <Network size={15} /> Test &amp; ontology
+                <Network size={15} /> Test &amp; map
               </button>
               {diagram && (
                 <button onClick={diagram}>

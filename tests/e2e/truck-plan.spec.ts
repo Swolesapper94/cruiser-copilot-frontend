@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { ids } from "../../src/components/explorer/parts";
 
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
@@ -187,16 +188,7 @@ test("no WebGL · use the same visit, preserve holds and separate inspection, re
   page,
 }) => {
   test.setTimeout(90000);
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
-      value: function (type: string, ...args: unknown[]) {
-        return type === "webgl2"
-          ? null
-          : Reflect.apply(original, this, [type, ...args]);
-      },
-    });
-  });
+  await withoutWebGL(page);
   const check = await start(page);
   const click = (name: string) => button(page, name).click();
   await expect(page.getByText(/3D needs WebGL/)).toBeVisible();
@@ -310,10 +302,12 @@ test("truck drawers browse systems and work locations without changing the visit
   await click("Add to plan");
   await expect(total(page)).toHaveText("On hold");
   const c5 = () =>
-    map.locator('[data-cylinder="5"]').evaluate((pin) => [
-      (pin as HTMLElement).style.left,
-      (pin as HTMLElement).style.top,
-    ]);
+    map
+      .locator('[data-cylinder="5"]')
+      .evaluate((pin) => [
+        (pin as HTMLElement).style.left,
+        (pin as HTMLElement).style.top,
+      ]);
   const original = await c5();
   await click("Zoom out");
   await expect.poll(c5).not.toEqual(original);
@@ -330,5 +324,70 @@ test("truck drawers browse systems and work locations without changing the visit
   await expect(total(page)).toHaveText("On hold");
   await expect(button(page, "Explore")).toBeInViewport();
   expect(await scene.evaluate((el) => el.isConnected)).toBe(true);
+  await check();
+});
+
+async function withoutWebGL(page: Page) {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value: function (type: string, ...args: unknown[]) {
+        return type === "webgl2"
+          ? null
+          : Reflect.apply(original, this, [type, ...args]);
+      },
+    });
+  });
+}
+
+test("quick locations keep Truck pinned and navigate every system without editing work", async ({
+  page,
+}) => {
+  await withoutWebGL(page);
+  const check = await start(page);
+  const click = (name: string) => button(page, name).click();
+  await click("Try estimate example");
+  await click("Close service plan");
+  const home = button(page, "Find Truck");
+  const x = (await home.boundingBox())!.x;
+  const rail = page.getByRole("group", { name: "Assemblies", exact: true });
+  const cards = rail.locator("[data-location]");
+  expect(
+    (
+      await cards.evaluateAll((all) =>
+        all.map((el) => el.getAttribute("data-location")),
+      )
+    ).sort(),
+  ).toEqual([...ids].sort());
+  const left = () => rail.evaluate((el) => el.scrollLeft);
+  await rail.hover();
+  await page.mouse.wheel(0, 180);
+  await expect.poll(left).toBeGreaterThan(50);
+  await click("Previous assemblies");
+  await expect.poll(left).toBe(0);
+  await click("Next assemblies");
+  await expect.poll(left).toBeGreaterThan(50);
+  await expect(home).toBeInViewport();
+  expect((await home.boundingBox())!.x).toBe(x);
+  await expect(home).toHaveAttribute("aria-pressed", "true");
+  await cards.first().press("End");
+  await expect(cards.last()).toBeFocused();
+  await expect(cards.last()).toBeInViewport();
+  await expect(home).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowLeft");
+  await expect(cards.nth(-2)).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(cards.first()).toBeFocused();
+  for (const id of ["valvetrain", "meters", "rearDoor", "steerBox", "manual"]) {
+    const card = rail.locator('[data-location="' + id + '"]');
+    await card.click();
+    await expect(card).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(new RegExp("assembly=" + id + "(&|$)"));
+    expect((await home.boundingBox())!.x).toBe(x);
+  }
+  await click("Find Truck");
+  await expect(home).toHaveAttribute("aria-pressed", "true");
+  await expect(cards.first()).toBeInViewport();
+  await expect(total(page)).toHaveText("$246.00");
   await check();
 });

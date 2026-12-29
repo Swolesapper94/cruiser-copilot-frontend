@@ -5,8 +5,8 @@ test("explore the clamp, a failure and a check, then follow a mechanical link in
 }) => {
   test.setTimeout(100000);
   await page.goto("/?assembly=injectors&component=bolt");
-  await page.getByRole("button", { name: "View ontology" }).click();
-  const dlg = page.getByRole("dialog", { name: "Component ontology" });
+  await page.getByRole("button", { name: "View component map" }).click();
+  const dlg = page.getByRole("dialog", { name: "Component map" });
   await expect(
     dlg.getByRole("heading", { level: 2, name: "Clamp bolt" }),
   ).toBeVisible();
@@ -42,7 +42,7 @@ test("explore the clamp, a failure and a check, then follow a mechanical link in
       .locator("canvas")
       .first(),
   ).toBeVisible();
-  await page.getByRole("button", { name: "View ontology" }).click();
+  await page.getByRole("button", { name: "View component map" }).click();
   await expect(models).toHaveAttribute("data-models", /^injectors.washer /);
   await page.keyboard.press("Escape");
   await expect(dlg).toHaveCount(0);
@@ -95,12 +95,12 @@ test("record and reopen observations, then move to diesel checks on confirmed no
     .getByRole("button", { name: "Unsure", exact: true })
     .click();
   await expect(page.getByText("Mark part · Unsure")).toBeVisible();
-  await page.getByRole("button", { name: "View ontology" }).click();
-  const dlg = page.getByRole("dialog", { name: "Component ontology" });
+  await page.getByRole("button", { name: "View component map" }).click();
+  const dlg = page.getByRole("dialog", { name: "Component map" });
   await dlg.getByText("Mark part · Unsure").click();
   await dlg.getByRole("button", { name: "Issue found", exact: true }).click();
   await expect(dlg.getByText("Case observation · Issue found")).toBeVisible();
-  await dlg.getByRole("button", { name: "Close ontology" }).click();
+  await dlg.getByRole("button", { name: "Close component map" }).click();
   await expect(page.getByText("Mark part · Issue found")).toBeVisible();
 });
 
@@ -134,7 +134,7 @@ test("a connection between assemblies keeps both physical endpoints available on
 }) => {
   test.setTimeout(120000);
   await page.goto("/?assembly=pump&view=ontology");
-  const dlg = page.getByRole("dialog", { name: "Component ontology" });
+  const dlg = page.getByRole("dialog", { name: "Component map" });
   const canvas = dlg.locator("canvas[data-models]");
   await expect(canvas).toHaveAttribute("data-models", /^pump /, {
     timeout: 45000,

@@ -268,7 +268,7 @@ export function PartStudy({
       .catch(() => {
         if (live)
           status(
-            "3D unavailable. Select a location or open its ontology below.",
+            "3D unavailable. Select a location or open its component map below.",
           );
       });
     return () => {
@@ -569,7 +569,7 @@ export function PartStudy({
               )}
               <button onClick={() => connect("")}>
                 <Network size={16} />
-                View ontology
+                View component map
               </button>
               {linked && (
                 <button onClick={() => connect("check:" + check)}>

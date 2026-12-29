@@ -1,8 +1,10 @@
+import { useRef, useState, useEffect, type KeyboardEvent } from "react";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import {
   Box,
   ClipboardList,
+  ChevronLeft,
   ChevronRight,
   CarFront,
   Cog,
@@ -54,13 +56,80 @@ export function SystemPicker({
   );
 }
 
-const shortcuts = [
-  ["truck", "Truck"],
-  ["injectors", "Injectors"],
-  ["filter", "Fuel filter"],
-  ["pump", "Pump"],
-  ["radiator", "Radiator"],
-] as const;
+const frequent: Part[] = ["injectors", "filter", "pump", "radiator"];
+// Preserve the familiar service shortcuts, then group every other assembly
+// by the same system as the drawer. Never duplicate an assembly.
+const locations = Array.from(
+  new Set([
+    ...frequent,
+    ...groups.flatMap((group) => ids.filter((id) => parts[id][0] === group)),
+  ]),
+);
+
+const captions: Partial<Record<Part, string>> = {
+  injectors: "Injectors",
+  pump: "Pump",
+  radiator: "Radiator",
+  engine: "Engine",
+  bottom: "Bottom end",
+  timing: "Timing drive",
+  oil: "Lubrication",
+  valvetrain: "Valvetrain",
+  lines: "Fuel lines",
+  pipes: "Injector pipes",
+  startControl: "Start relay",
+  changeover: "Changeover",
+  preheat: "Preheat",
+  distribution: "Fuse boxes",
+  harness: "Harnesses",
+  bodyLamps: "Rear lamps",
+  switchgear: "Switchgear",
+  meters: "Gauges",
+  wash: "Wipers",
+  blower: "Blower",
+  heater: "Heater",
+  cooler: "A/C circuit",
+  compressor: "Compressor",
+  climate: "Climate",
+  accessory: "Accessories",
+  doorPack: "Door electrics",
+  earth: "Grounds",
+  panels: "Body panels",
+  frontDoor: "Front door",
+  rearDoor: "Rear door",
+  liftGate: "Tailgate",
+  swingGate: "Swing doors",
+  seals: "Glass & seals",
+  roofSlide: "Sunroof",
+  trimPack: "Trim",
+  dashPanel: "Dashboard",
+  frontSeat: "Front seat",
+  rearSeats: "Rear seats",
+  restraints: "Seat belts",
+  mounts: "Body mounts",
+  battery: "Battery",
+  starter: "Starter",
+  frontRide: "Front susp.",
+  rearRide: "Rear susp.",
+  steerPump: "Steering pump",
+  steerBox: "Steering box",
+  pedal: "Brake booster",
+  vacuum: "Vacuum pump",
+  bias: "Load valve",
+  frontBrake: "Front caliper",
+  rearDisc: "Rear disc",
+  rearDrum: "Rear drum",
+  manual: "H151F",
+  automatic: "A442F",
+  rearDiff: "Rear diff",
+  frontAxle: "Front axle",
+  knuckle: "Knuckle",
+  hub: "Front hub",
+  axles: "Axle shafts",
+  chassis: "Frame",
+  brakes: "Front discs",
+  wheels: "Wheels",
+};
 
 export function Modes({
   planning,
@@ -90,31 +159,188 @@ export function Modes({
 
 export function TruckDock({
   part,
+  category,
   locate,
+  inspect,
 }: {
   part: Part | null;
+  category: SystemName;
   locate: (site: Site) => void;
+  inspect: (id: Part) => void;
 }) {
+  const rail = useRef<HTMLDivElement>(null);
+  const lastCategory = useRef(category);
+  const [edges, setEdges] = useState({ start: true, end: false });
+  const [cursor, setCursor] = useState<Part>(part ?? locations[0]);
+  useEffect(() => {
+    const el = rail.current!;
+    function update() {
+      const start = el.scrollLeft < 1;
+      const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+      setEdges((old) =>
+        old.start === start && old.end === end ? old : { start, end },
+      );
+    }
+    function wheel(event: WheelEvent) {
+      if (
+        event.ctrlKey ||
+        event.shiftKey ||
+        Math.abs(event.deltaX) >= Math.abs(event.deltaY)
+      )
+        return;
+      const delta =
+        event.deltaY *
+        (event.deltaMode === 1
+          ? 16
+          : event.deltaMode === 2
+            ? el.clientWidth
+            : 1);
+      if (
+        delta < 0
+          ? el.scrollLeft < 1
+          : el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
+      )
+        return;
+      event.preventDefault();
+      el.scrollLeft += delta;
+    }
+    const resize = new ResizeObserver(update);
+    resize.observe(el);
+    el.addEventListener("scroll", update);
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      resize.disconnect();
+      el.removeEventListener("scroll", update);
+      el.removeEventListener("wheel", wheel);
+    };
+  }, []);
+
+  function reveal(id: Part, align = false) {
+    const el = rail.current!;
+    const item = el.children[locations.indexOf(id)] as HTMLElement;
+    const left = item.offsetLeft;
+    if (align || left < el.scrollLeft) el.scrollLeft = left;
+    else if (left + item.offsetWidth > el.scrollLeft + el.clientWidth)
+      el.scrollLeft = left + item.offsetWidth - el.clientWidth;
+  }
+  useEffect(() => {
+    const browsing =
+      lastCategory.current !== category &&
+      (!part || category !== parts[part][0]);
+    lastCategory.current = category;
+    const target = browsing
+      ? locations.find((id) => parts[id][0] === category)
+      : part;
+    if (target) reveal(target, browsing);
+  }, [part, category]);
+
+  function page(direction: number) {
+    const el = rail.current!;
+    const gap = parseFloat(getComputedStyle(el).columnGap);
+    el.scrollBy({
+      left: direction * (el.clientWidth + gap),
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
+  function move(event: KeyboardEvent<HTMLDivElement>) {
+    const index = locations.indexOf(cursor);
+    const next =
+      event.key === "ArrowRight"
+        ? index + 1
+        : event.key === "ArrowLeft"
+          ? index - 1
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? locations.length - 1
+              : null;
+    if (next === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const item = rail.current!.children[next] as HTMLButtonElement | undefined;
+    item?.focus({ preventScroll: true });
+  }
+
   return (
     <nav className={s.dock} aria-label="Quick locations">
-      {shortcuts.map(([id, name]) => (
-        <button
-          key={id}
-          data-location={id}
-          aria-label={"Find " + name}
-          aria-pressed={id === "truck" ? !part : part === id}
-          onClick={() => locate({ part: id === "truck" ? null : id })}
-        >
-          <Image
-            src={"/workspace/" + id + ".webp"}
-            alt=""
-            width={128}
-            height={74}
-            unoptimized
-          />
-          {name}
-        </button>
-      ))}
+      <button
+        className={s.card}
+        data-location="truck"
+        aria-label="Find Truck"
+        aria-pressed={!part}
+        onClick={() => {
+          locate({ part: null });
+          rail.current!.scrollLeft = 0;
+          setCursor(locations[0]);
+        }}
+      >
+        <Image
+          src="/workspace/truck.webp"
+          alt=""
+          width={128}
+          height={74}
+          unoptimized
+        />
+        Truck
+      </button>
+      <button
+        className={s.page}
+        aria-label="Previous assemblies"
+        disabled={edges.start}
+        onClick={() => page(-1)}
+      >
+        <ChevronLeft size={19} />
+      </button>
+      <div
+        className={s.rail}
+        ref={rail}
+        role="group"
+        aria-label="Assemblies"
+        onKeyDown={move}
+      >
+        {locations.map((id) => {
+          const [system, full] = parts[id];
+          const name = captions[id] ?? full;
+          return (
+            <button
+              key={id}
+              className={s.card}
+              data-location={id}
+              title={system + " · " + full}
+              aria-label={"Find " + name}
+              aria-pressed={part === id}
+              tabIndex={cursor === id ? 0 : -1}
+              onFocus={(e) => {
+                setCursor(id);
+                if (e.currentTarget.matches(":focus-visible")) reveal(id);
+              }}
+              onClick={() =>
+                frequent.includes(id) ? locate({ part: id }) : inspect(id)
+              }
+            >
+              <Image
+                src={"/workspace/" + id + ".webp"}
+                alt=""
+                width={128}
+                height={74}
+                unoptimized
+                draggable={false}
+              />
+              {name}
+            </button>
+          );
+        })}
+      </div>
+      <button
+        className={s.page}
+        aria-label="Next assemblies"
+        disabled={edges.end}
+        onClick={() => page(1)}
+      >
+        <ChevronRight size={19} />
+      </button>
     </nav>
   );
 }
@@ -178,9 +404,7 @@ export function TruckFocus({
         <div className={s.path} aria-label="Current location">
           <button onClick={() => locate({ part: null })}>Truck</button>
           <ChevronRight />
-          <button onClick={() => locate({ part: "engine" })}>
-            Engine bay
-          </button>
+          <button onClick={() => locate({ part: "engine" })}>Engine bay</button>
           {holder && (
             <>
               <ChevronRight />

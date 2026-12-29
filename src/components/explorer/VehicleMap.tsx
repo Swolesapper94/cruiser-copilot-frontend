@@ -985,6 +985,19 @@ export function VehicleMap({
     setLabels(false);
     setMotion("");
   }
+  function inspectAssembly(id: Part) {
+    // A quick jump outside the engine bay opens the assembly on its own.
+    // Use the normal selection path so the inspector and planner follow it.
+    whole();
+    setAmount(0);
+    openHood(false);
+    showRow(false);
+    pointTo(0);
+    setLabels(false);
+    setMotion("");
+    jump(id, null);
+    setDetail(0);
+  }
   function toggleHood() {
     if (!comparing.current) locate({ part: null });
     openHood(!hood);
@@ -1614,6 +1627,7 @@ export function VehicleMap({
           ) : (
             <button
               disabled={!focusKey}
+              aria-label="Component map"
               title={
                 focusKey
                   ? "Explore connections"
@@ -1625,7 +1639,7 @@ export function VehicleMap({
               }}
             >
               <Network />
-              Ontology
+              Map
             </button>
           )}
           <button onClick={exitWorkspace}>
@@ -2300,7 +2314,14 @@ export function VehicleMap({
           )}
         </div>
       </div>
-      {inMap && <TruckDock part={selected} locate={locate} />}
+      {inMap && (
+        <TruckDock
+          part={selected}
+          category={category}
+          locate={locate}
+          inspect={inspectAssembly}
+        />
+      )}
       <aside
         aria-label="Part inspector"
         className={styles.inspector}

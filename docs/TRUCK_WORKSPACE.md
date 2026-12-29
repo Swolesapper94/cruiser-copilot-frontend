@@ -4,6 +4,16 @@ The vehicle map and the service planner share a visit. Explore identifies a part
 
 The service comparison uses January 1992, Japanese market, HDJ81V-RNPEX, 1HD-T automatic, Toyota catalog 791140. Exterior style and body reference are independent illustration controls. The dimensions selector retains its own dated body sources. Confirm each service application separately.
 
+## Quick locations and the Component Map
+
+**Truck** stays at the left of the strip. Swipe, use the mouse wheel or tap the arrows to browse. With a card focused, Left and Right move between assemblies. Home and End go to the first and last cards. Enter opens the focused location. Truck returns to the vehicle and the start of the strip.
+
+The four original shortcuts still locate parts in the engine bay. The remaining cards open the corresponding assembled view, grouped by the same six systems as the drawer. Choosing a group in **Systems** moves the strip to that group without adding work. The illustrated options include alternate configurations. For example, the H151F and A442F cards show different gearbox models and cannot establish the transmission fitted to a vehicle.
+
+Try **Systems → Drivetrain → A442F** in the strip. Choose **View component map** in the inspector. Hover or focus a connected part to trace its path, select it to follow the connection, or choose **List**. **Open in 3D** returns to the hardware. Choose **Map** inside the expanded workspace. Voice accepts “open component map” and “close component map”. Previous bookmarks and voice commands remain compatible.
+
+The strip reads the existing assembly IDs. Each new thumbnail is an offline render of the corresponding model. Run `node scripts/render-locations.mjs` with Playwright Chromium installed to refresh them. Supply one or more assembly IDs after the script name to regenerate just those cards. The five original images retain their custom framing. `npm run check:model` checks for a WebP for every location.
+
 ## The two drawers
 
 - **Explore** keeps the 3D model between Systems and Inspector. Pick a system to filter the assembly list. Search covers all systems. Isolating an assembly changes the list to its components. Use **Show whole truck** to return.

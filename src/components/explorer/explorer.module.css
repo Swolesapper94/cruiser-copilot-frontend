@@ -1349,6 +1349,7 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 .explorer[data-map][data-hood] .bottom .slider button {min-width:32px;font-size:0;gap:0;padding:0 7px}
 .explorer[data-map][data-hood] .bottom .slider button svg {width:17px}
 .explorer[data-map]:has([data-planned=injectors]) [data-location=injectors]::after,
+.explorer[data-map]:has([data-planned=turbo]) [data-location=turbo]::after,
 .explorer[data-map]:has([data-planned=filter]) [data-location=filter]::after,
 .explorer[data-map]:has([data-planned=pump]) [data-location=pump]::after,
 .explorer[data-map]:has([data-planned=radiator]) [data-location=radiator]::after {

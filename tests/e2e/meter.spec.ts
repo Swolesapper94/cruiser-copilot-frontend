@@ -55,10 +55,10 @@ test("3D leads distinguish a failed coil, stuck contacts and contacts that canno
   await guess.selectOption(String(index));
   await btn("Check diagnosis").click();
   await expect(dialog).toContainText("Correct diagnosis");
-  await btn("Test & ontology").click();
-  const orbit = page.getByRole("dialog", { name: "Component ontology" });
+  await btn("Test & map").click();
+  const orbit = page.getByRole("dialog", { name: "Component map" });
   await expect(orbit).toContainText("Conventional starter relay");
-  await orbit.getByRole("button", { name: "Close ontology" }).click();
+  await orbit.getByRole("button", { name: "Close component map" }).click();
   await expect(dialog).toContainText("Correct diagnosis");
   await btn("Next fault").click();
   await expect(dialog).not.toContainText("Bench log");

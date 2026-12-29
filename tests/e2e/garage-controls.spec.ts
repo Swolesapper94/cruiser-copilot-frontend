@@ -47,7 +47,7 @@ test("pump timing tool, exploded head and gloved ontology retain the viewing pos
   await canvas.click({
     position: { x: rect!.width * 0.75, y: rect!.height * 0.61 },
   });
-  const graph = page.getByRole("dialog", { name: "Component ontology" });
+  const graph = page.getByRole("dialog", { name: "Component map" });
   await expect(graph).toContainText("Installed pump timing");
   await expect(
     graph.getByRole("group", { name: "Connection list" }),
@@ -60,9 +60,9 @@ test("pump timing tool, exploded head and gloved ontology retain the viewing pos
   await button(graph, "Back to Plunger & spill ring").click();
   await button(graph, "Graph").click();
   await expect(graph.locator("canvas")).toBeVisible();
-  await button(graph, "Close ontology").click();
+  await button(graph, "Close component map").click();
   await expect(scrub).toHaveValue("2");
-  await button(map, "View ontology").click();
+  await button(map, "View component map").click();
   await graph.getByRole("button", { name: /Animate relationship/ }).click();
   await button(graph, "With rollers").click();
   await button(graph, "Back to connections").click();
@@ -122,8 +122,8 @@ test("voice navigates previews and the live 3D context, rejects writes and ends 
   await expect(model.getByLabel("Explode part")).toHaveValue("0");
   await say("Show the head");
   await expect(model.locator('[data-target="pump.head"]')).toHaveCount(1);
-  await say("Open ontology");
-  const graph = page.getByRole("dialog", { name: "Component ontology" });
+  await say("Open component map");
+  const graph = page.getByRole("dialog", { name: "Component map" });
   await expect(graph).toBeVisible();
   await say("Show list");
   await expect(
@@ -131,7 +131,7 @@ test("voice navigates previews and the live 3D context, rejects writes and ends 
   ).toBeVisible();
   await say("Open one");
   await expect(button(graph, "Previous node")).toBeEnabled();
-  await say("Close ontology");
+  await say("Close component map");
   await expect(graph).toHaveCount(0);
   await say("Play animation");
   await expect(button(model, "Pause")).toBeVisible();
@@ -192,7 +192,7 @@ test("pump explorer routes voice to the selected part and opens the training ani
   await say("Show me the plunger");
   await expect(page).toHaveURL(/component=plunger/);
   await say("Open ontology");
-  const graph = page.getByRole("dialog", { name: "Component ontology" });
+  const graph = page.getByRole("dialog", { name: "Component map" });
   await expect(graph).toContainText("Plunger & spill ring");
   await say("Show fuel delivery");
   const metering = graph.getByRole("region", { name: "Fuel delivery study" });

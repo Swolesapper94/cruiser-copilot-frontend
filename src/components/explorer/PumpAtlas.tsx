@@ -152,7 +152,7 @@ function Mode({
         />
       ))}
       <div className={s.foot}>
-        <b>Ontology</b> ·{" "}
+        <b>Component map</b> ·{" "}
         {[m.topic.system, m.topic.component, m.topic.hypothesis, m.id]
           .filter(Boolean)
           .join(" / ")}

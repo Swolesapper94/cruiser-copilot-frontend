@@ -51,16 +51,16 @@
   max-width: 100vw;
   max-height: 100dvh;
   padding: 0;
-  background: #101e20;
+  background: #0e2229;
   color: #e2ece7;
   color-scheme: dark;
   border: 1px solid #455b59;
   border-radius: 16px;
   overflow: hidden;
   font: 14px/1.4 var(--font-sans, system-ui);
-  --line: #354a48;
-  --muted: #9fb8b2;
-  --soft: #6fc9b7;
+  --line: #314e55;
+  --muted: #aec7cd;
+  --soft: #82e8cb;
 }
 .modal::backdrop {
   background: #040c0ebf;
@@ -146,9 +146,11 @@
 .map {
   position: relative;
   background:
-    radial-gradient(ellipse at 50% 50%, #21413c80, transparent 72%),
-    radial-gradient(#6c8a872e 0.85px, transparent 1px) center / 18px 18px,
-    #0d181b;
+    radial-gradient(ellipse at center, #19636d40, #081e2e30 62%, #071723d9),
+    radial-gradient(#a0e0ed42 1px, transparent 1.25px) center / 96px 96px,
+    linear-gradient(#8fdee20c 1px, transparent 1px) center / 24px 24px,
+    linear-gradient(90deg, #8fdee20c 1px, transparent 1px) center / 24px 24px,
+    #0a2435;
 }
 .tabs,
 .controls {
@@ -165,8 +167,8 @@
 }
 .tabs button[aria-pressed="true"],
 .modal .go {
-  background: #a6e1cf;
-  border-color: #a6e1cf;
+  background: #9ff0d6;
+  border-color: #9ff0d6;
   color: #102825;
 }
 .controls {
@@ -201,16 +203,21 @@
   vector-effect: non-scaling-stroke;
   stroke-width: 1;
   fill: none;
-  stroke: #4062605e;
+  stroke: #8ccbdd30;
 }
 .web line {
-  stroke: #89bcb39c;
+  stroke: #9be4deac;
   stroke-dasharray: 4 5;
   stroke-width: 1.4;
 }
+.web[data-tracing="true"] line:not([data-hot="true"]) {
+  opacity: 0.38;
+}
 .web line[data-hot="true"] {
-  stroke: #ffd69e;
-  stroke-width: 2.2;
+  stroke: #ffca82;
+  stroke-width: 2.4;
+  stroke-dasharray: 7 4;
+  filter: drop-shadow(0 0 4px #efb96960);
 }
 .core,
 .modal .satellite {
@@ -487,8 +494,8 @@
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    #355354 0%,
-    #294240bf 36%,
+    #305568 0%,
+    #19445dbf 36%,
     transparent 69%
   );
   z-index: -1;
@@ -498,8 +505,8 @@
   inset: -14%;
   background: radial-gradient(
     ellipse,
-    #49746cde,
-    #2a544fb0 46%,
+    #3b7b81de,
+    #245365b0 46%,
     transparent 70%
   );
 }
@@ -507,10 +514,25 @@
   position: absolute;
   top: calc(100% + 4px);
   width: min(27cqw, 224px);
-  color: #f1f6f4;
-  text-shadow:
-    0 2px 4px #071415,
-    0 0 10px #071415;
+  color: #f1f9fb;
+  text-shadow: 0 1px 3px #061323;
+}
+.field [data-physical="true"] .caption strong {
+  margin-inline:auto;
+  width:fit-content;
+  max-width:100%;
+  padding:3px 8px;
+  background:#081d2ef0;
+  border:1px solid #bdedf432;
+  border-radius:7px;
+}
+.field .core[data-physical="true"] .caption strong {
+  background:#0a413f;
+  border-color:#85eacd99;
+  color:#b5ffdf;
+}
+.field .satellite[data-physical="true"]:is(:hover,:focus-visible) .caption strong {
+  border-color:#ffc07b;
 }
 .field [data-physical="true"] strong {
   -webkit-line-clamp: 2;
@@ -541,7 +563,8 @@
   inset: -2%;
   border-radius: 50%;
   pointer-events: none;
-  border: 1px solid #82b7aa51;
+  border: 1px solid #8debd48a;
+  box-shadow:0 0 0 5px #62e4db0c,inset 0 0 24px #62e4db10;
 }
 .field .satellite[data-physical="true"]:is(:hover, :focus-visible) {
   --tone: #ffe2b0;
@@ -618,7 +641,7 @@
   color: #f1cd9c;
 }
 .joint button {
-  color: #a6e1cf;
+  color: #9ff0d6;
   min-height: 28px;
   padding: 4px 7px;
 }
@@ -680,17 +703,91 @@
  .modal .breadcrumb{min-height:38px;padding:4px 12px}
  .modal .field{margin-bottom:18px}
 }
-@media(max-width:600px){.field .core .caption small{display:none}.modal .map:not(:has(.connections)){min-height:540px}}
+@media(max-width:600px){.modal .map:not(:has(.connections)){min-height:540px}}
 .modal .connections small{font:400 13px/1.45 system-ui;text-transform:none;letter-spacing:0}
 .modal .sceneLink{width:100%;background:#bcf3dc;color:#14332e;font-size:15px;margin:11px 0;min-height:48px}
-.modal .driveLink{background:#254b46;min-height:48px;flex:none;border-radius:0;border:0;border-bottom:1px solid #4d706a;text-align:left;justify-content:flex-start;gap:10px;padding:7px 16px;font-size:14px;color:#c7f4e7}
-.modal .driveLink span:nth-of-type(2){font-weight:500;color:#f8c785;margin-left:auto}
-.modal .driveLink svg{flex:none}
-@media(max-width:550px){
- .modal .driveLink,.modal[data-gloves] button.driveLink{font-size:13px;padding:6px 9px;gap:6px}
- .modal .driveLink span:nth-of-type(2){font-size:12px}
+.animations:empty {
+  display: none;
 }
-@media(max-width:360px){.modal .driveLink span:nth-of-type(2){display:none}}
+.animations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  padding: 8px 14px;
+  gap: 6px;
+  flex: none;
+  border-bottom: 1px solid var(--line);
+}
+@media(min-width: 1070px) {
+  .animations:has(> :nth-child(6):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.modal .driveLink {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto;
+  gap: 1px 10px;
+  text-align: left;
+  min-height: 49px;
+  padding: 6px 12px;
+  background: #153338;
+  border-color: #305358;
+  color: #d9f9ef;
+  font-size: 13px;
+}
+.driveLink span:nth-of-type(2) {
+  grid-column: 2;
+  font-size: 12px;
+  font-weight: 500;
+  color: #f5c482;
+}
+.driveLink svg {
+  grid-row: 1 / span 2;
+  color: #8ddac8;
+}
+.driveLink svg:last-child {
+  grid-column: 3;
+}
+@media(max-width: 870px), (max-height: 700px) {
+  .animations {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: #467476 transparent;
+    padding: 7px 9px;
+  }
+  .modal .driveLink {
+    flex: none;
+    scroll-snap-align: center;
+    white-space: nowrap;
+    padding-inline: 9px;
+  }
+  .modal[data-gloves] .driveLink {
+    font-size: 14px;
+  }
+}
+@media (max-width: 650px) {
+  .modal .driveLink {
+    flex: 1 0 calc(50% - 3px);
+    grid-template-columns: auto 1fr;
+    scroll-snap-align: start;
+    font-size: 12px;
+    gap: 2px 6px;
+    padding-inline: 7px;
+    white-space: normal;
+  }
+  .driveLink span:nth-of-type(2) {
+    font-size: 11px;
+  }
+  .driveLink svg:last-child {
+    display: none;
+  }
+}
+@container (max-width:600px) or (max-height:460px) {
+  .field .core[data-physical="true"] .caption small {display:none}
+}
 
 @media (max-width: 870px) and (orientation: portrait) {
   .modal .map[data-evidence="true"]:not(:has(.connections)) {

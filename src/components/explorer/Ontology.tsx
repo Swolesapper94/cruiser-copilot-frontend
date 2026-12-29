@@ -210,8 +210,8 @@ export function Ontology(props: Props) {
       >
         <Network size={17} />
         {props.compact && props.caseGuide
-          ? "Flow ontology"
-          : "View ontology"}{" "}
+          ? "Flow map"
+          : "View component map"}{" "}
         <ArrowRight size={15} />
       </button>
       {!props.compact && check && test("check:" + check) && (
@@ -575,13 +575,13 @@ export function Orbit({
     : undefined;
   return (
     <dialog
-      data-ontology=""
+      data-component-map=""
       data-gloves={(!activeDrive && garage?.gloves) || undefined}
       data-list={list || undefined}
       className={s.modal}
       ref={dialog}
       onCancel={close}
-      aria-label="Component ontology"
+      aria-label="Component map"
     >
       {activeDrive ? (
         <PumpDriveStudy
@@ -658,7 +658,9 @@ export function Orbit({
             <ArrowLeft size={18} />
           </button>
           <div>
-            <small>Ontology · {kind(id)}</small>
+            <small>
+              <Network size={15} /> Component map
+            </small>
             <h2>{label(id)}</h2>
           </div>
           <button
@@ -672,7 +674,7 @@ export function Orbit({
             <Crosshair size={17} />
           </button>
           {garage?.listening && <GarageBar compact />}
-          <button onClick={close} aria-label="Close ontology">
+          <button onClick={close} aria-label="Close component map">
             <X size={20} />
           </button>
         </header>
@@ -690,62 +692,64 @@ export function Orbit({
             </span>
           </button>
         )}
-        {runLink && (
-          <button className={s.driveLink} onClick={() => showDrive("running")}>
-            <Rotate3D size={18} />
-            <span>Run injection pump</span>
-            <span>Timing → Delivery</span>
-            <ChevronRight size={17} />
-          </button>
-        )}
-        {coldLink && (
-          <button className={s.driveLink} onClick={() => showDrive("cold")}>
-            <Rotate3D size={18} />
-            <span>Animate cold start</span>
-            <span>Thermo-wax → Timer</span>
-            <ChevronRight size={17} />
-          </button>
-        )}
-        {timerLink && (
-          <button className={s.driveLink} onClick={() => showDrive("timer")}>
-            <Rotate3D size={18} />
-            <span>Animate timing advance</span>
-            <span>Timer piston → Roller ring</span>
-            <ChevronRight size={17} />
-          </button>
-        )}
-        {boostLink && (
-          <button className={s.driveLink} onClick={() => showDrive("boost")}>
-            <Gauge size={18} />
-            <span>Animate boost</span>
-            <span>Diaphragm → Spill ring</span>
-            <ChevronRight size={17} />
-          </button>
-        )}
-        {governorLink && (
-          <button className={s.driveLink} onClick={() => showDrive("governor")}>
-            <Rotate3D size={18} />
-            <span>Animate governor</span>
-            <span>Flyweights → Spill ring</span>
-            <ChevronRight size={17} />
-          </button>
-        )}
-        {meteringLink && (
-          <button className={s.driveLink} onClick={() => showDrive("metering")}>
-            <Gauge size={18} />
-            <span>Animate fuel delivery</span>
-            <span>Spill ring → Head</span>
-            <ChevronRight size={17} />
-          </button>
-        )}
-        {related && (
-          <button className={s.driveLink} onClick={() => showDrive(true)}>
-            <Rotate3D size={18} />
-            <span>Animate relationship</span>
-            <span>Camplate → Plunger</span>
-            <ChevronRight size={17} />
-          </button>
-        )}
+        <div className={s.animations} role="group" aria-label="Pump animations">
+          {runLink && (
+            <button className={s.driveLink} onClick={() => showDrive("running")}>
+              <Rotate3D size={18} />
+              <span>Run injection pump</span>
+              <span>Timing → Delivery</span>
+              <ChevronRight size={17} />
+            </button>
+          )}
+          {coldLink && (
+            <button className={s.driveLink} onClick={() => showDrive("cold")}>
+              <Rotate3D size={18} />
+              <span>Animate cold start</span>
+              <span>Thermo-wax → Timer</span>
+              <ChevronRight size={17} />
+            </button>
+          )}
+          {timerLink && (
+            <button className={s.driveLink} onClick={() => showDrive("timer")}>
+              <Rotate3D size={18} />
+              <span>Animate timing advance</span>
+              <span>Timer piston → Roller ring</span>
+              <ChevronRight size={17} />
+            </button>
+          )}
+          {boostLink && (
+            <button className={s.driveLink} onClick={() => showDrive("boost")}>
+              <Gauge size={18} />
+              <span>Animate boost</span>
+              <span>Diaphragm → Spill ring</span>
+              <ChevronRight size={17} />
+            </button>
+          )}
+          {governorLink && (
+            <button className={s.driveLink} onClick={() => showDrive("governor")}>
+              <Rotate3D size={18} />
+              <span>Animate governor</span>
+              <span>Flyweights → Spill ring</span>
+              <ChevronRight size={17} />
+            </button>
+          )}
+          {meteringLink && (
+            <button className={s.driveLink} onClick={() => showDrive("metering")}>
+              <Gauge size={18} />
+              <span>Animate fuel delivery</span>
+              <span>Spill ring → Head</span>
+              <ChevronRight size={17} />
+            </button>
+          )}
+          {related && (
+            <button className={s.driveLink} onClick={() => showDrive(true)}>
+              <Rotate3D size={18} />
+              <span>Animate relationship</span>
+              <span>Camplate → Plunger</span>
+              <ChevronRight size={17} />
+            </button>
+          )}
+        </div>
         <div className={s.body} ref={bodyRef}>
           <div
             className={s.map}
@@ -875,6 +879,7 @@ export function Orbit({
             >
               <svg
                 className={s.web}
+                data-tracing={!!hot}
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
                 aria-hidden="true"

@@ -84,7 +84,9 @@ export default async function HomePage({
         initialNoStart={query.symptom === "no-start"}
         initial={assembly}
         initialMotion={query.trace}
-        initialOntology={!!assembly && query.view === "ontology"}
+        initialOntology={
+          !!assembly && (query.view === "map" || query.view === "ontology")
+        }
         initialSubset={query.focus}
         initialPanel={query.panel}
         initialSide={query.side}

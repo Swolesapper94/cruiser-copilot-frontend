@@ -266,7 +266,7 @@ export function TimerInfo({
       <div className={m.actions}>
         <button onClick={() => open(key)}>
           <Network />
-          View ontology
+          View component map
         </button>
         <button onClick={() => explode(key)}>
           <Box />

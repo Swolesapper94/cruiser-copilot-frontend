@@ -936,7 +936,7 @@ function Panel({
                 play(false);
                 inspect(key);
               }}
-              title="Select part for ontology"
+              title="Select a part to open its component map"
             >
               <span>{destination(key).name}</span>
               <ChevronRight size={15} />

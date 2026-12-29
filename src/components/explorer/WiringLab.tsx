@@ -357,7 +357,7 @@ export function CircuitSession({
             </button>
           )}
           <button onClick={() => explore(true)}>
-            <Network size={15} /> View ontology
+            <Network size={15} /> View component map
           </button>
           <button onClick={() => navigate(step.target)}>
             Open in 3D <ChevronRight size={15} />

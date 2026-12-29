@@ -1,4 +1,5 @@
 // Geometry and graph parity without a GPU. Run through npm run check:model.
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { MeshPhysicalMaterial, Raycaster, Vector3 } from "three";
 import { componentMeshes } from "../src/components/explorer/ontologyStage";
@@ -97,6 +98,10 @@ import {
 const truck = makeTruck(),
   pump = makePump();
 assert.deepEqual([...ids].sort(), Object.keys(systems).sort());
+for (const id of ["truck", ...ids]) {
+  const asset = readFileSync("public/workspace/" + id + ".webp");
+  assert.equal(asset.toString("ascii", 8, 12), "WEBP", id);
+}
 let parts = 0;
 for (const group of ids) {
   const assembly = truck.get(group);

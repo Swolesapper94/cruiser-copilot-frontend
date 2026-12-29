@@ -5,7 +5,7 @@ const dock = (page: Page) =>
 const button = (el: Page | Locator, name: string) =>
   el.getByRole("button", { name, exact: true });
 const openGraph = (page: Page) =>
-  page.getByRole("dialog", { name: "Component ontology" });
+  page.getByRole("dialog", { name: "Component map" });
 function observe(page: Page) {
   test.setTimeout(160000);
   const errors: string[] = [];
@@ -139,7 +139,7 @@ test("run the automatic advance sweep and trace binding through the manual to th
   );
   await button(study, "Follow feed pump").click();
   await expect(study).toHaveAttribute("data-timer", "drive");
-  await button(study, "View ontology").click();
+  await button(study, "View component map").click();
   await animate.click();
   await expect(button(study, "Follow feed pump")).toHaveAttribute(
     "aria-pressed",

@@ -52,11 +52,11 @@ test("range select and the pressure trace keep mechanical reaction separate", as
   await expect(
     panel.getByRole("button", { name: /F2 .*operating/ }),
   ).toBeVisible();
-  await panel.getByRole("button", { name: "View ontology" }).click();
+  await panel.getByRole("button", { name: "View component map" }).click();
   await expect(
-    page.getByRole("dialog", { name: "Component ontology" }),
+    page.getByRole("dialog", { name: "Component map" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Close ontology" }).click();
+  await page.getByRole("button", { name: "Close component map" }).click();
   await button("Inspect manual selector valve").click();
   await expect(page).toHaveURL(/component=manualValve/);
   await expect(map.locator("canvas[data-route]")).toHaveAttribute(
@@ -124,9 +124,9 @@ test("oil receiver load survives wiring inspection and links to the pressure gau
   await expect(choose).toHaveValue("oil-load");
   await panel.getByRole("button", { name: "Links" }).click();
   await expect(
-    page.getByRole("dialog", { name: "Component ontology" }),
+    page.getByRole("dialog", { name: "Component map" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Close ontology" }).click();
+  await page.getByRole("button", { name: "Close component map" }).click();
   await panel.getByRole("button", { name: "Part" }).click();
   await expect(page).toHaveURL(/assembly=meters&component=pressure/);
   expect(errors).toEqual([]);

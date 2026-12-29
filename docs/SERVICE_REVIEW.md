@@ -85,7 +85,7 @@ Select two holders and **Original 1HD-T pipe**. FU-16 §1 and FU-26 §4 point to
 
 ## Electrical references
 
-Open **Wiring diagrams → Terminals & checks** on the alternator or starter. Choose the appropriate branch and a terminal reference. **Locate in 3D** and **Terminal ontology** reuse the existing component IDs. The meter, animated trace and simulated open remain separate controls.
+Open **Wiring diagrams → Terminals & checks** on the alternator or starter. Choose the appropriate branch and a terminal reference. **Locate in 3D** and **Terminal map** reuse the existing component IDs. The meter, animated trace and simulated open remain separate controls.
 
 - Compare L with S, IG and B using CH-3 and the charging inspection references. IGN and CHG have different roles. Confirm actual wiring before identifying a junction.
 - ST-13 and ST-14 separate the start request, conventional and converter circuits. ST-26 distinguishes the starter relay coil ST/E and switched contacts B/MG. ST-28 uses the timer harness view. ST-29 distinguishes converter coil e/g from contact E. ST-30 covers the hold warning relay.

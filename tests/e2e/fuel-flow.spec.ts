@@ -52,8 +52,8 @@ test("the public fuel tour selects a physical line and opens its ontology", asyn
     "true",
   );
   await expect(slider).toHaveValue("4.98");
-  await button("View ontology").click();
-  const modal = page.getByRole("dialog", { name: "Component ontology" });
+  await button("View component map").click();
+  const modal = page.getByRole("dialog", { name: "Component map" });
   await expect(
     modal.getByRole("heading", { level: 2, name: "Cylinder 4 pipe" }),
   ).toBeVisible();
@@ -62,7 +62,7 @@ test("the public fuel tour selects a physical line and opens its ontology", asyn
     /pipes.line4/,
     { timeout: 45000 },
   );
-  await modal.getByRole("button", { name: "Close ontology" }).click();
+  await modal.getByRole("button", { name: "Close component map" }).click();
   await button("All six").click();
   await button("Trace Filter").click();
   await expect(pane.getByRole("heading", { name: "Filter" })).toBeVisible();

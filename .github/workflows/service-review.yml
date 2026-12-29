@@ -37,6 +37,10 @@ on:
       - src/components/explorer/bay.ts
       - src/components/explorer/scene.ts
       - src/components/explorer/TruckTools.tsx
+      - public/workspace/**
+      - src/components/explorer/Ontology.tsx
+      - src/components/explorer/ontology.module.css
+      - src/components/repair/voice.ts
       - src/components/explorer/truck.module.css
       - src/components/explorer/explorer.module.css
       - src/components/garage/MapPlan.tsx

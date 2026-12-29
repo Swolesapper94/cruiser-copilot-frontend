@@ -9,7 +9,10 @@ export function phrase(text: string) {
     .replace(/[.,!?]+$/, "")
     .replace(/[- ]+/g, " ")
     .replace(/^please /, "")
-    .replace(/ please$/, "");
+    .replace(/ please$/, "")
+    // Keep the original spoken command as an alias for existing users.
+    .replace(/^(?:open |view |show )?(?:the )?component map$/, "open ontology")
+    .replace(/^close (?:the )?component map$/, "close ontology");
 }
 const digits = [
   "zero",

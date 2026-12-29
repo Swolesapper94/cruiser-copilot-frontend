@@ -36,7 +36,7 @@ test("pump evidence keeps training, the build, the installed tag and a shop repo
       );
   });
   await page.goto("/?assembly=pump&component=timer&view=running&workspace=1");
-  const modal = page.getByRole("dialog", { name: "Component ontology" });
+  const modal = page.getByRole("dialog", { name: "Component map" });
   const study = modal.getByRole("region", { name: "Running injection pump" });
   await expect(study.locator("canvas")).toBeVisible({ timeout: 70000 });
   await study.getByRole("button", { name: "Pump calibration" }).click();

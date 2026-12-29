@@ -44,7 +44,7 @@ export function TerminalPanel({ branch, profile, target, cloud, inspect, explore
         <p>{path.note}</p>
         <div className={s.actions}>
           <button type="button" onClick={() => inspect(point.target)}><Box size={16}/> Locate in 3D <ArrowRight size={14}/></button>
-          <button type="button" onClick={() => explore(point.target)}><Network size={16}/> Terminal ontology</button>
+          <button type="button" onClick={() => explore(point.target)}><Network size={16}/> Terminal map</button>
         </div>
       </div>
       {check && <p><b>{check.name}</b> · {check.observe} {check.caution}</p>}
