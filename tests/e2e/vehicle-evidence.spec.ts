@@ -458,6 +458,8 @@ test("WebGL differentiates C2 and C5 corrections and completion on the same camp
   const map = page.getByRole("region", { name: "Live vehicle map" });
   await click("Open hood");
   await click("Locate Injectors in 3D");
+  // Projection pins are hidden during camera motion. Check all six at rest.
+  await map.locator("canvas[data-separation]:not([data-moving])").waitFor();
   await expect(map.locator("[data-cylinder] button:visible")).toHaveCount(6);
   expect(await map.locator("canvas").first().evaluate(
     (c: HTMLCanvasElement) => !!c.getContext("webgl2") && !c.getContext("webgl2")!.isContextLost(),

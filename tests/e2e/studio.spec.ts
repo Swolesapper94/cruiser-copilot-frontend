@@ -29,6 +29,7 @@ test("assembled pump deep link, separation, selectable groups and exterior stay 
   await expect(page).not.toHaveURL(/view=assembled/);
   await find(/07 Distributive head/).click();
   await find("Inspect Distributive head").click();
+  await stage.locator("canvas[data-separation]:not([data-moving])").waitFor();
   for (const letter of "ABCDEF")
     await expect(stage.getByText(letter, { exact: true })).toBeVisible();
   await find("Back to pump").click();
@@ -38,6 +39,9 @@ test("assembled pump deep link, separation, selectable groups and exterior stay 
   await find("Assemble truck").click();
   await find("Touring").click();
   await expect(find("Touring")).toHaveAttribute("aria-pressed", "true");
+  // During a transition the fast pass deliberately uses a smaller buffer.
+  // Compare the full-resolution view on both sides of the drag.
+  await stage.locator("canvas[data-separation]:not([data-moving])").waitFor();
   const before = await canvas.evaluate((el: HTMLCanvasElement) => el.width);
   const bounds = await canvas.boundingBox();
   if (!bounds) throw Error("Vehicle canvas missing");
@@ -46,7 +50,7 @@ test("assembled pump deep link, separation, selectable groups and exterior stay 
   await page.mouse.down();
   await page.mouse.move(x + width * 0.6, y + height * 0.45);
   await page.mouse.up();
-  await page.waitForTimeout(300);
+  await canvas.evaluate(() => new Promise(requestAnimationFrame));
   await expect
     .poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.width), {
       timeout: 15000,
