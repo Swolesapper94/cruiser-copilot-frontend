@@ -71,7 +71,7 @@ export function moveBetween(
     last: ReturnType<typeof positionOf>;
     p0: T.Vector3;
     p1: T.Vector3;
-    bonnet: boolean;
+    pin?: T.Vector3;
     fade: boolean;
     entering: boolean;
     leaving: boolean;
@@ -85,13 +85,21 @@ export function moveBetween(
     const rotate = !initial.q.equals(last.q);
     if (!fade && !rotate && initial.p.equals(last.p) &&
         (!initial.glow || (last.glow && initial.glow.equals(last.glow)))) continue;
-    const bonnet = rotate && object.userData.assembly === "bonnet";
-    const pivot = (q: T.Quaternion) => hinge.clone().applyQuaternion(q).sub(hinge);
-    const p0 = bonnet ? initial.p.clone().add(pivot(initial.q)) : initial.p;
-    const p1 = bonnet ? last.p.clone().add(pivot(last.q)) : last.p;
-    tracks.push({ object, initial, last, p0, p1, bonnet, fade, entering: !a, leaving: !b });
+    const pin: T.Vector3 | undefined = rotate
+      ? object.userData.hingePivot ?? (object.userData.assembly === "bonnet" ? hinge : undefined)
+      : undefined;
+    const pivot = (q: T.Quaternion) => pin!.clone().applyQuaternion(q).sub(pin!);
+    const p0 = pin ? initial.p.clone().add(pivot(initial.q)) : initial.p;
+    const p1 = pin ? last.p.clone().add(pivot(last.q)) : last.p;
+    tracks.push({ object, initial, last, p0, p1, pin, fade, entering: !a, leaving: !b });
   }
 
+  // Only stage an actual carrier/leaf pair. During a mid-swing reversal
+  // one side can already be at rest. In that case move the other immediately.
+  const carrier=tracks.find(t=>t.pin && t.object.userData.gateRole==="carrier");
+  const staged=!!carrier && tracks.some(t=>t.pin && t.object.userData.gateRole==="leaf");
+  const opening=carrier && Math.abs(carrier.last.q.y)>Math.abs(carrier.initial.q.y);
+  if(staged)duration*=1.9;
   const offset = new T.Vector3();
   const center = new T.Vector3();
   let previous: number | undefined;
@@ -101,17 +109,19 @@ export function moveBetween(
   function advance(time: number, aspect: number) {
     // Do not jump over a stroke when a shader compiles or a tab resumes.
     // The steepest slope of smootherstep is 1.875. This caps travel at 15%.
-    elapsed += T.MathUtils.clamp(time - (previous ?? time), 0, duration * 0.08);
+    elapsed += T.MathUtils.clamp(time - (previous ?? time), 0, duration * (staged ? 0.04 : 0.08));
     previous = time;
     const t = elapsed / duration;
     if (t >= 1) return false;
     const k = ease(t);
     amount = mix(start.amount, end.amount, k);
-    for (const { object, initial, last, p0, p1, bonnet, fade, entering, leaving } of tracks) {
-      object.position.lerpVectors(p0, p1, k);
-      object.quaternion.slerpQuaternions(initial.q, last.q, k);
-      if (bonnet)
-        object.position.add(hinge).sub(offset.copy(hinge).applyQuaternion(object.quaternion));
+    for (const { object, initial, last, p0, p1, pin, fade, entering, leaving } of tracks) {
+      const role=staged && pin && object.userData.gateRole;
+      const travel=role ? ease(2*t - ((role==="carrier")===opening ? 0 : 1)) : k;
+      object.position.lerpVectors(p0, p1, travel);
+      object.quaternion.slerpQuaternions(initial.q, last.q, travel);
+      if (pin)
+        object.position.add(pin).sub(offset.copy(pin).applyQuaternion(object.quaternion));
       const m = last.m;
       if (m?.emissive && initial.glow && last.glow)
         m.emissive.lerpColors(initial.glow, last.glow, k);

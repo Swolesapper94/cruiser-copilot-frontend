@@ -164,3 +164,100 @@ test("a long frame cannot skip the middle of a separation", () => {
   }
   expect(mesh.position.y).toBe(1);
 });
+
+test("every door and both tailgate leaves keep their own hinge pins on reversal",()=>{
+  const camera=new T.PerspectiveCamera(17,1.3,.04,110),target=new T.Vector3();
+  camera.position.z=12;
+  const leaves=[[-.88,1,.92],[.25,1,-.92],[2.16,1.92,0],[2.35,.625,0]].map(xyz=>{
+    const mesh=new T.Mesh(new T.BoxGeometry(),new T.MeshBasicMaterial());
+    mesh.userData.hingePivot=new T.Vector3(...xyz);
+    return mesh;
+  });
+  const closed=takePose(leaves,camera,target,0);
+  leaves.forEach((mesh,i)=>{
+    const pin=mesh.userData.hingePivot;
+    if(i<2)mesh.rotation.y=i?-1.17:1.17;
+    else mesh.rotation.z=i===2?1.75:-1.55;
+    mesh.position.copy(pin).sub(pin.clone().applyQuaternion(mesh.quaternion));
+  });
+  const open=moveBetween(closed,takePose(leaves,camera,target,0),target,450);
+  function check(){
+    for(const leaf of leaves){
+      const pin=leaf.userData.hingePivot;
+      expect(pin.clone().applyQuaternion(leaf.quaternion).add(leaf.position).distanceTo(pin)).toBeLessThan(1e-9);
+    }
+  }
+  for(let ms=0;ms<260;ms+=16){open.advance(ms,1.3);check()}
+  const reverse=moveBetween(open.sample(),closed,target,450);
+  for(let ms=0;ms<480;ms+=16){reverse.advance(ms,1.3);check()}
+  reverse.finish();
+  for(const leaf of leaves)expect(leaf.position.length()).toBeLessThan(1e-9);
+});
+
+test("front hub keeps one coupling and both bearings across the whole stroke", async ({ page }) => {
+  test.setTimeout(130000);
+  await page.goto("/?assembly=hub");
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const canvas = map.locator("canvas").first();
+  const slider = map.getByLabel("Assembly separation");
+  const marker = (name: string) => map.getByRole("button", { name: "Locate " + name, exact: true });
+  await expect(canvas).toHaveAttribute("data-separation", "100", { timeout: 35000 });
+  await button(page, "Toggle part markers").click();
+
+  // Markers come from visible scene meshes. The parts list intentionally
+  // retains both alternatives until the mechanic specifies a hub type.
+  async function check(percent: number, manual: boolean) {
+    await slider.fill(String(percent));
+    await expect(canvas).toHaveAttribute("data-separation", String(percent));
+    await expect(canvas).not.toHaveAttribute("data-moving", "true", { timeout: 15000 });
+    for (const bearing of ["Inner bearing cone", "Inner bearing cup", "Outer bearing cone", "Outer bearing cup"])
+      await expect(marker(bearing)).toHaveCount(1);
+    for (const name of ["Fixed drive flange", "Flange dust cap"])
+      await expect(marker(name)).toHaveCount(manual ? 0 : 1);
+    for (const name of ["Free-wheel clutch & body", "Free-wheel selector"])
+      await expect(marker(name)).toHaveCount(manual ? 1 : 0);
+  }
+  for (const pct of [54, 55, 59, 100, 0]) await check(pct, false);
+  await map.getByRole("button", { name: /^\d+ Free-wheel selector/ }).click();
+  await check(100, true);
+  await map.getByRole("button", { name: /^\d+ Outer bearing cone/ }).click();
+  for (const pct of [59, 55, 54, 0]) await check(pct, true);
+  await map.getByRole("button", { name: /^\d+ Fixed drive flange/ }).click();
+  await check(100, false);
+});
+
+test("the stock spare clears the gate first and returns last, even after a reversal", () => {
+  const camera = new T.PerspectiveCamera(40, 1.3, .1, 80);
+  camera.position.z = 6;
+  const target = new T.Vector3();
+  const carrier = new T.Object3D(), leaf = new T.Object3D();
+  const moving = [carrier, leaf];
+  carrier.userData = {gateRole: "carrier", hingePivot: new T.Vector3(2.345,1.132,-.825)};
+  leaf.userData = {gateRole: "leaf", hingePivot: new T.Vector3(2.16,1.927,0)};
+  const closed = takePose(moving, camera, target, 0);
+  carrier.rotation.y = 1.94;
+  leaf.rotation.z = 1.75;
+  for (const piece of moving) {
+    const pin = piece.userData.hingePivot;
+    piece.position.copy(pin).sub(pin.clone().applyQuaternion(piece.quaternion));
+  }
+  const open = takePose(moving, camera, target, 0);
+  const first = moveBetween(closed,open,target,680);
+  const check = () => {
+    if (leaf.rotation.z > .00001)
+      expect(carrier.quaternion.angleTo(open.poses.get(carrier)!.q)).toBeLessThan(.00001);
+    for (const piece of moving) {
+      const pin = piece.userData.hingePivot;
+      expect(pin.clone().applyQuaternion(piece.quaternion).add(piece.position).distanceTo(pin)).toBeLessThan(1e-8);
+    }
+  };
+  for(let time=0;time<1000;time+=20){first.advance(time,1.3);check()}
+  expect(leaf.rotation.z).toBeGreaterThan(0);
+  const at = leaf.quaternion.clone();
+  const reverse = moveBetween(first.sample(),closed,target,680);
+  reverse.advance(0,1.3);
+  expect(leaf.quaternion.angleTo(at)).toBeLessThan(.00001);
+  for(let time=20;time<1350;time+=20){reverse.advance(time,1.3);check()}
+  reverse.finish();
+  for(const piece of moving) expect(piece.position.length()).toBeLessThan(1e-8);
+});

@@ -16,10 +16,12 @@ export function PanelControls({
   pick,
   profile,
   choose,
+  hinge, swing, pivot, blocked,
   open,
   detached,
   toggle,
 }: PanelProps & {
+  hinge?: "front"|"rear"|"gate"; swing:boolean; pivot:()=>void; blocked:boolean;
   choose: (p: PanelPick) => void;
   open: () => void;
   detached: boolean;
@@ -63,6 +65,10 @@ export function PanelControls({
         )}
       </div>
       <div className={styles.surfaceActions}>
+        {hinge && <button className={styles.pullPanel} aria-pressed={swing} onClick={pivot}>
+          {swing?"Close":"Open"} {hinge==="gate"?"tailgate":"door"}
+        </button>}
+        {blocked && <span>Remove the spare preview to open</span>}
         <button
           className={styles.pullPanel}
           aria-pressed={detached}

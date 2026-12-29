@@ -136,3 +136,12 @@ export function panelTravel({ id, side }: PanelPick): [number, number, number] {
   const rear = viewDirection({ id, side })[0] > 0;
   return [rear ? 0.92 : -0.92, 0.4, 2.9];
 }
+
+// A hit on the glass, mirror or handle belongs to the same opening as its
+// skin. Keep the original panel ID for inspection and parts navigation.
+export function openingFor(p: PanelPick | undefined, profile: Profile, spare = false) {
+  if (!p) return;
+  if (["frontSkin", "frontHandle", "frontGlass", "mirror"].includes(p.id)) return "front";
+  if (["rearSkin", "rearHandle", "rearGlass", "rearFixed", "division"].includes(p.id)) return "rear";
+  if (["upper", "lower", "backGlass"].includes(p.id) && profile.gateType !== "1" && !spare) return "gate";
+}

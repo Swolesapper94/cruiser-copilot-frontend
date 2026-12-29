@@ -40,3 +40,98 @@ test("panel selection follows the correct body side into the exploded component"
   ).toBeTruthy();
   expect(errors).toEqual([]);
 });
+
+test("one truck, paint, camera and open panels survive Explore, Build and Work",async ({page})=>{
+  test.setTimeout(270000);
+  const errors:string[]=[];
+  page.on("pageerror",error=>errors.push(error.message));
+  page.on("request",r=>{if(!["GET","HEAD","OPTIONS"].includes(r.method()))errors.push(r.method())});
+  await page.goto("/");
+  const canvas=page.locator("canvas[data-separation]");
+  await expect(canvas).toBeVisible({timeout:80000});
+  const original=await canvas.elementHandle();
+  const btn=(name:string)=>page.getByRole("button",{name,exact:true});
+  const click=(name:string)=>btn(name).click();
+  const settled=()=>page.locator("canvas[data-separation]:not([data-moving])").waitFor();
+  const projection=()=>page.locator('[data-site="bonnet"]').evaluate(el=>{
+    const {left,top}=el.getBoundingClientRect();
+    return [left,top];
+  });
+  const body=page.getByLabel("Body reference",{exact:true});
+  await expect(body).toHaveValue("jp91spare");
+  await body.selectOption("jp91vx");
+  await expect(body).toHaveValue("jp91vx");
+  await body.selectOption("jp91spare");
+  await click("Zoom in");
+  await click("Paint and units");
+  await click("Forest");
+  await click("US · in");
+  await click("Close paint and units");
+  await settled();
+  const start=await projection();
+  for(const mode of ["Build","Work","Explore"]){
+    await click(mode);
+    if(mode==="Build"){
+      // The drawer is lazy-loaded independently of the persistent scene.
+      const studio=page.getByRole("region",{name:"Build studio"});
+      await studio.waitFor();
+      await expect(studio.getByLabel("Front bumper",{exact:true})).toBeVisible();
+    }
+    await expect(btn(mode)).toHaveAttribute("aria-pressed","true");
+    await expect(page.locator("canvas")).toHaveCount(1);
+    expect(await canvas.evaluate((el,first)=>el===first,original)).toBe(true);
+    await expect.poll(projection).toEqual(start);
+    await click("Paint and units");
+    await expect(btn("Forest")).toHaveAttribute("aria-pressed","true");
+    await expect(btn("US · in")).toHaveAttribute("aria-pressed","true");
+    await click("Close paint and units");
+  }
+  const before=await canvas.boundingBox();
+  await click("Panels");
+  await settled();
+  const frames=await canvas.evaluateHandle(el=>{
+    const sample={count:0};
+    const observer=new MutationObserver(()=>{
+      if(el.dataset.moving) sample.count++;
+    });
+    observer.observe(el,{attributeFilter:["data-separation"]});
+    return {sample,observer};
+  });
+  await click("Open door");
+  await settled();
+  const progress=await frames.evaluate(({sample,observer})=>{
+    observer.disconnect();
+    return {count:sample.count,quiet:matchMedia("(prefers-reduced-motion: reduce)").matches};
+  });
+  if(progress.quiet)expect(progress.count).toBe(0);
+  else expect(progress.count).toBeGreaterThan(5);
+  expect(await canvas.boundingBox()).toEqual(before);
+  const panel=page.locator("[data-panel]");
+  await expect(panel).toContainText(/≈ .* in/);
+  await expect(panel).toContainText("unverified");
+  await click("Build");
+  await expect(btn("Close door")).toBeVisible();
+  await click("Work");
+  await click("Close door");
+  await click("RH");
+  await expect(btn("Close door")).toBeVisible();
+  await page.getByLabel("Exterior panel").selectOption("rearSkin");
+  await expect(page.locator("[data-opening=rear]")).toBeVisible();
+  await page.getByLabel("Exterior panel").selectOption("upper");
+  await expect(page.locator("[data-opening=gate]")).toBeVisible();
+  await expect(panel).toContainText("Illustrative carrier swing");
+  await click("Close tailgate");
+  await click("Paint and units");
+  await click("Metric · mm");
+  await click("Close paint and units");
+  await expect(panel).toContainText(/≈ .* mm/);
+  await click("Touring");
+  await expect(btn("Open tailgate")).toHaveCount(0);
+  await click("Classic");
+  await click("Back to 3D");
+  await click("Open hood");
+  await click("Build");
+  await expect(btn("Close hood")).toBeVisible();
+  await click("Close hood");
+  expect(errors).toEqual([]);
+});

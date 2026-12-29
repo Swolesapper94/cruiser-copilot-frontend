@@ -36,6 +36,28 @@ IDs. The roof basket, front bar, decals and wheels are illustrations. Changing
 the appearance has no effect on the selected variant, diagnostic engine or
 factory and fitted records.
 
+### Opening the truck
+
+Tap the hood to look into the engine bay. Tap a door, its glass or handle
+to open the corresponding side. Tap the split gate to lift the glass and
+lower the bottom leaf. Use **Close door**, **Close tailgate** or **Close hood**
+to return. **Panels** also offers the same side choices without aiming at
+a mesh. The stock spare pivots at the modeled right-hand supports before the
+split gate opens. Closing reverses the sequence. Treat this as illustrative
+until the bracket, swing limits and clearances are measured. A Touring spare
+blocks the demonstration until cleared in the panel inspector. The split motion is unavailable on the swing-gate variant.
+Leave the opening to disassemble a selected panel separately.
+
+The door and gate pivots follow the fitted shell stations. Travel angles,
+internal trim, the cabin floor and the viewing angles are illustrative.
+The reference points for each panel are the extreme coordinates of its
+visible model batches along the vehicle length, width and vertical axes,
+with the panel closed. These spans can include attached trim. They remain
+unverified, even when the full body matches the published envelope.
+Use a dimensioned body repair drawing, or measurements at identified datums
+and square-on photographs with a scale, before using real panel sizes or
+pin locations. Wheelbase alone does not establish rake or hinge travel.
+
 ### Picking exterior panels
 
 Open a [right quarter panel](/?panel=quarter&side=rh), a [door skin](/?panel=frontSkin)
@@ -73,10 +95,14 @@ included in the public model.
 Select **Dimensions** above the truck. Choose the market and grade, then
 **Side**, **Front** or **Rear**. These views use parallel projection. The
 image button saves the model with dimension lines. **Back to 3D** restores
-the previous exterior style. The initial example uses the August 1991 to July 1992 Japan VX Limited with a rear spare as a provisional match for January 1992. The August 1992 VX remains available for comparison and for reopening earlier saved builds. A reference is a public comparison and cannot set fitted equipment,
+the previous exterior style. The initial example uses the August 1991 to July 1992 Japan VX Limited with a rear spare as a provisional match for January 1992. The VX automatic without the carrier is also available for August 1991 to July 1992. The August 1992 VX remains available for comparison and for reopening earlier saved builds. A reference is a public comparison and cannot set fitted equipment,
 choose a diagnostic engine, or identify a specific truck.
 
-All distances are in millimetres. Wheelbase is 2850 across the examples.
+The source data and table below use millimetres. Choose **Paint and units**
+beside zoom to display metric or US dimensions. The orthographic drawing,
+its PNG, the inspector and selected panel follow one setting. Inches use
+25.4 mm per inch, rounded to two decimal places for display only. Wheelbase
+is 2850 mm across these examples.
 The 1995 UK entry carries that value and both track widths forward from
 1992 as estimates. The other Japanese entries draw on a secondary catalogue
 for track, nominal tyre and grade information. **≈** marks estimates.
@@ -86,6 +112,7 @@ mirrors. Stock height excludes a touring rack.
 | Reference | Engine | Length × width × height | Front / rear track | Front / rear overhang | Sources |
 | --- | --- | --- | --- | --- | --- |
 | [HDJ81V · Japan VX · 1989](/?shell=jp89&elevation=side) | 1HD-T | 4820 × 1900 × 1900 | 1575 / 1580 | ≈ 790 / ≈ 1180 | [Toyota Japan · S-HDJ81V-RNMEX](https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60013935/), [Drom · track and tyre](https://www.drom.ru/catalog/toyota/land_cruiser/40319/) |
+| [HDJ81V · Japan VX automatic · Aug 1991–Jul 1992](/?shell=jp91vx&elevation=side) | 1HD-T | 4820 × 1900 × 1900 | 1575 / 1580 | ≈ 790 / ≈ 1180 | [Drom · S-HDJ81V · four-speed automatic, RHD, 31 × 10.50 R15](https://www.drom.ru/catalog/toyota/land_cruiser/40309/) |
 | [HDJ81V · Japan VX Limited · 1991](/?shell=jp91&elevation=side) | 1HD-T | 4820 × 1900 × 1900 | 1575 / 1580 | ≈ 790 / ≈ 1180 | [Drom · without carrier](https://www.drom.ru/catalog/toyota/land_cruiser/40311/), [Drom · rear spare version](https://www.drom.ru/catalog/toyota/land_cruiser/40310/) |
 | [HDJ81V · Japan VX Limited · 1991 · rear spare](/?shell=jp91spare&elevation=side) | 1HD-T | 4970 × 1900 × 1900 | 1575 / 1580 | ≈ 790 / ≈ 1330 | [Drom · rear spare version](https://www.drom.ru/catalog/toyota/land_cruiser/40310/), [Drom · without carrier](https://www.drom.ru/catalog/toyota/land_cruiser/40311/) |
 | [HDJ81V · Japan VX · Aug 1992](/?shell=jp92&elevation=side) | 1HD-T | 4820 × 1930 × 1860 | 1595 / 1600 | ≈ 810 / ≈ 1160 | [Drom · S-HDJ81V VX automatic](https://www.drom.ru/catalog/toyota/land_cruiser/40295/), [Drom · VX manual](https://www.drom.ru/catalog/toyota/land_cruiser/40294/) |
@@ -218,8 +245,14 @@ timing marks, shim pack or coupling from the model family alone.
 **Inspect together** narrows the parts list and model to a set of mating
 pieces. The address bar and in-app Back link retain the selected set. A
 link outside the set opens the appropriate wider view. Unselected variant
-choices show alternatives in the exploded view and a single example when
-assembled. The engine view groups repeated ring, pin, and bearing types.
+choices generally show alternatives in the exploded view and a single example
+when assembled. **Front hub & bearings** keeps one coupling on the spindle
+throughout separation and reassembly. With the hub type unknown, the fixed
+flange is illustrative. Select the free-wheel selector or fixed drive flange
+in the parts list to switch examples. Selecting a shared bearing keeps the
+current example. This does not record installed equipment. An explicit
+**Variants → Front hub type** choice takes precedence.
+The engine view groups repeated ring, pin, and bearing types.
 Isolating a cylinder retains its number. The knuckle and hub illustrate one
 corner. Verify actual bearing positions, left and right steering arms and
 driveline modifications before comparing specifications.

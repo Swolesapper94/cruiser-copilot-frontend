@@ -9,15 +9,15 @@ import type { Part } from "./parts";
 import s from "./serviceStudy.module.css";
 
 type Props={
-  assembly:Part; subset?:string[]; active:string|null; profile:Profile; step?:Slice;
+  assembly:Part; subset?:string[]; active:string|null; profile:Profile; step?:Slice; hubSample?:Profile;
   move:(ids:string[],at:number,sample:Profile)=>void; follow:(a:Part,k:string)=>void;
   run?:()=>void; ready:boolean;
 };
-export function ServiceStudy({assembly,subset,active,profile,step,move,follow,run,ready}:Props){
+export function ServiceStudy({assembly,subset,active,profile,step,hubSample,move,follow,run,ready}:Props){
   const [expanded,open]=useState(false);
   // Keep the example stable as the highlighted part moves from an optional
   // item to a shared part. Only the model uses this profile, never the checks.
-  const sample=step?.example ?? closedProfile(assembly,profile,active,subset);
+  const sample=step?.example ?? hubSample ?? closedProfile(assembly,profile,active,subset);
   const assumed=Object.entries(sample).filter(([k])=>!(k in profile) || !profile[k as keyof Profile])
     .filter(([,v])=>v).map(([k,v])=>k+":"+v);
   const items=studyOrder(assembly,sample,subset);

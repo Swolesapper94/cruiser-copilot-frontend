@@ -1,6 +1,20 @@
 # Build and shop estimates
 
-Explore, Build and Work share the map frame. Build leaves the inspection scene mounted and switches the catalog, viewport tools and editor in place. The draft survives mode changes. Full-truck mode shares the viewing direction. Returning to an inspection preserves its selected component and original camera.
+Explore, Build and Work use one truck, canvas, camera and subsystem strip.
+Build puts the catalog and editor in the drawers. Open **Paint and units** in
+the shared toolbar to try a finish and choose mm or inches. A preview color
+has no paint code, price or Garage effect. Orbit or zoom, switch modes, then
+open a door or the hood. The same truck should stay in place. On a phone the
+Build drawer sits below the model. The view presets and **Explode build**
+control are inside the drawer. Use the main separation control for the truck.
+
+The draft survives mode changes. **Compare** draws two projections of the
+same scene for the reference and changed view. Outside Build, **Hide build
+preview** returns to the unmodified illustration without discarding choices.
+Selecting an assembly retains its inspection view. **View build on whole
+truck** deliberately returns to the vehicle. Reference drawings always show
+stock geometry. Without WebGL, the existing five-option offline images
+remain available as illustrations and cannot be repainted or articulated.
 
 ## Customer
 

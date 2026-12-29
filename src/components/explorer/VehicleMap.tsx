@@ -63,6 +63,7 @@ import {
 import {
   bodies,
   defaultBody,
+  sizeLabel,
   readBody,
   readElevation,
   type Elevation,
@@ -82,9 +83,11 @@ import { hasBoost, hasGovernor, hasMetering } from "./metering";
 import { driveRoute, type PumpTarget } from "./driveLink";
 import { Ontology, Orbit } from "./Ontology";
 import { lesson } from "./training";
+import { FinishTools } from "./FinishTools";
 import { PanelDetails, PanelControls } from "./PanelControls";
 import {
   readPanel,
+  openingFor,
   panelPick,
   describePanel,
   touringKit,
@@ -128,6 +131,7 @@ import { PumpPanel } from "./PumpPanel";
 import type { PumpId } from "./pumpParts";
 import { ids, parts, type Part } from "./parts";
 import { engineModes } from "./motion";
+import { closedProfile } from "./assemblyExample";
 import { ServiceStudy } from "./ServiceStudy";
 import { studySlice, type Slice } from "./studySequence";
 import { MotionPlayer } from "./MotionPlayer";
@@ -673,16 +677,18 @@ export function VehicleMap({
   const [builder, visitBuild] = useState<import("./BuildStudio").Visit | undefined>(
     initialBuild ? {active: true} : undefined,
   );
-  const buildAngle=useRef<number[]|null>(null);
+  const [showBuild,previewBuild]=useState(false);
+  const [paint,paintTruck]=useState("#771b29");
+  const [imperial,setImperial]=useState(false);
+  const [swing,openPanel]=useState(false);
+  const [spans,setSpans]=useState<number[]>();
   function openBuilder(slot?:Slot,request?:string) {
     if(large)exitWorkspace();
     expandSheet(false);
     setTray(null);
-    buildAngle.current=null;
-    visitBuild({active:true,slot,request,direction:plainTruck&&!hood?engine.current?.viewDirection():undefined});
+    visitBuild({active:true,slot,request});
   }
   function hideBuild(){
-    if(builder?.active&&plainTruck&&!hood&&buildAngle.current)engine.current?.faceFromBuild(buildAngle.current);
     visitBuild(current=>current?.active?{...current,active:false}:current);
   }
   const [body, setBody] = useState(() => readBody(initialBody));
@@ -912,6 +918,14 @@ export function VehicleMap({
   const studying=solo && !!selected && !route && !cut && !closeup && !cylinder && (!graphOpen || selected!=="pump") && !large;
   const step=studying && sequence?.scope===studyScope && sequence.active===active ? sequence : undefined;
   if (sequence && !step) walk(undefined);
+  // Share a single drawing choice between service steps and the slider.
+  // Keep it out of fitment evidence and forget it on a profile change or exit.
+  const [hubView, rememberHub] = useState<{profile: Profile; sample: Profile}>();
+  const hubSample = hubView?.profile === profile ? hubView.sample : undefined;
+  if (solo && selected === "hub" && !profile.coupling) {
+    const sample = closedProfile("hub",profile,active,sub?.parts,hubSample?.coupling);
+    if (sample.coupling !== hubSample?.coupling) rememberHub({profile, sample});
+  } else if (hubView) rememberHub(undefined);
   const position = solo ? detail : amount;
   function change(value: number) {
     walk(undefined);
@@ -1042,6 +1056,7 @@ export function VehicleMap({
     expandSheet(false);
     listAll(false);
     chooseSurface(undefined);
+    openPanel(false);
     setPlane(undefined);
     chooseSubset(undefined);
     chooseStation(0);
@@ -1104,6 +1119,22 @@ export function VehicleMap({
     setDetail(0);
   }
   const pickPiece = useEffectEvent(reveal);
+  // The stock carrier has a modeled hinge. Touring equipment remains
+  // explicitly removable until the aftermarket bracket is identified.
+  const carrier = touring && exteriorKit.spare;
+  const opening = openingFor(picked,profile,carrier);
+  function inspectPanel(p:PanelPick){
+    chooseSurface(p);
+    detach(undefined);
+    openHood(false);
+    openPanel(!!openingFor(p,profile,carrier));
+  }
+  const surfaceHit = useEffectEvent((p:PanelPick)=>{
+    if (opening && opening===openingFor(p,profile,carrier) && picked?.side===p.side && swing) {
+      openPanel(false);
+      chooseSurface(undefined);
+    } else inspectPanel(p);
+  });
   const plainTruck = !solo && !picked && !elevation && !amount;
   const inMap = mapEnabled && !large;
   const servicePart = [
@@ -1127,6 +1158,8 @@ export function VehicleMap({
           (id, n, partId) => {
             collapse(false);
             if (id === "bonnet" && n === 0) {
+              chooseSurface(undefined);
+              openPanel(false);
               openHood((v) => !v);
               if (comparing.current) return;
               showRow(false);
@@ -1151,7 +1184,7 @@ export function VehicleMap({
           (hit) => {
             collapse(false);
             select(null);
-            chooseSurface(hit);
+            surfaceHit(hit);
             search("");
             setTrail([]);
             scrollInfo();
@@ -1168,14 +1201,14 @@ export function VehicleMap({
       engine.current = null;
     };
   }, [select]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     engine.current?.update(
       selected,
       position,
       solo,
       active,
       closeup,
-      step?.example ?? example,
+      step?.example ?? hubSample ?? example,
       touring,
       cut,
       holderPosition || cylinder,
@@ -1197,9 +1230,18 @@ export function VehicleMap({
             cylinder: holderPosition,
           }
         : undefined,
+      swing,
       step?.separated,
     );
+    if(picked && engine.current) {
+      const span = engine.current.span(picked);
+      let disposed=false;
+      queueMicrotask(()=>{if(!disposed)setSpans(span)});
+      return ()=>{disposed=true};
+    }
   }, [
+    swing,
+    hubSample,
     selected,
     position,
     solo,
@@ -1226,6 +1268,9 @@ export function VehicleMap({
     together,
     step,
   ]);
+  useEffect(() => {
+    engine.current?.finish(paint,imperial);
+  }, [paint,imperial,state]);
   useLayoutEffect(() => {
     engine.current?.proposal(mount);
   }, [mount, state]);
@@ -1683,18 +1728,19 @@ export function VehicleMap({
     </div>
   );
   const bodyReference = (
-    <ReferenceData body={body} change={setBody} measuring={!!elevation} />
+    <ReferenceData imperial={imperial} body={body} change={setBody} measuring={!!elevation} />
   );
   const rightLabel = planning ? "plan" : "inspector";
   const content = (
     <section
       aria-label="Live vehicle map"
+      data-opening={swing && !detached ? opening : undefined}
       tabIndex={-1}
       ref={workspace}
       className={styles.explorer}
       data-map={inMap || undefined}
       data-quick={quickFocus || undefined}
-      data-building={builder?.active||undefined}
+      data-building={(builder?.active && !large)||undefined}
       data-systems-closed={(inMap && !builder?.active && systemsClosed) || undefined}
       data-sheet={(inMap && expandedSheet && !collapsed) || undefined}
       data-planning={(inMap && planning) || undefined}
@@ -1707,7 +1753,10 @@ export function VehicleMap({
       data-gloves={controls?.gloves || undefined}
       data-tray={large ? tray : undefined}
     >
-      {builder && <BuildStudio key={body} visit={builder} body={body} close={hideBuild} angle={buildAngle}
+      {builder && <BuildStudio key={body} visit={builder} body={body} close={hideBuild} stage={engine} status={state} imperial={imperial}
+        visible={showBuild} showPreview={previewBuild}
+        truckView={!solo && !amount && !elevation && !mount}
+        whole={()=>{whole();select(null);setAmount(0)}}
         record={local||session?undefined:truck??undefined}
         inspect={(key)=>{
           const target=destination(key);
@@ -1817,8 +1866,8 @@ export function VehicleMap({
 
       <aside
         className={styles.list}
-        inert={builder?.active}
-        aria-hidden={builder?.active}
+        inert={builder?.active && !large}
+        aria-hidden={builder?.active && !large}
         aria-label="Parts browser"
         onClick={(e) => {
           if (!large) return;
@@ -2165,10 +2214,9 @@ export function VehicleMap({
       </aside>
       <div
         data-panel={picked?.id}
+        data-hinged={opening}
         data-elevation={elevation}
         className={styles.stage}
-        aria-hidden={builder?.active}
-        inert={builder?.active}
       >
         {inMap && plainTruck && (
           <div className={truckStyle.title}>
@@ -2181,6 +2229,7 @@ export function VehicleMap({
                     : "Land Cruiser 80"}
               </strong>
               <small>Body · {bodies[body].label}</small>
+              {showBuild && !builder?.active && !mount && <button className={styles.clearPreview} onClick={()=>previewBuild(false)}>Hide build preview</button>}
             </div>
             <button onClick={toggleHood}>
               {hood ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
@@ -2206,7 +2255,7 @@ export function VehicleMap({
               : picked
                 ? "Panels"
                 : elevation
-                  ? "Stock dimensions · mm"
+                  ? "Stock dimensions · " + (imperial?"in":"mm")
                   : solo
                     ? !active && sub
                       ? sub.label
@@ -2224,7 +2273,7 @@ export function VehicleMap({
                     whole();
                     select(null);
                     setAmount(0);
-                    if (!picked) chooseSurface(panelPick("frontSkin", 1));
+                    if (!picked) {openPanel(false); chooseSurface(panelPick("frontSkin", 1));}
                   }}
                 >
                   {picked ? (
@@ -2325,7 +2374,15 @@ export function VehicleMap({
               : "Inspect " + node.name}
           </button>
         )}
+        {picked && <div className={styles.panelSize} aria-live="polite">
+          <strong>{spans ? "≈ "+sizeLabel([spans[0],spans[2],spans[1]],imperial) : "No measured dimensions"}</strong>
+          <span>Model L × W × H · unverified</span>
+          {opening==="gate" && swing && !detached && !touring && bodies[body].spare &&
+            <span>Illustrative carrier swing</span>}
+        </div>}
         <div className={styles.tools}>
+          {!solo && <FinishTools paint={paint} paintTruck={paintTruck} imperial={imperial}
+            setImperial={setImperial} offline={!!state} />}
           <button
             className={styles.maximize}
             title="Full-screen workspace"
@@ -2384,6 +2441,7 @@ export function VehicleMap({
             <ElevationControls
               body={body}
               change={setBody}
+              imperial={imperial}
               plane={elevation}
               choose={setPlane}
             />
@@ -2393,7 +2451,11 @@ export function VehicleMap({
                 <PanelControls
                   pick={picked}
                   profile={profile}
-                  choose={chooseSurface}
+                  choose={inspectPanel}
+                  hinge={opening}
+                  swing={swing && !detached}
+                  blocked={!!carrier && !!openingFor(picked,profile)}
+                  pivot={()=>{detach(undefined);openPanel(!swing || detached)}}
                   detached={detached}
                   toggle={() => detach(detached ? undefined : picked)}
                   open={() => {
@@ -2491,8 +2553,8 @@ export function VehicleMap({
         />
       )}
       <aside
-        inert={builder?.active}
-        aria-hidden={builder?.active}
+        inert={builder?.active && !large}
+        aria-hidden={builder?.active && !large}
         aria-label="Part inspector"
         className={styles.inspector}
         ref={inspector}
@@ -2560,7 +2622,7 @@ export function VehicleMap({
         </Link>}
         <div ref={mountPlan} className={truckStyle.mapHost} />
         {studying && selected && <ServiceStudy
-          assembly={selected} active={active} subset={sub?.parts} profile={profile} step={step}
+          assembly={selected} active={active} subset={sub?.parts} profile={profile} step={step} hubSample={hubSample}
           ready={!state}
           move={(ids,index,sample)=>{
             const next=studySlice(studyScope,ids,index,sample);
@@ -2620,7 +2682,7 @@ export function VehicleMap({
             details={group?.name ?? ""}
             hood={() => {
               locate({ part: null });
-              chooseSurface(panelPick("bonnet", 1));
+              inspectPanel(panelPick("bonnet", 1));
             }}
           />
         )}
@@ -3124,18 +3186,21 @@ export function VehicleMap({
                   active={active}
                   follow={follow}
                 />
+                {solo && selected === "hub" && !profile.coupling && (
+                  <p className={styles.prompt}>
+                    Hub type unverified. Select the fixed flange or free-wheel
+                    selector in the parts list to view one example at a time.
+                  </p>
+                )}
                 {solo &&
-                  ((selected === "hub" && !profile.coupling) ||
-                    (selected === "bottom" &&
+                  ((selected === "bottom" &&
                       !profile.transmission &&
                       !cylinder) ||
                     (selected === "frontAxle" && !profile.carrier)) && (
                     <p className={styles.prompt}>
                       {selected === "bottom"
                         ? "Flywheel and drive plate"
-                        : selected === "hub"
-                          ? "Fixed flange and free-wheel hub"
-                          : "Open and locking carriers"}{" "}
+                        : "Open and locking carriers"}{" "}
                       are alternatives. Use Variants to show the fitted type.
                       The assembled view shows one example.
                     </p>

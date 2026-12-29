@@ -6,6 +6,7 @@ export function closedProfile(
   profile: Profile,
   active: string | null,
   subset?: string[],
+  previousHub?: Profile["coupling"],
 ) {
   const bodyOptions: Partial<Record<Part, keyof Profile>> = {
     frontDoor: "windows",
@@ -65,7 +66,8 @@ export function closedProfile(
   return option && !profile[option]
     ? {
         ...profile,
-        [option]: choice(active ?? "") ?? choice(defaultPart) ?? "0",
+        [option]: choice(active ?? "") ?? choice(defaultPart) ??
+          (option === "coupling" ? previousHub : undefined) ?? "0",
       }
     : profile;
 }

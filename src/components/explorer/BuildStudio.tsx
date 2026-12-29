@@ -2,9 +2,9 @@
 import Link from "next/link";
 import {useEffect, useLayoutEffect, useRef, useState, type RefObject} from "react";
 import {ArrowUpRight, Check, Columns2, Plus, Save, RotateCcw, X, Maximize2, Minimize2, Package, ChevronRight, CarFront} from "lucide-react";
+import {bodies, distanceLabel, type BodyKey} from "./dimensions";
+import type {scene} from "./scene";
 import {Clearances} from "./Clearances";
-import {bodies, type BodyKey} from "./dimensions";
-import {buildStage} from "./buildStage";
 import {buildSites, slots, tabs, type Slot} from "./buildChoices";
 import {destination, systems} from "./graph";
 import {Delivery, PricingFields, Tracking} from "./QuotePanels";
@@ -20,7 +20,7 @@ const cameras:Record<string,number[]> = {
 };
 const corners=["Front RH","Front LH","Rear RH","Rear LH"];
 const categoryFor=(key:Slot)=>Object.keys(tabs).find(tab=>tabs[tab].includes(key))??"Body";
-export type Visit={active:boolean;slot?:Slot;request?:string;direction?:number[]};
+export type Visit={active:boolean;slot?:Slot;request?:string};
 
 function Still({rear,mask,alt}:{rear:boolean;mask:number;alt:string}){
   const pos=mask%8;
@@ -30,11 +30,13 @@ function Still({rear,mask,alt}:{rear:boolean;mask:number;alt:string}){
   }}/></div>;
 }
 
-export default function BuildStudio({visit,body,record,close,inspect,angle}:{
-  visit:Visit;body:BodyKey;angle:RefObject<number[]|null>;record?:TruckRecord;close:()=>void;inspect:(id:string)=>void;
+export default function BuildStudio({visit,body,record,close,inspect,stage,status,visible,showPreview,whole,truckView,imperial}:{
+  visit:Visit;body:BodyKey;stage:RefObject<ReturnType<typeof scene>|null>;
+  imperial:boolean;status:string;visible:boolean;showPreview:(value:boolean)=>void;whole:()=>void;truckView:boolean;
+  record?:TruckRecord;close:()=>void;inspect:(id:string)=>void;
 }){
-  const canvas=useRef<HTMLCanvasElement>(null),scroll=useRef<HTMLDivElement>(null);
-  const stage=useRef<ReturnType<typeof buildStage>|null>(null);
+  const scroll=useRef<HTMLDivElement>(null);
+
   const storageKey="cruiser.visual-build.v1."+body;
   const [draft,setDraft]=useState<ShopDraft>(()=>{
     let d=empty;
@@ -54,7 +56,8 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
   const [picked,identify]=useState("");
   const [sep,separate]=useState(0);
   const [travel,move]=useState([0,0,0,0]);
-  const [offline,unavailable]=useState(false),[rear,turn]=useState(false);
+  const offline=status.includes("WebGL");
+  const [rear,turn]=useState(false);
   const [expanded,expand]=useState(false);
   const [photo,setPhoto]=useState("");
   const [receipt,setReceipt]=useState(""),[request,setRequest]=useState<Proposal>();
@@ -79,21 +82,6 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
       }else if(visit.slot)chooseSlot(visit.slot);
     }
   }
-  const initial=useRef(visit.direction);
-  useEffect(()=>{
-    const target=canvas.current!;
-    function lost(){unavailable(true)}
-    target.addEventListener("webglcontextlost",lost);
-    try{
-      stage.current=buildStage(target,body,(key,label)=>{
-        show(categoryFor(key));select(key);identify(label);
-      },initial.current,view=>{angle.current=view});
-    }catch{queueMicrotask(lost)}
-    return ()=>{
-      target.removeEventListener("webglcontextlost",lost);
-      stage.current?.dispose();stage.current=null;
-    };
-  },[angle,body]);
   useEffect(()=>{
     if(!visit.active)return;
     function escape(event:KeyboardEvent){
@@ -102,13 +90,21 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
     window.addEventListener("keydown",escape);
     return ()=>window.removeEventListener("keydown",escape);
   },[close,visit.active]);
+  const modified=!!(extras.length||sep||travel.some(Boolean));
   useEffect(()=>{
-    stage.current?.pause(!visit.active);
-    if(visit.active&&visit.direction)stage.current?.align(visit.direction);
-  },[visit]);
+    if(visit.active)showPreview(modified && !offline);
+  },[modified,offline,showPreview,visit.active]);
   useEffect(()=>{
-    stage.current?.update({build:choices,compare,separation:sep/100,travel:travel.map(v=>v/1000)});
-  },[choices,compare,sep,travel]);
+    const current=stage.current;
+    if(!current || status)return;
+    const render=visit.active || (visible && modified);
+    current.build(render ? {
+      build:choices,compare:visit.active && compare && truckView,
+      separation:sep/100,travel:travel.map(v=>v/1000)
+    }:undefined,visit.active?(key,label)=>{
+      show(categoryFor(key));select(key);identify(label);
+    }:undefined);
+  },[stage,status,choices,compare,sep,travel,visit.active,visible,modified,truckView,body]);
   useLayoutEffect(()=>{scroll.current?.scrollTo({top:0})},[tab,request,visit.request]);
   useEffect(()=>()=>{if(photo)URL.revokeObjectURL(photo)},[photo]);
   useEffect(()=>{
@@ -187,30 +183,17 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
     aria-hidden={!visit.active} inert={!visit.active} onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();close()}}}>
     <aside className={styles.catalog} aria-label="Supplier catalog">{storefront}</aside>
     <div className={styles.viewport}>
-      <header className={styles.header}>
-        <div><strong>Land Cruiser 80</strong><span>Body · {bodies[body].label}</span></div>
-        <button aria-pressed={compare} onClick={()=>compareWithStock(!compare)}><Columns2/>Compare</button>
-        <button onClick={save} className={styles.save} aria-label="Save build"><Save/><span>Save build</span></button>
-        <button aria-label="Close build" onClick={()=>{chooseSlot("front");close()}}><X/></button>
-      </header>
-      <div className={styles.frame} data-compare={compare}>
-        {compare&&<span className={styles.before}>Stock</span>}
-        <span className={styles.after}>{extras.length?"Your build":"Reference"} · {extras.length} {extras.length===1?"change":"changes"}</span>
-        <canvas ref={canvas} aria-label="Interactive build preview" hidden={offline}/>
-        {offline&&<div className={styles.stills} data-compare={compare}>
+      <div className={styles.frame} data-compare={compare && (truckView||offline)}>
+        {compare&&(truckView||offline)&&<span className={styles.before}>Stock</span>}
+        {compare&&(truckView||offline)&&<span className={styles.after}>{extras.length?"Your build":"Reference"} · {extras.length} {extras.length===1?"change":"changes"}</span>}
+
+        {offline&&<div className={styles.stills} data-compare={compare && (truckView||offline)}>
           {compare&&<Still rear={rear} mask={0} alt="Stock reference"/>}
           <Still rear={rear} mask={mask} alt="Illustrative catalog combination"/>
         </div>}
         {photo&&tab!=="My truck"&&!compare&&<button className={styles.thumbnail} onClick={()=>show("My truck")}>{picture}My truck</button>}
       </div>
       {offline&&<span className={styles.fallback}>1992 reference · Five catalog shapes only · 3D requires WebGL 2</span>}
-      <div className={styles.tools}>
-        <div>{Object.entries(cameras).map(([label,d])=>
-          <button key={label} disabled={offline&&label!=="Front"&&label!=="Rear"}
-            onClick={()=>{turn(label==="Rear");stage.current?.orient(d)}}>{label}</button>)}</div>
-        <label>Explode <input aria-label="Explode build" type="range" value={sep} disabled={offline}
-          onChange={e=>separate(+e.target.value)}/><output>{sep}%</output></label>
-      </div>
     </div>
     <div className={styles.bar}>
       <button className={styles.truck} onClick={()=>show("My truck")}><CarFront/>My truck</button>
@@ -218,6 +201,13 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
         <strong>{summary?.total!=null?usd(summary.total):parts!==null?usd(parts)+" parts":lines.length?"Pending":"Review"}</strong><ChevronRight/></button>
     </div>
     <aside className={styles.editor}>
+      <header className={styles.header}>
+        <div><strong>Build</strong></div>
+        <button aria-pressed={compare} onClick={()=>compareWithStock(!compare)}><Columns2/>Compare</button>
+        <button onClick={save} className={styles.save} aria-label="Save build"><Save/><span>Save build</span></button>
+        <button aria-label="Close build" onClick={()=>{chooseSlot("front");close()}}><X/></button>
+      </header>
+
       <nav aria-label="Build categories">{["Parts",...Object.keys(tabs),"Cost"].map(t=>
         <button key={t} data-parts={t==="Parts"} aria-pressed={tab===t} onClick={()=>{
           if(tabs[t])chooseSlot(tabs[t][0]);else if(t==="Cost")cost();else show(t)
@@ -225,6 +215,8 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
       )}<button className={styles.resize} aria-label={expanded?"Reduce controls":"Expand controls"}
         aria-expanded={expanded} onClick={()=>expand(!expanded)}>{expanded?<Minimize2/>:<Maximize2/>}</button></nav>
       <div className={styles.scroll} ref={scroll}>
+        {!truckView&&!offline&&<button className={styles.returnTruck} onClick={whole}>View build on whole truck</button>}
+
         {tab==="Parts"?storefront:tab==="My truck"?<div className={s.form}>
           <h3>My truck</h3>
           {oldBuild&&<Link className={s.secondary} href="/?shell=jp92&build=1" target="_blank" rel="noopener">Open saved August 1992 VX in a new tab</Link>}
@@ -286,7 +278,7 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
             {corners.map((c,i)=><label key={c}>{c}
               <input type="range" aria-label={c+" travel"} min="-85" max="85" step="5" value={travel[i]} disabled={offline}
                 onChange={e=>{move(travel.map((v,j)=>j===i?+e.target.value:v));chooseSlot("lift")}}/>
-              <output>{travel[i]} mm</output>
+              <output>{distanceLabel(travel[i],imperial)} {imperial?"in":"mm"}</output>
             </label>)}
             <button onClick={()=>move([0,0,0,0])}>Level axles</button>
           </section>}
@@ -301,6 +293,17 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
           </section>
           <p className={styles.note}>Illustrative geometry. Confirm fit, clearances and loads with a shop. Saving stores only the visual build and parts prices on this device.</p>
         </>}
+        <div className={styles.buildView}>
+          <strong>View · {extras.length} {extras.length===1?"change":"changes"}</strong>
+          <small>{bodies[body].label} · reference</small>
+      <div className={styles.tools}>
+        <div>{Object.entries(cameras).map(([label,d])=>
+          <button key={label} disabled={offline&&label!=="Front"&&label!=="Rear"}
+            onClick={()=>{turn(label==="Rear");stage.current?.orient(d)}}>{label}</button>)}</div>
+        <label>Explode <input aria-label="Explode build" type="range" value={sep} disabled={offline}
+          onChange={e=>separate(+e.target.value)}/><output>{sep}%</output></label>
+      </div>
+        </div>
       </div>
       <footer><button onClick={reset}><RotateCcw/>Reset</button>
         <span role="status">{notice || (draft.repairs.length?draft.repairs.length+(draft.repairs.length===1?" inspection":" inspections"):"Preview only")}</span>
