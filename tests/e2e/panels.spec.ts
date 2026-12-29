@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 test("panel selection follows the correct body side into the exploded component", async ({
   page,
 }) => {
@@ -41,7 +41,9 @@ test("panel selection follows the correct body side into the exploded component"
   expect(errors).toEqual([]);
 });
 
-test("one truck, paint, camera and open panels survive Explore, Build and Work",async ({page})=>{
+// Keep the camera/paint checks and the stock carrier sequence independently
+// runnable. Both exercise the real canvas, including on software WebGL.
+async function openTruck(page: Page) {
   test.setTimeout(270000);
   const errors:string[]=[];
   page.on("pageerror",error=>errors.push(error.message));
@@ -53,6 +55,11 @@ test("one truck, paint, camera and open panels survive Explore, Build and Work",
   const btn=(name:string)=>page.getByRole("button",{name,exact:true});
   const click=(name:string)=>btn(name).click();
   const settled=()=>page.locator("canvas[data-separation]:not([data-moving])").waitFor();
+  return { errors, canvas, original, btn, click, settled };
+}
+
+test("one truck, paint, camera and open panels survive Explore, Build and Work",async ({page})=>{
+  const { errors, canvas, original, btn, click, settled } = await openTruck(page);
   const projection=()=>page.locator('[data-site="bonnet"]').evaluate(el=>{
     const {left,top}=el.getBoundingClientRect();
     return [left,top];
@@ -113,6 +120,21 @@ test("one truck, paint, camera and open panels survive Explore, Build and Work",
   await expect(btn("Close door")).toBeVisible();
   await click("Work");
   await click("Close door");
+  await settled();
+  await expect(btn("Open door")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("right-side doors, tailgate carrier and hood follow Work and Build", async ({ page }) => {
+  const { errors, canvas, original, btn, click, settled } = await openTruck(page);
+  await click("Work");
+  await click("Paint and units");
+  await click("US · in");
+  await click("Close paint and units");
+  await click("Panels");
+  await settled();
+  const panel = page.locator("[data-panel]");
+  await expect(panel).toContainText(/≈ .* in/);
   await click("RH");
   await expect(btn("Close door")).toBeVisible();
   await page.getByLabel("Exterior panel").selectOption("rearSkin");
@@ -133,5 +155,8 @@ test("one truck, paint, camera and open panels survive Explore, Build and Work",
   await click("Build");
   await expect(btn("Close hood")).toBeVisible();
   await click("Close hood");
+  await settled();
+  await expect(btn("Open hood")).toBeVisible();
+  expect(await canvas.evaluate((el, first) => el === first, original)).toBe(true);
   expect(errors).toEqual([]);
 });
