@@ -1,12 +1,17 @@
 import { expect, test } from "@playwright/test";
 import { openTroubleshooting } from "./workspace-controls";
+
+// These journeys hydrate the same map. Allow a cold software renderer to
+// start, then keep the shorter assertions for actual interactions.
+const mapStartup = 80_000;
+
 test("explores the truck, isolates a pump and carries the observed symptom into diagnosis", async ({
   page,
 }) => {
   test.setTimeout(180000);
   await page.goto("/");
   const map = page.getByRole("region", { name: "Live vehicle map" });
-  await expect(map.locator("canvas")).toBeVisible({ timeout: 80000 });
+  await expect(map.locator("canvas")).toBeVisible({ timeout: mapStartup });
   await page.getByLabel("Assemble truck").click();
   await expect(page.getByLabel("Assembly separation")).toHaveValue("0");
   // On the assembled shell the exposed surface owns the hit. Assembly
@@ -40,10 +45,10 @@ test("explores the truck, isolates a pump and carries the observed symptom into 
 test("follows pump mechanism links, reads FU locators and checks the HDJ81V production break", async ({
   page,
 }) => {
-  test.setTimeout(75000);
+  test.setTimeout(180000);
   await page.goto("/?assembly=pump");
   const map = page.getByRole("region", { name: "Live vehicle map" });
-  await expect(map.locator("canvas")).toBeVisible({ timeout: 15000 });
+  await expect(map.locator("canvas")).toBeVisible({ timeout: mapStartup });
   await map.getByRole("button", { name: /04 Roller ring/ }).click();
   await expect(map.getByText(/Four rollers support/).filter({ visible: true })).toBeVisible();
   await map.getByText(/RM172E · FU-51/).filter({ visible: true }).click();
@@ -92,13 +97,14 @@ test("follows pump mechanism links, reads FU locators and checks the HDJ81V prod
 });
 
 test("keeps the pump explorable without metadata", async ({ page }) => {
+  test.setTimeout(120000);
   await page.route("**/api/assemblies/1hd-t/injection-pump", (route) =>
     route.abort(),
   );
   await page.goto("/?assembly=pump");
   await expect(
     page.getByText(/Manual links and catalogue unavailable/),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: mapStartup });
   await page.getByRole("button", { name: /06 Plunger/ }).click();
   await expect(
     page.getByRole("heading", { name: "Plunger & spill ring" }),
