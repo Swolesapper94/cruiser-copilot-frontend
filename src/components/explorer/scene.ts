@@ -985,8 +985,10 @@ export function scene(
     const nextBay = workspace && !isolate && !percent && !plane && !surface && !view ? workspace : undefined;
     const scope = solo !== isolate || (isolate && selected !== id) ||
       focus !== (closeup ? component : null) || before?.row !== nextBay?.row;
+    // A cylinder change within the same row only updates the highlight.
+    // Starting a transition here hides the other five stationary pick targets.
     const pick = selected !== id || active !== (isolate ? component : null) ||
-      before?.cylinder !== nextBay?.cylinder || before?.open !== nextBay?.open ||
+      before?.open !== nextBay?.open ||
       picked?.id !== surface?.id || picked?.side !== surface?.side || detached !== panelGuide.visible;
     const animate = !direct && !prefersQuiet.matches && shown.length &&
       !(interacting || network || layer || inspection || drive || engineDetail || mount ||

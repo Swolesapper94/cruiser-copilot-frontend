@@ -78,6 +78,11 @@ test("hidden targets, touch cancellation, empty space and six installed holders 
   for (let n = 1; n <= 6; n++) {
     await click("Select holder C" + n);
     await expect(map).toHaveAttribute("data-holder", String(n));
+    await expect(button(page, "Select holder C" + n)).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(map.locator("[data-cylinder] button:visible")).toHaveCount(6);
     await expect(total(page)).toHaveText("Empty");
   }
   await check();
