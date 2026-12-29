@@ -1054,7 +1054,7 @@
 }
 @media (max-width: 850px) {
   .stage[data-elevation] .canvas {
-    inset: 39px 32px 102px 0;
+    inset: 39px 54px 102px 0;
   }
   .top .dimensionButton {
     font-size: 11px;
@@ -1241,7 +1241,7 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 }
 .explorer[data-workspace]:focus{box-shadow:none}
 .explorer[data-workspace] .stage {grid-area:model;height:auto;min-height:0}
-.explorer[data-workspace] .tools button:first-child{display:none}
+.explorer[data-workspace] .tools > .maximize{display:none}
 .explorer[data-workspace] .tools {top:57px;bottom:auto}
 .explorer[data-workspace] .tools button{width:42px;height:43px}
 .explorer[data-workspace] .slider button{height:43px}
@@ -1318,14 +1318,8 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 /* The map keeps its own scene, inspector, and browser. Only their grid
    placement changes. The expanded training workspace keeps its own dock. */
 .explorer[data-building] {position:relative;isolation:isolate}
-.explorer:has(> [data-studio="active"]) > :not([data-studio]) {
-  visibility:hidden;
-  pointer-events:none;
-  transition: visibility 0s .28s;
-}
-@media(prefers-reduced-motion:reduce) {
-  .explorer:has(> [data-studio="active"]) > :not([data-studio]) {transition:none}
-}
+.explorer[data-building] > :is(.list,.inspector) {visibility:hidden;pointer-events:none}
+.explorer[data-workspace] > [data-studio] {display:none}
 .explorer[data-map] {
   position:relative;
   --foam:white;
@@ -1528,4 +1522,43 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 
 @media(max-width:539px) {
   .explorer[data-map][data-hood] .stage .canvas {inset:57px 0 56px}
+}
+
+/* The same canvas and controls stay mounted while the side drawers change. */
+.stage .tools:has([aria-expanded=true]) {z-index:8}
+.stage .panelSize {position:absolute;pointer-events:none;left:16px;top:62px;
+  border-left:3px solid #007959;border-radius:4px;background:#ffffffe0;
+  color:#163d33;padding:6px 10px;display:grid;gap:3px;font-size:13px;font-variant-numeric:tabular-nums}
+.panelSize span {color:#4b665c;font-size:11px}
+.stage .clearPreview {position:absolute;top:47px;left:0;display:inline-flex;min-height:24px;font-size:11px;padding:2px 8px}
+@container (max-width: 975px) {
+  .explorer[data-map][data-hood] .tools button {width:30px}
+  .explorer[data-map][data-hood] .bottom .slider {margin-left:0;width:28%}
+  .explorer[data-map][data-hood] .top .dimensionButton {font-size:0;gap:0;width:37px;justify-content:center}
+}
+@container (min-width:800px) and (max-width:975px) {
+  .explorer[data-map][data-hood] .top .dimensionButton {width:auto;gap:5px;font-size:11px}
+}
+@container (max-width: 690px) {
+  .explorer[data-map][data-hood] .bottom {bottom:7px;right:9px;left:236px}
+  .explorer[data-map][data-hood] .bottom .slider {width:100%;margin:0}
+  .explorer[data-map][data-hood] .top {top:17px;bottom:auto;right:120px;z-index:3}
+  .explorer[data-map][data-hood] .tools {bottom:7px;left:8px;height:46px}
+  .stage .panelSize {top:46px;left:8px;padding:4px 6px;font-size:11px}
+  .stage .panelSize span {font-size:10px}
+  .surfaceControls .surfaceActions {flex-wrap:wrap;justify-content:center;gap:4px}
+}
+@container (max-width: 380px) {
+  .explorer[data-map][data-hood] .tools button {width:25px}
+  .explorer[data-map][data-hood] .bottom {left:203px}
+}
+
+@container (max-width: 480px) {
+  .stage[data-panel] .canvas {inset:21% 38px 32% 0}
+  .stage .panelSize {top:42px;left:11px}
+}
+@media(max-width:850px) {
+  .explorer[data-map] .stage[data-panel] .canvas {right:51px}
+  .explorer[data-map][data-hood] .stage .tools {max-width:100%}
+  .explorer[data-map][data-hood] .stage .tools button {flex-shrink:1}
 }

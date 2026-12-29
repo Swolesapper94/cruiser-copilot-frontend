@@ -437,7 +437,11 @@ export function coachwork(
     box("seal", [0.259, 1.036, 0.8 * s], [0.087, 0.628, 0.061], 0.018);
   }
   mark("backDoor", [0.78, 0.04, 0]);
-  box("black", [2.222, 0.904, 0], [0.215, 0.56, 1.631], 0.048);
+  // Independent inner liners leave the cargo aperture clear when opened.
+  surface("lower");
+  box("black", [2.222, 0.727, 0], [0.14, 0.206, 1.631], 0.026);
+  surface("upper");
+  box("black", [2.222, 1.012, 0], [0.14, 0.344, 1.631], 0.036);
   surface("lower");
   box("enamel", [2.286, 0.72, 0], [0.13, 0.23, 1.757], 0.027);
   surface("upper");
@@ -776,19 +780,19 @@ export function coachwork(
       skin("black", 6, 28, (u, v) => post(i, v, u, -0.047));
     }
     // The quarter pressing carries the perimeter of the cargo aperture.
-    // Keep the passenger door glass and B pillar on the vehicle.
+    // The B pillar stays fixed. Split both door frames at the glass divider.
     for (const [lo, hi] of [
       [0, 0.064],
       [0.935, 1],
     ]) {
       const split = (v: number) =>
         (1.218 + 0.895 - 0.503 * v) / (3.231 - 0.675 * v);
-      for (const quarter of [false, true]) {
-        surface(quarter ? "quarter" : undefined, s);
-        skin("enamel", quarter ? 18 : 30, 4, (u, v) => {
-          const y = mix(lo, hi, v),
-            edge = split(y);
-          return cabinPoint(quarter ? mix(edge, 1, u) : u * edge, y);
+      for (const pane of ["frontGlass","rearGlass","quarter"] as const) {
+        surface(pane, s);
+        skin("enamel", 18, 4, (u, v) => {
+          const y = mix(lo, hi, v), edge=split(y);
+          const post=(.25+.895-.503*y)/(3.231-.675*y);
+          return cabinPoint(pane==="quarter"?mix(edge,1,u):pane==="frontGlass"?post*u:mix(post,edge,u),y);
         });
       }
     }
@@ -891,15 +895,14 @@ export function coachwork(
       );
     }
     mark("shell");
-    tube(
-      "black",
-      0.011,
-      ...[0, 0.1, 0.33, 0.55, 0.73, 0.91, 0.975].map((u) =>
-        cabinPoint(u, 0.027, 0.008),
-      ),
-    );
+    // Belt seals follow the doors, not the fixed quarter glass.
+    for(const [a,b,id] of [[0,.349,"frontSkin"],[.349,.65,"rearSkin"],[.65,.975,"quarter"]] as const){
+      surface(id,s);
+      tube("black",.011,...Array.from({length:8},(_,i)=>cabinPoint(mix(a,b,i/7),.027,.008)));
+    }
     // Shut lines continue round the rear wheel arch.
     for (const x of [-0.877, 0.25, 1.218]) {
+      surface(x < 0 ? "frontSkin" : x < 1 ? "rearSkin" : "quarter", s);
       const y0 = x > 1 ? 1.102 : 0.616;
       tube(
         "edge",
@@ -963,6 +966,7 @@ export function coachwork(
       [0.26, 0.862],
       [1.995, 2.315],
     ]) {
+      surface(a===-0.87?"frontSkin":a===0.26?"rearSkin":"moulding",s);
       for (const [c, y, h, d] of [
         ["seal", 0.838, 0.101, 0.014],
         ["moulding", 0.837, 0.09, 0.02],
@@ -974,9 +978,10 @@ export function coachwork(
         );
       }
     }
-    for (const y of [0.751]) {
-      skin("gold", 22, 2, (u, v) =>
-        face(mix(-0.861, 0.854, u), y + 0.004 * v, 0.009),
+    for (const [a,b] of [[-.861,.244],[.26,.854]]) {
+      surface(a<0?"frontSkin":"rearSkin",s);
+      skin("gold", 12, 2, (u, v) =>
+        face(mix(a,b,u), .751 + 0.004 * v, 0.009),
       );
     }
     mark("fenders", [-0.35, 0, 0.58 * s]);
@@ -1084,6 +1089,21 @@ export function coachwork(
     }
   }
 
+  // Interior bulkhead and floor covering screen the engine bay and the
+  // underfloor tank from the cabin. These are illustrative internal surfaces.
+  mark("shell");
+  box("charcoal",[-.743,1.006,0],[.112,.615,1.64],.034);
+  for (const side of sides) {
+    box("charcoal",[-.82,.99,side*.822],[.21,.604,.114],.025);
+    box("seal",[-.332,.744,side*.443],[.749,.057,.615],.021);
+    box("black",[-.294,.769,side*.428],[.534,.022,.511],.011);
+    for(let i=-3;i<=3;i++)
+      box("charcoal",[-.419+i*.04,.782,side*.43],[.012,.006,.383],.002);
+  }
+  box("black",[-.241,.86,0],[.958,.258,.332],.045);
+  box("rubber",[1.568,.811,0],[1.282,.044,1.318],.019);
+  for (let i=-6;i<=6;i++)
+    box("charcoal",[1.598,.836,.09*i],[1.133,.008,.019],.003);
   // Representative cabin. Do not infer steering or seating configuration.
   mark("dashboard", [-0.79, 0.46, 0]);
   box("black", [-0.654, 1.311, 0], [0.576, 0.19, 1.638], 0.064);

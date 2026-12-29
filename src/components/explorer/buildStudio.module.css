@@ -135,3 +135,33 @@
 @media(prefers-reduced-motion:no-preference){
   .studio[data-studio=active]{transition:opacity .24s ease,grid-template-rows .25s ease}
 }
+
+/* Build borrows the truck's model and subsystem rail. Only the two drawers
+   intercept input. The centre is reserved for comparison labels and stills. */
+.studio {pointer-events:none;background:transparent;grid-template-areas:"catalog car editor" "catalog . bar";
+ grid-template-rows:minmax(0,1fr) clamp(84px,12vh,110px)}
+.studio[data-studio=active] :is(.catalog,.editor,.bar,.thumbnail){pointer-events:auto}
+.studio .viewport {background:none;margin:82px 0 64px}
+.stills,.fallback {background:#f4f8f6}
+.editor {grid-template-rows:auto auto minmax(0,1fr) auto}
+.editor .header {padding:10px;gap:5px}
+.header div strong {font-size:17px}
+.editor .header button,.bar button {padding:5px 7px;font-size:12px}
+.header .save span {display:none}
+.bar {padding:8px;gap:5px}
+.bar .quote {padding:8px;gap:6px;flex-wrap:wrap}
+.buildView {margin-top:16px;padding-top:12px;border-top:1px solid var(--hair)}
+.buildView small {display:block;color:#526b67;margin:4px 0 8px}
+.buildView .tools {padding:0;justify-content:start;gap:6px}
+.buildView .tools button {font-size:12px;padding:3px 6px}
+.buildView .tools label {height:36px;width:100%}
+.buildView .tools input {flex:1}
+.returnTruck {margin-bottom:10px;background:#c4f2e2}
+@media(max-width:850px) {
+ .studio {grid-template-areas:"car" "." "editor" "bar";grid-template-rows:clamp(270px,49%,510px) 70px minmax(0,1fr) 51px}
+ .studio .viewport {margin:57px 0 56px}
+ .editor .header {padding:4px 9px;border-top:1px solid var(--hair)}
+ .editor .header button {min-height:32px}
+ .studio[data-expanded=true] {grid-template-rows:145px 0 minmax(0,1fr) 51px}
+ .bar {padding:4px 9px}
+}

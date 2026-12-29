@@ -47,7 +47,7 @@ test("build, compare, save locally and return to an inspection node",async({page
   await enter.click();
   const dlg=page.getByRole("region",{name:"Build studio"});
   await expect(dlg).toBeVisible({timeout:45000});
-  await expect(dlg.locator("canvas")).toBeVisible();
+  await expect(page.getByRole("region",{name:"Live vehicle map"}).locator("canvas")).toBeVisible();
   await dlg.getByLabel("Front bumper",{exact:true}).selectOption("2");
   await dlg.getByLabel("Rear bumper",{exact:true}).selectOption("3");
   await dlg.getByLabel("Sill protection",{exact:true}).selectOption("1");
@@ -71,7 +71,7 @@ test("build, compare, save locally and return to an inspection node",async({page
   await button(page,"Close build").click();
   await enter.click();
   await expect(dlg.getByLabel("Front bumper",{exact:true})).toHaveValue("2",{timeout:30000});
-  await dlg.getByRole("button",{name:/Front fascia/}).click();
+  await dlg.getByRole("button",{name:"Front fascia · Bumper",exact:true}).click();
   await expect(page).toHaveURL(/assembly=grille.*component=bumper/);
   expect(errors).toEqual([]);
 });

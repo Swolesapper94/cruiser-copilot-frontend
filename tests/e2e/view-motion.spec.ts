@@ -164,3 +164,32 @@ test("a long frame cannot skip the middle of a separation", () => {
   }
   expect(mesh.position.y).toBe(1);
 });
+
+test("every door and both tailgate leaves keep their own hinge pins on reversal",()=>{
+  const camera=new T.PerspectiveCamera(17,1.3,.04,110),target=new T.Vector3();
+  camera.position.z=12;
+  const leaves=[[-.88,1,.92],[.25,1,-.92],[2.16,1.92,0],[2.35,.625,0]].map(xyz=>{
+    const mesh=new T.Mesh(new T.BoxGeometry(),new T.MeshBasicMaterial());
+    mesh.userData.hingePivot=new T.Vector3(...xyz);
+    return mesh;
+  });
+  const closed=takePose(leaves,camera,target,0);
+  leaves.forEach((mesh,i)=>{
+    const pin=mesh.userData.hingePivot;
+    if(i<2)mesh.rotation.y=i?-1.17:1.17;
+    else mesh.rotation.z=i===2?1.75:-1.55;
+    mesh.position.copy(pin).sub(pin.clone().applyQuaternion(mesh.quaternion));
+  });
+  const open=moveBetween(closed,takePose(leaves,camera,target,0),target,450);
+  function check(){
+    for(const leaf of leaves){
+      const pin=leaf.userData.hingePivot;
+      expect(pin.clone().applyQuaternion(leaf.quaternion).add(leaf.position).distanceTo(pin)).toBeLessThan(1e-9);
+    }
+  }
+  for(let ms=0;ms<260;ms+=16){open.advance(ms,1.3);check()}
+  const reverse=moveBetween(open.sample(),closed,target,450);
+  for(let ms=0;ms<480;ms+=16){reverse.advance(ms,1.3);check()}
+  reverse.finish();
+  for(const leaf of leaves)expect(leaf.position.length()).toBeLessThan(1e-9);
+});

@@ -71,7 +71,7 @@ export function moveBetween(
     last: ReturnType<typeof positionOf>;
     p0: T.Vector3;
     p1: T.Vector3;
-    bonnet: boolean;
+    pin?: T.Vector3;
     fade: boolean;
     entering: boolean;
     leaving: boolean;
@@ -85,11 +85,13 @@ export function moveBetween(
     const rotate = !initial.q.equals(last.q);
     if (!fade && !rotate && initial.p.equals(last.p) &&
         (!initial.glow || (last.glow && initial.glow.equals(last.glow)))) continue;
-    const bonnet = rotate && object.userData.assembly === "bonnet";
-    const pivot = (q: T.Quaternion) => hinge.clone().applyQuaternion(q).sub(hinge);
-    const p0 = bonnet ? initial.p.clone().add(pivot(initial.q)) : initial.p;
-    const p1 = bonnet ? last.p.clone().add(pivot(last.q)) : last.p;
-    tracks.push({ object, initial, last, p0, p1, bonnet, fade, entering: !a, leaving: !b });
+    const pin: T.Vector3 | undefined = rotate
+      ? object.userData.hingePivot ?? (object.userData.assembly === "bonnet" ? hinge : undefined)
+      : undefined;
+    const pivot = (q: T.Quaternion) => pin!.clone().applyQuaternion(q).sub(pin!);
+    const p0 = pin ? initial.p.clone().add(pivot(initial.q)) : initial.p;
+    const p1 = pin ? last.p.clone().add(pivot(last.q)) : last.p;
+    tracks.push({ object, initial, last, p0, p1, pin, fade, entering: !a, leaving: !b });
   }
 
   const offset = new T.Vector3();
@@ -107,11 +109,11 @@ export function moveBetween(
     if (t >= 1) return false;
     const k = ease(t);
     amount = mix(start.amount, end.amount, k);
-    for (const { object, initial, last, p0, p1, bonnet, fade, entering, leaving } of tracks) {
+    for (const { object, initial, last, p0, p1, pin, fade, entering, leaving } of tracks) {
       object.position.lerpVectors(p0, p1, k);
       object.quaternion.slerpQuaternions(initial.q, last.q, k);
-      if (bonnet)
-        object.position.add(hinge).sub(offset.copy(hinge).applyQuaternion(object.quaternion));
+      if (pin)
+        object.position.add(pin).sub(offset.copy(pin).applyQuaternion(object.quaternion));
       const m = last.m;
       if (m?.emissive && initial.glow && last.glow)
         m.emissive.lerpColors(initial.glow, last.glow, k);

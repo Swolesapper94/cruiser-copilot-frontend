@@ -1,6 +1,8 @@
 import { ExternalLink, Ruler } from "lucide-react";
 import {
   bodies,
+  sizeLabel,
+  distanceLabel,
   bodyKeys,
   readBody,
   wheelbase,
@@ -9,7 +11,7 @@ import {
 } from "./dimensions";
 import styles from "./explorer.module.css";
 
-type PickerProps = { body: BodyKey; change: (value: BodyKey) => void };
+type PickerProps = { imperial:boolean; body: BodyKey; change: (value: BodyKey) => void };
 function ReferencePicker({ body, change }: PickerProps) {
   return (
     <select
@@ -28,6 +30,7 @@ function ReferencePicker({ body, change }: PickerProps) {
   );
 }
 export function ElevationControls({
+  imperial,
   plane,
   choose,
   ...picker
@@ -50,9 +53,9 @@ export function ElevationControls({
           </button>
         ))}
       </div>
-      <ReferencePicker {...picker} />
+      <ReferencePicker imperial={imperial} {...picker} />
       <span aria-live="polite">
-        {b.length} × {b.width} × {b.height} mm
+        {sizeLabel([b.length,b.width,b.height],imperial)}
         {(plane === "side" ? b.stationBasis : b.trackBasis) === "estimated"
           ? " · ≈ marks estimates"
           : ""}
@@ -62,25 +65,27 @@ export function ElevationControls({
 }
 
 export function ReferenceData({
+  imperial,
   measuring,
   ...picker
 }: PickerProps & { measuring: boolean }) {
   const b = bodies[picker.body];
   const est = b.stationBasis === "estimated" ? "≈ " : "";
   const track = b.trackBasis === "estimated" ? "≈ " : "";
+  const unit=(mm:number)=>distanceLabel(mm,imperial);
   const rows = [
-    ["Length", b.length],
-    ["Width", b.width],
-    ["Height", b.height],
-    ["Wheelbase", (b.trackBasis === "estimated" ? "≈ " : "") + wheelbase],
+    ["Length", unit(b.length)],
+    ["Width", unit(b.width)],
+    ["Height", unit(b.height)],
+    ["Wheelbase", (b.trackBasis === "estimated" ? "≈ " : "") + unit(wheelbase)],
     [
       "Track · front / rear",
-      track + b.frontTrack + " / " + track + b.rearTrack,
+      track + unit(b.frontTrack) + " / " + track + unit(b.rearTrack),
     ],
-    ["Overhang · front", est + b.frontOverhang],
+    ["Overhang · front", est + unit(b.frontOverhang)],
     [
       b.spare ? "Rear incl. spare" : "Overhang · rear",
-      est + (b.length - wheelbase - b.frontOverhang),
+      est + unit((b.length - wheelbase - b.frontOverhang)),
     ],
     ["Tyres", b.tyre],
     [
@@ -101,14 +106,14 @@ export function ReferenceData({
           {b.spare ? " · Rear spare" : ""}
         </strong>
       ) : (
-        <ReferencePicker {...picker} />
+        <ReferencePicker imperial={imperial} {...picker} />
       )}
       <details key={String(measuring)} open={measuring}>
         <summary>
           <Ruler size={14} />
           {measuring
             ? "Measurements and sources"
-            : b.length + " × " + b.width + " × " + b.height + " mm"}
+            : sizeLabel([b.length,b.width,b.height],imperial)}
         </summary>
         <dl>
           {rows.map(([name, value]) => (
@@ -119,7 +124,7 @@ export function ReferenceData({
           ))}
         </dl>
         <p>
-          Stock reference in mm. Width excludes mirrors. Touring accessories are
+          Stock reference in {imperial?"inches":"mm"}. Width excludes mirrors. Touring accessories are
           excluded. Panel shapes and trim are illustrative.
         </p>
         <p>{b.note}</p>

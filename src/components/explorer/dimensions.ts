@@ -67,6 +67,22 @@ const references = {
     secondary: { source: "Drom · track and tyre", url: jp + "40319/" },
     note: jdm,
   },
+  jp91vx: {
+    ...early,
+    ...japan15,
+    wheel: "steel",
+    optionalAlloy: true,
+    label: "HDJ81V · Japan VX · Aug 1991–Jul 1992",
+    engine: "1HD-T",
+    length: 4820,
+    width: 1900,
+    height: 1900,
+    stationBasis: "estimated",
+    trackBasis: "catalogue",
+    source: "Drom · S-HDJ81V VX · 4-speed automatic",
+    url: jp + "40309/",
+    note: "Period comparison for January 1992. The catalog does not establish this truck’s trim, hinges or panel dimensions. " + jdm,
+  },
   jp91: {
     ...early,
     ...japan15,
@@ -183,7 +199,7 @@ const references = {
 export type BodyKey = keyof typeof references;
 export const bodies: Record<BodyKey, BodyReference> = references;
 export const bodyKeys = Object.keys(bodies) as BodyKey[];
-export const defaultBody: BodyKey = "jp92";
+export const defaultBody: BodyKey = "jp91vx";
 export function readBody(key?: string): BodyKey {
   return bodyKeys.find((k) => k === key) ?? defaultBody;
 }
@@ -204,3 +220,10 @@ export function stations(b: BodyReference) {
     radius: b.diameter / 2000,
   };
 }
+
+// All dimensions, including fitted mesh bounds, start in mm. Never round-trip
+// a displayed inch value through a second conversion.
+export const distanceLabel = (mm: number, inches: boolean) =>
+  inches ? (mm / 25.4).toFixed(2) : String(Math.round(mm));
+export const sizeLabel = (values: number[], inches: boolean) =>
+  values.map(v => distanceLabel(v, inches)).join(" × ") + (inches ? " in" : " mm");

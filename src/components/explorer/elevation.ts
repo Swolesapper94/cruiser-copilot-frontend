@@ -1,3 +1,4 @@
+import { distanceLabel } from "./dimensions";
 import * as T from "three";
 import {
   stations,
@@ -53,7 +54,9 @@ export function drawDimensions(
   w: number,
   h: number,
   ratio: number,
+  inches = false,
 ) {
+  const length=(mm:number)=>distanceLabel(mm,inches)+(inches?" in":" mm");
   const context = canvas.getContext("2d");
   if (!context) return;
   const c = context;
@@ -124,13 +127,13 @@ export function drawDimensions(
   const y = top - gap;
   for (const x of [left, right])
     line(x, y - 5, x, bottom + gap + 6, light, true);
-  dimension(left, right, y, (side ? b.length : b.width) + " mm");
+  dimension(left, right, y, length(side ? b.length : b.width));
   const x = right + (small ? 19 : 32);
   for (const level of [bottom, top]) line(right + 1, level, x + 5, level);
   c.save();
   c.translate(x, 0);
   c.rotate(Math.PI / 2);
-  dimension(top, bottom, 0, b.height + " mm");
+  dimension(top, bottom, 0, length(b.height));
   c.restore();
   const centre = side ? axle : (front ? b.frontTrack : b.rearTrack) / 2000;
   const [a, cy] = project(-centre, radius),
@@ -151,7 +154,7 @@ export function drawDimensions(
     d,
     bottom + gap,
     (est ? "≈" : "") +
-      (side ? wheelbase : front ? b.frontTrack : b.rearTrack) +
+      distanceLabel(side ? wheelbase : front ? b.frontTrack : b.rearTrack,inches) +
       (small ? "" : side ? " wheelbase" : " track"),
     est,
   );
@@ -161,7 +164,7 @@ export function drawDimensions(
       [left, a, b.frontOverhang],
       [d, right, b.length - wheelbase - b.frontOverhang],
     ]) {
-      const label = (assumed ? "≈" : "") + mm;
+      const label = (assumed ? "≈" : "") + distanceLabel(mm,inches);
       if (q - p > c.measureText(label).width + 14)
         dimension(p, q, bottom + gap, label, assumed);
     }

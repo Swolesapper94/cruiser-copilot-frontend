@@ -99,6 +99,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
       pieces: T.BufferGeometry[];
       cylinder?: number;
       drive?: string;
+      doorSide?: number;
     }
   >();
   let pieces: T.BufferGeometry[] = [];
@@ -110,8 +111,9 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     view: Track["view"] = "both",
     cylinder?: number,
     drive?: string,
+    doorSide?: number,
   ) {
-    const key = [name, x, y, z, view, cylinder, drive].join("/");
+    const key = [name, x, y, z, view, cylinder, drive,doorSide].join("/");
     if (!batches.has(key))
       batches.set(key, {
         name,
@@ -120,6 +122,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
         pieces: [],
         cylinder,
         drive,
+        doorSide,
       });
     pieces = batches.get(key)!.pieces;
   }
@@ -231,6 +234,9 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
       const mesh = new T.Mesh(g, hardware());
       mesh.name = batch.name;
       mesh.userData.assembly = id;
+      if (batch.doorSide) mesh.userData.opening={id:id==="frontDoor"?"frontSkin":"rearSkin",side:batch.doorSide};
+      if (id==="doorPack") mesh.userData.opening={id:"frontSkin",side:1};
+      if (id==="liftGate") mesh.userData.opening={id:"upper",side:0};
       if (batch.drive) mesh.userData.drive = batch.drive;
       if (batch.cylinder) mesh.userData.cylinder = batch.cylinder;
       tracks.push({
@@ -899,8 +905,8 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     ["frontDoor", -0.305],
     ["rearDoor", 0.681],
   ] as const) {
-    mark("shell", 0, 0, 0, "truck");
     for (const side of [-1, 1]) {
+      mark("shell", 0, 0, 0, "truck", undefined, undefined, side);
       box(dark, x, 1.011, side * 0.798, 0.79, 0.318, 0.021, 0.009);
       box(trim, x, 1.118, side * 0.774, 0.424, 0.057, 0.052, 0.016);
     }

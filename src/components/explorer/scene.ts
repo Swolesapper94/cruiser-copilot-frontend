@@ -1,3 +1,5 @@
+import { buildLayer, type Preview } from "./buildStage";
+import type { Slot } from "./buildChoices";
 import { motionDetail } from "./motionDetail";
 import { moveBetween, takePose } from "./viewMotion";
 import {frontSku} from "./intercooler";
@@ -11,6 +13,7 @@ import type { Layout, Point, Route } from "./motion";
 import { diagnosticOverlay, type DiagnosticView } from "./diagnosticOverlay";
 import {
   describePanel,
+  openingFor,
   viewDirection,
   panelTravel,
   type PanelPick,
@@ -38,9 +41,8 @@ import {
 } from "./fuelBook";
 import { contactShading } from "./occlusion";
 import { contactMap, studioEnvironment } from "./studio";
-import { detailBuilders } from "./model";
+import { detailBuilders, makeTruck, type Track } from "./model";
 import { makeInjector } from "./injectorModel";
-import { makeTruck } from "./model";
 import styles from "./explorer.module.css";
 import { driveStage } from "./driveStage";
 import { pumpTiming } from "./pumpTiming";
@@ -67,6 +69,14 @@ export function scene(
   let reference: BodyKey = defaultBody;
   let elevation: Elevation | undefined;
   let picked: PanelPick | undefined;
+  let openPanel: ReturnType<typeof openingFor>;
+  let imperial = false;
+  let preview: Preview | undefined;
+  let buildPick: ((key:Slot,label:string)=>void) | undefined;
+  let equipment: ReturnType<typeof buildLayer> | undefined;
+  const previewing = () => !!preview && !solo && !elevation && !diagnosis && !amount && !mount;
+  const splitView = () => previewing() && !!preview?.compare;
+  let comparisonCamera: T.PerspectiveCamera | undefined;
   let appliedProfile: Profile = {};
   let exterior = { touring: true, kit: touringKit };
   let network: { dispose: () => void } | undefined;
@@ -391,7 +401,7 @@ export function scene(
     canvas.dataset.separation = String(Math.round(amount * 100));
     if (pendingFit) {
       pendingFit = false;
-      if (bay && camera === perspective)
+      if ((bay || openPanel) && camera === perspective)
         framePerspective(host.clientWidth / Math.max(1, host.clientHeight));
       else fit();
     }
@@ -426,7 +436,7 @@ export function scene(
           }
         }
         const fast =
-          !!movement || reduced || (!!(drive || engineDetail || inspection) && playing);
+          !!movement || reduced || (previewing() && !!equipment?.moving()) || (!!(drive || engineDetail || inspection) && playing);
         const pixelRatio = fast
           ? Math.min(software ? 0.64 : 1.1, density)
           : density;
@@ -468,6 +478,45 @@ export function scene(
     }
     layer.layout(points);
   }
+  // A comparison uses the same orbit and scene twice. The projection copy
+  // fits a half viewport without disturbing the user's zoom or target.
+  function drawBuild(view:typeof camera) {
+    const w=host.clientWidth,h=host.clientHeight;
+    if(!equipment || !w || !h)return;
+    const moving=equipment.advance(performance.now()) || !!movement || reduced;
+    const render = (camera:typeof view)=>{
+      if(software && (moving || splitView()) && coarse) coarse.render(world,()=>renderer.render(world,camera));
+      else renderer.render(world,camera);
+    };
+    const split=splitView() && view instanceof T.PerspectiveCamera;
+    const stacked=w<715, ww=split&&!stacked?w/2:w, hh=split&&stacked?h/2:h;
+    let lens=view;
+    if(split){
+      comparisonCamera=view.clone();
+      comparisonCamera.aspect=ww/hh;
+      comparisonCamera.zoom*=stacked?.85:.5;
+      comparisonCamera.updateProjectionMatrix();
+      lens=comparisonCamera;
+      renderer.setScissorTest(true);
+      renderer.setViewport(0,h-hh,ww,hh);
+      renderer.setScissor(0,h-hh,ww,hh);
+      renderer.shadowMap.needsUpdate=!software;
+      render(lens);
+      renderer.setViewport(w-ww,0,ww,hh);
+      renderer.setScissor(w-ww,0,ww,hh);
+    }
+    try{
+      equipment.withBuild(()=>{
+        renderer.shadowMap.needsUpdate=!software;
+        render(lens);
+      });
+    }finally{
+      if(split){
+        renderer.setScissorTest(false);
+        renderer.setViewport(0,0,w,h);
+      }
+    }
+  }
   function draw(fast = false) {
     if (network) return;
     if (drive || engineDetail) {
@@ -481,14 +530,21 @@ export function scene(
     }
     if (inspection) renderer.shadowMap.needsUpdate = true;
     const view = displayedCamera ?? camera;
-    shading.prepare(view, fast);
-    if (coarse && movement?.large)
+    // Build accessories change the depth buffer and comparison uses two
+    // projections. Never shade them against the unmodified truck's depth.
+    shading.prepare(view, fast || (previewing() && !!equipment?.modified()));
+    if (previewing() && equipment?.modified()) drawBuild(view);
+    else if (coarse && fast && (!solo || movement?.large))
       coarse.render(world, () => renderer.render(world, view));
     else renderer.render(world, view);
     projection();
-    pins.paint(view, fast);
-    for (const tag of labels) tag.style.visibility = movement ? "hidden" : "";
-    if (movement) {
+    if(!splitView()){
+      if(previewing() && equipment?.modified())
+        equipment.withBuild(()=>pins.paint(view,fast));
+      else pins.paint(view,fast);
+    }
+    for (const tag of labels) tag.style.visibility = movement || splitView() ? "hidden" : "";
+    if (movement || splitView()) {
       for (const tag of tags) tag.hidden = true;
       return;
     }
@@ -502,7 +558,7 @@ export function scene(
         elevation,
         host.clientWidth,
         host.clientHeight,
-        2,
+        2, imperial,
       );
     const placed: { x: number; y: number }[] = [];
     markers.forEach((m, i) => {
@@ -632,6 +688,16 @@ export function scene(
   }
   // Fit the transformed corners of each visible rigid part, not the outer
   // world box. Long thin stacks otherwise shrink to a fraction of the stage.
+  function aperture(){
+    const mapPoint=fitPipe(bodies[reference]);
+    const side=picked?.side || 1;
+    // Inspection angles and clearances are illustrative, in model space.
+    if(openPanel==="gate")return {center:mapPoint(2.17,1.21,0),eye:[1,.22,.18],width:2.92,height:2.23};
+    if(openPanel)return {center:mapPoint(openPanel==="front"?-.23:.79,1.25,.74*side),
+      eye:[.92,.36,side],width:2.74,height:2.13};
+    if(bay?.open&&!bay.row&&!mount)return {center:mapPoint(-1.52,1.21,0),
+      eye:[-1,.95,.68],width:3.42,height:2.85};
+  }
   function fit() {
     if (!shown.length) return;
     const w = Math.max(1, host.clientWidth),
@@ -649,6 +715,19 @@ export function scene(
       return;
     }
     const aspect = w / h;
+    const opening = aperture();
+    if (opening && camera===perspective) {
+      const distance=Math.max(opening.height,opening.width/aspect)/2/slope;
+      fittedAspect=Math.min(aspect,opening.width/opening.height);
+      framePerspective(aspect);
+      controls.target.set(...opening.center);
+      camera.position.copy(controls.target).addScaledVector(new T.Vector3(...opening.eye).normalize(),distance);
+      controls.minDistance=.56;
+      controls.maxDistance=distance*3;
+      controls.update();
+      requestDraw();
+      return;
+    }
     camera.updateMatrixWorld();
     const projection = new T.Box3();
     const matrix = new T.Matrix4();
@@ -959,6 +1038,7 @@ export function scene(
         limit: number;
       }
     | undefined;
+  let entry: typeof parked;
   function update(
     id: Part | null,
     percent: number,
@@ -981,15 +1061,22 @@ export function scene(
     exposed = false,
     together = false,
     workspace?: Bay,
+    swing = false,
   ) {
     const before = bay;
     const spread = Math.abs(amount - percent / 100);
     const nextBay = workspace && !isolate && !percent && !plane && !surface && !view ? workspace : undefined;
+    const opening = swing && !detached && !isolate && !percent && !plane && !view
+      ? openingFor(surface,profile,touring ? kit.spare : bodies[body].spare) : undefined;
+    const apertureChanged = openPanel !== opening || !!before?.open !== !!nextBay?.open ||
+      (!!opening && picked?.side!==surface?.side);
+    const hadOpening = !!openPanel || !!before?.open;
+    const hasOpening = !!opening || !!nextBay?.open;
     const scope = solo !== isolate || (isolate && selected !== id) ||
       focus !== (closeup ? component : null) || before?.row !== nextBay?.row;
     // A cylinder change within the same row only updates the highlight.
     // Starting a transition here hides the other five stationary pick targets.
-    const pick = selected !== id || active !== (isolate ? component : null) ||
+    const pick = apertureChanged || selected !== id || active !== (isolate ? component : null) ||
       before?.open !== nextBay?.open ||
       picked?.id !== surface?.id || picked?.side !== surface?.side || detached !== panelGuide.visible;
     const animate = !direct && !prefersQuiet.matches && shown.length &&
@@ -999,6 +1086,12 @@ export function scene(
     direct = false;
     const start = animate ? movement?.sample() ?? capture() : undefined;
     settleView();
+    if (!hadOpening && hasOpening && camera===perspective && !solo && !mount)
+      entry={position:camera.position.clone(),target:controls.target.clone(),zoom:camera.zoom,
+        fittedAspect,row:false,limit:controls.maxDistance};
+    const closing=hadOpening && !hasOpening && !isolate && !plane && !percent && !view && !mount && entry;
+    if ((!hasOpening && !isolate) || reference!==body) entry=undefined;
+    openPanel=opening;
     const stationary =
       before &&
       workspace &&
@@ -1022,9 +1115,10 @@ export function scene(
         row: before.row,
         limit: controls.maxDistance,
       };
-    const returning = solo && !isolate && parked;
+    const returning = closing || (solo && !isolate && parked);
     bay = nextBay;
-    const hinge = new T.Vector3(...fitPipe(bodies[body])(-0.912, 1.271, 0));
+    const stationPoint = fitPipe(bodies[body]);
+    const hinge = new T.Vector3(...stationPoint(-0.912, 1.271, 0));
     const switchStage =
       !!inspection ||
       !!combination !== together ||
@@ -1047,7 +1141,15 @@ export function scene(
     appliedProfile = profile;
     exterior = { touring, kit };
     trainingBook = guideBook;
-    if (reference !== body) fitBody(items, bodies[body]);
+    if (reference !== body || (equipment && equipment.touring!==touring)) {
+      equipment?.dispose();
+      equipment=undefined;
+      if(reference!==body)fitBody(items,bodies[body]);
+      if(preview){
+        equipment=buildLayer(world,truckTracks,bodies[body],requestDraw,touring);
+        equipment.update(preview);
+      }
+    }
     reference = body;
     elevation = next;
     controls.enabled = !elevation;
@@ -1091,6 +1193,7 @@ export function scene(
         // assembly until the slider separates the alternatives.
         mesh.visible =
           (!solo || key === id) &&
+          !(openPanel==="gate" && key==="swingGate") &&
           (!mesh.userData.transfercase ||
             mesh.userData.transfercase === example.transfercase) &&
           (mesh.userData.drive !== "belt" || !!route) &&
@@ -1125,6 +1228,10 @@ export function scene(
         }
         if (key === "injectors" && view === "detail")
           mesh.userData.cylinder = cylinder;
+        // The schematic column was authored on +Z (LH). The Japanese/UK
+        // body examples are RHD unless the user explicitly compares LHD.
+        if (view!=="detail" && ["steering","meters","startControl","switchgear","blower"].includes(key))
+          mesh.scale.z = profile.fasciaSide==="1" ? 1 : -1;
         if (key === "dashPanel" && view === "detail") {
           mesh.scale.x = profile.fasciaSide === "1" ? -1 : 1;
           mesh.position.x *= mesh.scale.x;
@@ -1182,6 +1289,19 @@ export function scene(
               !bay?.cylinder ||
               mesh.userData.cylinder === bay.cylinder);
         const region = mesh.userData.panel as PanelPick | undefined;
+        const leaf:PanelPick|undefined=region ?? mesh.userData.opening;
+        const door = openingFor(leaf,profile);
+        if (mesh.userData.hingePivot) mesh.quaternion.identity();
+        if (openPanel && door===openPanel && leaf && leaf.side===picked?.side){
+          const gate=door==="gate", lower=leaf.id==="lower";
+          const pivot=new T.Vector3(...(gate
+            ? lower ? stationPoint(2.35,.625,0) : stationPoint(2.16,1.927,0)
+            : stationPoint(door==="front"?-.877:.25,1,.928*leaf.side)));
+          mesh.userData.hingePivot=pivot;
+          if(gate)mesh.rotation.z=lower?-1.55:1.75;
+          else mesh.rotation.y=-1.17*leaf.side;
+          mesh.position.copy(pivot).sub(pivot.clone().applyQuaternion(mesh.quaternion));
+        }
         const marked =
           picked &&
           region &&
@@ -1192,7 +1312,7 @@ export function scene(
           mesh.position.set(...panelTravel(picked));
         }
         mesh.material.emissive.setHex(
-          marked && !detached ? 0x783204 : highlight ? 0xb74806 : 0,
+          marked && !detached && !openPanel ? 0x783204 : highlight ? 0xb74806 : 0,
         );
       }
     }
@@ -1291,7 +1411,7 @@ export function scene(
     buildLabels();
     paintProposal();
     pins.bind(showLabels || model ? undefined : bay, shown, assemblyOf);
-    if (returning && bay && returning.row === bay.row) {
+    if (returning && (closing || (bay && returning.row === bay.row))) {
       camera = perspective;
       controls.object = camera;
       controls.maxDistance = returning.limit;
@@ -1304,6 +1424,7 @@ export function scene(
       requestDraw();
     } else if (
       modeChanged ||
+      (apertureChanged && !mount) ||
       changed ||
       switchStage ||
       wasFocus !== focus ||
@@ -1327,13 +1448,18 @@ export function scene(
   let tap: PointerEvent | undefined;
   function hit(e: PointerEvent) {
     const a = canvas.getBoundingClientRect();
-    ray.setFromCamera(
-      new T.Vector2(
-        (2 * (e.clientX - a.left)) / a.width - 1,
-        1 - (2 * (e.clientY - a.top)) / a.height,
-      ),
-      displayedCamera ?? camera,
-    );
+    let x=(e.clientX-a.left)/a.width, y=(e.clientY-a.top)/a.height;
+    if(splitView()){
+      if(a.width<715)y=y*2-1;else x=x*2-1;
+      if(x<0||y<0)return;
+    }
+    ray.setFromCamera(new T.Vector2(2*x-1,1-2*y),
+      (splitView() && comparisonCamera) || displayedCamera || camera);
+    if(previewing() && equipment?.modified())return equipment.withBuild(added=>{
+      const all=[...shown.filter(m=>m.visible),...added];
+      for(const m of all)m.updateMatrixWorld();
+      return ray.intersectObjects(all,false)[0]?.object;
+    });
     ray.layers.set(diagnosis ? 2 : 0);
     if (inspection) {
       const hits: T.Object3D[] = shown.filter((m) => m.visible);
@@ -1379,6 +1505,11 @@ export function scene(
       return;
     const p = hit(e);
     if (p) {
+      const slot=previewing() && equipment?.slot(p as Track["mesh"]);
+      if (slot && !openingFor(p.userData.panel,appliedProfile) && (buildPick || !assemblyOf(p))) {
+        buildPick?.(slot,p.name);
+        return;
+      }
       if(p.userData.kitItem){mount?.pick(p.userData.kitItem);return}
       if (inspection && p === inspection.tool) {
         inspection.onGauge();
@@ -1390,13 +1521,13 @@ export function scene(
       } else if (combination && layer?.inspect) {
         layer.inspect(assemblyOf(p) + "." + p.name, p.userData.cylinder || 0);
       } else if (solo) pickComponent(p.name);
-      else if (bay && assemblyOf(p) === "bonnet") choose("bonnet", 0);
+      else if (!amount && !elevation && (bay || picked) && assemblyOf(p) === "bonnet") choose("bonnet", 0);
       else if (bay && !bay.open && underHood.includes(assemblyOf(p))) return;
       else if (assemblyOf(p) === "injectors" && !elevation)
         choose("injectors", p.userData.cylinder, "holder");
-      else if (pickSurface && p.userData.panel && !amount && !elevation) {
+      else if (pickSurface && (p.userData.panel || p.userData.opening) && !amount && !elevation) {
         fromTap = true;
-        pickSurface(p.userData.panel);
+        pickSurface(p.userData.panel ?? p.userData.opening);
       } else choose(assemblyOf(p), undefined, p.name);
     }
   };
@@ -1421,6 +1552,10 @@ export function scene(
     canvas.style.cursor = p ? "pointer" : "grab";
     tooltip.hidden = !p;
     if (!p) return;
+    if(previewing() && !assemblyOf(p)){
+      displayTip("cabin",e.offsetX,e.offsetY,p.name);
+      return;
+    }
     if(p.userData.kitItem){
       displayTip("turbo.intake",e.offsetX,e.offsetY,"Proposed · "+p.name);
       return;
@@ -1493,7 +1628,7 @@ export function scene(
     }
     // The inspector and exploded list change the canvas box. Re-fitting the
     // bay here would overwrite the orbit centre just restored by update().
-    if (bay && camera === perspective) {
+    if ((bay || openPanel) && camera === perspective) {
       framePerspective(w / h);
       requestDraw();
     } else fit();
@@ -1528,7 +1663,7 @@ export function scene(
       let output = canvas;
       if (elevation) {
         const dims = document.createElement("canvas");
-        drawDimensions(dims, ortho, bodies[reference], elevation, w, h, ratio);
+        drawDimensions(dims, ortho, bodies[reference], elevation, w, h, ratio, imperial);
         output = document.createElement("canvas");
         output.width = canvas.width;
         output.height = canvas.height;
@@ -1660,12 +1795,48 @@ export function scene(
   resize();
   reset();
   return {
-    viewDirection:()=>camera.position.clone().sub(controls.target).normalize().toArray(),
-    faceFromBuild(direction:number[]){
-      if(camera!==perspective||movement||network||bay)return;
+    finish(color:string,inches:boolean){
+      imperial=inches;
+      for(const {mesh} of truckTracks){
+        const material=mesh.material;
+        if(material.name==="enamel")material.color.set(color);
+        if(material.name==="edge")material.color.set(color).multiplyScalar(.075);
+      }
+      requestDraw();
+    },
+    span(panel:PanelPick){
+      const box=new T.Box3();
+      for(const {mesh} of truckTracks){
+        const at=mesh.userData.panel;
+        if(mesh.visible && at?.side===panel.side && at.id===panel.id){
+          if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+          box.union(mesh.geometry.boundingBox!);
+        }
+      }
+      return box.isEmpty()?undefined:box.getSize(new T.Vector3()).multiplyScalar(1000).toArray();
+    },
+    build(next?:Preview,pick?:typeof buildPick){
+      preview=next;
+      buildPick=pick;
+      if(next){
+        equipment??=buildLayer(world,truckTracks,bodies[reference],requestDraw,exterior.touring);
+        equipment.update(next);
+      }
+      pins.bind(showLabels || model || splitView()?undefined:bay,shown,assemblyOf);
+      renderer.shadowMap.needsUpdate=true;
+      requestDraw();
+    },
+    orient(direction:number[]){
+      if(elevation||network)return;
+      settleView(false);
+      const start=capture();
       const distance=camera.position.distanceTo(controls.target);
-      camera.position.copy(controls.target).addScaledVector(new T.Vector3().fromArray(direction),distance);
+      camera.position.copy(controls.target).addScaledVector(new T.Vector3(...direction).normalize(),distance);
       controls.update();
+      if(!prefersQuiet.matches && !solo && !amount){
+        movement=moveBetween(start,capture(),new T.Vector3(),470);
+        canvas.dataset.moving="true";
+      }
       requestDraw();
     },
     mountOntology,
@@ -1759,6 +1930,7 @@ export function scene(
     dispose: () => {
       settleView(false);
       highlights.clear();
+      equipment?.dispose();
       model?.dispose();
       tint.dispose();
       releaseStage();
