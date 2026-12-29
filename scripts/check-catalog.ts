@@ -46,6 +46,8 @@ import {
   operation,
 } from "../src/components/garage/injectorReview";
 import assert from "node:assert/strict";
+import { empty as emptyBuild, knownParts, modify, review as reviewBuild, textRequest } from "../src/components/explorer/shopDraft";
+import { findProduct, observed } from "../src/components/explorer/shopQuote";
 import { readFileSync } from "node:fs";
 import {
   ownerLinks,
@@ -1226,3 +1228,23 @@ assert.deepEqual(injectorSite(nozzleSheet, "23620", 0, 2)?.targets, [
   "injectors.nozzle",
   "injectors.needle",
 ]);
+
+// Unknown supplier pricing must remain distinguishable from an explicit zero.
+{
+  const rack = findProduct("delta-rack")!;
+  const bumper = findProduct("arb-3411050")!;
+  const d = modify(emptyBuild, rack.slot, rack.variant, rack);
+  const pending = reviewBuild(d, observed).request!;
+  assert.equal(knownParts(pending.estimate), null);
+  assert.match(textRequest(pending), /Price pending · Hours pending/);
+  assert.doesNotMatch(textRequest(pending), /\$0\.00|Pending \(pending\)|Pending\/h/);
+  const free = reviewBuild({
+    ...d, costs: { ...d.costs, parts: { [rack.slot]: "0" } },
+  }, observed).request!;
+  assert.equal(knownParts(free.estimate), 0);
+  assert.match(textRequest(free), /\$0\.00 \(entered\)/);
+  const mixed = modify(d, bumper.slot, bumper.variant, bumper);
+  assert.equal(knownParts(reviewBuild(mixed, observed).estimate), bumper.cents);
+  assert.equal(knownParts(reviewBuild(mixed, "2099-01-01").estimate), null);
+  console.log("PASS unpriced, no-charge, partial and expired supplier estimates");
+}

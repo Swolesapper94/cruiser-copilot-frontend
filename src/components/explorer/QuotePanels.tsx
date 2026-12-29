@@ -7,7 +7,7 @@ import {
   findProduct, keyOf, reference, today, totals, validReply,
   type Line, type Pricing, type Proposal, type RequestRecord
 } from "./shopQuote";
-import { calculate, costFields, decimal, label, partURL, pattern, textRequest, usd, type DraftCosts } from "./shopDraft";
+import { calculate, costFields, decimal, hoursText, knownParts, label, partURL, pattern, textRequest, usd, type DraftCosts } from "./shopDraft";
 import s from "./shop.module.css";
 
 export async function shopAPI<T>(path:string,body?:object):Promise<T>{
@@ -49,7 +49,7 @@ export function PricingFields({lines,costs,change,estimate,shop=false,remove,ins
     <div className={s.summary}>
       <span>Installed estimate · USD</span>
       <strong>{usd(t?.total??null)}</strong>
-      <div>Parts {usd(t?.parts??null)} · Labor {usd(t?.labor??null)}</div>
+      <div>Parts {usd(knownParts(estimate))} · Labor {usd(t?.labor??null)}</div>
       {t&&t.pendingParts>0&&<div>{t.pendingParts} missing {t.pendingParts===1?"price":"prices"}</div>}
     </div>
     <p>Leave unknown costs blank. Enter 0 for a confirmed no-charge item. Check freight and tax after edits.</p>
@@ -94,7 +94,7 @@ function ReceiptResult({record:r}:{record:RequestRecord}){
   const p=r.proposal;
   if(!p)return null;
   const price=r.reply?.prices;
-  const itemText=(q:Pricing,i:number)=>usd(q.items[i].parts)+" / "+(decimal(q.items[i].hours)||"Pending")+" h";
+  const itemText=(q:Pricing,i:number)=>usd(q.items[i].parts)+" / "+hoursText(q.items[i].hours);
   return <div className={s.result}>
     <strong>{r.shop} · {r.reply?(r.reply.verified?"Reviewed quote":"Needs review"):"Delivered"}</strong>
     <p>{r.submitted?.slice(0,10)} · {r.revision?"Revision "+r.revision:"Waiting for the shop"}</p>
@@ -195,7 +195,7 @@ function EditReply({record,commit}:{record:RequestRecord;commit:(reply:object)=>
   const change=(v:DraftCosts)=>{setCosts(v);verify(false)};
   return <div className={s.form}>
     <h3>Shop revision</h3>
-    <p>Confirm or replace all customer amounts. Freight and tax reset when relevant inputs change.</p>
+    <p>Confirm or replace all customer amounts. Check freight and reenter tax after editing costs.</p>
     <PricingFields shop costs={costs} estimate={prices} lines={p.lines} change={change}/>
     <label>Customer note<input value={note} onChange={e=>write(e.target.value)} maxLength={320}/></label>
     <label className={s.consent}><input type="checkbox" checked={verified} onChange={e=>verify(e.target.checked)}/>

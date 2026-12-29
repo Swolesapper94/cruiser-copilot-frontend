@@ -7,7 +7,7 @@ import {buildSites, slots, tabs, type Slot} from "./buildChoices";
 import {destination, systems} from "./graph";
 import {Delivery, PricingFields, Tracking} from "./QuotePanels";
 import {products, reference, observed, today, totals, type Product, type Proposal, type TruckSpec} from "./shopQuote";
-import {addRepair, empty, importRequest, linesFor, modify, removeRepair, restoreVisual,
+import {addRepair, empty, importRequest, knownParts, linesFor, modify, removeRepair, restoreVisual,
   review, saveVisual, supported, usd, vehicleChange, type ShopDraft} from "./shopDraft";
 import type {TruckRecord} from "../records/record";
 import styles from "./buildStudio.module.css";
@@ -57,6 +57,8 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
   const site=buildSites[slot],lines=linesFor(draft);
   const result=review(draft,asOf);
   const estimate=result.estimate,summary=estimate&&totals(estimate);
+  const parts=knownParts(estimate);
+  const entered=estimate?.items.filter(item=>item.source==="entered");
   const mask=(choices.front===2?1:0)+(choices.snorkel?2:0)+(choices.rear===1?4:0)+
     (choices.side===1?8:0)+(choices.roof===2?16:0);
   if(last!==visit){
@@ -206,7 +208,7 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
     <div className={styles.bar}>
       <button className={styles.truck} onClick={()=>show("My truck")}><CarFront/>My truck</button>
       <button className={styles.quote} onClick={cost}><span>Estimate · {lines.length}</span>
-        <strong>{summary?.total!=null?usd(summary.total):summary?.parts?usd(summary.parts)+" parts":"Review"}</strong><ChevronRight/></button>
+        <strong>{summary?.total!=null?usd(summary.total):parts!==null?usd(parts)+" parts":lines.length?"Pending":"Review"}</strong><ChevronRight/></button>
     </div>
     <aside className={styles.editor}>
       <nav aria-label="Build categories">{["Parts",...Object.keys(tabs),"Cost"].map(t=>
@@ -219,6 +221,7 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
         {tab==="Parts"?storefront:tab==="My truck"?<div className={s.form}>
           <h3>My truck</h3>
           <p>Use your own vehicle details for fitment review. The illustration keeps its reference dimensions.</p>
+          {lines.length>0&&<p>Changing vehicle details clears entered costs and hours. Your shop rate stays in place.</p>}
           {record&&<button className={s.secondary} onClick={()=>updateTruck({...truck,chassis:record.family,
             engine:record.engine??"",market:record.market??"",year:String(record.year??record.month?.slice(0,4)??""),
             airbags:"unknown",modified:""})}>Use Garage vehicle · {record.family}</button>}
@@ -253,7 +256,7 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
             <PricingFields estimate={estimate} lines={lines} costs={costs} change={v=>setDraft({...draft,costs:v})}
               inspection={(target,field,value)=>setDraft({...draft,repairs:draft.repairs.map(r=>r.target===target?{...r,[field]:value}:r)})}
               remove={l=>setDraft(l.kind==="inspection"?removeRepair(draft,l.target):modify(draft,l.slot as Slot,0))}/>
-            <p>Entered subtotal · {usd(estimate?.items.reduce((a,v)=>a+(v.source==="entered"?v.parts??0:0),0)??null)}</p>
+            {!!entered?.length&&<p>Entered subtotal · {usd(entered.reduce((a,v)=>a+(v.parts??0),0))}</p>}
             <button className={s.primary} disabled={!result.request} onClick={()=>setRequest(result.request)}>Review and share</button>
           </div>:<>
           <div className={styles.rows}>
@@ -291,7 +294,7 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
         </>}
       </div>
       <footer><button onClick={reset}><RotateCcw/>Reset</button>
-        <span role="status">{notice || (draft.repairs.length?draft.repairs.length+" inspections":"Preview only")}</span>
+        <span role="status">{notice || (draft.repairs.length?draft.repairs.length+(draft.repairs.length===1?" inspection":" inspections"):"Preview only")}</span>
       </footer>
     </aside>
   </section>;

@@ -17,6 +17,13 @@ export type ShopDraft={
 export const empty:ShopDraft={build:blank,picks:{},repairs:[],truck:emptyTruck,costs:emptyCosts,zip:""};
 export const usd=(amount:number|null)=>amount===null?"Pending":money.format(amount/100);
 export const decimal=(amount:number|null)=>amount===null?"":(amount/100).toFixed(2);
+// A partial subtotal needs at least one actual price. A confirmed zero still counts.
+export function knownParts(q?:Pricing){
+  if(!q)return null;
+  const t=totals(q);
+  return t.pendingParts===q.items.length?null:t.parts;
+}
+export const hoursText=(hours:number|null)=>hours===null?"Hours pending":decimal(hours)+" h";
 export const candidate=(s:ShopDraft,k:Slot)=>findProduct(s.picks[k]);
 export const supported=(truck:TruckSpec,p:Product)=>!(truck.airbags==="yes"&&p.id==="arb-3411050");
 export const resetCharges=(c:DraftCosts)=>({...c,freight:"",tax:"",shared:""});
@@ -118,19 +125,20 @@ export function textRequest(p:Proposal,q=p.estimate){
   return [
     "80 Series · Request for shop review · "+p.asOf,
     [v.year,v.chassis,v.engine,v.market].filter(Boolean).join(" ")||"Vehicle details pending",
-    "Airbags: "+v.airbags+(v.modified?" · Modifications: "+v.modified:"")+(p.zip?" · Delivery ZIP "+p.zip:""),
+    "Airbags · "+v.airbags+(v.modified?"\nModifications · "+v.modified:"")+(p.zip?"\nDelivery ZIP · "+p.zip:""),
     "Please confirm fit, stock and installation. Inspection only for repair items. No work authorized.",
     ...p.lines.flatMap((l,i)=>{
       const a=q.items[i],product=l.kind==="build"?findProduct(l.product):undefined;
       return ["", (i+1)+". "+(l.kind==="inspection"?"Inspect ":"")+label(l),
         l.kind==="inspection"?[l.equipment,l.symptom,partURL(l.target)].filter(Boolean).join(" · "):
-          product?[product.availability,product.check,product.url].join(" "):"Custom option · confirm specification",
-        usd(a.parts)+" ("+a.source+") · "+(decimal(a.hours)||"Pending")+" hours"];
+          product?product.availability+" · "+product.check+"\n"+product.url:"Custom option · confirm specification",
+        (a.parts===null?"Price pending":usd(a.parts)+(a.source==="reference"?" (supplier reference)":" (entered)"))+" · "+hoursText(a.hours)];
     }),
-    "", "Parts recorded "+usd(t.parts)+" · "+t.pendingParts+" pending",
-    "Rate "+usd(q.rate)+"/h · Shared hours deducted "+decimal(q.shared)+" · Labor "+usd(t.labor),
+    "", "Parts · "+usd(knownParts(q))+(t.pendingParts&&t.pendingParts<q.items.length?" · "+t.pendingParts+" unpriced":""),
+    "Shop rate · "+(q.rate===null?"Pending":usd(q.rate)+"/h")+(q.shared?" · Shared time deducted "+hoursText(q.shared):""),
+    "Labor · "+usd(t.labor),
     "Freight "+usd(q.freight)+" · Fees "+usd(q.fees)+" · Tax "+usd(q.tax),
-    "Installed estimate · "+usd(t.total)+" USD",
+    "Installed estimate · "+usd(t.total)+(t.total===null?"":" USD"),
     "Illustrative preview. Reference prices require supplier confirmation."
   ].join("\n");
 }
