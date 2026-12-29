@@ -64,6 +64,7 @@ test("compare in the bay, preview separately, apply once and undo with A intact"
 }) => {
   test.setTimeout(150000);
   const { button, click, panel, total, desk, check } = await start(page);
+  await page.getByText("Practice examples", { exact: true }).click();
   await click("Try parts comparison");
   await click("Pin as A");
   await click("Close service plan");
@@ -148,6 +149,7 @@ test("list fallback distinguishes C5 and C2 and leaves the proposed intake unpri
 }) => {
   test.setTimeout(90000);
   const { click, panel, total, check } = await start(page, false);
+  await page.getByText("Practice examples", { exact: true }).click();
   await click("Try parts comparison");
   await click("Close service plan");
   await click("Compare parts for Fuel filter service");
@@ -311,6 +313,7 @@ test("top and front mount previews keep the live truck and B intact, then commit
   test.setTimeout(150000);
   const { click, button, panel, total, desk, check } = await start(page);
   const map = page.getByRole("region", { name: "Live vehicle map" });
+  await page.getByText("Practice examples", { exact: true }).click();
   await click("Try parts comparison");
   await click("Pin as A");
   await click("Close service plan");
@@ -517,6 +520,7 @@ test("documented training package shares exactly two operations and never repric
 }) => {
   test.setTimeout(150000);
   const { click, button, total, panel, desk, check } = await start(page, false);
+  await page.getByText("Practice examples", { exact: true }).click();
   await click("Try parts comparison");
   await click("Pin as A");
   await click("Close service plan");

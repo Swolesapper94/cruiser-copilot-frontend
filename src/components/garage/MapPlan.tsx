@@ -103,7 +103,7 @@ export function MapPlan(props: Props) {
       <div className={s.head}>
         <strong>
           {b.synthetic ? "Synthetic" : "Service plan"}{" "}
-          <span>{b.jobs.length}</span>
+          {b.jobs.length > 0 && <span>{b.jobs.length}</span>}
         </strong>
         {props.controls.undo && !job && (
           <button onClick={props.controls.undo}>
@@ -233,28 +233,20 @@ export function MapPlan(props: Props) {
             {b.jobs.length ? "Review estimate" : "Review service work"}
             <ArrowRight size={17} />
           </button>
-          {example && (
-            <button
-              className={s.try}
-              onClick={() => {
-                example();
-                desk.open();
-              }}
-            >
-              <FlaskConical size={15} />
-              Try estimate example
-            </button>
-          )}
-          {props.partsExample && (
-            <button
-              className={s.try}
-              onClick={() => {
-                props.partsExample?.();
-                desk.open();
-              }}
-            >
-              <GitCompareArrows size={16} /> Try parts comparison
-            </button>
+          {(example || props.partsExample) && (
+            <details className={s.examples}>
+              <summary>Practice examples</summary>
+              {example && (
+                <button className={s.try} onClick={() => { example(); desk.open(); }}>
+                  <FlaskConical size={15} /> Try estimate example
+                </button>
+              )}
+              {props.partsExample && (
+                <button className={s.try} onClick={() => { props.partsExample?.(); desk.open(); }}>
+                  <GitCompareArrows size={16} /> Try parts comparison
+                </button>
+              )}
+            </details>
           )}
           <small>Draft only · Work and ordering locked</small>
         </>

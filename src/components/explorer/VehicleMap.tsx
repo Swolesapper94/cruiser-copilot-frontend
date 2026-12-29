@@ -34,6 +34,7 @@ import {
   ChevronDown,
   ChevronUp,
   SlidersHorizontal,
+  Stethoscope,
   Wrench,
   ScanLine,
   Ruler,
@@ -60,8 +61,8 @@ import {
   Undo2,
 } from "lucide-react";
 import {
-  defaultBody,
   bodies,
+  defaultBody,
   sizeLabel,
   readBody,
   readElevation,
@@ -136,6 +137,7 @@ import styles from "./explorer.module.css";
 import type { scene } from "./scene";
 import type { PumpReference, PumpFact } from "../../types/pump";
 import { findSubset, subassemblies } from "./subassemblies";
+const noWebGL = "3D needs WebGL\u00a02. Use the assembly list to continue.";
 const BuildStudio = dynamic(() => import("./BuildStudio"), {ssr:false});
 type Choice = { key: keyof Profile; label: string; values: string[] };
 const endChoice: Choice = {
@@ -532,6 +534,9 @@ export function VehicleMap({
   initialOntology,
   initialDrive,
   initialWorkspace,
+  initialNoStart,
+  initialWork,
+  initialBuild,
   initialMeter,
   initialMotion,
   initialPractice,
@@ -566,6 +571,9 @@ export function VehicleMap({
   initialDrive?:
     boolean | "metering" | "governor" | "boost" | "timer" | "running" | "cold";
   initialWorkspace?: boolean;
+  initialNoStart?: boolean;
+  initialWork?: boolean;
+  initialBuild?: boolean;
   initialMeter?: boolean;
   initialMotion?: string;
   initialPractice?: boolean;
@@ -631,7 +639,8 @@ export function VehicleMap({
   }
   const owner = useAccount();
   const mapEnabled = !session && !children;
-  const [planning, planMode] = useState(false);
+  const [planning, planMode] = useState(!!initialWork || !!initialNoStart);
+  const [troubleshooting, disclose] = useState(!!initialNoStart);
   const historyAccess=useRef<HistoryAccess>(null);
   const [mount, highlightMount] = useState<MountPreview>();
   const comparing=useRef(false);
@@ -662,7 +671,9 @@ export function VehicleMap({
   const [appearance, setTouring] = useState<boolean>();
   const touring = appearance ?? !!(local?.photos || garage.library);
   const [solo, isolate] = useState(openAssembly);
-  const [builder, visitBuild] = useState<import("./BuildStudio").Visit>();
+  const [builder, visitBuild] = useState<import("./BuildStudio").Visit | undefined>(
+    initialBuild ? {active: true} : undefined,
+  );
   const [showBuild,previewBuild]=useState(false);
   const [paint,paintTruck]=useState("#771b29");
   const [imperial,setImperial]=useState(false);
@@ -928,6 +939,24 @@ export function VehicleMap({
       window.scrollTo({ top: 0 });
     }
   }
+  const hasCase = !!renderCase;
+  // Keep existing Garage bookmarks and shared links working after moving the form.
+  useEffect(() => {
+    if (!mapEnabled || !hasCase) return;
+    function openCase() {
+      if (window.location.hash !== "#diagnosis") return;
+      planMode(true);
+      collapse(false);
+      disclose(true);
+      scrollInfo();
+    }
+    const frame = requestAnimationFrame(openCase);
+    window.addEventListener("hashchange", openCase);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", openCase);
+    };
+  }, [mapEnabled, hasCase]);
   function pick(id: Part) {
     collapse(false);
     pointTo(0);
@@ -1145,8 +1174,7 @@ export function VehicleMap({
         setState("");
       })
       .catch(() => {
-        if (mounted)
-          setState("3D needs WebGL 2. Use the assembly list to continue.");
+        if (mounted) setState(noWebGL);
       });
     return () => {
       mounted = false;
@@ -1291,6 +1319,9 @@ export function VehicleMap({
     if (children || session || local) return;
     const url = new URL(window.location.href);
     url.searchParams.delete("practice");
+    // Links from Garage and case pages can open a mode without carrying a draft.
+    if (!builder?.active) url.searchParams.delete("build");
+    if (!planning) url.searchParams.delete("work");
     if (picked) url.searchParams.set("panel", picked.id);
     else url.searchParams.delete("panel");
     if (picked?.side === -1) url.searchParams.set("side", "rh");
@@ -1321,6 +1352,8 @@ export function VehicleMap({
     children,
     session,
     local,
+    builder?.active,
+    planning,
     selected,
     solo,
     active,
@@ -2169,7 +2202,7 @@ export function VehicleMap({
                     ? "Engine bay"
                     : "Land Cruiser 80"}
               </strong>
-              <small>{bodies[body].label} · reference</small>
+              <small>Body · {bodies[body].label}</small>
               {showBuild && !builder?.active && !mount && <button className={styles.clearPreview} onClick={()=>previewBuild(false)}>Hide build preview</button>}
             </div>
             <button onClick={toggleHood}>
@@ -2278,7 +2311,21 @@ export function VehicleMap({
           )}
         </div>
         <div ref={host} className={styles.canvas} />
-        {state && <span className={styles.canvas}>{state}</span>}
+        {state && (
+          <div className={styles.canvas} role="status">
+            {state === noWebGL && inMap && !elevation && !picked ? (
+              <div className={styles.still}>
+                {selected ? (
+                  <span className={styles.partStill} aria-hidden="true"
+                    style={{backgroundImage: "url(/workspace/" + selected + ".webp)"}} />
+                ) : (
+                  <span className={styles.truckStill} aria-hidden="true" />
+                )}
+                <p>{selected ? "Assembly reference" : "Stock reference"} · {state}</p>
+              </div>
+            ) : state}
+          </div>
+        )}
         {inMap && mount && mount.route !== "unknown" && (
           <span className={truckStyle.proposal} data-mount={mount.route}>
             Proposed · {mount.sku ?? (mount.route === "top" ? "Hood & intake" : "Front cooling stack")}{mount.conflict && " · Check gap"}
@@ -2524,6 +2571,23 @@ export function VehicleMap({
               </button>
             )}
           </div>
+        )}
+        {renderCase && (
+          <section className={styles.triage} hidden={!planning || !inMap}>
+            <button
+              type="button"
+              aria-expanded={troubleshooting}
+              aria-controls="case-fields"
+              onClick={() => disclose(!troubleshooting)}
+            >
+              <Stethoscope size={18} />
+              Troubleshoot a symptom
+              {troubleshooting ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            </button>
+            <div id="case-fields" hidden={!troubleshooting}>
+              {renderCase(selected, active, garage)}
+            </div>
+          </section>
         )}
         <div ref={mountPlan} className={truckStyle.mapHost} />
         {!planning && !route && (selected==="axles" || selected==="chassis" || selected==="rearDiff" || selected==="wheels") && (
@@ -3159,30 +3223,19 @@ export function VehicleMap({
                     {bodyReference}
                   </>
                 )}
-                {!elevation && !session && (
-                  <div className={styles.shortcuts}>
-                    <h4>Practice</h4>
-                    <Link href="/?assembly=bottom&trace=running">
-                      <Activity size={18} />
-                      <span>
-                        <b>Running 1HD-T</b>Inspect a cycle or solve a fault
-                      </span>
-                      <ChevronRight size={15} />
-                    </Link>
-                    <Link href="/?assembly=alternator&view=meter">
-                      <Gauge size={18} />
-                      <span>
-                        <b>Virtual multimeter</b>Test relays and circuits
-                      </span>
-                      <ChevronRight size={15} />
-                    </Link>
-                  </div>
+                {!elevation && !session && !planning && (
+                  <p className={styles.coverage}>
+                    {ids.length} assemblies · {Object.values(systems)
+                      .reduce((sum, item) => sum + item.parts.length, 0)
+                      .toLocaleString("en-US")} component groups
+                    <br />Illustrative models · Check fitment on your truck
+                  </p>
                 )}
               </>
             )}
           </div>
         )}
-        {children ?? renderCase?.(selected, active, garage)}
+        {children}
       </aside>
     </section>
   );

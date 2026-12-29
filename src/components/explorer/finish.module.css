@@ -1,18 +1,18 @@
 .wrap {display:flex;position:relative}
 .wrap>button {position:relative}
-.wrap>button span {position:absolute;bottom:3px;width:16px;height:4px;border-radius:6px;border:1px solid #193f3633}
+.wrap>button span {position:absolute;bottom:3px;width:16px;height:4px;border-radius:6px;border:1px solid var(--rule)}
 .wrap>button svg {filter:drop-shadow(0 0 1.2px #0c241d99);transform:translateY(-2px)}
-.menu {position:absolute;top:0;right:calc(100% + 9px);width:236px;padding:12px 14px;border-radius:14px;
-  font-size:13px;letter-spacing:0;text-align:left;background:#fff;color:#123a35;border:1px solid #c6d6cf;box-shadow:0 8px 30px #103b3421}
+.menu {position:absolute;top:0;right:calc(100% + 9px);width:236px;padding:12px 14px;border-radius:6px;
+  font-size:13px;letter-spacing:0;text-align:left;background:var(--paper);color:var(--ink);border:1px solid var(--rule-deep);box-shadow:0 8px 30px #103b3421}
 [data-hood] .wrap .menu {top:auto;bottom:calc(100% + 10px);left:0;right:auto}
 .menu header,.menu label,.units {display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:600}
 .menu header {font-size:15px}
 .menu label {margin:7px 0}
-.menu small {display:block;font-size:11px;color:#536c65;margin-top:8px}
+.menu small {display:block;font-size:11px;color:var(--caption);margin-top:8px}
 .menu input {width:46px;background:none;border:0;cursor:pointer}
 .colors {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-.menu.menu.menu .colors button,.menu.menu.menu .units button {width:auto;border-radius:8px;border:1px solid #143d3226;min-height:34px}
-.menu.menu.menu .colors button[aria-pressed=true]{outline:2px solid #006d58;outline-offset:1px;color:white}
+.menu.menu.menu .colors button,.menu.menu.menu .units button {width:auto;border-radius:4px;border:1px solid #143d3226;min-height:34px}
+.menu.menu.menu .colors button[aria-pressed=true]{outline:2px solid var(--brick);outline-offset:1px;color:white}
 .colors svg {filter:drop-shadow(0 1px 2px #102f2a)}
-.menu.menu.menu .units button {flex:1;font-weight:600;font-size:12px;background:#ebf1ee}
-.menu.menu.menu .units button[aria-pressed=true]{background:#123a35;color:white}
+.menu.menu.menu .units button {flex:1;font-weight:600;font-size:12px;background:var(--linen)}
+.menu.menu.menu .units button[aria-pressed=true]{background:var(--brick);color:white}

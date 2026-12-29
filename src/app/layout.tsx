@@ -8,11 +8,11 @@ import { Disclaimer } from "@/components/Disclaimer";
 export const metadata: Metadata = {
   title: "Cruiser Copilot",
   description:
-    "Evidence-driven diagnostic assistant for Toyota Land Cruiser 70 and 80 Series diesel engines.",
+    "Explore the 80 Series Land Cruiser, compare builds, plan service and troubleshoot diesel symptoms.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07080A",
+  themeColor: "#252321",
 };
 
 export default function RootLayout({

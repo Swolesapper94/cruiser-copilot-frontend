@@ -42,15 +42,14 @@ export function SessionHistory() {
           className="btn-primary"
           href={garage.record ? "/#diagnosis" : "/identify"}
         >
-          Start a new diagnosis
+          Troubleshoot a symptom
         </Link>
       </div>
       <div>
         <p className="mt-3 text-sm leading-6 text-shop-muted">
-          Resume a case to log work or review earlier checks.{" "}
           {garage.cloud
             ? "Your truck and cases are available on your signed-in devices."
-            : "Sign in for your private garage. Guest cases are available only in this browser."}
+            : "Guest cases stay in this browser. Sign in to sync across devices."}
         </p>
       </div>
       {garage.cloud && <ShopInbox />}

@@ -1,10 +1,10 @@
 .facts {
-  background: #f2f8f6;
-  border: 1px solid #d5e7e1;
-  border-radius: 12px;
+  background: var(--linen);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
   overflow-wrap: anywhere;
   margin: 8px 14px;
-  color: #173731;
+  color: var(--ink);
   font: inherit;
   font-size: 13px;
   line-height: 1.45;
@@ -20,12 +20,12 @@
 }
 .facts summary svg {
   flex: none;
-  color: #146251;
+  color: var(--brick);
 }
 .facts summary small {
   margin-left: auto;
   font-weight: 600;
-  color: #28574e;
+  color: var(--ink-soft);
 }
 .facts summary::after {
   content: "+";
@@ -40,9 +40,9 @@
 .facts h5 {
   margin: 10px 0 4px;
   padding-top: 9px;
-  border-top: 1px solid #cedfd9;
+  border-top: 1px solid var(--rule);
   font-size: 11px;
-  color: #176150;
+  color: var(--brick);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -50,7 +50,7 @@
   margin: 3px 0 8px;
   font-size: 12px;
   line-height: 1.48;
-  color: #385851;
+  color: var(--ink-soft);
 }
 .facts section button {
   display: flex;
@@ -59,13 +59,13 @@
   min-height: 44px;
   justify-content: center;
   width: 100%;
-  background: white;
-  border-radius: 8px;
-  color: #135748;
-  border: 1px solid #97bdb4;
+  background: var(--paper);
+  border-radius: 4px;
+  color: var(--brick);
+  border: 1px solid var(--rule-deep);
   font-weight: 650;
 }
 .facts :is(summary, button):focus-visible {
-  outline: 3px solid #146251;
+  outline: 3px solid var(--brick);
   outline-offset: 2px;
 }

@@ -36,7 +36,7 @@
 }
 .stages .inner .controls button {
   min-width: 48px;
-  background: #e2f3ed;
+  background: var(--linen);
 }
 .stages .inner .controls select {
   font-weight: 700;
@@ -62,14 +62,14 @@
 }
 .task,
 .row {
-  border-top: 1px solid #dfebe6;
+  border-top: 1px solid var(--rule);
   padding-block: 9px;
 }
 .stages .inner .task button {
   width: 100%;
   justify-content: space-between;
   text-align: left;
-  background: #edf6f2;
+  background: var(--linen);
   margin-bottom: 6px;
 }
 .actions {

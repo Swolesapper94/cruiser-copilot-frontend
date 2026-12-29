@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openTroubleshooting } from "./workspace-controls";
 test("explores the truck, isolates a pump and carries the observed symptom into diagnosis", async ({
   page,
 }) => {
@@ -22,6 +23,7 @@ test("explores the truck, isolates a pump and carries the observed symptom into 
   await page.getByRole("button", { name: "Isolate assembly" }).click();
   await page.getByLabel("Explode components").click();
   await expect(page.getByLabel("Assembly separation")).toHaveValue("100");
+  await openTroubleshooting(page);
   await page.getByLabel("Vehicle model").selectOption("HDJ80");
   await page.getByLabel("Observed symptom").selectOption("Hard to start");
   await page.getByRole("button", { name: /Diagnose HDJ80/ }).click();
@@ -74,6 +76,7 @@ test("follows pump mechanism links, reads FU locators and checks the HDJ81V prod
   );
   await map.getByLabel("Build month").fill("1995-01");
   await expect(map.getByText(/No supported entry/)).toBeVisible();
+  await openTroubleshooting(page);
   await expect(map.getByLabel("Vehicle model")).toHaveValue("");
   await map.getByLabel("Vehicle model").selectOption("HDJ81V");
   await map.getByLabel("Observed symptom").selectOption("Will not start");

@@ -7,10 +7,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #163c36;
+  color: var(--ink);
   background: #fff;
-  border: 1px solid #aec7c0;
-  border-radius: 9px;
+  border: 1px solid var(--rule-deep);
+  border-radius: 4px;
   min-height: 44px;
   font: 600 14px/1.35 system-ui;
   padding: 8px 12px;
@@ -22,7 +22,7 @@
 .launch {
   width: 100%;
   margin: 7px 0;
-  background: #e4f3ee;
+  background: var(--linen);
 }
 .desk {
   margin: auto;
@@ -30,8 +30,8 @@
   max-width: 100vw;
   height: min(900px, 95dvh);
   max-height: 100dvh;
-  background: #f2f6f4;
-  color: #18332f;
+  background: var(--linen);
+  color: var(--ink);
   border: none;
   border-radius: 16px;
   padding: 0;
@@ -73,17 +73,17 @@
   display: block;
   font: 12px/1.45 system-ui;
   letter-spacing: 0;
-  color: #486961;
+  color: var(--caption);
   text-transform: none;
 }
 .desk button:hover,
 .desk a:hover {
-  background: #d5eee7;
-  color: #16483b;
+  background: var(--rule);
+  color: var(--brick);
 }
 .desk :is(.primary, button[aria-pressed="true"]) {
-  background: #155f54;
-  border-color: #155f54;
+  background: var(--brick);
+  border-color: var(--brick);
   color: #fff;
 }
 .desk button:disabled {
@@ -125,14 +125,14 @@
   flex-wrap: wrap;
 }
 .head {
-  background: #102c29;
+  background: var(--ink);
   padding: 12px 18px;
-  color: #f2fbf7;
+  color: var(--tint);
   justify-content: space-between;
   flex-wrap: nowrap;
 }
 .head small {
-  color: #9fe1ca;
+  color: var(--rule-deep);
 }
 .head button {
   flex-shrink: 0;
@@ -143,7 +143,7 @@
   padding: 8px 14px;
   overflow-x: auto;
   background: white;
-  border-bottom: 1px solid #cbddd7;
+  border-bottom: 1px solid var(--rule);
   flex-shrink: 0;
 }
 .nav button {
@@ -169,8 +169,8 @@
 }
 .card {
   background: white;
-  border: 1px solid #cdded8;
-  border-radius: 13px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
   padding: 14px;
   gap: 10px;
 }
@@ -195,8 +195,8 @@
   display: block;
   overflow: auto;
   flex: 1;
-  border-radius: 8px;
-  border: 1px solid #d6e2de;
+  border-radius: 4px;
+  border: 1px solid var(--rule);
   background: white;
 }
 .figure .art img {
@@ -210,21 +210,21 @@
   padding: 7px 0;
 }
 .desk details {
-  border-top: 1px solid #d3e5df;
+  border-top: 1px solid var(--rule);
 }
 .desk details p {
   padding: 5px 0;
 }
 .desk .chip {
-  color: #194f46;
+  color: var(--brick);
   font-size: 12px;
   font-weight: 650;
   padding: 5px 8px;
-  background: #d9f0e7;
-  border-radius: 6px;
+  background: var(--tint);
+  border-radius: 4px;
 }
 .desk .line {
-  border-top: 1px solid #d9e3df;
+  border-top: 1px solid var(--rule);
   padding-top: 9px;
 }
 .desk .bar > * {

@@ -1,10 +1,4 @@
-.bar,
-.brand,
-.nav,
-.nav > a,
-.nav > div > button,
-.account,
-.menu > a {
+.bar, .brand, .nav, .nav > a, .nav > div > button, .account, .menu > a {
   display: flex;
   align-items: center;
 }
@@ -12,59 +6,43 @@
   position: relative;
   z-index: 20;
   justify-content: space-between;
-  gap: 14px;
-  border-bottom: 1px solid #354340;
-  margin-bottom: 15px;
-  min-height: 66px;
+  gap: 16px;
+  border-bottom: 1px solid #524a41;
+  margin-bottom: 20px;
+  min-height: 70px;
+  color: #fff9ed;
+  background: var(--dash);
 }
 .brand {
   gap: 11px;
-  color: #f6f6f1;
-  font-size: 18px;
-  letter-spacing: -0.04em;
-  font-weight: 650;
   white-space: nowrap;
+  font-size: 16px;
+  line-height: 1;
+  font-weight: 850;
+  font-stretch: 112%;
+  text-transform: uppercase;
+  letter-spacing: .07em;
 }
-.brand svg {
-  color: #ffbb65;
-}
-.account {
-  justify-content: flex-end;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-.nav {
-  gap: 6px;
-}
-.nav > a,
-.nav > div > button {
-  gap: 8px;
+.brand b { font-weight: 520; color: #e2d8c7 }
+.brand svg { width: 39px }
+.account { justify-content: flex-end; gap: 5px; flex-wrap: wrap }
+.account > button { border-radius: 4px; color: #ffe5b9; border-color: #77634c; background: #342e27; font-size: 13px }
+.account > button:hover { background: #504334 }
+.nav { gap: 4px }
+.nav > a, .nav > div > button {
+  gap: 7px;
   font-size: 14px;
-  color: #b5c7c4;
+  color: #e5ded3;
   font-weight: 550;
-  padding: 11px 15px;
-  border-radius: 9px;
+  min-height: 42px;
+  padding: 10px 12px;
+  border-radius: 4px;
 }
-.nav svg {
-  width: 17px;
-  height: 17px;
-}
-.nav > div > button svg:last-child {
-  width: 12px;
-}
-.nav > a:hover,
-.nav > div > button:hover,
-.nav [aria-expanded="true"] {
-  background: #233735;
-  color: white;
-}
-.nav [aria-current="page"] {
-  color: #b7f5d9;
-  background: #1c3834;
-}
-.nav > div {
-  position: relative;
-}
+.nav svg { width: 17px; height: 17px }
+.nav > div > button svg:last-child { width: 12px }
+.nav > a:hover, .nav > div > button:hover, .nav [aria-expanded="true"] { background: #433d35; color: white }
+.nav [aria-current="page"] { color: #ffc06b; background: #473a2f }
+.nav > div { position: relative }
 .menu {
   position: absolute;
   top: calc(100% + 6px);
@@ -73,149 +51,93 @@
   width: min(370px, 95vw);
   max-height: calc(100dvh - 115px);
   overflow-y: auto;
-  border: 1px solid #405853;
-  background: #142322;
+  border: 1px solid #6b5f52;
+  background: #302c27;
   padding: 12px;
-  border-radius: 15px;
-  box-shadow: 0 16px 42px #0006;
+  border-radius: 5px;
+  box-shadow: 0 16px 42px #0005;
 }
 .menu small {
   display: block;
   padding: 8px 10px;
-  color: #9bc4b8;
+  color: #efc385;
   text-transform: uppercase;
-  font: 600 11px var(--font-mono);
-  letter-spacing: 0.085em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
 }
-.menu > a {
-  padding: 11px 10px;
-  gap: 12px;
-  font-weight: 600;
-  font-size: 14px;
-  border-radius: 6px;
-}
-.menu > a svg:first-child {
-  color: #ffbf7a;
-}
-.menu > a svg:last-child {
-  margin-left: auto;
-  color: #7d9c94;
-}
-.menu > div {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-.menu > div a {
-  padding: 10px;
-  color: #d2e3dc;
-  font-size: 13px;
-  border-radius: 6px;
-}
-.menu a:hover,
-.menu a:focus-visible {
-  background: #26433f;
-}
-.menu small:nth-of-type(2) {
-  border-top: 1px solid #40524d;
-  padding-top: 14px;
-  margin-top: 7px;
-}
-@media (max-width: 920px) {
-  .bar {
-    flex-wrap: wrap;
-    gap: 5px;
-    min-height: 0;
-    margin-bottom: 10px;
-    padding: 9px 0 7px;
-  }
-  .brand {
-    font-size: 16px;
-    gap: 7px;
-  }
-  .brand svg {
-    width: 35px;
-  }
-  .nav {
-    width: 100%;
-    order: 3;
-    justify-content: center;
-    gap: 2px;
-  }
-  .nav > a,
-  .nav > div {
-    flex: 1;
-  }
-  .nav > div {
-    position: static;
-  }
-  .nav > a,
-  .nav > div > button {
-    justify-content: center;
-    width: 100%;
-    font-size: 12px;
-    gap: 5px;
-    padding: 10px 1px;
-  }
-  .nav > div > button svg:last-child {
-    display: none;
-  }
-  .nav svg {
-    width: 15px;
-    height: 15px;
-  }
-  .menu {
-    top: 100%;
-    width: min(100%, 400px);
-  }
-}
-@media (max-width: 360px) {
-  .nav > a,
-  .nav > div > button {
-    font-size: 11px;
-    gap: 3px;
-  }
-  .nav svg {
-    width: 13px;
-  }
-}
+.menu > a { padding: 11px 10px; gap: 12px; font-weight: 600; font-size: 14px; border-radius: 4px }
+.menu > a svg:first-child { color: #ffbc6e }
+.menu > a svg:last-child { margin-left: auto; color: #cfbfa8 }
+.menu > div { display: grid; grid-template-columns: 1fr 1fr }
+.menu > div a { padding: 10px; color: #e6dfd2; font-size: 13px; border-radius: 4px }
+.menu a:hover, .menu a:focus-visible { background: #51473d }
+.menu small:nth-of-type(2) { border-top: 1px solid #5e554a; padding-top: 14px; margin-top: 7px }
 
-.modes:empty {display:none}
-/* The map is server rendered. Reserve the height of its mode switch before
-   the portal mounts, so loading cannot move a target during a tap. */
-body:has([data-map]) .modes:empty {display:block;min-height:51px}
-@media(max-width:640px){
-  body:has([data-map]) .modes:empty {min-height:45px}
-}
+.modes:empty { display: none }
 body:has([data-map]) .bar {
-  background:#102f2c;
-  margin:0 -24px;
-  padding:0 clamp(16px,2.1vw,36px);
-  min-height:72px;
+  margin: 0 -24px;
+  padding: 0 clamp(16px, 2vw, 36px);
+  height: var(--cab-height);
+  min-height: 0;
+  border: 0;
 }
-body:has([data-map]) .bar .brand svg {color:#a6f5da}
-body:has([data-map]) .bar .nav>a:first-child {display:none}
-body:has([data-map]) .bar .nav {gap:0}
-body:has([data-map]) .bar .nav :is(a,button){padding-inline:9px}
-@media(max-width:1150px){
-  body:has([data-map]) .bar .nav>a,body:has([data-map]) .bar .nav>div>button {font-size:0;gap:0;min-height:42px}
-  body:has([data-map]) .bar .brand {font-size:0;gap:0}
+body:has([data-map]) .nav .backMode { display: none }
+body:has([data-map]) .modes { display: block }
+body:has([data-map]) .brand { margin-right: auto }
+@media(min-width:1100px) {
+  body:has([data-map]) .modes { position: absolute; left: 50%; transform: translateX(-50%) }
 }
-@media(max-width:920px){
-  body:has([data-map]) .bar { padding:8px 14px;gap:5px;min-height:62px }
-  body:has([data-map]) .bar .nav {width:auto;order:initial}
-}
-@media(max-width:639px) {
-  body:has([data-map]) .bar {margin:0 -10px;padding:7px 10px 2px}
-  body:has([data-map]) .bar .nav {width:100%;order:3}
-  body:has([data-map]) .bar .nav>a,body:has([data-map]) .bar .nav>div>button{font-size:11px;gap:5px;min-height:32px;padding:5px}
-  body:has([data-map]) .bar .account {max-width:24%;font-size:11px}
-}
-
-@media(min-width:1250px) {
-  body:has([data-map]) .bar {justify-content:flex-end;gap:22px}
-  body:has([data-map]) .bar .brand {margin-right:auto}
-  body:has([data-map]) .bar .modes {position:absolute;left:50%;transform:translateX(-50%)}
+@media(max-width:1099px) {
+  .bar { gap: 10px }
+  .brand { font-size: 14px }
+  .nav > a, .nav > div > button { padding-inline: 8px }
+  body:has([data-map]) .brand span { display: none }
+  body:has([data-map]) .brand { margin: 0 }
+  body:has([data-map]) .menu { left: auto; right: -105px; transform: none }
 }
 @media(max-width:850px) {
-  body:has([data-map]) .bar {position:sticky;top:0}
+  .bar { flex-wrap: wrap; gap: 5px; min-height: 0; margin-bottom: 12px; padding: 8px 0 4px }
+  .nav { width: 100%; order: 3; justify-content: center; gap: 2px }
+  .nav > a, .nav > div { flex: 1 }
+  .nav > div { position: static }
+  .nav > a, .nav > div > button { justify-content: center; width: 100%; font-size: 13px; gap: 5px; padding: 7px 2px }
+  .nav svg { width: 15px; height: 15px }
+  .nav > div > button svg:last-child { display: none }
+  .menu, body:has([data-map]) .menu {
+    left: 50%; right: auto; top: 100%; transform: translateX(-50%); width: min(100%,400px)
+  }
+  body:has([data-map]) .bar { position: sticky; top: 0; padding: 0 10px; flex-wrap: nowrap }
+  body:has([data-map]) .nav { width: auto; order: initial }
+}
+@media(max-width:739px) {
+  body:has([data-map]) .bar {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-rows: 44px 48px;
+    gap: 0 8px;
+    padding-inline: 10px;
+  }
+  body:has([data-map]) .modes { grid-area: 2 / 1 / 3 / -1 }
+  body:has([data-map]) .brand { justify-self: start; gap: 6px; font-size: 11px }
+  body:has([data-map]) .brand svg { width: 28px }
+  body:has([data-map]) .brand span { display: block; font-stretch: 100% }
+  body:has([data-map]) .brand b { display: none }
+  body:has([data-map]) .nav { gap: 10px; order: 0 }
+  body:has([data-map]) .nav > a, body:has([data-map]) .nav > div > button { min-height: 40px }
+  body:has([data-map]) .nav > a, body:has([data-map]) .nav > div > button { font-size: 12px; gap: 4px }
+  .account > button { font-size: 12px; min-height: 34px; padding-inline: 8px; gap: 4px }
+}
+@media(max-width:639px) {
+  body:has([data-map]) .bar { margin: 0 -10px }
+}
+@media(max-width:420px) {
+  .nav > a, .nav > div > button { font-size: 12px; gap: 4px }
+  .nav > a svg, .nav > div > button svg { display: none }
+  body:has([data-map]) .nav { gap: 7px }
+}
+@media(max-width:350px) {
+  body:has([data-map]) .brand span { display: none }
+  .brand { font-size: 12px; gap: 6px }
+  .brand svg {width: 30px}
 }

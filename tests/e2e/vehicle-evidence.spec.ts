@@ -408,6 +408,7 @@ for (const code of [409, 503]) {
       await close();
       expect(writes).toBe(1);
       await click("Work");
+      await page.getByText("Practice examples", { exact: true }).click();
       await click("Try parts comparison");
       await click("Pin as A");
       await click("Preview B");

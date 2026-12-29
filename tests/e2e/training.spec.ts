@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openTroubleshooting } from "./workspace-controls";
 
 test("explore the clamp, a failure and a check, then follow a mechanical link into 3D", async ({
   page,
@@ -54,6 +55,7 @@ test("record and reopen observations, then move to diesel checks on confirmed no
   test.setTimeout(120000);
   await page.goto("/?assembly=starter");
   // Wait for Garage to settle before changing the server-rendered form.
+  await openTroubleshooting(page);
   const start = page.getByRole("button", { name: /Diagnose .*1HD-T/ });
   await expect(start).toBeEnabled({ timeout: 30000 });
   const symptom = page.getByLabel("Observed symptom");
