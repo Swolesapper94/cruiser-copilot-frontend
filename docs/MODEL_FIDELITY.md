@@ -210,8 +210,14 @@ timing marks, shim pack or coupling from the model family alone.
 **Inspect together** narrows the parts list and model to a set of mating
 pieces. The address bar and in-app Back link retain the selected set. A
 link outside the set opens the appropriate wider view. Unselected variant
-choices show alternatives in the exploded view and a single example when
-assembled. The engine view groups repeated ring, pin, and bearing types.
+choices generally show alternatives in the exploded view and a single example
+when assembled. **Front hub & bearings** keeps one coupling on the spindle
+throughout separation and reassembly. With the hub type unknown, the fixed
+flange is illustrative. Select the free-wheel selector or fixed drive flange
+in the parts list to switch examples. Selecting a shared bearing keeps the
+current example. This does not record installed equipment. An explicit
+**Variants → Front hub type** choice takes precedence.
+The engine view groups repeated ring, pin, and bearing types.
 Isolating a cylinder retains its number. The knuckle and hub illustrate one
 corner. Verify actual bearing positions, left and right steering arms and
 driveline modifications before comparing specifications.

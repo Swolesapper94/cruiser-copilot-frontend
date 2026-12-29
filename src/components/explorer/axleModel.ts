@@ -495,15 +495,16 @@ export function makeHub() {
   }
   sleeve("oxide", 0.884, 0, 0.522, 0.157, 0.202, "x");
   gear("steel", 0.965, 0, 0, 0.237, 0.141, 0.164, 22, "x");
-  group("flange", 0.697, 3.144);
+  // The alternative couplings share the spindle axis, never two offset rows.
+  group("flange", 0, 3.144);
   sleeve("casting", 1.021, 0, 0.544, 0.312, 0.458, "x");
   gear("polished", 1.049, 0, 0, 0.284, 0.149, 0.307, 18, "x");
-  group("clutch", -0.697, 3.144);
+  group("clutch", 0, 3.144);
   sleeve("oxide", 1.327, 0, 0.471, 0, 0.174, "x");
   sleeve("steel", 1.452, 0, 0.338, 0, 0.106, "x");
   box("copper", 1.539, 0, 0, 0.117, 0.577, 0.142);
   fasteners("x", 1.425, 0, 0, 0.413, 6, 0.045);
-  group("dial", -0.697, 4.689);
+  group("dial", 0, 4.689);
   radial(6, (c, s) =>
     turn(
       "brass",
@@ -553,7 +554,7 @@ export function makeHub() {
     ],
     "x",
   );
-  group("cap", 0.697, 4.802);
+  group("cap", 0, 4.802);
   return tracks;
 }
 

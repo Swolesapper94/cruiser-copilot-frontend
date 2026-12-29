@@ -2993,18 +2993,21 @@ export function VehicleMap({
                   active={active}
                   follow={follow}
                 />
+                {solo && selected === "hub" && !profile.coupling && (
+                  <p className={styles.prompt}>
+                    Hub type unverified. Select the fixed flange or free-wheel
+                    selector in the parts list to view one example at a time.
+                  </p>
+                )}
                 {solo &&
-                  ((selected === "hub" && !profile.coupling) ||
-                    (selected === "bottom" &&
+                  ((selected === "bottom" &&
                       !profile.transmission &&
                       !cylinder) ||
                     (selected === "frontAxle" && !profile.carrier)) && (
                     <p className={styles.prompt}>
                       {selected === "bottom"
                         ? "Flywheel and drive plate"
-                        : selected === "hub"
-                          ? "Fixed flange and free-wheel hub"
-                          : "Open and locking carriers"}{" "}
+                        : "Open and locking carriers"}{" "}
                       are alternatives. Use Variants to show the fitted type.
                       The assembled view shows one example.
                     </p>

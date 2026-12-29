@@ -881,6 +881,9 @@ export function scene(
     camera.lookAt(controls.target);
     fit();
   }
+  // Only a drawing choice. Keep the same coupling when a shared bearing
+  // is selected, and discard it on exit or a change of vehicle/profile.
+  let hubExample: Profile["coupling"];
   function closedProfile(
     id: Part | null,
     profile: Profile,
@@ -942,10 +945,11 @@ export function scene(
         .find((r) => r.startsWith(option + ":"))
         ?.split(":")[1]
         .split(",")[0];
+    const previous = option === "coupling" ? hubExample : undefined;
     return option && !profile[option]
       ? {
           ...profile,
-          [option]: choice(active ?? "") ?? choice(defaultPart) ?? "0",
+          [option]: choice(active ?? "") ?? choice(defaultPart) ?? previous ?? "0",
         }
       : profile;
   }
@@ -1044,6 +1048,7 @@ export function scene(
           selectedSurface?.side !== picked?.side));
     fromTap = false;
     picked = selectedSurface;
+    if (!isolate || id !== "hub" || profile !== appliedProfile) hubExample = undefined;
     appliedProfile = profile;
     exterior = { touring, kit };
     trainingBook = guideBook;
@@ -1079,16 +1084,17 @@ export function scene(
     tooltip.hidden = true;
     shown.length = 0;
     const separated = new T.Box3();
+    // Slider travel cannot change the coupling on a single wheel end.
+    // Other assemblies retain their existing exploded comparison layouts.
     const example =
-      solo && amount < 0.55
+      solo && (id === "hub" || amount < 0.55)
         ? closedProfile(id, profile, active, subset)
         : profile;
+    if (solo && id === "hub" && !profile.coupling) hubExample = example.coupling;
     for (const [key, { tracks, offset }] of items) {
       for (const track of tracks) {
         const { mesh, travel, view } = track;
         const node = key + "." + mesh.name;
-        // When two mutually exclusive interfaces coincide, show one illustrative
-        // assembly until the slider separates the alternatives.
         mesh.visible =
           (!solo || key === id) &&
           (!mesh.userData.transfercase ||

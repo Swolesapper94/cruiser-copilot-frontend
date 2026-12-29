@@ -1312,6 +1312,22 @@ for (let n = 1; n <= 6; n++) {
 assert(!available({ carrier: "0" }, "frontAxle.sleeve"));
 assert(available({ carrier: "1", coupling: "0" }, "hub.flange"));
 assert(!available({ carrier: "1", coupling: "0" }, "hub.clutch"));
+// The two cones draw out in opposite directions, each ahead of its cup.
+// Both coupling examples separate on the same spindle axis.
+const wheelEnd = truck.get("hub")!.tracks.filter((t) => t.view === "detail");
+const travelX = (name: string) => {
+  const track = wheelEnd.find((t) => t.mesh.name === name)!;
+  assert.equal(track.travel.y, 0, name);
+  assert.equal(track.travel.z, 0, name);
+  return track.travel.x;
+};
+assert(travelX("inner") < travelX("inCup") && travelX("inCup") < 0);
+assert(travelX("outer") > travelX("outCup") && travelX("outCup") > 0);
+for (const [coupling, body, cover] of [["0", "flange", "cap"], ["1", "clutch", "dial"]]) {
+  const visible = (name: string) => available({ coupling }, "hub." + name);
+  assert.deepEqual(["flange", "clutch", "cap", "dial"].filter(visible), [body, cover]);
+  assert(travelX(body) > travelX("lock") && travelX(cover) > travelX(body));
+}
 assert(!available({ transmission: "1" }, "bottom.flywheel"));
 assert(!available({ transmission: "0" }, "bottom.plate"));
 assert(!showValues({ chassis: "2" }, "hubDrag"));
