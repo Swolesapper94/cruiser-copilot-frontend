@@ -225,3 +225,39 @@ test("front hub keeps one coupling and both bearings across the whole stroke", a
   await map.getByRole("button", { name: /^\d+ Fixed drive flange/ }).click();
   await check(100, false);
 });
+
+test("the stock spare clears the gate first and returns last, even after a reversal", () => {
+  const camera = new T.PerspectiveCamera(40, 1.3, .1, 80);
+  camera.position.z = 6;
+  const target = new T.Vector3();
+  const carrier = new T.Object3D(), leaf = new T.Object3D();
+  const moving = [carrier, leaf];
+  carrier.userData = {gateRole: "carrier", hingePivot: new T.Vector3(2.345,1.132,-.825)};
+  leaf.userData = {gateRole: "leaf", hingePivot: new T.Vector3(2.16,1.927,0)};
+  const closed = takePose(moving, camera, target, 0);
+  carrier.rotation.y = 1.94;
+  leaf.rotation.z = 1.75;
+  for (const piece of moving) {
+    const pin = piece.userData.hingePivot;
+    piece.position.copy(pin).sub(pin.clone().applyQuaternion(piece.quaternion));
+  }
+  const open = takePose(moving, camera, target, 0);
+  const first = moveBetween(closed,open,target,680);
+  const check = () => {
+    if (leaf.rotation.z > .00001)
+      expect(carrier.quaternion.angleTo(open.poses.get(carrier)!.q)).toBeLessThan(.00001);
+    for (const piece of moving) {
+      const pin = piece.userData.hingePivot;
+      expect(pin.clone().applyQuaternion(piece.quaternion).add(piece.position).distanceTo(pin)).toBeLessThan(1e-8);
+    }
+  };
+  for(let time=0;time<1000;time+=20){first.advance(time,1.3);check()}
+  expect(leaf.rotation.z).toBeGreaterThan(0);
+  const at = leaf.quaternion.clone();
+  const reverse = moveBetween(first.sample(),closed,target,680);
+  reverse.advance(0,1.3);
+  expect(leaf.quaternion.angleTo(at)).toBeLessThan(.00001);
+  for(let time=20;time<1350;time+=20){reverse.advance(time,1.3);check()}
+  reverse.finish();
+  for(const piece of moving) expect(piece.position.length()).toBeLessThan(1e-8);
+});

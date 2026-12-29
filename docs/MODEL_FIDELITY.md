@@ -42,8 +42,10 @@ Tap the hood to look into the engine bay. Tap a door, its glass or handle
 to open the corresponding side. Tap the split gate to lift the glass and
 lower the bottom leaf. Use **Close door**, **Close tailgate** or **Close hood**
 to return. **Panels** also offers the same side choices without aiming at
-a mesh. An external spare blocks the gate demonstration until removed from
-the preview. The split motion is unavailable on the swing-gate variant.
+a mesh. The stock spare pivots at the modeled right-hand supports before the
+split gate opens. Closing reverses the sequence. Treat this as illustrative
+until the bracket, swing limits and clearances are measured. A Touring spare
+blocks the demonstration until cleared in the panel inspector. The split motion is unavailable on the swing-gate variant.
 Leave the opening to disassemble a selected panel separately.
 
 The door and gate pivots follow the fitted shell stations. Travel angles,

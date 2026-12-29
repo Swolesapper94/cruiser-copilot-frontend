@@ -920,14 +920,12 @@ export function VehicleMap({
   if (sequence && !step) walk(undefined);
   // Share a single drawing choice between service steps and the slider.
   // Keep it out of fitment evidence and forget it on a profile change or exit.
-  const [hubView, rememberHub] = useState<{profile: Profile; coupling: Profile["coupling"]}>();
-  const previousHub = hubView?.profile === profile ? hubView.coupling : undefined;
-  const hubSample = useMemo(() => solo && selected === "hub" && !profile.coupling
-    ? closedProfile("hub",profile,active,sub?.parts,previousHub)
-    : undefined,[solo,selected,profile,active,sub,previousHub]);
-  if (hubSample && hubSample.coupling !== previousHub)
-    rememberHub({profile,coupling:hubSample.coupling});
-  else if (!hubSample && hubView) rememberHub(undefined);
+  const [hubView, rememberHub] = useState<{profile: Profile; sample: Profile}>();
+  const hubSample = hubView?.profile === profile ? hubView.sample : undefined;
+  if (solo && selected === "hub" && !profile.coupling) {
+    const sample = closedProfile("hub",profile,active,sub?.parts,hubSample?.coupling);
+    if (sample.coupling !== hubSample?.coupling) rememberHub({profile, sample});
+  } else if (hubView) rememberHub(undefined);
   const position = solo ? detail : amount;
   function change(value: number) {
     walk(undefined);
@@ -1121,7 +1119,9 @@ export function VehicleMap({
     setDetail(0);
   }
   const pickPiece = useEffectEvent(reveal);
-  const carrier = touring ? exteriorKit.spare : bodies[body].spare;
+  // The stock carrier has a modeled hinge. Touring equipment remains
+  // explicitly removable until the aftermarket bracket is identified.
+  const carrier = touring && exteriorKit.spare;
   const opening = openingFor(picked,profile,carrier);
   function inspectPanel(p:PanelPick){
     chooseSurface(p);
@@ -1201,7 +1201,7 @@ export function VehicleMap({
       engine.current = null;
     };
   }, [select]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     engine.current?.update(
       selected,
       position,
@@ -2214,6 +2214,7 @@ export function VehicleMap({
       </aside>
       <div
         data-panel={picked?.id}
+        data-hinged={opening}
         data-elevation={elevation}
         className={styles.stage}
       >
@@ -2376,6 +2377,8 @@ export function VehicleMap({
         {picked && <div className={styles.panelSize} aria-live="polite">
           <strong>{spans ? "≈ "+sizeLabel([spans[0],spans[2],spans[1]],imperial) : "No measured dimensions"}</strong>
           <span>Model L × W × H · unverified</span>
+          {opening==="gate" && swing && !detached && !touring && bodies[body].spare &&
+            <span>Illustrative carrier swing</span>}
         </div>}
         <div className={styles.tools}>
           {!solo && <FinishTools paint={paint} paintTruck={paintTruck} imperial={imperial}

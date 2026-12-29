@@ -94,6 +94,12 @@ export function moveBetween(
     tracks.push({ object, initial, last, p0, p1, pin, fade, entering: !a, leaving: !b });
   }
 
+  // Only stage an actual carrier/leaf pair. During a mid-swing reversal
+  // one side can already be at rest. In that case move the other immediately.
+  const carrier=tracks.find(t=>t.pin && t.object.userData.gateRole==="carrier");
+  const staged=!!carrier && tracks.some(t=>t.pin && t.object.userData.gateRole==="leaf");
+  const opening=carrier && Math.abs(carrier.last.q.y)>Math.abs(carrier.initial.q.y);
+  if(staged)duration*=1.9;
   const offset = new T.Vector3();
   const center = new T.Vector3();
   let previous: number | undefined;
@@ -103,15 +109,17 @@ export function moveBetween(
   function advance(time: number, aspect: number) {
     // Do not jump over a stroke when a shader compiles or a tab resumes.
     // The steepest slope of smootherstep is 1.875. This caps travel at 15%.
-    elapsed += T.MathUtils.clamp(time - (previous ?? time), 0, duration * 0.08);
+    elapsed += T.MathUtils.clamp(time - (previous ?? time), 0, duration * (staged ? 0.04 : 0.08));
     previous = time;
     const t = elapsed / duration;
     if (t >= 1) return false;
     const k = ease(t);
     amount = mix(start.amount, end.amount, k);
     for (const { object, initial, last, p0, p1, pin, fade, entering, leaving } of tracks) {
-      object.position.lerpVectors(p0, p1, k);
-      object.quaternion.slerpQuaternions(initial.q, last.q, k);
+      const role=staged && pin && object.userData.gateRole;
+      const travel=role ? ease(2*t - ((role==="carrier")===opening ? 0 : 1)) : k;
+      object.position.lerpVectors(p0, p1, travel);
+      object.quaternion.slerpQuaternions(initial.q, last.q, travel);
       if (pin)
         object.position.add(pin).sub(offset.copy(pin).applyQuaternion(object.quaternion));
       const m = last.m;

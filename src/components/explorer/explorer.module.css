@@ -1599,3 +1599,13 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
   aspect-ratio: 1.6;
   background: center / contain no-repeat;
 }
+
+/* Match the main view's render box for the entire hinge stroke, including
+   a return to the truck. The camera reserves space for the controls. */
+.explorer[data-map] .stage[data-hinged] .canvas {inset:82px 0 64px}
+@media(max-width:850px) {
+  .explorer[data-map] .stage[data-hinged] .canvas {inset:70px 0 61px}
+}
+@media(max-width:539px) {
+  .explorer[data-map] .stage[data-hinged] .canvas {inset:57px 0 56px}
+}

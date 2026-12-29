@@ -57,7 +57,11 @@ test("one truck, paint, camera and open panels survive Explore, Build and Work",
     const {left,top}=el.getBoundingClientRect();
     return [left,top];
   });
-  await expect(page.getByLabel("Body reference",{exact:true})).toHaveValue("jp91vx");
+  const body=page.getByLabel("Body reference",{exact:true});
+  await expect(body).toHaveValue("jp91spare");
+  await body.selectOption("jp91vx");
+  await expect(body).toHaveValue("jp91vx");
+  await body.selectOption("jp91spare");
   await click("Zoom in");
   await click("Paint and units");
   await click("Forest");
@@ -82,8 +86,26 @@ test("one truck, paint, camera and open panels survive Explore, Build and Work",
     await expect(btn("US · in")).toHaveAttribute("aria-pressed","true");
     await click("Close paint and units");
   }
+  const before=await canvas.boundingBox();
   await click("Panels");
+  await settled();
+  const frames=await canvas.evaluateHandle(el=>{
+    const sample={count:0};
+    const observer=new MutationObserver(()=>{
+      if(el.dataset.moving) sample.count++;
+    });
+    observer.observe(el,{attributeFilter:["data-separation"]});
+    return {sample,observer};
+  });
   await click("Open door");
+  await settled();
+  const progress=await frames.evaluate(({sample,observer})=>{
+    observer.disconnect();
+    return {count:sample.count,quiet:matchMedia("(prefers-reduced-motion: reduce)").matches};
+  });
+  if(progress.quiet)expect(progress.count).toBe(0);
+  else expect(progress.count).toBeGreaterThan(5);
+  expect(await canvas.boundingBox()).toEqual(before);
   const panel=page.locator("[data-panel]");
   await expect(panel).toContainText(/≈ .* in/);
   await expect(panel).toContainText("unverified");
@@ -97,6 +119,7 @@ test("one truck, paint, camera and open panels survive Explore, Build and Work",
   await expect(page.locator("[data-opening=rear]")).toBeVisible();
   await page.getByLabel("Exterior panel").selectOption("upper");
   await expect(page.locator("[data-opening=gate]")).toBeVisible();
+  await expect(panel).toContainText("Illustrative carrier swing");
   await click("Close tailgate");
   await click("Paint and units");
   await click("Metric · mm");

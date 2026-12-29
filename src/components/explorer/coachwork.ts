@@ -79,6 +79,7 @@ export function coachwork(
       mesh.name = b.name;
       mesh.userData.assembly = id;
       if (b.panel) mesh.userData.panel = { id: b.panel, side: b.side };
+      if (b.option === "carrier") mesh.userData.opening = { id: "upper", side: 0 };
       tracks.push({
         mesh,
         travel: new T.Vector3(...b.move),

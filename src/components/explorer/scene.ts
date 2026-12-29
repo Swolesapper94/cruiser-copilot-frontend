@@ -533,6 +533,15 @@ export function scene(
     }
     if (inspection) renderer.shadowMap.needsUpdate = true;
     const view = displayedCamera ?? camera;
+    if (mount) {
+      followHood?.();
+      for (const tintMesh of highlights.children) {
+        const source = tintMesh.userData.source as T.Mesh;
+        source.updateWorldMatrix(true,false);
+        tintMesh.matrix.copy(source.matrixWorld);
+        tintMesh.matrixWorldNeedsUpdate=true;
+      }
+    }
     // Build accessories change the depth buffer and comparison uses two
     // projections. Never shade them against the unmodified truck's depth.
     shading.prepare(view, fast || (previewing() && !!equipment?.modified()));
@@ -620,7 +629,9 @@ export function scene(
     const p=object.getWorldPosition(new T.Vector3()).project(camera);
     canvas.dataset.kitFocus=[(1+p.x)/2,(1-p.y)/2].join(",");
   }
+  let followHood: (() => void) | undefined;
   function paintProposal() {
+    followHood=undefined;
     highlights.clear();
     const active=mount && !solo && !diagnosis && !elevation && !picked && mount.route!=="unknown"?mount:undefined;
     if(model && model.sku!==active?.sku){
@@ -660,8 +671,10 @@ export function scene(
         }
         return best;
       }
-      model.align({"engine.cover":anchor("engine.cover"),"bonnet.panel":anchor("bonnet.panel"),
-        "cooler.condenser":anchor("cooler.condenser")},bay?.open || amount>0,active);
+      const anchors={"engine.cover":anchor("engine.cover"),"bonnet.panel":anchor("bonnet.panel"),
+        "cooler.condenser":anchor("cooler.condenser")};
+      followHood=()=>model?.align(anchors,!!bay?.open || amount>0,active);
+      followHood();
       if(active.detail && !originalView && bay && camera===perspective){
         originalView={eye:camera.position.clone(),target:controls.target.clone(),zoom:camera.zoom};
         controls.target.set(-1.48,1.14,0);
@@ -683,6 +696,7 @@ export function scene(
       const surface = new T.Mesh(mesh.geometry, tint);
       mesh.updateWorldMatrix(true, false);
       surface.matrixAutoUpdate = false;
+      surface.userData.source=mesh;
       surface.matrix.copy(mesh.matrixWorld);
       surface.renderOrder = 7;
       surface.raycast = () => {};
@@ -720,14 +734,23 @@ export function scene(
     const aspect = w / h;
     const opening = aperture();
     if (opening && camera===perspective) {
-      const distance=Math.max(opening.height,opening.width/aspect)/2/slope;
-      fittedAspect=Math.min(aspect,opening.width/opening.height);
+      // Keep the renderer in its original rectangle. Frame the aperture above
+      // the panel controls instead of jumping into a smaller canvas on tap.
+      const inset=openPanel ? Math.min(0.27, 72/h) : 0;
+      const distance=Math.max(opening.height/(1-inset),opening.width/aspect)/2/slope;
+      fittedAspect=Math.min(aspect,opening.width*(1-inset)/opening.height);
       framePerspective(aspect);
       controls.target.set(...opening.center);
       camera.position.copy(controls.target).addScaledVector(new T.Vector3(...opening.eye).normalize(),distance);
       controls.minDistance=.56;
       controls.maxDistance=distance*3;
       controls.update();
+      if (inset) {
+        const shift = new T.Vector3(0, -inset*distance*slope, 0).applyQuaternion(camera.quaternion);
+        controls.target.add(shift);
+        camera.position.add(shift);
+        controls.update();
+      }
       requestDraw();
       return;
     }
@@ -1003,7 +1026,7 @@ export function scene(
     const spread = Math.abs(amount - percent / 100);
     const nextBay = workspace && !isolate && !percent && !plane && !surface && !view ? workspace : undefined;
     const opening = swing && !detached && !isolate && !percent && !plane && !view
-      ? openingFor(surface,profile,touring ? kit.spare : bodies[body].spare) : undefined;
+      ? openingFor(surface,profile,touring && kit.spare) : undefined;
     const apertureChanged = openPanel !== opening || !!before?.open !== !!nextBay?.open ||
       (!!opening && picked?.side!==surface?.side);
     const hadOpening = !!openPanel || !!before?.open;
@@ -1016,7 +1039,7 @@ export function scene(
       before?.open !== nextBay?.open ||
       picked?.id !== surface?.id || picked?.side !== surface?.side || detached !== panelGuide.visible;
     const animate = !direct && !prefersQuiet.matches && shown.length &&
-      !(interacting || network || layer || inspection || drive || engineDetail || mount ||
+      !((interacting && !apertureChanged) || network || layer || inspection || drive || (mount && !apertureChanged) ||
         route || view || diagnosis || elevation || plane || combination || body !== reference) &&
       (spread > 0.00001 || scope || pick || movement || !!separatedGroups || !!canvas.dataset.study);
     if(separatedGroups) canvas.dataset.study=String(separatedGroups.size);
@@ -1238,11 +1261,16 @@ export function scene(
         if (mesh.userData.hingePivot) mesh.quaternion.identity();
         if (openPanel && door===openPanel && leaf && leaf.side===picked?.side){
           const gate=door==="gate", lower=leaf.id==="lower";
-          const pivot=new T.Vector3(...(gate
-            ? lower ? stationPoint(2.35,.625,0) : stationPoint(2.16,1.927,0)
+          // The stock carrier turns around the two RH support bosses in
+          // coachwork.ts. Its sweep is illustrative, never clearance evidence.
+          const carrier=track.option==="carrier";
+          const pivot=new T.Vector3(...(carrier ? stationPoint(2.345,1.132,-.825)
+            : gate ? lower ? stationPoint(2.35,.625,0) : stationPoint(2.16,1.927,0)
             : stationPoint(door==="front"?-.877:.25,1,.928*leaf.side)));
           mesh.userData.hingePivot=pivot;
-          if(gate)mesh.rotation.z=lower?-1.55:1.75;
+          if(gate)mesh.userData.gateRole=carrier?"carrier":"leaf";
+          if(carrier)mesh.rotation.y=1.94;
+          else if(gate)mesh.rotation.z=lower?-1.55:1.75;
           else mesh.rotation.y=-1.17*leaf.side;
           mesh.position.copy(pivot).sub(pivot.clone().applyQuaternion(mesh.quaternion));
         }
@@ -1402,7 +1430,7 @@ export function scene(
     if (start) {
       const delta = Math.abs(start.amount - amount);
       const duration = delta > 0.001 ? 240 + (solo ? 490 : 650) * delta
-        : scope ? 640 : before?.open !== bay?.open || surface ? 450 : 220;
+        : apertureChanged ? 680 : scope ? 640 : surface ? 450 : 220;
       movement = moveBetween(start, capture(), hinge, duration);
       canvas.dataset.moving = "true";
       canvas.dataset.separation = String(Math.round(start.amount * 100));
