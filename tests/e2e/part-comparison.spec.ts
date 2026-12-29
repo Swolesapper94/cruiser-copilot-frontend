@@ -471,8 +471,22 @@ test("physical kit picks follow the hinge, route and privacy boundary", async ({
   await click("Checks");
   await panel.getByRole("button", { name: /Hood & movement/ }).click();
   await expect(map.locator("[data-mount]")).toContainText("Check gap");
+  const track = await canvas.evaluateHandle((c) => {
+    const sample = { stale: false };
+    const observer = new MutationObserver(() => {
+      if (c.hasAttribute("data-moving") && c.hasAttribute("data-kit-focus"))
+        sample.stale = true;
+    });
+    observer.observe(c, { attributeFilter: ["data-moving", "data-kit-focus"] });
+    return { sample, observer };
+  });
   await click("Close hood");
   await expect(map).toHaveAttribute("data-hood", "closed");
+  await map.locator("canvas[data-kit]:not([data-moving])").waitFor();
+  expect(await track.evaluate(({sample, observer}) => {
+    observer.disconnect();
+    return sample.stale;
+  })).toBe(false);
   await pick("Bonnet scoop");
   await expect(panel).toContainText("450 × 470 × 60");
   await click("Open hood");

@@ -622,7 +622,9 @@ export function scene(
   let model:ReturnType<typeof kitModel>|undefined;
   let originalView:{eye:T.Vector3; target:T.Vector3;zoom:number}|undefined;
   function projection(){
-    if(!model){delete canvas.dataset.kitFocus;return}
+    // A published inspection point must survive the interval between aiming
+    // and tapping. Live raycasts still use the displayed camera at every pose.
+    if(!model || movement){delete canvas.dataset.kitFocus;return}
     // Normalized projected inspection point, never a substitute for the ray test.
     const object=model.targets().find(m=>m.userData.kitItem==="fan")??model.targets()[0];
     if(!object){delete canvas.dataset.kitFocus;return}
@@ -631,6 +633,8 @@ export function scene(
   }
   let followHood: (() => void) | undefined;
   function paintProposal() {
+    // Invalidate the old fan/scoop position before the next draw.
+    delete canvas.dataset.kitFocus;
     followHood=undefined;
     highlights.clear();
     const active=mount && !solo && !diagnosis && !elevation && !picked && mount.route!=="unknown"?mount:undefined;
@@ -638,7 +642,6 @@ export function scene(
       model.dispose();
       model=undefined;
       delete canvas.dataset.kit;
-      delete canvas.dataset.kitFocus;
     }
     if(originalView && (!active?.detail || !active.sku || !bay)){
       if(bay && camera===perspective){
