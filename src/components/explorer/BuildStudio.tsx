@@ -1,159 +1,298 @@
 "use client";
-import {useEffect, useRef, useState} from "react";
-import {ArrowUpRight, Columns2, Save, RotateCcw, X} from "lucide-react";
-import {createPortal} from "react-dom";
+import {useEffect, useLayoutEffect, useRef, useState, type RefObject} from "react";
+import {ArrowUpRight, Check, Columns2, Plus, Save, RotateCcw, X, Maximize2, Minimize2, Package, ChevronRight, CarFront} from "lucide-react";
 import {bodies, type BodyKey} from "./dimensions";
 import {buildStage} from "./buildStage";
-import {blank, buildSites, choose, decode, money, pricePattern, slots, tabs, type Draft, type Slot} from "./buildChoices";
+import {buildSites, slots, tabs, type Slot} from "./buildChoices";
 import {destination, systems} from "./graph";
+import {Delivery, PricingFields, Tracking} from "./QuotePanels";
+import {products, reference, observed, today, totals, type Product, type Proposal, type TruckSpec} from "./shopQuote";
+import {addRepair, empty, importRequest, linesFor, modify, removeRepair, restoreVisual,
+  review, saveVisual, supported, usd, vehicleChange, type ShopDraft} from "./shopDraft";
+import type {TruckRecord} from "../records/record";
 import styles from "./buildStudio.module.css";
+import s from "./shop.module.css";
 
 const cameras:Record<string,number[]> = {
   Front:[-1,.33,.726],Side:[0,.13,1],Rear:[1,.37,.678],Roof:[-.16,1,.083],Below:[-.76,-.32,1],
 };
 const corners=["Front RH","Front LH","Rear RH","Rear LH"];
 const categoryFor=(key:Slot)=>Object.keys(tabs).find(tab=>tabs[tab].includes(key))??"Body";
+export type Visit={active:boolean;slot?:Slot;request?:string;direction?:number[]};
 
-export default function BuildStudio({initial,body,close,inspect}:{
-  initial:Slot;body:BodyKey;close:()=>void;inspect:(id:string)=>void;
+function Still({rear,mask,alt}:{rear:boolean;mask:number;alt:string}){
+  const pos=mask%8;
+  return <div className={styles.still}><div role="img" aria-label={alt} style={{
+    backgroundImage:"url(/build/"+(rear?"rear":"front")+Math.floor(mask/8)+".webp)",
+    backgroundPosition:(pos%2)*100+"% "+Math.floor(pos/2)*100/3+"%"
+  }}/></div>;
+}
+
+export default function BuildStudio({visit,body,record,close,inspect,angle}:{
+  visit:Visit;body:BodyKey;angle:RefObject<number[]|null>;record?:TruckRecord;close:()=>void;inspect:(id:string)=>void;
 }){
-  const dialog=useRef<HTMLDialogElement>(null),canvas=useRef<HTMLCanvasElement>(null);
+  const canvas=useRef<HTMLCanvasElement>(null),scroll=useRef<HTMLDivElement>(null);
   const stage=useRef<ReturnType<typeof buildStage>|null>(null);
   const storageKey="cruiser.visual-build.v1."+body;
-  const [draft,setDraft]=useState<Draft>(()=>{
-    try{return decode(localStorage.getItem(storageKey))??blank}catch{return blank}
+  const [draft,setDraft]=useState<ShopDraft>(()=>{
+    let d=empty;
+    try{d=restoreVisual(localStorage.getItem(storageKey))??empty}catch{/* optional storage */}
+    return visit.request?addRepair(d,visit.request):d;
   });
+  const [last,remember]=useState(visit);
   const [notice,announce]=useState("");
   const [compare,compareWithStock]=useState(false);
-  const [slot,select]=useState(initial);
-  const [tab,show]=useState(categoryFor(initial));
+  const [slot,select]=useState<Slot>(visit.slot??"front");
+  const [tab,show]=useState(visit.request?"Cost":categoryFor(slot));
   const [picked,identify]=useState("");
   const [sep,separate]=useState(0);
   const [travel,move]=useState([0,0,0,0]);
-  const [offline,unavailable]=useState(false);
-  const {choices,prices}=draft;
+  const [offline,unavailable]=useState(false),[rear,turn]=useState(false);
+  const [expanded,expand]=useState(false);
+  const [photo,setPhoto]=useState("");
+  const [receipt,setReceipt]=useState(""),[request,setRequest]=useState<Proposal>();
+  const [asOf,setDay]=useState(today);
+  const {choices}=draft.build;
   const extras=slots.filter(k=>choices[k]!==0);
-  const priced=extras.filter(k=>prices[k] && prices[k]!==".");
-  const total=priced.reduce((sum,k)=>sum+Number(prices[k]),0);
-  const site=buildSites[slot];
+  const site=buildSites[slot],lines=linesFor(draft);
+  const result=review(draft,asOf);
+  const estimate=result.estimate,summary=estimate&&totals(estimate);
+  const mask=(choices.front===2?1:0)+(choices.snorkel?2:0)+(choices.rear===1?4:0)+
+    (choices.side===1?8:0)+(choices.roof===2?16:0);
+  if(last!==visit){
+    remember(visit);
+    if(visit.active){
+      setDay(today());announce("");
+      if(visit.request){
+        setRequest(undefined);
+        if(draft.repairs.length>=12&&!draft.repairs.some(r=>r.target===visit.request))announce("Limit of 12 inspections reached.");
+        setDraft(addRepair(draft,visit.request));show("Cost");
+      }else if(visit.slot)chooseSlot(visit.slot);
+    }
+  }
+  const initial=useRef(visit.direction);
   useEffect(()=>{
-    const el=dialog.current!;
-    const previous=document.body.style.overflow;
-    document.body.style.overflow="hidden";
-    el.showModal();
     const target=canvas.current!;
     function lost(){unavailable(true)}
     target.addEventListener("webglcontextlost",lost);
     try{
       stage.current=buildStage(target,body,(key,label)=>{
         show(categoryFor(key));select(key);identify(label);
-      });
+      },initial.current,view=>{angle.current=view});
     }catch{queueMicrotask(lost)}
     return ()=>{
       target.removeEventListener("webglcontextlost",lost);
       stage.current?.dispose();stage.current=null;
-      el.close();document.body.style.overflow=previous;
     };
-  },[body]);
+  },[angle,body]);
+  useEffect(()=>{
+    if(!visit.active)return;
+    function escape(event:KeyboardEvent){
+      if(event.key==="Escape"&&!event.defaultPrevented)close();
+    }
+    window.addEventListener("keydown",escape);
+    return ()=>window.removeEventListener("keydown",escape);
+  },[close,visit.active]);
+  useEffect(()=>{
+    stage.current?.pause(!visit.active);
+    if(visit.active&&visit.direction)stage.current?.align(visit.direction);
+  },[visit]);
   useEffect(()=>{
     stage.current?.update({build:choices,compare,separation:sep/100,travel:travel.map(v=>v/1000)});
   },[choices,compare,sep,travel]);
+  useLayoutEffect(()=>{scroll.current?.scrollTo({top:0})},[tab,request,visit.request]);
+  useEffect(()=>()=>{if(photo)URL.revokeObjectURL(photo)},[photo]);
+  useEffect(()=>{
+    const refresh=()=>setDay(today());
+    const clock=setInterval(refresh,60000);
+    window.addEventListener("focus",refresh);
+    return ()=>{clearInterval(clock);window.removeEventListener("focus",refresh)};
+  },[]);
   function chooseSlot(key:Slot){
     identify("");select(key);show(categoryFor(key));announce("");
   }
-  function edit(k:Slot,n:number){
+  function edit(k:Slot,n:number,p?:Product){
     chooseSlot(k);
-    const updated=choose(draft,k,n);
-    const linked=slots.filter(id=>id!==k&&choices[id]!==updated.choices[id]);
+    setRequest(undefined);
+    const updated=modify(draft,k,n,p);
+    const linked=slots.filter(id=>id!==k&&choices[id]!==updated.build.choices[id]);
     setDraft(updated);
-    if(linked.length)announce("Also changed "+linked.map(id=>buildSites[id].options[updated.choices[id]]).join(", ")+".");
+    if(linked.length)announce("Also changed "+linked.map(id=>buildSites[id].options[updated.build.choices[id]]).join(", ")+".");
+    if(tab==="Parts")show("Parts");
+    if(p){
+      turn(k==="rear");
+      if(k==="rear"||k==="front"||k==="side"||k==="roof"||k==="snorkel")
+        stage.current?.orient(k==="rear"?cameras.Rear:k==="side"?cameras.Side:k==="roof"?[-.6,1,.26]:cameras.Front);
+    }
   }
   function save(){
-    try{localStorage.setItem(storageKey,JSON.stringify(draft));announce("Saved on this device for this body.")}
-    catch{announce("Local storage is unavailable. Keep this window open to retain changes.")}
+    try{localStorage.setItem(storageKey,saveVisual(draft));announce("Saved visual options and parts prices on this device.")}
+    catch{announce("Local saving unavailable. Export your request instead.")}
   }
   function reset(){
-    setDraft(blank);identify("");separate(0);move([0,0,0,0]);
-    announce("Reset preview. Save to replace the stored build.");
+    if(lines.length&&!window.confirm("Clear visual changes, inspections and estimate? Your saved build will stay on this device."))return;
+    setDraft({...empty,truck:draft.truck});identify("");separate(0);move([0,0,0,0]);setRequest(undefined);
+    announce("Cleared this draft. Save to replace the stored build.");
   }
-  return createPortal(
-    <dialog className={styles.studio} ref={dialog} aria-label="Build studio"
-      onCancel={e=>{e.preventDefault();close()}}>
+  function cost(){
+    setRequest(undefined);show("Cost");announce("");scroll.current?.scrollTo({top:0});
+  }
+  function updateTruck(truck:TruckSpec){
+    setRequest(undefined);
+    const next=vehicleChange(draft,truck);
+    setDraft(next);
+    if(draft.picks.front&&!next.picks.front)announce("ARB bumper removed. Incompatible with airbags.");
+    else if(lines.length)announce("Vehicle changed. Recheck pricing and installation.");
+  }
+  async function readProposal(file:File){
+    try{
+      if(file.size>64000)throw Error();
+      const next=importRequest(JSON.parse(await file.text()));
+      if(!next)throw Error();
+      if(!window.confirm("Replace this draft with the imported request? Review vehicle details and costs before sharing."))return;
+      setPhoto("");setDraft(next);cost();announce("Request imported. Recheck amounts and fitment.");
+    }catch{announce("Invalid or incompatible Cruiser request. Nothing changed.")}
+  }
+  const storefront=<div className={styles.storefront}>
+    <h3><Package/> Shop parts</h3>
+    <p>80 Series · US catalog</p>
+    {products.map(p=>{
+      const active=draft.picks[p.slot]===p.id,allowed=supported(draft.truck,p);
+      return <div className={styles.card} key={p.id} data-picked={active}>
+        <button aria-pressed={active} aria-label={(active?"Remove ":"Add ")+p.name} disabled={!allowed}
+          onClick={()=>active?edit(p.slot,0):edit(p.slot,p.variant,p)}>
+          <span><small>{p.brand}</small><strong>{p.name}</strong>
+            <span>{!allowed?"Excluded · airbags":reference(p,asOf)!==null?usd(reference(p,asOf)):"Ask shop"}</span>
+          </span>{active?<Check/>:<Plus/>}
+        </button>
+        <div><span>{p.sku||p.availability}</span><a href={p.url} target="_blank" rel="noreferrer">Listing <ArrowUpRight/></a></div>
+      </div>;
+    })}
+    <p>Prices checked {observed}. Stock and fit require shop review. Models illustrate each option.</p>
+  </div>;
+  const p=products.find(p=>p.slot===slot);
+  const costs=draft.costs;
+  const truck=draft.truck;
+  const picture=photo&&<div role="img" aria-label="Local vehicle photo" className={styles.photo} style={{backgroundImage:"url("+photo+")"}}/>;
+  return <section className={styles.studio} aria-label="Build studio" data-studio={visit.active?"active":"idle"} data-expanded={expanded}
+    aria-hidden={!visit.active} inert={!visit.active} onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();close()}}}>
+    <aside className={styles.catalog} aria-label="Supplier catalog">{storefront}</aside>
+    <div className={styles.viewport}>
       <header className={styles.header}>
-        <div><strong>Build</strong><span>{bodies[body].label}</span></div>
+        <div><strong>Land Cruiser 80</strong><span>{bodies[body].label}</span></div>
         <button aria-pressed={compare} onClick={()=>compareWithStock(!compare)}><Columns2/>Compare</button>
-        <button onClick={save} className={styles.save}><Save/>Save build</button>
-        <button aria-label="Close build" onClick={close}><X/></button>
+        <button onClick={save} className={styles.save} aria-label="Save build"><Save/><span>Save build</span></button>
+        <button aria-label="Close build" onClick={()=>{chooseSlot("front");close()}}><X/></button>
       </header>
-      <div className={styles.workspace}>
-        <div className={styles.viewport}>
-          <div className={styles.frame} data-compare={compare}>
-            {compare&&<span className={styles.before}>Stock</span>}
-            <span className={styles.after}>{extras.length ? "Your build" : "Reference"} · {extras.length} changes</span>
-            <canvas ref={canvas} aria-label="Interactive build preview"/>
-            {offline && <p className={styles.fallback}>3D preview needs WebGL 2. You can still configure, save and inspect components.</p>}
-          </div>
-          <div className={styles.tools}>
-            <div>{Object.entries(cameras).map(([label,d])=>
-              <button key={label} onClick={()=>stage.current?.orient(d)}>{label}</button>)}</div>
-            <label>Explode <input aria-label="Explode build" type="range" value={sep}
-              onChange={e=>separate(+e.target.value)}/><output>{sep}%</output></label>
-          </div>
-        </div>
-        <aside className={styles.editor}>
-          <nav aria-label="Build categories">{[...Object.keys(tabs),"Cost"].map(t=>
-            <button key={t} aria-pressed={tab===t} onClick={()=>{if(tabs[t])chooseSlot(tabs[t][0]);else show(t)}}>{t}</button>
-          )}</nav>
-          <div className={styles.scroll} key={tab}>
-            {tab==="Cost" ? <>
-              <h3>My estimate · USD</h3>
-              <p>Enter your own amounts per change. Leave unknown costs blank.</p>
-              {!extras.length&&<p>No changes yet. Choose a body, stance or equipment option.</p>}
-              {extras.map(k=><label className={styles.cost} key={k}>
-                <span>{buildSites[k].label}<small>{buildSites[k].options[choices[k]]}</small></span>
-                <input inputMode="decimal" type="text" placeholder="—" maxLength={9} value={prices[k]??""}
-                  onChange={e=>{
-                    const value=e.target.value;
-                    if(pricePattern.test(value)){
-                      setDraft({...draft,prices:{...prices,[k]:value}});announce("");
-                    }
-                  }}/>
-              </label>)}
-              <h3>Entered subtotal · {money.format(total)}</h3>
-              <p>{priced.length} of {extras.length} changes priced. Taxes, labor and shipping are excluded unless entered.</p>
-            </> : <>
-              <div className={styles.rows}>
-                {tabs[tab].map(k=><label key={k} data-active={slot===k}>
-                  {buildSites[k].label}
-                  <select value={choices[k]} onFocus={()=>chooseSlot(k)} onChange={e=>edit(k,+e.target.value)}>
-                    {buildSites[k].options.map((o,i)=><option key={o} value={i}>{o}</option>)}
-                  </select>
-                </label>)}
-              </div>
-              {tab==="Stance" && <section className={styles.flex}>
-                <h3>Axle articulation</h3>
-                {corners.map((c,i)=><label key={c}>{c}
-                  <input type="range" aria-label={c+" travel"} min="-85" max="85" step="5" value={travel[i]}
-                    onChange={e=>{move(travel.map((v,j)=>j===i?+e.target.value:v));chooseSlot("lift")}}/>
-                  <output>{travel[i]} mm</output>
-                </label>)}
-                <button onClick={()=>move([0,0,0,0])}>Level axles</button>
-              </section>}
-              <section className={styles.links}>
-                <h3>{picked||site.label}</h3>
-                <p>Inspect linked assemblies</p>
-                {site.targets.map(t=>{
-                  const item=destination(t);
-                  return <button key={t} onClick={()=>inspect(t)}><span>{systems[item.assembly].name} · {item.name}</span><ArrowUpRight/></button>
-                })}
-              </section>
-            </>}
-            <p className={styles.note}>Visual study only. Verify fit, axle travel, clearances and load limits separately. Saved choices stay on this device, separate from your garage and work plan.</p>
-          </div>
-          <footer><button onClick={reset}><RotateCcw/>Reset</button>
-            <span role="status">{notice || (priced.length?money.format(total)+" entered":"Preview only")}</span>
-          </footer>
-        </aside>
+      <div className={styles.frame} data-compare={compare}>
+        {compare&&<span className={styles.before}>Stock</span>}
+        <span className={styles.after}>{extras.length?"Your build":"Reference"} · {extras.length} {extras.length===1?"change":"changes"}</span>
+        <canvas ref={canvas} aria-label="Interactive build preview" hidden={offline}/>
+        {offline&&<div className={styles.stills} data-compare={compare}>
+          {compare&&<Still rear={rear} mask={0} alt="Stock reference"/>}
+          <Still rear={rear} mask={mask} alt="Illustrative catalog combination"/>
+        </div>}
+        {photo&&tab!=="My truck"&&!compare&&<button className={styles.thumbnail} onClick={()=>show("My truck")}>{picture}My truck</button>}
       </div>
-    </dialog>,document.body);
+      {offline&&<span className={styles.fallback}>1992 reference · Five catalog shapes only · 3D requires WebGL 2</span>}
+      <div className={styles.tools}>
+        <div>{Object.entries(cameras).map(([label,d])=>
+          <button key={label} disabled={offline&&label!=="Front"&&label!=="Rear"}
+            onClick={()=>{turn(label==="Rear");stage.current?.orient(d)}}>{label}</button>)}</div>
+        <label>Explode <input aria-label="Explode build" type="range" value={sep} disabled={offline}
+          onChange={e=>separate(+e.target.value)}/><output>{sep}%</output></label>
+      </div>
+    </div>
+    <div className={styles.bar}>
+      <button className={styles.truck} onClick={()=>show("My truck")}><CarFront/>My truck</button>
+      <button className={styles.quote} onClick={cost}><span>Estimate · {lines.length}</span>
+        <strong>{summary?.total!=null?usd(summary.total):summary?.parts?usd(summary.parts)+" parts":"Review"}</strong><ChevronRight/></button>
+    </div>
+    <aside className={styles.editor}>
+      <nav aria-label="Build categories">{["Parts",...Object.keys(tabs),"Cost"].map(t=>
+        <button key={t} data-parts={t==="Parts"} aria-pressed={tab===t} onClick={()=>{
+          if(tabs[t])chooseSlot(tabs[t][0]);else if(t==="Cost")cost();else show(t)
+        }}>{t}</button>
+      )}<button className={styles.resize} aria-label={expanded?"Reduce controls":"Expand controls"}
+        aria-expanded={expanded} onClick={()=>expand(!expanded)}>{expanded?<Minimize2/>:<Maximize2/>}</button></nav>
+      <div className={styles.scroll} ref={scroll}>
+        {tab==="Parts"?storefront:tab==="My truck"?<div className={s.form}>
+          <h3>My truck</h3>
+          <p>Use your own vehicle details for fitment review. The illustration keeps its reference dimensions.</p>
+          {record&&<button className={s.secondary} onClick={()=>updateTruck({...truck,chassis:record.family,
+            engine:record.engine??"",market:record.market??"",year:String(record.year??record.month?.slice(0,4)??""),
+            airbags:"unknown",modified:""})}>Use Garage vehicle · {record.family}</button>}
+          {(["chassis","year","engine","market","modified"] as const).map((k,i)=>
+            <label key={k}>{["Chassis family","Year","Engine","Market","Existing modifications"][i]}
+              <input maxLength={[16,4,32,40,120][i]} value={truck[k]} placeholder={["HDJ81","1992","1HD-T","Japan","Optional"][i]}
+                onChange={e=>updateTruck({...truck,[k]:e.target.value})}/></label>)}
+          <label>Airbags<select aria-label="Airbags" value={truck.airbags} onChange={e=>updateTruck({...truck,airbags:e.target.value as TruckSpec["airbags"]})}>
+            <option value="unknown">Unknown</option><option value="yes">Fitted</option><option value="no">None</option>
+          </select></label>
+          <label>Local reference photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{
+            const file=e.target.files?.[0];e.currentTarget.value="";
+            if(!file)return;
+            if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8000000){announce("Use a JPEG, PNG or WebP under 8 MB.");return}
+            setPhoto(URL.createObjectURL(file));announce("Photo stays in this tab.");
+          }}/></label>
+          {picture}{photo&&<button className={s.secondary} onClick={()=>setPhoto("")}>Remove photo</button>}
+          <p>Side-by-side reference only. Photos stay in this tab and are excluded from requests.</p>
+          <label>Import request<input type="file" accept=".json,application/json" onChange={e=>{
+            const file=e.target.files?.[0];e.currentTarget.value="";if(file)void readProposal(file)
+          }}/></label>
+        </div>:tab==="Cost"?request&&request.asOf===asOf?
+          <Delivery active={visit.active} request={request} close={()=>setRequest(undefined)} remember={setReceipt}/>:
+          <div className={s.form}>
+            <h3>Shop estimate</h3>
+            <p>Review and share a draft, or request a quote with a shop invitation. <button className={styles.changeTruck} onClick={()=>show("My truck")}>Check vehicle details</button></p>
+            <button className={s.primary} disabled={!result.request} onClick={()=>{if(result.request)setRequest(result.request)}}>Review request <ChevronRight/></button>
+            {result.issue&&<p role="status">{result.issue}</p>}
+            <Tracking code={receipt} setCode={setReceipt}/>
+            <label>Delivery ZIP · optional<input value={draft.zip} maxLength={10}
+              onChange={e=>setDraft({...draft,zip:e.target.value,costs:{...costs,freight:"",tax:""}})}/></label>
+            <PricingFields estimate={estimate} lines={lines} costs={costs} change={v=>setDraft({...draft,costs:v})}
+              inspection={(target,field,value)=>setDraft({...draft,repairs:draft.repairs.map(r=>r.target===target?{...r,[field]:value}:r)})}
+              remove={l=>setDraft(l.kind==="inspection"?removeRepair(draft,l.target):modify(draft,l.slot as Slot,0))}/>
+            <p>Entered subtotal · {usd(estimate?.items.reduce((a,v)=>a+(v.source==="entered"?v.parts??0:0),0)??null)}</p>
+            <button className={s.primary} disabled={!result.request} onClick={()=>setRequest(result.request)}>Review and share</button>
+          </div>:<>
+          <div className={styles.rows}>
+            {tabs[tab].map(k=><label key={k} data-active={slot===k}>
+              {buildSites[k].label}
+              <select aria-label={buildSites[k].label} value={choices[k]} onFocus={()=>chooseSlot(k)} onChange={e=>edit(k,+e.target.value)}>
+                {buildSites[k].options.map((o,i)=><option key={o} value={i}>{o}</option>)}
+              </select>
+            </label>)}
+          </div>
+          {p&&<section className={styles.product}>
+            <strong>{p.brand} · {p.sku??p.name}</strong><p>{p.check}</p>
+            <button disabled={!supported(truck,p)} onClick={()=>draft.picks[p.slot]?edit(p.slot,0):edit(p.slot,p.variant,p)}>
+              {!supported(truck,p)?"Excluded · airbags":draft.picks[p.slot]?"Remove from estimate":"Add supplier part"}
+            </button>
+          </section>}
+          {tab==="Stance" && <section className={styles.flex}>
+            <h3>Axle articulation</h3>
+            {corners.map((c,i)=><label key={c}>{c}
+              <input type="range" aria-label={c+" travel"} min="-85" max="85" step="5" value={travel[i]} disabled={offline}
+                onChange={e=>{move(travel.map((v,j)=>j===i?+e.target.value:v));chooseSlot("lift")}}/>
+              <output>{travel[i]} mm</output>
+            </label>)}
+            <button onClick={()=>move([0,0,0,0])}>Level axles</button>
+          </section>}
+          <section className={styles.links}>
+            <h3>{picked||site.label}</h3>
+            <p>Inspect linked assemblies</p>
+            {site.targets.map(t=>{
+              const item=destination(t);
+              return <button key={t} onClick={()=>inspect(t)}><span>{systems[item.assembly].name} · {item.name}</span><ArrowUpRight/></button>
+            })}
+          </section>
+          <p className={styles.note}>Illustrative geometry. Confirm fit, clearances and loads with a shop. Saving stores only the visual build and parts prices on this device.</p>
+        </>}
+      </div>
+      <footer><button onClick={reset}><RotateCcw/>Reset</button>
+        <span role="status">{notice || (draft.repairs.length?draft.repairs.length+" inspections":"Preview only")}</span>
+      </footer>
+    </aside>
+  </section>;
 }

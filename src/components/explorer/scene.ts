@@ -1660,6 +1660,14 @@ export function scene(
   resize();
   reset();
   return {
+    viewDirection:()=>camera.position.clone().sub(controls.target).normalize().toArray(),
+    faceFromBuild(direction:number[]){
+      if(camera!==perspective||movement||network||bay)return;
+      const distance=camera.position.distanceTo(controls.target);
+      camera.position.copy(controls.target).addScaledVector(new T.Vector3().fromArray(direction),distance);
+      controls.update();
+      requestDraw();
+    },
     mountOntology,
     mountDrive,
     timing(time: number, running: boolean, onGauge: () => void) {

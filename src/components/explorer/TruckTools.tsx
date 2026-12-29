@@ -147,10 +147,12 @@ const captions: Partial<Record<Part, string>> = {
 
 export function Modes({
   build,
+  building,
   planning,
   change,
 }: {
   build: () => void;
+  building: boolean;
   planning: boolean;
   change: (plan: boolean) => void;
 }) {
@@ -159,15 +161,15 @@ export function Modes({
     host &&
     createPortal(
       <div className={s.modes} role="group" aria-label="Truck mode">
-        <button aria-pressed={!planning} onClick={() => change(false)}>
+        <button aria-pressed={!planning&&!building} onClick={() => change(false)}>
           <Box />
           Explore
         </button>
-        <button onClick={build} aria-haspopup="dialog">
+        <button onClick={build} aria-pressed={building}>
           <SlidersHorizontal />
           Build
         </button>
-        <button aria-pressed={planning} onClick={() => change(true)}>
+        <button aria-pressed={planning&&!building} onClick={() => change(true)}>
           <ClipboardList />
           Work
         </button>

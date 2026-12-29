@@ -54,6 +54,11 @@ test("follows pump mechanism links, reads FU locators and checks the HDJ81V prod
   ).toBeVisible();
   await map.getByRole("button", { name: /07 Distributive head/ }).click();
   await map.getByRole("button", { name: /Inspect Distributive head/ }).click();
+  // The port letters stay hidden while the camera turns. Wait for the
+  // actual transition, then keep the same assertions for all six outlets.
+  await expect(map.locator("canvas")).not.toHaveAttribute("data-moving", "true", {
+    timeout: 15000,
+  });
   for (const letter of "ABCDEF")
     await expect(map.getByText(letter, { exact: true })).toBeVisible();
   await map.getByRole("button", { name: "Back to pump" }).click();
@@ -73,6 +78,10 @@ test("follows pump mechanism links, reads FU locators and checks the HDJ81V prod
   await map.getByLabel("Vehicle model").selectOption("HDJ81V");
   await map.getByLabel("Observed symptom").selectOption("Will not start");
   await map.getByRole("button", { name: /Diagnose HDJ81V/ }).click();
+  // The handoff creates a session and loads a separate diagnosis route.
+  await expect(page).toHaveURL(/\/diagnose\/[^/?#]+\?assembly=pump(?:&|$)/, {
+    timeout: 15000,
+  });
   await expect(page.getByText(/80 Series · 1HD-T HDJ81V/)).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /Viewed component: Distributive head/ }),

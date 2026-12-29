@@ -1,4 +1,5 @@
 "use client";
+import { ShopInbox } from "../explorer/QuotePanels";
 import { CatalogDesk } from "./CatalogDesk";
 import { ReferenceLibrary } from "./ReferenceLibrary";
 import { Manuals } from "../records/Owner";
@@ -52,6 +53,7 @@ export function SessionHistory() {
             : "Sign in for your private garage. Guest cases are available only in this browser."}
         </p>
       </div>
+      {garage.cloud && <ShopInbox />}
       <Records garage={garage} standalone />
       <CatalogDesk garage={garage} />
       {garage.cloud && garage.record && (

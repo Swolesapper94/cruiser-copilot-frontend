@@ -183,7 +183,7 @@ jobs:
         run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 service-plan.spec.ts sourcing.spec.ts estimate.spec.ts truck-plan.spec.ts electrical.spec.ts visual-diagnosis.spec.ts technician.spec.ts
       - name: January records and assemblies
         if: matrix.suite == 'assemblies'
-        run: npm run test:e2e -- --project=${{ matrix.project }} injector.spec.ts driveline.spec.ts operation.spec.ts body.spec.ts build-studio.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} injector.spec.ts driveline.spec.ts operation.spec.ts body.spec.ts build-studio.spec.ts shop.spec.ts
       - name: January training
         if: matrix.suite == 'training'
         run: npm run test:e2e -- --project=${{ matrix.project }} training.spec.ts
