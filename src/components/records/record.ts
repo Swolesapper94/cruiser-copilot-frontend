@@ -1,3 +1,9 @@
+import {
+  eventSite,
+  reviewFacts,
+  validEvent,
+  validReviews,
+} from "../explorer/recalls";
 import { validJournal, locationAssertion } from "./locations";
 import { benchReading, validBench } from "./benchReading";
 import { z } from "zod";
@@ -43,12 +49,13 @@ export const eventSchema = z
     kind: z.enum(Object.keys(relations) as [Relation, ...Relation[]]),
     targets: z
       .array(z.string().refine((t) => Object.hasOwn(graph.links, t)))
-      .min(1)
       .max(16),
     title: nonempty(150),
     note: nonempty(1000).optional(),
     source: nonempty(180),
     links: z.array(evidenceLink).max(6).optional(),
+    site: eventSite.optional(),
+    recall: reviewFacts.optional(),
     reading: benchReading.optional(),
     part: nonempty(80).optional(),
     setup: nonempty(140).optional(),
@@ -60,6 +67,7 @@ export const eventSchema = z
       })
       .optional(),
   })
+  .refine(validEvent)
   .refine((e) => validBench(e) && (!e.reading || e.date! <= today()))
   .refine((e) => new Set(e.targets).size === e.targets.length)
   .refine((e) => !e.setup || e.kind === "factory" || e.kind === "fitted")
@@ -91,6 +99,7 @@ const locatedTruck = originalTruck.extend({
 export const recordSchema = z
   .discriminatedUnion("version", [originalTruck, locatedTruck])
   .refine(validJournal)
+  .refine(validReviews)
   .refine(
     (r) =>
       families.some(
@@ -122,6 +131,9 @@ export function searchable(e: RecordEntry) {
     e.source,
     e.date,
     relations[e.kind],
+    e.site,
+    e.recall?.issuer,
+    e.recall?.campaign,
     ...e.targets.map((t) => destination(t).name),
   ]
     .join(" ")

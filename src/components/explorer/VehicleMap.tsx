@@ -91,7 +91,8 @@ import { readPrivateKit } from "../records/privateKit";
 import { ReferenceLibrary } from "../garage/ReferenceLibrary";
 import { PhotoViews } from "./PhotoViews";
 import type { PhotoBook } from "../records/photos";
-import { Records } from "../records/Records";
+import { holderSite } from "../records/positionHistory";
+import { Records, type HistoryAccess } from "../records/Records";
 import { useGarage, type Garage } from "../records/useGarage";
 import {
   referenceProfile,
@@ -598,6 +599,7 @@ export function VehicleMap({
   const owner = useAccount();
   const mapEnabled = !session && !children;
   const [planning, planMode] = useState(false);
+  const historyAccess=useRef<HistoryAccess>(null);
   const [mount, highlightMount] = useState<MountPreview>();
   const comparing=useRef(false);
   useLayoutEffect(()=>{comparing.current=!!mount && !mount.planned},[mount]);
@@ -2543,8 +2545,11 @@ export function VehicleMap({
         )}
         {focusKey && renderMark?.(focusKey)}
         <Records
+          key={JSON.stringify([owner.phase,owner.until,garage.cloud])}
+          access={historyAccess}
           garage={garage}
-          target={target}
+          position={deskSite.component==="holder"&&holderPosition?holderSite(holderPosition):undefined}
+          target={deskSite.component==="holder"&&holderPosition?"injectors.holder":target}
           follow={visitRecord}
           importKit={local || garage.cloud ? undefined : importKit}
           kitOpen={!!activeKit?.fuel}
@@ -2565,6 +2570,11 @@ export function VehicleMap({
                 ? {
                     planning: planning && !large,
                     host: planHost,
+                    records:{
+                      truck, open:(part,site,recalls)=>historyAccess.current?.open(part,site,recalls),
+                      warning: garage.cloud && garage.sync!=="saved" ? "Private changes · "+garage.sync+" · not yet saved" : garage.temporary?"Temporary storage only":undefined
+                    },
+                    preview:mount,
                     highlightMount,
                     choose: selectHolder,
                     inspect: plainTruck ? inspectSite : undefined,

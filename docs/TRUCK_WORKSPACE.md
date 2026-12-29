@@ -114,3 +114,11 @@ offers, selling prices and attributable labor. The test operator needs paired
 measurements with the same configuration, load, RPM, measurement points,
 units, test conditions, method, dates and source. Pricing and measured results
 do not validate each other.
+
+### Evidence at the selected location
+
+Open hood → Find Injectors → C2 → C2 · Nozzle holder · Evidence. Compare As built, As maintained and As planned. Switch to Work, preview the C2 replacement and explicitly add it. Choose C5. The C2 replacement stays in the plan while C5 has its own history and work status. Return to Explore or use the holder position buttons without WebGL.
+
+With a practice vehicle record, open location history. Use Add evidence → Work recorded to log a service against the selected holder. A sourced installation needs a separate Add position evidence → Verified installed → Preview entry → Save position entry. Use Verified removal to record a removal. The date, original identifier, source location and reviewer belong to that cylinder. Select the prior records when correcting a disagreement. Open Review recalls to see dated results and outstanding checks. The example estimate hides the private location record.
+
+Return to the same map. Work → Intake & upgrade → Compare parts → Top mount → HPD IK-801HZ-T shows a temporary proposal. Add proposal to plan changes B. Check Scope → Intake pipe comparison, then close the plan and Undo. The intake evidence and previous jobs remain unchanged. A photographed pipe cannot establish kit installation. The Texas inspection card in INTERCOOLER_PREVIEW.md remains applicable.

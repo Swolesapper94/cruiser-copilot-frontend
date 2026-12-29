@@ -424,3 +424,51 @@
     height: 95dvh;
   }
 }
+.form label.attest {
+  flex-direction: row;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+}
+.form .attest input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: #126155;
+}
+.entry {
+  overflow-wrap: anywhere;
+}
+.campaign .steps {
+  padding: 12px;
+  margin: 16px 0;
+  background: #f2f8f6;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.steps ol {
+  margin: 8px 0;
+  padding-left: 22px;
+  color: #425e59;
+  line-height: 1.45;
+}
+.steps li {
+  margin-top: 12px;
+  padding-left: 4px;
+}
+.steps strong {
+  display: block;
+  color: var(--ink);
+}
+.campaign > .primary {
+  min-height: 44px;
+  padding: 10px 16px;
+  color: white;
+  background: #135c50;
+}
+.campaign .line button {
+  min-height: 44px;
+}
+.campaign .form label {
+  min-width: 0;
+}

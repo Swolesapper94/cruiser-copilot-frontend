@@ -162,3 +162,11 @@ Keep the resulting `out/vehicle.cruiser.html` out of version control and
 public hosting. The file embeds the supplied manual data and initial profile.
 Deleting browser data leaves the original file intact. Opening a source link
 leaves the offline viewer and may require the owner's account.
+
+### Position history and manual recall review
+
+From a selected holder, open Evidence → Open location history. A1–A7 and B1–B7 inspection codes remain independent. A service event for the selected holder can carry its exact position. General component records provide context only. Position evidence is separate for each cylinder and truck, and keeps earlier assertions visible when superseded. Unmapped locations confer no physical identity. No journal entry repopulates the live planner. A kit has no distinct installed-position record in this version.
+
+In Vehicle records choose Review recalls. With no reviews the status is Not checked. Review is read-only until you choose Record recall review and save. Enter the issuer, covered market, campaign if known, reference, result and review dates, reviewer and match basis. Keep full identifiers out of these fields. A potential match is appropriate for incomplete coverage. A confirmed open campaign or scoped negative requires an applicable authoritative result and exact match. A Japanese-market result requires matching vehicle market evidence. A negative is limited to the cited search. Reconcile conflicting reports explicitly. Link dated completion evidence to an open campaign for the same truck and location to document a remedy. Neither that remedy nor service, purchase, delivery or proposal history identifies a replacement.
+
+Full Export retains the linked event history and positions. A legacy copy omits structured reviews, cylinder-specific service and positions. Keep a full backup first. Guest edits stay on this browser. Check the private sync status before closing a signed-in record. If another device saved first, export the unsaved version and review the current truck before resubmitting. Opening a record never converts it. No campaign lookup, identifier submission, automatic authorization, invoice adjustment or manufacturer notification occurs.

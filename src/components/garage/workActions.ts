@@ -1,3 +1,5 @@
+import type { TruckRecord } from "../records/record";
+import type { HistoryAccess } from "../records/Records";
 import {
   serviceOperations,
   type ServiceFamily,
@@ -13,6 +15,8 @@ export type Site = {
 };
 export type MapDesk = {
   host: HTMLDivElement | null;
+  records?: HistoryAccess & { truck?: TruckRecord; warning?: string };
+  preview?: MountPreview;
   site: Site;
   choose: (n: number) => void;
   inspect?: () => void;
@@ -85,8 +89,8 @@ export function editJob(
       pump: add ? (keep ? "both" : job) : keep ? other : "off",
     };
   }
-  if (job === "intercooler") return { ...work, intercooler:add, chargeKit:undefined };
-  if (job === "filter" || job === "radiator")
-    return { ...work, [job]: add };
+  if (job === "intercooler")
+    return { ...work, intercooler: add, chargeKit: undefined };
+  if (job === "filter" || job === "radiator") return { ...work, [job]: add };
   throw Error("Unsupported service");
 }

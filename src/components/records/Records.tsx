@@ -1,6 +1,14 @@
 "use client";
+import { RecallReview } from "./RecallReview";
+import { LocationEvidence } from "../garage/LocationEvidence";
 import { separateJournal } from "./positionHistory";
-import { useRef, useState, type FormEvent } from "react";
+import {
+  useImperativeHandle,
+  type Ref,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import {
   BookOpen,
   CheckCircle2,
@@ -215,10 +223,12 @@ function VehicleForm({
 }
 
 function EvidenceForm({
+  site,
   target,
   save,
   cancel,
 }: {
+  site?: string;
   target: string;
   save: (e: RecordEntry) => void;
   cancel: () => void;
@@ -233,6 +243,10 @@ function EvidenceForm({
       kind,
       id: crypto.randomUUID(),
       targets: [data.get("target")],
+      site:
+        kind === "service" && data.get("target") === "injectors.holder"
+          ? site
+          : undefined,
       date: data.get("date") || undefined,
       title: data.get("title"),
       note: data.get("note") || undefined,
@@ -249,6 +263,13 @@ function EvidenceForm({
   return (
     <form className={s.form} onSubmit={submit}>
       <h3>Record evidence</h3>
+      {site && (
+        <p>
+          {site} · Work recorded on this holder applies only to this cylinder.
+          Use Add position evidence in its history for verified installation or
+          removal. Other entries describe the part generally.
+        </p>
+      )}
       <label>
         Linked part
         <select required name="target" defaultValue={target}>
@@ -263,7 +284,7 @@ function EvidenceForm({
           onChange={(e) => choose(e.target.value as Relation)}
         >
           {Object.entries(relations)
-            .filter(([k]) => k !== "bench")
+            .filter(([k]) => k !== "bench" && k !== "recall")
             .map(([k, t]) => (
               <option value={k} key={k}>
                 {t}
@@ -284,7 +305,12 @@ function EvidenceForm({
       </label>
       <label>
         Event date
-        <input name="date" type="date" max={today()} required={proof} />
+        <input
+          name="date"
+          type="date"
+          max={today()}
+          required={proof || (!!site && kind === "service")}
+        />
       </label>
       {(kind === "factory" || kind === "fitted") && (
         <label key={kind} className={s.wide}>
@@ -359,6 +385,7 @@ export function Entry({
       <h4>
         {e.title} {e.part && <code>{e.part}</code>}
       </h4>
+      {e.site && <small>{e.site}</small>}
       {e.reading && (
         <p>
           {e.reading.value} {e.reading.unit}
@@ -404,7 +431,12 @@ export function Entry({
     </article>
   );
 }
+export type HistoryAccess = {
+  open: (target: string, site?: string, recalls?: boolean) => void;
+};
 type Props = {
+  access?: Ref<HistoryAccess>;
+  position?: string;
   garage: Garage;
   target?: string;
   follow?: (target: string) => void;
@@ -413,6 +445,8 @@ type Props = {
   kitOpen?: boolean;
 };
 export function Records({
+  access,
+  position,
   garage,
   target = "",
   follow,
@@ -423,17 +457,35 @@ export function Records({
   const dialog = useRef<HTMLDialogElement>(null);
   const upload = useRef<HTMLInputElement>(null);
   const { state, record: r, vehicle } = garage;
-  const [screen, show] = useState<"list" | "new" | "edit" | "evidence">("list");
+  const [screen, show] = useState<
+    "list" | "new" | "edit" | "evidence" | "recalls"
+  >("list");
+  const [where, locate] = useState<{ truck: string; site: string }>();
   const [scope, filter] = useState("");
+  const site =
+    where?.truck === r?.id && scope === "injectors.holder"
+      ? where?.site
+      : undefined;
   const [term, search] = useState("");
   const [error, fail] = useState("");
   const rows = [...(r?.entries ?? [])].sort(byDate);
-  const related = rows.filter((e) => within(e, target));
+  const related = rows.filter(
+    (e) => within(e, target) && (!position || !e.site || position === e.site),
+  );
   const shown = rows.filter(
     (e) =>
-      within(e, scope) && searchable(e).includes(term.trim().toLowerCase()),
+      (!site || !e.site || e.site === site) &&
+      within(e, scope) &&
+      searchable(e).includes(term.trim().toLowerCase()),
   );
-  function open(where: string, q = "") {
+  useImperativeHandle(access, () => ({
+    open: (target, position, recalls) => {
+      open(target, "", position);
+      if (recalls && r) show("recalls");
+    },
+  }));
+  function open(where: string, q = "", position?: string) {
+    locate(r && position ? { truck: r.id, site: position } : undefined);
     show("list");
     filter(where);
     search(q);
@@ -476,7 +528,7 @@ export function Records({
       <button
         disabled={garage.blocked}
         className={s.trigger}
-        onClick={() => open(target)}
+        onClick={() => open(target, "", position)}
         aria-label={r ? "Open vehicle records" : "My vehicles"}
       >
         <Truck size={18} />
@@ -495,19 +547,19 @@ export function Records({
       {warning && <p role="alert">{warning}</p>}
       {r && target && (
         <>
-          <Comparison truck={r} target={target} />
+          {!position && <Comparison truck={r} target={target} />}
           {related.slice(0, 2).map((e) => (
             <button
               key={e.id}
               className={s.quick}
-              onClick={() => open(target, e.part ?? e.title)}
+              onClick={() => open(target, e.part ?? e.title, position)}
             >
               <b>{relations[e.kind]}</b>
               <span>{e.part ?? e.title}</span>
               <ChevronRight size={13} />
             </button>
           ))}
-          <button className={s.more} onClick={() => open(target)}>
+          <button className={s.more} onClick={() => open(target, "", position)}>
             <History size={14} />
             Part history · {related.length}
           </button>
@@ -548,7 +600,7 @@ export function Records({
             <X size={20} />
           </button>
         </header>
-        <div className={s.body} key={screen}>
+        <div className={s.body} key={screen + ":" + r?.id}>
           {warning && <p role="alert">{warning}</p>}
           {error && <p role="alert">{error}</p>}
           {screen === "new" || screen === "edit" ? (
@@ -563,10 +615,21 @@ export function Records({
               }
               cancel={() => show("list")}
             />
+          ) : screen === "recalls" && r ? (
+            <RecallReview
+              truck={r}
+              target={scope}
+              site={site}
+              back={() => show("list")}
+              save={(e) => {
+                garage.put({ ...r, entries: [e, ...r.entries] }, true);
+              }}
+            />
           ) : screen === "evidence" && r ? (
             <EvidenceForm
               key={r.id}
               target={scope}
+              site={site}
               cancel={() => show("list")}
               save={(ev) =>
                 write(() => {
@@ -584,6 +647,7 @@ export function Records({
                   onChange={(e) =>
                     write(() => {
                       garage.activate(e.target.value);
+                      locate(undefined);
                       filter("");
                     })
                   }
@@ -624,6 +688,7 @@ export function Records({
                         try {
                           await importKit(parsed);
                           filter("");
+                          locate(undefined);
                           search("");
                           fail("");
                         } catch {
@@ -656,13 +721,15 @@ export function Records({
                       <Download size={15} />
                       Export
                     </button>
-                    {r.version === "cruiser.record.2" && (
+                    {(r.version === "cruiser.record.2" ||
+                      r.entries.some((e) => e.site || e.recall)) && (
                       <details>
                         <summary>Legacy export</summary>
                         <p>
                           Use Export first to keep the full position journal. A
-                          v1 copy omits all position evidence and leaves your
-                          Garage unchanged.
+                          v1 copy omits position evidence, position-specific
+                          work and recall reviews. It leaves your Garage
+                          unchanged.
                         </p>
                         <button
                           onClick={() =>
@@ -711,6 +778,17 @@ export function Records({
               )}
               {r ? (
                 <>
+                  <div className={s.tools}>
+                    <button onClick={() => show("recalls")}>
+                      Review recalls
+                    </button>
+                    {site && (
+                      <strong>Holder · C{site.slice(-1)} history</strong>
+                    )}
+                  </div>
+                  {site && (
+                    <LocationEvidence key={site} garage={garage} site={site} />
+                  )}
                   <div className={s.summary}>
                     <div>
                       <small>FRAME FAMILY</small>
@@ -755,6 +833,7 @@ export function Records({
                       value={scope}
                       onChange={(e) => {
                         filter(e.target.value);
+                        locate(undefined);
                         search("");
                       }}
                     >
@@ -769,7 +848,13 @@ export function Records({
                       Add evidence
                     </button>
                   </div>
-                  {scope && (
+                  {site && (
+                    <p>
+                      General part records are context only. They cannot
+                      identify this cylinder.
+                    </p>
+                  )}
+                  {scope && !site && (
                     <>
                       <Comparison truck={r} target={scope} />
                       <button className={s.more} onClick={() => visit(scope)}>
@@ -787,6 +872,7 @@ export function Records({
                       <button
                         onClick={() => {
                           filter("");
+                          locate(undefined);
                           search("");
                         }}
                       >
@@ -808,20 +894,26 @@ export function Records({
                       <Entry
                         entry={e}
                         open={visit}
-                        remove={() => {
-                          if (confirm("Delete this entry from this truck?"))
-                            write(() =>
-                              garage.put(
-                                {
-                                  ...r,
-                                  entries: r.entries.filter(
-                                    (a) => a.id !== e.id,
-                                  ),
-                                },
-                                true,
-                              ),
-                            );
-                        }}
+                        remove={
+                          e.site || e.recall
+                            ? undefined
+                            : () => {
+                                if (
+                                  confirm("Delete this entry from this truck?")
+                                )
+                                  write(() =>
+                                    garage.put(
+                                      {
+                                        ...r,
+                                        entries: r.entries.filter(
+                                          (a) => a.id !== e.id,
+                                        ),
+                                      },
+                                      true,
+                                    ),
+                                  );
+                              }
+                        }
                       />
                     </div>
                   ))}

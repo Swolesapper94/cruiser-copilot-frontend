@@ -55,6 +55,22 @@ assert.equal(
 for (const kind of Object.keys(relations) as Relation[]) {
   if (["factory", "fitted", "removed"].includes(kind)) continue;
   const row = entry(kind, "B", "2022-01-01");
+  if (kind === "recall") {
+    assert(!eventSchema.safeParse(row).success);
+    delete row.part;
+    row.recall = {
+      truck: base.id,
+      issuer: "Test authority",
+      market: "Japan",
+      basis: "Sample",
+      reviewer: "Fixture",
+      issued: row.date!,
+      finding: "potential",
+      exact: false,
+      authoritative: false,
+      covered: false,
+    };
+  }
   if (kind === "bench") {
     assert(!eventSchema.safeParse(row).success);
     row.targets = ["pump.timer"];

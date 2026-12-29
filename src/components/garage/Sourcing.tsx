@@ -814,7 +814,7 @@ export function Sourcing({
   </>;
   return (
     <>
-    {desk && <MapPlan desk={desk} input={input} value={summary} asOf={asOf}
+    {desk && <MapPlan draft={draft} desk={desk} input={input} value={summary} asOf={asOf}
       bench={!!partsExample && training} issueDay={()=>{
         const issue = training ? exampleDay : today();
         if (issue !== asOf) tick(issue);

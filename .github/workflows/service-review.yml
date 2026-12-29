@@ -30,7 +30,9 @@ on:
       - public/draft-fonts/**
       - src/components/explorer/labor.ts
       - src/components/garage/Labor.tsx
-      - src/components/records/useGarage.ts
+      - src/components/records/**
+      - scripts/check-records.ts
+      - src/components/explorer/recalls.ts
       - src/components/explorer/VehicleMap.tsx
       - src/components/explorer/bay.ts
       - src/components/explorer/scene.ts
@@ -88,7 +90,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: b53add49fb4f6f976d14112cfa7f667b97a394f5
+          ref: 5973cfebb3ae6b7583502a8b7b3721b988e7b072
           path: companion
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -96,13 +98,13 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: companion/package-lock.json
-      - name: Compare all ten explorer exports
+      - name: Compare all eleven explorer exports
         working-directory: companion
         run: |
           npm ci
           mkdir -p ../exported
           ./node_modules/.bin/tsx src/scripts/export-explorer.ts ../exported
-          for f in vehicle.json fuel.json servicePlan.ts sourcing.ts labor.ts estimate.ts estimateExample.ts partComparison.ts upgradeComparison.ts intercooler.ts; do
+          for f in vehicle.json fuel.json servicePlan.ts sourcing.ts labor.ts estimate.ts estimateExample.ts partComparison.ts upgradeComparison.ts intercooler.ts recalls.ts; do
             cmp "../exported/$f" "../src/components/explorer/$f"
           done
   browser:
@@ -112,7 +114,7 @@ jobs:
       fail-fast: false
       matrix:
         project: [chromium, mobile, reduced-motion]
-        suite: [service, assemblies, training, practice, pump, comparisons, engine, explorer, journeys]
+        suite: [service, records, assemblies, training, practice, pump, comparisons, engine, explorer, journeys]
     env:
       # Match the local Next /api proxy so the simulated owner can exercise
       # signed-only manual links. The API remains bound to this runner.
@@ -128,7 +130,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: b53add49fb4f6f976d14112cfa7f667b97a394f5
+          ref: 5973cfebb3ae6b7583502a8b7b3721b988e7b072
           path: paired-api
           persist-credentials: false
       - name: Start the scripted API on this runner
@@ -169,17 +171,20 @@ jobs:
         run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 service-plan.spec.ts sourcing.spec.ts estimate.spec.ts truck-plan.spec.ts electrical.spec.ts visual-diagnosis.spec.ts technician.spec.ts
       - name: January records and assemblies
         if: matrix.suite == 'assemblies'
-        run: npm run test:e2e -- --project=${{ matrix.project }} records.spec.ts injector.spec.ts driveline.spec.ts operation.spec.ts body.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} injector.spec.ts driveline.spec.ts operation.spec.ts body.spec.ts
       - name: January training
         if: matrix.suite == 'training'
         run: npm run test:e2e -- --project=${{ matrix.project }} training.spec.ts
       - name: Practice and garage controls
         if: matrix.suite == 'practice'
-        run: npm run test:e2e -- --project=${{ matrix.project }} practice.spec.ts garage-controls.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} practice.spec.ts
       - name: January pump and engine feedback
         if: matrix.suite == 'pump'
         run: npm run test:e2e -- --project=${{ matrix.project }} pump-evidence.spec.ts pump-internals.spec.ts feedback.spec.ts
 
+      - name: Location history, recall review, private Garage and controls
+        if: matrix.suite == 'records'
+        run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 records.spec.ts history.spec.ts garage-controls.spec.ts vehicle-evidence.spec.ts
       - name: Product and physical kit comparisons, proposals and scoped undo
         if: matrix.suite == 'comparisons'
         run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 part-comparison.spec.ts
@@ -196,4 +201,4 @@ jobs:
           CRUISER_E2E_BUILT: "1"
         run: |
           npm run build:preview
-          npm run test:e2e -- --project=${{ matrix.project }} history.spec.ts journey.spec.ts review.spec.ts workspace.spec.ts
+          npm run test:e2e -- --project=${{ matrix.project }} journey.spec.ts review.spec.ts workspace.spec.ts

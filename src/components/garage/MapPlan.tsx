@@ -1,3 +1,5 @@
+import { SiteInspector } from "../records/SiteInspector";
+import type { Draft } from "../explorer/sourcing";
 import type { ItemId } from "../explorer/intercooler";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -30,6 +32,7 @@ import s from "./mapPlan.module.css";
 type Change = { job: string; add: boolean };
 type Props = {
   desk: MapDesk;
+  draft: Draft;
   input: Visit;
   value: Estimate;
   asOf: string;
@@ -70,7 +73,9 @@ export function MapPlan(props: Props) {
     highlightMount({route:chargeRoute,sku,planned:true,pick:item=>open({job:"intercooler",view,item})});
     return ()=>highlightMount();
   },[overlay,planning,intercooler,sku,chargeRoute,highlightMount,view]);
-  if (!desk.host || !desk.planning) return null;
+  if (!desk.host) return null;
+  const facts=<SiteInspector desk={desk} input={input} value={b} draft={props.draft} temporary={compare?.job && jobName(compare.job)}/>;
+
   function commit(change: Change, work: ServiceInput) {
     guardPlanChange();
     props.controls.forget();
@@ -85,7 +90,8 @@ export function MapPlan(props: Props) {
   const add = job && !b.jobs.includes(job);
   const compareJob = (job: string) => open({ job, view });
   return createPortal(
-    <section className={s.plan} aria-label="Current visit">
+    // Keep the same evidence disclosure mounted across compare, apply and mode changes.
+    <>{desk.planning && <section className={s.plan} aria-label="Current visit">
       <div className={s.head}>
         <strong>
           {b.synthetic ? "Synthetic" : "Service plan"}{" "}
@@ -242,7 +248,7 @@ export function MapPlan(props: Props) {
           <small>Draft only · Work and ordering locked</small>
         </>
       )}
-    </section>,
+    </section>}{facts}</>,
     desk.host,
   );
 }

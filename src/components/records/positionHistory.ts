@@ -12,11 +12,15 @@ export function withAssertion(truck: TruckRecord, a: Assertion) {
 }
 // A rollback always returns the independent journal along with v1.
 export function separateJournal(t: TruckRecord) {
-  if (t.version === "cruiser.record.1") return { legacy: t, journal: [] };
+  const extended = t.entries.filter((e) => e.recall || e.site);
+  const entries = t.entries.filter((e) => !e.recall && !e.site);
+  if (t.version === "cruiser.record.1")
+    return { legacy: { ...t, entries }, journal: [], extended };
   const { positions: journal, ...r } = t;
   return {
-    legacy: recordSchema.parse({ ...r, version: "cruiser.record.1" }),
+    legacy: recordSchema.parse({ ...r, entries, version: "cruiser.record.1" }),
     journal,
+    extended,
   };
 }
 export function atSite(
@@ -45,9 +49,12 @@ export function atSite(
   );
   // A newer report does not erase a different factory claim. Reports can
   // dispute an identity but cannot verify it. A photograph alone is not a claim.
-  const claims = scope === "factory"
-    ? active.filter((e) => e.decision === "reported" || e.decision === "verified")
-    : [];
+  const claims =
+    scope === "factory"
+      ? active.filter(
+          (e) => e.decision === "reported" || e.decision === "verified",
+        )
+      : [];
   const conflict =
     new Set(claims.map((e) => e.normalized)).size > 1 ||
     current.some((e) => e.decision === "conflicting") ||
