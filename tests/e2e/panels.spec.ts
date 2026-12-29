@@ -67,7 +67,12 @@ test("one truck, paint, camera and open panels survive Explore, Build and Work",
   const start=await projection();
   for(const mode of ["Build","Work","Explore"]){
     await click(mode);
-    if(mode==="Build")await expect(page.getByLabel("Front bumper",{exact:true})).toBeVisible();
+    if(mode==="Build"){
+      // The drawer is lazy-loaded independently of the persistent scene.
+      const studio=page.getByRole("region",{name:"Build studio"});
+      await studio.waitFor();
+      await expect(studio.getByLabel("Front bumper",{exact:true})).toBeVisible();
+    }
     await expect(btn(mode)).toHaveAttribute("aria-pressed","true");
     await expect(page.locator("canvas")).toHaveCount(1);
     expect(await canvas.evaluate((el,first)=>el===first,original)).toBe(true);
