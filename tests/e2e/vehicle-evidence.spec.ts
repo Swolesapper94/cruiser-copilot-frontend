@@ -53,7 +53,7 @@ const sample = {
   ],
 };
 const key = "cruiser-copilot:garage:v1";
-async function setup(page: Page) {
+async function setup(page: Page, webGL = false) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.name));
   page.on("request", (r) => {
@@ -65,7 +65,7 @@ async function setup(page: Page) {
       errors.push("unexpected request");
   });
   await page.addInitScript(
-    ({ key, sample }) => {
+    ({ key, sample, webGL }) => {
       if (localStorage.getItem(key) === null)
         localStorage.setItem(
           key,
@@ -84,6 +84,7 @@ async function setup(page: Page) {
             active: sample.id,
           }),
         );
+      if (webGL) return;
       const original = HTMLCanvasElement.prototype.getContext;
       Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
         value: function (type: string, ...args: unknown[]) {
@@ -93,7 +94,7 @@ async function setup(page: Page) {
         },
       });
     },
-    { key, sample },
+    { key, sample, webGL },
   );
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
@@ -445,3 +446,103 @@ for (const code of [409, 503]) {
     },
   );
 }
+
+test("WebGL differentiates C2 and C5 corrections and completion on the same campaign", async ({ page }) => {
+  test.setTimeout(165000);
+  const { click, dialog, record, close, facts, expand, check } = await setup(page, true);
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  await click("Open hood");
+  await click("Locate Injectors in 3D");
+  await expect(map.locator("[data-cylinder] button:visible")).toHaveCount(6);
+  expect(await map.locator("canvas").first().evaluate(
+    (c: HTMLCanvasElement) => !!c.getContext("webgl2") && !c.getContext("webgl2")!.isContextLost(),
+  )).toBe(true);
+  const before = (await record()).trucks[0];
+  const reviews = dialog.getByRole("region", { name: "Recall review" });
+  const startReview = async (kind: string) => {
+    await click("Record recall review");
+    await reviews.getByRole("combobox", { name: "Finding", exact: true }).selectOption(kind);
+  };
+  const submit = async (source: string, completing = false) => {
+    await reviews.getByLabel(completing ? "Completion date" : "Result date").fill(day);
+    await reviews.getByLabel("Review date").fill(day);
+    await reviews.getByLabel("Reviewer").fill("Synthetic reviewer");
+    await reviews.getByLabel("Source reference").fill(source);
+    await reviews.getByLabel("Vehicle match basis").fill("Test fixture only");
+    for (const box of await reviews.getByRole("checkbox").all()) await box.check();
+    await click("Save recall review");
+    await expect(reviews.getByRole("button", { name: "Record recall review" })).toBeVisible();
+  };
+  for (const n of [2, 5]) {
+    await click("Select holder C" + n);
+    await expect(map).toHaveAttribute("data-holder", String(n));
+    await expand();
+    await expect(facts).toContainText("INSTALLED" + n);
+    await click("Review recalls");
+    await startReview("open");
+    await reviews.getByRole("combobox", { name: "Coverage", exact: true }).selectOption("selected");
+    await reviews.getByLabel("Issuer or manufacturer").fill("Test issuer");
+    await reviews.getByLabel("Market checked").fill("Japan");
+    await reviews.getByLabel("Campaign ID").fill("FICTIONAL-52");
+    await submit("Sample A");
+    if (n === 2) await close();
+  }
+  const selectPrior = async (n: number, completing = false) => {
+    const picker = reviews.getByLabel(completing ? "Open finding" : "Correct an earlier finding");
+    const options = await picker.locator("option").allTextContents();
+    const position = options.findIndex((s) => s.includes("C" + n));
+    expect(position).toBeGreaterThan(0);
+    for (const c of [2, 5]) expect(options.filter((s) => s.includes("C" + c))).toHaveLength(1);
+    await picker.selectOption({ index: position });
+    await expect(reviews.getByRole("status")).toContainText("Injector holder · C" + n);
+  };
+  await startReview("open");
+  await selectPrior(5);
+  await submit("Rechecked B");
+  await startReview("remedy");
+  await selectPrior(2, true);
+  await reviews.getByLabel("Completion evidence").fill("Synthetic C2 job");
+  await submit("C2 completion", true);
+  const assertResults = async () => {
+    await expect(reviews.locator("strong").first()).toHaveText("Confirmed open");
+    await expect(reviews).not.toContainText("Conflicting reports");
+    const articles = reviews.getByRole("article");
+    await expect(articles.filter({ hasText: "C2" }).filter({ hasText: "Remedy documented" })).toHaveCount(1);
+    await expect(articles.filter({ hasText: "C5" }).filter({ hasText: "Rechecked B" }).locator("strong").first()).toHaveText("Confirmed open");
+    await expect(articles.filter({ hasText: "Linked prior finding" })).toHaveCount(2);
+  };
+  await assertResults();
+  const after = (await record()).trucks[0];
+  expect(after.positions).toEqual(before.positions);
+  expect(after.entries.slice(4)).toEqual(before.entries);
+  await close();
+  await page.reload();
+  await click("Open vehicle records");
+  await dialog.getByRole("button", { name: "Review recalls" }).click();
+  await assertResults();
+  await click("Back to history");
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Export", exact: true }).click();
+  const file = await readFile(await (await download).path());
+  expect(JSON.parse(file.toString())).toEqual(after);
+  await close();
+  // Restore into a guest profile containing only the other vehicle.
+  await page.evaluate((key) => {
+    const fleet = JSON.parse(localStorage.getItem(key)!);
+    fleet.trucks = fleet.trucks.filter((t: { id: string }) => t.id === "test-two");
+    fleet.active = "test-two";
+    localStorage.setItem(key, JSON.stringify(fleet));
+  }, key);
+  await page.reload();
+  await click("Open vehicle records");
+  await dialog.getByLabel("Vehicle JSON").setInputFiles({
+    name: "holder-review.json",
+    mimeType: "application/json",
+    buffer: file,
+  });
+  await expect(dialog).toContainText("FICTIONAL-52");
+  expect((await record()).trucks[0]).toEqual(after);
+  await dialog.getByRole("button", { name: "Review recalls" }).click();
+  await assertResults();
+  await check();
+});

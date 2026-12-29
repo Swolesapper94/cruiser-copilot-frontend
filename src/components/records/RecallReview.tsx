@@ -16,6 +16,11 @@ const labels = {
   negative: "Not applicable",
   remedy: "Remedy documented",
 };
+function locationName(target?: string, site?: string) {
+  if (site) return "Injector holder · C" + site.slice(-1);
+  return target ? destination(target).name : "Whole vehicle";
+}
+
 export function RecallReview({
   truck,
   target,
@@ -41,6 +46,12 @@ export function RecallReview({
       r.facts.campaign &&
       (remedy ? r.facts.finding === "open" : r.facts.finding !== "remedy"),
   );
+  const selectedLink = links.find((r) => r.event.id === link);
+  const describe = ({ event, facts }: (typeof links)[number]) =>
+    [
+      locationName(event.targets[0], event.site),
+      facts.campaign, facts.issuer, facts.market, event.date, event.source,
+    ].join(" · ");
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -164,14 +175,20 @@ export function RecallReview({
                     ? "Choose documented open finding"
                     : "Independent result"}
                 </option>
-                {links.map(({ event, facts }) => (
-                  <option value={event.id} key={event.id}>
-                    {facts.campaign} · {facts.issuer} · {event.date} ·{" "}
-                    {event.source}
+                {links.map((item, index) => (
+                  <option value={item.event.id} key={item.event.id}>
+                    {index + 1}. {describe(item)}
                   </option>
                 ))}
               </select>
             </label>
+          )}
+          {selectedLink && (
+            <div className={s.wide} role="status">
+              <strong>{remedy ? "Completing" : "Correcting"} · </strong>
+              {describe(selectedLink)}
+              <p>{selectedLink.facts.basis} · {selectedLink.facts.reviewer}</p>
+            </div>
           )}
           {remedy ? (
             <label>
@@ -186,7 +203,7 @@ export function RecallReview({
                   <option value="vehicle">Whole vehicle</option>
                   {target && (
                     <option value="selected">
-                      {site ?? destination(target).name}
+                      {locationName(target, site)}
                     </option>
                   )}
                 </select>
@@ -285,10 +302,7 @@ export function RecallReview({
           <div className={s.line}>
             <strong>{state}</strong>
             <small>
-              {e.site ??
-                (e.targets.length
-                  ? destination(e.targets[0]).name
-                  : "Whole vehicle")}
+              {locationName(e.targets[0], e.site)}
             </small>
           </div>
           <h4>
