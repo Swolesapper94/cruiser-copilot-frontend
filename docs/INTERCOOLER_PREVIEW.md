@@ -36,3 +36,9 @@ Keep images and notes in the private Garage or authorized workshop file. Photogr
 | Test reviewer · paired reports | Compare the same measurement point before and after the exact revision, same RPM, load, conditions, method, source and valid date. Record hp, N·m and g/s only where measured. | Independent performance channels |
 
 The original A1–A7 and B1–B7 backlog remains in force, including cylinder-specific hardware, filter equipment and side-specific mount conflicts. This feature adds no physical confirmations.
+
+### Single-operation visit
+
+Start with an empty Work visit. Choose Open hood → Intake & upgrade → Compare parts → Top mount → HPD IK-801HZ-T → Add proposal to plan. The pipe link opens Scope. You can also start from Review service work → Intercooler proposal. Keep Intake pipe comparison at Unknown until there is truck-specific evidence. The intake decision applies even when no injector holders are selected. A changed pipe or contradictory kit instructions require a fresh review of routing, signal and gasket evidence. A standalone kit has no holder opening, closure, refit gasket or shared-access credit.
+
+The ordinary regression imports an isolated test packet through Parts, chooses a bundle and uncovered hardware and wiring, and enters six task times and prices through Labor and Estimate. Its fictional $930 in customer parts and 180 minutes at $120/hour give $1,290. An empty previous visit provides no delta. The real catalog listing has no supported installed price or performance pair. Reopening an intake question withholds the result and invalidates the measurement comparison.

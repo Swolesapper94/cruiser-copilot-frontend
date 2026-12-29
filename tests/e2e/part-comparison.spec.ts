@@ -1,4 +1,17 @@
-import { expect, test, type Page } from "@playwright/test";
+import { exampleKit } from "../../src/components/explorer/estimateExample";
+import {
+  topSku,
+  itemSite,
+  position,
+  equipmentFor,
+} from "../../src/components/explorer/intercooler";
+import {
+  emptyPacket,
+  sealExercise,
+  packetSchema,
+} from "../../src/components/explorer/sourcing";
+
+import { expect, test, type Page, type Locator } from "@playwright/test";
 
 async function start(page: Page, webGL = true) {
   const issues: string[] = [];
@@ -645,5 +658,307 @@ test("proposal revisions, removed scope and vehicle boundaries never inherit a p
         JSON.parse(localStorage.getItem("cruiser-copilot:garage:v1")!).trucks,
     ),
   ).toEqual(trucks);
+  await check();
+});
+
+for (const via of ["truck", "planner"]) {
+  test("standalone pipe decision from " + via, async ({ page }) => {
+    const { click, desk, check } = await start(page, false);
+    if (via === "truck") {
+      for (const label of [
+        "Open hood",
+        "Intake & upgrade",
+        "Compare parts",
+        "Top mount",
+        "HPD IK-801HZ-T",
+        "Add proposal to plan",
+        "Review estimate",
+        "Scope",
+      ])
+        await click(label);
+    } else {
+      await click("Review service work");
+      await click("Intercooler proposal");
+      await desk
+        .getByLabel("Proposed intercooler location")
+        .selectOption("top");
+    }
+    await expect(desk).toContainText("0 holders");
+    await expect(desk.getByLabel("Intake pipe comparison")).toHaveValue(
+      "unknown",
+    );
+    await check();
+  });
+}
+
+// Only test data crosses the ordinary file input. Never select exercise mode.
+function standalonePacket(date: string) {
+  const packet = emptyPacket(),
+    source = "TEST ONLY · no real application or offer",
+    revision = "TEST-ONLY";
+  const template = sealExercise().packet;
+  const before = {
+    kind: "observed" as const,
+    configuration: "Test rig",
+    date,
+    through: date,
+    source,
+    method: "fixture",
+    rpm: 2000,
+    load: "fixed",
+    conditions: "test",
+    readings: { power: { unit: "hp", value: 1, point: "fixture" } },
+  };
+  const study = (packet.chargeStudy = {
+    ...exampleKit("separate").study!,
+    sku: topSku,
+    reviewed: date,
+    expires: date,
+    configuration: before.configuration,
+    revision,
+    measurements: {
+      before: { ...before, route: "baseline", kitRevision: "" },
+      after: { ...before, route: "top", kitRevision: revision },
+    },
+  });
+  const contents = study.items
+    .filter((i) => i.included)
+    .map(({ part, quantity }) => ({ part, quantity }));
+  packet.kits.push({
+    part: study.bundle,
+    contents,
+    source,
+    authority: "manufacturer",
+  });
+  packet.parts.push({
+    id: study.bundle,
+    number: topSku,
+    brand: "HPD",
+    revision,
+    source,
+  });
+  for (const i of study.items) {
+    packet.parts.push({
+      id: i.part,
+      number: i.part,
+      brand: "TEST ONLY",
+      source,
+      revision,
+    });
+    packet.applications.push({
+      ...template.applications[0],
+      part: i.part,
+      target: itemSite(topSku, i.id),
+      source,
+      inspection: study.inspection,
+      equipment: equipmentFor(study),
+      places: Array.from({ length: i.quantity }, (_, n) =>
+        position(i.id, n + 1),
+      ),
+    });
+  }
+  for (const id of [
+    study.bundle,
+    ...study.items.filter((i) => !i.included).map((i) => i.part),
+  ]) {
+    packet.offers.push({
+      ...template.offers[0],
+      id,
+      part: id,
+      sku: id,
+      source,
+      pack: 1,
+      unitMinor: 100,
+      observed: date,
+      validThrough: date,
+      stock: "available",
+      available: 10,
+      leadDays: 1,
+    });
+  }
+  return packetSchema.parse(packet);
+}
+test("ordinary standalone study • no holders, priced through the evidence editors", async ({
+  page,
+}) => {
+  test.setTimeout(150000);
+  const day = "2026-01-14";
+  await page.clock.setFixedTime(new Date(day + "T13:00:00Z"));
+  const { click, button, total, desk, panel, check } = await start(page, false);
+  const packet = standalonePacket(day);
+  await click("Review service work");
+  await click("Parts");
+  await desk
+    .getByLabel("Sourcing packet")
+    .setInputFiles({
+      name: "synthetic.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(packet)),
+    });
+  await expect(desk.getByText(/Draft updated/)).toBeVisible();
+  await click("Close service plan");
+  await click("Open hood");
+  await click("Intake & upgrade");
+  for (const action of ["cancel", "add"]) {
+    await click("Compare parts");
+    await click("Top mount");
+    await click("HPD IK-801HZ-T");
+    await expect(panel).toContainText("TEST-ONLY");
+    await expect(total).toHaveText("Empty");
+    if (action === "cancel") await click("Cancel");
+    else await button("Add proposal to plan").dblclick();
+  }
+  await expect(total).toHaveText("On hold");
+  await expect(button("Remove Intercooler proposal")).toHaveCount(1);
+  await click("Remove Intercooler proposal");
+  await expect(total).toHaveText("Empty");
+  await click("Undo");
+  await click("Review estimate");
+  await click("Scope");
+  const pipe = desk.getByLabel("Intake pipe comparison");
+  await expect(pipe).toHaveValue("unknown");
+  await expect(desk).toContainText("0 holders");
+  await pipe.selectOption("original");
+  await click("Parts");
+  const parts = desk.getByRole("region", { name: "Parts sourcing" });
+  await parts.getByLabel(/kit count/).fill("1");
+  const dialog = page.waitForEvent("dialog").then(async (d) => {
+    const message = d.message();
+    await d.accept();
+    expect(message).toContain("Change the shared offer");
+    expect(message).toContain("Above engine");
+  });
+  await parts
+    .getByLabel("Selected offer for " + topSku)
+    .selectOption(packet.chargeStudy!.bundle);
+  await dialog;
+  for (const extra of ["hardware", "wiring"]) {
+    await parts
+      .getByLabel("Selected offer for exercise-" + extra)
+      .selectOption("exercise-" + extra);
+  }
+  await click("Labor");
+  const labor = desk.getByRole("region", { name: "Labor planning" });
+  await labor.getByText("Enter time, rates or shared work").click();
+  await expect(labor.locator('option[value="review:intake"]')).toHaveCount(0);
+  const input = (key: string) => labor.locator('[name="' + key + '"]');
+  for (const [id, minutes] of Object.entries({
+    shop: 0,
+    "air-baseline": 10,
+    "charge-measure": 15,
+    "charge-route": 15,
+    "charge-open": 25,
+    proposal: 85,
+    "charge-close": 30,
+  })) {
+    await labor
+      .getByLabel("Evidence for")
+      .selectOption(minutes ? "time:" + id : "shop");
+    if (minutes) {
+      await input("billing").selectOption("yes");
+      await input("qualified").check();
+      await input("equipped").check();
+    } else await input("currency").selectOption("USD");
+    const fields: Record<string, string> = minutes
+      ? {
+          minutes: String(minutes),
+          crew: "1",
+          waiting: "0",
+          skill: "Test technician",
+          resources: "Test tools",
+        }
+      : { amount: "120", effective: day, expires: day };
+    await input("kind").selectOption("shop");
+    for (const [k, v] of Object.entries({
+      ...fields,
+      source: "Test source",
+      revision: "TEST",
+      reviewer: "Fixture",
+      reviewed: day,
+      reason: "Test only",
+    }))
+      await input(k).fill(v);
+    await click("Apply labor evidence");
+    await expect(labor).toContainText("Evidence applied");
+  }
+  await click("Estimate");
+  const estimate = desk.getByRole("region", { name: "Visit estimate" });
+  const proof = async (scope: Locator) => {
+    await scope
+      .getByRole("combobox", { name: "Currency", exact: true })
+      .selectOption("USD");
+    for (const [name, value] of Object.entries({
+      Source: "Test only",
+      "Source revision": "TEST",
+      Reviewer: "Test",
+      Effective: day,
+      Expires: day,
+    }))
+      await scope.getByLabel(name, { exact: true }).fill(value);
+  };
+  const policy = estimate
+    .locator("details")
+    .filter({ hasText: "Pricing and charges" })
+    .last();
+  await policy.locator("summary").click();
+  await proof(policy);
+  await policy
+    .getByLabel("Policy and tax basis")
+    .fill("Fictional zero charges");
+  await policy.getByLabel("Shipment freight").selectOption("absorb");
+  for (const title of ["Fee", "Discount", "Tax"]) {
+    await policy.getByLabel(title + " treatment").selectOption("amount");
+    await policy
+      .getByLabel(title === "Tax" ? "Tax in basis points" : title + " amount")
+      .fill("0");
+  }
+  for (const id of [topSku, "exercise-hardware", "exercise-wiring"]) {
+    const row = estimate
+      .locator("details")
+      .filter({ hasText: id + " · rev TEST-ONLY" })
+      .last();
+    await row.locator("summary").click();
+    await proof(row);
+    await row.getByLabel("Customer treatment").selectOption("sell");
+    await row
+      .getByRole("combobox", { name: "Selling unit" })
+      .selectOption("each");
+    await row
+      .getByLabel("Price per selling unit")
+      .fill(id === topSku ? "900" : "15");
+  }
+  const table = estimate.getByRole("table", { name: "Visit totals" });
+  await expect(desk).toContainText("0 holders");
+  for (const [name, value] of Object.entries({
+    "Customer parts": "$930.00",
+    "Tech min": "180",
+    Labor: "$360.00",
+    "Customer total": "$1,290.00",
+  }))
+    await expect(
+      table.getByRole("row").filter({ hasText: name }).getByRole("cell"),
+    ).toHaveText(value);
+  await click("Close service plan");
+  await expect(total).toHaveText("$1,290.00");
+  await click("Compare parts for Intercooler proposal");
+  await expect(panel).toContainText("Reviewed pair");
+  await click("Cancel");
+  for (const choice of ["changed", "unknown"]) {
+    await click("Review estimate");
+    await click("Scope");
+    await pipe.selectOption(choice);
+    await expect(desk).toContainText("0 holders");
+    await click("Estimate");
+    await expect(table.locator("tfoot")).toContainText("On hold");
+    await click("Close service plan");
+    await expect(total).toHaveText("On hold");
+    await click("Compare parts for Intercooler proposal");
+    await expect(
+      panel
+        .getByLabel("Performance comparison")
+        .getByText("Unknown", { exact: true }),
+    ).toHaveCount(3);
+    await click("Cancel");
+  }
   await check();
 });

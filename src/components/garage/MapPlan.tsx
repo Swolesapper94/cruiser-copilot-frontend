@@ -248,6 +248,7 @@ export function MapPlan(props: Props) {
 }
 
 function Action({
+  review,
   desk,
   input,
   value: b,
@@ -303,7 +304,9 @@ function Action({
           </p>
         )}
         {jobs.includes("intercooler") && (
-          <p>Intercooler · Compare front and top mounts before adding a proposal.</p>
+          input.work.intercooler ? <button onClick={() => review("Scope")}>
+            Review intake pipe in Scope · {input.work.intakePipe ?? "unknown"}
+          </button> : <p>Intercooler · Compare front and top mounts before adding a proposal.</p>
         )}
         {desk.site.part === "radiator" && (
           <p>

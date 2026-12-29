@@ -221,13 +221,14 @@ function ReviewVisit({ desk, clear, partsExample, startExample, exitExample, pro
           </select>
         </label>}
       </div>}
-      {selected.length > 0 && <label>Intake pipe comparison
+      {(selected.length > 0 || input.intercooler) && <label>Intake pipe comparison
         <select value={input.intakePipe ?? "unknown"} onChange={(e)=>update({intakePipe:e.target.value as ServiceInput["intakePipe"]})}>
           <option value="unknown">Unknown · withhold hardware</option>
           <option value="original">Original 1HD-T pipe</option>
           <option value="changed">Changed intake</option>
         </select>
       </label>}
+      {input.intercooler && !selected.length && <small>{holds["intake-layout"]?.reason ?? "Verify original pipe retention against the kit instructions. No holder work is included."}</small>}
       {input.radiator && <label>Transmission cooler comparison
         <select value={input.coolerRoute ?? "unknown"} onChange={(e)=>update({coolerRoute:e.target.value as ServiceInput["coolerRoute"]})}>
           <option value="unknown">Trace lines first</option>
