@@ -24,20 +24,20 @@
   letter-spacing: -0.04em;
 }
 .upgrade .title button {
-  color: #006452;
+  color: var(--brick);
 }
 .routes {
-  background: #edf3f1;
-  border-radius: 12px;
+  background: var(--linen);
+  border-radius: 4px;
   padding: 4px;
 }
 .routes button {
   flex: 1;
-  border-radius: 9px;
-  color: #48645f;
+  border-radius: 4px;
+  color: var(--caption);
 }
 .routes button[aria-pressed="true"] {
-  background: #123c35;
+  background: var(--brick-dark);
   color: #fff;
   box-shadow: 0 2px 4px #062c2822;
 }
@@ -45,11 +45,11 @@
   font-size: 12px;
   line-height: 1.45;
   margin: 0;
-  color: #48605b;
+  color: var(--ink-soft);
 }
 .upgrade summary {
   cursor: pointer;
-  color: #006955;
+  color: var(--brick);
   font-weight: 600;
   line-height: 1.5;
   padding: 6px 0;
@@ -58,9 +58,9 @@
   margin: 5px 0;
 }
 .performance {
-  background: #f5f9f8;
-  border: 1px solid #dce9e5;
-  border-radius: 14px;
+  background: var(--linen);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
   padding: 12px;
   gap: 8px;
 }
@@ -71,10 +71,10 @@
 }
 .performance small {
   font-size: 11px;
-  color: #46645e;
+  color: var(--ink-soft);
 }
 .performance .caption b {
-  color: #006850;
+  color: var(--brick);
 }
 .legend span:before {
   content: "";
@@ -83,10 +83,10 @@
   width: 8px;
   height: 8px;
   border-radius: 2px;
-  background: #738884;
+  background: var(--caption);
 }
 .legend span:nth-child(2):before {
-  background: #008561;
+  background: var(--brick);
 }
 .legend span:last-child:before {
   display: none;
@@ -102,14 +102,14 @@
 .reading i {
   display: block;
   height: 6px;
-  border-radius: 6px;
-  background: #dde7e4;
+  border-radius: 4px;
+  background: var(--rule);
 }
 .reading i {
-  background: #738884;
+  background: var(--caption);
 }
 .reading:last-child i {
-  background: #008561;
+  background: var(--brick);
 }
 .sr {
   position: absolute;
@@ -132,28 +132,28 @@
 }
 .upgrade thead,
 .upgrade tbody th {
-  color: #45625c;
+  color: var(--ink-soft);
   font-size: 12px;
 }
 .upgrade tbody tr:last-child {
-  border-top: 1px solid #d4e1dc;
+  border-top: 1px solid var(--rule);
   font-weight: 700;
 }
 .upgrade .hold {
   background: #fff5df;
   color: #754712;
-  border-radius: 9px;
+  border-radius: 4px;
   padding: 9px 11px;
 }
 .upgrade .apply {
-  background: #07634f;
+  background: var(--brick);
   color: white;
-  border-radius: 11px;
+  border-radius: 4px;
   min-height: 44px;
 }
 .upgrade .apply:disabled {
-  background: #e5eeeb;
-  color: #4b6561;
+  background: var(--linen);
+  color: var(--caption);
 }
 @media (max-width: 680px) {
   .upgrade,
@@ -180,26 +180,26 @@
 }
 .catalog,
 .component {
-  background: linear-gradient(125deg, #113833, #19584c);
+  background: linear-gradient(125deg, var(--brick-dark), var(--brick));
   color: white;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 4px;
   font-size: 14px;
 }
 .upgrade .catalog p,
 .upgrade .component p {
-  color: #def1eb;
+  color: var(--linen);
   margin-top: 5px;
 }
 .catalog a {
   display: inline-block;
   font-size: 12px;
-  color: #95f3d6;
+  color: var(--amber);
   text-decoration: underline;
   margin-top: 6px;
 }
 .upgrade .catalog button {
-  color: #b5ffe6;
+  color: var(--amber);
   background: #ffffff14;
   border: 1px solid #ffffff40;
   font-size: 12px;
@@ -222,14 +222,14 @@
 .upgrade .products button,
 .upgrade .list button,
 .upgrade .checks button {
-  border: 1px solid #c9deda;
-  border-radius: 9px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
 }
 .upgrade .products button[aria-pressed="true"],
 .upgrade .list button[aria-pressed="true"] {
-  color: #065947;
-  border-color: #35927e;
-  background: #d7f9eb;
+  color: var(--brick);
+  border-color: var(--caption);
+  background: var(--tint);
 }
 .upgrade .checks button {
   display: block;
@@ -245,7 +245,7 @@
 }
 .upgrade .title button:focus-visible,
 .upgrade button:focus-visible {
-  outline: 2px solid #108869;
+  outline: 2px solid var(--brick);
   outline-offset: 1px;
 }
 .upgrade .products button:only-child {
@@ -256,7 +256,7 @@
   overflow-wrap: anywhere;
 }
 .upgrade .catalog .caption button {
-  border-radius: 8px;
+  border-radius: 4px;
 }
 @media (max-width: 400px) {
   .upgrade .products button:nth-child(2) {

@@ -1,9 +1,9 @@
 .plan {
   display: flex;
   flex-direction: column;
-  background: white;
-  color: #153530;
-  border-bottom: 1px solid #d3e2dd;
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom: 1px solid var(--rule);
   padding: 0 19px 17px;
   gap: 11px;
   font-size: 13px;
@@ -38,9 +38,9 @@
   position: sticky;
   top: var(--drawer-head, 0);
   z-index: 2;
-  background: white;
+  background: var(--paper);
   min-height: 62px;
-  border-bottom: 1px solid #d5e5df;
+  border-bottom: 1px solid var(--rule);
 }
 .head strong {
   font-size: 19px;
@@ -48,9 +48,9 @@
 }
 .head span {
   font-size: 12px;
-  background: #dcf8ee;
-  color: #00745c;
-  border-radius: 7px;
+  background: var(--tint);
+  color: var(--brick);
+  border-radius: 4px;
   padding: 3px 7px;
 }
 .head b {
@@ -59,18 +59,18 @@
 }
 .head button,
 .try {
-  color: #006c57;
+  color: var(--brick);
 }
 .example {
   color: #78551a;
   background: #fcf5df;
-  border-radius: 7px;
+  border-radius: 4px;
   padding: 6px 9px;
   font-size: 12px;
   font-weight: 600;
 }
 .lines > div {
-  border-bottom: 1px solid #dce6e3;
+  border-bottom: 1px solid var(--rule);
 }
 .lines button:first-child {
   flex: 1;
@@ -80,25 +80,25 @@
 }
 .lines button:last-child {
   width: 38px;
-  color: #52736b;
+  color: var(--caption);
 }
 .lines button:hover,
 .confirm button:first-child:hover {
-  color: #00735e;
-  background: #eef9f5;
+  color: var(--brick);
+  background: var(--tint);
 }
 .actions > button,
 .primary {
   width: 100%;
-  background: #006e59;
+  background: var(--brick);
   color: #fff;
   padding: 10px 12px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 4px;
 }
 .actions > button:hover,
 .primary:hover {
-  background: #004b3e;
+  background: var(--brick-dark);
 }
 .actions {
   display: grid;
@@ -109,7 +109,7 @@
 }
 .plan p,
 .plan small {
-  color: #526e69;
+  color: var(--caption);
   font-size: 12px;
   line-height: 1.48;
 }
@@ -131,16 +131,16 @@
   display: grid;
   gap: 12px;
   padding: 13px;
-  background: #f2fbf8;
-  border: 1px solid #9ddbcc;
-  border-radius: 11px;
+  background: var(--tint);
+  border: 1px solid var(--rule-deep);
+  border-radius: 4px;
 }
 .preview strong {
   font-size: 14px;
 }
 .next {
   padding-top: 8px;
-  border-top: 1px solid #c3ded5;
+  border-top: 1px solid var(--rule);
 }
 .next b {
   font-size: 19px;
@@ -155,17 +155,17 @@
 .totals {
   display: grid;
   gap: 4px;
-  color: #42645b;
+  color: var(--ink-soft);
 }
 .totals b {
-  color: #153530;
+  color: var(--ink);
 }
 .plan .reason {
   text-align: left;
   color: #79510e;
   background: #fcf6e7;
   padding: 8px;
-  border-radius: 7px;
+  border-radius: 4px;
   font-size: 12px;
 }
 @media (max-width: 850px) {
@@ -187,7 +187,7 @@
 }
 .actions .inspect {
   font-size: 12px;
-  color: #006a56;
+  color: var(--brick);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -199,7 +199,7 @@
 .preview summary {
   cursor: pointer;
   font-size: 12px;
-  color: #00634f;
+  color: var(--brick);
   font-weight: 600;
 }
 .preview details p {
@@ -222,10 +222,13 @@
   }
 }
 .plan button:disabled {
-  color: #6d7773;
-  background: #ebf1ed;
+  color: var(--caption);
+  background: var(--linen);
   cursor: not-allowed;
 }
-.actions .compare {background:#e6f6f0;color:#00644f;border-color:#a6d9c9;}
-.actions .compare:hover {background:#c8eee1;}
-.lines button:nth-child(2) {width:40px;color:#006954;}
+.actions .compare {background:var(--tint);color:var(--brick);border-color:var(--rule-deep);}
+.actions .compare:hover {background:var(--tint);}
+.lines button:nth-child(2) {width:40px;color:var(--brick);}
+
+.examples summary { cursor:pointer; color:var(--caption); font-weight:600; padding:7px 0 }
+.examples .try { width:100%; justify-content:flex-start }

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openTroubleshooting } from "./workspace-controls";
 
 test("no-start map follows delivery, holds a leak and restores the actual nozzle check", async ({
   page,
@@ -93,6 +94,7 @@ test("start through the interview and use check 8 only for a confirmed fitted de
 }) => {
   test.setTimeout(110000);
   await page.goto("/");
+  await openTroubleshooting(page);
   await page.getByLabel("Observed symptom").selectOption("Will not start");
   await page.getByRole("button", { name: /Diagnose .*1HD-T/ }).click();
   const interview = page.getByRole("region", { name: "Current question" });

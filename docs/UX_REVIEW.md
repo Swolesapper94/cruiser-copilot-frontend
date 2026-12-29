@@ -1,4 +1,6 @@
-# Cruiser Copilot site review
+# Earlier site review
+
+For current navigation, see the [workspace review](WORKSPACE_REVIEW.md). The screenshots and measurements below describe an earlier version.
 
 The biggest obstacle was choosing where to start. A person trying to solve a starting problem had to sort through the same links as someone studying engine motion. Once inside a case, the next question shared a long page with possible causes, missing vehicle fields, evidence entry and citations.
 

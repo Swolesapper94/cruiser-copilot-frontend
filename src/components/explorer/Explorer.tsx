@@ -1,6 +1,6 @@
 "use client";
-import { useState, useRef, useEffect, type ReactNode } from "react";
-import { ArrowRight, Stethoscope } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
 import { parts, type Part } from "./parts";
 import { partDetail } from "./graph";
 import { GarageProvider } from "../repair/GarageControls";
@@ -40,24 +40,20 @@ function StartCase({
   const [confirmed, setConfirmed] = useState(false);
   const router = useRouter();
   const [symptom, setSymptom] = useState(visual ? noStart : "");
-  const form = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    if (visual) form.current?.scrollIntoView({ block: "center" });
-  }, [visual]);
+  const recordOnly = !!symptom &&
+    !["hard-start", "wont-start", "smoke"].includes(symptoms[symptom]);
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (truck?.engine && truck.engine.toUpperCase() !== "1HD-T")
     return (
       <p className={styles.prompt}>
-        Fuel diagnosis requires a 1HD-T. This truck is saved for history and
-        schematic browsing.
+        Fuel diagnosis requires a 1HD-T. You can still browse the truck and record its history.{" "}
+        <a href="/identify">Identify another vehicle</a>
       </p>
     );
   return (
     <form
-      id="diagnosis"
-      ref={form}
       className={styles.start}
       onSubmit={async (e) => {
         e.preventDefault();
@@ -103,21 +99,6 @@ function StartCase({
         }
       }}
     >
-      <h3>
-        <Stethoscope size={18} />
-        Start a diagnosis
-      </h3>
-      {!visual && (
-        <button
-          className={styles.symptom}
-          type="button"
-          disabled={garage.loading}
-          aria-pressed={symptom === noStart}
-          onClick={() => setSymptom(noStart)}
-        >
-          Cranks but won’t start <ArrowRight size={14} />
-        </button>
-      )}
       <label>
         Vehicle model
         <select
@@ -175,11 +156,10 @@ function StartCase({
       </label>
       <p>
         {symptom === noStart
-          ? "Start a 3D inspection using RM172E, EM-6 and EM-7. Only choose this if it turns over at normal speed and never fires. If unsure, select Will not start."
-          : !symptom ||
-              ["Hard to start", "Will not start", "Smoke"].includes(symptom)
-            ? "The interview checks starting and smoke symptoms."
-            : "This symptom can be recorded for handoff. Guided tests cover starting and smoke only."}
+          ? "Use only for normal cranking with no ignition. If unsure, select Will not start. RM172E · EM-6–7."
+          : recordOnly
+            ? "Save this symptom for a shop. No guided checks are available for it."
+            : "Guided checks cover starting and smoke. Other symptoms can be saved for a shop."}
       </p>
       <button
         disabled={garage.blocked || busy || (!!truck && !confirmed)}
@@ -189,16 +169,20 @@ function StartCase({
           ? "Opening…"
           : symptom === noStart
             ? "Start visual diagnosis"
-            : "Diagnose " + (model || "80 Series") + " · 1HD-T"}
+            : recordOnly
+              ? "Record symptom · 1HD-T"
+              : "Diagnose " + (model || "80 Series") + " · 1HD-T"}
         <ArrowRight size={16} />
       </button>
-      <a href="/identify">Use another vehicle</a>
+      <a href="/identify">Identify another vehicle</a>
       {error && <p role="alert">{error}</p>}
     </form>
   );
 }
 export function Explorer(props: {
   initialNoStart?: boolean;
+  initialWork?: boolean;
+  initialBuild?: boolean;
   renderMark?: (target: string) => ReactNode;
   session?: DiagnosticSession;
   children?: ReactNode;

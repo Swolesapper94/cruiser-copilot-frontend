@@ -90,6 +90,7 @@ test("switch transfer and a job-level comparison stay separate", async ({page}) 
   const errors = await start(page, "ring");
   await click(page, "Work");
   const panel = page.getByRole("region", {name:"Part comparison"});
+  await page.getByText("Practice examples", { exact: true }).click();
   await click(page, "Try parts comparison");
   await click(page, "Close service plan");
   const total = page.getByLabel("Current draft total");

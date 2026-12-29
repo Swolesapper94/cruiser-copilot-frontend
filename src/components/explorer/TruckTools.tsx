@@ -419,7 +419,7 @@ export function TruckFocus({
     ? cylinder
       ? "Injector holder · C" + cylinder
       : "Injector holders"
-    : details || (open ? "Engine bay" : "Factory baseline");
+    : details || (open ? "Engine bay" : "Parts reference");
   return (
     <div className={s.focus}>
       {(open || part) && (
@@ -456,9 +456,9 @@ export function TruckFocus({
       )}
       {!part && (
         <p>
-          HDJ81V-RNPEX · Japan · January 1992
+          1HD-T automatic · Japan · Jan 1992
           <br />
-          1HD-T automatic · Catalog 791140
+          HDJ81V-RNPEX · Catalog 791140
         </p>
       )}
       {!solo && (

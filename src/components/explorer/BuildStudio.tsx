@@ -181,7 +181,7 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
     <aside className={styles.catalog} aria-label="Supplier catalog">{storefront}</aside>
     <div className={styles.viewport}>
       <header className={styles.header}>
-        <div><strong>Land Cruiser 80</strong><span>{bodies[body].label}</span></div>
+        <div><strong>Land Cruiser 80</strong><span>Body · {bodies[body].label}</span></div>
         <button aria-pressed={compare} onClick={()=>compareWithStock(!compare)}><Columns2/>Compare</button>
         <button onClick={save} className={styles.save} aria-label="Save build"><Save/><span>Save build</span></button>
         <button aria-label="Close build" onClick={()=>{chooseSlot("front");close()}}><X/></button>

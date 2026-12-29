@@ -5,7 +5,7 @@
   min-width: 0;
   flex: none;
   position: relative;
-  color: #daf4ea;
+  color: var(--tint);
   font-size: 14px;
 }
 .bar.bar button {
@@ -13,20 +13,20 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 11px;
-  background: #193735;
-  color: #e5f4ef;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--linen);
   min-height: 48px;
   min-width: 48px;
   flex: 1;
   padding: 7px 10px;
-  border: 1px solid #4f7069;
+  border: 1px solid var(--caption);
   touch-action: manipulation;
   font-size: 14px;
   font-weight: 650;
 }
 .bar.bar button:hover {
-  background: #29574e;
+  background: var(--ink-soft);
 }
 .bar[data-compact] button {
   padding: 5px;
@@ -37,8 +37,8 @@
 }
 .bar.bar [aria-pressed="true"],
 .bar.bar .start {
-  color: #0a2821;
-  background: #adf0d9;
+  color: var(--brick-dark);
+  background: var(--amber);
 }
 .bar.bar [data-live] {
   background: #ffc970;
@@ -57,10 +57,10 @@
   max-width: min(290px, 76vw);
   width: max-content;
   z-index: 12;
-  background: #081f1c;
-  color: #edf6f2;
+  background: var(--brick-dark);
+  color: var(--linen);
   padding: 9px 13px;
-  border-radius: 10px;
+  border-radius: 4px;
   pointer-events: none;
   box-shadow: 0 4px 18px #0003;
   font: 600 14px/1.4 system-ui;
@@ -70,9 +70,9 @@
   padding: 20px;
   max-height: 90dvh;
   width: min(92vw, 440px);
-  background: #102725;
-  color: #deefe9;
-  border: 1px solid #426761;
+  background: var(--ink);
+  color: var(--linen);
+  border: 1px solid var(--ink-soft);
   border-radius: 16px;
   font: 15px/1.45 system-ui;
   text-align: left;
@@ -89,10 +89,10 @@
 }
 .bar .help p {
   margin: 10px 0;
-  color: #c1d7cf;
+  color: var(--rule-deep);
 }
 .help dt {
-  color: #83dcc2;
+  color: #cf7645;
   font-weight: 600;
   margin-top: 9px;
 }
