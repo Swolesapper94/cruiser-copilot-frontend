@@ -744,6 +744,8 @@ export function scene(
         ? diagnosis.mode === "bay"
           ? new T.Vector3(-2.6, 10, 4.6)
           : new T.Vector3(-6.8, 3.6, 11)
+        : solo && (selected === "rearFull" || selected === "rearSemi")
+          ? new T.Vector3(focus ? 6.3 : 2.7, 3.44, 10)
         : picked
           ? new T.Vector3(...viewDirection(picked))
           : outletFace()
@@ -1110,6 +1112,8 @@ export function scene(
         mesh.receiveShadow = true;
         shown.push(mesh);
         mesh.position.copy(solo ? travel : offset).multiplyScalar(amount);
+        // Keep the installed manifold below the sloped bonnet skin.
+        if (!solo && key === "turbo") mesh.position.y -= .052;
         // Rotate the existing rigid batches around the hinge pins in the
         // fitted body, never around the model origin or an exploded offset.
         if (key === "bonnet") {

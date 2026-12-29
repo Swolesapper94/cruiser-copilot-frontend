@@ -17,9 +17,68 @@ const group = (
   label,
   parts: keys.split(" "),
 });
+const shaftSections = [
+  group("slip", "Sliding end U-joint", "sleeve slipFlange slipSpider slipCups slipRings slipGrease slipBolts"),
+  group("spline", "Slip joint", "sleeve spline cover nipple tube"),
+  group("fixed", "Fixed end U-joint", "tube fixedFlange fixedSpider fixedCups fixedRings fixedGrease fixedBolts"),
+];
+const rearSections = (full: boolean) => ["left", "right"].flatMap((side) => {
+  const label = side === "left" ? "LH" : "RH";
+  const keys = (list: string) => list.split(" ").map(k => side + k).join(" ");
+  const drive = full ? "Shaft Gasket Cones Nuts Hub" : "Shaft Lock Deflector Gasket Studs Drum";
+  const bearing = full ? "Housing Back Seal Grease Inner InnerCup Hub OuterCup Outer Nut Plate Studs" : "Housing Bearing Seal Shaft";
+  return [
+    group(side, label + " wheel end", keys(drive + " " + bearing.split(" ").filter(k=>!drive.split(" ").includes(k)).join(" "))),
+    group(side+"Bearing", label + " bearings & seals", keys(bearing)),
+    group(side+"Drive", label + " drive & retention", keys(drive)),
+  ];
+});
 // Inspection subsets keep the parent graph identities and the original travel
 // for each rigid part. Every subset includes non-optional pieces.
 export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
+  ventilation: [
+    group("cover","Breather outlet","hose clip pipe stay"),
+    group("return","Intake return","pipe return bands"),
+  ],
+  damper: [
+    group("piston","Piston and valves","shaft piston valves nut"),
+    group("head","Rod guide and seal","shaft guide barrel seal"),
+    group("base","Reservoir and foot","barrel reservoir base foot bush"),
+  ],
+  frontProp: shaftSections,
+  rearProp: shaftSections,
+  rearFull: rearSections(true),
+  rearSemi: rearSections(false),
+  airBox: [
+    group("element", "Filter stack", "body core filter seals cover clips"),
+    group("duct", "Intake path", "inlet body hose bands"),
+  ],
+  atCooler: [
+    group("lines", "Tube pair", "lineA lineB ends clamp"),
+    group("pack", "Cooler connections", "unit hoses clamp"),
+  ],
+  supports: [
+    group("engine", "Engine supports", "left right leftPad rightPad feet bolts"),
+    group("gearbox", "Rear support", "rear beam bolts"),
+  ],
+  throttle: [
+    group("pedal", "Pedal linkage", "pad pivot cable sheath"),
+    group("lever", "Pump lever", "cable nuts arm spring"),
+  ],
+  column: [
+    group("tilt", "Tilt & bearing", "shaft upper bearing lever"),
+    group("lock", "Lock & clamp", "jacket bracket lock"),
+    group("lower", "Lower shaft", "joint cover seal intermediate"),
+  ],
+  exhaustMounts: [
+    group("joint", "Exhaust joint", "flanges gasket bolts"),
+    group("hangers", "Silencer supports", "strap rods rubber brackets"),
+  ],
+  brakePipes: [
+    group("front", "Front circuit", "master front frontFlex"),
+    group("rail", "Frame run", "master trunk clips rearFlex"),
+    group("rear", "Rear axle", "rearFlex tee left right"),
+  ],
   headlamp: [
     group("optics", "Optical stack", "reflector lamp clip boot plug"),
     group("housing", "Housing and aim", "bucket pivot aim level reflector"),

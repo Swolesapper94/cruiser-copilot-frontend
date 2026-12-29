@@ -48,6 +48,19 @@ import type { Part } from "./parts";
 import s from "./explorer.module.css";
 
 const icons: Record<Part, LucideIcon> = {
+  frontProp: Cog,
+  rearProp: Cog,
+  rearFull: Disc3,
+  rearSemi: Disc3,
+  atCooler: Thermometer,
+  supports: Layers,
+  airBox: Filter,
+  exhaustMounts: Bolt,
+  throttle: Cable,
+  column: Settings2,
+  brakePipes: GitFork,
+  ventilation: Wind,
+  damper: SlidersHorizontal,
   engine: Cog,
   bottom: RotateCw,
   timing: Cog,

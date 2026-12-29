@@ -121,6 +121,8 @@ export function lesson(target: string, profile: Profile, book?: FuelBook) {
   const pending = check ? restriction(profile, check.requires) : undefined;
   const locator = source ? source.manual + " · " + source.printedPage : "";
   const where = [
+    target === "axles.diff" ? "Choose front 43-01 or rear 41-01" :
+    assembly === "damper" ? "Twin-tube principle only" :
     ref.code ? "Callout " + ref.code : "Group " + ref.label,
     locator,
   ]

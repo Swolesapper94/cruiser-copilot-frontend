@@ -102,7 +102,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: fd9443ec4670e9dcac47c4b9d689a1f919f14c40
+          ref: 4877df08814cda50fd57482cb35457fe27635848
           path: companion
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -142,7 +142,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: fd9443ec4670e9dcac47c4b9d689a1f919f14c40
+          ref: 4877df08814cda50fd57482cb35457fe27635848
           path: paired-api
           persist-credentials: false
       - name: Start the scripted API on this runner
@@ -183,7 +183,7 @@ jobs:
         run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 service-plan.spec.ts sourcing.spec.ts estimate.spec.ts truck-plan.spec.ts electrical.spec.ts visual-diagnosis.spec.ts technician.spec.ts
       - name: January records and assemblies
         if: matrix.suite == 'assemblies'
-        run: npm run test:e2e -- --project=${{ matrix.project }} injector.spec.ts driveline.spec.ts operation.spec.ts body.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} injector.spec.ts driveline.spec.ts operation.spec.ts body.spec.ts build-studio.spec.ts
       - name: January training
         if: matrix.suite == 'training'
         run: npm run test:e2e -- --project=${{ matrix.project }} training.spec.ts
