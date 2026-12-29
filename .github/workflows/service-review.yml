@@ -102,7 +102,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: 4877df08814cda50fd57482cb35457fe27635848
+          ref: 23b7223304b5679aa32bd05713db928a155c6630
           path: companion
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -110,13 +110,13 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: companion/package-lock.json
-      - name: Compare all eleven explorer exports
+      - name: Compare all twelve explorer and shop exports
         working-directory: companion
         run: |
           npm ci
           mkdir -p ../exported
           ./node_modules/.bin/tsx src/scripts/export-explorer.ts ../exported
-          for f in vehicle.json fuel.json servicePlan.ts sourcing.ts labor.ts estimate.ts estimateExample.ts partComparison.ts upgradeComparison.ts intercooler.ts recalls.ts; do
+          for f in vehicle.json fuel.json servicePlan.ts sourcing.ts labor.ts estimate.ts estimateExample.ts partComparison.ts upgradeComparison.ts intercooler.ts recalls.ts shopQuote.ts; do
             cmp "../exported/$f" "../src/components/explorer/$f"
           done
   browser:
@@ -142,7 +142,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: 4877df08814cda50fd57482cb35457fe27635848
+          ref: 23b7223304b5679aa32bd05713db928a155c6630
           path: paired-api
           persist-credentials: false
       - name: Start the scripted API on this runner
