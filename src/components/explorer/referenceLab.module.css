@@ -1,9 +1,9 @@
 .hyd,
 .cluster {
-  border: 1px solid #44605e;
-  border-radius: 12px;
+  border: 1px solid var(--dash-rule);
+  border-radius: 5px;
   padding: 10px;
-  background: #0b2225;
+  background: var(--dash);
   margin: 10px 0;
   min-width: 0;
 }
@@ -31,8 +31,8 @@
 }
 .hyd .segments button[aria-pressed="true"],
 .cluster .segments button[aria-pressed="true"] {
-  background: #a7ecd4;
-  color: #0b312b;
+  background: var(--amber);
+  color: var(--dash-panel);
 }
 .hyd .selector {
   background: none;
@@ -69,7 +69,7 @@
 }
 .hyd .elements span ~ button[data-current="true"] {
   background: #93d9fa;
-  color: #073548;
+  color: var(--dash-raised);
   border-color: #6dbddc;
 }
 .links {
@@ -101,9 +101,9 @@
   flex-direction: column;
   background: transparent;
   border: 1px solid transparent;
-  color: #f2f9f7;
+  color: var(--dash-text);
   font: 600 3.9cqw var(--font-mono);
-  text-shadow: 0 1px 4px #021411;
+  text-shadow: 0 1px 4px var(--dash-deep);
   line-height: 1;
   padding: 0;
   border-radius: 45%;
@@ -114,7 +114,7 @@
   line-height: 1.4;
 }
 .cluster .face button:is(:hover, :focus-visible) {
-  border-color: #9defcf;
+  border-color: var(--amber);
 }
 .cluster .face .tach,
 .cluster .face .speed {
@@ -148,7 +148,7 @@
   gap: 4px;
   align-items: center;
   justify-content: space-between;
-  color: #b8d5cf;
+  color: #e4d9c8;
   font: 600 11px var(--font-mono);
 }
 .outputs {

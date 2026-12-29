@@ -11,6 +11,21 @@ test("explore the clamp, a failure and a check, then follow a mechanical link in
   await expect(
     dlg.getByRole("heading", { level: 2, name: "Clamp bolt" }),
   ).toBeVisible();
+  // The map is a native dialog, outside the visual stacking of the truck.
+  // It still uses the same type and charcoal header, including on mobile.
+  const presentation = await dlg.evaluate(async (el) => {
+    await document.fonts.ready;
+    const heading = el.querySelector("h2")!;
+    const header = heading.closest("header")!;
+    return {
+      font: getComputedStyle(heading).fontFamily,
+      matchesBody: getComputedStyle(heading).fontFamily === getComputedStyle(document.body).fontFamily,
+      matchesDash: getComputedStyle(header).backgroundColor === getComputedStyle(document.body).backgroundColor,
+      fits: el.scrollWidth <= el.clientWidth + 1,
+    };
+  });
+  expect(presentation.font).toContain("Archivo");
+  expect(presentation).toMatchObject({ matchesBody: true, matchesDash: true, fits: true });
   const models = dlg.locator("canvas[data-models]");
   await expect(models).toHaveAttribute(
     "data-models",

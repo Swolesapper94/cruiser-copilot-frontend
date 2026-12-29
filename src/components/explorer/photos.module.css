@@ -1,8 +1,6 @@
 .gallery {
-  font:
-    14px/1.45 system-ui,
-    sans-serif;
-  color: #163632;
+  font: 14px/1.45 var(--font-sans);
+  color: var(--ink);
   pointer-events: auto;
 }
 .gallery button {
@@ -12,23 +10,21 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-radius: 7px;
+  border-radius: 5px;
   min-height: 31px;
   padding: 5px 9px;
-  font:
-    600 13px system-ui,
-    sans-serif;
+  font: 600 13px var(--font-sans);
 }
 .gallery .trigger {
-  border: 1px solid #bbc9c1;
+  border: 1px solid var(--rule-deep);
   background: #fff;
-  color: #173c35;
+  color: var(--ink);
 }
 .gallery .trigger:hover,
 .gallery nav button:hover,
 .gallery .import button,
 .gallery nav button[aria-pressed="true"] {
-  background: #143e37;
+  background: var(--brick);
   color: white;
 }
 .gallery .panel {
@@ -39,9 +35,9 @@
   max-height: 94dvh;
   padding: 0;
   border: 0;
-  border-radius: 15px;
-  background: #f7faf9;
-  color: #163632;
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--ink);
   box-shadow: 0 15px 66px #0005;
   overflow: auto;
 }
@@ -57,30 +53,28 @@
 }
 .panel header {
   color: white;
-  background: #163832;
+  background: var(--ink);
   justify-content: space-between;
 }
 .panel nav {
   flex-wrap: wrap;
-  border-bottom: 1px solid #d5dfdc;
+  border-bottom: 1px solid var(--rule);
 }
 .panel nav button:last-child {
   margin-left: auto;
 }
 .panel small {
-  font:
-    600 11px/1.4 ui-monospace,
-    monospace;
+  font: 600 11px/1.4 var(--font-sans);
   letter-spacing: 0.05em;
 }
 .panel header small {
-  color: #c3eadc;
+  color: var(--linen);
 }
 .panel h2,
 .panel h3 {
   margin: 3px 0;
   letter-spacing: -0.02em;
-  font: 650 20px/1.25 system-ui;
+  font: 650 20px/1.25 var(--font-sans);
 }
 .body {
   display: grid;
@@ -89,7 +83,7 @@
 .frame {
   display: grid;
   place-items: center;
-  background: #111b1b;
+  background: var(--ink);
   min-width: 0;
 }
 .picture {
@@ -112,12 +106,10 @@
   padding: 0;
   border: 2px solid white;
   border-radius: 50%;
-  background: #153934eb;
+  background: #252321eb;
   box-shadow: 0 1px 9px #0008;
   color: white;
-  font:
-    700 13px ui-monospace,
-    monospace;
+  font: 700 13px var(--font-sans);
 }
 .gallery .pin[data-hot="true"] {
   background: #af4b0d;
@@ -131,7 +123,7 @@
   display: flex;
   margin-top: 7px;
   background: white;
-  border: 1px solid #d8dfdc;
+  border: 1px solid var(--rule);
   width: 100%;
   justify-content: flex-start;
   text-align: left;
@@ -144,19 +136,17 @@
   margin-left: auto;
 }
 .body b {
-  background: #e5f2ec;
-  color: #115c4e;
+  background: var(--tint);
+  color: var(--ink);
   padding: 3px 6px;
   border-radius: 4px;
-  font:
-    600 12px ui-monospace,
-    monospace;
+  font: 600 12px var(--font-sans);
 }
 .body p,
 .import p {
-  font: 13px/1.5 system-ui;
+  font: 13px/1.5 var(--font-sans);
   margin: 15px 0;
-  color: #546b66;
+  color: var(--ink);
 }
 @media (max-width: 780px) {
   .body {

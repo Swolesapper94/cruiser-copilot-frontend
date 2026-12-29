@@ -1,13 +1,13 @@
 .study {
-  --edge: #385553;
-  --muted: #b3c9c3;
-  --mint: #bbf1dd;
+  --edge: var(--dash-hover);
+  --muted: var(--dash-muted);
+  --accent: var(--amber);
   --gold: #ffc480;
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: #102827;
-  color: #e9f4ee;
+  background: var(--dash);
+  color: var(--dash-text);
   line-height: 1.45;
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -30,17 +30,17 @@
   min-width: 45px;
   font-size: 14px;
   font-weight: 630;
-  border: 1px solid #4a6c68;
-  background: #1b3b38;
-  color: #eaf9f3;
-  border-radius: 11px;
+  border: 1px solid var(--dash-rule);
+  background: var(--dash-panel);
+  color: var(--dash-text);
+  border-radius: 5px;
   cursor: pointer;
   touch-action: manipulation;
   padding: 6px 10px;
   gap: 6px;
 }
 .study.study button:hover {
-  background: #2a5149;
+  background: var(--dash-hover);
 }
 .study button svg {
   width: 19px;
@@ -49,13 +49,13 @@
 }
 .study.study button[aria-pressed="true"],
 .study.study .run {
-  background: var(--mint);
-  color: #0d2f28;
+  background: var(--accent);
+  color: var(--dash);
   border-color: transparent;
 }
 .study.study [data-live] {
   background: var(--gold);
-  color: #192a29;
+  color: var(--dash);
 }
 .study.study button:disabled {
   opacity: 0.52;
@@ -77,12 +77,12 @@
   font-weight: 670;
 }
 .heading h2 span {
-  color: #83d6bd;
+  color: var(--amber);
 }
 .study .heading > div:first-of-type small,
 .study .info > small {
   font-size: 11px;
-  color: #90c9bc;
+  color: var(--dash-muted);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-weight: 600;
@@ -99,7 +99,7 @@
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
-  background: #162e2d;
+  background: var(--dash);
 }
 .stage {
   position: relative;
@@ -108,8 +108,8 @@
   background: radial-gradient(
     ellipse at 52% 35%,
     #fff 3%,
-    #eff3f1 50%,
-    #ccdad6
+    var(--linen) 50%,
+    #e4d9c8
   );
 }
 .stage::before {
@@ -125,7 +125,7 @@
   top: 45%;
   text-align: center;
   width: 100%;
-  color: #234540;
+  color: var(--ink-soft);
 }
 .field,
 .field canvas,
@@ -149,7 +149,7 @@
   color: #99521c;
 }
 .stage [data-anchor="plunger"] {
-  color: #126957;
+  color: var(--brick-dark);
 }
 .stage line,
 .stage circle {
@@ -165,8 +165,8 @@
   min-width: 115px;
   transform: translate(-50%, -50%);
   background: #fff;
-  color: #234039;
-  border-color: #b6c6c1;
+  color: var(--dash-raised);
+  border-color: var(--dash-muted);
   box-shadow: 0 3px 10px #1e35321a;
 }
 .stage button::before {
@@ -174,7 +174,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #199378;
+  background: var(--brick);
 }
 .stage .cam::before {
   background: #e89c54;
@@ -193,9 +193,9 @@
   border-color: #ce904b;
 }
 .study.study .stage .plunger[aria-pressed="true"] {
-  background: #b1f2db;
-  color: #133e33;
-  border-color: #409a84;
+  background: var(--amber);
+  color: var(--dash-raised);
+  border-color: var(--stripe-orange);
 }
 .context,
 .view {
@@ -254,7 +254,7 @@
 }
 .trace path,
 .trace line {
-  stroke: #557a73;
+  stroke: #82725e;
   stroke-width: 2.2;
   fill: none;
   vector-effect: non-scaling-stroke;
@@ -283,7 +283,7 @@
   touch-action: none;
 }
 .trace:focus-within {
-  outline: 2px solid #8bcfbd;
+  outline: 2px solid var(--amber);
   outline-offset: 4px;
 }
 .caption {
@@ -307,7 +307,7 @@
   margin: 6px 0 9px;
 }
 .info p {
-  color: #c7dcd5;
+  color: #e4d9c8;
   font-size: 15px;
   line-height: 1.45;
   margin-bottom: 14px;

@@ -1,12 +1,12 @@
 .study {
-  --ink: #dbefe9;
-  --muted: #acc8c1;
-  --line: #345551;
-  --lift: #1c3937;
-  background: #102927;
-  color: var(--ink);
+  --local-ink: var(--dash-text);
+  --muted: var(--dash-muted);
+  --line: var(--dash-hover);
+  --lift: var(--dash-panel);
+  background: var(--dash);
+  color: var(--local-ink);
   border: 1px solid var(--line);
-  border-radius: 17px;
+  border-radius: 5px;
   overflow: hidden;
   font-size: 14px;
   line-height: 1.5;
@@ -43,25 +43,25 @@
 .study button {
   min-height: 45px;
   min-width: 44px;
-  background: #1e3c3a;
-  border: 1px solid #456761;
+  background: var(--dash-raised);
+  border: 1px solid var(--dash-rule);
   display: inline-flex;
   justify-content: center;
   align-items: center;
   gap: 7px;
-  border-radius: 9px;
+  border-radius: 5px;
   font-weight: 600;
-  color: #eff9f6;
+  color: var(--dash-text);
   font-size: 14px;
   touch-action: manipulation;
 }
 .study button:hover {
-  background: #2b504c;
+  background: var(--dash-hover);
 }
 .study button[aria-pressed="true"] {
-  background: #c3f6e6;
-  color: #122f2c;
-  border-color: #c3f6e6;
+  background: var(--amber);
+  color: var(--dash);
+  border-color: var(--amber);
 }
 .body {
   display: grid;
@@ -71,7 +71,7 @@
   min-width: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  background: #13211f;
+  background: var(--dash-deep);
 }
 .study nav,
 .controls {
@@ -86,16 +86,16 @@
   min-height: 320px;
   overflow: hidden;
   isolation: isolate;
-  background: radial-gradient(ellipse at 45% 30%, #fff, #e3ebe7 65%, #bdceca);
-  color: #183330;
+  background: radial-gradient(ellipse at 45% 30%, #fff, var(--linen) 65%, var(--dash-muted));
+  color: var(--dash-panel);
 }
 .field p {
   position: absolute;
   inset: 40% 12px auto;
   text-align: center;
-  background: #e8f6f2;
+  background: var(--dash-text);
   padding: 10px;
-  border-radius: 8px;
+  border-radius: 5px;
 }
 .scene,
 .wires {
@@ -145,7 +145,7 @@
 .study .pin {
   position: absolute;
   transform: translate(-50%, -50%);
-  background: #0c2125;
+  background: var(--dash);
   border-radius: 50%;
   border: 2px solid var(--tone);
   color: var(--tone);
@@ -154,8 +154,8 @@
 }
 .study .pin[aria-pressed="true"] {
   background: var(--tone);
-  color: #152725;
-  border: 3px solid #143537;
+  color: var(--dash);
+  border: 3px solid var(--dash-panel);
   box-shadow: 0 0 0 3px #ffffffed;
 }
 .controls {
@@ -171,13 +171,13 @@
   height: 44px;
   min-width: 0;
   flex: 1;
-  accent-color: #81e1bf;
+  accent-color: var(--amber);
 }
 .readout {
   min-width: 0;
   overflow: auto;
   max-height: 550px;
-  background: linear-gradient(#183633, #0f2826);
+  background: linear-gradient(var(--dash-panel), var(--dash));
   padding: 14px;
   overscroll-behavior: contain;
 }
@@ -199,7 +199,7 @@
   height: 24px;
   display: grid;
   place-items: center;
-  color: #09221c;
+  color: var(--dash-deep);
   font-size: 13px;
 }
 .rail small {
@@ -210,7 +210,7 @@
   color: var(--tone);
 }
 .rail button[aria-pressed="true"] {
-  background: #102522;
+  background: var(--dash);
   border-color: var(--tone);
   color: white;
 }
@@ -227,7 +227,7 @@
   letter-spacing: -0.01em;
 }
 .note p {
-  color: #c8ddd5;
+  color: #e4d9c8;
   margin-bottom: 6px;
   overflow-wrap: anywhere;
 }
@@ -236,7 +236,7 @@
   border-top: 1px solid var(--line);
 }
 .note li b {
-  color: #e9f9f4;
+  color: var(--dash-text);
 }
 .note summary {
   cursor: pointer;
@@ -253,8 +253,8 @@
   font-size: 13px;
 }
 .links button:first-child {
-  background: #c0f2e2;
-  color: #12362d;
+  background: var(--amber);
+  color: var(--dash-panel);
 }
 .study[data-full] {
   position: fixed;
@@ -356,17 +356,17 @@ body:has(.study[data-full]) {
 .study .more{padding:0 10px;font-size:13px}
 .study header{gap:7px}
 .study header>div:first-child{flex:1}
-.study .legend {position:absolute;top:8px;left:9px;font-size:11px;letter-spacing:.04em;font-weight:700;background:#ffffffba;color:#294440;padding:2px 7px;border-radius:6px;pointer-events:none}
-.study .play{background:#bef1dd;color:#16392f;flex:1}
-.study .play:hover{background:#d4ffec}
+.study .legend {position:absolute;top:8px;left:9px;font-size:11px;letter-spacing:.04em;font-weight:700;background:#ffffffba;color:var(--ink-soft);padding:2px 7px;border-radius:6px;pointer-events:none}
+.study .play{background:var(--amber);color:var(--dash-panel);flex:1}
+.study .play:hover{background:var(--dash-text)}
 .study button:disabled{opacity:.55}
 .sequence h3{font-weight:650;font-size:20px;margin:2px 0}
-.sequence p{color:#cfe1dd}
+.sequence p{color:#e4d9c8}
 .sequence input{width:100%;accent-color:#ffc36e;height:31px;display:block;}
 .scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .scenes button{font-size:13px;min-width:0;padding:4px}
 .sequence small{color:#ffca85}
-.study .note .warning{padding:9px 11px;border:1px solid #927548;color:#ffe5ad;background:#332e25;border-radius:8px;font-size:14px}
+.study .note .warning{padding:9px 11px;border:1px solid #927548;color:#ffe5ad;background:#332e25;border-radius: 5px;font-size:14px}
 .study[data-gloves] :is(.controls,nav,header,.links,.scenes) button{min-height:58px;min-width:54px;font-size:16px;touch-action:manipulation}
 .study[data-gloves] .readout{font-size:17px}
 .study[data-gloves] input{height:42px}
@@ -387,4 +387,4 @@ body:has(.study[data-full]) {
  .study[data-gloves] .play svg{display:none}
  .study[data-gloves] nav button,.study[data-gloves] .scenes button{font-size:13px}
 }
-.sequence .hint{color:#9de6ce;font-size:14px;margin-top:5px}
+.sequence .hint{color:var(--amber);font-size:14px;margin-top:5px}

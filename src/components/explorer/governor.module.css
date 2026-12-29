@@ -50,7 +50,7 @@
   margin: 1px 0 6px;
 }
 .output span {
-  color: #b5dbec;
+  color: var(--amber);
   font-weight: 650;
 }
 .output[data-phase="deliver"] span,
@@ -66,8 +66,8 @@
   height: 16px;
   background: repeating-linear-gradient(
     90deg,
-    #335653 0 calc(10% - 1px),
-    #20423e calc(10% - 1px) 10%
+    var(--dash-rule) 0 calc(10% - 1px),
+    var(--dash-raised) calc(10% - 1px) 10%
   );
   margin-bottom: 5px;
 }
@@ -87,7 +87,7 @@
   height: 24px;
   top: -4px;
   width: 3px;
-  box-shadow: 0 0 0 1px #193f49;
+  box-shadow: 0 0 0 1px var(--dash-raised);
 }
 .track input {
   width: calc(100% + 16px);
@@ -98,7 +98,7 @@
   cursor: ew-resize;
 }
 .track:focus-within {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: 5px;
 }
 .sequence small {

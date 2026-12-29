@@ -10,9 +10,7 @@
   color: var(--ink);
   border-bottom: 1px solid var(--line);
   padding: 12px 16px;
-  font:
-    13px/1.45 system-ui,
-    sans-serif;
+  font: 13px/1.45 var(--font-sans);
   text-align: left;
   overflow-wrap: anywhere;
   color-scheme: light;
@@ -143,9 +141,7 @@
   max-height: 96dvh;
   padding: 0;
   margin: auto;
-  font:
-    14px/1.45 system-ui,
-    sans-serif;
+  font: 14px/1.45 var(--font-sans);
   overflow: hidden;
 }
 .dialog[open] {
@@ -169,14 +165,12 @@
 }
 .dialog header small,
 .summary small {
-  font:
-    600 10px/1.4 ui-monospace,
-    monospace;
+  font: 600 10px/1.4 var(--font-sans);
   letter-spacing: 0.08em;
   color: var(--rule-deep);
 }
 .dialog h2 {
-  font: 650 clamp(18px, 3vw, 24px)/1.25 system-ui;
+  font: 650 clamp(18px, 3vw, 24px)/1.25 var(--font-sans);
   color: white;
   letter-spacing: -0.03em;
   margin: 2px 0;
@@ -192,7 +186,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 650 17px/1.4 system-ui;
+  font: 650 17px/1.4 var(--font-sans);
   letter-spacing: -0.025em;
   color: var(--ink);
   margin: 14px 0 8px;
@@ -200,7 +194,7 @@
 .hub p,
 .entry p {
   margin: 7px 0 10px;
-  font: 13px/1.52 system-ui;
+  font: 13px/1.52 var(--font-sans);
   color: var(--muted);
 }
 .hub [role="alert"] {
@@ -291,7 +285,7 @@
   padding: 14px 16px;
   margin: 0 0 10px;
   color: var(--ink);
-  font: 13px/1.45 system-ui;
+  font: 13px/1.45 var(--font-sans);
   overflow-wrap: anywhere;
   text-align: left;
 }
@@ -313,7 +307,7 @@
   background: #ffebd5;
 }
 .entry h4 {
-  font: 650 15px/1.45 system-ui;
+  font: 650 15px/1.45 var(--font-sans);
   color: var(--ink);
   margin: 7px 0;
   text-transform: none;
@@ -336,7 +330,7 @@
   color: var(--brick);
   background: var(--linen);
   border: 1px solid var(--rule);
-  font: 600 12px/1.4 system-ui;
+  font: 600 12px/1.4 var(--font-sans);
   padding: 5px 7px;
   border-radius: 4px;
   cursor: pointer;

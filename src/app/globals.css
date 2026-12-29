@@ -15,6 +15,21 @@
   --font-sans: Archivo, "Helvetica Neue", Arial, sans-serif;
   --cab-height: 72px;
   --dash: #252321;
+  /* Shared with the shop palette used by the vehicle tools and practice views. */
+  --dash-deep: #1c1a18;
+  --dash-panel: #302d28;
+  --dash-raised: #39352e;
+  --dash-hover: #484136;
+  --dash-rule: #5c5346;
+  --dash-muted: #c0b6a7;
+  --dash-text: #fbf6eb;
+  --stripe-yellow: #f4bd44;
+  --stripe-orange: #ef792b;
+  --stripe-red: #d94128;
+  --stripe: linear-gradient(90deg,
+    var(--stripe-yellow) 30%, transparent 30% 35%,
+    var(--stripe-orange) 35% 65%, transparent 65% 70%,
+    var(--stripe-red) 70%);
   --ink: #2c2924;
   --ink-soft: #504940;
   --caption: #6d6255;

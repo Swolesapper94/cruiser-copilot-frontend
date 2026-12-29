@@ -1,5 +1,5 @@
 .wrap {
-  color: #e4f4ef;
+  color: var(--dash-text);
   font-size: 13px;
   line-height: 1.45;
   text-align: left;
@@ -10,9 +10,9 @@
 }
 .wrap .inner,
 .wrap .pin {
-  background: #102928;
-  border: 1px solid #365955;
-  border-radius: 12px;
+  background: var(--dash);
+  border: 1px solid var(--dash-rule);
+  border-radius: 5px;
   padding: 12px;
   margin-top: 6px;
 }
@@ -30,14 +30,14 @@
 }
 .wrap .result,
 .wrap .pin {
-  background: #163a35;
+  background: var(--dash-panel);
   gap: 4px;
   padding: 10px;
-  border-radius: 9px;
+  border-radius: 5px;
 }
 .wrap .result strong,
 .wrap .pin strong {
-  color: #b6f1db;
+  color: var(--amber);
   font-size: 14px;
 }
 .wrap .inner p,
@@ -45,7 +45,7 @@
 .wrap .pin span {
   font: inherit;
   font-size: 12px;
-  color: #c2d8d3;
+  color: #e4d9c8;
   margin: 0;
   line-height: 1.5;
   text-transform: none;
@@ -58,16 +58,16 @@
   display: grid;
   gap: 6px;
   grid-template-columns: minmax(0, 1fr);
-  color: #d7ebe5;
+  color: var(--dash-text);
   font-size: 12px;
   font-weight: 600;
 }
 .wrap .inner :is(input, select) {
   width: 100%;
   color: #fff;
-  background: #0b2222;
-  border: 1px solid #4f7770;
-  border-radius: 9px;
+  background: var(--dash-deep);
+  border: 1px solid #82725e;
+  border-radius: 5px;
   min-width: 0;
   min-height: 44px;
   padding: 6px 8px;
@@ -78,7 +78,7 @@
 }
 .wrap .inner summary {
   font-size: 12px;
-  color: #b5e2d6;
+  color: var(--amber);
   cursor: pointer;
   padding: 6px 0;
 }
@@ -90,10 +90,10 @@
   justify-content: center;
   padding: 7px 10px;
   min-height: 44px;
-  border: 1px solid #497069;
-  border-radius: 10px;
-  background: #193936;
-  color: #d6f0e9;
+  border: 1px solid var(--dash-rule);
+  border-radius: 5px;
+  background: var(--dash-panel);
+  color: var(--dash-text);
   font-size: 13px;
   line-height: 1.35;
   cursor: pointer;
@@ -108,11 +108,11 @@
   font-size: 18px;
 }
 .wrap.wrap.wrap button:hover {
-  background: #27544d;
+  background: var(--dash-hover);
 }
 .wrap.wrap.wrap .action {
-  background: #b2ecd8;
-  color: #102d28;
+  background: var(--amber);
+  color: var(--dash);
   font-weight: 700;
 }
 .wrap button svg {

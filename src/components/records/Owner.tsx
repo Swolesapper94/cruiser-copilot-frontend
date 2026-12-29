@@ -236,7 +236,7 @@ export function Owner() {
   if (account.preview) return <>
     <button className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-practical px-3 text-sm text-practical"
       onClick={() => panel.current?.showModal()}><ShieldCheck size={16}/>Private preview</button>
-    <dialog ref={panel} className="m-auto max-h-[90dvh] w-[min(94vw,500px)] overflow-auto rounded-xl bg-[#14201f] p-5 text-shop-text">
+    <dialog ref={panel} className="m-auto max-h-[90dvh] w-[min(94vw,500px)] overflow-auto rounded-[5px] bg-shop-panel p-5 text-shop-text">
       <div className="mb-4 flex items-center justify-between gap-2"><strong>Private development garage</strong>
         <button aria-label="Close preview guide" className="min-h-11 min-w-11" onClick={() => panel.current?.close()}><X/></button>
       </div>
@@ -297,7 +297,7 @@ export function Owner() {
       <dialog
         ref={panel}
         aria-labelledby="access-title"
-        className="m-auto max-h-[90dvh] w-[min(26rem,92vw)] overflow-auto rounded-2xl border border-shop-line bg-[#141613] p-6 text-left text-sm leading-relaxed text-shop-text shadow-2xl backdrop:bg-black/75"
+        className="m-auto max-h-[90dvh] w-[min(26rem,92vw)] overflow-auto rounded-[5px] border border-shop-line bg-shop-deep p-6 text-left text-sm leading-relaxed text-shop-text shadow-2xl backdrop:bg-black/75"
         onClose={() => {
           form.current?.reset();
           fail("");

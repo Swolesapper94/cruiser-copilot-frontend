@@ -63,7 +63,7 @@
   border-radius: 4px;
   pointer-events: none;
   box-shadow: 0 4px 18px #0003;
-  font: 600 14px/1.4 system-ui;
+  font: 600 14px/1.4 var(--font-sans);
 }
 .bar .help {
   margin: auto;
@@ -74,7 +74,7 @@
   color: var(--linen);
   border: 1px solid var(--ink-soft);
   border-radius: 16px;
-  font: 15px/1.45 system-ui;
+  font: 15px/1.45 var(--font-sans);
   text-align: left;
   overscroll-behavior: contain;
 }

@@ -1,15 +1,15 @@
 .demo,
 .workspace {
-  --edge: #30464c;
-  --dim: #a7bfc3;
-  --accent: #94e8ce;
-  background: #0e1d21;
-  color: #ebf4f5;
+  --edge: var(--dash-hover);
+  --dim: var(--dash-muted);
+  --accent: var(--amber);
+  background: var(--dash-deep);
+  color: var(--dash-text);
   font-size: 14px;
   line-height: 1.45;
 }
 .demo {
-  border-radius: 17px;
+  border-radius: 5px;
   overflow: hidden;
   border: 1px solid var(--edge);
 }
@@ -64,8 +64,8 @@
 }
 .header a:last-child {
   padding: 9px 13px;
-  border-radius: 8px;
-  background: #21433e;
+  border-radius: 5px;
+  background: var(--dash-raised);
 }
 .footer {
   padding: 10px 18px;
@@ -90,7 +90,7 @@
 .host {
   background:
     radial-gradient(#85c7c71f 0.65px, transparent 0.95px) 0 0/19px 19px,
-    radial-gradient(ellipse at center, #385963, #102329 78%);
+    radial-gradient(ellipse at center, var(--dash-rule), var(--dash) 78%);
 }
 .host canvas,
 .overlay canvas {
@@ -127,9 +127,9 @@
   transform: translate(-50%, -50%);
   font: 600 12px var(--font-mono);
   letter-spacing: -0.02em;
-  border: 1px solid #477078;
+  border: 1px solid #82725e;
   border-radius: 6px;
-  background: #10252cf2;
+  background: #252321f2;
   box-shadow: 0 3px 13px #00131966;
   padding: 7px 12px;
   min-width: 42px;
@@ -137,7 +137,7 @@
 .overlay .pin[aria-pressed="true"],
 .overlay .pin:hover {
   border-color: currentColor;
-  background: #17444a;
+  background: var(--dash-hover);
 }
 .player,
 .side {
@@ -147,7 +147,7 @@
 }
 .player {
   grid-area: player;
-  background: #102328;
+  background: var(--dash);
 }
 .controls button,
 .cylinders button,
@@ -163,22 +163,22 @@
   font-size: 12px;
   min-height: 34px;
   min-width: 35px;
-  border: 1px solid #365157;
-  border-radius: 7px;
-  background: #192f35;
-  color: #c5d7da;
+  border: 1px solid var(--dash-rule);
+  border-radius: 5px;
+  background: var(--dash-panel);
+  color: #e4d9c8;
   font-weight: 600;
 }
 .workspace button:hover,
 .footer button:hover {
-  border-color: #aadad7;
+  border-color: var(--amber);
 }
 .controls button:disabled {
   opacity: 0.5;
 }
 .controls .play {
   background: var(--accent);
-  color: #0e282c;
+  color: var(--dash);
   border-color: transparent;
 }
 .controls input {
@@ -189,7 +189,7 @@
 }
 .controls strong {
   width: 122px;
-  color: #e8f3f4;
+  color: var(--dash-text);
   font-size: 14px;
   line-height: 1.16;
 }
@@ -218,14 +218,14 @@
 .cylinders button[aria-pressed="true"],
 .links button[aria-pressed="true"],
 .stops button[aria-pressed="true"] {
-  border-color: #5f9899;
-  background: #23464a;
-  color: #ccfff3;
+  border-color: var(--dash-muted);
+  background: var(--dash-hover);
+  color: var(--amber);
 }
 .workspace .overlay .pin[data-lit="true"],
 .workspace .cylinders button[data-lit="true"] {
   background: #fbe6b2;
-  color: #242f31 !important;
+  color: var(--dash-panel) !important;
   border-color: #fff4cc;
   box-shadow: 0 0 15px #ffbe5847;
 }
@@ -239,7 +239,7 @@
 }
 .side {
   grid-area: side;
-  background: #122327;
+  background: var(--dash);
 }
 .stops,
 .links,
@@ -273,7 +273,7 @@
   font-family: var(--font-mono);
 }
 .side > p {
-  color: #bacfd1;
+  color: #e4d9c8;
   font-size: 13px;
   line-height: 1.55;
 }
@@ -304,7 +304,7 @@
   font-size: 13px;
 }
 .open > div > div > button {
-  background: #216153;
+  background: var(--dash-rule);
 }
 @media (min-width: 960px) {
   .demo .workspace {

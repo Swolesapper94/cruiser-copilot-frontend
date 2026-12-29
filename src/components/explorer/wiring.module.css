@@ -1,6 +1,6 @@
 .launch {
   padding: 10px 15px;
-  background: #e9f0ed;
+  background: var(--linen);
 }
 .launch > button,
 .dialog button,
@@ -15,12 +15,12 @@
 .launch > button {
   width: 100%;
   padding: 9px 10px;
-  color: #1c5146;
+  color: var(--brick);
   font-size: 13px;
   font-weight: 650;
-  border: 1px solid #aac6bc;
+  border: 1px solid var(--dash-muted);
   background: white;
-  border-radius: 7px;
+  border-radius: 5px;
 }
 .launch > button svg:last-child {
   margin-left: auto;
@@ -30,10 +30,10 @@
   max-height: 94dvh;
   overflow: auto;
   margin: auto;
-  border: 1px solid #385e5c;
-  background: #102c2e;
-  color: #ecf6f2;
-  border-radius: 16px;
+  border: 1px solid var(--dash-rule);
+  background: var(--dash);
+  color: var(--dash-text);
+  border-radius: 5px;
   padding: 0;
   box-shadow: 0 14px 70px #061b2188;
   overscroll-behavior: contain;
@@ -54,7 +54,7 @@
 .dialog h2,
 .dialog h3 {
   margin: 0;
-  color: #f7fdfa;
+  color: var(--paper);
   font-size: 21px;
   font-weight: 650;
   line-height: 1.3;
@@ -64,14 +64,14 @@
   font: 600 11px var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  color: #96dfc8;
+  color: var(--amber);
 }
 .dialog button {
   padding: 8px 10px;
-  border-radius: 7px;
-  border: 1px solid #517674;
-  background: #1b4040;
-  color: #edfff9;
+  border-radius: 5px;
+  border: 1px solid #82725e;
+  background: var(--dash-raised);
+  color: var(--dash-text);
   font-weight: 600;
   justify-content: center;
   font-size: 13px;
@@ -79,7 +79,7 @@
 }
 .dialog button:hover,
 .launch > button:hover {
-  border-color: #6ec7ad;
+  border-color: var(--dash-muted);
 }
 .picker,
 .caption {
@@ -88,17 +88,17 @@
 .picker select {
   flex: 1;
   min-width: 0;
-  border: 1px solid #668786;
-  background: #194142;
-  color: #f3fbf8;
+  border: 1px solid #82725e;
+  background: var(--dash-raised);
+  color: var(--paper);
   font-size: 15px;
-  border-radius: 8px;
+  border-radius: 5px;
   padding: 8px;
 }
 .caption {
   font-size: 12px;
   flex-wrap: wrap;
-  color: #c4dfdb;
+  color: #e4d9c8;
 }
 .caption > span {
   display: flex;
@@ -107,7 +107,7 @@
   font: 500 11px var(--font-mono);
 }
 .caption a {
-  color: #a9f7dc;
+  color: var(--amber);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -115,7 +115,7 @@
   position: relative;
   background:
     radial-gradient(#72918c32 0.85px, transparent 1px) center/16px 16px,
-    #0b1c20;
+    var(--dash-deep);
   isolation: isolate;
 }
 .field > svg,
@@ -133,12 +133,12 @@
 }
 .field path {
   fill: none;
-  stroke: #426764;
+  stroke: var(--dash-rule);
   stroke-width: 3px;
   vector-effect: non-scaling-stroke;
 }
 .field path.pulse {
-  stroke: #91efcb;
+  stroke: var(--amber);
   stroke-width: 5px;
   stroke-linecap: round;
   stroke-dasharray: 1 15;
@@ -159,20 +159,20 @@
   justify-items: center;
   padding: 8px 2px;
   gap: 1px;
-  background: #183236;
+  background: var(--dash-panel);
   min-height: 120px;
   line-height: 1.2;
 }
 .field button[aria-pressed="true"] {
-  border-color: #9aead0;
-  background: #1d4444;
+  border-color: var(--amber);
+  background: var(--dash-raised);
   box-shadow: 0 0 0 2px #8bdcbd26;
 }
 .field button b {
   position: absolute;
   top: 6px;
   left: 7px;
-  color: #b9f9e4;
+  color: var(--amber);
   font: 600 11px var(--font-mono);
 }
 .field .part {
@@ -182,7 +182,7 @@
   margin: 0 auto 6px;
 }
 .field small {
-  color: #bbd6d3;
+  color: #e4d9c8;
   font: 500 11px var(--font-mono);
 }
 .field button[data-open="true"] {
@@ -195,7 +195,7 @@
 }
 .field button[data-beyond="true"] {
   border-style: dashed;
-  color: #a7c0bb;
+  color: var(--dash-muted);
 }
 .dialog article,
 .dialog footer {
@@ -208,7 +208,7 @@
 .dialog p {
   font-size: 13px;
   line-height: 1.4;
-  color: #cbe0dc;
+  color: #e4d9c8;
   margin: 4px 0 10px;
 }
 .actions {
@@ -216,18 +216,18 @@
 }
 .actions button:last-child {
   margin-left: auto;
-  background: #9fe3cb;
-  color: #123328;
+  background: var(--amber);
+  color: var(--dash-panel);
 }
 .dialog .open {
   margin-top: 10px;
   color: #ffca95;
 }
 .dialog footer {
-  border-top: 1px solid #426462;
+  border-top: 1px solid var(--dash-rule);
   font-size: 12px;
   line-height: 1.45;
-  color: #a0bfbf;
+  color: var(--dash-muted);
 }
 @media (max-width: 600px) {
   .dialog header,
@@ -273,13 +273,13 @@
 }
 .editions {
   font-size: 12px;
-  color: #b7d8cf;
+  color: #e4d9c8;
   line-height: 1.5;
   margin: 0 18px 10px;
 }
 .editions summary {
   padding: 8px 0;
-  color: #abf2d8;
+  color: var(--amber);
   cursor: pointer;
   font-weight: 650;
 }
@@ -289,7 +289,7 @@
 
 .terminals {
   margin: 0 16px 12px;
-  border-block: 1px solid #426962;
+  border-block: 1px solid var(--dash-rule);
   font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -298,7 +298,7 @@
 .terminals summary {
   cursor: pointer;
   padding-block: 12px;
-  color: #abf2d8;
+  color: var(--amber);
   font-weight: 650;
 }
 .terminals p { margin: 8px 0 12px; }
@@ -306,10 +306,10 @@
   display: block;
   width: 100%;
   min-height: 46px;
-  background: #194142;
-  color: #f3fbf8;
-  border: 1px solid #668786;
-  border-radius: 8px;
+  background: var(--dash-raised);
+  color: var(--paper);
+  border: 1px solid #82725e;
+  border-radius: 5px;
   font-size: 16px;
   padding: 8px;
 }
@@ -320,6 +320,6 @@
   margin-block: 10px;
 }
 .terminals button { min-height: 44px; }
-.points button[aria-pressed="true"] { background: #b9f0df; color: #123533; }
-.pages { font-size: 12px; color: #b8dfd9; }
-.pages a { color: #b9f0df; text-decoration: underline; padding-block: 8px; }
+.points button[aria-pressed="true"] { background: var(--amber); color: var(--dash-panel); }
+.pages { font-size: 12px; color: #e4d9c8; }
+.pages a { color: var(--amber); text-decoration: underline; padding-block: 8px; }

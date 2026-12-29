@@ -115,6 +115,8 @@ body:has([data-map]) .modes { display: block }
   }
   body:has([data-map]) .bar { position: sticky; top: 0; padding: 0 10px; flex-wrap: nowrap }
   body:has([data-map]) .nav { width: auto; order: initial }
+  body:has([data-map]) .nav > div { flex: none; white-space: nowrap }
+  body:has([data-map]) .menu { white-space: normal }
 }
 @media(max-width:739px) {
   body:has([data-map]) .bar {

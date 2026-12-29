@@ -5,11 +5,11 @@
   justify-content: center;
   align-items: center;
   gap: 7px;
-  border-radius: 10px;
-  border: 1px solid #b1cbc3;
-  color: #113d37;
+  border-radius: 5px;
+  border: 1px solid var(--rule-deep);
+  color: var(--ink);
   background: #fff;
-  font: 600 14px/1.2 system-ui;
+  font: 600 14px/1.2 var(--font-sans);
   min-height: 44px;
   padding: 8px 12px;
   cursor: pointer;
@@ -19,7 +19,7 @@
 .launch {
   width: 100%;
   margin: 6px 0;
-  background: #d9f4e9;
+  background: var(--tint);
 }
 .panel {
   margin: auto;
@@ -28,10 +28,10 @@
   max-height: 93dvh;
   border: 0;
   padding: 0;
-  border-radius: 18px;
-  color: #133733;
-  background: #fafcfb;
-  font: 14px/1.45 system-ui;
+  border-radius: 5px;
+  color: var(--ink);
+  background: var(--paper);
+  font: 14px/1.45 var(--font-sans);
   text-align: left;
   overflow: hidden;
   color-scheme: light;
@@ -48,12 +48,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #133633;
+  background: var(--ink);
   color: white;
 }
 .panel .top h2,
 .panel .summary h3 {
-  font: 700 19px/1.25 system-ui;
+  font: 700 19px/1.25 var(--font-sans);
   letter-spacing: -0.03em;
   margin: 2px 0;
   color: inherit;
@@ -78,7 +78,7 @@
   flex: 1;
   gap: 10px;
   align-items: center;
-  font: 600 14px/1 system-ui;
+  font: 600 14px/1 var(--font-sans);
 }
 .panel label input {
   min-width: 50px;
@@ -87,7 +87,7 @@
   height: 44px;
   padding: 0;
   border: 0;
-  accent-color: #167360;
+  accent-color: var(--brick);
 }
 .panel select {
   flex: 2 1 0;
@@ -95,14 +95,14 @@
   max-width: 100%;
 }
 .panel button[aria-pressed="true"] {
-  background: #13594f;
+  background: var(--brick);
   color: #fff;
 }
 .panel .stage {
   position: relative;
   min-width: 0;
-  background: radial-gradient(closest-side, #fff, #e6efed);
-  border-radius: 14px;
+  background: radial-gradient(closest-side, #fff, var(--linen));
+  border-radius: 5px;
   overflow: hidden;
 }
 .panel canvas {
@@ -115,8 +115,8 @@
   position: absolute;
   bottom: 7px;
   left: 11px;
-  font: 500 12px system-ui;
-  color: #405c58;
+  font: 500 12px var(--font-sans);
+  color: var(--ink);
   pointer-events: none;
 }
 .panel .stage button {
@@ -130,18 +130,18 @@
 }
 .panel .summary p {
   margin: 4px 0;
-  font: 14px/1.45 system-ui;
-  color: #21423c;
+  font: 14px/1.45 var(--font-sans);
+  color: var(--ink);
 }
 .panel small {
   display: block;
   text-transform: none;
-  font: 500 12px/1.5 system-ui;
+  font: 500 12px/1.5 var(--font-sans);
   letter-spacing: 0;
-  color: #476461;
+  color: var(--ink);
 }
 .panel .top small {
-  color: #ace5d6;
+  color: var(--tint);
 }
 .panel select[aria-label="Physical outlet"] {
   flex: 1 1 0;
@@ -164,8 +164,8 @@
 }
 
 .panel .body button.link {
-  background: #e3f3ec;
-  border-color: #beddd3;
-  color: #134c44;
+  background: var(--linen);
+  border-color: var(--rule);
+  color: var(--brick);
   font-size: 13px;
 }

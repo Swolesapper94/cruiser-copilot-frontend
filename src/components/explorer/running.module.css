@@ -3,7 +3,7 @@
 }
 .run.run output {
   text-align: right;
-  color: #dcf8ee;
+  color: var(--dash-text);
   font-variant-numeric: tabular-nums;
 }
 .run.run label input {
@@ -15,7 +15,7 @@
 .trace {
   position: relative;
   height: 27px;
-  background: repeating-linear-gradient(90deg, #467871 0 1px, #21433f 1px 10%);
+  background: repeating-linear-gradient(90deg, #467871 0 1px, var(--dash-raised) 1px 10%);
   border-radius: 5px;
 }
 .trace i,
@@ -31,7 +31,7 @@
   width: 3px;
   top: -2px;
   bottom: -2px;
-  box-shadow: 0 0 2px #13302e;
+  box-shadow: 0 0 2px var(--dash);
 }
 .trace input {
   position: absolute;
@@ -43,13 +43,13 @@
   margin: 0;
 }
 .trace:focus-within {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
 }
 .legend {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: #c6dcd6;
+  color: #e4d9c8;
   margin: 4px 0 0;
 }
 .legend span + span {
@@ -60,7 +60,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px 12px;
   font-size: 12px;
-  color: #bfd8d1;
+  color: #e4d9c8;
 }
 .values meter {
   display: block;

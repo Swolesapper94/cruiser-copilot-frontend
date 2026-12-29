@@ -247,8 +247,8 @@
   height: 14px;
   border: 3px solid white;
   box-shadow:
-    0 0 0 5px #0082642e,
-    0 2px 9px #15332c4f;
+    0 0 0 5px #a4331f2e,
+    0 2px 9px #3728174f;
   border-radius: 50%;
   background: var(--brick);
   transform: translate(-50%, -50%);

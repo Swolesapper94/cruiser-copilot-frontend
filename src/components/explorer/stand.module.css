@@ -1,15 +1,15 @@
 .desk {
-  background: #102e2d;
-  border: 1px solid #456761;
-  color: #e1f3ef;
+  background: var(--dash);
+  border: 1px solid var(--dash-rule);
+  color: var(--dash-text);
   margin: 0 0 14px;
   padding: 10px;
-  border-radius: 10px;
+  border-radius: 5px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 9px;
   text-align: left;
-  font: 13px/1.4 system-ui;
+  font: 13px/1.4 var(--font-sans);
 }
 .desk .line,
 .outlets,
@@ -21,11 +21,11 @@
   justify-content: space-between;
 }
 .desk .line strong {
-  color: #e0f5ed;
+  color: var(--dash-text);
   font-size: 15px;
 }
 .desk .line span {
-  color: #9fe5d1;
+  color: var(--amber);
   font-size: 12px;
 }
 .desk .line span[data-alert="true"] {
@@ -34,8 +34,8 @@
 }
 .desk .dial {
   padding: 10px;
-  background: #081e20;
-  border-radius: 9px;
+  background: var(--dash-deep);
+  border-radius: 5px;
 }
 .desk .dial strong {
   font-size: 18px;
@@ -44,7 +44,7 @@
 .desk .track {
   margin: 13px 4px 10px;
   position: relative;
-  background: #355552;
+  background: var(--dash-hover);
   height: 11px;
   border-radius: 3px;
 }
@@ -61,26 +61,26 @@
   top: -5px;
   margin-left: -2px;
   background: #ffce81;
-  box-shadow: 0 0 0 1px #0c2123;
+  box-shadow: 0 0 0 1px var(--dash);
 }
 .desk.desk p,
 .desk.desk small {
   font: inherit;
   margin: 0;
-  color: #def1ea;
+  color: var(--dash-text);
   display: block;
   white-space: normal;
 }
 .desk.desk small {
   font-size: 12px;
-  color: #b2cfc9;
+  color: #e4d9c8;
 }
 .desk.desk label {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   font-size: 13px;
-  color: #cce7df;
+  color: #e4d9c8;
 }
 .desk.desk select,
 .desk.desk button {
@@ -94,10 +94,10 @@
   flex: 1;
   min-height: 44px;
   padding: 7px;
-  border-radius: 8px;
-  border: 1px solid #547670;
-  background: #1b413d;
-  color: #e2f4ed;
+  border-radius: 5px;
+  border: 1px solid #82725e;
+  background: var(--dash-raised);
+  color: var(--dash-text);
   font-size: 13px;
   cursor: pointer;
 }
@@ -109,14 +109,14 @@
   min-width: 34px;
 }
 .desk .outlets button[aria-pressed="true"] {
-  color: #123732;
-  background: #b6f4e1;
+  color: var(--dash-panel);
+  background: var(--amber);
 }
 :global([data-gloves]) .desk.desk :is(button, select) {
   min-height: 54px;
 }
 .isolated > summary {
-  color: #aee7d5 !important;
+  color: var(--amber) !important;
   min-height: 44px;
   font-weight: 650;
   align-content: center;
@@ -138,8 +138,8 @@
   margin: 4px auto;
   background: repeating-linear-gradient(
     to bottom,
-    #355552 0 1px,
-    #091d20 1px 8px
+    var(--dash-hover) 0 1px,
+    var(--dash-deep) 1px 8px
   );
   position: relative;
   border-radius: 0 0 4px 4px;

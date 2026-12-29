@@ -87,9 +87,9 @@ export function Navigation() {
     <header className={s.bar}>
       <Link className={s.brand} href="/" aria-label="Cruiser Copilot home">
         <svg aria-hidden="true" width="45" height="26" viewBox="0 0 45 26">
-          <path fill="#F4BD44" d="M10 1h10L10 25H0z"/>
-          <path fill="#EF792B" d="M22 1h10L22 25H12z"/>
-          <path fill="#D94128" d="M34 1h10L34 25H24z"/>
+          <path fill="var(--stripe-yellow)" d="M10 1h10L10 25H0z"/>
+          <path fill="var(--stripe-orange)" d="M22 1h10L22 25H12z"/>
+          <path fill="var(--stripe-red)" d="M34 1h10L34 25H24z"/>
         </svg>
         <span>Cruiser <b>Copilot</b></span>
       </Link>

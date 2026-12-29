@@ -12,7 +12,7 @@
   border: 1px solid var(--rule-deep);
   border-radius: 4px;
   min-height: 44px;
-  font: 600 14px/1.35 system-ui;
+  font: 600 14px/1.35 var(--font-sans);
   padding: 8px 12px;
   cursor: pointer;
   max-width: 100%;
@@ -35,7 +35,7 @@
   border: none;
   border-radius: 16px;
   padding: 0;
-  font: 14px/1.45 system-ui;
+  font: 14px/1.45 var(--font-sans);
   overflow: hidden;
   text-align: left;
   overflow-wrap: anywhere;
@@ -67,11 +67,11 @@
   font-weight: 700;
 }
 .desk p {
-  font: 14px/1.45 system-ui;
+  font: 14px/1.45 var(--font-sans);
 }
 .desk small {
   display: block;
-  font: 12px/1.45 system-ui;
+  font: 12px/1.45 var(--font-sans);
   letter-spacing: 0;
   color: var(--caption);
   text-transform: none;

@@ -8,11 +8,11 @@
 }
 .meter select {
   font-size: 14px;
-  background: #1b4142;
-  color: #f5fffa;
+  background: var(--dash-raised);
+  color: var(--dash-text);
   min-width: 0;
-  border: 1px solid #608482;
-  border-radius: 8px;
+  border: 1px solid #82725e;
+  border-radius: 5px;
   padding: 9px 7px;
 }
 .picker,
@@ -37,16 +37,16 @@
 }
 .meter .picker button,
 .meter .guess button:first-child {
-  background: #a5e5cf;
-  color: #102f2d;
+  background: var(--amber);
+  color: var(--dash);
 }
 .work {
   display: grid;
   grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
-  border-top: 1px solid #305553;
+  border-top: 1px solid var(--dash-hover);
 }
 .instrument {
-  background: #091e23;
+  background: var(--dash);
   min-width: 0;
 }
 .console {
@@ -57,9 +57,9 @@
   flex: 1;
   min-height: 76px;
   background: #cce2cc;
-  color: #11332c;
+  color: var(--dash-panel);
   padding: 8px 13px;
-  border-radius: 8px;
+  border-radius: 5px;
   box-shadow: inset 1px 2px 5px #03282b48;
   font-family: var(--font-mono);
 }
@@ -86,9 +86,9 @@
   width: 60px;
 }
 .meter button[aria-pressed="true"] {
-  color: #aefcd5;
-  border-color: #88e5c4;
-  background: #24514d;
+  color: var(--amber);
+  border-color: var(--amber);
+  background: var(--dash-hover);
 }
 .leads {
   padding: 9px 14px;
@@ -105,8 +105,8 @@
   border: 1px solid #ffe2dc;
 }
 .leads i[data-lead="1"] {
-  background: #12171d;
-  border-color: #aab8bc;
+  background: var(--dash-deep);
+  border-color: var(--dash-muted);
 }
 .field {
   position: relative;
@@ -115,7 +115,7 @@
   height: clamp(245px, 33vh, 340px);
   background:
     radial-gradient(#6baaa030 0.9px, transparent 1px) center/16px 16px,
-    radial-gradient(ellipse, #214349, transparent 75%);
+    radial-gradient(ellipse, var(--dash-raised), transparent 75%);
 }
 .model {
   position: absolute;
@@ -131,23 +131,23 @@
   pointer-events: none;
 }
 .canvas {
-  filter: drop-shadow(0 10px 10px #051a20);
+  filter: drop-shadow(0 10px 10px var(--dash-deep));
 }
 .field .pin {
   position: absolute;
   transform: translate(-50%, -50%);
   min-width: 39px;
   height: 38px;
-  background: #153a3f;
-  border: 1px solid #9fc6bd;
+  background: var(--dash-raised);
+  border: 1px solid var(--dash-muted);
   box-shadow: 0 2px 6px #08161785;
   border-radius: 22px;
   font: 600 13px var(--font-mono);
   padding: 0 8px;
 }
 .field .pin[data-lead="1"] {
-  background: #151b22;
-  border: 2px solid #e5f1ef;
+  background: var(--dash-deep);
+  border: 2px solid var(--dash-text);
   color: white;
 }
 .field .pin[data-lead="0"] {
@@ -162,7 +162,7 @@
 .pose span {
   margin-right: auto;
   font-size: 11px;
-  color: #a5bebb;
+  color: var(--dash-muted);
 }
 .switches {
   padding-bottom: 14px;
@@ -176,7 +176,7 @@
   min-width: 0;
 }
 .side p {
-  color: #cbdedb;
+  color: #e4d9c8;
   margin: 8px 0 12px;
 }
 .side h3 {
@@ -185,16 +185,16 @@
 }
 .key {
   margin: 16px 0 7px;
-  color: #9ddbc8;
+  color: var(--amber);
 }
 .row {
   justify-content: space-between;
   padding: 6px 0;
-  border-bottom: 1px solid #365556;
+  border-bottom: 1px solid var(--dash-rule);
   font-size: 12px;
 }
 .row[data-current="true"] {
-  color: #a5ffd1;
+  color: var(--amber);
 }
 .row b {
   text-align: right;
@@ -214,7 +214,7 @@
 }
 .pages {
   font: 500 11px var(--font-mono);
-  color: #aed0c8;
+  color: #e4d9c8;
 }
 .pages a {
   text-decoration: underline;
