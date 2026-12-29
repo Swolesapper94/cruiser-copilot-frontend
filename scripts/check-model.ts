@@ -1869,3 +1869,140 @@ for(const key of bodyKeys){
   assert.equal(accessoryReview(b,standardBuild).height,b.height);
 }
 console.log("PASS focused service views, study order, carrier examples and wheel travel");
+
+// Check the registered side sections separately from the bounding envelope.
+// These are model consistency checks, never factory panel tolerances.
+import {
+  frontSeam,
+  middleSeam,
+  rearSeam,
+  middlePost,
+  rearPost,
+  windowSpan,
+  modelRakes,
+} from "../src/components/explorer/bodyProfile";
+import { fitPipe } from "../src/components/explorer/fitBody";
+import { wheelContacts } from "../src/components/explorer/studio";
+import { motionBudget } from "../src/components/explorer/renderBudget";
+
+for (const key of bodyKeys) {
+  const ref = bodies[key];
+  const fit = fitPipe(ref);
+  const { windscreen, backlight } = modelRakes(fit);
+  assert(windscreen >= 37 && windscreen <= 43);
+  assert(backlight >= 17 && backlight <= 24);
+  const station = (x: number) => fit(x, 1.326, 0)[0];
+  const span = station(rearSeam) - station(middleSeam);
+  assert(
+    Math.abs((station(middleSeam) - station(frontSeam)) / span - 1.15) < 0.08,
+  );
+  assert(
+    Math.abs((station(middlePost(1)) - station(middleSeam)) / span - 0.1) <
+      0.04,
+  );
+  assert(
+    Math.abs((station(rearPost(1)) - station(rearSeam)) / span + 0.048) < 0.01,
+  );
+  for (let i = 0; i <= 100; i++) {
+    const v = i / 100;
+    const edges = [0, 1, 2].flatMap((pane) => windowSpan(pane, v));
+    assert(edges.every((x, n) => !n || x > edges[n - 1]));
+    assert(edges[1] < middlePost(v) && middlePost(v) < edges[2]);
+    assert(edges[3] < rearPost(v) && rearPost(v) < edges[4]);
+  }
+  for (const [i, contact] of wheelContacts(ref, 0.012).entries()) {
+    assert.equal(contact.x, (i < 2 ? -1 : 1) * 1.425);
+    assert.equal(
+      contact.z,
+      (i % 2 ? 1 : -1) *
+        ((i < 2 ? ref.frontTrack : ref.rearTrack) / 2000 + 0.012),
+    );
+  }
+}
+
+for (const side of [-1, 1]) {
+  const flares = stock
+    .get("cabin")!
+    .tracks.map((t) => t.mesh)
+    .filter(
+      (m) =>
+        m.userData.panel?.id === "rearFlare" &&
+        m.userData.panel.side === side &&
+        m.material.name === "enamel",
+    );
+  const leaf = flares.find((m) => m.userData.opening?.id === "rearSkin");
+  const fixed = flares.find((m) => !m.userData.opening);
+  assert(leaf && fixed && leaf.userData.opening.side === side);
+  const seam = fitPipe(bodies[defaultBody])(rearSeam, 1, 0)[0];
+  assert(Math.abs(leaf.geometry.boundingBox!.max.x - seam) < 1e-6);
+  assert(Math.abs(fixed.geometry.boundingBox!.min.x - seam) < 1e-6);
+}
+
+{
+  const adapt = motionBudget(false);
+  let now = 5;
+  const frame = (ms: number) => adapt((now += ms), true, 2);
+  assert.equal(frame(17), 1.1);
+  assert.equal(frame(850), 1.1);
+  for (let i = 0; i < 4; i++) assert.equal(frame(35), 1.1);
+  assert.equal(frame(35), 0.94);
+  for (let i = 0; i < 27; i++) assert.equal(frame(16), 0.94);
+  assert.equal(frame(16), 1.1);
+  assert.equal(adapt(now + 16, false, 2), 2);
+  assert.equal(adapt(now + 100, true, 0.8), 0.8);
+  const fallback = motionBudget(true);
+  assert.equal(fallback(10, true, 1), 0.64);
+  assert.equal(fallback(100, false, 1), 1);
+}
+console.log(
+  "Verified shell registration, flare seams, wheel contact and motion resolution.",
+);
+
+// Synthetic calibrated views at four lateral offsets. No owner observations
+// are bundled into the app or the regression suite.
+import { landmark, surveyRake } from "./survey";
+{
+  const offsets = [-1, -0.4, 0.5, 1.25];
+  const run = {
+    model: "SIMPLE_RADIAL",
+    width: 1200,
+    height: 900,
+    parameters_f_cx_cy_k: [800, 600, 450, 0.04],
+    world_to_camera_by_frame: Object.fromEntries(
+      offsets.map((x, i) => [
+        i,
+        [
+          [1, 0, 0, -x],
+          [0, 1, 0, 0],
+          [0, 0, 1, 0],
+        ],
+      ]),
+    ),
+  };
+  const mark = (x: number, y: number): Record<string, [number, number]> =>
+    Object.fromEntries(
+      offsets.map((center, i) => {
+        const u = (x - center) / 5,
+          v = y / 5,
+          f = 800 * (1 + 0.04 * (u * u + v * v));
+        return [i, [600 + f * u, 450 + f * v]];
+      }),
+    );
+  const marks = {
+    beltA: mark(-1, 0),
+    beltB: mark(1, 0),
+    high: mark(0, -1),
+    lower: mark(0, 0),
+    upper: mark(0.5, -1),
+  };
+  const fit = surveyRake(run, marks);
+  assert(Math.abs(fit.degreesFromSideVertical - 26.56505) < 0.00001);
+  assert(fit.worstRmsPx < 1e-6);
+  assert.throws(() => landmark(run, { 0: marks.high[0], 1: marks.high[1] }));
+  assert.throws(() => landmark(run, { ...marks.high, 2: [0, 0] }));
+  assert.throws(() => landmark(run, { ...marks.high, 4: [300, 300] }));
+  assert.throws(() =>
+    landmark(run, { 0: [600, 450], 1: [600, 450], 2: [600, 450] }),
+  );
+  assert.throws(() => surveyRake(run, { ...marks, upper: marks.lower }));
+}

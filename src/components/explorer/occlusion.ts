@@ -41,23 +41,27 @@ export function contactShading(renderer: T.WebGLRenderer, scene: T.Scene) {
           if(workshopRadius<=0.0)return 1.0;
           vec2 uv=gl_FragCoord.xy/workshopScreen;
           vec2 dir=vec2(.809,.588);
+          // Perspective depth scales with distance. The inverse projection
+          // translation is nonzero on both cameras. Check its w row instead.
+          float limit=workshopRadius*2.4*workshopInverse[1][1]/workshopScreen.y;
+          if(abs(workshopInverse[2][3])>0.0)limit*=abs(eye.z);
           float sum=0.0;
           // Sample a spiral in view space. Limit the depth reach so separate
           // components in an exploded view never share a long dark halo.
           for(int i=0;i<16;i++){
             float r=(float(i)+1.25)/17.25;
             vec2 q=uv+dir*(1.4+workshopRadius*r*r)/workshopScreen;
+            dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
+            if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))continue;
             float z=texture2D(workshopDepth,q).x;
+            if(z>=1.0)continue;
             vec4 v=workshopInverse*vec4(vec3(q,z)*2.0-1.0,1.);
             vec3 offset=v.xyz/v.w-eye;
             float d=max(length(offset),.000001);
-            float limit=workshopRadius*2.4*workshopInverse[1][1]/workshopScreen.y;
-            if(workshopInverse[3][3]==0.0)limit*=abs(eye.z);
             float weight=1.0-smoothstep(.18,1.5,d/max(.000001,limit));
             sum+=max(0.0,dot(n,offset)/d-.116)*weight;
-            dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
           }
-          return clamp(1.0-sum*.154,.285,1.0);
+          return clamp(1.0-sum*.127,.39,1.0);
         }
       ` +
         shader.fragmentShader.replace(

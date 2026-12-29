@@ -1,3 +1,4 @@
+import { wheelbase, type BodyReference } from "./dimensions";
 import * as T from "three";
 
 // A compact linear-light reflection studio. Built locally so offline copies
@@ -51,8 +52,13 @@ export function studioEnvironment() {
           : 0;
       const door =
         z > 0 ? 2.94 * panel((y + 0.014) / 0.053, (x - 0.8) / 0.28) : 0;
-      const warm = key + wall + strip + low + door;
-      const cool = high + back + windowLight;
+      // Vertical cards on both sides pick out changes in panel curvature.
+      // Leave an unlit interval between them for the glass and shoulder.
+      const card = Math.abs(z) > 0.52
+        ? panel((x + 0.49) / 0.103, (y - 0.19) / 0.38)
+          + 0.56 * panel((x + 0.19) / 0.047, (y - 0.15) / 0.31) : 0;
+      const warm = 0.84 * key + wall + 0.67 * strip + low + door;
+      const cool = 0.63 * high + 0.75 * back + windowLight + 1.82 * card;
       const o = (row * width + col) * 4;
       data[o] = half(0.97 * base + warm + 0.849 * cool);
       data[o + 1] = half(base + 0.976 * warm + 0.928 * cool);
@@ -75,7 +81,15 @@ export function studioEnvironment() {
 
 // Ambient contact under the body and the four wheels. The floor follows
 // wheel separation, with the broad chassis occlusion fading as the cab lifts.
-export function contactMap() {
+export function wheelContacts(body: BodyReference, outset = 0) {
+  return [body.frontTrack, body.rearTrack].flatMap((track, i) =>
+    [-1, 1].map(side => ({
+      x: (i ? 1 : -1) * wheelbase / 2000,
+      z: side * (track / 2000 + outset),
+    })),
+  );
+}
+export function contactMap(body: BodyReference, width = body.section / 1000, outset = 0) {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 512;
@@ -99,15 +113,14 @@ export function contactMap() {
     ctx.fillRect(-1, -1, 2, 2);
     ctx.restore();
   }
-  patch(0.18, -0.05, 3.02, 1.44, 0.39);
-  patch(0, 0, 2.89, 1.15, 0.71);
-  for (const x of [-1.425, 1.425]) {
-    patch(x, 0, 1.18, 1.14, 0.54);
-    for (const z of [-0.795, 0.795]) {
-      patch(x, z, 0.623, 0.43, 0.68);
-      patch(x, z, 0.29, 0.22, 0.92);
-      patch(x, z, 0.18, 0.18, 0.96);
-    }
+  patch(0.14, -0.06, 3.1, 1.46, 0.29);
+  patch(0, 0, 2.85, 1.04, 0.59);
+  for (const x of [-wheelbase / 2000, wheelbase / 2000])
+    patch(x, 0, 1.06, 1.09, 0.46);
+  for (const { x, z } of wheelContacts(body, outset)) {
+    patch(x, z, 0.48, width * 1.27, 0.63);
+    patch(x, z, 0.23, width * 0.82, 0.88);
+    patch(x, z, 0.124, width * 0.62, 0.98);
   }
   return new T.CanvasTexture(canvas);
 }

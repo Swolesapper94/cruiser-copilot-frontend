@@ -139,6 +139,85 @@ with both hubs visible, square front and rear images, tyre markings and
 vertical hub-centre-to-arch measurements on level ground. Keep identifiers
 and photos in the private garage.
 
+### Reading the side profile
+
+Select **Dimensions → Side → Measurements and sources**. The glass angles
+are centre-line chords through each rendered pane, measured from vertical
+in side projection. They follow the fitted vertices when the grade changes.
+The January comparison shows approximately 39° for the windscreen and 18°
+for the hatch glass. The geometry uses a shared 80-series shell. The default
+carrier, tyre size, stance and window options are provisional.
+
+Two separate camera runs from the private reference set were used to
+review the roof, window posts, belt line and door seams. Each landmark was
+intersected across views in its own camera system. The projected upper
+edge of the middle post moved aft by roughly a tenth of the rear door's
+belt span, and the trailing post moved forward by roughly a twentieth.
+The common template uses conservative offsets with rounded corners.
+The front flare ends ahead of the front door. The leading section of
+the rear flare travels with the rear door and shares the fixed flare's
+selection ID. The hood, doors and liftgate use the same stations as their
+pivots. Hinge hardware, actual swing limits, glazing curvature and the
+roof pressing remain illustrative.
+
+| Side observation | Local estimate | Fitted January model | Weakest camera spread | Worst landmark RMS |
+| --- | ---: | ---: | ---: | ---: |
+| Windscreen | ~39° | ~39° | 55° | 2.82 px |
+| Rear glass | ~16° | ~18° | 11° | 2.88 px |
+
+The side observations use the local belt direction and an upper pillar
+point. They sample visible edges, whereas the model reports the centre
+chord. The rear measurement is sensitive to the short viewing arc. Keep
+the difference open for a square side view. RMS describes reprojection
+on the original frames. It cannot establish a millimetre tolerance.
+Cropped hubs make wheelbase registration unreliable in the clips. The
+catalogue envelope and 2,850 mm hub spacing remain independent constraints.
+No physical configuration, comparison estimate or garage entry changes.
+
+#### Repeating a survey locally
+
+Keep the survey, marks and camera file outside the checkout. For a
+registered sequence, prepare a private JSON object with two fields.
+
+- `run` holds one SIMPLE_RADIAL entry from the survey's Camera-poses.json.
+  Use its original image width, height, parameters_f_cx_cy_k and
+  world_to_camera_by_frame. Never mix camera systems or crop coordinates.
+- `marks` holds five named points. Each maps at least three exact frame
+  keys to full-resolution pixel pairs [u, v], with the origin at top left.
+  Use two widely spaced positions on the same belt line for `beltA` and
+  `beltB`, a higher point in that side plane for `high`, and the two
+  ends of the inclination chord for `lower` and `upper`. Keep each
+  physical point fixed across the chosen frames. Avoid specular reflections.
+
+```sh
+node_modules/.bin/esbuild scripts/review-rake.ts --bundle --platform=node --outfile=out/review-rake.cjs
+node out/review-rake.cjs < /private/one-pane.json
+```
+
+This offline check reports only a rounded angle and quality indicators.
+It rejects points behind a camera, nearly parallel views (under 5°),
+RMS above 3 pixels or a residual above 6 pixels. These are review filters,
+not Toyota specifications. Review the actual marks for identity, coverage
+and perspective before changing the shared surface. Never load a camera
+file or owner photo in a production bundle or attach it to a CI run.
+
+#### Rendering and regression checks
+
+The body uses a clear-coated base with filtered flake grain. Glazing
+uses angle-dependent attenuation. A local reflection environment, axle
+and track-based contact patches and depth shading work without fetching
+external images. Build uses the selected width and offset for its settled
+contact patches. They illustrate grounding on level ground.
+
+The moving view adapts resolution to observed frame intervals. Sustained
+slow frames decrease pixel load, while a longer stable sequence raises
+it. The idle resolution, reduced-motion choices, software-renderer path
+and still export remain independent. Run `npm run check:model` for the
+envelopes, moving seam continuity, camera math and frame budget. Run
+`dimensions.spec.ts`, `panels.spec.ts` and `view-motion.spec.ts` against the
+paired test app for the interactive paths. A headless run cannot measure
+smoothness on a physical phone.
+
 ### Inspecting the 1HD-T pump
 
 Open [the assembled pump](/?assembly=pump&view=assembled) and drag to

@@ -214,6 +214,7 @@ export function buildLayer(world:T.Scene, tracks:Track[], body:BodyReference, qu
     }
   }
   return {update,advance,withBuild,touring,
+    footprint:()=>({width:now.width, outset:now.outset}),
     moving:()=>!reduced.matches && performance.now()-since<460,
     modified:()=>plan.compare || !!plan.separation || plan.travel.some(Boolean) ||
       Object.values(plan.build).some(Boolean) || old.length>0 || now.lift!==to.lift || now.radius!==to.radius,

@@ -1,3 +1,5 @@
+import { fitPipe } from "./fitBody";
+import { modelRakes } from "./bodyProfile";
 import { ExternalLink, Ruler } from "lucide-react";
 import {
   bodies,
@@ -70,6 +72,7 @@ export function ReferenceData({
   ...picker
 }: PickerProps & { measuring: boolean }) {
   const b = bodies[picker.body];
+  const rake = modelRakes(fitPipe(b));
   const est = b.stationBasis === "estimated" ? "≈ " : "";
   const track = b.trackBasis === "estimated" ? "≈ " : "";
   const unit=(mm:number)=>distanceLabel(mm,imperial);
@@ -127,6 +130,7 @@ export function ReferenceData({
           Stock reference in {imperial?"inches":"mm"}. Width excludes mirrors. Touring accessories are
           excluded. Panel shapes and trim are illustrative.
         </p>
+        <p>Model angles from vertical · Windscreen ≈ {rake.windscreen}° · Rear glass ≈ {rake.backlight}°. Estimated from the side profile. Verify on the truck.</p>
         <p>{b.note}</p>
         {[b, b.secondary].map(
           (source) =>

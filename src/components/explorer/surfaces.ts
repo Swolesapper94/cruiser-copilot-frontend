@@ -92,9 +92,12 @@ function detail(
      ${
        layer === "paint"
          ? `
-       float sparkle=pow(max(0.0,fine*2.0),6.0);
-       diffuseColor.rgb*=1.0+.6*sparkle;
-       roughnessFactor-=.065*sparkle;
+       // A fine metallic base under a smoother varnish. The footprint
+       // suppresses subpixel glitter as the eye pulls back.
+       float sparkle=pow(max(0.0,grain(p*815.0)*2.0),5.0);
+       float grazing=1.0-abs(dot(normal,normalize(vViewPosition)));
+       diffuseColor.rgb*=1.0+sparkle*.38-grazing*grazing*.15;
+       roughnessFactor=max(.12,roughnessFactor-.048*sparkle);
      `
          : ""
      }
@@ -111,23 +114,23 @@ export function hardware(pump = false) {
 
 const trim = {
   demister: [0x664531, 0.52, 0.35],
-  enamel: [0x581525, 0.299, 0.47],
+  enamel: [0x581525, 0.315, 0.41],
   steelWheel: [0x16191b, 0.42, 0.49],
   stepPlate: [0x212224, 0.68, 0.14],
   visor: [0x17151b, 0.148, 0.33],
   moulding: [0x544f47, 0.345, 0.44],
   edge: [0x23080c, 0.43, 0.19],
   black: [0x151616, 0.53, 0.08],
-  rubber: [0x202020, 0.79, 0],
-  tread: [0x282827, 0.71, 0],
-  seal: [0x090a0a, 0.61, 0],
+  rubber: [0x232326, 0.83, 0],
+  tread: [0x232321, 0.74, 0],
+  seal: [0x121415, 0.64, 0],
   charcoal: [0x343637, 0.38, 0.42],
   powder: [0x232628, 0.35, 0.32],
-  glass: [0x101c23, 0.072, 0.17],
-  tint: [0x0a1219, 0.077, 0.19],
-  silver: [0xb3b2ac, 0.305, 0.8],
+  glass: [0x102126, 0.116, 0],
+  tint: [0x09161a, 0.135, 0],
+  silver: [0xb3b2ac, 0.268, 0.88],
   chrome: [0xe8e9e6, 0.16, 0.98],
-  alloy: [0x969898, 0.33, 0.81],
+  alloy: [0xa09f9b, 0.29, 0.84],
   amber: [0xad4107, 0.21, 0.19],
   lamp: [0xb2c0c8, 0.275, 0.64],
   lens: [0xd9e5e8, 0.125, 0.08],
@@ -143,13 +146,14 @@ export function exterior(finish: Trim) {
     finish === "enamel"
       ? new T.MeshPhysicalMaterial({
           ...params,
-          clearcoat: 0.91,
-          clearcoatRoughness: 0.14,
+          clearcoat: 0.86,
+          clearcoatRoughness: 0.115,
           ior: 1.51,
         })
       : new T.MeshStandardMaterial(params);
   mat.name = finish;
   if (finish === "enamel") return detail(mat, "paint", 1.75);
+  if (finish === "glass" || finish === "tint") mat.envMapIntensity = 0.4;
   if (finish === "rubber" || finish === "tread" || finish === "fabric")
     return detail(mat, "rubber", 1);
   if (
@@ -167,15 +171,17 @@ export function exterior(finish: Trim) {
         : finish === "lens"
           ? 0.28
           : finish === "tint"
-            ? 0.915
-            : 0.78;
+            ? 0.81
+            : 0.59;
     mat.customProgramCacheKey = () => "glazing";
     mat.onBeforeCompile = (program) => {
       program.fragmentShader = program.fragmentShader.replace(
         "#include <opaque_fragment>",
         `
-      float fresnel=pow(1.0-abs(dot(normal,normalize(vViewPosition))),4.0);
-      diffuseColor.a=mix(diffuseColor.a,1.0,fresnel);
+      float incidence=clamp(abs(dot(normal,normalize(vViewPosition))),0.0,1.0);
+      float fresnel=pow(1.0-incidence,5.0);
+      float through=pow(1.0-diffuseColor.a,1.0/max(incidence,.38));
+      diffuseColor.a=1.0-through*(1.0-fresnel);
       // Preserve the reflected studio highlights over the dark interior.
       outgoingLight+=totalSpecular*(1.0/diffuseColor.a-1.0);
       #include <opaque_fragment>

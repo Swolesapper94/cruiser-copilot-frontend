@@ -1,3 +1,5 @@
+import { motionBudget } from "./renderBudget";
+import { frontSeam, middleSeam, hoodPivotX, cargoPivotX } from "./bodyProfile";
 import { buildLayer, type Preview } from "./buildStage";
 import type { Slot } from "./buildChoices";
 import { closedProfile } from "./assemblyExample";
@@ -117,6 +119,7 @@ export function scene(
     /swiftshader|llvmpipe|software/i.test(
       gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),
     );
+  const motionDensity = motionBudget(software);
   const coarse = software ? motionDetail() : undefined;
   controls.minZoom = 0.56;
   controls.maxZoom = 12;
@@ -259,7 +262,9 @@ export function scene(
   grid.material.transparent = true;
   grid.material.opacity = 0.43;
   world.add(grid);
-  const map = contactMap();
+  let map = contactMap(bodies[reference]);
+  let buildMap: T.CanvasTexture | undefined;
+  let contactKey = "";
   const shadow = new T.Mesh(
     new T.PlaneGeometry(8, 4),
     new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
@@ -440,9 +445,7 @@ export function scene(
         }
         const fast =
           !!movement || reduced || (previewing() && !!equipment?.moving()) || (!!(drive || engineDetail || inspection) && playing);
-        const pixelRatio = fast
-          ? Math.min(software ? 0.64 : 1.1, density)
-          : density;
+        const pixelRatio = motionDensity(time, fast, density);
         if (renderer.getPixelRatio() !== pixelRatio)
           renderer.setDrawingBufferSize(
             Math.max(1, host.clientWidth),
@@ -510,10 +513,19 @@ export function scene(
     }
     try{
       equipment.withBuild(()=>{
+        const {width, outset} = equipment!.footprint();
+        const key = [reference, width, outset].join("/");
+        if (!moving && key !== contactKey) {
+          buildMap?.dispose();
+          buildMap = contactMap(bodies[reference], width, outset);
+          contactKey = key;
+        }
+        if (buildMap && key === contactKey) shadow.material.map = buildMap;
         renderer.shadowMap.needsUpdate=!software;
         render(lens);
       });
     }finally{
+      shadow.material.map = map;
       if(split){
         renderer.setScissorTest(false);
         renderer.setViewport(0,0,w,h);
@@ -713,7 +725,7 @@ export function scene(
     const side=picked?.side || 1;
     // Inspection angles and clearances are illustrative, in model space.
     if(openPanel==="gate")return {center:mapPoint(2.17,1.21,0),eye:[1,.22,.18],width:2.92,height:2.23};
-    if(openPanel)return {center:mapPoint(openPanel==="front"?-.23:.79,1.25,.74*side),
+    if(openPanel)return {center:mapPoint(openPanel==="front"?(frontSeam+middleSeam)/2:.79,1.25,.74*side),
       eye:[.92,.36,side],width:2.74,height:2.13};
     if(bay?.open&&!bay.row&&!mount)return {center:mapPoint(-1.52,1.21,0),
       eye:[-1,.95,.68],width:3.42,height:2.85};
@@ -1082,7 +1094,7 @@ export function scene(
     const returning = closing || (solo && !isolate && parked);
     bay = nextBay;
     const stationPoint = fitPipe(bodies[body]);
-    const hinge = new T.Vector3(...stationPoint(-0.912, 1.271, 0));
+    const hinge = new T.Vector3(...stationPoint(hoodPivotX, 1.271, 0));
     const switchStage =
       !!inspection ||
       !!combination !== together ||
@@ -1108,7 +1120,12 @@ export function scene(
     if (reference !== body || (equipment && equipment.touring!==touring)) {
       equipment?.dispose();
       equipment=undefined;
-      if(reference!==body)fitBody(items,bodies[body]);
+      if (reference !== body) {
+        fitBody(items, bodies[body]);
+        map.dispose();
+        map = contactMap(bodies[body]);
+        shadow.material.map = map;
+      }
       if(preview){
         equipment=buildLayer(world,truckTracks,bodies[body],requestDraw,touring);
         equipment.update(preview);
@@ -1259,7 +1276,7 @@ export function scene(
               !bay?.cylinder ||
               mesh.userData.cylinder === bay.cylinder);
         const region = mesh.userData.panel as PanelPick | undefined;
-        const leaf:PanelPick|undefined=region ?? mesh.userData.opening;
+        const leaf:PanelPick|undefined=mesh.userData.opening ?? region;
         const door = openingFor(leaf,profile);
         if (mesh.userData.hingePivot) mesh.quaternion.identity();
         if (openPanel && door===openPanel && leaf && leaf.side===picked?.side){
@@ -1268,8 +1285,8 @@ export function scene(
           // coachwork.ts. Its sweep is illustrative, never clearance evidence.
           const carrier=track.option==="carrier";
           const pivot=new T.Vector3(...(carrier ? stationPoint(2.345,1.132,-.825)
-            : gate ? lower ? stationPoint(2.35,.625,0) : stationPoint(2.16,1.927,0)
-            : stationPoint(door==="front"?-.877:.25,1,.928*leaf.side)));
+            : gate ? lower ? stationPoint(2.35,.625,0) : stationPoint(cargoPivotX,1.927,0)
+            : stationPoint(door==="front"?frontSeam:middleSeam,1,.928*leaf.side)));
           mesh.userData.hingePivot=pivot;
           if(gate)mesh.userData.gateRole=carrier?"carrier":"leaf";
           if(carrier)mesh.rotation.y=1.94;
@@ -1955,6 +1972,7 @@ export function scene(
       coarse?.dispose();
       shading.dispose();
       map.dispose();
+      buildMap?.dispose();
       environment.dispose();
       shadow.material.dispose();
       shadow.geometry.dispose();

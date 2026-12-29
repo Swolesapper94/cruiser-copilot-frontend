@@ -23,6 +23,9 @@ test("inspect a stock body and return to the 3D truck with trim preserved", asyn
   );
   await picker.selectOption("jp91spare");
   await expect(info).toContainText("4970");
+  await expect(info).toContainText("Model angles from vertical");
+  await expect(info).toContainText("Windscreen ≈ 39°");
+  await expect(info).toContainText("Rear glass ≈ 18°");
   await expect(info).toContainText("≈ 1330");
   await btn("Rear").click();
   await expect(page).toHaveURL(/shell=jp91spare&elevation=rear/);
