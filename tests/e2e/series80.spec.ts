@@ -1,17 +1,26 @@
 import { expect, test } from "@playwright/test";
 
-test("walk from a working differential to the Birfield and reassemble", async ({page},info)=>{
-  test.skip(info.project.name==="mobile","Desktop inspector");
-  test.setTimeout(180_000);
+test("walk from a working differential to the Birfield and reassemble", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile", "Desktop inspector");
+  test.setTimeout(240_000);
   await page.goto("/?assembly=frontAxle&trace=front-left");
-  const mode=page.getByLabel("Operating mode",{exact:true});
-  await expect(mode).toHaveValue("front-left",{timeout:65000});
+  const mode = page.getByLabel("Operating mode", { exact: true });
+  // The select is present in the initial page before React attaches its
+  // handler. Wait for the live animation layer, including on a cold dev build.
+  const trace = page.locator("canvas[data-route]");
+  const ready = (id: string) =>
+    expect(trace).toHaveAttribute("data-route", id, { timeout: 80_000 });
+  await ready("front-left");
+  await expect(mode).toHaveValue("front-left");
   await mode.selectOption("front-locked");
+  await ready("front-locked");
+  await expect(mode).toHaveValue("front-locked");
   await expect(page).toHaveURL(/trace=front-locked/);
-  await page.getByRole("button",{name:"Close trace",exact:true}).click();
-  const study=page.getByRole("region",{name:"Service study"});
-  const press=(name:string)=>study.getByRole("button",{name,exact:true}).click();
-  await study.getByRole("button",{name:/Service study/}).click();
+  await page.getByRole("button", { name: "Close trace", exact: true }).click();
+  await expect(trace).toHaveCount(0);
+  const study = page.getByRole("region", { name: "Service study" });
+  const press = (name: string) => study.getByRole("button", { name, exact: true }).click();
+  await study.getByRole("button", { name: /Service study/ }).click();
   await press("Reassemble");
   await press("Separate next group");
   await expect(page.locator('canvas[data-study="1"]')).toHaveCount(1);
@@ -24,6 +33,7 @@ test("walk from a working differential to the Birfield and reassemble", async ({
   await study.getByText("Follow the front axle").click();
   await press("Birfield");
   await expect(page).toHaveURL(/assembly=knuckle&component=race/);
-  await page.getByRole("button",{name:"Animate operation",exact:true}).click();
+  await page.getByRole("button", { name: "Animate operation", exact: true }).click();
+  await ready("steer-drive");
   await expect(mode).toHaveValue("steer-drive");
 });
