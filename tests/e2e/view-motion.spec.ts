@@ -193,3 +193,35 @@ test("every door and both tailgate leaves keep their own hinge pins on reversal"
   reverse.finish();
   for(const leaf of leaves)expect(leaf.position.length()).toBeLessThan(1e-9);
 });
+
+test("front hub keeps one coupling and both bearings across the whole stroke", async ({ page }) => {
+  test.setTimeout(130000);
+  await page.goto("/?assembly=hub");
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const canvas = map.locator("canvas").first();
+  const slider = map.getByLabel("Assembly separation");
+  const marker = (name: string) => map.getByRole("button", { name: "Locate " + name, exact: true });
+  await expect(canvas).toHaveAttribute("data-separation", "100", { timeout: 35000 });
+  await button(page, "Toggle part markers").click();
+
+  // Markers come from visible scene meshes. The parts list intentionally
+  // retains both alternatives until the mechanic specifies a hub type.
+  async function check(percent: number, manual: boolean) {
+    await slider.fill(String(percent));
+    await expect(canvas).toHaveAttribute("data-separation", String(percent));
+    await expect(canvas).not.toHaveAttribute("data-moving", "true", { timeout: 15000 });
+    for (const bearing of ["Inner bearing cone", "Inner bearing cup", "Outer bearing cone", "Outer bearing cup"])
+      await expect(marker(bearing)).toHaveCount(1);
+    for (const name of ["Fixed drive flange", "Flange dust cap"])
+      await expect(marker(name)).toHaveCount(manual ? 0 : 1);
+    for (const name of ["Free-wheel clutch & body", "Free-wheel selector"])
+      await expect(marker(name)).toHaveCount(manual ? 1 : 0);
+  }
+  for (const pct of [54, 55, 59, 100, 0]) await check(pct, false);
+  await map.getByRole("button", { name: /^\d+ Free-wheel selector/ }).click();
+  await check(100, true);
+  await map.getByRole("button", { name: /^\d+ Outer bearing cone/ }).click();
+  for (const pct of [59, 55, 54, 0]) await check(pct, true);
+  await map.getByRole("button", { name: /^\d+ Fixed drive flange/ }).click();
+  await check(100, false);
+});

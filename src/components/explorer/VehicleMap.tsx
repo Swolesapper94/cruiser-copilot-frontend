@@ -131,6 +131,7 @@ import { PumpPanel } from "./PumpPanel";
 import type { PumpId } from "./pumpParts";
 import { ids, parts, type Part } from "./parts";
 import { engineModes } from "./motion";
+import { closedProfile } from "./assemblyExample";
 import { ServiceStudy } from "./ServiceStudy";
 import { studySlice, type Slice } from "./studySequence";
 import { MotionPlayer } from "./MotionPlayer";
@@ -917,6 +918,16 @@ export function VehicleMap({
   const studying=solo && !!selected && !route && !cut && !closeup && !cylinder && (!graphOpen || selected!=="pump") && !large;
   const step=studying && sequence?.scope===studyScope && sequence.active===active ? sequence : undefined;
   if (sequence && !step) walk(undefined);
+  // Share a single drawing choice between service steps and the slider.
+  // Keep it out of fitment evidence and forget it on a profile change or exit.
+  const [hubView, rememberHub] = useState<{profile: Profile; coupling: Profile["coupling"]}>();
+  const previousHub = hubView?.profile === profile ? hubView.coupling : undefined;
+  const hubSample = useMemo(() => solo && selected === "hub" && !profile.coupling
+    ? closedProfile("hub",profile,active,sub?.parts,previousHub)
+    : undefined,[solo,selected,profile,active,sub,previousHub]);
+  if (hubSample && hubSample.coupling !== previousHub)
+    rememberHub({profile,coupling:hubSample.coupling});
+  else if (!hubSample && hubView) rememberHub(undefined);
   const position = solo ? detail : amount;
   function change(value: number) {
     walk(undefined);
@@ -1197,7 +1208,7 @@ export function VehicleMap({
       solo,
       active,
       closeup,
-      step?.example ?? example,
+      step?.example ?? hubSample ?? example,
       touring,
       cut,
       holderPosition || cylinder,
@@ -1230,6 +1241,7 @@ export function VehicleMap({
     }
   }, [
     swing,
+    hubSample,
     selected,
     position,
     solo,
@@ -2607,7 +2619,7 @@ export function VehicleMap({
         </Link>}
         <div ref={mountPlan} className={truckStyle.mapHost} />
         {studying && selected && <ServiceStudy
-          assembly={selected} active={active} subset={sub?.parts} profile={profile} step={step}
+          assembly={selected} active={active} subset={sub?.parts} profile={profile} step={step} hubSample={hubSample}
           ready={!state}
           move={(ids,index,sample)=>{
             const next=studySlice(studyScope,ids,index,sample);
@@ -3171,18 +3183,21 @@ export function VehicleMap({
                   active={active}
                   follow={follow}
                 />
+                {solo && selected === "hub" && !profile.coupling && (
+                  <p className={styles.prompt}>
+                    Hub type unverified. Select the fixed flange or free-wheel
+                    selector in the parts list to view one example at a time.
+                  </p>
+                )}
                 {solo &&
-                  ((selected === "hub" && !profile.coupling) ||
-                    (selected === "bottom" &&
+                  ((selected === "bottom" &&
                       !profile.transmission &&
                       !cylinder) ||
                     (selected === "frontAxle" && !profile.carrier)) && (
                     <p className={styles.prompt}>
                       {selected === "bottom"
                         ? "Flywheel and drive plate"
-                        : selected === "hub"
-                          ? "Fixed flange and free-wheel hub"
-                          : "Open and locking carriers"}{" "}
+                        : "Open and locking carriers"}{" "}
                       are alternatives. Use Variants to show the fitted type.
                       The assembled view shows one example.
                     </p>

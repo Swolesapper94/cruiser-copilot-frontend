@@ -1119,16 +1119,16 @@ export function scene(
     tooltip.hidden = true;
     shown.length = 0;
     const separated = new T.Box3();
+    // Slider travel cannot change the coupling on a single wheel end.
+    // Other assemblies retain their existing exploded comparison layouts.
     const example =
-      solo && amount < 0.55
+      solo && (id === "hub" || amount < 0.55)
         ? closedProfile(id, profile, active, subset)
         : profile;
     for (const [key, { tracks, offset }] of items) {
       for (const track of tracks) {
         const { mesh, travel, view } = track;
         const node = key + "." + mesh.name;
-        // When two mutually exclusive interfaces coincide, show one illustrative
-        // assembly until the slider separates the alternatives.
         mesh.visible =
           (!solo || key === id) &&
           !(openPanel==="gate" && key==="swingGate") &&
