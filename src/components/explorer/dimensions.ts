@@ -71,7 +71,7 @@ const references = {
     ...early,
     ...japan15,
     wheel: "alloy",
-    label: "HDJ81V · Japan VX Limited · 1991",
+    label: "HDJ81V · Japan VX Limited · 08/91–07/92",
     engine: "1HD-T",
     length: 4820,
     width: 1900,
@@ -87,7 +87,7 @@ const references = {
     ...early,
     ...japan15,
     wheel: "alloy",
-    label: "HDJ81V · Japan VX Limited · 1991",
+    label: "HDJ81V · Japan VX Limited · 08/91–07/92",
     engine: "1HD-T",
     length: 4970,
     width: 1900,
@@ -98,7 +98,7 @@ const references = {
     source: "Drom · rear spare version",
     url: jp + "40310/",
     secondary: { source: "Drom · without carrier", url: jp + "40311/" },
-    note: "Rear spare example. The extra 150 mm is at the rear. Carrier shape and the overhang split are estimates.",
+    note: "January 1992 reference. Verify grade, carrier and fitted wheels on the truck. The carrier adds 150 mm at the rear. Carrier shape and overhang split are estimates.",
   },
   jp92: {
     ...late,
@@ -183,7 +183,7 @@ const references = {
 export type BodyKey = keyof typeof references;
 export const bodies: Record<BodyKey, BodyReference> = references;
 export const bodyKeys = Object.keys(bodies) as BodyKey[];
-export const defaultBody: BodyKey = "jp92";
+export const defaultBody: BodyKey = "jp91spare";
 export function readBody(key?: string): BodyKey {
   return bodyKeys.find((k) => k === key) ?? defaultBody;
 }

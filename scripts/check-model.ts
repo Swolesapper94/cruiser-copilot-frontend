@@ -1812,3 +1812,44 @@ import {topSku, frontSku, items as kitItems} from "../src/components/explorer/in
   }
   console.log("Verified intercooler envelope scale, hinge, picking, hidden targets and disposal.");
 }
+
+import { closedProfile } from "../src/components/explorer/assemblyExample";
+import { axleChain, locator, studyOrder, studySlice } from "../src/components/explorer/serviceStudy";
+import { accessoryReview, wheelReview } from "../src/components/explorer/clearance";
+import { stock as standardBuild } from "../src/components/explorer/buildChoices";
+for (const a of ids) {
+  const parts = systems[a].parts.map(p=>p.id);
+  const order = studyOrder(a,{}).map(p=>p.id);
+  assert.deepEqual([...order].sort(), [...parts].sort(), a+" study must reach each group once");
+  assert(subassemblies[a]?.length, a+" needs a focus view");
+  for(const set of subassemblies[a] ?? []) {
+    assert.deepEqual(studyOrder(a,{},set.parts).map(p=>p.id).sort(),[...set.parts].sort());
+  }
+  assert.equal(studySlice(a,order,-1,{}).separated.size,0);
+  assert.equal(studySlice(a,order,order.length+1,{}).separated.size,parts.length);
+}
+for(const [a,id] of axleChain) assert(systems[a].parts.some(p=>p.id===id),a+"."+id);
+const studySample=closedProfile("rearDiff",{},"clutches");
+const rearOrder=studyOrder("rearDiff",studySample).map(p=>p.id);
+const rearStep=studySlice("rearDiff",rearOrder,rearOrder.indexOf("ring")+1,studySample);
+assert.equal(rearStep.active,"ring");
+assert.equal(rearStep.example.rearcarrier,"1");
+assert(rearOrder.includes("clutches") && !rearOrder.includes("sleeve"));
+assert(!studyOrder("frontAxle",{carrier:"0"}).some(p=>p.id==="fork"));
+assert.equal(closedProfile("frontAxle",{},"fork").carrier,"1");
+assert.equal(closedProfile("hub",{coupling:"0"},"clutch").coupling,"0");
+assert.match(locator("frontAxle","ring",{}),/^SA-42/);
+assert.match(locator("knuckle","balls",{}),/^SA-27/);
+assert.equal(truck.get("knuckle")!.tracks.filter(t=>t.mesh.name==="balls").length,6);
+for(const key of bodyKeys){
+  const b=bodies[key];
+  const level=wheelReview(b,standardBuild,[]);
+  const compressed=wheelReview(b,standardBuild,[75,0,0,0]);
+  assert(level.every(c=>Number.isFinite(c.gap)&&Number.isFinite(c.outside)));
+  assert(compressed[0].gap<level[0].gap,key+" bump travel");
+  assert.deepEqual(level.slice(1),compressed.slice(1));
+  assert.equal(level[0].gap,level[1].gap);
+  assert.equal(level[2].gap,level[3].gap);
+  assert.equal(accessoryReview(b,standardBuild).height,b.height);
+}
+console.log("PASS focused service views, study order, carrier examples and wheel travel");

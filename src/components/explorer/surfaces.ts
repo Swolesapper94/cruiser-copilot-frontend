@@ -111,7 +111,8 @@ export function hardware(pump = false) {
 
 const trim = {
   demister: [0x664531, 0.52, 0.35],
-  enamel: [0x771b29, 0.268, 0.43],
+  enamel: [0x581525, 0.299, 0.47],
+  steelWheel: [0x16191b, 0.42, 0.49],
   stepPlate: [0x212224, 0.68, 0.14],
   visor: [0x17151b, 0.148, 0.33],
   moulding: [0x544f47, 0.345, 0.44],
@@ -122,8 +123,8 @@ const trim = {
   seal: [0x090a0a, 0.61, 0],
   charcoal: [0x343637, 0.38, 0.42],
   powder: [0x232628, 0.35, 0.32],
-  glass: [0x13222b, 0.099, 0.25],
-  tint: [0x0c151c, 0.091, 0.28],
+  glass: [0x101c23, 0.072, 0.17],
+  tint: [0x0a1219, 0.077, 0.19],
   silver: [0xb3b2ac, 0.305, 0.8],
   chrome: [0xe8e9e6, 0.16, 0.98],
   alloy: [0x969898, 0.33, 0.81],
@@ -143,7 +144,7 @@ export function exterior(finish: Trim) {
       ? new T.MeshPhysicalMaterial({
           ...params,
           clearcoat: 0.91,
-          clearcoatRoughness: 0.105,
+          clearcoatRoughness: 0.14,
           ior: 1.51,
         })
       : new T.MeshStandardMaterial(params);
@@ -164,10 +165,10 @@ export function exterior(finish: Trim) {
       finish === "visor"
         ? 0.72
         : finish === "lens"
-          ? 0.18
+          ? 0.28
           : finish === "tint"
             ? 0.915
-            : 0.709;
+            : 0.78;
     mat.customProgramCacheKey = () => "glazing";
     mat.onBeforeCompile = (program) => {
       program.fragmentShader = program.fragmentShader.replace(

@@ -128,6 +128,8 @@ import { PumpPanel } from "./PumpPanel";
 import type { PumpId } from "./pumpParts";
 import { ids, parts, type Part } from "./parts";
 import { engineModes } from "./motion";
+import { ServiceStudy } from "./ServiceStudy";
+import { studySlice, type Slice } from "./serviceStudy";
 import { MotionPlayer } from "./MotionPlayer";
 import { optionsFor, illustratedProfile } from "./motion";
 import styles from "./explorer.module.css";
@@ -847,7 +849,7 @@ export function VehicleMap({
       setExposed(true);
     }
     setMotion(id);
-    if (id) setComponent(null);
+    if (id && selected !== "frontAxle" && selected !== "rearDiff") setComponent(null);
   }
   const quick = selected ? hardwareChoices[selected] : undefined;
   const switchKey =
@@ -905,8 +907,14 @@ export function VehicleMap({
   const cut =
     injectorView &&
     (route?.id === "needle" ? exposed : section && detail === 0);
+  const [sequence,walk]=useState<Slice>();
+  const studyScope=JSON.stringify([selected,sub?.id,profile]);
+  const studying=solo && !!selected && !route && !cut && !closeup && !cylinder && (!graphOpen || selected!=="pump") && !large;
+  const step=studying && sequence?.scope===studyScope && sequence.active===active ? sequence : undefined;
+  if (sequence && !step) walk(undefined);
   const position = solo ? detail : amount;
   function change(value: number) {
+    walk(undefined);
     if (!solo) {
       showRow(false);
       openHood(false);
@@ -1167,7 +1175,7 @@ export function VehicleMap({
       solo,
       active,
       closeup,
-      example,
+      step?.example ?? example,
       touring,
       cut,
       holderPosition || cylinder,
@@ -1189,6 +1197,7 @@ export function VehicleMap({
             cylinder: holderPosition,
           }
         : undefined,
+      step?.separated,
     );
   }, [
     selected,
@@ -1215,6 +1224,7 @@ export function VehicleMap({
     route,
     exposed,
     together,
+    step,
   ]);
   useLayoutEffect(() => {
     engine.current?.proposal(mount);
@@ -2261,7 +2271,7 @@ export function VehicleMap({
                 : solo &&
                     selected &&
                     (electrical(selected) || coachSystem(selected))
-                  ? group?.sources[0].manual + " · Not to scale"
+                  ? (group?.sources[0]?.manual ?? "Illustration") + " · Not to scale"
                   : pumpView ||
                       injectorView ||
                       headView ||
@@ -2542,7 +2552,36 @@ export function VehicleMap({
             </div>
           </section>
         )}
+        {planning && inMap && <Link className={styles.inspect} href="/repair/proc-injection-pump-timing">
+          Repair guide preview · Injection pump timing
+        </Link>}
         <div ref={mountPlan} className={truckStyle.mapHost} />
+        {studying && selected && <ServiceStudy
+          assembly={selected} active={active} subset={sub?.parts} profile={profile} step={step}
+          ready={!state}
+          exit={()=>walk(undefined)}
+          move={(ids,index,sample)=>{
+            const next=studySlice(studyScope,ids,index,sample);
+            walk(next);
+            setComponent(next.active);
+            setDetail(index===0?0:100);
+          }}
+          follow={(group,key)=>{
+            walk(undefined);
+            if(group===selected){
+              chooseSubset(undefined);
+              setComponent(key);
+              setDetail(100);
+            } else follow(group,key);
+          }}
+          run={optionsFor(selected,profile).length && !state ? ()=>{
+            const first=optionsFor(selected,profile)[0];
+            chooseSubset(undefined);
+            setDetail(motionSeparation(selected));
+            setExposed(true);
+            setMotion(first.id);
+          }:undefined}
+        />}
         {!planning && !route && (selected==="axles" || selected==="chassis" || selected==="rearDiff" || selected==="wheels") && (
           <div className={truckStyle.studies} role="group" aria-label="Direct inspections">
             {inspections.filter(([,id])=>selected!=="rearDiff" && selected!=="wheels" || ["hub","rearFull","rearSemi","rearProp"].includes(id))

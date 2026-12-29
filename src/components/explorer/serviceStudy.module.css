@@ -1,0 +1,27 @@
+.study {background:#faf7ef;color:#2b2924;border-block:1px solid #ded5c6;min-width:0;font-size:13px}
+.study button,.study select {background:#fffdf7;color:inherit;border:1px solid #cfc6b6;border-radius:4px;padding:7px 9px;font:inherit;min-height:34px;display:flex;align-items:center;justify-content:center;gap:4px;font-weight:650}
+.study select {display:block;min-width:0;width:100%;text-overflow:ellipsis}
+.study > button {width:100%;justify-content:flex-start;gap:8px;min-height:43px;background:transparent;border:none;padding:10px 14px}
+.study button:disabled {opacity:.45}
+.study button:hover:not(:disabled),.study > button[aria-expanded=true],.study button[aria-pressed=true] {color:#812b16;background:#f3e7d4}
+.study button:focus-visible,.study select:focus-visible {outline:2px solid #893b18;outline-offset:-2px}
+.study button small {margin-left:auto;font-weight:550;color:#5e5547}
+.study .body {padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.line,.controls {display:flex;align-items:center;gap:6px;justify-content:space-between;font-variant-numeric:tabular-nums}
+.line {align-items:start;font-size:12px;color:#5f5547}
+.line b {color:#873417}
+.line span {text-align:right}
+.study input {width:100%;accent-color:#922f17}
+.study p,.study small {line-height:1.45;font-size:12px;margin:0;color:#52483b}
+.study details {border-top:1px solid #dcd1bd;padding-top:6px}
+.study details p {margin:5px 0}
+.study summary {cursor:pointer;font-weight:650;padding:4px 0}
+.study .run {background:#32312b;color:#fffbf1}
+.chain {display:flex;gap:4px;flex-wrap:wrap;padding-top:6px}
+.chain button {font-size:12px}
+.clearance {border-left:3px solid #ad491f;background:#f5eddd;color:#3b3127;padding:10px 12px;font-size:13px;margin:10px 0;line-height:1.4}
+.clearance p {margin:5px 0;font-size:12px}
+.clearance summary {cursor:pointer;font-weight:650}
+.clearance table {width:100%;font-size:12px;text-align:right;font-variant-numeric:tabular-nums;margin:8px 0}
+.clearance th:first-child {text-align:left}
+.clearance td,.clearance th {padding:3px;border-bottom:1px solid #dbcab0}

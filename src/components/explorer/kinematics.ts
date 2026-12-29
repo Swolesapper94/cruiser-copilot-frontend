@@ -24,9 +24,19 @@ import {
 } from "./pumpDrive";
 import { crankStation } from "./crankGeometry";
 
+import { runningPose } from "./runningGear";
+
 const turn = Math.PI * 2;
 const shaftAxis = new Vector3(1, 0, 0);
 const covers: Record<string, string[]> = {
+  frontAxle: ["beam", "carrier", "case", "caps", "actuator"],
+  rearDiff: ["housing","case","caps"],
+  knuckle: ["ball","body","retainer","shield","spindle","wiper","felt"],
+  hub: ["cap","seal"], frontRide:["arm","bar","links"], rearRide:["bar","links"],
+  steerBox:["housing","cover","relay","tie","joints","retainers","clamps","damper","hinge"],
+  steerPump:["front","rear","plate","tank"], vacuum:["case","cover"],
+  frontBrake:["body","seal","boots"], rearDisc:["bracket","shims"], rearDrum:["back"],
+  damper:["reservoir"],
   bottom: [
     "block",
     "bridge",
@@ -160,6 +170,7 @@ export function mechanism(route: Route, meshes: Mesh[]) {
   const poses = meshes.map((mesh) => {
     const { name, userData } = mesh;
     const { drive, station } = userData;
+    const running = runningPose(route, mesh);
     const roller =
       drive === "roller"
         ? new Vector3(0, Math.cos(userData.azimuth), Math.sin(userData.azimuth))
@@ -217,6 +228,7 @@ export function mechanism(route: Route, meshes: Mesh[]) {
       ringAngle: number,
     ) {
       reset();
+      if (running) return running(t);
       const angle = t * turn * 0.56;
       const p = mesh.position;
       switch (assembly) {

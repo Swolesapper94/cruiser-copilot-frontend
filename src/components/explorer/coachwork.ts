@@ -1,3 +1,4 @@
+import { contour, flareLip } from "./wheelOpening";
 import { type PanelId } from "./exteriorPanels";
 import { exterior, type Trim as Finish } from "./surfaces";
 import * as T from "three";
@@ -363,40 +364,6 @@ export function coachwork(
   // Cross sections of the quarter were sampled in a rectified camera
   // plane. Refit the contour to the template wheel centres. Its vertical
   // return at the bumper is different from the return at the front door.
-  const rearContour = [
-    [-1, 0],
-    [-0.962, 0.285],
-    [-0.901, 0.53],
-    [-0.77, 0.762],
-    [-0.604, 0.88],
-    [-0.39, 0.965],
-    [-0.18, 0.996],
-    [0.065, 1],
-    [0.36, 0.979],
-    [0.57, 0.921],
-    [0.735, 0.841],
-    [0.891, 0.65],
-    [1, 0.34],
-  ];
-  function contour(u: number, rear: boolean) {
-    if (!rear) return Math.pow(Math.max(0, 1 - abs(u) ** 2.55), 1 / 2.21);
-    const i = Math.max(
-      1,
-      rearContour.findIndex(([x]) => x >= u),
-    );
-    const [x, y] = rearContour[i - 1],
-      [end, z] = rearContour[i];
-    const t = sat((u - x) / (end - x));
-    const slope = (k: number) => {
-      const a = rearContour[Math.max(0, k - 1)],
-        b = rearContour[Math.min(rearContour.length - 1, k + 1)];
-      return (b[1] - a[1]) / (b[0] - a[0]);
-    };
-    return (
-      mix(y, z, t * t * (3 - 2 * t)) +
-      (end - x) * t * (1 - t) * ((1 - t) * slope(i - 1) - t * slope(i))
-    );
-  }
   const sill = (x: number) => {
     const u = (x - Math.sign(x) * 1.43) / 0.537;
     return abs(u) > 1.0001
@@ -407,11 +374,11 @@ export function coachwork(
     1.326 - 0.076 * sat((-0.87 - x) / 1.47) + 0.014 * sat((x - 0.3) / 2);
   const width = (x: number, y: number) =>
     0.946 +
-    0.009 * Math.exp(-(((y - 1.185) / 0.043) ** 2)) +
+    0.006 * Math.exp(-(((y - 1.185) / 0.052) ** 2)) +
     0.0065 * Math.exp(-(((y - 1.014) / 0.137) ** 2)) -
     0.004 * Math.exp(-(((y - 1.242) / 0.017) ** 2)) -
     0.014 * ((y - 0.969) / 0.341) ** 2 -
-    0.005 * Math.exp(-(((y - 0.921) / 0.029) ** 2)) -
+    0.002 * Math.exp(-(((y - 0.921) / 0.036) ** 2)) -
     0.057 * sat((0.79 - y) / 0.2) ** 2 -
     0.048 * sat((y - 1.176) / 0.174) ** 2 -
     0.065 * sat((abs(x) - 2.12) / 0.25) ** 2 -
@@ -422,10 +389,10 @@ export function coachwork(
     return (
       1.314 +
       0.079 * t -
-      0.034 * a * a -
+      0.042 * a * a -
       0.038 * sat((a - 0.733) / 0.16) ** 2 -
-      0.049 * sat((0.096 - t) / 0.096) ** 2 +
-      0.016 * sat((a - 0.47) / 0.075) +
+      0.035 * sat((0.185 - t) / 0.185) ** 2 +
+      0.011 * sat((a - 0.44) / 0.094) +
       0.01 * sin(t * PI)
     );
   };
@@ -651,15 +618,15 @@ export function coachwork(
       // Inner well, rolled hem, lip, crown, face and gasket.
       const cross = [
         [0.527, 0.424, 0.736],
-        [0.527, 0.424, 0.987],
+        flareLip,
         [0.529, 0.428, 1.021],
         [0.532, 0.439, 1.033],
-        [0.541, 0.469, 1.031],
-        [0.56, 0.506, 1.019],
-        [0.582, 0.534, 0.993],
-        [0.593, 0.547, 0.967],
-        [0.597, 0.549, 0.944],
-        [0.599, 0.548, 0.922],
+        [0.548, 0.479, 1.031],
+        [0.574, 0.517, 1.026],
+        [0.597, 0.542, 1.011],
+        [0.612, 0.554, 0.984],
+        [0.619, 0.556, 0.95],
+        [0.625, 0.555, 0.924],
       ];
       function flare(u: number, j: number): V {
         const [rx, ry, z] = cross[j],
@@ -669,7 +636,7 @@ export function coachwork(
         return [
           x + rx * a,
           y,
-          s * (z - (a > 0 && rear ? 0.019 : 0.031) * fall),
+          s * (z - (a > 0 && rear ? 0.024 : 0.042) * fall),
         ];
       }
       skin("enamel", 76, cross.length - 1, (u, _, i, j) => flare(u, j));
@@ -750,7 +717,7 @@ export function coachwork(
       const [l, r] = panes[i];
       const y = mix(0.064, 0.935, v);
       const corner = sat((abs(v - 0.5) - 0.375) / 0.125);
-      const inset = round + 0.02 * (1 - sqrt(1 - corner * corner));
+      const inset = round + 0.024 * (1 - sqrt(1 - corner * corner));
       const a = l + inset,
         b = r - inset;
       const left = span(a) + (i === 0 ? 0.503 * y : 0);
@@ -810,7 +777,7 @@ export function coachwork(
         mark("trim", [0, -0.33, 0.32 * s], "touring");
         surface(i === 0 ? "frontGlass" : "rearGlass", s);
         skin("visor", 32, 8, (u, v) => {
-          const p = pane(u, 0.996 - 0.121 * v * (1 - 0.18 * u));
+          const p = pane(u, 0.996 - 0.099 * v * (1 - 0.18 * u));
           return [
             p[0],
             p[1] + 0.016,
@@ -818,7 +785,7 @@ export function coachwork(
           ];
         });
         const rim = Array.from({ length: 26 }, (_, k) => {
-          const p = pane(k / 25, 0.875 + (0.022 * k) / 25);
+          const p = pane(k / 25, 0.897 + (0.018 * k) / 25);
           return [p[0], p[1] + 0.016, s * (abs(p[2]) + 0.042)] as V;
         });
         tube("charcoal", 0.004, ...rim);
@@ -829,18 +796,18 @@ export function coachwork(
         surface(i === 0 ? "frontGlass" : "rearGlass", s);
         for (const side of [0, 1]) {
           const p = pane(side, 0);
-          tube("seal", 0.018, p, [p[0], p[1] - 0.087, p[2]]);
+          tube("seal", 0.011, p, [p[0], p[1] - 0.036, p[2]]);
         }
       }
       for (const t of [0, 1]) {
         tube(
           "seal",
-          0.021,
+          0.013,
           ...Array.from({ length: 29 }, (_, k) => pane(t, k / 28)),
         );
         tube(
           "black",
-          0.016,
+          0.0105,
           ...Array.from({ length: 19 }, (_, k) => pane(k / 18, t)),
         );
         skin("black", 4, 28, (u, v) => glassPoint(i, t, v, 0.004 - u * 0.054));
@@ -1040,12 +1007,12 @@ export function coachwork(
       [-0.693, 1.414, 1.054 * s],
       [-0.674, 1.476, 1.082 * s],
     );
-    box("enamel", [-0.702, 1.478, s * 1.092], [0.112, 0.139, 0.218], 0.044, [
+    box("enamel", [-0.702, 1.478, s * 1.092], [0.128, 0.159, 0.232], 0.052, [
       0,
       -s * 0.16,
       0,
     ]);
-    box("black", [-0.649, 1.474, s * 1.083], [0.029, 0.129, 0.205], 0.013, [
+    box("black", [-0.649, 1.474, s * 1.083], [0.032, 0.144, 0.219], 0.022, [
       0,
       -s * 0.16,
       0,
@@ -1055,7 +1022,7 @@ export function coachwork(
       -s * 0.16,
       0,
     ]);
-    box("silver", [-0.634, 1.475, s * 1.081], [0.009, 0.106, 0.18], 0.004, [
+    box("silver", [-0.634, 1.475, s * 1.081], [0.009, 0.122, 0.193], 0.004, [
       0,
       -s * 0.16,
       0,
@@ -1067,18 +1034,27 @@ export function coachwork(
     mark("lights", [0.56, 0, s * 0.22]);
     surface("tailLamp", s);
     box("enamel", [2.268, 0.806, s * 0.843], [0.179, 0.176, 0.147], 0.048);
-    box("seal", [2.298, 1.003, s * 0.857], [0.172, 0.403, 0.158], 0.03);
+    box("seal", [2.298, 1.003, s * 0.817], [0.157, 0.407, 0.159], 0.043);
     for (const [y, h, c] of [
       [1.135, 0.095, "amber"],
       [1.032, 0.081, "lamp"],
       [0.894, 0.164, "ruby"],
     ] as const) {
-      box(c, [2.31, y, s * 0.871], [0.161, h, 0.163], 0.023);
+      // Rounded lens follows the quarter instead of protruding past the corner.
+      const tail = (u: number, v: number, depth = 0): V => {
+        const a = u * PI / 2;
+        const r = 0.122 + depth - 0.006 * (2 * v - 1) ** 6;
+        return [2.267 + r * cos(a), y + h * (v - 0.5), s * (0.82 + r * sin(a))];
+      };
+      skin(c, 24, 12, (u, v) => tail(u, v));
+      for (let j = 1; j < 5; j++)
+        tube(c, 0.0017, ...Array.from({length: 21}, (_, k) => tail(k / 20, j / 5, 0.002)));
+      box(c, [2.376, y, s * 0.784], [0.024, h, 0.077], 0.009);
       for (let i = 1; i < 6; i++)
         box(
           c,
-          [2.393, y + h * (i / 6 - 0.5), s * 0.861],
-          [0.005, 0.005, 0.112],
+          [2.391, y + h * (i / 6 - 0.5), s * 0.789],
+          [0.005, 0.005, 0.081],
           0.002,
         );
     }
@@ -1201,7 +1177,7 @@ export function coachwork(
     // the cabin. Each successive reveal follows the same glass surface.
     const margin = (v: number, pad: number) => {
       const t = sat((abs(v - 0.5) - 0.35) / 0.15);
-      return 0.023 + pad + 0.056 * (1 - sqrt(1 - t * t));
+      return 0.020 + pad + 0.048 * (1 - sqrt(1 - t * t));
     };
     function surround(
       c: Finish,
@@ -1240,10 +1216,10 @@ export function coachwork(
     }
     mark("glass", front ? [-0.27, 0.292, 0] : [1.03, 0.1, 0]);
     surface(front ? "screen" : "backGlass");
-    surround("black", 0.005, 0.019, 0.013, 0.938, 0.076);
+    surround("black", 0.005, 0.013, 0.012, 0.937, 0.078);
     skin(front ? "glass" : "tint", 32, 25, (u, v) => {
-      const inset = margin(v, 0.011);
-      return face(mix(inset, 1 - inset, u), mix(0.101, 0.913, v), 0.012);
+      const inset = margin(v, 0.009);
+      return face(mix(inset, 1 - inset, u), mix(0.096, 0.918, v), 0.012);
     });
     if (!front) {
       for (let k = 1; k <= 11; k++)
@@ -1296,8 +1272,8 @@ export function coachwork(
     ];
   });
   for (const s of sides) {
-    box("edge", [0.869, 1.921, s * 0.798], [2.544, 0.025, 0.027], 0.012);
-    box("enamel", [0.869, 1.935, s * 0.798], [2.55, 0.012, 0.032], 0.006);
+    box("edge", [0.869, 1.921, s * 0.798], [2.544, 0.014, 0.019], 0.006);
+    box("enamel", [0.869, 1.935, s * 0.798], [2.55, 0.010, 0.026], 0.005);
     for (const z of [0.214, 0.39, 0.569])
       box(
         "enamel",
@@ -1394,10 +1370,14 @@ export function coachwork(
       x = mix(-2.369 + 0.044 * z * z, -0.924 + 0.057 * z * z, u);
     return [x, hoodY(x, z), z];
   });
-  skin("enamel", 50, 5, (u, v) => {
-    const z = 0.826 * (2 * u - 1),
-      x = -2.369 + 0.044 * z * z;
-    return [x + 0.006 * (1 - v) ** 2, mix(1.224, hoodY(x, z), v), z];
+  // The leading edge rolls forward from the crown to the grille reveal.
+  // Use the same seam as the main stamping, including its curved ends.
+  skin("enamel", 64, 16, (u, v) => {
+    const z = 0.826 * (2 * u - 1);
+    const x = -2.369 + 0.044 * z * z;
+    const a = (1 - v) * PI / 2;
+    return [x - (0.112 - 0.021 * z * z) * sin(a),
+      mix(1.212 - 0.013 * z * z, hoodY(x, z), cos(a)), z];
   });
   for (const side of sides) {
     // Rolled hood-to-wing joint, screen washers and pressed cowl louvers.
@@ -1537,22 +1517,32 @@ export function coachwork(
     ]);
     for (const y of [0.97, 1.003, 1.14, 1.158])
       box("lens", [-2.49, y, 0.653 * s], [0.004, 0.005, 0.314]);
-    box("seal", [-2.359, 1.066, 0.878 * s], [0.187, 0.247, 0.104], 0.028);
-    box("lamp", [-2.376, 1.066, 0.879 * s], [0.196, 0.221, 0.116], 0.033);
-    for (let j = 0; j < 9; j++)
-      box(
-        "lens",
-        [-2.414, 0.973 + j * 0.022, 0.931 * s],
-        [0.111, 0.015, 0.019],
-        0.006,
-      );
-    for (let j = 0; j < 6; j++)
-      box(
-        "lens",
-        [-2.472, 1.063, s * (0.833 + j * 0.016)],
-        [0.01, 0.182, 0.011],
-        0.004,
-      );
+    // Ribbed corner lenses sweep onto the wing. Both lips and the
+    // perimeter gasket share the same radius, even in an exploded view.
+    const corner = (u: number, v: number, offset = 0): V => {
+      const a = PI * u / 2;
+      const roll = (2 * v - 1) ** 6;
+      const r = offset - 0.017 * roll;
+      return [
+        -2.27 - (0.211 + r) * cos(a),
+        1.067 + (v - 0.5) * (0.224 - 0.025 * u ** 3),
+        s * (0.82 + (0.115 + r) * sin(a)),
+      ];
+    };
+    skin("lamp", 72, 24, (u, v) => corner(u, v, 0.0015 * cos(32 * PI * u)));
+    for (let j = 1; j < 10; j++)
+      tube("lens", 0.0036, ...Array.from({length: 25}, (_, k) => corner(k/24, j/10, 0.003)));
+    for (const edge of [0, 1]) {
+      tube("seal", 0.007, ...Array.from({length: 33}, (_, k) => corner(k/32, edge)));
+      tube("seal", 0.005, ...Array.from({length: 17}, (_, k) => corner(edge, k/16)));
+    }
+    mark("frame");
+    surface("grille");
+    skin("enamel", 36, 9, (u, v) => {
+      const [x,y,z] = corner(u, 1);
+      return [mix(x, -2.321 + u * 0.092, v), mix(y + 0.006, belt(-2.321) + 0.008 * (1-u), v),
+        mix(z, s * mix(0.816, width(-2.229, belt(-2.229)), u), v)];
+    });
     mark("indicators", [-0.421, -0.051, s * 0.59]);
     surface("indicator", s);
     box("seal", [-2.408, 0.883, s * 0.663], [0.045, 0.071, 0.349], 0.012);
@@ -1740,7 +1730,7 @@ export function coachwork(
           wheelView,
           style === "touring" ? undefined : style,
         );
-        const c = style === "touring" ? "powder" : "silver";
+        const c = style === "touring" ? "steelWheel" : "silver";
         revolve(c, [
           [0.211, -0.143],
           [0.218, -0.143],

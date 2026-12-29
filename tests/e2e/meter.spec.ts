@@ -75,7 +75,7 @@ test("practice menu opens rotor checks and timer feed readings are switch and pi
 }) => {
   const { dialog, btn, read, choose, pin, errors } = await setup(page);
   await page.goto("/garage");
-  await page.getByRole("button", { name: "Practice", exact: true }).click();
+  await page.getByRole("button", { name: "How it works", exact: true }).click();
   await page
     .getByRole("link", { name: "Virtual multimeter", exact: true })
     .click();

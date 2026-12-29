@@ -69,9 +69,12 @@
 .menu > a { padding: 11px 10px; gap: 12px; font-weight: 600; font-size: 14px; border-radius: 4px }
 .menu > a svg:first-child { color: #ffbc6e }
 .menu > a svg:last-child { margin-left: auto; color: #cfbfa8 }
-.menu > div { display: grid; grid-template-columns: 1fr 1fr }
-.menu > div a { padding: 10px; color: #e6dfd2; font-size: 13px; border-radius: 4px }
-.menu a:hover, .menu a:focus-visible { background: #51473d }
+.menu details > div { display: grid; grid-template-columns: 1fr 1fr }
+.menu details > div a { padding: 10px; color: #e6dfd2; font-size: 13px; border-radius: 4px }
+.menu summary { cursor: pointer; padding: 10px; font-weight: 600; font-size: 14px; border-radius: 4px }
+.menu summary::marker { color: #efc385 }
+.menu details[open] { background: #24211d; border-radius: 4px }
+.menu summary:hover, .menu summary:focus-visible, .menu a:hover, .menu a:focus-visible { background: #51473d }
 .menu small:nth-of-type(2) { border-top: 1px solid #5e554a; padding-top: 14px; margin-top: 7px }
 
 .modes:empty { display: none }

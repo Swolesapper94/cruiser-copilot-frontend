@@ -24,6 +24,12 @@ for (const assembly of Object.keys(systems) as Part[]) {
       bind(ref.label.replace("-", ""), ref.code, assembly + "." + p.id);
   }
 }
+// Preserve left/right and set ambiguity when the drawing repeats one PNC.
+bind("4301", "41331F", "frontAxle.leftGear");
+bind("4301", "41331F", "frontAxle.rightGear");
+bind("4301", "41341F", "frontAxle.extra");
+bind("4101", "41341", "rearDiff.extra");
+bind("4101", "41342", "rearDiff.cross");
 bind("5353", "76603 76604", "panels.mud");
 bind("6751", "68610", "frontDoor.check");
 bind("6751", "68141E 68151D", "frontDoor.run");

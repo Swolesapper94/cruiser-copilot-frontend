@@ -36,6 +36,7 @@ import {
   type EngineSettings,
   type PumpTransfer,
 } from "./engineCycle";
+import { axleRoute, differential } from "./runningGear";
 import { engineModes, timeline, pathPainter, type Route } from "./motion";
 import { useReducedMotion } from "./useReducedMotion";
 import s from "./motion.module.css";
@@ -464,7 +465,7 @@ function Panel({
       <section className={s.panel} aria-label="Operation trace">
         <div className={s.top}>
           <Settings2 size={15} />
-          {cycle ? "1HD-T · Four-stroke cycle" : "Mechanism"}
+          {cycle ? "1HD-T · Four-stroke cycle" : axleRoute(route.assembly) ? "Differential" : "Mechanism"}
           <button
             title="Close animation"
             aria-label="Close trace"
@@ -541,6 +542,10 @@ function Panel({
           aria-label="Mechanism position"
           onChange={(e) => seek(e.target.valueAsNumber)}
         />
+        {axleRoute(route.assembly) && <div className={s.reading} aria-label="Relative shaft speeds">
+          <small>Case 1×</small>
+          <span>LH {differential(route.id,1).left.toFixed(2)}× · RH {differential(route.id,1).right.toFixed(2)}×</span>
+        </div>}
         {cycle && (
           <div className={s.reading}>
             <small>Firing order</small>

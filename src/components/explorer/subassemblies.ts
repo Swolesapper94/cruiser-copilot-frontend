@@ -45,6 +45,104 @@ export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
     group("head","Rod guide and seal","shaft guide barrel seal"),
     group("base","Reservoir and foot","barrel reservoir base foot bush"),
   ],
+  engine: [
+    group("upper", "Cylinder head", "cover head block"),
+    group("rotating", "Rotating assembly", "pistons crank pulley sump block"),
+  ],
+  bottom: [
+    group("mains", "Crank bearings", "block crank upper lower thrust bridge bolts"),
+    group("pistons", "Piston set", "piston1 piston2 piston3 piston4 piston5 piston6 crank"),
+    group("rod", "Connecting rod", "pin clips bush rod bearing cap rodBolts crank"),
+    group("rings", "Ring pack", "piston1 topRing second oilRing"),
+    group("rear", "Crank output", "crank rear seal flywheel plate"),
+  ],
+  valvetrain: [
+    group("camshaft", "Cam & journals", "casting cam caps bearings thrust camSeal"),
+    group("valveStack", "Valve stack", "cam shims lifters keepers retainers springs seats seals guides intake1 exhaust1"),
+    group("head", "Head attachment", "casting gasket bolts inlet"),
+  ],
+  pump: [
+    group("supply", "Feed & drive", "body shaft feed rollers cam"),
+    group("delivery", "Distributor", "cam plunger head delivery solenoid"),
+    group("governor", "Timing & control", "timer governor boost solenoid acsd"),
+  ],
+  injectors: [
+    group("nozzle", "Nozzle & seat", "nut nozzle needle distance dowels seat washer"),
+    group("pressure", "Opening stages", "needle pin spring shim capsule adjust plug holder"),
+    group("clamp", "Clamp & seal", "holder seal seat clamp washer bolt"),
+  ],
+  lines: [
+    group("supply", "Supply", "feedCoupler main inlet clips clean union inletSeals"),
+    group("return", "Return", "returnCoupler frontReturn returnClips saddles return overflow overflowSeals bypass"),
+  ],
+  pipes: [
+    group("high", "High pressure", "line1 line2 line3 line4 line5 line6 clamps unions"),
+    group("return", "Leak-off", "leakage bolts washers tail tailClips returnPipe"),
+  ],
+  filter: [
+    group("head", "Head & support", "primer head support supportBolts headNuts gasket ring"),
+    group("cartridge", "Filter & drain", "head can media gasket drain drainRing switch"),
+    group("wiring", "Heater wiring", "head heater heaterClip heaterScrews connector vacuum relay fuses"),
+  ],
+  tank: [
+    group("pickup", "Pickup & sender", "pickup screen pickupSeal pickupScrews sender flange"),
+    group("mounts", "Tank & guard", "shell straps pads guard seal plug"),
+    group("filler", "Fill & vent", "shell filler cap breather valve"),
+    group("subTank", "Auxiliary tank", "sub subBands subSender subTube subHose subPlug", "tank.sub"),
+  ],
+  turbo: [
+    group("hot", "Turbine & wastegate", "manifold elbow turbine gate actuator signal shield"),
+    group("core", "Rotating core", "compressor centre rotor turbine"),
+    group("supply", "Centre housing", "centre oil water drain stay intake"),
+  ],
+  exhaust: [
+    group("entry", "Downpipe", "down silencer"),
+    group("outlet", "Rear exhaust", "silencer tail"),
+  ],
+  radiator: [
+    group("fan", "Fan drive", "fan hub pulley water impeller"),
+    group("coolant", "Coolant path", "upper core tanks lower inlet thermostat bypass water"),
+    group("overflow", "Overflow circuit", "tanks cap reservoir"),
+  ],
+  gearbox: [
+    group("input", "Bellhousing", "bell case"),
+    group("output", "Output", "case transfer"),
+  ],
+  axles: [
+    group("drive", "Final drives", "prop diff"),
+    group("front", "Front axle", "front diff prop"),
+    group("rear", "Rear axle", "rear diff prop"),
+  ],
+  chassis: [
+    group("ladder", "Frame", "rails members"),
+    group("spring", "Spring & damper", "rails springs dampers"),
+  ],
+  wheels: [
+    group("rim", "Tire & wheel", "tyre rim"),
+    group("mount", "Wheel fasteners", "rim hub nuts"),
+  ],
+  brakes: [
+    group("clamping", "Disc & pads", "disc pads caliper"),
+    group("hardware", "Retention", "pads pins caliper"),
+  ],
+  steering: [
+    group("input", "Steering input", "wheel column gear"),
+    group("linkage", "Linkage", "gear arm rods"),
+  ],
+  cabin: [
+    group("greenhouse", "Glass & pillars", "roof glass shell wipers mirrors"),
+    group("closures", "Doors & access", "frontDoors rearDoors backDoor handles steps"),
+    group("outer", "Outer panels", "fenders arches trim rearBumper lights"),
+    group("inside", "Interior", "dashboard seats shell"),
+  ],
+  bonnet: [
+    group("pressing", "Hood structure", "panel ribs"),
+    group("mount", "Hinges & latch", "ribs hinges latch"),
+  ],
+  grille: [
+    group("air", "Grille & bumper", "frame slats bumper"),
+    group("optics", "Front lighting", "frame lights indicators"),
+  ],
   frontProp: shaftSections,
   rearProp: shaftSections,
   rearFull: rearSections(true),
@@ -646,12 +744,18 @@ export const subassemblies: Partial<Record<Part, Subassembly[]>> = {
     group("jets", "Piston jets", "gallery sender jetValve jets"),
   ],
   frontAxle: [
-    group("pinion", "Pinion", "pinion tail spacer nose seal flange"),
+    group("pinion", "Pinion", "pinion depthWasher tail spacer nose seal slinger deflector flange flangeNut"),
     group(
       "differential",
       "Differential",
-      "ring case bearings adjusters caps sides spiders extra sleeve actuator",
+      "ring ringBolts case bearings adjusters caps adjustLock sides leftGear rightGear sideWashers spiders pinShaft pinWashers extra spiderCross sleeve fork dog actuator",
     ),
+    group("mesh", "Ring & pinion", "flange pinion depthWasher ring ringBolts case"),
+    group("inside", "Side gears & pinions", "pinShaft spiderCross sides leftGear rightGear sideWashers spiders extra pinWashers"),
+    group("leftOutput", "LH output", "left leftGear innerSeals"),
+    group("rightOutput", "RH output", "right rightGear innerSeals"),
+    group("locker", "Locking dog & fork", "actuator fork sleeve dog case leftGear extra spiderCross","frontAxle.fork"),
+    group("preload", "Case bearings", "case bearings adjusters caps adjustLock"),
     group("shafts", "Shafts & seals", "beam innerSeals left right"),
   ],
   knuckle: [

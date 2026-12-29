@@ -18,7 +18,7 @@ The previous Diagnose link opened vehicle identification. The inspector offered 
 | Identify and case | Identify another vehicle → interview → checks, results, evidence and history | Keep vehicle identification and case routes. The quick form is for the 80 Series 1HD-T. Guided intake covers hard starts, no-starts and smoke. The other choices create a record for handoff. The normal-cranking shortcut requires that specific observation. |
 | Garage | My vehicles, saved cases, or the owner's Shop inbox | Keep the distinction between guest history and signed-in records. Resume cases in place. The symptom action uses the current vehicle if present or opens identification. |
 | Repair | Procedure → safety checks → steps → outcome | Keep safety messages, equipment requirements, locked specifications and evidence beside the applicable steps. |
-| Practice | Running engine, virtual meter, fuel flow and system animations | Keep simulated work out of real case history. One menu provides the repeatable demonstrations. |
+| How it works | Running engine, virtual meter, fuel flow, practice faults and system animations | Keep simulated work out of real case history. One menu provides the repeatable demonstrations. |
 | Evidence review | Footer → Evidence review | Keep the reviewer tool separate from the three truck modes. Its access control is unchanged. |
 | Limited graphics | Assembly list or existing catalog renders | Show a labeled stock or assembly image if WebGL 2 is unavailable. A still cannot demonstrate separation, a moving part or installed equipment. |
 

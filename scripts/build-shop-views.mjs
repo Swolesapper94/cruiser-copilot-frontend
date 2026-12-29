@@ -10,10 +10,11 @@ try {
     stdin:{resolveDir:process.cwd(),contents:`
       import {buildStage} from "./src/components/explorer/buildStage";
       import {stock} from "./src/components/explorer/buildChoices";
+      import {defaultBody} from "./src/components/explorer/dimensions";
       const source=document.createElement("canvas");
       source.style.cssText="width:680px;height:400px";
       document.body.appendChild(source);
-      const stage=buildStage(source,"jp92",()=>{});
+      const stage=buildStage(source,defaultBody,()=>{});
       window.sheet=async (rear,start)=>{
         const target=document.createElement("canvas");
         target.width=1360;target.height=1600;

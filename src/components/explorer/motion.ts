@@ -51,6 +51,7 @@ export function pathPainter(canvas: HTMLCanvasElement, route: Route) {
     {
       hydraulic: "#b34b17",
       torque: "#086586",
+      mechanical: "#056b63",
       induction: "#187d66",
       electrical: "#94551a",
       diesel: "#086871",

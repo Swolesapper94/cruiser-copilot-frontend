@@ -17,6 +17,15 @@ drawing or the actual truck for repair and fabrication dimensions.
 | Injectors | RM172E FU-18 two-stage stack and FU-19 through FU-26 inspection references | Holder and nozzle identifiers, a known-scale view of an already removed sample, section drawing or licensed CAD for internal shapes |
 | Wheel and brake | Representative wheel end and one front disc brake | Wheel offset, tyre markings, rotor and caliper identification, wheel-end configuration |
 
+### Operating and separating the running gear
+
+1. Choose **How it works → Axles & hubs → Front differential**. Change the operating mode to compare an open carrier in a turn with a locked example. The wheel speeds, gear tooth counts and joint motion illustrate the mechanism. They do not identify a fitted gear ratio or locker.
+2. Close the trace. In **Service study**, pick the ring gear or step through one group at a time. Refit reverses a step. Reassemble returns the model to its starting position. Change equipment in Variants when the model shows a different example.
+3. Use **Follow the front axle → Birfield** to inspect the knuckle and **See how it works** for steering under drive. The displayed order is for viewing. Consult the applicable Toyota procedure for tools, removal order and installation checks.
+4. In **Build → Stance**, change the axle articulation. Open **View all four corners** for the projected arch gap and tyre extension. The projection uses a straight wheel with the body level. Accessory extents are derived from example meshes. Check the actual truck, mounting points, steering sweep and travel before ordering parts.
+
+Manual links in this study point to RM184E SA-17 through SA-31 for the front wheel end and SA-42 through SA-64 for the front carrier. A catalogue callout can identify a drawing location shared by multiple components. Verify part numbers and fitment separately.
+
 ### Exploring the exterior
 
 The whole truck opens assembled in perspective. Drag to orbit, use **Classic**
@@ -64,8 +73,7 @@ included in the public model.
 Select **Dimensions** above the truck. Choose the market and grade, then
 **Side**, **Front** or **Rear**. These views use parallel projection. The
 image button saves the model with dimension lines. **Back to 3D** restores
-the previous exterior style. The initial example is the August 1992 Japan
-VX. A reference is a public comparison and cannot set fitted equipment,
+the previous exterior style. The initial example uses the August 1991 to July 1992 Japan VX Limited with a rear spare as a provisional match for January 1992. The August 1992 VX remains available for comparison and for reopening earlier saved builds. A reference is a public comparison and cannot set fitted equipment,
 choose a diagnostic engine, or identify a specific truck.
 
 All distances are in millimetres. Wheelbase is 2850 across the examples.
