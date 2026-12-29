@@ -129,7 +129,7 @@ import type { PumpId } from "./pumpParts";
 import { ids, parts, type Part } from "./parts";
 import { engineModes } from "./motion";
 import { ServiceStudy } from "./ServiceStudy";
-import { studySlice, type Slice } from "./serviceStudy";
+import { studySlice, type Slice } from "./studySequence";
 import { MotionPlayer } from "./MotionPlayer";
 import { optionsFor, illustratedProfile } from "./motion";
 import styles from "./explorer.module.css";
@@ -1622,7 +1622,10 @@ export function VehicleMap({
     profile.transmission,
     profile.acsd,
   ].join("/");
-  const motionPanel = routes.length > 0 && (
+  // An unconfirmed sample applies only in the viewer. A locked assembly
+  // should enter its matching demonstration, even from a focused study.
+  const demos = step && selected ? optionsFor(selected,step.example) : routes;
+  const motionPanel = demos.length > 0 && (
     <MotionPlayer
       key={evidenceScope + ":" + launch}
       cloud={garage.cloud && !local}
@@ -1637,7 +1640,7 @@ export function VehicleMap({
       fit={coldFit(example, session?.vehicle.acsdConfiguration)}
       profile={example}
       book={trainingBook}
-      choices={routes}
+      choices={demos}
       route={route}
       exposed={exposed}
       toggle={() => setExposed((v) => !v)}
@@ -2559,7 +2562,6 @@ export function VehicleMap({
         {studying && selected && <ServiceStudy
           assembly={selected} active={active} subset={sub?.parts} profile={profile} step={step}
           ready={!state}
-          exit={()=>walk(undefined)}
           move={(ids,index,sample)=>{
             const next=studySlice(studyScope,ids,index,sample);
             walk(next);
@@ -2574,14 +2576,13 @@ export function VehicleMap({
               setDetail(100);
             } else follow(group,key);
           }}
-          run={optionsFor(selected,profile).length && !state ? ()=>{
-            const first=optionsFor(selected,profile)[0];
+          run={sub && !state && optionsFor(selected,step?.example??profile).length ? ()=>{
+            const first=optionsFor(selected,step?.example??profile)[0];
             chooseSubset(undefined);
-            setDetail(motionSeparation(selected));
-            setExposed(true);
-            setMotion(first.id);
+            chooseRoute(first.id);
           }:undefined}
         />}
+        {studying && !sub && motionPanel}
         {!planning && !route && (selected==="axles" || selected==="chassis" || selected==="rearDiff" || selected==="wheels") && (
           <div className={truckStyle.studies} role="group" aria-label="Direct inspections">
             {inspections.filter(([,id])=>selected!=="rearDiff" && selected!=="wheels" || ["hub","rearFull","rearSemi","rearProp"].includes(id))
@@ -2763,7 +2764,7 @@ export function VehicleMap({
               Trace valve body <ChevronRight size={15} />
             </button>
           )}
-        {!route && motionPanel}
+        {!route && !studying && motionPanel}
         {previous && (
           <button
             className={styles.trail}

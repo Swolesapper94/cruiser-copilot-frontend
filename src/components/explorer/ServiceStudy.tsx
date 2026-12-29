@@ -2,7 +2,7 @@ import { BookOpen, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { useState } from "react";
 import { closedProfile } from "./assemblyExample";
 import { catalogueReference } from "./catalogue";
-import { axleChain, linkedChecks, locator, studyOrder, type Slice } from "./serviceStudy";
+import { axleChain, linkedChecks, locator, studyOrder, type Slice } from "./studySequence";
 import { systems } from "./graph";
 import { available, restriction, type Profile } from "./fuelBook";
 import type { Part } from "./parts";
@@ -11,9 +11,9 @@ import s from "./serviceStudy.module.css";
 type Props={
   assembly:Part; subset?:string[]; active:string|null; profile:Profile; step?:Slice;
   move:(ids:string[],at:number,sample:Profile)=>void; follow:(a:Part,k:string)=>void;
-  run?:()=>void; exit:()=>void; ready:boolean;
+  run?:()=>void; ready:boolean;
 };
-export function ServiceStudy({assembly,subset,active,profile,step,move,follow,run,exit,ready}:Props){
+export function ServiceStudy({assembly,subset,active,profile,step,move,follow,run,ready}:Props){
   const [expanded,open]=useState(false);
   // Keep the example stable as the highlighted part moves from an optional
   // item to a shared part. Only the model uses this profile, never the checks.
@@ -32,8 +32,8 @@ export function ServiceStudy({assembly,subset,active,profile,step,move,follow,ru
   const leaf=item && locator(assembly,item.id,profile);
   const navigate=(to:number)=>move(keys,to,sample);
   return <section className={s.study} aria-label="Service study">
-    <button aria-expanded={expanded} onClick={()=>{open(!expanded); if(expanded && step)exit()}}>
-      <BookOpen size={16}/>Service study <small>{items.length} groups</small>
+    <button aria-expanded={expanded} onClick={()=>open(!expanded)}>
+      <BookOpen size={16}/>Service study <small>{step && !expanded ? step.at+"/"+items.length+" separated" : items.length+" groups"}</small>
     </button>
     {expanded && <div className={s.body}>
       <div className={s.line}><b>{ref[0]?.manual??"Catalog"}</b>
@@ -41,7 +41,7 @@ export function ServiceStudy({assembly,subset,active,profile,step,move,follow,ru
       </div>
       {assumed.length>0 && <p>Example · {restriction(profile,assumed).label}. Change in Variants.</p>}
       <select aria-label="Study component" value={step?.active??""} onChange={e=>navigate(keys.indexOf(e.target.value)+1)}>
-        <option value="">Assembled</option>
+        <option value="">{step?"Assembled":"Choose a group"}</option>
         {items.map((v,i)=><option key={v.id} value={v.id}>{i+1}. {v.name}</option>)}
       </select>
       {!step && item && <button onClick={()=>navigate(i+1)}>Separate through {item.name}</button>}

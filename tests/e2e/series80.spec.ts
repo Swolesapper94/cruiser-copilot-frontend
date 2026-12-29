@@ -24,6 +24,6 @@ test("walk from a working differential to the Birfield and reassemble", async ({
   await study.getByText("Follow the front axle").click();
   await press("Birfield");
   await expect(page).toHaveURL(/assembly=knuckle&component=race/);
-  await press("See how it works");
+  await page.getByRole("button",{name:"Animate operation",exact:true}).click();
   await expect(mode).toHaveValue("steer-drive");
 });

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import {useEffect, useLayoutEffect, useRef, useState, type RefObject} from "react";
 import {ArrowUpRight, Check, Columns2, Plus, Save, RotateCcw, X, Maximize2, Minimize2, Package, ChevronRight, CarFront} from "lucide-react";
 import {Clearances} from "./Clearances";
@@ -226,7 +227,7 @@ export default function BuildStudio({visit,body,record,close,inspect,angle}:{
       <div className={styles.scroll} ref={scroll}>
         {tab==="Parts"?storefront:tab==="My truck"?<div className={s.form}>
           <h3>My truck</h3>
-          {oldBuild&&<a className={s.secondary} href="/?shell=jp92&build=1">Open saved builds for the August 1992 VX</a>}
+          {oldBuild&&<Link className={s.secondary} href="/?shell=jp92&build=1" target="_blank" rel="noopener">Open saved August 1992 VX in a new tab</Link>}
           <p>Use your own vehicle details for fitment review. The illustration keeps its reference dimensions.</p>
           {lines.length>0&&<p>Changing vehicle details clears entered costs and hours. Your shop rate stays in place.</p>}
           {record&&<button className={s.secondary} onClick={()=>updateTruck({...truck,chassis:record.family,

@@ -1814,7 +1814,7 @@ import {topSku, frontSku, items as kitItems} from "../src/components/explorer/in
 }
 
 import { closedProfile } from "../src/components/explorer/assemblyExample";
-import { axleChain, locator, studyOrder, studySlice } from "../src/components/explorer/serviceStudy";
+import { axleChain, locator, studyOrder, studySlice } from "../src/components/explorer/studySequence";
 import { accessoryReview, wheelReview } from "../src/components/explorer/clearance";
 import { stock as standardBuild } from "../src/components/explorer/buildChoices";
 for (const a of ids) {
