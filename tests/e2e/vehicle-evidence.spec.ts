@@ -130,6 +130,11 @@ async function setup(page: Page, webGL = false) {
     ).toBe(true);
   };
   await page.goto("/");
+  // The map can render while useGarage still blocks the guest profile.
+  // Wait for the enabled record action before checking which truck loaded.
+  await page
+    .getByRole("button", { name: "Open vehicle records", exact: true, disabled: false })
+    .waitFor();
   await expect(button("Open vehicle records")).toContainText("Training truck");
   return { button, click, dialog, record, expand, holder, facts, close, check };
 }
