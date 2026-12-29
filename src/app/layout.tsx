@@ -2,6 +2,7 @@ import { BookOpenCheck } from "lucide-react";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { GarageNotice } from "@/components/records/Owner";
 import { Navigation } from "@/components/Navigation";
 import { Disclaimer } from "@/components/Disclaimer";
 
@@ -23,6 +24,7 @@ export default function RootLayout({
       <body>
         <div className="mx-auto flex min-h-dvh w-full max-w-[1680px] flex-col px-2.5 pb-7 sm:px-6">
           <Navigation />
+          <GarageNotice />
           <main className="flex-1">{children}</main>
 
           <Disclaimer />

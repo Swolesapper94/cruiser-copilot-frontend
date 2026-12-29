@@ -407,6 +407,11 @@ for (const code of [409, 503]) {
       await expect(dialog).toContainText("UNSAVED");
       await close();
       expect(writes).toBe(1);
+      const warning = page.getByRole("alert").filter({
+        hasText: code === 409 ? "This garage changed" : "Changes haven’t saved",
+      });
+      await expect(warning).toBeVisible();
+      await expect(warning.getByRole("button", { name: code === 409 ? "Reload" : "Retry save" })).toBeVisible();
       await click("Work");
       await page.getByText("Practice examples", { exact: true }).click();
       await click("Try parts comparison");

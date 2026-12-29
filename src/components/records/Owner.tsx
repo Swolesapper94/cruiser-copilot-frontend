@@ -104,6 +104,52 @@ function watchAccess() {
     document.removeEventListener("visibilitychange", check);
   };
 }
+// A synchronization error must never grow over the map controls in the header.
+export function GarageNotice() {
+  const account = useAccount();
+  const problem = account.sync === "failed" || account.sync === "conflict";
+  if (account.phase !== "signed" || account.preview ||
+      !(problem || account.libraryError || account.offline)) return null;
+  return (
+    <div
+      role="alert"
+      className="w-full border-y border-practical/50 bg-shop-panel px-3 py-2 text-center text-sm text-shop-text"
+    >
+      {account.sync === "conflict" ? (
+        <>
+          This garage changed on another device. Your latest edit is
+          unsaved. Export the vehicle record before reloading.{" "}
+          <button
+            className="underline"
+            onClick={() => window.location.reload()}
+          >
+            Reload
+          </button>
+        </>
+      ) : account.sync === "failed" ? (
+        <>
+          Changes haven’t saved. Keep this tab open.{" "}
+          <button className="underline" onClick={retrySave}>
+            Retry save
+          </button>
+        </>
+      ) : (
+        <>
+          {account.offline
+            ? "Could not refresh the garage."
+            : "Photos or reference tables could not load."}{" "}
+          <button
+            className="underline"
+            onClick={() => void refreshAccount()}
+          >
+            Try again
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function Owner() {
   const account = useAccount();
   const signed = account.phase === "signed";
@@ -248,44 +294,6 @@ export function Owner() {
           </span>
         )}
       </button>
-      {signed && (problem || account.libraryError || account.offline) && (
-        <div
-          role="alert"
-          className="w-full rounded-lg border border-practical/50 p-3 text-sm text-shop-text"
-        >
-          {account.sync === "conflict" ? (
-            <>
-              This garage changed on another device. Your latest edit is
-              unsaved. Export the vehicle record before reloading.{" "}
-              <button
-                className="underline"
-                onClick={() => window.location.reload()}
-              >
-                Reload
-              </button>
-            </>
-          ) : account.sync === "failed" ? (
-            <>
-              Changes haven’t saved. Keep this tab open.{" "}
-              <button className="underline" onClick={retrySave}>
-                Retry save
-              </button>
-            </>
-          ) : (
-            <>
-              {account.offline
-                ? "Could not refresh the garage."
-                : "Photos or reference tables could not load."}{" "}
-              <button
-                className="underline"
-                onClick={() => void refreshAccount()}
-              >
-                Try again
-              </button>
-            </>
-          )}
-        </div>
-      )}
       <dialog
         ref={panel}
         aria-labelledby="access-title"
