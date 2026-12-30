@@ -366,6 +366,24 @@ of valves with their shims, lifters, springs and retainers. Follow **Same
 cylinder as** to the corresponding injection pipe. This connection helps
 compare causes of a rough cylinder without assigning a diagnostic score.
 
+The [1HD-T crossover](/?assembly=turbo&component=intake) is the cast
+charge pipe over the rocker cover. In **Explore → Open hood**, tap the
+raised *turbo* pad and choose **Inspect assembly**. Search for **turbo crossover**
+or **17113** to reach the same target from the parts list. The pipe, coupler and
+three-fastener flange separate as one selectable group (`turbo.intake`,
+17-01 / 17113). Follow the air from the cleaner hose into the compressor
+inlet, then from its outlet through this bridge to the intake manifold.
+An intercooler proposal is independent of the truck's observed intake.
+
+The [engine photograph](https://www.engine-specs.net/toyota/1hd-t.html),
+[casting photo](https://partsouq.com/assets/tesseract/assets/partsimages/Toyota/1711317022.jpg)
+and [air cleaner diagram](https://www.toyodiy.com/parts/p_J_1992_TOYOTA_LAND+CRUISER_HDJ81V-RNPEX_1703.html)
+inform the visual reference. The geometry and recessed lettering are procedural.
+17113-17022 is the photographed example. No exact revision, finish, decal,
+routing or dimensions have been verified on the owner's truck. Check the
+installed pipe, flange, hose joints, reference line and any modifications
+before using the original-pipe service rules.
+
 The [actuator](/?assembly=turbo&component=actuator) links mechanical travel
 to the wastegate. Boost under load is a separate check that requires the
 appropriate gearbox. The [radiator cap](/?assembly=radiator&component=cap)

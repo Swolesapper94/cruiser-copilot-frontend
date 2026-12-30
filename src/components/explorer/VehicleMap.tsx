@@ -1259,7 +1259,7 @@ export function VehicleMap({
       selected,
       position,
       solo,
-      active,
+      selected === "turbo" ? component : active,
       closeup,
       step?.example ?? hubSample ?? example,
       false, // Classic exterior, independent of private photo availability
@@ -1306,6 +1306,7 @@ export function VehicleMap({
     hood,
     row,
     mapEnabled,
+    component,
     active,
     closeup,
     example,
@@ -1581,13 +1582,18 @@ export function VehicleMap({
     const hidden = rules.filter(rule => restriction(profile,[rule]).conflict);
     return hidden.length ? "Requires " + restriction(profile, hidden).label + " · see Variants" : "";
   }
+  // Keep the catalog target and make the familiar shop name searchable.
+  function searchLabel(id: Part, p: {id: string; name: string}) {
+    return id === "turbo" && p.id === "intake"
+      ? p.name + " · Turbo crossover pipe · 17113"
+      : p.name;
+  }
   const visible = ids.filter((id) =>
     inMap && !term
       ? parts[id][0] === category
       : [
           ...parts[id].slice(0, 3),
-          ...systems[id].parts
-            .map((p) => p.name),
+          ...systems[id].parts.map((p) => searchLabel(id,p)),
         ]
           .join(" ")
           .toLowerCase()
@@ -2274,7 +2280,7 @@ export function VehicleMap({
                     systems[id].parts
                       .filter(
                         (p) =>
-                          p.name.toLowerCase().includes(term),
+                          searchLabel(id,p).toLowerCase().includes(term),
                       )
                       .map((p) => (
                         <button
@@ -2286,7 +2292,7 @@ export function VehicleMap({
                           onClick={() => jump(id, available(profile,id+"."+p.id)?p.id:null)}
                         >
                           <Focus size={14} />
-                          {p.name}
+                          {searchLabel(id,p)}
                           {equipmentNote(id+"."+p.id) && <small>{equipmentNote(id+"."+p.id)}</small>}
                         </button>
                       ))}

@@ -423,3 +423,56 @@ test("quick locations keep Truck pinned and navigate every system without editin
   await expect(total(page)).toHaveText("$246.00");
   await check();
 });
+
+test("the charge pipe is pickable over the rocker cover and leads to turbo.intake without adding work", async ({page}, info) => {
+  // Same cold-start and software GL budget as the six-holder bay test.
+  test.setTimeout(150000);
+  const check = await start(page);
+  const map = page.getByRole("region", {name:"Live vehicle map"});
+  const canvas = map.locator("canvas[data-separation]").first();
+  await button(page, "Locate Hood in 3D").waitFor();
+  await expect(canvas).not.toHaveAttribute("data-crossover-focus");
+  await button(page,"Open hood").click();
+  await expect(canvas).toHaveAttribute("data-crossover-focus", /,/, {timeout:30000});
+  const initial = await canvas.getAttribute("data-crossover-focus");
+  for (let i=0; i<3; i++) await button(page,"Zoom in").click();
+  await expect(canvas).not.toHaveAttribute("data-crossover-focus",initial!);
+  const [x,y] = (await canvas.getAttribute("data-crossover-focus"))!.split(",").map(Number);
+  const area = (await canvas.boundingBox())!;
+  const position = {x:x*area.width,y:y*area.height};
+  async function capture(state: string) {
+    if(process.env.SYNTHETIC_AXLE) await page.screenshot({
+      path:process.env.SYNTHETIC_AXLE+"/"+info.project.name+"-"+state+".png",scale:"css"
+    });
+  }
+  await capture("crossover");
+  if(info.project.name==="mobile") await canvas.tap({position});
+  else await canvas.click({position});
+  const inspector = page.getByLabel("Part inspector", {exact:true});
+  await expect(inspector.getByText("Turbo crossover pipe", {exact:true})).toBeVisible();
+  await expect(map.getByText(/Compressed air flows from the turbo outlet/)).toBeVisible();
+  await expect(total(page)).toHaveText("Empty");
+  await map.locator("canvas[data-separation]:not([data-moving])").waitFor();
+  await capture("pipe-pick");
+  await button(page,"Inspect assembly").click();
+  await expect(page).toHaveURL(/assembly=turbo&view=assembled&component=intake/);
+  await expect(canvas).not.toHaveAttribute("data-crossover-focus");
+  await expect(total(page)).toHaveText("Empty");
+  await check();
+});
+
+test("find a turbo crossover without WebGL or a plan change", async ({page}) => {
+  await withoutWebGL(page);
+  const check = await start(page);
+  await expect(page.getByText(/3D needs WebGL/)).toBeVisible();
+  const browser = page.getByLabel("Parts browser", {exact:true});
+  const search = browser.getByRole("searchbox", {name:"Search assemblies"});
+  const pipe = browser.getByRole("button", {name:/Intake pipe · Turbo crossover pipe · 17113/});
+  await search.fill("17113");
+  await expect(pipe).toHaveCount(1);
+  await search.fill("turbo crossover");
+  await pipe.press("Enter");
+  await expect(page).toHaveURL(/assembly=turbo&component=intake/);
+  await expect(total(page)).toHaveText("Empty");
+  await check();
+});

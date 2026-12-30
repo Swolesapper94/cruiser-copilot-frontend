@@ -23,6 +23,7 @@ import {
   type ExteriorKit,
   touringKit,
 } from "./exteriorPanels";
+import { padOrigin } from "./crossover";
 import { bayLabels, underHood, type Bay } from "./bay";
 import { fitBody, fitPipe, installed } from "./fitBody";
 import {
@@ -640,7 +641,15 @@ export function scene(
   let mount: MountPreview | undefined;
   let model:ReturnType<typeof kitModel>|undefined;
   let originalView:{eye:T.Vector3; target:T.Vector3;zoom:number}|undefined;
+  let crossover: T.Mesh | undefined;
+  const pad = new T.Vector3();
   function projection(){
+    // Project the raised face after body fitting and only at rest. The
+    // inspection still uses the nearest visible mesh at the actual tap.
+    if(crossover?.visible && !movement && !splitView()){
+      const p=pad.clone().applyMatrix4(crossover.matrixWorld).project(displayedCamera ?? camera);
+      canvas.dataset.crossoverFocus=[(1+p.x)/2,(1-p.y)/2].join(",");
+    } else delete canvas.dataset.crossoverFocus;
     // A published inspection point must survive the interval between aiming
     // and tapping. Live raycasts still use the displayed camera at every pose.
     if(!model || movement){delete canvas.dataset.kitFocus;return}
@@ -671,10 +680,17 @@ export function scene(
       }
       originalView=undefined;
     }
-    // The illustrative intake reaches beyond the closed outer skin. Do not
-    // draw internal selection colours or allow engine picks through the lid.
-    for(const m of shown)if(assemblyOf(m)==="turbo" && !solo && !diagnosis)
+    crossover=undefined;
+    for(const m of shown)if(assemblyOf(m)==="turbo" && !solo && !diagnosis){
       m.visible=!(active && bay && !bay.open && !active.conflict);
+      if(m.name!=="intake") continue;
+      // Don't draw the stock bridge through the proposed top-mount core.
+      if(active?.sku && active.route==="top" && !active.conflict) m.visible=false;
+      if(bay?.open && !bay.row && !active && !amount && !picked && !elevation){
+        crossover=m;
+        pad.set(...fitPipe(bodies[reference])(...padOrigin));
+      }
+    }
     if(!active)return;
     if(active.sku){
       if(!model){
@@ -1307,6 +1323,7 @@ export function scene(
         const highlight = solo
           ? mesh.name === active && !focus
           : key === id &&
+            (key !== "turbo" || component !== "intake" || mesh.name === component) &&
             (key !== "injectors" ||
               !bay?.cylinder ||
               mesh.userData.cylinder === bay.cylinder);
@@ -1625,11 +1642,12 @@ export function scene(
       p.userData.panel && !solo && !amount && !elevation
         ? describePanel(p.userData.panel, appliedProfile)
         : undefined;
+    const bridge = id === "turbo" && p.name === "intake";
     displayTip(
-      panel?.target ?? (solo ? id + "." + p.name : id),
+      panel?.target ?? (solo || bridge ? id + "." + p.name : id),
       e.offsetX,
       e.offsetY,
-      panel?.label,
+      panel?.label ?? (bridge ? "Turbo crossover pipe" : undefined),
     );
   };
   function displayTip(key: string, x: number, y: number, label?: string) {

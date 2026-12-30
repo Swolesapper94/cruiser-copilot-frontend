@@ -417,7 +417,8 @@ export function TruckFocus({
 }) {
   const { part, cylinder } = site;
   const holder = part === "injectors";
-  const label = holder
+  const crossover = part === "turbo" && site.component === "intake";
+  const label = crossover ? "Turbo crossover pipe" : holder
     ? cylinder
       ? "Injector holder · C" + cylinder
       : "Injector holders"
@@ -446,6 +447,7 @@ export function TruckFocus({
         </div>
       )}
       <strong>{label}</strong>
+      {crossover && <p>1HD-T · 17113 · Compressed air flows from the turbo outlet across the rocker cover to the intake manifold. The air cleaner hose feeds the compressor inlet.</p>}
       {holder && !planning && (
         <HolderSelector cylinder={cylinder} choose={choose} />
       )}

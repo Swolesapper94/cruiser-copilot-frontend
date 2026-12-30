@@ -1592,6 +1592,7 @@ import {
   readElevation,
   wheelbase,
 } from "../src/components/explorer/dimensions";
+import { padOrigin } from "../src/components/explorer/crossover";
 import { fitBody, installed } from "../src/components/explorer/fitBody";
 assert.equal(readBody("__proto__"), defaultBody);
 assert.equal(readElevation("oblique"), undefined);
@@ -1638,6 +1639,25 @@ const baseline = sample.array.slice();
 for (const key of [...bodyKeys, defaultBody]) {
   const b = bodies[key];
   fitBody(stock, b);
+  // Test the physical bridge (17113), including the scene's installed
+  // turbo drop. A cold inlet hose is a different, upstream pick.
+  const turbo = stock.get("turbo")!.tracks;
+  const charge = turbo.find(t => t.mesh.name === "intake" && t.view !== "detail")!;
+  const bounds = charge.mesh.geometry.boundingBox!;
+  const hood = stock.get("bonnet")!.tracks.find(t => t.mesh.name === "panel")!.mesh;
+  const inlet = stock.get("valvetrain")!.tracks.find(t => t.mesh.name === "inlet" && t.view === "truck")!;
+  const compressor = turbo.find(t => t.mesh.name === "compressor")!;
+  const hose = stock.get("airBox")!.tracks.find(t => t.mesh.name === "hose" && t.view !== "detail")!;
+  const drop = new Vector3(0,-.052,0);
+  assert(bounds.intersectsBox(compressor.mesh.geometry.boundingBox!));
+  assert(hose.mesh.geometry.boundingBox!.intersectsBox(compressor.mesh.geometry.boundingBox!.clone().translate(drop)));
+  assert(!hose.mesh.geometry.boundingBox!.intersectsBox(bounds));
+  assert(bounds.clone().translate(drop).intersectsBox(inlet.mesh.geometry.boundingBox!), key+" charge flange meets plenum");
+  const face = new Vector3(...fitPipe(b)(...padOrigin));
+  const pickedPipe = new Raycaster(face.clone().addScaledVector(up,.05),up.clone().negate()).intersectObject(charge.mesh);
+  assert(pickedPipe.length && pickedPipe[0].point.y >= face.y - .001, key+" tappable cast face");
+  face.y = bounds.max.y;
+  assert(new Raycaster(face.add(drop),up).intersectObject(hood).length, key+" crossover under bonnet");
   const shell = new Box3(),
     wheels = Array.from({ length: 4 }, () => new Box3());
   const installedOptions = new Set<string>();

@@ -449,11 +449,16 @@ export function addWorkshop(a:Map<Part,{tracks:Track[];offset:T.Vector3}>){
     group("reservoir",.21);
   });
   mark("airBox",[-.62,.59,-.74],({group,sleeve,tube})=>{
-    sleeve("paint",-1.684,1.011,.147,0,.214,"y",-.616);
+    sleeve("paint",-1.858,1.011,.134,0,.214,"y",-.64);
     group("body");
-    sleeve("oxide",-1.684,1.133,.153,0,.044,"y",-.616);
+    sleeve("oxide",-1.858,1.133,.14,0,.044,"y",-.64);
     group("cover",.089);
-    tube("seal",.044,[[-1.684,1.125,-.616],[-1.566,1.139,-.512],[-1.349,1.103,-.327]]);
+    // The air cleaner feeds the axial compressor inlet, upstream of 17113.
+    tube("seal",.054,[[-1.858,1.137,-.64],[-1.858,1.193,-.621],[-1.861,1.197,-.525],
+      [-1.876,1.125,-.469],[-1.872,.998,-.466],[-1.813,.94,-.482],
+      [-1.747,.935,-.523],[-1.686,.935,-.527]]);
+    sleeve("seal",-1.702,.935,.082,.051,.054,"x",-.527);
+    sleeve("steel",-1.705,.935,.085,.081,.014,"x",-.527);
     group("hose",.126);
   });
   mark("supports",[-.6,-.48,0],({group,box})=>{

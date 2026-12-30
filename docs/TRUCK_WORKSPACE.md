@@ -143,7 +143,7 @@ Return to the same map. Work → Intake & upgrade → Compare parts → Top moun
 ### Front differential to Birfield on a phone
 
 In Explore open **Front axle and differential** and select **Animate operation** (or open `/?assembly=frontAxle&trace=front-left`).
-In the operating trace compare Front left with the locked example, then close the trace.
+In the operating trace compare **Turning left · open** with **Locked · equal output speeds**, then close the trace.
 Expand **Service study** in the inspector under the model. Choose **Ring gear** (SA-42),
 then **Follow the front axle → Birfield**. The viewer separates through the inner race
 (SA-27). **Refit** steps back one group at a time, **Reassemble** brings the selected

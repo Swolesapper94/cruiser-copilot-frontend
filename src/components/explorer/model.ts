@@ -1,3 +1,4 @@
+import { crossoverCasting, crossoverPad, padOrigin } from "./crossover";
 import * as fuelRuns from "./fuelRuns";
 import { fitBody } from "./fitBody";
 import { bodies, defaultBody, type BodyKey } from "./dimensions";
@@ -687,6 +688,16 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     cyl(metal, -1.79 + j * 0.08, 1.135, 0, 0.028, 0.039, "x", 16);
   for (let j = 0; j < 7; j++)
     box(metal, -1.83 + j * 0.16, 1.153, 0, 0.036, 0.035, 0.125, 0.009);
+  // The installed inlet plenum receives the crossover. Its study model
+  // already belongs to valvetrain.inlet in the head drawing.
+  mark("inlet", 0, 0, 0, "truck");
+  box(metal, -1.35, 1.093, .34, .933, .118, .125, .035);
+  for (let j=0; j<6; j++) {
+    const x = fuelRuns.injectorX(j);
+    sleeve(metal, x, 1.065, .26, .044, .033, .139, "z", 24);
+    cyl(dark, x, 1.145, .34, .012, .022, "y", 6);
+  }
+  box(metal, -1.313, 1.139, .34, .163, .035, .154, .014);
   finish("valvetrain", -0.08, 1.255, 0.135);
   mark("bridge", 0, 0, 0, "truck");
   box(metal, -1.35, 0.605, 0, 0.973, 0.062, 0.352, 0.024);
@@ -1911,20 +1922,28 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   ])
     sleeve(metal, x, y, -0.512, 0.039, 0.017, 0.054, "z", 28);
   mark("intake", -0.425, 0.328, 0.218);
-  pipe(
-    dark,
-    0.052,
-    [-1.513, 1.137, -0.358],
-    [-1.56, 1.164, -0.262],
-    [-1.773, 1.169, -0.248],
-    [-1.836, 1.163, -0.181],
-    [-1.836, 1.163, -0.112],
-  );
-  sleeve(dark, -1.836, 1.163, -0.105, 0.055, 0.043, 0.055, "z", 32);
-  ring(metal, -1.836, 1.163, -0.113, 0.056, 0.004, "z");
-  cyl(trim, -1.836, 1.163, -0.132, 0.044, 0.005, "z", 32);
-  for (const z of [-0.352, -0.318])
-    ring(bright, -1.513, 1.137, z, 0.053, 0.005, "z");
+  // Toyota 17-01 / 17113. The coupler, cast bridge, reference takeoff
+  // and manifold flange travel together in the existing intake group.
+  sleeve(rubber, -1.513, 1.137, -.337, .062, .042, .066, "z", 36);
+  for (const z of [-.359, -.314]) {
+    sleeve(bright, -1.513, 1.137, z, .065, .061, .012, "z", 36);
+    cyl(dark, -1.575, 1.159, z, .011, .028, "y", 8);
+  }
+  add(crossoverCasting(), metal, 0, 0, 0);
+  box(metal, -1.35, 1.401, .01, .076, .008, .308, .003);
+  box(dark, -1.35, 1.405, .01, .061, .001, .286);
+  add(crossoverPad(), metal, ...padOrigin);
+  sleeve(metal, -1.41, 1.37, .134, .017, .005, .032);
+  sleeve(brass, -1.438, 1.37, .134, .007, .004, .031);
+  ring(brass, -1.448, 1.37, .134, .007, .002);
+  sleeve(metal, -1.313, 1.226, .34, .08, .041, .029, "y");
+  sleeve(trim, -1.313, 1.21, .34, .077, .041, .005, "y");
+  for (let j=0; j<3; j++) {
+    const x = -1.313 + .067 * Math.cos(alpha(j,3));
+    const z = .34 + .067 * Math.sin(alpha(j,3));
+    cyl(dark, x, 1.242, z, .014, .006, "y", 20);
+    cyl(bright, x, 1.25, z, .011, .014, "y", 6);
+  }
   mark("water", 0, 0.322, -0.302);
   box(metal, -1.36, 1.076, -0.527, 0.108, 0.019, 0.084, 0.004);
   for (const sign of sides)
