@@ -12,6 +12,7 @@ import {
 import { exposedPart, mechanism } from "./kinematics";
 import { routes } from "./motion";
 
+import { injectionPipe } from "./injectionPipe";
 import { runningAssembly } from "./runningStage";
 import type { makePump } from "./pumpModel";
 import { turboSection } from "./turboSection";
@@ -323,15 +324,13 @@ export function engineStage(
   // Their bends and the pump-end fan-out are illustrative.
   const pipes: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>[] = [];
   const runners: typeof pipes = [];
-  function tube(
+  function hardware(
     part: Part,
     id: string,
-    path: T.Vector3[],
-    radius: number,
+    g: T.BufferGeometry,
     color: number,
     n?: number,
   ) {
-    const g = new T.TubeGeometry(new T.CatmullRomCurve3(path), 32, radius, 9);
     const m = new T.Mesh(
       g,
       new T.MeshStandardMaterial({ color, metalness: 0.68, roughness: 0.38 }),
@@ -342,6 +341,17 @@ export function engineStage(
     meshes.push(m);
     root.add(m);
     return m;
+  }
+  function tube(
+    part: Part,
+    id: string,
+    path: T.Vector3[],
+    radius: number,
+    color: number,
+    n?: number,
+  ) {
+    const g = new T.TubeGeometry(new T.CatmullRomCurve3(path), 32, radius, 9);
+    return hardware(part, id, g, color, n);
   }
   const v = (x: number, y: number, z: number) => new T.Vector3(x, y, z);
   // The detail drawings end at the nose. Bridge the visible shaft gaps
@@ -364,13 +374,6 @@ export function engineStage(
       );
     }
   }
-  tube(
-    "pipes",
-    "unions",
-    [pump.localToWorld(v(2.06, 0, 0)), pump.localToWorld(v(2.18, 0, 0))],
-    0.143,
-    0x565a57,
-  );
   // Lift only the cutaway collector clear of the chambers. Keep all six
   // port origins, the turbine flange and the intake plenum fixed.
   const collector = deck - 0.015 + amount * 3.8;
@@ -399,24 +402,18 @@ export function engineStage(
       deck + 0.646 + amount * 5.13,
       0.49 + amount * 0.95,
     );
-    // Start at a bundled section beyond the head. Never assign a cylinder
-    // to one of the lettered physical pump outlets from its angular position.
-    const start = pump.localToWorld(v(2.17, (i - 2.5) * 0.068, 0.01));
-    const end = injector.localToWorld(v(1.28, 0, 0));
-    const h = deck + 1.13 + i * 0.067 + amount * 5.13;
+    const { path, unions } = injectionPipe(
+      i + 1,
+      pump,
+      injector.getObjectByName("holder")!,
+    );
+    hardware("pipes", "unions", unions, 0xb6b7b2, i + 1);
     pipes.push(
-      tube(
+      hardware(
         "pipes",
         "line" + (i + 1),
-        [
-          start,
-          start.clone().add(v(0.19 + i * 0.062, 0, 0.1)),
-          v(-0.83 + i * 0.17, h - 0.35, 1.51 + i * 0.083 + amount),
-          v(x, h, 1.25 + i * 0.064 + amount),
-          end,
-        ],
-        0.023,
-        0x87877a,
+        new T.TubeGeometry(path, 112, 0.022, 12),
+        0x909185,
         i + 1,
       ),
     );
@@ -464,8 +461,8 @@ export function engineStage(
     [
       neck(-1),
       neck(-1).add(v(0, 0.19, 0.29)),
-      v(1.38, collector + 0.92, 1.86 + amount),
-      v(1.25, collector + 2.01, 0.04),
+      v(1.84, collector + 0.92, 1.86 + amount),
+      v(1.86, collector + 2.01, 0.04),
       v(0.62, collector + 1.86, -1.29),
       v(-3.83, collector + 0.78, -1.65),
       v(-3.96, collector + 0.7, -1.6),

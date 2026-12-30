@@ -20,6 +20,9 @@ export const pumpIds = Object.keys(pumpParts) as PumpId[];
 export const partNumber = (id: PumpId) =>
   String(pumpIds.indexOf(id) + 1).padStart(2, "0");
 
+// Axial seat of the injection pipe at each threaded holder.
+export const deliverySeat = 2.106;
+
 // Looking into the head from +X, A is upper right and B is upper left.
 // FU-41 identifies physical sites, not cylinder numbers.
 export const outlets = Array.from("ABCDEF", (label, i) => {
