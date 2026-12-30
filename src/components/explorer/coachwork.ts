@@ -2,6 +2,8 @@ import {
   frontSeam, middleSeam, rearSeam, hoodPivotX, screenEdge, gateEdge,
   middlePost, rearPost, windowSpan, roofFront, roofRear, roofCenter,
   roofLength, roofPoint, glassSection, glassBottom, glassTop,
+  frontHandle, rearHandle, pullHeight, stripBottom, stripHeight, mouldingSpan,
+  glassBounds, windowRow, rearDivision,
 } from "./bodyProfile";
 import { contour, flareLip } from "./wheelOpening";
 import { type PanelId } from "./exteriorPanels";
@@ -541,45 +543,49 @@ export function coachwork(
               : "quarter",
         s,
       );
-      const samples = [a, ...xs.filter((x) => x > a && x < b), b];
+      const samples = [a, a + 0.004, a + 0.012, ...xs.filter((x) => x > a && x < b), b - 0.012, b - 0.004, b];
       const handle =
         name === "frontDoors"
-          ? middleSeam - 0.177
+          ? frontHandle
           : name === "rearDoors"
-            ? 1.072
+            ? rearHandle
             : undefined;
       if (handle !== undefined) {
         for (const dx of [
           -0.098, -0.089, -0.075, -0.055, 0.055, 0.075, 0.089, 0.098,
         ])
           samples.push(handle + dx);
-        samples.sort((x, y) => x - y);
       }
+      samples.sort((x, y) => x - y);
       skin("enamel", samples.length - 1, 74, (_, v, i) => {
         const x = samples[i];
         // Roll the outer steel into the door shut line, including the jamb
         // over the rear wheel. Keep the inner return independent.
-        const y = mix(sill(x), belt(x), v);
+        // Keep shoulder rows independent of the arch height. Letting the
+        // wheel cutout pull them down produced a crease behind the axle.
+        const y = v < 0.5
+          ? mix(sill(x), 1.05, v * 2)
+          : mix(1.05, belt(x), v * 2 - 1);
         const edge = Math.min(x - a, b - x);
         const crown = 0.0035 * sin((PI * (x - a)) / (b - a)) * sin(PI * v);
         // Stamped recess stays visible when the handle and outer skin separate.
         const recess =
           handle === undefined
             ? 0
-            : 0.021 *
-              sat((0.094 - abs(x - handle)) / 0.02) *
-              sat((0.044 - abs(y - 1.131)) / 0.014);
+            : 0.014 *
+              sat((0.083 - abs(x - handle)) / 0.019) *
+              sat((0.034 - abs(y - pullHeight)) / 0.013);
         return face(
           x,
           y,
-          crown - recess - 0.004 * (1 - sat(edge / 0.023)) ** 2,
+          crown - recess - 0.006 * (1 - sat(edge / 0.012)) ** 2,
         );
       });
       if (name !== "frontDoors" && name !== "rearDoors") continue;
       if (handle !== undefined) {
-        box("seal", face(handle, 1.13, -0.013), [0.11, 0.032, 0.005], 0.002);
+        box("seal", face(handle, pullHeight, -0.013), [0.11, 0.032, 0.005], 0.002);
         for (const dir of [-1, 1])
-          disc("edge", face(handle + dir * 0.067, 1.13, -0.012), 0.007, 0.006);
+          disc("edge", face(handle + dir * 0.067, pullHeight, -0.012), 0.007, 0.006);
       }
       for (const x of [a, b])
         skin("edge", 3, 16, (u, v) =>
@@ -665,6 +671,16 @@ export function coachwork(
           const lip = Array.from({ length: 54 }, (_, i) => flare(span(i / 53, j), j));
           tube(j === 2 ? "rubber" : "edge", j === 2 ? 0.005 : 0.004, ...lip);
         }
+        if (rear) {
+          // Cap each cut independently. The return and its slim dark lip
+          // follow the actual section, including the crown at maximum width.
+          skin("edge", 2, cross.length - 2, (_, __, k, j) => {
+            const [x, y, z] = flare(cut(j + 1), j + 1);
+            const dx = (onDoor ? -1 : 1) * (k === 0 ? 0.003 : 0.0004);
+            const roll = j === 2 ? 0 : 0.0005;
+            return [x + dx, y, k === 2 ? s * 0.913 : z + s * roll];
+          });
+        }
       }
       doorFlare = false;
       skin("seal", 62, 1, (u, v) => [
@@ -672,17 +688,6 @@ export function coachwork(
         0.586 + 0.432 * contour(uAt(u), rear),
         s * mix(0.52, 1.006, v),
       ]);
-      if (rear) {
-        tube(
-          "edge",
-          0.003,
-          ...cross.slice(1).map((_, i) => {
-            const p = flare(cut(i + 1), i + 1);
-            p[2] = s * Math.min(1.025, abs(p[2]));
-            return p;
-          }),
-        );
-      }
       surface(rear ? "rearMud" : "frontMud", s);
       if (rear)
         box(
@@ -730,16 +735,10 @@ export function coachwork(
     };
     const atStation = (x: number, v: number) =>
       (x - screenEdge(v)) / (gateEdge(v) - screenEdge(v));
-    const lower = 0.046, upper = 0.947;
+    const lower = 0.043, upper = 0.931;
     function glassPoint(i: number, u: number, v: number, d = 0): V {
       const y = mix(lower, upper, v);
-      const [l, r] = windowSpan(i, y);
-      // Roll the upper front corner into the weatherstrip. The rear door
-      // divider and both sides of each reveal follow the same section.
-      const corner = sat((abs(v - 0.5) - 0.375) / 0.125);
-      const inset = 1 - sqrt(1 - corner * corner);
-      const left = l + (i === 0 && v > 0.5 ? 0.128 : 0.055) * inset;
-      const right = r - (i === 2 ? 0.082 : 0.043) * inset;
+      const [left, right] = glassBounds(i, v, y);
       return cabinPoint(atStation(mix(left, right, u), y), y, d);
     }
     const post = (i: number, v: number, a: number, d: number) => {
@@ -754,10 +753,24 @@ export function coachwork(
     };
     for (let i = 0; i <= 3; i++) {
       surface(i === 0 ? "postA" : i === 1 ? "postB" : "quarter", s);
-      skin(i === 0 || i === 3 ? "enamel" : "black", 6, 28, (u, v) =>
-        post(i, v, u, 0),
-      );
-      skin("black", 6, 28, (u, v) => post(i, v, u, -0.047));
+      if (i === 3) {
+        // The rear reveal ends at the vent. Keep the painted D pillar
+        // distinct from the dark border around the quarter light.
+        const border = (v: number) => windowSpan(2, v)[1] + 0.064;
+        for (const vent of [true, false]) {
+          skin(vent ? "charcoal" : "enamel", 7, 32, (u, t) => {
+            const v = windowRow(t), h = mix(lower, upper, v);
+            const [x] = glassPoint(2, 1, v);
+            const a = vent ? mix(x, border(h), u) : mix(border(h), gateEdge(h), u);
+            return cabinPoint(atStation(a, h), h);
+          });
+        }
+      } else {
+        skin(i === 0 ? "enamel" : "charcoal", 6, 32, (u, v) =>
+          post(i, windowRow(v), u, 0),
+        );
+      }
+      skin("black", 6, 32, (u, v) => post(i, windowRow(v), u, -0.047));
     }
     // The quarter pressing carries the perimeter of the cargo aperture.
     // The B pillar stays fixed. Split both door frames at the glass divider.
@@ -767,26 +780,36 @@ export function coachwork(
     ]) {
       for (const pane of ["frontGlass","rearGlass","quarter"] as const) {
         surface(pane, s);
-        skin("enamel", 18, 4, (u, v) => {
-          const y = mix(lo, hi, v), edge = atStation(rearPost(y), y);
-          const post = atStation(middlePost(y), y);
-          return cabinPoint(pane==="quarter"?mix(edge,1,u):pane==="frontGlass"?post*u:mix(post,edge,u),y);
-        });
+        const quarter = pane === "quarter";
+        for (const tail of quarter ? [false, true] : [false]) {
+          skin(tail ? "enamel" : "charcoal", 16, 3, (u, v) => {
+            const h = mix(lo, hi, v);
+            const start = pane === "frontGlass" ? screenEdge(h) : quarter ? rearPost(h) : middlePost(h);
+            const end = quarter ? windowSpan(2, h)[1] + 0.064
+              : pane === "frontGlass" ? middlePost(h) : rearPost(h);
+            const x = tail ? mix(end, gateEdge(h), u) : mix(start, end, u);
+            return cabinPoint(atStation(x, h), h);
+          });
+        }
       }
     }
     for (let i = 0; i < 3; i++) {
       mark("glass", [0, 0.12, 1.37 * s]);
       const pane = (u: number, v: number) =>
-        glassPoint(i, u, v, 0.005 + 0.006 * sin(u * PI) * sin(v * PI));
+        glassPoint(i, u, v, 0.004 + 0.006 * sin(u * PI) * sin(v * PI));
+      const split = (v: number) => {
+        const [a, b] = glassBounds(i, v, mix(lower, upper, v));
+        return (rearDivision(v) - a) / (b - a);
+      };
       surface(
         i === 0 ? "frontGlass" : i === 1 ? "rearGlass" : "quarterGlass",
         s,
       );
       if (i === 1) {
-        skin("tint", 22, 32, (u, v) => pane(0.8 * u, v));
+        skin("tint", 18, 32, (u, t) => pane(split(windowRow(t)) * u, windowRow(t)));
         surface("rearFixed", s);
-        skin("tint", 8, 32, (u, v) => pane(0.8 + 0.2 * u, v));
-      } else skin(i === 0 ? "glass" : "tint", 26, 32, pane);
+        skin("tint", 6, 32, (u, t) => pane(mix(split(windowRow(t)), 1, u), windowRow(t)));
+      } else skin(i === 0 ? "glass" : "tint", 24, 32, (u, t) => pane(u, windowRow(t)));
       if (i < 2) {
         // Smoked acrylic rain shields follow the changing window rake.
         mark("trim", [0, -0.33, 0.32 * s], "touring");
@@ -809,96 +832,95 @@ export function coachwork(
         if (i === 0) mark("frontDoors", [-0.12, 0, 0.94 * s]);
         else mark("rearDoors", [0.08, 0, 0.91 * s]);
         surface(i === 0 ? "frontGlass" : "rearGlass", s);
-        for (const side of [0, 1]) {
-          const p = pane(side, 0);
-          tube("seal", 0.011, p, [p[0], p[1] - 0.036, p[2]]);
-        }
       }
-      for (const t of [0, 1]) {
-        tube(
-          "seal",
-          0.013,
-          ...Array.from({ length: 29 }, (_, k) => pane(t, k / 28)),
-        );
-        tube(
-          "black",
-          0.0105,
-          ...Array.from({ length: 19 }, (_, k) => pane(k / 18, t)),
-        );
-        skin("black", 4, 28, (u, v) => glassPoint(i, t, v, 0.004 - u * 0.054));
-      }
+      // A continuous return, compressible lip and shallow rolled edge. The
+      // perimeter samples use the same corners as the pane, including the
+      // different radii at the windscreen and cargo end.
+      const outline: V[] = [];
+      for (let j = 0; j < 24; j++) outline.push(pane(j / 24, 0));
+      for (let j = 0; j < 32; j++) outline.push(pane(1, windowRow(j / 32)));
+      for (let j = 0; j < 24; j++) outline.push(pane(1 - j / 24, 1));
+      for (let j = 0; j < 32; j++) outline.push(pane(0, windowRow(1 - j / 32)));
+      const n = outline.length;
+      const sections = outline.map(([x, y, z], j) => {
+        const a = outline[(j + n - 1) % n], b = outline[(j + 1) % n];
+        const dx = b[0] - a[0], dy = b[1] - a[1];
+        const len = Math.hypot(dx, dy);
+        return (width: number, depth: number): V => [
+          x + width * dy / len,
+          y - width * dx / len,
+          z + s * (depth + 0.17 * width * dx / len),
+        ];
+      });
+      const reveal = (material: Finish, edges: [number, number][]) =>
+        skin(material, n, edges.length - 1, (_, __, k, j) => sections[k % n](...edges[j]));
+      reveal("seal", [[0, -0.048], [-0.004, 0], [-0.002, 0.008],
+        [0.004, 0.012], [0.011, 0.009], [0.014, -0.007]]);
+      if (i === 2) reveal("rubber", [[0.009, 0.006], [0.016, 0.009], [0.022, -0.005]]);
       if (i === 1) {
         surface("division", s);
-        // The rear passenger door retains a fixed pane at its trailing edge.
-        for (const [u, r] of [
-          [0.794, 0.012],
-          [0.807, 0.004],
-        ])
-          tube(
-            r > 0.01 ? "seal" : "charcoal",
-            r,
-            ...Array.from({ length: 12 }, (_, j) =>
-              glassPoint(i, u, j / 11, 0.014),
-            ),
-          );
+        // The door's fixed light always stays on the door, independently of
+        // the equipment selected for the cargo window.
+        for (const [finish, w, d] of [["seal", 0.012, 0.018], ["charcoal", 0.006, 0.021]] as const) {
+          skin(finish, 4, 22, (u, v) => {
+            const h = mix(lower, upper, v);
+            const x = rearDivision(v) + w * (2 * u - 1);
+            return cabinPoint(atStation(x, h), h, d - 0.005 * (2 * u - 1) ** 4);
+          });
+        }
       }
       if (i === 2) {
-        // Ribbed quarter vent beside the fixed rear glazing.
+        // Louvres stay with the body when the glass is separated. Their
+        // profile follows both the tumblehome and the sloping reveal.
+        mark("shell");
         surface("quarter", s);
         for (let k = 0; k < 12; k++) {
-          const p = glassPoint(2, 1, 0.11 + 0.023 * k, 0.003);
-          p[0] += 0.028;
-          box("seal", p, [0.052, 0.009, 0.016], 0.004);
+          skin("seal", 6, 4, (u, t) => {
+            const v = 0.068 + 0.036 * k + 0.024 * t;
+            const x = windowSpan(2, v)[1] + 0.021 + 0.04 * u;
+            return cabinPoint(atStation(x, v), v, 0.002 + 0.011 * sin(PI * t) * (1 - (2*u-1)**6));
+          });
         }
+        mark("glass", [0, 0.12, 1.37 * s], undefined, "both", "quarterSlider");
         surface("quarterGlass", s);
-        tube(
-          "seal",
-          0.009,
-          ...Array.from({ length: 10 }, (_, k) =>
-            glassPoint(i, 0.48, k / 9, 0.013),
-          ),
-        );
-        box(
-          "black",
-          glassPoint(i, 0.52, 0.2, 0.019),
-          [0.051, 0.027, 0.012],
-          0.004,
-        );
+        skin("seal", 4, 24, (u, v) => glassPoint(i, 0.48 + 0.022 * (u - 0.5), v, 0.013 + 0.004 * sin(u * PI)));
+        box("black", glassPoint(i, 0.52, 0.2, 0.019), [0.051, 0.027, 0.012], 0.004);
       }
-      tube(
-        "charcoal",
-        0.008,
-        ...Array.from({ length: 16 }, (_, k) =>
-          glassPoint(i, k / 15, 0.012, 0.025),
-        ),
-      );
     }
     mark("shell");
-    // Belt seals follow the doors, not the fixed quarter glass.
-    const postB = atStation(middlePost(0.027), 0.027);
-    const postC = atStation(rearPost(0.027), 0.027);
-    for(const [a,b,id] of [[0,postB,"frontSkin"],[postB,postC,"rearSkin"],[postC,.975,"quarter"]] as const){
-      surface(id,s);
-      tube("black",.011,...Array.from({length:8},(_,i)=>cabinPoint(mix(a,b,i/7),.027,.008)));
+    // A stepped belt seal belongs to each leaf. Keep the upright shut
+    // lines on the fixed jamb, continuing down into the painted reveal.
+    for (const [post, id] of [[middlePost, "postB"], [rearPost, "quarter"]] as const) {
+      surface(id, s);
+      skin("seal", 3, 28, (u, v) =>
+        cabinPoint(atStation(post(v) + (u - 0.5) * 0.008, v), v, 0.004));
     }
-    // Shut lines continue round the rear wheel arch.
+    for (const [a, b, id] of [[frontSeam, middleSeam, "frontSkin"],
+      [middleSeam, rearSeam, "rearSkin"], [rearSeam, 2.174, "quarter"]] as const) {
+      surface(id, s);
+      skin("seal", 30, 5, (u, v) => {
+        const h = mix(0.001, 0.037, v);
+        return cabinPoint(atStation(mix(a + 0.003, b - 0.003, u), h), h,
+          0.003 + 0.012 * sin(PI * v));
+      });
+      skin("moulding", 30, 3, (u, v) => {
+        const h = mix(0.009, 0.016, v);
+        return cabinPoint(atStation(mix(a + 0.004, b - 0.004, u), h), h,
+          0.017 + 0.002 * sin(PI * v));
+      });
+    }
     for (const x of [frontSeam, middleSeam, rearSeam]) {
       surface(x < 0 ? "frontSkin" : x < 1 ? "rearSkin" : "quarter", s);
-      const y0 = x > 1 ? 1.102 : 0.616;
-      tube(
-        "edge",
-        0.006,
-        ...Array.from({ length: 15 }, (_, i) =>
-          face(x, mix(y0, belt(x), i / 14), 0.002),
-        ),
-      );
+      const y0 = x > 1 ? 1.109 : 0.606;
+      skin("seal", 4, 32, (u, v) =>
+        face(x + (u - 0.5) * 0.006, mix(y0, belt(x), v), -0.0018));
     }
     surface();
     // Lower returns and the continuous shoulder seam under the panes.
     for (const [a, b, part] of [
       [frontSeam, middleSeam, "frontSkin"],
       [middleSeam, rearSeam, "rearSkin"],
-      [1.218, 2.33, "quarter"],
+      [rearSeam, 2.33, "quarter"],
     ] as const) {
       surface(part, s);
       skin("enamel", 16, 4, (unit, v) => {
@@ -912,58 +934,37 @@ export function coachwork(
         ];
       });
     }
-    surface();
-    for (const [a, b] of [
-      [frontSeam + 0.014, middleSeam - 0.007],
-      [middleSeam + 0.009, 1.21],
-      [1.225, 2.27],
-    ]) {
-      surface(a < 0 ? "frontSkin" : a < 1 ? "rearSkin" : "quarter", s);
-      tube(
-        "edge",
-        0.004,
-        ...Array.from({ length: 16 }, (_, i) =>
-          face(mix(a, b, i / 15), 1.166, 0.003),
-        ),
-      );
-    }
     mark("handles", [0, 0.19, s * 1.33]);
-    for (const x of [middleSeam - 0.177, 1.072]) {
+    for (const x of [frontHandle, rearHandle]) {
       surface(x < middleSeam ? "frontHandle" : "rearHandle", s);
-      const y = 1.131;
-      box("edge", face(x, y, 0.007), [0.194, 0.091, 0.019], 0.009);
-      box("enamel", face(x, y, 0.016), [0.187, 0.085, 0.026], 0.013);
-      box("seal", face(x, y - 0.003, 0.028), [0.157, 0.054, 0.015], 0.007);
-      box("enamel", face(x, y + 0.012, 0.036), [0.151, 0.027, 0.022], 0.01);
-      box("edge", face(x, y - 0.026, 0.039), [0.134, 0.004, 0.003]);
+      const y = pullHeight;
+      box("edge", face(x, y, 0.002), [0.174, 0.071, 0.012], 0.006);
+      box("enamel", face(x, y, 0.009), [0.169, 0.068, 0.022], 0.011);
+      box("seal", face(x, y - 0.002, 0.019), [0.14, 0.049, 0.007], 0.004);
+      box("enamel", face(x, y + 0.008, 0.023), [0.136, 0.027, 0.016], 0.008);
+      box("moulding", face(x, y - 0.021, 0.024), [0.121, 0.004, 0.004]);
       if (x < middleSeam)
-        disc("chrome", face(x + 0.076, y - 0.009, 0.04), 0.012, 0.008);
+        disc("chrome", face(x + 0.094, y - 0.009, 0.01), 0.012, 0.008);
     }
     mark("trim", [0, -0.33, 0.32 * s]);
-    surface("moulding", s);
-    for (const [a, b] of [
-      [-2.314, -2.01],
-      [frontSeam + 0.007, middleSeam - 0.006],
-      [middleSeam + 0.01, 0.862],
-      [1.995, 2.315],
-    ]) {
-      surface(a > 1 || a < -1 ? "moulding" : a < 0 ? "frontSkin" : "rearSkin",s);
-      for (const [c, y, h, d] of [
-        ["seal", 0.838, 0.101, 0.014],
-        ["moulding", 0.837, 0.09, 0.02],
-        ["silver", 0.873, 0.008, 0.025],
-        ["gold", 0.816, 0.006, 0.025],
+    // Broad rubbing strips. The ends taper towards the wheel arches.
+    // Stop each one short of the shut line so the door can carry it.
+    for (const [j, id] of (["moulding", "frontSkin", "rearSkin", "moulding"] as const).entries()) {
+      surface(id, s);
+      for (const [c, lo, hi, depth] of [
+        ["seal", 0, 1, 0.009],
+        ["moulding", 0.04, 0.96, 0.014],
+        ["silver", 0.897, 0.951, 0.02],
+        ["gold", 0.19, 0.235, 0.02],
       ] as const) {
-        skin(c, 12, 3, (u, v) =>
-          face(mix(a, b, u), y + h * (v - 0.5), d + 0.006 * sin(PI * v)),
-        );
+        skin(c, 16, 5, (u, t) => {
+          const v = mix(lo, hi, t);
+          const [a, b] = mouldingSpan(j, v);
+          const inset = c === "seal" ? 0 : 0.005;
+          return face(mix(a + inset, b - inset, u), stripBottom + stripHeight * v,
+            depth + 0.004 * sin(PI * t));
+        });
       }
-    }
-    for (const [a,b] of [[frontSeam + .016,middleSeam - .006],[middleSeam + .01,.854]]) {
-      surface(a<0?"frontSkin":"rearSkin",s);
-      skin("gold", 12, 2, (u, v) =>
-        face(mix(a,b,u), .751 + 0.004 * v, 0.009),
-      );
     }
     mark("fenders", [-0.35, 0, 0.58 * s]);
     surface("fender", s);

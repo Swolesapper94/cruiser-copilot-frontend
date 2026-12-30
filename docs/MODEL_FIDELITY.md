@@ -174,6 +174,42 @@ Cropped hubs make wheelbase registration unreliable in the clips. The
 catalogue envelope and 2,850 mm hub spacing remain independent constraints.
 No physical configuration, comparison estimate or garage entry changes.
 
+#### Door and quarter glass review
+
+The right-side walkaround provides another set of relative landmarks.
+Use the belt line from the joint between the doors to the rear door's
+trailing edge as one unit. These rounded estimates apply in side view.
+
+| Feature | Observation | Use in the model |
+| --- | --- | --- |
+| Rear passenger door divider | 0.73 along the door at the bottom, about 0.79 at the visible upper edge | Lean the divider aft. Extrapolate the last portion under the visor. Both panes meet on the same line. |
+| Rear handle | About 0.85 along, 0.21 below the belt | Move the recess, handle and backing together. |
+| Body moulding | Top about 0.46–0.48 below the belt, bottom about 0.60 | Keep the strips level and taper their ends into the wheel openings. |
+| Cargo window | The visible right side reads as a single pane with rear louvres outside its seal | Preview a single pane when the glass type is unknown. Only an explicit sliding example shows the extra rail and latch. |
+
+Use the original camera calibration and the same landmark rejection checks
+described below. Reflections, tint and the rain visor obscure parts of
+the surround. The opposite side is mirrored for visualization. Exact
+corner radii, pressing depth, seal sections, trim finish, gaps and glass
+equipment on either side still need independent confirmation. The results
+do not update Garage or establish fitment.
+
+1. In **Explore → Dimensions → Side**, check the highlight over the rear arch,
+   the door handles and the trim height. A straight-on view makes a kink
+   easier to see. Return with **Back to 3D**.
+2. In **Panels → RH → Quarter window**, choose **Separate** and **Refit**.
+   The perimeter seal moves with the glass. The louvres stay on the body.
+3. Select **Rear door fixed pane**, then **Rear division bar**. Both belong
+   to the rear door. Close and reopen it, checking that the forward section
+   of the rear flare swings with the door and the rest stays on the quarter.
+   The edges should line up again when shut. Repeat on **LH**.
+4. For the alternative glass, choose **Quarter window → Explode RH · Quarter
+   window → Sliding → Show whole truck**. Check for a rail and latch on the
+   cargo pane. Choose **Fixed** in the same assembly to remove them.
+5. Run `npm run check:model` and the panel browser checks. The model test
+   verifies the divider, glass vertices, equipment visibility and body
+   envelope. A passing consistency check cannot establish real panel gaps.
+
 #### Repeating a survey locally
 
 Keep the survey, marks and camera file outside the checkout. For a

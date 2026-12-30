@@ -125,8 +125,12 @@ export function PanelDetails({
           swing-door comparison.
         </p>
       )}
-      {profile.quarterType === "1" && (
-        <p>The quarter window links to the sliding glass and seal assembly.</p>
+      {pick.id === "quarterGlass" && (
+        <p>{profile.quarterType === "1"
+          ? "Sliding example · Center rail and latch. Check the glass and seal on this side."
+          : profile.quarterType === "0"
+            ? "Fixed example · Check the single pane and perimeter seal on this side."
+            : "Glass type unverified. Showing a single pane for reference. Check for a sliding rail and latch."}</p>
       )}
       <p>
         Tap another surface or rotate the truck. LH and RH follow the direction

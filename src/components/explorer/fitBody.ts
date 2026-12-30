@@ -184,6 +184,7 @@ export function installed(
   b: BodyReference,
   touring: boolean,
   kit: ExteriorKit = touringKit,
+  quarterType?: string,
 ) {
   const trim =
     touring &&
@@ -195,6 +196,8 @@ export function installed(
 
   if (track.kit && track.kit !== (trim ? "touring" : "standard")) return false;
   switch (track.option) {
+    case "quarterSlider":
+      return quarterType === "1";
     case "carrier":
       return touring ? kit.spare : !!b.spare;
     case "oval":

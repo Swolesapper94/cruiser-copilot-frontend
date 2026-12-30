@@ -79,7 +79,7 @@ const trim = 0x263438,
   orange = 0xe27c29,
   red = 0xae3926;
 export type Track = {
-  option?: "carrier" | "oval" | "letters" | "steel" | "alloy";
+  option?: "carrier" | "oval" | "letters" | "steel" | "alloy" | "quarterSlider";
   kit?: "standard" | "touring";
   mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
   travel: T.Vector3;

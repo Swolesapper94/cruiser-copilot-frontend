@@ -1184,7 +1184,7 @@ export function scene(
           (!pair || mesh.userData.station === pair) &&
           (mesh.userData.section === undefined ||
             mesh.userData.section === section) &&
-          installed(track, bodies[reference], !elevation && touring, kit) &&
+          installed(track, bodies[reference], !elevation && touring, kit, profile.quarterType) &&
           available(example, node) &&
           (solo
             ? view !== "truck" && (!focus || mesh.name === focus)
@@ -1762,7 +1762,7 @@ export function scene(
         const tracks = items
           .get(assembly)!
           .tracks.filter((t) =>
-            installed(t, bodies[reference], exterior.touring, exterior.kit),
+            installed(t, bodies[reference], exterior.touring, exterior.kit, profile.quarterType),
           );
         return componentMeshes(
           key,

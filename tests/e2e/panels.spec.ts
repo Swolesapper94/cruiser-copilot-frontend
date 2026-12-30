@@ -160,3 +160,30 @@ test("right-side doors, tailgate carrier and hood follow Work and Build", async 
   expect(await canvas.evaluate((el, first) => el === first, original)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test("quarter glass stays separate from the rear door's fixed pane", async ({ page }) => {
+  const { errors, btn, click, settled } = await openTruck(page);
+  await click("Panels");
+  await click("RH");
+  const select = page.getByLabel("Exterior panel", { exact: true });
+  await select.selectOption("quarterGlass");
+  await settled();
+  await expect(page.locator("[data-panel=quarterGlass]")).toBeVisible();
+  await expect(btn("Open door")).toHaveCount(0);
+  await expect(btn("Close door")).toHaveCount(0);
+  await expect(btn("Explode RH · Quarter window")).toBeVisible();
+  await click("Separate");
+  await expect(btn("Refit")).toHaveAttribute("aria-pressed", "true");
+  await click("Refit");
+  for (const id of ["rearFixed", "division"]) {
+    await select.selectOption(id);
+    await settled();
+    await expect(page.locator("[data-panel=" + id + "]")).toHaveAttribute("data-hinged", "rear");
+    await expect(btn("Close door")).toBeVisible();
+  }
+  await click("Close door");
+  await settled();
+  await expect(btn("Open door")).toBeVisible();
+  await expect(btn("RH")).toHaveAttribute("aria-pressed", "true");
+  expect(errors).toEqual([]);
+});

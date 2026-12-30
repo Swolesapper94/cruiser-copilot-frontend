@@ -1644,6 +1644,7 @@ import {
   describePanel,
   paired,
   panelTravel,
+  openingFor,
   type PanelPick,
   readPanel,
 } from "../src/components/explorer/exteriorPanels";
@@ -1879,6 +1880,9 @@ import {
   middlePost,
   rearPost,
   windowSpan,
+  glassBounds,
+  rearDivision,
+  rearHandle,
   modelRakes,
 } from "../src/components/explorer/bodyProfile";
 import { fitPipe } from "../src/components/explorer/fitBody";
@@ -1893,6 +1897,8 @@ for (const key of bodyKeys) {
   assert(backlight >= 17 && backlight <= 24);
   const station = (x: number) => fit(x, 1.326, 0)[0];
   const span = station(rearSeam) - station(middleSeam);
+  const fraction = (x: number) => (station(x) - station(middleSeam)) / span;
+  assert(Math.abs(fraction(rearHandle) - 0.85) < 0.01);
   assert(
     Math.abs((station(middleSeam) - station(frontSeam)) / span - 1.15) < 0.08,
   );
@@ -1905,6 +1911,9 @@ for (const key of bodyKeys) {
   );
   for (let i = 0; i <= 100; i++) {
     const v = i / 100;
+    const [a, b] = glassBounds(1, v, 0.043 + 0.888 * v);
+    assert(a + 0.012 < rearDivision(v) && rearDivision(v) < b - 0.012);
+    assert(Math.abs(fraction(rearDivision(v)) - (0.73 + 0.074 * v)) < 0.01);
     const edges = [0, 1, 2].flatMap((pane) => windowSpan(pane, v));
     assert(edges.every((x, n) => !n || x > edges[n - 1]));
     assert(edges[1] < middlePost(v) && middlePost(v) < edges[2]);
@@ -1921,6 +1930,52 @@ for (const key of bodyKeys) {
 }
 
 for (const side of [-1, 1]) {
+  const fields = (id: PanelPick["id"]) =>
+    areas.filter((t) =>
+      t.mesh.userData.panel?.id === id && t.mesh.userData.panel.side === side,
+    );
+  const sliders = fields("quarterGlass").filter((t) => t.option === "quarterSlider");
+  assert(sliders.some((t) => t.mesh.material.name === "seal"));
+  assert(sliders.some((t) => t.mesh.material.name === "black"));
+  for (const touring of [true, false]) {
+    for (const t of sliders) {
+      for (const type of [undefined, "0", "1"]) {
+        assert.equal(installed(t, bodies.jp91spare, touring, undefined, type), type === "1");
+      }
+    }
+  }
+  // Quarter glass can be detached without lifting the louvres. Moving
+  // the rear door carries both panes and their shared division bar.
+  for (const t of fields("quarterGlass")) assert.equal(t.mesh.name, "glass");
+  assert(fields("quarter").some((t) => t.mesh.name === "shell" &&
+    t.mesh.material.name === "seal"));
+  for (const id of ["rearGlass", "rearFixed", "division"] as const)
+    assert.equal(openingFor(panelPick(id, side), {}), "rear");
+  assert.equal(openingFor(panelPick("quarterGlass", side), {}), undefined);
+  const glazing = (id: PanelPick["id"]) => {
+    const t = fields(id).find((t) => t.mesh.material.name === "tint");
+    assert(t && installed(t, bodies[defaultBody], false));
+    return t.mesh.geometry.getAttribute("position");
+  };
+  glazing("quarterGlass");
+  // Compare actual vertices, independent of vertex/index order. Both panes
+  // must meet along the entire divider, on both sides of the truck.
+  const divider = fields("division").find((t) => t.mesh.material.name === "seal");
+  assert(divider);
+  const box = divider.mesh.geometry.boundingBox!;
+  const edge = (id: "rearGlass" | "rearFixed") => {
+    const p = glazing(id);
+    const points = new Set<string>();
+    for (let k = 0; k < p.count; k++) {
+      const x = p.getX(k);
+      if (x > box.min.x && x < box.max.x)
+        points.add([x, p.getY(k), p.getZ(k)].join("/"));
+    }
+    return points;
+  };
+  const fixedEdge = edge("rearFixed");
+  assert.equal([...edge("rearGlass")].filter((p) => fixedEdge.has(p)).length, 33);
+
   const flares = stock
     .get("cabin")!
     .tracks.map((t) => t.mesh)
