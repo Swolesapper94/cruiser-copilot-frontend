@@ -1,18 +1,20 @@
+import rig from "./deliveryRig.json";
 import { runningAt, type RunState } from "./runningPump";
 import { highSetting } from "./governor";
 import graph from "./vehicle.json";
 
-const { running, fuel } = graph.motion;
-export const firing = fuel.order;
+const { running } = graph.motion;
+const { cycle } = rig;
+export const firing = cycle.order;
 export const coupled = (id: string) => running.modes.includes(id);
-export const degrees = running.eventDegrees;
-export const period = running.degrees / degrees;
+export const degrees = cycle.eventDegrees;
+export const period = cycle.degrees / degrees;
 export const radians = 2 * Math.PI;
 export const crankAngle = (t: number) => (t * degrees * Math.PI) / 180;
 export const camAngle = (t: number) =>
-  ((radians * t) / period) * running.camTurns;
+  ((radians * t) / period) * cycle.camTurns;
 export const pumpAngle = (t: number) =>
-  ((radians * t) / period) * running.pumpTurns;
+  ((radians * t) / period) * cycle.pumpTurns;
 export const cycleAt = (t: number, n: number) =>
   (((t % period) - firing.indexOf(n) + period) % period) * degrees;
 const smooth = (a: number, b: number, t: number) => {

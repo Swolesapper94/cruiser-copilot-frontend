@@ -63,7 +63,7 @@ import type { Part } from "./parts";
 export function scene(
   host: HTMLDivElement,
   choose: (p: Part, cylinder?: number, component?: string) => void,
-  pickComponent: (id: string) => void,
+  pickComponent: (id: string, visualStation?: number) => void,
   pickSurface?: (item: PanelPick) => void,
 ) {
   const items = makeTruck(false);
@@ -200,7 +200,7 @@ export function scene(
     items.get("injectors")!.tracks.push(...parts);
   }
   function pumpLevel(detail: boolean) {
-    const model = makePump(detail);
+    const model = makePump(detail, false, detail);
     for (const { mesh } of model.tracks) {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -1367,6 +1367,7 @@ export function scene(
       id === "pump",
       pumpView() ? (active as PumpId) : null,
       pumpView() ? (focus as PumpId) : null,
+      pumpView() && active === "delivery" ? cylinder : 0,
     );
     if (!available(profile, "pump.acsd"))
       for (const t of pump.tracks) if (t.id === "acsd") t.mesh.visible = false;
@@ -1570,7 +1571,7 @@ export function scene(
         if (pin) diagnosis.choose(pin);
       } else if (combination && layer?.inspect) {
         layer.inspect(assemblyOf(p) + "." + p.name, p.userData.cylinder || 0);
-      } else if (solo) pickComponent(p.name);
+      } else if (solo) pickComponent(p.name, p.userData.visualStation);
       else if (!amount && !elevation && (bay || picked) && assemblyOf(p) === "bonnet") choose("bonnet", 0);
       else if (bay && !bay.open && underHood.includes(assemblyOf(p))) return;
       else if (assemblyOf(p) === "injectors" && !elevation)

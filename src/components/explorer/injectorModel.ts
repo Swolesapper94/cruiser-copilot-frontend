@@ -1,3 +1,4 @@
+import rig from "./deliveryRig.json";
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { applyFinish, finishes, hardware } from "./surfaces";
@@ -20,7 +21,7 @@ const colours = {
 };
 const tau = 2 * Math.PI;
 // The high-pressure inlet branches off the holder. The axial end is leak-off.
-export const injectorInlet = { x: 1.47, angle: -0.35, seat: 0.636 };
+export const injectorInlet = rig.injector;
 export function makeInjector(section = false): Track[] {
   const tracks: Track[] = [];
   let pieces: T.BufferGeometry[] = [];

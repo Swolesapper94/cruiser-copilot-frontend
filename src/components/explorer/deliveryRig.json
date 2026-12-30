@@ -1,0 +1,129 @@
+{
+  "template": "rotary-delivery.v1",
+  "basis": "illustrative",
+  "units": "model",
+  "outlet": {
+    "seat": 2.106,
+    "radius": 0.455,
+    "travel": [
+      3.33,
+      4.48
+    ],
+    "axis": [
+      1,
+      0,
+      0
+    ]
+  },
+  "injector": {
+    "x": 1.47,
+    "angle": -0.35,
+    "seat": 0.636
+  },
+  "pipe": {
+    "approach": 0.34,
+    "bendRadius": 0.23,
+    "bends": [
+      [
+        0.3,
+        -0.04,
+        0.16
+      ],
+      [
+        0.44,
+        0.02,
+        0.06
+      ],
+      [
+        0.84,
+        -0.16,
+        -0.11
+      ],
+      [
+        0.61,
+        0,
+        0.23
+      ],
+      [
+        1.04,
+        -0.03,
+        0.04
+      ],
+      [
+        1.26,
+        -0.06,
+        -0.08
+      ]
+    ]
+  },
+  "stations": [
+    {
+      "station": 1,
+      "slot": "pump.delivery@1",
+      "pipe": "pipes.line1",
+      "holder": "injectors.holder@1",
+      "needle": "injectors.needle@1",
+      "nozzle": "injectors.nozzle@1",
+      "phase": 0
+    },
+    {
+      "station": 2,
+      "slot": "pump.delivery@2",
+      "pipe": "pipes.line2",
+      "holder": "injectors.holder@2",
+      "needle": "injectors.needle@2",
+      "nozzle": "injectors.nozzle@2",
+      "phase": 2
+    },
+    {
+      "station": 3,
+      "slot": "pump.delivery@3",
+      "pipe": "pipes.line3",
+      "holder": "injectors.holder@3",
+      "needle": "injectors.needle@3",
+      "nozzle": "injectors.nozzle@3",
+      "phase": 4
+    },
+    {
+      "station": 4,
+      "slot": "pump.delivery@4",
+      "pipe": "pipes.line4",
+      "holder": "injectors.holder@4",
+      "needle": "injectors.needle@4",
+      "nozzle": "injectors.nozzle@4",
+      "phase": 1
+    },
+    {
+      "station": 5,
+      "slot": "pump.delivery@5",
+      "pipe": "pipes.line5",
+      "holder": "injectors.holder@5",
+      "needle": "injectors.needle@5",
+      "nozzle": "injectors.nozzle@5",
+      "phase": 5
+    },
+    {
+      "station": 6,
+      "slot": "pump.delivery@6",
+      "pipe": "pipes.line6",
+      "holder": "injectors.holder@6",
+      "needle": "injectors.needle@6",
+      "nozzle": "injectors.nozzle@6",
+      "phase": 3
+    }
+  ],
+  "cycle": {
+    "degrees": 720,
+    "eventDegrees": 120,
+    "camTurns": 1,
+    "pumpTurns": 1,
+    "order": [
+      1,
+      4,
+      2,
+      6,
+      3,
+      5
+    ]
+  }
+}

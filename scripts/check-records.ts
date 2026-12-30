@@ -11,7 +11,8 @@ import {
   type TruckRecord,
   type Relation,
 } from "../src/components/records/record";
-import { showValues } from "../src/components/explorer/fuelBook";
+import { defaultRegistry, choicesOf, parseRegistry } from "../src/components/explorer/catalogProfiles";
+import { linkedEquipment, showValues } from "../src/components/explorer/fuelBook";
 import { compatible } from "../src/components/records/useGarage";
 import type { Vehicle } from "../src/types";
 
@@ -281,3 +282,18 @@ for (const change of [
 console.log(
   "Verified private reference matching, image paths, links and catalogue search.",
 );
+
+// A compatible new profile is data only. Incompatible catalogs fail closed.
+{
+  const { profiles } = defaultRegistry;
+  const manual = profiles.find(p => p.id === "hdj80-1hdt-manual")!;
+  const automatic = profiles.find(p => p.id === "hdj81-jp-199201-vx-at")!;
+  assert(!linkedEquipment(choicesOf(automatic), "manual.case"));
+  assert(linkedEquipment(choicesOf(manual), "manual.case"));
+  const extra = { ...manual, id: "test-new-profile", options: { ...manual.options, transmission: 1 } };
+  const published = parseRegistry({ ...defaultRegistry, profiles: [...profiles, extra] });
+  assert(!linkedEquipment(choicesOf(published.profiles.at(-1)!), "manual.case"));
+  assert.throws(() => parseRegistry({ ...defaultRegistry, profiles: [...profiles, manual] }));
+  assert.throws(() => parseRegistry({ ...defaultRegistry, viewerRevision: "other" }));
+  assert.throws(() => parseRegistry({ ...defaultRegistry, profiles: [{ ...extra, options: { engine: 0, transmission: 99 } }] }));
+}

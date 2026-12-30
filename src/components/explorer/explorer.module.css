@@ -1666,3 +1666,41 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
   .look .steeringPreview { padding: 2px; }
   .look .paintOptions button { padding-inline: 5px; }
 }
+
+.referencePicker {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0;
+  min-width: 0;
+}
+.referencePicker label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.referencePicker select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.referencePicker small {
+  font-size: 11px;
+}
+
+.deliveryPath {
+  padding: 12px 18px;
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.deliveryPath p {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--caption);
+}

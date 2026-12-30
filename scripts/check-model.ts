@@ -82,6 +82,8 @@ import {
 } from "../src/components/explorer/pumpDrive";
 import { pumpTiming } from "../src/components/explorer/pumpTiming";
 import { featureOf, separation } from "../src/components/explorer/sectionScene";
+import deliveryRig from "../src/components/explorer/deliveryRig.json";
+import { motion as sourceMotion } from "../src/components/explorer/vehicle.json";
 import { pumpDetails } from "../src/components/explorer/vehicle.json";
 import { makePump } from "../src/components/explorer/pumpModel";
 import { ids } from "../src/components/explorer/parts";
@@ -277,6 +279,34 @@ for (const { label, y, z } of outlets) {
     true,
   );
   assert(hits[0]?.point.x > 2, label + " outlet missing on the small model");
+}
+// Picking individual delivery stations must preserve both halves of each
+// outlet and the complete grouped mesh, including the original cycle.
+{
+  const detailed = makePump(true, false, true);
+  const tracks = detailed.tracks.filter(t => t.id === "delivery");
+  const vertices = (model: typeof detailed) => model.tracks
+    .filter(t => t.id === "delivery")
+    .reduce((n, t) => n + t.mesh.geometry.attributes.position.count, 0);
+  assert.equal(vertices(detailed), vertices(pump));
+  assert.deepEqual(deliveryRig.cycle.order, sourceMotion.fuel.order);
+  for (const key of ["degrees", "eventDegrees", "camTurns", "pumpTurns"] as const)
+    assert.equal(deliveryRig.cycle[key], sourceMotion.running[key]);
+  for (const { slot, station, phase, pipe } of deliveryRig.stations) {
+    assert.equal(sourceMotion.fuel.order[phase], station);
+    assert.equal(pipe, "pipes.line" + station);
+    detailed.update(true, 1, true, "delivery", null, station);
+    const active = tracks.filter(t => t.mesh.material.emissive.getHex());
+    assert.deepEqual(active.map(t => t.mesh.userData.visualSlot), [slot, slot]);
+    assert.deepEqual(active.map(t => t.travel.x), deliveryRig.outlet.travel);
+  }
+  detailed.update(true, 0, true, "delivery", null);
+  assert.equal(tracks.length, deliveryRig.stations.length * 2);
+  assert(tracks.every(t => t.mesh.material.emissive.getHex() && !t.mesh.position.x));
+  for (const { mesh } of detailed.tracks) {
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+  }
 }
 // RM172E EM-23/24/26, qualitative animation only. Assert contact, ordering,
 // graph identity and reversible seeking, never a vehicle specification.

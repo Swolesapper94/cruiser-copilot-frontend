@@ -1,3 +1,4 @@
+import rig from "./deliveryRig.json";
 import { vaneRadius } from "./pumpParts";
 import { gearProfile } from "./pumpGears";
 import {
@@ -77,7 +78,7 @@ const alloys: Record<number, Finish> = {
   [green]: finishes.coating,
 };
 
-export function makePump(detail = true, inspection = false) {
+export function makePump(detail = true, inspection = false, splitDelivery = false) {
   const root = new T.Group();
   const tracks: {
     mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
@@ -117,7 +118,12 @@ export function makePump(detail = true, inspection = false) {
     const mesh = new T.Mesh(geometry, hardware(true));
     mesh.name = id;
     if (feature) mesh.userData.feature = feature;
-    if (outlet) mesh.userData.outlet = outlet;
+    if (outlet) {
+      mesh.userData.outlet = outlet;
+      const animation = outlets.find((port) => port.label === outlet)!.animation;
+      mesh.userData.visualSlot = animation.slot;
+      mesh.userData.visualStation = animation.station;
+    }
     root.add(mesh);
     tracks.push({ mesh, id, travel: new T.Vector3(x, y, z) });
   }
@@ -858,16 +864,17 @@ export function makePump(detail = true, inspection = false) {
 
     for (const { label, y, z } of outlets) {
       sleeve(bronze, 1.598, y, z, 0.117, 0.066, 0.024);
-      if (inspection) group("delivery", 3.33, 0, 0, "outletSeal", label);
+      if (inspection) group("delivery", rig.outlet.travel[0], 0, 0, "outletSeal", label);
       rod(bright, 1.65, y, z, 0.074, 0.086);
       rod(steel, 1.711, y, z, 0.046, 0.092);
-      if (inspection) group("delivery", 3.33, 0, 0, "valve", label);
+      if (inspection) group("delivery", rig.outlet.travel[0], 0, 0, "valve", label);
       spring(dark, 1.814, y, z, 0.059, 0.189, 0.013, "x", 5);
-      if (inspection) group("delivery", 3.33, 0, 0, "valveSpring", label);
+      if (inspection) group("delivery", rig.outlet.travel[0], 0, 0, "valveSpring", label);
       sleeve(bright, 1.925, y, z, 0.072, 0.032, 0.029);
-      if (inspection) group("delivery", 3.33, 0, 0, "springSeat", label);
+      if (inspection) group("delivery", rig.outlet.travel[0], 0, 0, "springSeat", label);
+      else if (splitDelivery) group("delivery", rig.outlet.travel[0], 0, 0, undefined, label);
     }
-    if (!inspection) group("delivery", 3.33);
+    if (!inspection && !splitDelivery) group("delivery", rig.outlet.travel[0]);
     for (const { label, y, z } of outlets) {
       sleeve(steel, 1.732, y, z, 0.114, 0.067, 0.294);
       rim(bronze, 1.612, y, z, 0.117, 0.01);
@@ -889,10 +896,11 @@ export function makePump(detail = true, inspection = false) {
       sleeve(bright, 2.067, y, z, 0.084, 0.045, 0.072);
       sleeve(steel, 2.094, y, z, 0.059, 0.036, 0.021);
       rim(bright, deliverySeat, y, z, 0.047, 0.005);
-      if (inspection) group("delivery", 4.48, 0, 0, "holder", label);
+      if (inspection) group("delivery", rig.outlet.travel[1], 0, 0, "holder", label);
+      else if (splitDelivery) group("delivery", rig.outlet.travel[1], 0, 0, undefined, label);
     }
 
-    if (!inspection) group("delivery", 4.48);
+    if (!inspection && !splitDelivery) group("delivery", rig.outlet.travel[1]);
     // Optional ACSD. FU-31, FU-68–69. Cut away the casting around the
     // two shafts in the study. Keep all hardware on the same exploded ID.
     function cold(drive: string, z: number) {
@@ -1440,6 +1448,7 @@ export function makePump(detail = true, inspection = false) {
     selected: boolean,
     active: PumpId | null,
     focus: PumpId | null,
+    visualStation = 0,
   ) {
     root.scale.setScalar(solo ? 1 : 0.122);
     if (solo) root.position.set(0, 0, 0);
@@ -1454,7 +1463,7 @@ export function makePump(detail = true, inspection = false) {
       mesh.visible = !focus || focus === id;
       mesh.material.emissive.setHex(
         solo
-          ? !focus && active === id
+          ? !focus && active === id && (!visualStation || id !== "delivery" || mesh.userData.visualStation === visualStation)
             ? 0xb53f04
             : 0
           : selected
