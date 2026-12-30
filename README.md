@@ -216,6 +216,23 @@ in the complaint. Only the observed symptom starts the interview. The default
 leaves the model code unset. Choose HDJ80 or HDJ81V only if identified, or use
 `/identify` for another configuration. WebGL 2 is optional for list navigation.
 
+### Factory comparisons
+
+With no saved truck or active case selected, open **Whole truck → Inspector →
+Factory reference**. Compare the HDJ81 automatic with the HDJ80 manual in
+the same viewer. A comparison changes the equipment filters and can be shared
+with `/?configuration=hdj80-1hdt-manual`. It never writes to Garage. The
+HDJ80 uses the existing UK 1992 body illustration by default. Body dimensions
+can be changed separately and do not establish a vehicle's trim or market.
+
+The viewer ships with the last checked registry. Opening the picker or a
+reference link loads compatible additions from `/api/catalog/v1/registry`.
+An incompatible or unavailable API leaves the included profiles usable.
+Add supported combinations through the
+[backend configuration data](https://github.com/Swolesapper94/cruiser-copilot-backend/blob/main/docs/VEHICLE_CATALOG.md).
+For new geometry or timing, update the paired release, regenerate the viewer
+exports and run the model, flow, records and browser checks.
+
 ### 1HD-T rotary distributor pump
 
 Open `/?assembly=pump` or select Injection pump and Isolate assembly.
@@ -223,8 +240,12 @@ The truck and isolated view share one model. Pick any of the thirteen reference 
 in the model or list. Follow the relation buttons, expand the manual citation
 for printed and PDF pages, or use Inspect for an individual close-up. The
 head and delivery views start facing the six outlets marked A–F in FU-41.
-These are position labels. The schematic omits line routing and options
-and has no dimensional, assembly-order or calibration authority.
+These are position labels. Select a displayed delivery valve or open
+`/?assembly=pump&component=delivery&cylinder=2`. Follow the matching pipe
+and injector or select **All** to restore the group. The shared delivery
+template binds the displayed cylinder paths to the existing animation cycle.
+Confirm physical port numbering and routing on the actual installation.
+The schematic has no dimensional, assembly-order or calibration authority.
 
 The backend supplies the reference graph and optional HDJ81V catalogue
 lookup. The latter uses the full Japanese model code and production month.

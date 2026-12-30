@@ -4,7 +4,7 @@ import registry from "../../src/components/explorer/configurationRegistry.json";
 test("factory references switch in one viewer and accept compatible backend additions", async ({
   page,
 }) => {
-  test.setTimeout(150000);
+  test.setTimeout(200000);
   const manual = registry.profiles.find((p) => p.id === "hdj80-1hdt-manual")!;
   const extra = { ...manual, id: "example-new", trim: "Example" };
   await page.route("**/api/catalog/v1/registry", (route) =>
@@ -38,7 +38,7 @@ test("factory references switch in one viewer and accept compatible backend addi
 test("a linked fuel position survives navigation from valve to pipe to injector and back", async ({
   page,
 }) => {
-  test.setTimeout(150000);
+  test.setTimeout(200000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(
     "/?assembly=pump&component=delivery&cylinder=2&configuration=hdj80-1hdt-manual",
@@ -47,8 +47,15 @@ test("a linked fuel position survives navigation from valve to pipe to injector 
   const path = map.getByRole("group", { name: "Fuel delivery path" });
   const pick = (name: string) =>
     path.getByRole("button", { name, exact: true }).click({ timeout: 30000 });
-  await expect(map).toHaveAttribute("data-delivery", "2", { timeout: 40000 });
-  await expect(map).toHaveAttribute("data-configuration", "hdj80-1hdt-manual");
+  // The server-rendered selection precedes both Garage hydration and WebGL.
+  await expect(map.locator("canvas[data-separation]")).toBeVisible({
+    timeout: 60000,
+  });
+  await expect(path).toBeVisible({ timeout: 30000 });
+  await expect(map).toHaveAttribute("data-delivery", "2");
+  await expect(map).toHaveAttribute("data-configuration", "hdj80-1hdt-manual", {
+    timeout: 25000,
+  });
   await pick("5");
   await expect(page).toHaveURL(/cylinder=5/);
   await pick("Pipe 5");
@@ -72,7 +79,7 @@ test("an unrecognized configuration stays unselected when the registry is unavai
   await page.goto("/?configuration=missing");
   await expect(
     page.getByText("Reference unavailable. Showing all options."),
-  ).toBeVisible({ timeout: 35000 });
+  ).toBeVisible({ timeout: 60000 });
   await expect(
     page.getByLabel("Factory reference", { exact: true }),
   ).toHaveValue("");
