@@ -20,6 +20,10 @@ on:
       - src/components/garage/technician.module.css
       - src/components/repair/GarageControls.tsx
       - src/types/index.ts
+      - src/types/diagnostic.generated.ts
+      - src/lib/client/api.ts
+      - src/lib/client/session-history.ts
+      - scripts/check-contract.ts
       - src/components/explorer/estimate.ts
       - src/components/explorer/estimateExample.ts
       - src/components/garage/EstimatePanel.tsx
@@ -100,7 +104,37 @@ concurrency:
   group: service-review-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
+# Use one immutable producer revision for the three independent gates.
+env:
+  PAIRED_BACKEND: 367a937a1d76003eb68bb10e72e7b7272eab3961
+
 jobs:
+  diagnostic-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check:contract
+      - uses: actions/checkout@v4
+        with:
+          repository: Swolesapper94/cruiser-copilot-backend
+          ref: ${{ env.PAIRED_BACKEND }}
+          path: companion
+          persist-credentials: false
+      - name: Verify serialized session and procedure responses against the pinned client
+        working-directory: companion
+        run: |
+          npm ci
+          npm run contract:export -- --check ../src/types/diagnostic.generated.ts
+          npm test -- src/routes/api.test.ts src/routes/garage.test.ts src/scripts/export-contract.test.ts
+
   parity:
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -111,7 +145,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: dd5556ac769e543a46bf4bd840abba647a636438
+          ref: ${{ env.PAIRED_BACKEND }}
           path: companion
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -146,12 +180,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - uses: actions/checkout@v4
         with:
           repository: Swolesapper94/cruiser-copilot-backend
-          ref: dd5556ac769e543a46bf4bd840abba647a636438
+          ref: ${{ env.PAIRED_BACKEND }}
           path: paired-api
           persist-credentials: false
       - name: Start the scripted API on this runner

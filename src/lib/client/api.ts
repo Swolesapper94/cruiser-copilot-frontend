@@ -3,31 +3,9 @@
 import { usingAccount, leaveGarage } from "./account";
 import { forgetSession, rememberSession } from "./session-history";
 
-import type {
-  Citation,
-  DiagnosticSession,
-  DiagnosticUpdate,
-  Procedure,
-  SafetyGate,
-  WorkshopAction,
-} from "@/types";
-
-export interface SessionPayload {
-  contractVersion: string;
-  sessionAccessToken?: string;
-  accountCase?: boolean;
-  session: DiagnosticSession;
-  update: DiagnosticUpdate;
-}
-
-export interface ProcedurePayload {
-  contractVersion: string;
-  procedure: Procedure;
-  citations: Citation[];
-  specificationLocked: boolean;
-  safetyGates: SafetyGate[];
-  completedStepIds: string[];
-}
+import type { WorkshopAction } from "@/types";
+import type { ProcedurePayload, SessionPayload } from "@/types/diagnostic.generated";
+export type { ProcedurePayload, SessionPayload } from "@/types/diagnostic.generated";
 
 /**
  * The backend is a separate service/repo. Point this at wherever it is
@@ -36,7 +14,8 @@ export interface ProcedurePayload {
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000"
 ).replace(/\/$/, "");
-export const API_CONTRACT_VERSION = "2026-09-06";
+export const API_CONTRACT_VERSION = "2026-09-06" satisfies
+  SessionPayload["contractVersion"] & ProcedurePayload["contractVersion"];
 
 function tokenKey(sessionId: string): string {
   return `cruiser-copilot:session:${sessionId}`;

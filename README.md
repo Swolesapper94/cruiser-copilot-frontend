@@ -153,19 +153,24 @@ src/
     repair/                guided checklist + outcome recorder
   hooks/useReducedMotion.ts
   lib/client/api.ts        authenticated fetch wrapper + contract-version guard
-  types/index.ts           hand-written mirror of the backend's wire contract
+  types/index.ts           public type aliases and local request types
 tests/e2e/journey.spec.ts  full MVP journey, reduced-motion, no-confirmation
 ```
 
-## Why `types/index.ts` isn't generated from zod
+## Diagnostic responses
 
-The backend owns validation (it parses every request through zod). This
-frontend does not duplicate those schemas, so it does not carry a zod
-dependency. `src/types/index.ts` is a hand-written TypeScript mirror of the
-backend's wire shapes. Session and procedure responses also carry a dated
-contract version; the client stops with `api_contract_mismatch` instead of
-rendering a response from an incompatible backend. When that version changes,
-update the mirror and both contract constants together.
+`src/types/diagnostic.generated.ts` is a type-only export from the paired backend. The API client and `src/types/index.ts` retain their existing names. Requests and local Garage imports remain separate. No server package, token value or catalog lookup is needed at runtime.
+
+Use Node 24 and the lockfiles in both repositories. Set FRONTEND to this checkout and run the following in the backend checkout pinned by PAIRED_BACKEND in service-review.yml.
+
+```sh
+npm ci
+npm run contract:export -- --check "$FRONTEND/src/types/diagnostic.generated.ts"
+```
+
+For a reviewed change, use a new output file in a temporary directory and review its diff. Replace the generated file only with that output. Update PAIRED_BACKEND, then run `npm run typecheck` and `npm run check:contract` here. The paired service workflow separately checks response bytes, catalog parity and browser behavior. Never generate over the existing consumer to make a failing check green.
+
+The client rejects an explicit incompatible version before updating case history. A valid legacy response may omit the version. Keep the current client and backend paired until both sides of an incompatible change are ready. No upgrade to a vehicle profile changes this contract.
 
 ## Review and pilot workspace
 
