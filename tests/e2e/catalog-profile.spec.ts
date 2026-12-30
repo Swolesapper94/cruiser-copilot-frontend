@@ -25,11 +25,16 @@ test("factory references switch in one viewer and accept compatible backend addi
   await select.selectOption(extra.id);
   await expect(map).toHaveAttribute("data-configuration", extra.id);
   await expect(map).toHaveAttribute("data-transmission", "0");
+  const body = map.getByRole("combobox", { name: "Body reference" });
+  await expect(body).toHaveValue("uk92");
   await expect(map.getByText(/1HD-T automatic · Japan/)).toHaveCount(0);
   await expect(page).toHaveURL(/configuration=example-new/);
   await select.selectOption("hdj81-jp-199201-vx-at");
   await expect(map).toHaveAttribute("data-transmission", "1");
-  await expect(map.getByText(/Body · HDJ81/)).toBeVisible();
+  await expect(body).toHaveValue("jp91spare");
+  await expect(
+    map.getByText(/HDJ81 · VX · JP · 1992-01 · Automatic · 1HD-T/),
+  ).toBeVisible();
   await select.selectOption("");
   await expect(page).not.toHaveURL(/configuration=/);
   expect(await original!.evaluate((el) => el.isConnected)).toBe(true);
