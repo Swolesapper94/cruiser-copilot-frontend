@@ -88,25 +88,47 @@ test("hidden targets, touch cancellation, empty space and six installed holders 
   await check();
 });
 
-test("projected hood and C5 · pick after orbit, inspect, preview, commit once and reverse", async ({
-  page,
-}) => {
+// Budget the software WebGL orbit and the full estimate round trip
+// independently. Both start with a real, pinned visit and preview C5.
+async function pinnedVisit(page: Page) {
   test.setTimeout(180000);
   const check = await start(page);
   const map = page.getByRole("region", { name: "Live vehicle map" });
-  const canvas = map.locator("canvas").first();
   const click = (name: string) => button(page, name).click();
-  const anchor = (site: string) =>
-    map.locator(site).evaluate((el) => ({
-      x: parseFloat((el as HTMLElement).style.left),
-      y: parseFloat((el as HTMLElement).style.top),
-    }));
   const desk = page.getByRole("dialog", { name: "Service plan" });
   await page.getByText("Practice examples", { exact: true }).click();
   await click("Try estimate example");
   await click("Pin as A");
   await click("Close service plan");
   await expect(total(page)).toHaveText("$246.00");
+  return { check, map, click, desk };
+}
+
+const action = "Preview replacement · Injector holder C5";
+async function previewC5(page: Page) {
+  await button(page, action).click();
+  for (const value of [
+    "+$6.00",
+    "+$30.00",
+    "+15 min",
+    "+$36.00",
+    "$282.00",
+    "60 min shared",
+  ])
+    await expect(preview(page)).toContainText(value);
+  await expect(total(page)).toHaveText("$246.00");
+}
+
+test("projected hood and C5 · pick after orbit, inspect and preview the pinned visit", async ({
+  page,
+}) => {
+  const { check, map, click } = await pinnedVisit(page);
+  const canvas = map.locator("canvas").first();
+  const anchor = (site: string) =>
+    map.locator(site).evaluate((el) => ({
+      x: parseFloat((el as HTMLElement).style.left),
+      y: parseFloat((el as HTMLElement).style.top),
+    }));
   await button(page, "Locate Hood in 3D").waitFor();
   const bounds = (await canvas.boundingBox())!;
   await canvas.click({ position: await anchor('[data-site="bonnet"]') });
@@ -141,21 +163,20 @@ test("projected hood and C5 · pick after orbit, inspect, preview, commit once a
   await map.locator("canvas[data-separation]:not([data-moving])").waitFor();
   await expect(button(page, "Select holder C5")).toBeVisible();
   await expect.poll(() => anchor(target)).toEqual(point);
-  const action = "Preview replacement · Injector holder C5";
-  await click(action);
-  for (const value of [
-    "+$6.00",
-    "+$30.00",
-    "+15 min",
-    "+$36.00",
-    "$282.00",
-    "60 min shared",
-  ])
-    await expect(preview(page)).toContainText(value);
-  await expect(total(page)).toHaveText("$246.00");
+  await previewC5(page);
   await page.keyboard.press("Escape");
   await expect(preview(page)).toHaveCount(0);
-  await click(action);
+  await expect(total(page)).toHaveText("$246.00");
+  await check();
+});
+
+test("C5 estimate · commit once, locate, compare, undo and remove", async ({ page }) => {
+  const { check, map, click, desk } = await pinnedVisit(page);
+  await click("Open hood");
+  await click("Locate Injectors in 3D");
+  await click("Select holder C5");
+  await expect(map).toHaveAttribute("data-holder", "5");
+  await previewC5(page);
   await click("Cancel");
   await click(action);
   await button(page, "Add to plan").dblclick();
