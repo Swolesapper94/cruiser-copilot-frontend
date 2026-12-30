@@ -1583,7 +1583,7 @@ assert.equal(catalogueReference("rearDoor", "fixed").label, "67-55");
 assert.equal(catalogueReference("seals", "slider").label, "61-52");
 
 // Measure the actual selected meshes, independently of the dimension overlay.
-import { Box3 } from "three";
+import { Box3, Ray, type Mesh } from "three";
 import {
   bodies,
   bodyKeys,
@@ -1592,7 +1592,7 @@ import {
   readElevation,
   wheelbase,
 } from "../src/components/explorer/dimensions";
-import { padOrigin } from "../src/components/explorer/crossover";
+import { installedTurboY, padOrigin } from "../src/components/explorer/crossover";
 import { fitBody, installed } from "../src/components/explorer/fitBody";
 assert.equal(readBody("__proto__"), defaultBody);
 assert.equal(readElevation("oblique"), undefined);
@@ -1635,6 +1635,61 @@ const sample = stock
   .get("cabin")!
   .tracks.find((t) => t.mesh.name === "arches")!
   .mesh.geometry.getAttribute("position");
+// Check the actual faces of the assembled model. The boxes of the pipe,
+// manifold and steel bundles necessarily overlap even in a correct pose.
+// Index the smaller part in cells before testing edges in both directions.
+function assertClearance(bridge: Mesh, shift: number, neighbors: Mesh[], message: string) {
+  type Face = { vertices: [Vector3,Vector3,Vector3]; box: Box3 };
+  const area = bridge.geometry.boundingBox!.clone();
+  area.translate(new Vector3(0, shift, 0));
+  function faces(mesh: Mesh, dy: number, visit: (face: Face)=>void) {
+    const g = mesh.geometry;
+    const pos = g.getAttribute("position");
+    function vertex(i: number) {
+      const v = new Vector3().fromBufferAttribute(pos, g.index ? g.index.getX(i) : i);
+      v.y += dy;
+      return v;
+    }
+    for (let i=0; i<(g.index?.count ?? pos.count); i+=3) {
+      const vertices: Face["vertices"] = [vertex(i),vertex(i+1),vertex(i+2)];
+      const box = new Box3().setFromPoints(vertices);
+      if (box.intersectsBox(area)) visit({vertices, box});
+    }
+  }
+  const bins = new Map<number,Face[]>();
+  function cells(face: Face, visit: (cell:number)=>void) {
+    const {min,max} = face.box.clone().intersect(area);
+    for(let x=Math.floor(min.x*32); x<=max.x*32; x++)
+      for(let y=Math.floor(min.y*32); y<=max.y*32; y++)
+        for(let z=Math.floor(min.z*32); z<=max.z*32; z++)
+          visit(x*10000+y*100+z);
+  }
+  faces(bridge, shift, f=>cells(f, cell=>{
+    if(!bins.has(cell)) bins.set(cell,[]);
+    bins.get(cell)!.push(f);
+  }));
+  const line = new Ray(), hit = new Vector3();
+  function crosses(a: Face, b: Face) {
+    for (let i=0; i<3; i++) {
+      line.origin.copy(a.vertices[i]);
+      line.direction.subVectors(a.vertices[(i+1)%3],line.origin);
+      const length = line.direction.length();
+      line.direction.normalize();
+      if (line.intersectTriangle(...b.vertices,false,hit) && hit.distanceTo(line.origin)<length) return true;
+    }
+    return false;
+  }
+  for (const m of neighbors) {
+    if(!m.geometry.boundingBox!.intersectsBox(area)) continue;
+    faces(m,0,f=>cells(f,cell=>{
+      for(const other of bins.get(cell) ?? []) {
+        if(other.box.intersectsBox(f.box) && (crosses(f,other)||crosses(other,f)))
+          assert.fail(message+" cuts "+m.userData.assembly+"."+m.name);
+      }
+    }));
+  }
+}
+
 const baseline = sample.array.slice();
 for (const key of [...bodyKeys, defaultBody]) {
   const b = bodies[key];
@@ -1648,11 +1703,25 @@ for (const key of [...bodyKeys, defaultBody]) {
   const inlet = stock.get("valvetrain")!.tracks.find(t => t.mesh.name === "inlet" && t.view === "truck")!;
   const compressor = turbo.find(t => t.mesh.name === "compressor")!;
   const hose = stock.get("airBox")!.tracks.find(t => t.mesh.name === "hose" && t.view !== "detail")!;
-  const drop = new Vector3(0,-.052,0);
+  const drop = new Vector3(0,installedTurboY(fitPipe(b)),0);
   assert(bounds.intersectsBox(compressor.mesh.geometry.boundingBox!));
   assert(hose.mesh.geometry.boundingBox!.intersectsBox(compressor.mesh.geometry.boundingBox!.clone().translate(drop)));
   assert(!hose.mesh.geometry.boundingBox!.intersectsBox(bounds));
-  assert(bounds.clone().translate(drop).intersectsBox(inlet.mesh.geometry.boundingBox!), key+" charge flange meets plenum");
+  const fit = fitPipe(b);
+  const seat = new Vector3(...fit(-1.35,1.18,.34));
+  const down = up.clone().negate();
+  for (const x of [-.045,.045]) {
+    const probe = new Vector3(seat.x+x,seat.y,seat.z);
+    const gasket = new Raycaster(probe.clone().sub(drop),up).intersectObject(charge.mesh);
+    const plenum = new Raycaster(new Vector3(probe.x,1.5,probe.z),down).intersectObject(inlet.mesh);
+    assert(gasket.length && plenum.length && Math.abs(gasket[0].point.y + drop.y - plenum[0].point.y) < 1e-5,
+      key+" charge gasket must sit flush across the plenum");
+  }
+  const installedMeshes = (ids: (keyof typeof systems)[]) => ids.flatMap(id =>
+    stock.get(id)!.tracks.filter(t=>t.view!=="detail").map(t=>t.mesh));
+  const adjacent = installedMeshes(["pipes","glow","lines","injectors","bonnet","ventilation"]);
+  assertClearance(charge.mesh,drop.y,[...adjacent,...installedMeshes(["engine"])],key+" crossover");
+  assertClearance(inlet.mesh,0,adjacent,key+" manifold");
   const face = new Vector3(...fitPipe(b)(...padOrigin));
   const pickedPipe = new Raycaster(face.clone().addScaledVector(up,.05),up.clone().negate()).intersectObject(charge.mesh);
   assert(pickedPipe.length && pickedPipe[0].point.y >= face.y - .001, key+" tappable cast face");

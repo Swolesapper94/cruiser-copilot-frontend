@@ -38,7 +38,12 @@ export function deliveryRun(index: number): Point3[] {
     [-1.3, py, pz],
     [-1.243, py, pz],
     [-1.125 + 0.048 * index, py + 0.096, pz],
-    [x + 0.046, high - 0.033, 0.334],
+    // Rise outboard of the plenum before crossing toward the injectors.
+    // Leave the gap between 3 and 4 clear for the 1HD-T charge pipe.
+    [x + .027, 1.135, .475 + index * .009],
+    [x, high - .042, .454],
+    [x, high - .006, .407],
+    [x, high, .308],
     [x, high, 0.179],
     [x, high, -0.194],
     [x, high - 0.009, -0.345],

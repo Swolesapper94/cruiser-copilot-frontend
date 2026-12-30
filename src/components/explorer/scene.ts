@@ -23,7 +23,7 @@ import {
   type ExteriorKit,
   touringKit,
 } from "./exteriorPanels";
-import { padOrigin } from "./crossover";
+import { installedTurboY, padOrigin } from "./crossover";
 import { bayLabels, underHood, type Bay } from "./bay";
 import { fitBody, fitPipe, installed } from "./fitBody";
 import {
@@ -1138,6 +1138,7 @@ export function scene(
     const returning = closing || (solo && !isolate && parked);
     bay = nextBay;
     const stationPoint = fitPipe(bodies[body]);
+    const turboY = installedTurboY(stationPoint);
     const hinge = new T.Vector3(...stationPoint(hoodPivotX, 1.271, 0));
     const switchStage =
       !!inspection ||
@@ -1248,8 +1249,8 @@ export function scene(
         mesh.receiveShadow = true;
         shown.push(mesh);
         mesh.position.copy(solo ? travel : offset).multiplyScalar(amount);
-        // Keep the installed manifold below the sloped bonnet skin.
-        if (!solo && key === "turbo") mesh.position.y -= .052;
+        // Seat the crossover on the fitted plenum before separating it.
+        if (!solo && key === "turbo") mesh.position.y += turboY;
         // Rotate the existing rigid batches around the hinge pins in the
         // fitted body, never around the model origin or an exploded offset.
         if (key === "bonnet") {

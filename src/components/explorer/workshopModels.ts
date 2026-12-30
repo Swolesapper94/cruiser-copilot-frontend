@@ -441,7 +441,7 @@ export function addWorkshop(a:Map<Part,{tracks:Track[];offset:T.Vector3}>){
     }
   });
   mark("ventilation",[-.23,.85,.29],({group,tube})=>{
-    tube("seal",.015,[[-1.244,1.095,.041],[-1.298,1.123,-.144],[-1.38,1.086,-.348]]);
+    tube("seal",.015,[[-1.244,1.095,.041],[-1.253,1.123,-.144],[-1.22,1.086,-.348]]);
     group("hose",.15);
   });
   mark("damper",[-.485,-.34,.721],({group,sleeve})=>{

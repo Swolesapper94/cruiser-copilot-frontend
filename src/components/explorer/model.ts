@@ -1,4 +1,4 @@
-import { crossoverCasting, crossoverPad, padOrigin } from "./crossover";
+import { crossoverCasting, crossoverPad, padOrigin, intakeJoint } from "./crossover";
 import * as fuelRuns from "./fuelRuns";
 import { fitBody } from "./fitBody";
 import { bodies, defaultBody, type BodyKey } from "./dimensions";
@@ -691,13 +691,16 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   // The installed inlet plenum receives the crossover. Its study model
   // already belongs to valvetrain.inlet in the head drawing.
   mark("inlet", 0, 0, 0, "truck");
-  box(metal, -1.35, 1.093, .34, .933, .118, .125, .035);
+  // Carry the plenum above the glow rail. The runners turn into the
+  // head between the plug bodies, leaving the terminals visible below.
+  box(metal, -1.35, 1.226, .34, .933, .054, .118, .025);
   for (let j=0; j<6; j++) {
     const x = fuelRuns.injectorX(j);
-    sleeve(metal, x, 1.065, .26, .044, .033, .139, "z", 24);
-    cyl(dark, x, 1.145, .34, .012, .022, "y", 6);
+    const port = x + (j < 3 ? -.068 : .068);
+    pipe(metal, .03, [port,1.067,.264], [port,1.079,.326],
+      [port,1.152,.376], [port,1.214,.362]);
   }
-  box(metal, -1.313, 1.139, .34, .163, .035, .154, .014);
+  box(metal, -1.35, intakeJoint.seat - .011, .34, .13, .022, .135, .009);
   finish("valvetrain", -0.08, 1.255, 0.135);
   mark("bridge", 0, 0, 0, "truck");
   box(metal, -1.35, 0.605, 0, 0.973, 0.062, 0.352, 0.024);
@@ -1634,7 +1637,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     const x = -1.75 + (k + 1) * 0.16,
       y = 1.29 + (k + 1) * 0.008;
     for (const s of sides) {
-      box(metal, x, y + 0.016 * s, 0.142, 0.384, 0.012, 0.041, 0.003, 0.05);
+      box(metal, x, y + 0.016 * s, 0.142, 0.361, 0.012, 0.041, 0.003, 0.05);
       cyl(
         dark,
         x + 0.081 * s,
@@ -1702,10 +1705,10 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
         0.048,
         [x, y + 0.079, z - 0.111],
         [x, y + 0.143, z - 0.025],
-        [x, y + 0.147, z + 0.169],
+        [x, y + 0.147, z + 0.14],
       );
-      ring(metal, x, y + 0.147, z + 0.148, 0.052, 0.005, "z");
-      sleeve(c, x, y + 0.147, z + 0.172, 0.058, 0.039, 0.035, "z", 32);
+      ring(metal, x, y + 0.147, z + 0.119, 0.052, 0.005, "z");
+      sleeve(c, x, y + 0.147, intakeJoint.outlet, 0.058, 0.039, 0.035, "z", 32);
     } else {
       pipe(
         c,
@@ -1909,11 +1912,13 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     0.99,
     -0.527,
   );
-  box(metal, -1.357, 1.254, -0.361, 0.961, 0.018, 0.123, 0.008);
-  for (let j = 0; j < 6; j++)
-    box(bright, -1.718 + j * 0.145, 1.263, -0.361, 0.027, 0.012, 0.096, 0.006);
-  for (const x of [-1.756, -1.339, -0.953])
-    cyl(dark, x, 1.274, -0.361, 0.014, 0.023, "y", 6);
+  // Clearance for the rising compressor outlet between shield sections.
+  for (const x of [-1.692, -1.09])
+    box(metal, x, 1.254, -.361, x < -1.35 ? .29 : .422, .018, .123, .008);
+  for (const x of [-1.718, -1.592, -1.28, -1.128, -.976])
+    box(bright, x, 1.263, -.361, .027, .012, .096, .006);
+  for (const x of [-1.756, -1.236, -.953])
+    cyl(dark, x, 1.274, -.361, .014, .023, "y", 6);
   mark("stay", 0.199, -0.497, -0.292);
   box(dark, -1.281, 0.822, -0.512, 0.048, 0.267, 0.049, 0.012, -0.326);
   for (const [x, y] of [
@@ -1924,8 +1929,8 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   mark("intake", -0.425, 0.328, 0.218);
   // Toyota 17-01 / 17113. The coupler, cast bridge, reference takeoff
   // and manifold flange travel together in the existing intake group.
-  sleeve(rubber, -1.513, 1.137, -.337, .062, .042, .066, "z", 36);
-  for (const z of [-.359, -.314]) {
+  sleeve(rubber, -1.513, 1.137, -.37, .062, .042, .044, "z", 36);
+  for (const z of [-.382, -.356]) {
     sleeve(bright, -1.513, 1.137, z, .065, .061, .012, "z", 36);
     cyl(dark, -1.575, 1.159, z, .011, .028, "y", 8);
   }
@@ -1933,16 +1938,17 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   box(metal, -1.35, 1.401, .01, .076, .008, .308, .003);
   box(dark, -1.35, 1.405, .01, .061, .001, .286);
   add(crossoverPad(), metal, ...padOrigin);
-  sleeve(metal, -1.41, 1.37, .134, .017, .005, .032);
-  sleeve(brass, -1.438, 1.37, .134, .007, .004, .031);
-  ring(brass, -1.448, 1.37, .134, .007, .002);
-  sleeve(metal, -1.313, 1.226, .34, .08, .041, .029, "y");
-  sleeve(trim, -1.313, 1.21, .34, .077, .041, .005, "y");
+  sleeve(metal, -1.403, 1.38, .076, .012, .004, .018);
+  sleeve(brass, -1.418, 1.38, .076, .006, .003, .016);
+  ring(brass, -1.423, 1.38, .076, .006, .0015);
+  // Keep the gasket sandwiched between the flange and its machined seat.
+  sleeve(metal, -1.35, 1.324, .34, .065, .03, .016, "y");
+  sleeve(trim, -1.35, intakeJoint.gasket + .002, .34, .064, .03, .004, "y");
   for (let j=0; j<3; j++) {
-    const x = -1.313 + .067 * Math.cos(alpha(j,3));
-    const z = .34 + .067 * Math.sin(alpha(j,3));
-    cyl(dark, x, 1.242, z, .014, .006, "y", 20);
-    cyl(bright, x, 1.25, z, .011, .014, "y", 6);
+    const x = -1.35 + .055 * Math.sin(alpha(j,3));
+    const z = .34 + .055 * Math.cos(alpha(j,3));
+    cyl(dark, x, 1.334, z, .011, .004, "y", 20);
+    cyl(bright, x, 1.341, z, .009, .011, "y", 6);
   }
   mark("water", 0, 0.322, -0.302);
   box(metal, -1.36, 1.076, -0.527, 0.108, 0.019, 0.084, 0.004);

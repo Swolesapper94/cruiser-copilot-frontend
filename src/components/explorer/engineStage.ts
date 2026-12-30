@@ -16,6 +16,7 @@ import { routes } from "./motion";
 import { injectionPipe } from "./injectionPipe";
 import { runningAssembly } from "./runningStage";
 import type { makePump } from "./pumpModel";
+import { intakeJoint } from "./crossover";
 import { turboSection } from "./turboSection";
 import type { Part } from "./parts";
 import { linkedEquipment, type Profile } from "./fuelBook";
@@ -136,7 +137,7 @@ export function cues(
       [cold, -0.012, -0.14],
       [cold, 0.12, -0.086],
       [cold, 0.147, 0.012],
-      [cold, 0.147, 0.22],
+      [cold, 0.147, intakeJoint.outlet + 0.527 + 0.03],
     ]);
     stream("exhaust", 0xe9691a, [
       [hot, 0.19, 0.145],
@@ -444,7 +445,7 @@ export function engineStage(
       v(
         -1.36 + s * (0.153 + 0.406 * amount * 0.58),
         s > 0 ? 1.149 : 1.137,
-        s > 0 ? -0.382 : -0.355,
+        s > 0 ? -0.382 : intakeJoint.outlet,
       ),
     );
   tube(
