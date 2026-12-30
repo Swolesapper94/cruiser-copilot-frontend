@@ -45,7 +45,7 @@ The player supports pause, scrub, restart, speed changes and reduced motion.
   to scrub, the lower slider to separate the assembly, and **Show housings**
   to bring the covers back. **Show trace** adds the functional path on
   supported systems. Reduced-motion users start paused.
-- Open [Running 1HD-T](https://cruiser-copilot.vercel.app/?assembly=bottom&trace=running) from **Animated systems**.
+- Open [Running 1HD-T](https://cruiser-copilot.vercel.app/?assembly=bottom&trace=running) from **How it works**. Reopening it starts a fresh run in the current viewer.
   Pause, choose a cylinder in firing order, then use the mode selector to
   inspect the crank, valves, timing drive, pump, injectors or turbo at that
   angle. Selecting hardware in the running cutaway opens its detail assembly.
@@ -58,7 +58,10 @@ The player supports pause, scrub, restart, speed changes and reduced motion.
   shaft driven by exhaust pulses and regulated by a pressure-actuated bypass. The cylinder strip shows ideal
   180° strokes. Actual valve motion overlaps at gas exchange. Lobe shape,
   injection windows, needle lift, spray and pipe bends are illustrative.
-  The drawing makes no cylinder assignment for the lettered pump outlets.
+  Six individual pipes connect the delivery holders to the angled injector
+  inlets. The center plug and axial leak-off connections stay separate.
+  The illustrative outlet sequence follows the pump animation (RM172E
+  EM-3, FU-3, FU-16, FU-41). It does not establish physical A–F numbering.
 - In [Turbine & compressor](https://cruiser-copilot.vercel.app/?assembly=turbo&trace=boost),
   compare **Light**, **Cruise** and **High**. Each setting shows a settled
   operating point. The bars show relative shaft speed, boost and bypass.
@@ -70,7 +73,7 @@ The player supports pause, scrub, restart, speed changes and reduced motion.
 - **Instruments** compares delivery, needle lift, combustion and exhaust traces against a healthy cycle at the same controls. White markers in **Pump signals** show the healthy reference. For example, a sticking timer can show much the same delivery timing as low housing pressure. Compare pump pressure to timer travel as speed rises. A stuck needle still receives a delivery pulse. Its missing burn weakens the exhaust and can affect boost and metering on all six cylinders. A compression-related misfire can show similar downstream effects while the needle still opens. Toyota RM172E EM-30–31 describes the separate compression check. This example makes no inference about measured pressure.
 - [Start blind practice](https://cruiser-copilot.vercel.app/?assembly=bottom&trace=running&workspace=1&practice=1) or choose **Blind practice**. Try an answer, reveal it, compare at the same crank position and open **Fault & tests**. **Next case** excludes the last fault. The exercise runs in memory and never records a real diagnosis. The link starts a fresh draw without putting the fault or cylinder in the URL.
 - The ten single-fault exercises cover a stuck injector or severe compression loss on any cylinder, open wastegate, seized turbo, stuck timer, low housing pressure, early governor cutback, loss of compensator pressure, short spill-ring travel and a cold lever that fails to release. The last example is omitted on profiles without the optional ACSD. Unknown fitment remains an example.
-- The throttle presets and RPM slider set a steady operating point. The clock is slowed for observation. The model settles mean pressure on each change and integrates relative turbo shaft travel through a cycle. It does not predict real-time spool, speed under load or measured combustion. Port phase, needle delays, burn, pressure, pipe routing and control curves are illustrative. There is no mapping from lettered pump outlets to cylinders. Use the correct service data and pump identification for an actual truck.
+- The throttle presets and RPM slider set a steady operating point. The clock is slowed for observation. The model settles mean pressure on each change and integrates relative turbo shaft travel through a cycle. It does not predict real-time spool, speed under load or measured combustion. Port phase, needle delays, burn, pressure, pipe routing and control curves are illustrative. The simulated routing does not specify the installed outlet-to-cylinder connections. Use the correct service data and pump identification for an actual truck.
 - [Wiring diagrams](https://cruiser-copilot.vercel.app/?assembly=alternator&component=lamp)
   redraw selected branches from RM172E CH and ST and RM184E W/G 4. Check
   equipment, market and the stated operating condition first. Unknown options

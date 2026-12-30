@@ -31,7 +31,8 @@ import {
   signal,
   traces,
 } from "../src/components/explorer/instrumentSignals";
-import { makeInjector } from "../src/components/explorer/injectorModel";
+import { deliverySeat } from "../src/components/explorer/pumpParts";
+import { injectorInlet, makeInjector } from "../src/components/explorer/injectorModel";
 import {
   valveLift,
   defaults,
@@ -59,7 +60,7 @@ import {
 import assert from "node:assert/strict";
 import { mechanism, exposedPart } from "../src/components/explorer/kinematics";
 import { crankStation } from "../src/components/explorer/crankGeometry";
-import { Box3, Vector3 } from "three";
+import { Box3, MeshStandardMaterial, TubeGeometry, Vector3 } from "three";
 import type { PumpFact } from "../src/types/pump";
 import type { VisualRoute, WorkshopAction } from "../src/types";
 import { makePump } from "../src/components/explorer/pumpModel";
@@ -515,6 +516,56 @@ const source = {
   turbo: truck.get("turbo")!.tracks.filter((t) => t.view !== "truck"),
 };
 const fullPump = makePump(true);
+// Check in the assembled scene's coordinates, including the holder's own
+// travel. The first ring of each tube must match the live distributor pulse.
+function checkPipes(stage: ReturnType<typeof engineStage>) {
+  const items = stage.meshes.filter((m) => m.userData.assembly === "pipes");
+  const lines = items.filter((m) => m.name.startsWith("line"));
+  assert.equal(lines.length, 6);
+  const head = stage.meshes.find((m) => m.name === "delivery")!;
+  const paths: Vector3[][] = [];
+  for (const [slot, n] of order.entries()) {
+    const t = slot + (normal.pump.start + normal.pump.end) / 2;
+    const { outlet } = runningAt(normal.pump.state, pumpClock(t).turn).delivery;
+    stage.set(t);
+    stage.root.updateMatrixWorld(true);
+    const line = lines.find((m) => m.name === "line" + n)!;
+    assert.equal(line.userData.cylinder, n);
+    assert(line.geometry instanceof TubeGeometry);
+    const { path, radius } = line.geometry.parameters;
+    const start = head.localToWorld(new Vector3(deliverySeat, outlet.y, outlet.z));
+    near(line.localToWorld(path.getPointAt(0)).distanceTo(start), 0);
+    const holder = stage.meshes.find((m) =>
+      m.name === "holder" && m.userData.cylinder === n,
+    )!;
+    const { x, angle, seat } = injectorInlet;
+    const end = holder.localToWorld(new Vector3(
+      x - seat * Math.sin(angle), seat * Math.cos(angle), 0,
+    ));
+    near(line.localToWorld(path.getPointAt(1)).distanceTo(end), 0);
+    assert(items.some((m) => m.name === "unions" && m.userData.cylinder === n));
+    for (const m of lines) {
+      assert(m.material instanceof MeshStandardMaterial);
+      assert.equal(m.material.emissive.g > 0, m === line);
+    }
+    const samples = path.getSpacedPoints(120);
+    for (const earlier of paths)
+      for (const point of samples)
+        assert(earlier.every((q) => q.distanceTo(point) > 2 * radius));
+    paths.push(samples);
+  }
+}
+for (const gap of [0.2, 0.55, 1]) {
+  const stage = engineStage(
+    (key) => source[key as keyof typeof source],
+    { engine: "0" },
+    gap,
+    true,
+    fullPump,
+  );
+  checkPipes(stage);
+  stage.dispose();
+}
 for (const open of [true, false]) {
   const stage = engineStage(
     (key) => source[key as keyof typeof source],
@@ -523,6 +574,7 @@ for (const open of [true, false]) {
     open,
     fullPump,
   );
+  checkPipes(stage);
   assert.equal(stage.meshes.filter((m) => m.name === "needle").length, 6);
   for (const [i, n] of order.entries()) {
     stage.set(i);

@@ -50,7 +50,7 @@ import {
   springSeat,
 } from "./advance";
 import { camFace, roller, stroke } from "./pumpDrive";
-import { outlets, type PumpId } from "./pumpParts";
+import { deliverySeat, outlets, type PumpId } from "./pumpParts";
 
 // RM172E FU-30..32, 41..45 and 49..58. Local +X runs from drive to head.
 // Unitless. Motions group mating parts for visibility, not service sequence.
@@ -888,7 +888,7 @@ export function makePump(detail = true, inspection = false) {
       thread(1.901, y, z, 0.095, 0.137, 6, 0.009);
       sleeve(bright, 2.067, y, z, 0.084, 0.045, 0.072);
       sleeve(steel, 2.094, y, z, 0.059, 0.036, 0.021);
-      rim(bright, 2.106, y, z, 0.047, 0.005);
+      rim(bright, deliverySeat, y, z, 0.047, 0.005);
       if (inspection) group("delivery", 4.48, 0, 0, "holder", label);
     }
 

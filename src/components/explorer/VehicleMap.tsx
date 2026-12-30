@@ -836,15 +836,42 @@ export function VehicleMap({
     setDetail(motionSeparation(assembly));
     if (!keepTrail) setTrail([]);
     search("");
+    return true;
   }
-  function joinEngine(input: import("./engineCycle").PumpTransfer) {
+  function joinEngine(input?: import("./engineCycle").PumpTransfer) {
+    if (!switchMode("running")) return false;
     transfer(input);
     advanceLaunch((k) => k + 1);
     isolate(true);
-    switchMode("running");
-    setTray("tools");
+    setTray(input ? "tools" : null);
     scrollInfo();
+    return true;
   }
+  // Deep links initialize the viewer only once. A menu visit starts a clean
+  // run in the existing canvas, leaving the local build and case data intact.
+  const openRunning = useEffectEvent((event: Event) => {
+    if (!joinEngine()) return;
+    event.preventDefault();
+    hideBuild();
+    planMode(false);
+    expandSheet(false);
+    collapse(false);
+    listAll(false);
+    enlarge(false);
+    openGraph(false);
+    consumeMeter(false);
+    requestCluster(false);
+    prepare(false);
+    chooseSurface(undefined);
+    setPlane(undefined);
+    if (together) engine.current?.reset();
+  });
+  useEffect(() => {
+    if (!mapEnabled || local) return;
+    const open = (event: Event) => openRunning(event);
+    window.addEventListener("cruiser-running-engine", open);
+    return () => window.removeEventListener("cruiser-running-engine", open);
+  }, [mapEnabled, local]);
   function chooseRoute(id: string) {
     requestCluster(false);
     if (!id) transfer(undefined);
@@ -1343,7 +1370,13 @@ export function VehicleMap({
     url.searchParams.delete("practice");
     // Links from Garage and case pages can open a mode without carrying a draft.
     if (!builder?.active) url.searchParams.delete("build");
-    if (!planning) url.searchParams.delete("work");
+    if (!planning) {
+      url.searchParams.delete("work");
+      if (together) {
+        url.searchParams.delete("symptom");
+        if (url.hash === "#diagnosis") url.hash = "";
+      }
+    }
     if (picked) url.searchParams.set("panel", picked.id);
     else url.searchParams.delete("panel");
     if (picked?.side === -1) url.searchParams.set("side", "rh");

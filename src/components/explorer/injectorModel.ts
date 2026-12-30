@@ -19,6 +19,8 @@ const colours = {
   plastic: 0x272d2b,
 };
 const tau = 2 * Math.PI;
+// The high-pressure inlet branches off the holder. The axial end is leak-off.
+export const injectorInlet = { x: 1.47, angle: -0.35, seat: 0.636 };
 export function makeInjector(section = false): Track[] {
   const tracks: Track[] = [];
   let pieces: T.BufferGeometry[] = [];
@@ -407,7 +409,11 @@ export function makeInjector(section = false): Track[] {
       [bore, b],
       [bore, a],
     ].map(([r, h]) => new T.Vector2(r, h));
-    put(new T.LatheGeometry(points, n).rotateZ(-0.35), m, 1.47);
+    put(
+      new T.LatheGeometry(points, n).rotateZ(injectorInlet.angle),
+      m,
+      injectorInlet.x,
+    );
   }
   port(0.085, 0.211, 0.145, 0.044, "oxide");
   port(0.209, 0.398, 0.119, 0.043, "oxide");
@@ -423,12 +429,12 @@ export function makeInjector(section = false): Track[] {
   );
   put(
     new T.TubeGeometry(new T.CatmullRomCurve3(inlet), 264, 0.005, 7).rotateZ(
-      -0.35,
+      injectorInlet.angle,
     ),
     "oxide",
-    1.47,
+    injectorInlet.x,
   );
-  port(0.616, 0.636, 0.083, 0.038, "steel");
+  port(0.616, injectorInlet.seat, 0.083, 0.038, "steel");
   end("holder", 1.89);
   // One forged fork with an open throat and a real bolt passage (FU-16).
   const fork = new T.Shape();

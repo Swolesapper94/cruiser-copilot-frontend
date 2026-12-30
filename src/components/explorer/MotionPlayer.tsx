@@ -978,9 +978,11 @@ function Panel({
             ? "EM · FU · TC"
             : route.sources.map((s) => s.printedPage).join(" / ")}{" "}
           ·{" "}
-          {cycle
-            ? "Illustrative timing and relative gauges"
-            : "Illustrative motion"}
+          {together
+            ? "Illustrative timing and pipe routing. Verify outlet positions before service."
+            : cycle
+              ? "Illustrative timing and relative gauges"
+              : "Illustrative motion"}
         </small>
       </section>
       {circuit && !busy && (

@@ -125,7 +125,15 @@ export function Navigation() {
               }}
             >
               <small>Explore systems</small>
-              <Link href="/?assembly=bottom&trace=running">
+              <Link
+                href="/?assembly=bottom&trace=running"
+                onNavigate={(navigation) => {
+                  // The live viewer can change mechanisms without leaving this
+                  // route. Let it handle repeat visits, with the URL as fallback.
+                  const open = new Event("cruiser-running-engine", { cancelable: true });
+                  if (!window.dispatchEvent(open)) navigation.preventDefault();
+                }}
+              >
                 <Activity />
                 Running 1HD-T
                 <ChevronRight />

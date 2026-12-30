@@ -264,3 +264,43 @@ test("manual reverse follows No. 4 through the free idler to the output", async 
   await stages.getByRole("button").nth(5).click();
   await expect(map.getByRole("button",{name:"Mainshaft",exact:true})).toBeVisible();
 });
+
+test("How it works reopens Running 1HD-T after switching mechanisms, closing and leaving the viewer", async ({
+  page,
+}) => {
+  test.setTimeout(210000);
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const layer = map.locator("canvas[data-route]");
+  const selector = map.getByRole("combobox", { name: "Operating mode" });
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  async function openEngine() {
+    await button("How it works").click();
+    await page.getByRole("link", { name: "Running 1HD-T", exact: true }).click();
+    await expect(layer).toHaveAttribute("data-route", "running", { timeout: 60000 });
+    await expect(selector).toHaveValue("running");
+    await expect(map.locator("[data-stroke]")).toHaveCount(6);
+    await expect(map.getByLabel("Assembly separation")).toHaveValue("0");
+    await expect(button("Explore")).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/assembly=bottom.*trace=running/);
+  }
+
+  await page.goto("/?assembly=bottom&trace=running");
+  await expect(layer).toHaveAttribute("data-route", "running", { timeout: 60000 });
+  const canvas = await map.locator("canvas[data-separation]").elementHandle();
+  await selector.selectOption("needle");
+  await expect(layer).toHaveAttribute("data-route", "needle", { timeout: 30000 });
+  await openEngine();
+  await button("Explode components").click();
+  await expect(map.getByLabel("Assembly separation")).toHaveValue("100");
+  await openEngine();
+  await button("Close trace").click();
+  await expect(layer).toHaveCount(0);
+  await button("Build").click();
+  await expect(button("Build")).toHaveAttribute("aria-pressed", "true");
+  await openEngine();
+  expect(await canvas?.evaluate((node) => node.isConnected)).toBe(true);
+
+  await page.getByRole("link", { name: /Garage · Saved sessions/ }).click();
+  await expect(page).toHaveURL(/\/garage/);
+  await openEngine();
+});
