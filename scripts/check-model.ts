@@ -1929,11 +1929,44 @@ for (const key of bodyKeys) {
   }
 }
 
+{
+  const ring = stock.get("seals")!.tracks.find(t => t.view === "truck" && t.mesh.name === "front");
+  const plate = stock.get("trimPack")!.tracks.find(t => t.view === "truck" && t.mesh.name === "scuff");
+  assert(ring && plate);
+  const seal = ring.mesh.geometry.boundingBox!;
+  assert(seal.max.y - seal.min.y > 1 && seal.min.y < plate.mesh.geometry.boundingBox!.max.y);
+}
+
 for (const side of [-1, 1]) {
   const fields = (id: PanelPick["id"]) =>
     areas.filter((t) =>
       t.mesh.userData.panel?.id === id && t.mesh.userData.panel.side === side,
     );
+  // The upper rail and both uprights must be part of the moving door
+  // frame. A stationary pillar cannot fill in the frame when open.
+  const fitted = fitPipe(bodies[defaultBody]);
+  for (const id of ["frontSkin", "rearSkin"] as const) {
+    const frame = fields(id).find((t) => t.mesh.material.name === "charcoal");
+    assert(frame && frame.mesh.name === (id === "frontSkin" ? "frontDoors" : "rearDoors"));
+    const positions = frame.mesh.geometry.getAttribute("position");
+    const top = fitted(0, 1.927, 0)[1];
+    const ends = new Set<string>();
+    for (let j = 0; j < positions.count; j++) {
+      const x = positions.getX(j), y = positions.getY(j);
+      if (Math.abs(y - top) < 0.00001) ends.add([x, positions.getZ(j)].join("/"));
+    }
+    assert(ends.size >= 32, "Door frame missing its upper return");
+    const mid = fitted(id === "frontSkin" ? 0 : 0.8, 0, 0)[0];
+    for (const sign of [-1, 1]) {
+      let hasUpright = false;
+      for (let k = 0; k < positions.count; k++) {
+        const y = positions.getY(k);
+        if ((positions.getX(k) - mid) * sign > 0 && top - y > 0.18 && top - y < 0.28)
+          hasUpright = true;
+      }
+      assert(hasUpright, "Missing side of door frame");
+    }
+  }
   const sliders = fields("quarterGlass").filter((t) => t.option === "quarterSlider");
   assert(sliders.some((t) => t.mesh.material.name === "seal"));
   assert(sliders.some((t) => t.mesh.material.name === "black"));

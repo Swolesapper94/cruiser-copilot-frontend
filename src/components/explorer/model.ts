@@ -66,7 +66,7 @@ export const detailBuilders = {
   hub: makeHub,
 };
 import { makeInjector } from "./injectorModel";
-import { coachwork } from "./coachwork";
+import { coachwork, frontSealPath } from "./coachwork";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Part } from "./parts";
@@ -921,13 +921,19 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   finish("swingGate", 1.24, 0.32, -0.281);
   mark("front", 0, 0, 0, "truck");
   for (const s of [-1, 1])
-    box(rubber, -0.311, 0.791, s * 0.801, 0.784, 0.032, 0.032, 0.009);
+    add(new T.TubeGeometry(frontSealPath(s), 96, 0.009, 8, true), rubber, 0, 0, 0);
   finish("seals", -0.69, 0.11, -1.65);
   mark("tray", 0, 0, 0, "truck");
   box(trim, 0.136, 1.759, 0, 0.617, 0.038, 0.922, 0.018);
   finish("roofSlide", 0, 1.42, 0.19);
   mark("carpet", 0, 0, 0, "truck");
   box(dark, 0.66, 0.735, 0, 2.391, 0.041, 1.472, 0.019);
+  mark("scuff", 0, 0, 0, "truck");
+  for (const s of [-1, 1]) {
+    box(trim, -0.147, 0.767, s * 0.772, 0.713, 0.015, 0.063, 0.005);
+    for (let j = -16; j <= 16; j++)
+      box(dark, -0.147 + j * 0.021, 0.775, s * 0.772, 0.007, 0.003, 0.052);
+  }
   finish("trimPack", 0.49, 0.913, -0.753);
   mark("beam", 0, 0, 0, "truck");
   box(dark, -0.529, 1.197, 0, 0.076, 0.095, 1.391, 0.028);

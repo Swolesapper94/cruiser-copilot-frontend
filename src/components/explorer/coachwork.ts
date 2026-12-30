@@ -35,6 +35,28 @@ type Batch = {
   pieces: T.BufferGeometry[];
 };
 
+// One path for the fixed body return and the selectable seals.front mesh.
+export function frontSealPath(s: number) {
+  // The front opening shows a painted return, inner weatherstrip and
+  // ribbed threshold in the walkaround. The section depths are illustrative.
+  const jamb = [
+    [frontSeam + 0.05, 1.31], [frontSeam + 0.05, 1.1],
+    [frontSeam + 0.06, 0.88], [frontSeam + 0.09, 0.805],
+    [frontSeam + 0.16, 0.77], [-0.22, 0.768], [0.14, 0.768],
+    [middleSeam - 0.14, 0.77], [middleSeam - 0.08, 0.80],
+    [middleSeam - 0.052, 0.87], [middleSeam - 0.047, 1.09],
+    [middleSeam - 0.042, 1.32], [middlePost(0.57) - 0.042, 1.66],
+    [middlePost(0.86) - 0.044, 1.835], [middlePost(1) - 0.097, 1.881],
+    [0.06, 1.885], [-0.11, 1.882], [-0.182, 1.85],
+    [-0.315, 1.695], [-0.531, 1.46],
+  ].map(([x, y]) => {
+    const h = sat((y - 1.325) / 0.602);
+    const z = mix(0.813, 0.757, h);
+    return new T.Vector3(x, y, s * z);
+  });
+  return new T.CatmullRomCurve3(jamb, true);
+}
+
 export function coachwork(
   assemblies: Map<Part, { tracks: Track[]; offset: T.Vector3 }>,
 ) {
@@ -766,33 +788,73 @@ export function coachwork(
           });
         }
       } else {
-        skin(i === 0 ? "enamel" : "charcoal", 6, 32, (u, v) =>
-          post(i, windowRow(v), u, 0),
-        );
+        skin(i === 0 ? "enamel" : "charcoal", 6, 32, (u, t) => {
+          const v = windowRow(t), h = mix(lower, upper, v);
+          const a = i === 0 ? screenEdge(h) : i === 1 ? middlePost(h) - 0.04 : rearPost(h);
+          const b = i === 0 ? a + 0.03 : i === 1 ? middlePost(h) + 0.04 : glassPoint(2, 0, v)[0];
+          return cabinPoint(atStation(mix(a, b, u), h), h, i === 1 ? -0.041 : 0);
+        });
       }
       skin("black", 6, 32, (u, v) => post(i, windowRow(v), u, -0.047));
     }
-    // The quarter pressing carries the perimeter of the cargo aperture.
-    // The B pillar stays fixed. Split both door frames at the glass divider.
-    for (const [lo, hi] of [
-      [0, lower],
-      [upper, 1],
-    ]) {
-      for (const pane of ["frontGlass","rearGlass","quarter"] as const) {
-        surface(pane, s);
-        const quarter = pane === "quarter";
-        for (const tail of quarter ? [false, true] : [false]) {
-          skin(tail ? "enamel" : "charcoal", 16, 3, (u, v) => {
-            const h = mix(lo, hi, v);
-            const start = pane === "frontGlass" ? screenEdge(h) : quarter ? rearPost(h) : middlePost(h);
-            const end = quarter ? windowSpan(2, h)[1] + 0.064
-              : pane === "frontGlass" ? middlePost(h) : rearPost(h);
-            const x = tail ? mix(end, gateEdge(h), u) : mix(start, end, u);
-            return cabinPoint(atStation(x, h), h);
+    // The door owns the frame around the pane. The painted pillars sit
+    // behind it. Share the two jamb stations with the upper/lower returns
+    // so the upper rail cannot become a floating tab on an open door.
+    const frameSpan = (front: boolean, h: number) =>
+      front
+        ? [screenEdge(h) + 0.031, middlePost(h) - 0.003]
+        : [middlePost(h) + 0.003, rearPost(h) - 0.003];
+    for (const front of [true, false]) {
+      const i = front ? 0 : 1;
+      if (front) mark("frontDoors", [-0.12, 0, 0.94 * s]);
+      else mark("rearDoors", [0.08, 0, 0.91 * s]);
+      surface(front ? "frontSkin" : "rearSkin", s);
+      const framePoint = (x: number, h: number, d: number) =>
+        cabinPoint(atStation(x, h), h, d);
+      for (const depth of [0, -0.035]) {
+        for (const edge of [0, 1]) {
+          skin("charcoal", 4, 32, (u, t) => {
+            const v = windowRow(t), h = mix(lower, upper, v);
+            const x = mix(frameSpan(front, h)[edge], glassPoint(i, edge, v)[0], u);
+            return framePoint(x, h, depth);
+          });
+          const lo = edge ? upper : 0;
+          const hi = edge ? 1 : lower;
+          skin("charcoal", 16, 3, (u, t) => {
+            const h = mix(lo, hi, t);
+            const [a, b] = frameSpan(front, h);
+            return framePoint(mix(a, b, u), h, depth);
           });
         }
       }
+      for (const edge of [0, 1]) {
+        skin("edge", 3, 32, (u, h) =>
+          framePoint(frameSpan(front, h)[edge], h, -0.035 * u));
+      }
+      skin("edge", 16, 2, (u, t) => {
+        const [a, b] = frameSpan(front, 1);
+        return framePoint(mix(a, b, u), 1, -0.035 * t);
+      });
     }
+    mark("shell");
+    surface("quarter", s);
+    for (const [lo, hi] of [[0, lower], [upper, 1]]) {
+      for (const tail of [false, true]) {
+        skin(tail ? "enamel" : "charcoal", 16, 3, (u, v) => {
+          const h = mix(lo, hi, v);
+          const end = windowSpan(2, h)[1] + 0.064;
+          const x = tail ? mix(end, gateEdge(h), u) : mix(rearPost(h), end, u);
+          return cabinPoint(atStation(x, h), h);
+        });
+      }
+    }
+    const opening = frontSealPath(s);
+    const ring = opening.getSpacedPoints(96);
+    surface();
+    skin("enamel", 5, ring.length - 1, (u, _, _i, j) => {
+      const p = ring[j], n = opening.getTangentAt(j / (ring.length - 1));
+      return [p.x + 0.037 * u * n.y, p.y - 0.037 * u * n.x, p.z + s * (0.024 * u + 0.004 * sin(PI * u))];
+    });
     for (let i = 0; i < 3; i++) {
       mark("glass", [0, 0.12, 1.37 * s]);
       const pane = (u: number, v: number) =>

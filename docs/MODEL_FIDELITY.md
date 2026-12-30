@@ -210,6 +210,14 @@ do not update Garage or establish fitment.
    verifies the divider, glass vertices, equipment visibility and body
    envelope. A passing consistency check cannot establish real panel gaps.
 
+The open front door also shows how the upper frame closes into its
+uprights. The painted return and front perimeter seal (`seals.front`)
+share a closed path. The ribbed plate belongs to `trimPack.scuff`.
+Use **Panels → RH → Front door skin** to check the top corners and sill
+from just behind the opening. The frame goes with the door. The threshold
+and body seal stay with the shell. The reference shows their appearance,
+not a measured seal cross-section, rib count or factory gap.
+
 #### Repeating a survey locally
 
 Keep the survey, marks and camera file outside the checkout. For a
