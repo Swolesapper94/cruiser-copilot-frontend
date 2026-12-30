@@ -36,6 +36,12 @@ on:
       - src/components/garage/Labor.tsx
       - src/components/records/**
       - scripts/check-records.ts
+      - scripts/check-catalog.ts
+      - src/components/explorer/graph.ts
+      - src/components/explorer/fuelBook.ts
+      - src/components/explorer/fuel.json
+      - src/components/explorer/catalogProfiles.ts
+      - src/components/explorer/configurationRegistry.json
       - src/components/explorer/recalls.ts
       - src/components/explorer/VehicleMap.tsx
       - src/components/explorer/Explorer.tsx

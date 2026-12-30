@@ -16,7 +16,18 @@ import {
   type Edition,
   type Call,
 } from "../src/components/garage/catalogReview";
-import { optionKeys } from "../src/components/explorer/fuelBook";
+import {
+  linkedEquipment,
+  optionKeys,
+  requirements,
+  restriction,
+} from "../src/components/explorer/fuelBook";
+import {
+  choicesOf,
+  defaultRegistry,
+  parseRegistry,
+} from "../src/components/explorer/catalogProfiles";
+import { optionalParts } from "../src/components/explorer/fuel.json";
 import {
   pumpView,
   assemblyView,
@@ -64,6 +75,46 @@ import { resolveDrawing } from "../src/components/garage/callouts";
 import { referenceIndex } from "../src/components/garage/referenceIndex";
 import { recordSchema } from "../src/components/records/record";
 import { readOwnerInput } from "./privateSources";
+
+// Scan the publication independently, including targets with no gates.
+// Order matters for labels on components that require several options.
+{
+  const rows = Object.entries(optionalParts);
+  const aliases = Object.entries(graph.systems).flatMap(([group, system]) => [
+    group,
+    ...system.parts.map((part) => group + "." + part.id),
+  ]);
+  for (const alias of [...aliases, "constructor", "pump.delivery@2", "unknown"]) {
+    const expected = rows
+      .filter(([, parts]) => parts.includes(alias))
+      .map(([rule]) => rule);
+    assert.deepEqual(requirements(alias), expected, alias);
+  }
+  const rules = requirements("pump.acsd");
+  rules.length = 0;
+  assert.deepEqual(requirements("pump.acsd"), ["engine:0", "acsd:0"]);
+  const pending = restriction({}, requirements("pump.acsd"));
+  assert(pending.pending && !pending.conflict);
+  assert(!linkedEquipment({ engine: "1" }, "pump.acsd")); // conflict wins over missing ACSD
+  for (const assist of ["1", "0", "2", "1"]) {
+    assert.equal(linkedEquipment({ assist }, "steerBox.solenoid"), assist === "1");
+  }
+  // Exercise a profile ID reused across compatible registry revisions.
+  const auto = defaultRegistry.profiles.find((p) => p.id === "hdj81-jp-199201-vx-at")!;
+  const next = parseRegistry({
+    ...defaultRegistry,
+    release: "lc80-" + "a".repeat(24),
+    profiles: [{ ...auto, options: { ...auto.options, transmission: 0 } }],
+  });
+  for (const entry of [auto, next.profiles[0], auto]) {
+    const profile = choicesOf(entry);
+    assert.equal(linkedEquipment(profile, "manual.case"), entry !== auto);
+    assert.equal(linkedEquipment(profile, "automatic.converter"), entry === auto);
+  }
+  assert.throws(() => parseRegistry({ ...next, viewerRevision: "incompatible" }));
+  console.log("Equipment rules and profile isolation passed for", aliases.length, "aliases");
+}
+
 const oldPrompt = { id: "A6", fields_to_review: ["carrier", "rearcarrier"] };
 assert.deepEqual(inspectionFields(oldPrompt), ["carrier", "rearcarrier", "rearend"]);
 assert.deepEqual(oldPrompt.fields_to_review, ["carrier", "rearcarrier"]);

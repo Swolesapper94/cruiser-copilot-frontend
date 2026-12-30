@@ -20,10 +20,21 @@ export type Mode = (typeof fuel.modes)[number];
 export const checks: Record<string, (typeof fuel.checks)["auxiliary"]> =
   fuel.checks;
 export const optionKeys = Object.keys(fuel.options) as Option[];
-export const requirements = (id: string) =>
-  Object.entries(fuel.optionalParts)
-    .filter(([, ps]) => ps.includes(id))
-    .map(([req]) => req);
+
+// Only the bundled viewer's rules are indexed. A compatible registry can
+// change profiles, so always evaluate the current choices in restriction().
+// Keep the full drawing alias and the original rule order.
+const rulesByTarget = new Map<string, string[]>();
+for (const [rule, targets] of Object.entries(fuel.optionalParts)) {
+  for (const target of new Set(targets)) {
+    const rules = rulesByTarget.get(target);
+    if (rules) rules.push(rule);
+    else rulesByTarget.set(target, [rule]);
+  }
+}
+
+export const requirements = (id: string) => rulesByTarget.get(id)?.slice() ?? [];
+
 function requirement(rule: string) {
   const [key, value] = rule.split(":") as [Option, string];
   return {
