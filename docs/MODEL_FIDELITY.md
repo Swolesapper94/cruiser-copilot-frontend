@@ -58,6 +58,40 @@ Use a dimensioned body repair drawing, or measurements at identified datums
 and square-on photographs with a scale, before using real panel sizes or
 pin locations. Wheelbase alone does not establish rake or hinge travel.
 
+### Looking inside
+
+From **Explore**, **Build** or **Work**, open **Paint and units** and select
+**RHD** or **LHD**. The same preview is available beside the open side door.
+The initial right-hand view matches the Japanese 1HD-T automatic reference.
+The control uses the existing in-memory **Dash orientation** comparison.
+Changing the viewing layout leaves Garage records, fitted equipment and
+service choices alone. RH and LH still refer to the vehicle's physical sides.
+
+1. Choose **Panels → RH** on the front door, or tap its skin. Select **Look
+   inside** to see the instrument binnacle, glovebox, climate and radio stack,
+   automatic shifter and shorter transfer lever. Change steering side. The
+   wheel, instruments and pedals should exchange sides with the glovebox.
+   The accelerator stays to the right of the brake. In a power-window
+   comparison the master switch bank belongs to the driver's door.
+2. Choose the rear door skin and **Look inside** to check the second row,
+   centre split and belt receivers. **Back outside** keeps the door open.
+3. With the Classic spare, choose **Upper tailgate**. Watch the carrier and
+   both leaves move. Select **Look inside** to check the carpeted load floor,
+   wheel housings, cargo hooks, side trim and seat backs. **Close tailgate**
+   returns to the exterior. The same gate restrictions apply in Touring.
+
+The visual references are private right-hand cabin photos, a separate
+left-hand restoration series for shape comparisons, and the public
+[Japanese Classics 1992 Land Cruiser 4.2TD gallery](https://www.japaneseclassics.com/vehicle/1992-land-cruiser-4-2td/).
+The warm cloth, brown dash and wood-rimmed wheel follow the right-hand
+photos. The wheel is a styling detail, with no factory originality claim.
+The restoration's modifications were excluded. The example shows a two-row
+cargo layout. Seat contours, headliner, cargo trim, hardware positions and
+hidden routing are approximate. The left-hand option illustrates controls
+and sightlines. Verify equipment, clearances, steering components and actual
+routing independently before any service or conversion. No photographs are
+embedded in the meshes.
+
 ### Picking exterior panels
 
 Open a [right quarter panel](/?panel=quarter&side=rh), a [door skin](/?panel=frontSkin)

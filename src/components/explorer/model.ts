@@ -20,7 +20,7 @@ import { makeManual, makeAutomatic } from "./transmissionModel";
 import { makeRear, makeLocks } from "./rearModel";
 import { makeTransfer } from "./transferModel";
 import * as T from "three";
-import { applyFinish, finishes, hardware } from "./surfaces";
+import { applyFinish, finishes, hardware, type Finish } from "./surfaces";
 import { makeHead } from "./headModel";
 import { makeBottom } from "./bottomModel";
 import { makeTiming } from "./driveModel";
@@ -66,6 +66,7 @@ export const detailBuilders = {
   hub: makeHub,
 };
 import { makeInjector } from "./injectorModel";
+import { cabinTrim } from "./cabinTrim";
 import { coachwork, frontSealPath } from "./coachwork";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -79,6 +80,7 @@ const trim = 0x263438,
   orange = 0xe27c29,
   red = 0xae3926;
 export type Track = {
+  cabinSide?: number;
   option?: "carrier" | "oval" | "letters" | "steel" | "alloy" | "quarterSlider";
   kit?: "standard" | "touring";
   mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
@@ -100,6 +102,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
       cylinder?: number;
       drive?: string;
       doorSide?: number;
+      cabinSide?: number;
     }
   >();
   let pieces: T.BufferGeometry[] = [];
@@ -112,8 +115,9 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     cylinder?: number,
     drive?: string,
     doorSide?: number,
+    cabinSide?: number,
   ) {
-    const key = [name, x, y, z, view, cylinder, drive,doorSide].join("/");
+    const key = [name, x, y, z, view, cylinder, drive,doorSide,cabinSide].join("/");
     if (!batches.has(key))
       batches.set(key, {
         name,
@@ -123,6 +127,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
         cylinder,
         drive,
         doorSide,
+        cabinSide,
       });
     pieces = batches.get(key)!.pieces;
   }
@@ -133,6 +138,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     y: number,
     z: number,
     rot: V = [0, 0, 0],
+    surface?: Finish,
   ) {
     const geo = g.index ? g.toNonIndexed() : g;
     if (geo !== g) g.dispose();
@@ -147,7 +153,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     geo.setAttribute("color", new T.BufferAttribute(arr, 3));
     applyFinish(
       geo,
-      color === copper
+      surface ?? (color === copper
         ? finishes.copper
         : color === brass
           ? finishes.brass
@@ -161,7 +167,7 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
                   ? finishes.casting
                   : color === dark
                     ? finishes.steel
-                    : finishes.coating,
+                    : finishes.coating),
     );
     pieces.push(geo);
   }
@@ -235,17 +241,19 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
       mesh.name = batch.name;
       mesh.userData.assembly = id;
       if (batch.doorSide) mesh.userData.opening={id:id==="frontDoor"?"frontSkin":"rearSkin",side:batch.doorSide};
-      if (id==="doorPack") mesh.userData.opening={id:"frontSkin",side:1};
-      if (id==="liftGate") mesh.userData.opening={id:"upper",side:0};
+      if (id==="doorPack") mesh.userData.opening={id:"frontSkin",side:batch.doorSide ?? 1};
+      if (id==="liftGate") mesh.userData.opening={id:batch.name==="lower"?"lower":"upper",side:0};
       if (batch.drive) mesh.userData.drive = batch.drive;
       if (batch.cylinder) mesh.userData.cylinder = batch.cylinder;
       tracks.push({
         mesh,
         travel: new T.Vector3(...batch.travel),
+        cabinSide: batch.cabinSide,
         view: Object.hasOwn(detailBuilders, id) ? "truck" : batch.view,
       });
     }
-    assemblies.set(id, { tracks, offset: new T.Vector3(...offset) });
+    if (id === "cabin") assemblies.get(id)!.tracks.push(...tracks);
+    else assemblies.set(id, { tracks, offset: new T.Vector3(...offset) });
     batches.clear();
     pieces = [];
   }
@@ -353,6 +361,14 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     wheels = [-1.43, 1.43];
   const alpha = (i: number, n: number) => (i * Math.PI * 2) / n;
   coachwork(assemblies);
+  const inside = cabinTrim(add);
+  mark("dashboard", -.79, .46);
+  inside.fascia();
+  for (const side of [-1, 1]) {
+    mark("seats", 0, .318, .057 * side);
+    inside.seat(side);
+  }
+  finish("cabin", 0, 1.78, 0);
   mark("rails");
   for (const s of sides)
     box(dark, 0, 0.525, s * 0.514, 4.53, 0.158, 0.11, 0.021);
@@ -462,31 +478,21 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   }
   finish("brakes", -0.46, -0.066, 0.544);
   mark("wheel", 0.26, 0.322);
-  ring(trim, -0.398, 1.35, 0.493, 0.199, 0.02, "x");
-  cyl(dark, -0.398, 1.35, 0.493, 0.055, 0.074, "x");
-  box(dark, -0.398, 1.35, 0.493, 0.032, 0.04, 0.387, 0.008);
-  for (const sign of sides)
-    pipe(
-      trim,
-      0.018,
-      [-0.398, 1.35, 0.493],
-      [-0.398, 1.263, 0.493 + 0.035 * sign],
-      [-0.398, 1.164, 0.493 + 0.071 * sign],
-    );
-  box(trim, -0.357, 1.351, 0.493, 0.058, 0.112, 0.213, 0.024);
-  box(dark, -0.326, 1.351, 0.493, 0.008, 0.043, 0.078, 0.004);
+  inside.wheel();
   mark("column", 0.06, 0.19);
   pipe(
     metal,
     0.024,
-    [-0.398, 1.35, 0.493],
+    [-.175, 1.302, .437],
+    [-.349, 1.226, .437],
     [-0.611, 1.24, 0.493],
     [-1.524, 0.639, 0.5],
   );
   const tube = pipe(
     trim,
     0.047,
-    [-0.445, 1.329, 0.493],
+    [-.233, 1.278, .437],
+    [-.372, 1.21, .437],
     [-0.561, 1.266, 0.493],
     [-0.797, 1.125, 0.494],
   );
@@ -732,7 +738,23 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   finish("steerBox", -0.277, -0.378, 0.46);
   mark("back", 0, 0, 0, "truck");
   cyl(metal, -0.998, 1.019, 0.441, 0.136, 0.059, "x");
+  for (const side of sides) {
+    mark("pedal", 0, 0, 0, "truck", undefined, undefined, undefined, side);
+    inside.pedal(side, false);
+  }
   finish("pedal", -0.277, -0.378, 0.46);
+  // Keep the separate workshop pick targets on the same body scale as
+  // the cockpit. Otherwise their old proxies project through the glovebox.
+  mark("shaft", 0, 0, 0, "truck");
+  pipe(metal, .026, [-.329,1.235,.437], [-.561,1.266,.493], [-.797,1.125,.494], [-1.39,.727,.499]);
+  finish("column", -.24, .488, .495);
+  for (const side of sides) {
+    mark("pad", 0, 0, 0, "truck", undefined, undefined, undefined, side);
+    inside.pedal(side, true);
+    mark("cable", 0, 0, 0, "truck", undefined, undefined, undefined, side);
+    pipe(rubber, .009, [-.528,1.109,.437*side-.072], [-.691,1.21,.352*side], [-1.079,1.113,.28]);
+  }
+  finish("throttle", 0, .385, .763);
   mark("case", 0, 0, 0, "truck");
   cyl(metal, -1.805, 0.783, -0.226, 0.062, 0.059, "x");
   finish("vacuum", -0.277, -0.378, -0.46);
@@ -749,7 +771,9 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   cyl(metal, 1.43, 0.41, -0.753, 0.137, 0.059, "z");
   finish("rearDrum", 0.277, -0.378, -0.46);
   mark("key", 0, 0, 0, "truck");
-  cyl(metal, -0.28, 1.203, 0.479, 0.039, 0.109, "x");
+  cyl(metal, -.274, 1.247, .491, .023, .055, "z");
+  cyl(0x362d2d, -.274, 1.247,.52,.017,.004,"z");
+  box(dark,-.274,1.247,.523,.023,.004,.003);
   finish("startControl", 0.24, 1.376, 1.12);
   mark("second", 0, 0, 0, "truck");
   box(trim, -1.824, 0.91, -0.663, 0.372, 0.282, 0.276, 0.017);
@@ -801,17 +825,13 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   }
   finish("bodyLamps", -0.99, 1.15, -1.8);
   mark("frame", 0, 0, 0, "truck");
-  cyl(trim, -0.29, 1.22, 0.47, 0.053, 0.087, "x");
-  cyl(rubber, -0.29, 1.235, 0.47, 0.009, 0.365, "z");
+  cyl(0x302b27, -.29, 1.256, .437, .053, .087, "x");
+  cyl(rubber, -.29, 1.269, .437, .009, .365, "z");
   for (const s of [-1, 1])
-    cyl(trim, -0.29, 1.235, 0.47 + s * 0.16, 0.022, 0.078, "z");
+    cyl(0x2d2926, -.29, 1.269, .437 + s*.16, .019, .078, "z");
   finish("switchgear", 0.0, 1.15, -1.8);
   mark("case", 0, 0, 0, "truck");
-  box(trim, -0.34, 1.286, 0.41, 0.087, 0.14, 0.359, 0.024);
-  for (const side of [-1, 1]) {
-    cyl(rubber, -0.293, 1.286, 0.41 + side * 0.069, 0.058, 0.025, "x", 18);
-    box(orange, -0.279, 1.292, 0.41 + side * 0.069, 0.003, 0.041, 0.004);
-  }
+  inside.cluster();
   finish("meters", 0.99, 1.15, -1.8);
   mark("motor", 0, 0, 0, "truck");
   cyl(metal, -0.65, 1.289, 0.12, 0.039, 0.124, "z");
@@ -825,9 +845,9 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   );
   finish("wash", 1.98, 1.15, -1.8);
   mark("shell", 0, 0, 0, "truck");
-  cyl(trim, -0.38, 1.07, -0.52, 0.117, 0.137, "x");
-  cyl(metal, -0.281, 1.07, -0.52, 0.052, 0.064, "x");
-  box(rubber, -0.38, 1.119, -0.38, 0.116, 0.092, 0.144, 0.017);
+  cyl(trim, -0.542, 1.127, -0.52, 0.117, 0.137, "x");
+  cyl(metal, -0.45, 1.127, -0.52, 0.052, 0.064, "x");
+  box(rubber, -0.539, 1.17, -0.38, 0.116, 0.092, 0.144, 0.017);
   finish("blower", -1.98, 1.7, -0.33);
   mark("case", 0, 0, 0, "truck");
   box(trim, -0.42, 1.08, 0.03, 0.161, 0.224, 0.281, 0.027);
@@ -853,35 +873,27 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   cyl(dark, -1.637, 0.76, -0.41, 0.052, 0.025, "x");
   finish("compressor", 0.99, 1.7, -0.33);
   mark("panel", 0, 0, 0, "truck");
-  box(trim, -0.28, 1.217, -0.06, 0.098, 0.084, 0.204, 0.009);
-  cyl(rubber, -0.223, 1.218, 0.001, 0.022, 0.021, "x");
-  for (const s of [-1, 1])
-    box(
-      s > 0 ? red : 0x3775a1,
-      -0.229,
-      1.228,
-      -0.089 + s * 0.027,
-      0.006,
-      0.007,
-      0.053,
-    );
+  inside.stack(0);
   finish("climate", 1.98, 1.7, -0.33);
   mark("radio", 0, 0, 0, "truck");
-  box(dark, -0.318, 1.115, -0.06, 0.162, 0.067, 0.184, 0.011);
-  box(trim, -0.232, 1.115, -0.06, 0.019, 0.067, 0.19, 0.006);
-  for (const s of [-1, 1])
-    cyl(rubber, -0.218, 1.115, -0.06 + s * 0.072, 0.013, 0.012, "x", 12);
+  inside.stack(1);
   finish("accessory", -1.98, 2.25, 1.14);
   mark("loom", 0, 0, 0, "truck");
   pipe(
     rubber,
     0.015,
-    [-0.324, 1.036, 0.725],
-    [-0.252, 1.075, 0.769],
-    [-0.154, 1.084, 0.77],
-    [-0.113, 1.131, 0.772],
+    [-0.324, 1.036, 0.819],
+    [-0.252, 1.075, 0.819],
+    [-0.154, 1.084, 0.819],
+    [-0.113, 1.131, 0.819],
   );
-  box(trim, -0.12, 1.14, 0.763, 0.046, 0.067, 0.046, 0.008);
+  box(trim, -0.12, 1.14, 0.819, 0.046, 0.067, 0.046, 0.008);
+  for(const side of sides) {
+    for(const master of [true, false]) {
+      mark(master ? "master":"rockers", 0,0,0,"truck",undefined,undefined,side,master?side:-side);
+      inside.switches(side, master);
+    }
+  }
   finish("doorPack", -0.99, 2.25, 1.14);
   mark("lug", 0, 0, 0, "truck");
   pipe(
@@ -906,14 +918,16 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     ["rearDoor", 0.681],
   ] as const) {
     for (const side of [-1, 1]) {
-      mark("shell", 0, 0, 0, "truck", undefined, undefined, side);
-      box(dark, x, 1.011, side * 0.798, 0.79, 0.318, 0.021, 0.009);
-      box(trim, x, 1.118, side * 0.774, 0.424, 0.057, 0.052, 0.016);
+      mark("card", 0, 0, 0, "truck", undefined, undefined, side);
+      inside.door(side, group==="rearDoor");
     }
     finish(group, x, 0.28, group === "rearDoor" ? 2.23 : -2.23);
   }
   mark("lower", 0, 0, 0, "truck");
-  box(dark, 2.181, 0.932, 0, 0.08, 0.253, 1.499, 0.028);
+  inside.tailboard();
+  mark("trim", 0, 0, 0, "truck");
+  box(0x685147, 2.151, 1.094, 0, .048, .418, 1.518, .023);
+  box(trim, 2.126, 1.053, 0, .02, .048, .276, .009);
   finish("liftGate", 1.35, 0.03, 0.29);
   mark("right", 0, 0, 0, "truck");
   for (const s of [-1, 1])
@@ -927,16 +941,22 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   box(trim, 0.136, 1.759, 0, 0.617, 0.038, 0.922, 0.018);
   finish("roofSlide", 0, 1.42, 0.19);
   mark("carpet", 0, 0, 0, "truck");
-  box(dark, 0.66, 0.735, 0, 2.391, 0.041, 1.472, 0.019);
+  inside.floor();
   mark("scuff", 0, 0, 0, "truck");
   for (const s of [-1, 1]) {
     box(trim, -0.147, 0.767, s * 0.772, 0.713, 0.015, 0.063, 0.005);
     for (let j = -16; j <= 16; j++)
       box(dark, -0.147 + j * 0.021, 0.775, s * 0.772, 0.007, 0.003, 0.052);
   }
+  mark("quarter",0,0,0,"truck");
+  inside.cargo();
+  mark("liner",0,0,0,"truck");
+  inside.ceiling();
   finish("trimPack", 0.49, 0.913, -0.753);
   mark("beam", 0, 0, 0, "truck");
   box(dark, -0.529, 1.197, 0, 0.076, 0.095, 1.391, 0.028);
+  mark("console",0,0,0,"truck");
+  inside.consoleTrim();
   finish("dashPanel", -0.369, 1.478, 0.15);
   for (const [group, x] of [
     ["frontSeat", -0.114],
@@ -944,12 +964,14 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
   ] as const) {
     mark("feet", 0, 0, 0, "truck");
     for (const z of [-0.594, -0.222, 0.222, 0.594])
-      box(metal, x, 0.785, z, 0.447, 0.046, 0.044, 0.008);
+      box(0x37302d, x, 0.785, z, 0.447, 0.046, 0.044, 0.008);
     finish(group, x, 0.756, group === "frontSeat" ? -0.641 : 0.692);
   }
   mark("anchor", 0, 0, 0, "truck");
   for (const s of [-1, 1])
-    box(trim, 0.149, 0.879, s * 0.708, 0.053, 0.19, 0.024, 0.009);
+    box(0x463632, 0.166, 0.879, s * 0.686, 0.053, 0.19, 0.024, 0.009);
+  mark("web",0,0,0,"truck");
+  for (const side of sides) inside.belt(side);
   finish("restraints", 0, 0.716, 1.33);
   mark("front", 0, 0, 0, "truck");
   for (const x of [-1.991, -1.134, -0.036, 0.765, 1.571, 2.017])
@@ -1358,8 +1380,9 @@ export function makeTruck(includeDetails = true, body: BodyKey = defaultBody) {
     metal,
     0.014,
     [1.77, 0.708, -0.219],
-    [1.77, 0.784, -0.222],
-    [1.85, 0.891, -0.554],
+    [1.77, 0.737, -0.222],
+    [1.84, 0.763, -0.55],
+    [1.924, 0.869, -0.677],
     [2, 0.996, -0.828],
   );
   mark("valve", -0.31, 0.235, -0.236);

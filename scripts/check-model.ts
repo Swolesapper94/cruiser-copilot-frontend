@@ -1569,6 +1569,37 @@ assert.equal(bodies.jp91spare.length - bodies.jp91.length, 150);
 assert.equal(bodies.uk90.length, bodies.uk92.length);
 assert.equal(bodies.uk92.frontOverhang - bodies.uk90.frontOverhang, 20);
 const stock = makeTruck(false);
+// Verify physical ownership, not just the labels of the layout toggle.
+// Positive Z is the vehicle's left. The accelerator is always to the
+// right of the brake, including when comparing the opposite layout.
+for (const driver of [-1, 1]) {
+  const controls = stock.get("doorPack")!.tracks.filter(t => t.cabinSide === driver);
+  assert.equal(controls.length, 2);
+  for (const t of controls) {
+    const side = t.mesh.name === "master" ? driver : -driver;
+    assert.deepEqual(t.mesh.userData.opening, { id: "frontSkin", side });
+    assert.equal(Math.sign(t.mesh.geometry.boundingBox!.getCenter(new Vector3()).z), side);
+  }
+  assert.deepEqual(controls.map(t => t.mesh.name).sort(), ["master", "rockers"]);
+  const centre = (id: "pedal" | "throttle", name: string) => {
+    const matches = stock.get(id)!.tracks.filter(t => t.cabinSide === driver && t.mesh.name === name);
+    assert.equal(matches.length, 1);
+    return matches[0].mesh.geometry.boundingBox!.getCenter(new Vector3()).z;
+  };
+  const brake = centre("pedal", "pedal"), accelerator = centre("throttle", "pad");
+  assert.equal(Math.sign(brake), driver);
+  assert.equal(Math.sign(accelerator), driver);
+  assert(accelerator < brake);
+  for (const door of ["frontDoor", "rearDoor"] as const) {
+    const cards = stock.get(door)!.tracks.filter(t => t.mesh.name === "card" && t.mesh.userData.opening?.side === driver);
+    assert.equal(cards.length, 1);
+    assert.equal(cards[0].mesh.userData.opening.id, door === "frontDoor" ? "frontSkin" : "rearSkin");
+  }
+}
+for (const [name, id] of [["lower", "lower"], ["trim", "upper"]]) {
+  const leaf = stock.get("liftGate")!.tracks.find(t => t.mesh.name === name);
+  assert.deepEqual(leaf?.mesh.userData.opening, { id, side: 0 });
+}
 const sample = stock
   .get("cabin")!
   .tracks.find((t) => t.mesh.name === "arches")!

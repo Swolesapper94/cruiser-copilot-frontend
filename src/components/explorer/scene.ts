@@ -81,6 +81,8 @@ export function scene(
   const splitView = () => previewing() && !!preview?.compare;
   let comparisonCamera: T.PerspectiveCamera | undefined;
   let appliedProfile: Profile = {};
+  let inside = false;
+  let cabinView: "RHD" | "LHD" | undefined;
   let exterior = { touring: true, kit: touringKit };
   let network: { dispose: () => void } | undefined;
   let trainingBook: FuelBook | undefined;
@@ -105,7 +107,11 @@ export function scene(
   let fittedAspect = 0;
   function framePerspective(aspect: number) {
     perspective.aspect = aspect;
-    perspective.fov = aspect < fittedAspect
+    // Wide lens between the seats, long lens for the exterior and part views.
+    const coverage = openPanel === "front" ? 1.49 : openPanel === "rear" ? .99 : .81;
+    perspective.fov = inside
+      ? T.MathUtils.clamp(2 * T.MathUtils.radToDeg(Math.atan(coverage / aspect)), 54, 114)
+      : aspect < fittedAspect
       ? 2 * T.MathUtils.radToDeg(Math.atan(slope * fittedAspect / aspect))
       : fieldOfView;
     perspective.updateProjectionMatrix();
@@ -724,9 +730,9 @@ export function scene(
     const mapPoint=fitPipe(bodies[reference]);
     const side=picked?.side || 1;
     // Inspection angles and clearances are illustrative, in model space.
-    if(openPanel==="gate")return {center:mapPoint(2.17,1.21,0),eye:[1,.22,.18],width:2.92,height:2.23};
-    if(openPanel)return {center:mapPoint(openPanel==="front"?(frontSeam+middleSeam)/2:.79,1.25,.74*side),
-      eye:[.92,.36,side],width:2.74,height:2.13};
+    if(openPanel==="gate")return {center:mapPoint(2.065,1.225,0),eye:[1,.27,.16],width:2.65,height:1.87};
+    if(openPanel)return {center:mapPoint(openPanel==="front"?(frontSeam+middleSeam)/2:.795,1.266,.716*side),
+      eye:[openPanel==="front" ? .38 : .24,.255,side],width:2.19,height:1.73};
     if(bay?.open&&!bay.row&&!mount)return {center:mapPoint(-1.52,1.21,0),
       eye:[-1,.95,.68],width:3.42,height:2.85};
   }
@@ -748,6 +754,22 @@ export function scene(
     }
     const aspect = w / h;
     const opening = aperture();
+    if (inside && openPanel && camera===perspective) {
+      const point=fitPipe(bodies[reference]);
+      // Stay on the centreline through the gap between the head restraints.
+      // These positions are in the same body coordinates as the upholstery.
+      const front=openPanel==="front", gate=openPanel==="gate";
+      const eye=front ? point(.215,1.589,0) : gate ? point(3.21,1.495,.028) : point(.069,1.489,0);
+      const target=front ? point(-.331,1.249,0) : gate ? point(1.534,1.074,0) : point(.939,1.222,0);
+      camera.position.set(...eye);
+      controls.target.set(...target);
+      controls.minDistance=.25;
+      controls.maxDistance=4;
+      framePerspective(aspect);
+      controls.update();
+      requestDraw();
+      return;
+    }
     if (opening && camera===perspective) {
       // Keep the renderer in its original rectangle. Frame the aperture above
       // the panel controls instead of jumping into a smaller canvas on tap.
@@ -1036,13 +1058,20 @@ export function scene(
     workspace?: Bay,
     swing = false,
     separatedGroups?: ReadonlySet<string>,
+    lookInside = false,
   ) {
     const before = bay;
+    const hand = profile.fasciaSide === "1" ? "LHD" : "RHD";
+    const sideChanged = cabinView !== hand;
+    cabinView = hand;
+    const driver = hand === "LHD" ? 1 : -1;
+    canvas.dataset.cabin = hand;
     const spread = Math.abs(amount - percent / 100);
     const nextBay = workspace && !isolate && !percent && !plane && !surface && !view ? workspace : undefined;
     const opening = swing && !detached && !isolate && !percent && !plane && !view
       ? openingFor(surface,profile,touring && kit.spare) : undefined;
-    const apertureChanged = openPanel !== opening || !!before?.open !== !!nextBay?.open ||
+    const nextInside=!!opening && lookInside;
+    const apertureChanged = inside !== nextInside || openPanel !== opening || !!before?.open !== !!nextBay?.open ||
       (!!opening && picked?.side!==surface?.side);
     const hadOpening = !!openPanel || !!before?.open;
     const hasOpening = !!opening || !!nextBay?.open;
@@ -1068,6 +1097,8 @@ export function scene(
     const closing=hadOpening && !hasOpening && !isolate && !plane && !percent && !view && !mount && entry;
     if ((!hasOpening && !isolate) || reference!==body) entry=undefined;
     openPanel=opening;
+    inside=nextInside;
+    if(inside) canvas.dataset.inside=opening; else delete canvas.dataset.inside;
     const stationary =
       before &&
       workspace &&
@@ -1174,6 +1205,7 @@ export function scene(
         const node = key + "." + mesh.name;
         mesh.visible =
           (!solo || key === id) &&
+          (!track.cabinSide || track.cabinSide === driver) &&
           !(openPanel==="gate" && key==="swingGate") &&
           (!mesh.userData.transfercase ||
             mesh.userData.transfercase === example.transfercase) &&
@@ -1215,10 +1247,15 @@ export function scene(
         }
         if (key === "injectors" && view === "detail")
           mesh.userData.cylinder = cylinder;
-        // The schematic column was authored on +Z (LH). The Japanese/UK
-        // body examples are RHD unless the user explicitly compares LHD.
-        if (view!=="detail" && ["steering","meters","startControl","switchgear","blower"].includes(key))
-          mesh.scale.z = profile.fasciaSide==="1" ? 1 : -1;
+        // Only the driver's hardware changes sides. Do not mirror the body,
+        // door hinges, pedal order, fuel or engine geometry with the dashboard.
+        if (view !== "detail" && (key === "steering" || key === "column" || key === "meters" ||
+            key === "startControl" || key === "switchgear" || key === "blower" ||
+            (key === "cabin" && mesh.name === "dashboard") ||
+            (key === "dashPanel" && mesh.name === "console") ||
+            (key === "pedal" && mesh.name === "back"))) {
+          mesh.scale.z = driver;
+        }
         if (key === "dashPanel" && view === "detail") {
           mesh.scale.x = profile.fasciaSide === "1" ? -1 : 1;
           mesh.position.x *= mesh.scale.x;
@@ -1444,7 +1481,7 @@ export function scene(
       before?.row !== bay?.row
     )
       reset();
-    else if (diagnosis || bay) requestDraw();
+    else if (diagnosis || bay || sideChanged) requestDraw();
     else fit();
     canvas.dataset.separation = String(Math.round(percent));
     if (start) {

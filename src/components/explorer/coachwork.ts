@@ -433,7 +433,6 @@ export function coachwork(
   box("black", [0.608, 0.668, 0], [3.305, 0.09, 1.61], 0.032);
   for (const s of sides) {
     box("black", [0.738, 0.709, 0.754 * s], [3.08, 0.113, 0.088], 0.018);
-    box("charcoal", [1.482, 0.943, 0.715 * s], [0.932, 0.443, 0.189], 0.06);
     box("seal", [middleSeam, 1.036, 0.8 * s], [0.087, 0.628, 0.061], 0.018);
   }
   mark("backDoor", [0.78, 0.04, 0]);
@@ -621,9 +620,6 @@ export function coachwork(
         skin("enamel", samples.length - 1, 2, (_, v, i) =>
           face(samples[i], bound(samples[i]), -0.054 * v),
         );
-      const center = (a + b) / 2;
-      box("charcoal", face(center, 1.144, -0.073), [0.61, 0.093, 0.045], 0.018);
-      box("black", face(center, 1.179, -0.099), [0.273, 0.029, 0.043], 0.01);
       for (const y of [0.817, 1.183]) {
         box("alloy", face(a + 0.025, y, -0.035), [0.069, 0.065, 0.03], 0.008);
         tube(
@@ -652,8 +648,15 @@ export function coachwork(
       skin("seal", 58, 1, (u, v) => [
         x + 0.537 * uAt(u),
         0.503 + v * (0.111 + 0.438 * contour(uAt(u), rear)),
-        s * 0.717,
+        s * (rear ? .519 : .717),
       ]);
+      if(rear){
+        // A fixed inner wall screens the trim and bench at the door cut.
+        skin("seal", 64, 1, (u, v) => [
+          x + .534 * uAt(u), .59 + .44 * contour(uAt(u), true) + v*.122,
+          s * .862,
+        ]);
+      }
       mark("arches", [0, -0.23, s * 1.46]);
       surface(rear ? "rearFlare" : "frontFlare", s);
       // Inner well, rolled hem, lip, crown, face and gasket.
@@ -1149,96 +1152,14 @@ export function coachwork(
   for (const side of sides) {
     box("charcoal",[-.775,.99,side*.822],[.21,.604,.114],.025);
     box("seal",[-.332,.744,side*.443],[.749,.057,.615],.021);
-    box("black",[-.294,.769,side*.428],[.534,.022,.511],.011);
-    for(let i=-3;i<=3;i++)
-      box("charcoal",[-.419+i*.04,.782,side*.43],[.012,.006,.383],.002);
+
   }
   box("black",[-.241,.86,0],[.958,.258,.332],.045);
-  box("rubber",[1.568,.811,0],[1.282,.044,1.318],.019);
-  for (let i=-6;i<=6;i++)
-    box("charcoal",[1.598,.836,.09*i],[1.133,.008,.019],.003);
-  // Representative cabin. Do not infer steering or seating configuration.
-  mark("dashboard", [-0.79, 0.46, 0]);
-  box("black", [-0.53, 1.293, 0], [0.345, 0.19, 1.608], 0.064);
-  mark("shell");
+  // Rigid interior batches are attached to these same assemblies in model.ts.
   mark("roof", [0, 0.678, 0]);
-  box("black", [roofCenter, 1.882, 0], [roofLength - 0.05, 0.037, 1.55], 0.018);
-  mark("dashboard", [-0.79, 0.46, 0]);
-  box("rubber", [-0.512, 1.384, 0], [0.275, 0.078, 1.575], 0.038);
-  for (const z of [-0.64, -0.22, 0.22, 0.64])
-    box("seal", [-0.568, 1.423, z], [0.088, 0.011, 0.23], 0.005);
-
-  for (const z of [-0.66, -0.2, 0.2, 0.66]) {
-    box("charcoal", [-0.36, 1.337, z], [0.033, 0.083, 0.17], 0.014);
-    for (let i = -2; i <= 2; i++)
-      box("black", [-0.338, 1.337 + i * 0.013, z], [0.012, 0.005, 0.14]);
-  }
+  box("black", [roofCenter, 1.904, 0], [roofLength - 0.05, 0.037, 1.55], 0.018);
+  mark("shell");
   for (const s of sides) {
-    mark("seats", [0, 0.318, 0.057 * s]);
-    box("fabric", [-0.061, 1.072, s * 0.428], [0.546, 0.17, 0.506], 0.069);
-    box(
-      "fabric",
-      [0.127, 1.245, s * 0.428],
-      [0.177, 0.345, 0.488],
-      0.051,
-      [0, 0, -0.18],
-    );
-    box("fabric", [0.747, 1.056, s * 0.416], [0.488, 0.151, 0.737], 0.064);
-    box("fabric", [0.916, 1.191, s * 0.421], [0.183, 0.247, 0.712], 0.05);
-    for (const dz of [-0.18, 0.18]) {
-      box(
-        "charcoal",
-        [-0.061, 0.881, s * 0.428 + dz],
-        [0.462, 0.203, 0.052],
-        0.015,
-      );
-      box(
-        "powder",
-        [-0.061, 0.754, s * 0.428 + dz],
-        [0.57, 0.046, 0.061],
-        0.01,
-      );
-      box(
-        "charcoal",
-        [0.73, 0.845, s * 0.416 + dz],
-        [0.332, 0.243, 0.075],
-        0.018,
-      );
-    }
-    for (let j = 0; j < 4; j++)
-      box(
-        "charcoal",
-        [-0.211 + 0.09 * j, 1.155, s * 0.428],
-        [0.004, 0.006, 0.336],
-        0.002,
-      );
-    box(
-      "fabric",
-      [0.132, 1.399, s * 0.428],
-      [0.182, 0.315, 0.49],
-      0.075,
-      [0, 0, -0.18],
-    );
-    box(
-      "charcoal",
-      [0.192, 1.672, s * 0.428],
-      [0.161, 0.192, 0.282],
-      0.059,
-      [0, 0, -0.11],
-    );
-    for (const z of [0.362, 0.494])
-      tube("alloy", 0.009, [0.163, 1.535, z * s], [0.182, 1.605, z * s]);
-    box("fabric", [0.939, 1.407, s * 0.421], [0.185, 0.28, 0.713], 0.056);
-    box("fabric", [1.004, 1.613, s * 0.439], [0.15, 0.168, 0.272], 0.055);
-    for (const dz of [-0.19, 0.19])
-      box(
-        "charcoal",
-        [0.12, 1.421, s * 0.428 + dz],
-        [0.164, 0.281, 0.115],
-        0.052,
-        [0, 0, -0.18],
-      );
-    mark("shell");
     box("black", [middlePost(0.5), 1.595, s * 0.8], [0.081, 0.55, 0.058], 0.014, [0, 0, -0.108]);
     box("black", [rearPost(0.5), 1.595, s * 0.8], [0.093, 0.55, 0.061], 0.017, [0, 0, 0.066]);
   }

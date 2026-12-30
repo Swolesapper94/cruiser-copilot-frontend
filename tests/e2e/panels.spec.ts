@@ -187,3 +187,63 @@ test("quarter glass stays separate from the rear door's fixed pane", async ({ pa
   await expect(btn("RH")).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });
+
+test("cockpit layout and interior views follow the open door on one truck", async ({ page }, info) => {
+  const { errors, canvas, original, btn, click, settled } = await openTruck(page);
+  // Optional offline capture from this empty guest context only.
+  async function capture(label: string) {
+    const path = process.env.SYNTHETIC_CABIN;
+    if (!path) return;
+    await settled();
+    await page.screenshot({ path: `${path}/${info.project.name}-${label}.png` });
+  }
+  await expect(canvas).toHaveAttribute("data-cabin", "RHD");
+  await click("Panels");
+  await click("RH");
+  await settled();
+  await capture("door");
+  await click("Look inside");
+  await expect(canvas).toHaveAttribute("data-inside", "front");
+  await settled();
+  await expect(btn("RHD")).toHaveAttribute("aria-pressed", "true");
+  const wheelView = await canvas.boundingBox();
+  const zoom = await btn("Zoom in").boundingBox();
+  const picker = await page.getByLabel("Exterior panel", { exact: true }).boundingBox();
+  expect(wheelView && zoom && picker).toBeTruthy();
+  expect(wheelView!.x + wheelView!.width).toBeLessThanOrEqual(zoom!.x);
+  expect(wheelView!.y + wheelView!.height).toBeLessThanOrEqual(picker!.y);
+  await capture("rhd");
+  await btn("LHD").press("Enter");
+  await expect(canvas).toHaveAttribute("data-cabin", "LHD");
+  await expect(canvas).toHaveAttribute("data-inside", "front");
+  await expect(btn("RH")).toHaveAttribute("aria-pressed", "true");
+  await capture("lhd");
+  await click("Work");
+  await expect(btn("LHD")).toHaveAttribute("aria-pressed", "true");
+  await expect(btn("Back outside")).toBeVisible();
+  await click("Back outside");
+  await settled();
+  await expect(btn("Close door")).toBeVisible();
+  const panel = page.getByLabel("Exterior panel", { exact: true });
+  await panel.selectOption("rearSkin");
+  await click("Look inside");
+  await expect(canvas).toHaveAttribute("data-inside", "rear");
+  await capture("bench");
+  await panel.selectOption("upper");
+  await expect(canvas).not.toHaveAttribute("data-inside");
+  await capture("tailgate");
+  await click("Look inside");
+  await expect(canvas).toHaveAttribute("data-inside", "gate");
+  await capture("cargo");
+  await click("Close tailgate");
+  await settled();
+  await expect(canvas).not.toHaveAttribute("data-inside");
+  await click("Back to 3D");
+  await click("Paint and units");
+  await expect(btn("LHD")).toHaveAttribute("aria-pressed", "true");
+  await click("RHD");
+  await expect(canvas).toHaveAttribute("data-cabin", "RHD");
+  expect(await canvas.evaluate((el, first) => el === first, original)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  expect(errors).toEqual([]);
+});

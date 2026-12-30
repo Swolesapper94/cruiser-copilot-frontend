@@ -36,6 +36,11 @@ on:
       - src/components/explorer/VehicleMap.tsx
       - src/components/explorer/bay.ts
       - src/components/explorer/scene.ts
+      - src/components/explorer/cabinTrim.ts
+      - src/components/explorer/model.ts
+      - src/components/explorer/coachwork.ts
+      - src/components/explorer/workshopModels.ts
+      - src/components/explorer/FinishTools.tsx
       - src/components/explorer/PartStudy.tsx
       - src/components/explorer/viewMotion.ts
       - src/components/explorer/motionDetail.ts

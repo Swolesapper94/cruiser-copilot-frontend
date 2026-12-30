@@ -471,16 +471,8 @@ export function addWorkshop(a:Map<Part,{tracks:Track[];offset:T.Vector3}>){
       group(s<0?"lineA":"lineB",.04*s);
     }
   });
-  mark("column",[-.24,.488,.495],({group,tube})=>{
-    tube("steel",.032,[[-.34,1.27,.454],[-.581,.937,.454],[-1.285,.61,.44]]);
-    group("shaft",.119);
-  });
-  mark("throttle",[0,.385,.763],({group,tube,box})=>{
-    tube("oxide",.009,[[-.447,.925,.384],[-.691,1.21,.352],[-1.079,1.113,.28]]);
-    group("cable",.12);
-    box("seal",-.447,.914,.384,.041,.093,.055);
-    group("pad");
-  });
+  // Column and throttle use the same body stations as the pedals and
+  // dashboard in model.ts. Their isolated builds stay here.
   mark("exhaustMounts",[.47,-.389,-.511],({group,sleeve})=>{
     for(const x of [.708,1.062])sleeve("steel",x,.41,.127,.12,.046,"x",-.358);
     group("strap",.097);

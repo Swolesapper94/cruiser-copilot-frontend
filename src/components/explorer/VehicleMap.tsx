@@ -678,9 +678,17 @@ export function VehicleMap({
     initialBuild ? {active: true} : undefined,
   );
   const [showBuild,previewBuild]=useState(false);
+  // The same in-memory comparison as the exploded dashboard. This is
+  // not an observation about fitted equipment and never writes to Garage.
+  const driveSide = profile.fasciaSide === "1" ? "LHD" : "RHD";
   const [paint,paintTruck]=useState("#771b29");
   const [imperial,setImperial]=useState(false);
-  const [swing,openPanel]=useState(false);
+  const [swing, setSwing] = useState(false);
+  const [interiorView, setInteriorView] = useState<PanelPick>();
+  function openPanel(value:boolean) {
+    setInteriorView(undefined);
+    setSwing(value);
+  }
   const [spans,setSpans]=useState<number[]>();
   function openBuilder(slot?:Slot,request?:string) {
     if(large)exitWorkspace();
@@ -1150,6 +1158,8 @@ export function VehicleMap({
   // explicitly removable until the aftermarket bracket is identified.
   const carrier = touring && exteriorKit.spare;
   const opening = openingFor(picked,profile,carrier);
+  const cabinOpen = !!opening && swing && !detached && !!picked;
+  const inside = cabinOpen && interiorView === picked;
   function inspectPanel(p:PanelPick){
     chooseSurface(p);
     detach(undefined);
@@ -1259,6 +1269,7 @@ export function VehicleMap({
         : undefined,
       swing,
       step?.separated,
+      inside,
     );
     if(picked && engine.current) {
       const span = engine.current.span(picked);
@@ -1267,6 +1278,7 @@ export function VehicleMap({
       return ()=>{disposed=true};
     }
   }, [
+    inside,
     swing,
     hubSample,
     selected,
@@ -1737,6 +1749,18 @@ export function VehicleMap({
     />
   );
   const showReference = inMap && plainTruck;
+  const steeringPreview = (
+    <div className={styles.steeringPreview} role="group" aria-label="Steering layout preview">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2.6"/>
+        <path d="m2 10 7.5 1.5M22 10l-7.5 1.5M12 15v7"/>
+      </svg>
+      {(["RHD", "LHD"] as const).map(hand => <button key={hand}
+        aria-pressed={driveSide === hand}
+        title={(hand === "RHD" ? "Right" : "Left") + "-hand drive preview only"}
+        onClick={() => compare({ ...profile, fasciaSide: hand === "LHD" ? "1" : "0" })}>{hand}</button>)}
+    </div>
+  );
   const exteriorStyles = (
     <div
       className={styles.paintOptions}
@@ -2248,6 +2272,7 @@ export function VehicleMap({
       <div
         data-panel={picked?.id}
         data-hinged={opening}
+        data-interior={inside || undefined}
         data-elevation={elevation}
         className={styles.stage}
       >
@@ -2286,7 +2311,7 @@ export function VehicleMap({
             {together
               ? "1HD-T · Inline six"
               : picked
-                ? "Panels"
+                ? inside ? "Interior preview" : "Panels"
                 : elevation
                   ? "Stock dimensions · " + (imperial?"in":"mm")
                   : solo
@@ -2407,7 +2432,7 @@ export function VehicleMap({
               : "Inspect " + node.name}
           </button>
         )}
-        {picked && <div className={styles.panelSize} aria-live="polite">
+        {picked && !inside && <div className={styles.panelSize} aria-live="polite">
           <strong>{spans ? "≈ "+sizeLabel([spans[0],spans[2],spans[1]],imperial) : "No measured dimensions"}</strong>
           <span>Model L × W × H · unverified</span>
           {opening==="gate" && swing && !detached && !touring && bodies[body].spare &&
@@ -2415,7 +2440,7 @@ export function VehicleMap({
         </div>}
         <div className={styles.tools}>
           {!solo && <FinishTools paint={paint} paintTruck={paintTruck} imperial={imperial}
-            setImperial={setImperial} offline={!!state} />}
+            setImperial={setImperial} offline={!!state} steering={showReference && !state ? steeringPreview : undefined} />}
           <button
             className={styles.maximize}
             title="Full-screen workspace"
@@ -2490,7 +2515,7 @@ export function VehicleMap({
                   blocked={!!carrier && !!openingFor(picked,profile)}
                   pivot={()=>{detach(undefined);openPanel(!swing || detached)}}
                   detached={detached}
-                  toggle={() => detach(detached ? undefined : picked)}
+                  toggle={() => {setInteriorView(undefined);detach(detached ? undefined : picked)}}
                   open={() => {
                     const { enabled, part } = describePanel(picked, profile);
                     if (enabled) jump(part.assembly, part.id);
@@ -2519,7 +2544,16 @@ export function VehicleMap({
                       follow={visitRecord}
                     />
                   )}
-                  {!solo && !showReference && exteriorStyles}
+                  {!solo && !showReference && <>
+                    {cabinOpen && !state && (
+                      <button className={styles.lookInside} aria-pressed={inside}
+                        onClick={() => setInteriorView(inside ? undefined : picked)}>
+                        {inside ? "Back outside" : "Look inside"}
+                      </button>
+                    )}
+                    {exteriorStyles}
+                    {opening!=="gate" && !state && steeringPreview}
+                  </>}
                 </div>
               )}
             </>

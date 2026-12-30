@@ -8,7 +8,8 @@ const finishes = [
   ["Ivory", "#ede9dd"], ["White", "#f8f9f6"],
 ] as const;
 
-export function FinishTools({ paint, paintTruck, imperial, setImperial, offline }: {
+export function FinishTools({ paint, paintTruck, imperial, setImperial, offline, steering }: {
+  steering?: React.ReactNode;
   paint: string; paintTruck: (color: string) => void;
   imperial: boolean; setImperial: (value: boolean) => void; offline: boolean;
 }) {
@@ -45,6 +46,7 @@ export function FinishTools({ paint, paintTruck, imperial, setImperial, offline 
       </>}
       <div className={styles.units}>{["Metric · mm","US · in"].map((name,i)=>
         <button key={name} aria-pressed={imperial===!!i} onClick={()=>setImperial(!!i)}>{name}</button>)}</div>
+      {steering}
       <small>Preview only. No changes to Garage.</small>
     </div>}
   </div>;

@@ -1609,3 +1609,60 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
 @media(max-width:539px) {
   .explorer[data-map] .stage[data-hinged] .canvas {inset:57px 0 56px}
 }
+
+.steeringPreview {
+  display:flex;
+  align-items:center;
+  gap:2px;
+  padding:2px 2px 2px 7px;
+  font:700 12px/1 var(--font-sans);
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--rule-deep);
+  border-radius:5px;
+}
+.steeringPreview svg { margin-right:3px; }
+.explorer .stage .steeringPreview button {
+  width:auto;
+  height:auto;
+  min-height:30px;
+  border-radius:3px;
+  font:inherit;
+  padding:6px 10px;
+}
+.steeringPreview button[aria-pressed="true"] {background:var(--brick);color:white}
+.tools .steeringPreview { margin-top:7px; }
+.tools .steeringPreview button { flex:1; }
+@media(max-width:550px){
+  .look {gap:5px;flex-wrap:wrap;justify-content:center}
+  .explorer .stage .steeringPreview button {padding:5px 8px;font-size:11px}
+}
+.look .lookInside {
+  min-height:36px;
+  padding:7px 13px;
+  border-radius:5px;
+  border:1px solid var(--rule-deep);
+  font:700 12px/1 var(--font-sans);
+  background:var(--ink);
+  color:var(--paper);
+}
+.look .lookInside[aria-pressed="true"] {background:var(--brick);}
+
+/* Keep the wheel and both rows clear of the tools and the panel picker. */
+.explorer .stage[data-hinged][data-interior] .canvas {
+  inset: 62px 66px 147px 16px;
+  overflow: hidden;
+  border-radius: 5px;
+}
+@media (max-width: 850px) {
+  .explorer .stage[data-hinged][data-interior] .canvas { inset: 51px 62px 129px 9px; }
+}
+@media (max-width: 539px) {
+  .explorer .stage[data-hinged][data-interior] .canvas { inset: 41px 60px 116px 6px; }
+}
+@media (max-width: 379px) {
+  .look .lookInside { font-size: 11px; padding: 6px; }
+  .look .steeringPreview svg { display: none; }
+  .look .steeringPreview { padding: 2px; }
+  .look .paintOptions button { padding-inline: 5px; }
+}
