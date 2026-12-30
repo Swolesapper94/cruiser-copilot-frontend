@@ -134,6 +134,7 @@ test("the component guide is accessible by keyboard and touch without private sp
   ).toBeVisible();
   await expect(page.getByText(/Study 1HD-T reference/)).toHaveCount(0);
   await expect(page.locator("canvas").first()).toBeVisible({ timeout: 30000 });
+  await page.getByRole("button", { name: "View options", exact: true }).click();
   await page.getByRole("button", { name: "Toggle part markers" }).click();
   const pin = page.getByRole("button", {
     name: "Locate Clamp bolt",

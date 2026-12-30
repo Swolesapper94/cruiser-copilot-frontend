@@ -72,6 +72,7 @@ export function scene(
   let reference: BodyKey = defaultBody;
   let elevation: Elevation | undefined;
   let picked: PanelPick | undefined;
+  let panelTravelRatio = 0;
   let openPanel: ReturnType<typeof openingFor>;
   let imperial = false;
   let preview: Preview | undefined;
@@ -83,7 +84,7 @@ export function scene(
   let appliedProfile: Profile = {};
   let inside = false;
   let cabinView: "RHD" | "LHD" | undefined;
-  let exterior = { touring: true, kit: touringKit };
+  let exterior = { touring: false, kit: touringKit };
   let network: { dispose: () => void } | undefined;
   let trainingBook: FuelBook | undefined;
   let fromTap = false;
@@ -771,23 +772,17 @@ export function scene(
       return;
     }
     if (opening && camera===perspective) {
-      // Keep the renderer in its original rectangle. Frame the aperture above
-      // the panel controls instead of jumping into a smaller canvas on tap.
-      const inset=openPanel ? Math.min(0.27, 72/h) : 0;
-      const distance=Math.max(opening.height/(1-inset),opening.width/aspect)/2/slope;
-      fittedAspect=Math.min(aspect,opening.width*(1-inset)/opening.height);
+      // The near edge of the swung panel projects beyond the aperture.
+      // Pad its framing without shifting the camera for the old button stack.
+      const frameHeight = opening.height * (openPanel ? 1.19 : 1);
+      const distance = Math.max(frameHeight, opening.width / aspect) / 2 / slope;
+      fittedAspect = Math.min(aspect, opening.width / frameHeight);
       framePerspective(aspect);
       controls.target.set(...opening.center);
       camera.position.copy(controls.target).addScaledVector(new T.Vector3(...opening.eye).normalize(),distance);
       controls.minDistance=.56;
       controls.maxDistance=distance*3;
       controls.update();
-      if (inset) {
-        const shift = new T.Vector3(0, -inset*distance*slope, 0).applyQuaternion(camera.quaternion);
-        controls.target.add(shift);
-        camera.position.add(shift);
-        controls.update();
-      }
       requestDraw();
       return;
     }
@@ -838,7 +833,7 @@ export function scene(
         Math.max(size.y * (diagnosis ? 1.27 : 1), size.x / aspect) / 2;
       distance =
         (reach *
-          (bay?.row ? 1.36 : bay ? 0.97 : panelGuide.visible ? 1.155 : 1.053)) /
+          (bay?.row ? 1.36 : bay ? 0.97 : 1.053 + 0.102 * panelTravelRatio)) /
           slope +
         size.z * 0.35;
       // The nearest face of the truck bounds the width at the bumper.
@@ -1041,7 +1036,7 @@ export function scene(
     component: string | null,
     closeup: boolean,
     profile: Profile = {},
-    touring = true,
+    touring = false,
     cutaway = false,
     cylinder = 0,
     subset?: string[],
@@ -1049,7 +1044,7 @@ export function scene(
     plane?: Elevation,
     surface?: PanelPick,
     kit: ExteriorKit = touringKit,
-    detached = false,
+    panelPercent = 0,
     guideBook?: FuelBook,
     view?: DiagnosticView,
     route?: Route,
@@ -1060,6 +1055,8 @@ export function scene(
     separatedGroups?: ReadonlySet<string>,
     lookInside = false,
   ) {
+    const detached = panelPercent > 0;
+    panelTravelRatio = panelPercent / 100;
     const before = bay;
     const hand = profile.fasciaSide === "1" ? "LHD" : "RHD";
     const sideChanged = cabinView !== hand;
@@ -1147,6 +1144,7 @@ export function scene(
     picked = selectedSurface;
     appliedProfile = profile;
     exterior = { touring, kit };
+    canvas.dataset.exterior = touring ? "touring" : "classic";
     trainingBook = guideBook;
     if (reference !== body || (equipment && equipment.touring!==touring)) {
       equipment?.dispose();
@@ -1338,7 +1336,7 @@ export function scene(
           picked.side === region.side;
         if (marked && picked && detached) {
           separated.union(mesh.geometry.boundingBox!);
-          mesh.position.set(...panelTravel(picked));
+          mesh.position.set(...panelTravel(picked)).multiplyScalar(panelTravelRatio);
         }
         mesh.material.emissive.setHex(
           marked && !detached && !openPanel ? 0x783204 : highlight ? 0xb74806 : 0,
@@ -1347,9 +1345,11 @@ export function scene(
     }
 
     panelGuide.visible = !!picked && !separated.isEmpty();
+    if (picked) canvas.dataset.panelSeparation = String(panelGuide.visible ? panelPercent : 0);
+    else delete canvas.dataset.panelSeparation;
     if (picked && panelGuide.visible) {
       const start = separated.getCenter(new T.Vector3());
-      const finish = start.clone().add(new T.Vector3(...panelTravel(picked)));
+      const finish = start.clone().addScaledVector(new T.Vector3(...panelTravel(picked)), panelTravelRatio);
       panelGuide.geometry.setFromPoints([start, finish]);
       panelGuide.geometry.computeBoundingSphere();
       panelGuide.computeLineDistances();
@@ -1941,7 +1941,7 @@ export function scene(
         undefined,
         undefined,
         touringKit,
-        false,
+        0,
         undefined,
         view,
       );

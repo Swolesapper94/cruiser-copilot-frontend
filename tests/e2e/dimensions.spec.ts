@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("inspect a stock body and return to the 3D truck with trim preserved", async ({
+test("inspect a stock body and return to the 3D truck with paint preserved", async ({
   page,
 }) => {
   test.setTimeout(240000);
@@ -43,12 +43,15 @@ test("inspect a stock body and return to the 3D truck with trim preserved", asyn
   await expect(stage.locator("canvas")).toHaveCount(1);
   await expect(page).not.toHaveURL(/elevation/);
   await expect(picker).toHaveValue("jp95");
-  await btn("Touring").click();
+  await btn("View options").click();
+  await btn("Forest").click();
   await btn("Dimensions").click();
   await expect(btn("Touring")).toHaveCount(0);
   await expect(page).toHaveURL(/shell=jp95&elevation=side/);
   await btn("Back to 3D").click();
-  await expect(btn("Touring")).toHaveAttribute("aria-pressed", "true");
+  await btn("View options").click();
+  await expect(btn("Forest")).toHaveAttribute("aria-pressed", "true");
+  await btn("Close view options").click();
   await expect(btn("Explode truck")).toBeEnabled();
   expect(errors).toEqual([]);
 });

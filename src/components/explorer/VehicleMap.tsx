@@ -37,10 +37,8 @@ import {
   Stethoscope,
   Wrench,
   ScanLine,
-  Ruler,
   Box,
   Layers,
-  RotateCcw,
   Minus,
   Plus,
   Search,
@@ -53,9 +51,7 @@ import {
   Orbit as OrbitIcon,
   Activity,
   LayoutGrid,
-  Tags,
   Truck,
-  ImageDown,
   Maximize2,
   Minimize2,
   Undo2,
@@ -91,7 +87,6 @@ import {
   openingFor,
   panelPick,
   describePanel,
-  touringKit,
   type PanelPick,
 } from "./exteriorPanels";
 import { PartIcon, Connections, type Follow } from "./Connections";
@@ -647,7 +642,6 @@ export function VehicleMap({
       garage.activate(existing.id);
     } else garage.put(record);
     setKit({ photos, fuel });
-    setTouring(true);
   }
   const owner = useAccount();
   const mapEnabled = !session && !children;
@@ -680,8 +674,6 @@ export function VehicleMap({
     [setSelected, setCategory],
   );
   const [amount, setAmount] = useState(initial ? 85 : 0);
-  const [appearance, setTouring] = useState<boolean>();
-  const touring = appearance ?? !!(local?.photos || garage.library);
   const [solo, isolate] = useState(openAssembly);
   const [builder, visitBuild] = useState<import("./BuildStudio").Visit | undefined>(
     initialBuild ? {active: true} : undefined,
@@ -723,10 +715,12 @@ export function VehicleMap({
     if (id && !initial && !readElevation(initialElevation))
       return panelPick(id, initialSide === "rh" ? -1 : 1);
   });
-  const [detachedSurface, detach] = useState<PanelPick>();
-  const detached = !!surface && surface === detachedSurface;
-  const [exteriorKit, setExteriorKit] = useState(touringKit);
   const picked = !elevation && !solo && !amount ? surface : undefined;
+  // Moving a skin must never explode the whole vehicle. Restore the offset
+  // only when returning to this very selection from the assembly viewer.
+  const [offset, detach] = useState<{ panel: PanelPick; percent: number }>();
+  const panelPercent = picked && offset?.panel === picked ? offset.percent : 0;
+  const detached = panelPercent > 0;
   const [exposed, setExposed] = useState(true);
   const [detail, setDetail] = useState(
     startAssembled || startSection
@@ -977,7 +971,13 @@ export function VehicleMap({
     if (sample.coupling !== hubSample?.coupling) rememberHub({profile, sample});
   } else if (hubView) rememberHub(undefined);
   const position = solo ? detail : amount;
+  const separation = picked ? panelPercent : position;
   function change(value: number) {
+    if (picked) {
+      setInteriorView(undefined);
+      detach(value ? { panel: picked, percent: value } : undefined);
+      return;
+    }
     walk(undefined);
     if (!solo) {
       showRow(false);
@@ -1172,20 +1172,17 @@ export function VehicleMap({
     if (selected === "pump") chooseStation(id === "delivery" ? position ?? 0 : 0);
     reveal(id);
   });
-  // The stock carrier has a modeled hinge. Touring equipment remains
-  // explicitly removable until the aftermarket bracket is identified.
-  const carrier = touring && exteriorKit.spare;
-  const opening = openingFor(picked,profile,carrier);
+  const opening = openingFor(picked, profile);
   const cabinOpen = !!opening && swing && !detached && !!picked;
   const inside = cabinOpen && interiorView === picked;
   function inspectPanel(p:PanelPick){
     chooseSurface(p);
     detach(undefined);
     openHood(false);
-    openPanel(!!openingFor(p,profile,carrier));
+    openPanel(!!openingFor(p,profile));
   }
   const surfaceHit = useEffectEvent((p:PanelPick)=>{
-    if (opening && opening===openingFor(p,profile,carrier) && picked?.side===p.side && swing) {
+    if (opening && opening===openingFor(p,profile) && picked?.side===p.side && swing) {
       openPanel(false);
       chooseSurface(undefined);
     } else inspectPanel(p);
@@ -1264,15 +1261,15 @@ export function VehicleMap({
       active,
       closeup,
       step?.example ?? hubSample ?? example,
-      touring,
+      false, // Classic exterior, independent of private photo availability
       cut,
       deliveryPosition || holderPosition || cylinder,
       sub?.parts,
       body,
       elevation,
       picked,
-      exteriorKit,
-      detached,
+      undefined,
+      panelPercent,
       trainingBook,
       undefined,
       route,
@@ -1311,15 +1308,13 @@ export function VehicleMap({
     active,
     closeup,
     example,
-    touring,
     cut,
     cylinder,
     sub,
     body,
     elevation,
     picked,
-    exteriorKit,
-    detached,
+    panelPercent,
     trainingBook,
     route,
     exposed,
@@ -1790,28 +1785,22 @@ export function VehicleMap({
         onClick={() => compare({ ...profile, fasciaSide: hand === "LHD" ? "1" : "0" })}>{hand}</button>)}
     </div>
   );
-  const exteriorStyles = (
-    <div
-      className={styles.paintOptions}
-      role="group"
-      aria-label="Illustrative exterior styles"
-      title="Appearance only. Does not set installed equipment."
+  function overview() {
+    whole();
+    select(null);
+    setAmount(0);
+  }
+  const panelsButton = (
+    <button
+      className={styles.panelsButton}
+      title="Panels"
+      onClick={() => {
+        overview();
+        chooseSurface(panelPick("frontSkin", 1));
+      }}
     >
-      <button
-        disabled={inMap && !planHost}
-        aria-pressed={!touring}
-        onClick={() => setTouring(false)}
-      >
-        Classic
-      </button>
-      <button
-        disabled={inMap && !planHost}
-        aria-pressed={touring}
-        onClick={() => setTouring(true)}
-      >
-        Touring
-      </button>
-    </div>
+      <ScanLine size={16} />Panels
+    </button>
   );
   const bodyReference = (
     <>
@@ -2327,6 +2316,7 @@ export function VehicleMap({
               <small>Body · {bodies[body].label}</small>
               {showBuild && !builder?.active && !mount && <button className={styles.clearPreview} onClick={()=>previewBuild(false)}>Hide build preview</button>}
             </div>
+            {panelsButton}
             <button onClick={toggleHood}>
               {hood ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
               {hood ? "Close hood" : "Open hood"}
@@ -2344,94 +2334,56 @@ export function VehicleMap({
             <GarageBar compact explorer />
           </div>
         )}
-        <div className={styles.top}>
-          <span>
-            {together
-              ? "1HD-T · Inline six"
-              : picked
-                ? inside ? "Interior preview" : "Panels"
-                : elevation
-                  ? "Stock dimensions · " + (imperial?"in":"mm")
-                  : solo
-                    ? !active && sub
-                      ? sub.label
-                      : title
-                    : "Live vehicle map"}
-          </span>
-          {!solo ? (
-            <div className={styles.viewModes}>
-              {!elevation && (
-                <button
-                  className={styles.dimensionButton}
-                  title={picked ? "Back to 3D" : "Panels"}
-                  aria-pressed={!!picked}
-                  onClick={() => {
-                    whole();
-                    select(null);
-                    setAmount(0);
-                    if (!picked) {openPanel(false); chooseSurface(panelPick("frontSkin", 1));}
-                  }}
-                >
-                  {picked ? (
-                    <>
-                      <Box size={14} />
-                      Back to 3D
-                    </>
-                  ) : (
-                    <>
-                      <ScanLine size={14} />
-                      Panels
-                    </>
-                  )}
-                </button>
-              )}
-              <button
-                className={styles.dimensionButton}
-                title={elevation ? "Back to 3D" : "Dimensions"}
-                onClick={() => {
-                  if (elevation) {
-                    setPlane(undefined);
-                    return;
-                  }
-                  whole();
-                  select(null);
-                  setAmount(0);
-                  setPlane("side");
-                }}
-              >
-                {elevation ? (
-                  <>
-                    <Box size={14} />
-                    Back to 3D
-                  </>
-                ) : (
-                  <>
-                    <Ruler size={14} />
-                    Dimensions
-                  </>
-                )}
-              </button>
-            </div>
-          ) : (
+        {picked ? (
+          <PanelControls
+            pick={picked}
+            profile={profile}
+            choose={inspectPanel}
+            back={overview}
+            hinge={opening}
+            swing={swing && !detached}
+            pivot={() => { detach(undefined); openPanel(!swing || detached); }}
+            inside={inside}
+            steering={opening !== "gate" && steeringPreview}
+            look={cabinOpen && !state ? () => setInteriorView(inside ? undefined : picked) : undefined}
+            open={() => {
+              const { enabled, part } = describePanel(picked, profile);
+              if (enabled) jump(part.assembly, part.id);
+            }}
+          />
+        ) : !showReference && (
+          <div className={styles.top}>
             <span>
-              {corner
-                ? "RM184E · Not to scale"
-                : solo &&
-                    selected &&
-                    (electrical(selected) || coachSystem(selected))
-                  ? (group?.sources[0]?.manual ?? "Illustration") + " · Not to scale"
-                  : pumpView ||
-                      injectorView ||
-                      headView ||
-                      bottomView ||
-                      (solo && (selected === "timing" || selected === "oil"))
-                    ? "RM172E · Not to scale"
-                    : solo
-                      ? "Schematic"
-                      : "Illustrative exterior"}
+              {together
+                ? "1HD-T · Inline six"
+                : elevation
+                  ? "Stock dimensions · " + (imperial ? "in" : "mm")
+                  : solo
+                    ? !active && sub ? sub.label : title
+                    : "Live vehicle map"}
             </span>
-          )}
-        </div>
+            {!solo ? (
+              <div className={styles.viewModes}>
+                {elevation ? (
+                  <button className={styles.dimensionButton} onClick={() => setPlane(undefined)}>
+                    <Box size={14} />Back to 3D
+                  </button>
+                ) : panelsButton}
+              </div>
+            ) : (
+              <span>
+                {corner
+                  ? "RM184E · Not to scale"
+                  : selected && (electrical(selected) || coachSystem(selected))
+                    ? (group?.sources[0]?.manual ?? "Illustration") + " · Not to scale"
+                    : pumpView || injectorView || headView || bottomView ||
+                        selected === "timing" || selected === "oil"
+                      ? "RM172E · Not to scale"
+                      : "Schematic"}
+              </span>
+            )}
+          </div>
+        )}
         <div ref={host} className={styles.canvas} />
         {state && (
           <div className={styles.canvas} role="status">
@@ -2470,183 +2422,96 @@ export function VehicleMap({
               : "Inspect " + node.name}
           </button>
         )}
-        {picked && !inside && <div className={styles.panelSize} aria-live="polite">
-          <strong>{spans ? "≈ "+sizeLabel([spans[0],spans[2],spans[1]],imperial) : "No measured dimensions"}</strong>
-          <span>Model L × W × H · unverified</span>
-          {opening==="gate" && swing && !detached && !touring && bodies[body].spare &&
-            <span>Illustrative carrier swing</span>}
-        </div>}
-        <div className={styles.tools}>
-          {!solo && <FinishTools paint={paint} paintTruck={paintTruck} imperial={imperial}
-            setImperial={setImperial} offline={!!state} steering={showReference && !state ? steeringPreview : undefined} />}
-          <button
-            className={styles.maximize}
-            title="Full-screen workspace"
-            aria-label={large ? "Exit expanded view" : "Expand view"}
-            onClick={() => (large ? exitWorkspace() : enlarge(true))}
-          >
-            {large ? <Minimize2 /> : <Maximize2 />}
-          </button>
+        {truck && !elevation && truck.entries.some(e => e.kind === "photo") && (
+          <div className={styles.look}>
+            <PhotoViews key={truck.id} truck={truck}
+              initial={activeKit?.photos ?? local?.photos} follow={visitRecord} />
+          </div>
+        )}
+        {elevation ? (
+          <div className={styles.bottom}>
+            <ElevationControls body={body} change={setBody} imperial={imperial}
+              plane={elevation} choose={setPlane} />
+          </div>
+        ) : solo && (
+          <span className={styles.gestureHint}>
+            {cut && !closeup
+              ? "FU-18 · Section through the holder and nozzle"
+              : pumpView && closeup && (component === "head" || component === "delivery")
+                ? "FU-41 · Outlet positions A–F · Drag to rotate"
+                : closeup ? "Drag to rotate · Scroll to zoom"
+                  : "Drag to rotate · Select a part · Scroll to zoom"}
+          </span>
+        )}
+        <div className={styles.viewerBar} role="group" aria-label="3D view controls">
           {!elevation && (
-            <button
-              title="Show component markers"
-              aria-label="Toggle part markers"
-              aria-pressed={labels && !picked}
-              disabled={closeup || !!picked}
-              onClick={() => setLabels(!labels)}
-            >
-              <Tags />
-            </button>
+            <div className={styles.zoom}>
+              <button title="Zoom out" aria-label="Zoom out" onClick={() => engine.current?.zoom(1 / 1.22)}><Minus /></button>
+              <button title="Zoom in" aria-label="Zoom in" onClick={() => engine.current?.zoom(1.22)}><Plus /></button>
+            </div>
           )}
-          <button
-            title="Save high-resolution PNG"
-            disabled={!!state}
-            aria-label="Save high-resolution PNG"
-            onClick={() => engine.current?.save()}
-          >
-            <ImageDown />
-          </button>
-          {!elevation && (
-            <>
+          {showSlider && !elevation && (
+            <div className={styles.slider} data-injector={injectorView && !route || undefined}>
               <button
-                title="Zoom in"
-                aria-label="Zoom in"
-                onClick={() => engine.current?.zoom(1.22)}
-              >
-                <Plus />
-              </button>
-              <button
-                title="Zoom out"
-                aria-label="Zoom out"
-                onClick={() => engine.current?.zoom(1 / 1.22)}
-              >
-                <Minus />
-              </button>
-              <button
-                title="Reset view"
-                aria-label="Reset view"
-                onClick={() => engine.current?.reset()}
-              >
-                <RotateCcw />
-              </button>
-            </>
-          )}
-        </div>
-        <div className={styles.bottom}>
-          {elevation ? (
-            <ElevationControls
-              body={body}
-              change={setBody}
-              imperial={imperial}
-              plane={elevation}
-              choose={setPlane}
-            />
-          ) : (
-            <>
-              {picked ? (
-                <PanelControls
-                  pick={picked}
-                  profile={profile}
-                  choose={inspectPanel}
-                  hinge={opening}
-                  swing={swing && !detached}
-                  blocked={!!carrier && !!openingFor(picked,profile)}
-                  pivot={()=>{detach(undefined);openPanel(!swing || detached)}}
-                  detached={detached}
-                  toggle={() => {setInteriorView(undefined);detach(detached ? undefined : picked)}}
-                  open={() => {
-                    const { enabled, part } = describePanel(picked, profile);
-                    if (enabled) jump(part.assembly, part.id);
-                  }}
-                />
-              ) : (
-                <span>
-                  {cut && !closeup
-                    ? "FU-18 · Section through the holder and nozzle"
-                    : pumpView &&
-                        closeup &&
-                        (component === "head" || component === "delivery")
-                      ? "FU-41 · Outlet positions A–F · Drag to rotate"
-                      : closeup
-                        ? "Drag to rotate · Scroll to zoom"
-                        : "Drag to rotate · Select a part · Scroll to zoom"}
-                </span>
-              )}
-              {(!solo || truck?.entries.some((e) => e.kind === "photo")) && (
-                <div className={styles.look}>
-                  {truck && (
-                    <PhotoViews
-                      key={truck.id}
-                      truck={truck}
-                      initial={activeKit?.photos ?? local?.photos}
-                      follow={visitRecord}
-                    />
-                  )}
-                  {!solo && !showReference && <>
-                    {cabinOpen && !state && (
-                      <button className={styles.lookInside} aria-pressed={inside}
-                        onClick={() => setInteriorView(inside ? undefined : picked)}>
-                        {inside ? "Back outside" : "Look inside"}
-                      </button>
-                    )}
-                    {exteriorStyles}
-                    {opening!=="gate" && !state && steeringPreview}
-                  </>}
-                </div>
-              )}
-            </>
-          )}
-          {showSlider && !elevation && !picked && (
-            <div
-              className={styles.slider}
-              data-labeled={solo}
-              data-injector={injectorView}
-            >
-              <button
-                title="Assemble"
-                className={solo ? styles.assemble : undefined}
-                aria-pressed={position === 0 && !cut}
-                aria-label={solo ? "Assemble components" : "Assemble truck"}
+                title={picked ? "Refit" : "Assemble"}
+                aria-pressed={separation === 0 && !cut}
+                aria-label={picked ? "Refit" : solo ? "Assemble components" : "Assemble truck"}
                 onClick={() => change(0)}
               >
-                <Box />
-                {solo && "Assemble"}
+                <Box /><span>{picked ? "Refit" : "Assemble"}</span>
               </button>
               {injectorView && !route && (
-                <button
-                  className={styles.assemble}
-                  aria-pressed={cut}
-                  title="Look inside the assembled injector"
-                  onClick={() => {
-                    setDetail(0);
-                    setSection(true);
-                  }}
-                >
+                <button aria-pressed={cut} title="Look inside the assembled injector"
+                  onClick={() => { setDetail(0); setSection(true); }}>
                   Cutaway
                 </button>
               )}
               <input
                 type="range"
-                aria-label="Assembly separation"
-                value={position}
+                aria-label={picked ? "Panel separation" : "Assembly separation"}
+                aria-valuetext={separation + "%"}
+                value={separation}
                 onChange={(e) => {
-                  if (+e.target.value !== position) engine.current?.scrub();
-                  change(+e.target.value);
+                  const value = e.target.valueAsNumber;
+                  if (value !== separation) engine.current?.scrub();
+                  change(value);
                 }}
               />
+              <output>{separation}%</output>
               <button
-                className={styles.explode}
-                aria-pressed={position === 100}
-                title="Explode"
-                aria-label={solo ? "Explode components" : "Explode truck"}
+                aria-pressed={separation === 100}
+                title={picked ? "Separate" : "Explode"}
+                aria-label={picked ? "Separate" : solo ? "Explode components" : "Explode truck"}
                 onClick={() => change(100)}
               >
-                <Layers />
-                Explode
+                <Layers /><span>{picked ? "Separate" : "Explode"}</span>
               </button>
-              <output>{position}%</output>
             </div>
           )}
+          <div className={styles.viewTools}>
+            <FinishTools
+              key={picked?.id ?? elevation ?? (solo ? "assembly" : "truck")}
+              truck={!solo} ready={!inMap || !!planHost}
+              paint={paint} paintTruck={paintTruck} imperial={imperial} setImperial={setImperial}
+              steering={!inside && !state && !elevation ? steeringPreview : undefined}
+              reset={!elevation ? () => engine.current?.reset() : undefined}
+              save={!state ? () => engine.current?.save() : undefined}
+              markers={!elevation && !picked && !closeup
+                ? { active: labels, toggle: () => setLabels(!labels) } : undefined}
+              dimensions={!solo && !elevation ? () => { overview(); setPlane("side"); } : undefined}
+              measurements={picked && (
+                <div className={styles.panelSize} aria-live="polite">
+                  <strong>{spans ? "≈ " + sizeLabel([spans[0],spans[2],spans[1]],imperial) : "No measured dimensions"}</strong>
+                  <span>Model L × W × H · unverified</span>
+                  {opening === "gate" && swing && !detached && bodies[body].spare &&
+                    <span>Illustrative carrier swing</span>}
+                </div>
+              )}
+            />
+            {!large && <button title="Full-screen workspace" aria-label="Expand view" onClick={() => enlarge(true)}>
+              <Maximize2 />
+            </button>}
+          </div>
         </div>
       </div>
       {inMap && (
@@ -2809,18 +2674,10 @@ export function VehicleMap({
             }}
           />
         )}
-        {showReference && (
+        {showReference && !selected && (
           <div className={styles.reference}>
-            {!selected && (
-              <>
-                <h4>Body reference</h4>
-                {bodyReference}
-              </>
-            )}
-            <div>
-              <h4>Appearance</h4>
-              {exteriorStyles}
-            </div>
+            <h4>Body reference</h4>
+            {bodyReference}
           </div>
         )}
         {route && motionPanel}
@@ -3075,13 +2932,7 @@ export function VehicleMap({
         ) : (
           <div className={styles.info}>
             {picked ? (
-              <PanelDetails
-                pick={picked}
-                profile={profile}
-                kit={exteriorKit}
-                setKit={setExteriorKit}
-                touring={touring}
-              />
+              <PanelDetails pick={picked} profile={profile} />
             ) : current && group && selected ? (
               <>
                 <h4>{node ? group.name : current[0]}</h4>

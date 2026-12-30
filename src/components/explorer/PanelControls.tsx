@@ -1,11 +1,11 @@
-import { Layers, ScanLine } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowLeft, Eye, Layers, ScanLine } from "lucide-react";
 import {
   describePanel,
   panelIds,
   panelPick,
   paired,
   type PanelPick,
-  type ExteriorKit,
 } from "./exteriorPanels";
 import type { Profile } from "./fuelBook";
 import { systems } from "./graph";
@@ -16,21 +16,25 @@ export function PanelControls({
   pick,
   profile,
   choose,
-  hinge, swing, pivot, blocked,
-  open,
-  detached,
-  toggle,
+  hinge, swing, pivot, back, open, inside, look, steering,
 }: PanelProps & {
-  hinge?: "front"|"rear"|"gate"; swing:boolean; pivot:()=>void; blocked:boolean;
+  hinge?: "front" | "rear" | "gate";
+  swing: boolean;
+  pivot: () => void;
+  back: () => void;
   choose: (p: PanelPick) => void;
   open: () => void;
-  detached: boolean;
-  toggle: () => void;
+  inside: boolean;
+  look?: () => void;
+  steering?: ReactNode;
 }) {
   const info = describePanel(pick, profile);
   return (
     <div className={styles.surfaceControls}>
-      <div>
+      <div className={styles.panelPicker}>
+        <button className={styles.returnTruck} aria-label="Back to 3D" title="Back to truck" onClick={back}>
+          <ArrowLeft size={17} /><span>Truck</span>
+        </button>
         <select
           aria-label="Exterior panel"
           className={styles.bodyChoice}
@@ -65,42 +69,28 @@ export function PanelControls({
         )}
       </div>
       <div className={styles.surfaceActions}>
-        {hinge && <button className={styles.pullPanel} aria-pressed={swing} onClick={pivot}>
-          {swing?"Close":"Open"} {hinge==="gate"?"tailgate":"door"}
+        {hinge && <button onClick={pivot}>
+          {swing ? "Close" : "Open"} {hinge === "gate" ? "tailgate" : "door"}
         </button>}
-        {blocked && <span>Remove the spare preview to open</span>}
-        <button
-          className={styles.pullPanel}
-          aria-pressed={detached}
-          onClick={toggle}
-        >
-          {detached ? "Refit" : "Separate"}
-        </button>
-        <button
+        {look && <button className={styles.lookInside} onClick={look}>
+          <Eye size={16} />{inside ? "Back outside" : "Look inside"}
+        </button>}
+        {inside && steering}
+        {!inside && <button
           className={styles.enterPanel}
+          aria-label={info.enabled ? "Explode " + info.label : "Unavailable for this variant"}
+          title={info.enabled ? "Open exploded assembly" : "Unavailable for this variant"}
           disabled={!info.enabled}
           onClick={open}
         >
-          <Layers size={15} />
-          {info.enabled
-            ? "Explode " + info.label
-            : "Unavailable for this variant"}
-        </button>
+          <Layers size={16} />{info.enabled ? "View parts" : "Unavailable"}
+        </button>}
       </div>
     </div>
   );
 }
-export function PanelDetails({
-  pick,
-  profile,
-  kit,
-  setKit,
-  touring,
-}: PanelProps & {
-  kit: ExteriorKit;
-  setKit: (next: ExteriorKit) => void;
-  touring: boolean;
-}) {
+
+export function PanelDetails({ pick, profile }: PanelProps) {
   const { label, part, enabled } = describePanel(pick, profile);
   return (
     <section className={styles.surfaceDetails} aria-label="Panel details">
@@ -136,33 +126,6 @@ export function PanelDetails({
         Tap another surface or rotate the truck. LH and RH follow the direction
         of travel. The exploded view groups matching parts from either side.
       </p>
-      {touring && (
-        <fieldset>
-          <legend>Touring equipment</legend>
-          {(
-            [
-              ["bar", "Front bar"],
-              ["spare", "Rear spare and carrier"],
-              ["perforated", "Black perforated steps"],
-            ] as const
-          ).map(([key, name]) => (
-            <label key={key}>
-              <input
-                type="checkbox"
-                checked={kit[key]}
-                onChange={(e) =>
-                  setKit({ ...kit, [key]: e.currentTarget.checked })
-                }
-              />
-              {name}
-            </label>
-          ))}
-          <p>
-            Clear the step option to see silver ribbed steps. These choices only
-            change the illustration.
-          </p>
-        </fieldset>
-      )}
       <p>
         Separation shows part locations, not a removal sequence. Selected
         contours use photographic landmarks. Mirrored surfaces, gaps and

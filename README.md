@@ -302,20 +302,20 @@ requires a workspace or host running both services.
 
 ### Truck, subsystem and component views
 
-The perspective view opens with the truck assembled. Switch between **Classic**
-and **Touring** to compare illustrative exterior details. These controls leave
-the factory and installed equipment records alone. Select **Explode** to open
+The perspective view opens with the truck assembled in Classic trim. The
+**View** menu groups paint, units, steering layout and camera controls. These
+previews leave the factory and installed equipment records alone. Select **Explode** to open
 the assembly layout. The private edition supports
 [photographs with clickable parts](docs/MODEL_FIDELITY.md#private-photo-navigation).
 
 Select **Panels** or tap a surface on the assembled truck to inspect one of
 33 [exterior selections](docs/MODEL_FIDELITY.md#picking-exterior-panels). Use
-**Separate** to lift out the surface and **Explode** to reach its component.
+the slider to separate or refit the surface and **View parts** to open its assembly.
 For example, open the [right rear quarter](/?panel=quarter&side=rh).
 
-**Dimensions** opens a [stock body comparison](/?shell=jp92&elevation=side)
+**View → Dimensions** opens a [stock body comparison](/?shell=jp92&elevation=side)
 for eight HDJ80 and HDJ81V references. Switch between side, front and rear,
-check the linked sources and use the image button to save a dimensioned PNG.
+check the linked sources and use **View → Save PNG** to save a dimensioned drawing.
 The [model notes](docs/MODEL_FIDELITY.md#body-dimensions) distinguish published
 values, estimates and illustrative panel surfaces.
 
@@ -341,7 +341,7 @@ Search also finds interior components. Mechanical links cross assembly
 boundaries and the back link retraces a route. Numbered markers identify
 groups in the list, independently of any Toyota reference numbers. Use
 the expand control for a larger workspace, drag to rotate and right-drag
-to pan. The image control renders the current camera to a PNG with a
+to pan. **View → Save PNG** renders the current camera to a PNG with a
 target long edge of 3200 pixels and a 7.5 megapixel cap. Markers and the
 application UI stay out of the export.
 

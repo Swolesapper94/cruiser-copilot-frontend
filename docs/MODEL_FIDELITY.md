@@ -28,13 +28,11 @@ Manual links in this study point to RM184E SA-17 through SA-31 for the front whe
 
 ### Exploring the exterior
 
-The whole truck opens assembled in perspective. Drag to orbit, use **Classic**
-or **Touring** to change the trim and wheels, then select **Explode** to see
-the assemblies in orthographic projection. Selecting an internal assembly
-in the list also separates a closed truck. Both looks use the same component
-IDs. The roof basket, front bar, decals and wheels are illustrations. Changing
-the appearance has no effect on the selected variant, diagnostic engine or
-factory and fitted records.
+The whole truck opens assembled with the Classic exterior. Opening a photo
+pack or a Garage library leaves that appearance alone. Use **Build** for
+equipment previews. Drag to orbit, then use **Explode** to see the assemblies
+in orthographic projection. Selecting an internal assembly in the list also
+separates a closed truck. The model cannot establish installed equipment.
 
 ### Opening the truck
 
@@ -44,8 +42,7 @@ lower the bottom leaf. Use **Close door**, **Close tailgate** or **Close hood**
 to return. **Panels** also offers the same side choices without aiming at
 a mesh. The stock spare pivots at the modeled right-hand supports before the
 split gate opens. Closing reverses the sequence. Treat this as illustrative
-until the bracket, swing limits and clearances are measured. A Touring spare
-blocks the demonstration until cleared in the panel inspector. The split motion is unavailable on the swing-gate variant.
+until the bracket, swing limits and clearances are measured. The split motion is unavailable on the swing-gate variant.
 Leave the opening to disassemble a selected panel separately.
 
 The door and gate pivots follow the fitted shell stations. Travel angles,
@@ -60,8 +57,8 @@ pin locations. Wheelbase alone does not establish rake or hinge travel.
 
 ### Looking inside
 
-From **Explore**, **Build** or **Work**, open **Paint and units** and select
-**RHD** or **LHD**. The same preview is available beside the open side door.
+From **Explore**, **Build** or **Work**, open **View** and select
+**RHD** or **LHD**. The same preview is available in the cabin after **Look inside**.
 The initial right-hand view matches the Japanese 1HD-T automatic reference.
 The control uses the existing in-memory **Dash orientation** comparison.
 Changing the viewing layout leaves Garage records, fitted equipment and
@@ -78,7 +75,7 @@ service choices alone. RH and LH still refer to the vehicle's physical sides.
 3. With the Classic spare, choose **Upper tailgate**. Watch the carrier and
    both leaves move. Select **Look inside** to check the carpeted load floor,
    wheel housings, cargo hooks, side trim and seat backs. **Close tailgate**
-   returns to the exterior. The same gate restrictions apply in Touring.
+   returns to the exterior.
 
 The visual references are private right-hand cabin photos, a separate
 left-hand restoration series for shape comparisons, and the public
@@ -97,8 +94,8 @@ embedded in the meshes.
 Open a [right quarter panel](/?panel=quarter&side=rh), a [door skin](/?panel=frontSkin)
 or the [bonnet](/?panel=bonnet). Click a visible surface directly on the assembled
 truck or choose **Panels** for the keyboard and touch controls. The highlight
-identifies the exact mesh. **Separate** moves that skin or fitting away from
-the body with a guide line. **Refit** returns it. **Explode** follows the
+identifies the exact mesh. The slider moves that skin or fitting between
+**Refit** and **Separate**, with a guide line. **View parts** follows the
 component into its existing assembly with its inspection links and tests.
 **Show whole truck** returns to the selected surface. A side label follows
 the direction of travel. Many exploded examples represent both sides.
@@ -110,10 +107,9 @@ Where a swing-out closure or sliding quarter window has been selected, links
 respect the selected hardware. The exterior still illustrates a split gate.
 An excluded component cannot be opened through the panel control.
 
-**Touring** adds a rack, wind deflectors and dark road wheels. In the panel
-inspector, compare front protection, a silver external spare and perforated or
-ribbed steps independently. These switches are temporary visual comparisons.
-They never determine the actual installed equipment or the stock dimensions.
+Use **View** for the selected panel’s approximate dimensions. The estimates
+remain unverified in either unit system. **View → Dimensions** opens the
+whole body reference.
 
 The rear flare contour uses landmarks from overlapping views projected
 onto a local side plane and resampled around the axle. The model mirrors the
@@ -126,13 +122,13 @@ included in the public model.
 
 ### Body dimensions
 
-Select **Dimensions** above the truck. Choose the market and grade, then
+Select **View → Dimensions**. Choose the market and grade, then
 **Side**, **Front** or **Rear**. These views use parallel projection. The
-image button saves the model with dimension lines. **Back to 3D** restores
-the previous exterior style. The initial example uses the August 1991 to July 1992 Japan VX Limited with a rear spare as a provisional match for January 1992. The VX automatic without the carrier is also available for August 1991 to July 1992. The August 1992 VX remains available for comparison and for reopening earlier saved builds. A reference is a public comparison and cannot set fitted equipment,
+**View → Save PNG** action saves the model with dimension lines. **Back to 3D** restores
+the perspective view. The initial example uses the August 1991 to July 1992 Japan VX Limited with a rear spare as a provisional match for January 1992. The VX automatic without the carrier is also available for August 1991 to July 1992. The August 1992 VX remains available for comparison and for reopening earlier saved builds. A reference is a public comparison and cannot set fitted equipment,
 choose a diagnostic engine, or identify a specific truck.
 
-The source data and table below use millimetres. Choose **Paint and units**
+The source data and table below use millimetres. Choose **View**
 beside zoom to display metric or US dimensions. The orthographic drawing,
 its PNG, the inspector and selected panel follow one setting. Inches use
 25.4 mm per inch, rounded to two decimal places for display only. Wheelbase
@@ -175,7 +171,7 @@ and photos in the private garage.
 
 ### Reading the side profile
 
-Select **Dimensions → Side → Measurements and sources**. The glass angles
+Select **View → Dimensions → Side → Measurements and sources**. The glass angles
 are centre-line chords through each rendered pane, measured from vertical
 in side projection. They follow the fitted vertices when the grade changes.
 The January comparison shows approximately 39° for the windscreen and 18°
@@ -228,7 +224,7 @@ corner radii, pressing depth, seal sections, trim finish, gaps and glass
 equipment on either side still need independent confirmation. The results
 do not update Garage or establish fitment.
 
-1. In **Explore → Dimensions → Side**, check the highlight over the rear arch,
+1. In **Explore → View → Dimensions → Side**, check the highlight over the rear arch,
    the door handles and the trim height. A straight-on view makes a kink
    easier to see. Return with **Back to 3D**.
 2. In **Panels → RH → Quarter window**, choose **Separate** and **Refit**.
@@ -462,12 +458,12 @@ The whole truck uses a simplified pump. Opening the assembly creates the
 close-up geometry on demand, with the same graph IDs and outlet axes.
 While orbiting, the viewer lowers the rendering resolution and skips
 contact shading. Once the camera stops, it restores the detail. Use
-**Save high-resolution PNG** for an unlabelled image of the current view.
+**View → Save PNG** for an unlabelled image of the current view.
 
 Run `npm run check:model` to check both levels of detail, the valve seats
 and the links between geometry and the graph. The browser test in
 `tests/e2e/studio.spec.ts` exercises both pump views, outlet labels, orbit
-and the return to the Touring exterior at desktop and mobile sizes.
+and the return to the Classic exterior at desktop and mobile sizes.
 
 ### Private photo navigation
 

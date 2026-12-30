@@ -37,8 +37,11 @@ test("assembled pump deep link, separation, selectable groups and exterior stay 
   await expect(page).toHaveURL(/view=assembled/);
   await find("Show whole truck").click();
   await find("Assemble truck").click();
-  await find("Touring").click();
-  await expect(find("Touring")).toHaveAttribute("aria-pressed", "true");
+  await expect(find("Touring")).toHaveCount(0);
+  await find("View options").click();
+  await find("Sand").click();
+  await expect(find("Sand")).toHaveAttribute("aria-pressed", "true");
+  await find("Close view options").click();
   // During a transition the fast pass deliberately uses a smaller buffer.
   // Compare the full-resolution view on both sides of the drag.
   await stage.locator("canvas[data-separation]:not([data-moving])").waitFor();

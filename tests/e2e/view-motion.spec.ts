@@ -202,6 +202,7 @@ test("front hub keeps one coupling and both bearings across the whole stroke", a
   const slider = map.getByLabel("Assembly separation");
   const marker = (name: string) => map.getByRole("button", { name: "Locate " + name, exact: true });
   await expect(canvas).toHaveAttribute("data-separation", "100", { timeout: 35000 });
+  await button(page, "View options").click();
   await button(page, "Toggle part markers").click();
 
   // Markers come from visible scene meshes. The parts list intentionally

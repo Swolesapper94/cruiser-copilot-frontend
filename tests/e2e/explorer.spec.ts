@@ -221,6 +221,7 @@ test("follows the fuel path between assemblies, focuses a shim and returns to th
   await expect(view.getByText("FU-18 · PDF page 157")).toBeVisible();
   await view.getByRole("button", { name: "Inspect Capsule shim" }).click();
   await view.getByRole("button", { name: "Back to assembly" }).click();
+  await view.getByRole("button", { name: "View options", exact: true }).click();
   await view.getByRole("button", { name: "Toggle part markers" }).click();
   await expect(view.getByRole("button", { name: /^Locate / })).toHaveCount(17);
   await view
@@ -233,6 +234,7 @@ test("follows the fuel path between assemblies, focuses a shim and returns to th
   await page.keyboard.press("Escape");
   await expect(view.getByRole("button", { name: "Expand view" })).toBeVisible();
   if (test.info().project.name === "chromium") {
+    await view.getByRole("button", { name: "View options", exact: true }).click();
     const download = page.waitForEvent("download");
     await view
       .getByRole("button", { name: "Save high-resolution PNG" })
