@@ -250,7 +250,13 @@ jobs:
 
       - name: Location history, recall review, private Garage and controls
         if: matrix.suite == 'records'
-        run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 records.spec.ts history.spec.ts garage-controls.spec.ts vehicle-evidence.spec.ts garage-diagnosis.spec.ts
+        # Exercise hydration and account reloads without compiling client
+        # chunks on demand inside the browser tests' time budgets.
+        env:
+          CRUISER_E2E_BUILT: "1"
+        run: |
+          npm run build:preview
+          npm run test:e2e -- --project=${{ matrix.project }} --retries=0 records.spec.ts history.spec.ts garage-controls.spec.ts vehicle-evidence.spec.ts garage-diagnosis.spec.ts
       - name: Product and physical kit comparisons, proposals and scoped undo
         if: matrix.suite == 'comparisons'
         run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 part-comparison.spec.ts filter-counter.spec.ts

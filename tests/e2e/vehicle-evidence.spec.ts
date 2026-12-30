@@ -347,8 +347,7 @@ for (const code of [409, 503]) {
     async ({ page }) => {
       test.setTimeout(60000);
       const until = Date.now() + 600000;
-      let owner = true,
-        writes = 0;
+      let writes = 0;
       const review = {
         id: "result",
         kind: "recall",
@@ -377,9 +376,7 @@ for (const code of [409, 503]) {
       };
       await page.route("**/api/garage", (route) =>
         route.fulfill({
-          json: owner
-            ? { signedIn: true, version: "test", until, history: [], fleet }
-            : { signedIn: false },
+          json: { signedIn: true, version: "test", until, history: [], fleet },
         }),
       );
       await page.route("**/api/garage/library", (route) =>
@@ -429,17 +426,37 @@ for (const code of [409, 503]) {
       await expect(page.getByLabel("Current draft total")).toHaveText(
         "$246.00",
       );
-      owner = false;
-      await Promise.all([
-        page.waitForEvent("framenavigated", {
-          predicate: (f) => f === page.mainFrame(),
-        }),
-        page.evaluate(() => {
-          const c = new BroadcastChannel("cruiser-access");
-          c.postMessage("changed");
-          c.close();
-        }),
-      ]);
+      // Navigation commits before the new page knows whose Garage to show.
+      // Hold the new access check so the private-to-guest boundary is observable.
+      let releaseGuest!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        releaseGuest = resolve;
+      });
+      await page.route("**/api/garage", async (route) => {
+        await pending;
+        await route.fulfill({ json: { signedIn: false } });
+      });
+      try {
+        await Promise.all([
+          page.waitForEvent("framenavigated", {
+            predicate: (f) => f === page.mainFrame(),
+          }),
+          page.waitForRequest("**/api/garage"),
+          page.evaluate(() => {
+            const c = new BroadcastChannel("cruiser-access");
+            c.postMessage("changed");
+            c.close();
+          }),
+        ]);
+        await expect(guest.button("Checking…")).toBeDisabled();
+        await expect(guest.button("Open vehicle records")).toHaveCount(0);
+        await expect(page.locator("body")).not.toContainText(
+          /PRIVATE-CHECK|FICTIONAL-TEST|Private sample/,
+        );
+      } finally {
+        releaseGuest();
+      }
+      await guest.button("Sign in").waitFor();
       await expect(guest.button("Open vehicle records")).toContainText(
         "Training truck",
       );

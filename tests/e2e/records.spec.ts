@@ -172,6 +172,9 @@ test("appearance and diagnosis inputs wait for the interactive truck", async ({
   } finally {
     release();
   }
+  // The planner host enables View options after hydration. Releasing the
+  // scripts alone doesn't tell us the truck has attached its controls.
+  await options.and(page.locator(":enabled")).waitFor();
   await openTroubleshooting(page);
   const symptom = page.getByLabel("Observed symptom");
   await symptom.selectOption("Will not start");
