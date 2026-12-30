@@ -16,6 +16,7 @@ export default async function HomePage({
     view?: string;
     trace?: string;
     cylinder?: string;
+    configuration?: string;
     focus?: string;
     shell?: string;
     elevation?: string;
@@ -51,12 +52,14 @@ export default async function HomePage({
       <h1 className="sr-only">Land Cruiser 80 Series</h1>
       <Explorer
         key={
+          (query.configuration ?? "") + "-" +
           (practice ? "case-" : "") +
           (query.trace ?? "") +
           "-" +
           (query.view === "meter" ? "meter" : drive ? query.view : "") +
           (query.workspace === "1" ? "workspace" : "")
         }
+        initialConfiguration={typeof query.configuration === "string" && /^[a-zA-Z0-9_-]{1,90}$/.test(query.configuration) ? query.configuration : undefined}
         initialPractice={practice}
         initialDrive={drive}
         initialWorkspace={query.workspace === "1"}
@@ -78,7 +81,7 @@ export default async function HomePage({
         initialComponent={component}
         startAssembled={!!assembly && query.view === "assembled"}
         initialCylinder={
-          (assembly === "valvetrain" || assembly === "bottom" || assembly === "injectors") &&
+          (assembly === "valvetrain" || assembly === "bottom" || assembly === "injectors" || (assembly === "pump" && component === "delivery")) &&
           /^[1-6]$/.test(query.cylinder ?? "")
             ? Number(query.cylinder)
             : 0

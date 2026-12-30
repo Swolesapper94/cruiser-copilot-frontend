@@ -393,6 +393,7 @@ export function HolderSelector({
 }
 
 export function TruckFocus({
+  comparison,
   site,
   planning,
   open,
@@ -412,6 +413,7 @@ export function TruckFocus({
   locate: (site: Site) => void;
   hood: () => void;
   details: string;
+  comparison?: string;
 }) {
   const { part, cylinder } = site;
   const holder = part === "injectors";
@@ -454,7 +456,8 @@ export function TruckFocus({
             : "Select the cylinder position. The detailed model is shared by all six holders."}
         </p>
       )}
-      {!part && (
+      {!part && comparison && <p>{comparison} · 1HD-T</p>}
+      {!part && !comparison && (
         <p>
           1HD-T automatic · Japan · Jan 1992
           <br />

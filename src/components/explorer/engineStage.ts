@@ -1,3 +1,4 @@
+import rig from "./deliveryRig.json";
 import * as T from "three";
 import {
   camHeight,
@@ -254,6 +255,11 @@ export function engineStage(
         cylinder: n || m.userData.station,
       };
       child.name = m.name;
+      if (part === "injectors" && n) {
+        const row = rig.stations[n-1];
+        if (m.name === "holder" || m.name === "needle" || m.name === "nozzle")
+          child.userData.visualSlot = row[m.name];
+      }
       child.layers.mask = m.layers.mask;
       child.position.copy(travel).multiplyScalar(explode);
       child.castShadow = child.receiveShadow = true;
@@ -411,7 +417,7 @@ export function engineStage(
     pipes.push(
       hardware(
         "pipes",
-        "line" + (i + 1),
+        rig.stations[i].pipe.slice("pipes.".length),
         new T.TubeGeometry(path, 112, 0.022, 12),
         0x909185,
         i + 1,

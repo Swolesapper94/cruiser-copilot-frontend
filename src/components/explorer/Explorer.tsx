@@ -198,6 +198,7 @@ export function Explorer(props: {
   initialComponent?: string | null;
   startAssembled?: boolean;
   startSection?: boolean;
+  initialConfiguration?: string;
   initialCylinder?: number;
   initialSubset?: string;
   initialBody?: string;

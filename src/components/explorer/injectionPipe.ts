@@ -1,6 +1,6 @@
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { firing } from "./engineCycle";
+import rig from "./deliveryRig.json";
 import { injectorInlet } from "./injectorModel";
 import { deliverySeat, outlets } from "./pumpParts";
 
@@ -12,7 +12,7 @@ function formedPipe(points: T.Vector3[]) {
     const corner = points[i];
     const before = points[i - 1].distanceTo(corner);
     const after = points[i + 1].distanceTo(corner);
-    const radius = Math.min(0.23, before * 0.46, after * 0.46);
+    const radius = Math.min(rig.pipe.bendRadius, before * 0.46, after * 0.46);
     const a = corner.clone().lerp(points[i - 1], radius / before);
     const b = corner.clone().lerp(points[i + 1], radius / after);
     path.add(new T.LineCurve3(last, a));
@@ -46,26 +46,19 @@ function union(seat: T.Vector3, axis: T.Vector3, scale: number) {
 // RM172E FU-3, FU-16, FU-41. Each pipe seats on its own delivery holder.
 // Use the same schematic event sequence as deliveryAt. The bend offsets and
 // starting socket are illustrative, never an installation map for the A–F marks.
-const bends = [
-  // Axial run from the holder, lateral offset, height above the inlet.
-  [0.30, -0.04, 0.16],
-  [0.44, 0.02, 0.06],
-  [0.84, -0.16, -0.11],
-  [0.61, 0, 0.23],
-  [1.04, -0.03, 0.04],
-  [1.26, -0.06, -0.08],
-];
 export function injectionPipe(cylinder: number, pump: T.Group, holder: T.Object3D) {
-  const { y, z } = outlets[firing.indexOf(cylinder)];
+  const binding = rig.stations[cylinder - 1];
+  if (!binding || binding.station !== cylinder) throw Error("Unknown delivery station");
+  const { y, z } = outlets[binding.phase];
   const start = pump.localToWorld(new T.Vector3(deliverySeat, y, z));
-  const out = new T.Vector3(1, 0, 0).transformDirection(pump.matrixWorld);
+  const out = new T.Vector3().fromArray(rig.outlet.axis).transformDirection(pump.matrixWorld);
   const { x, angle, seat } = injectorInlet;
   const inlet = new T.Vector3(-Math.sin(angle), Math.cos(angle), 0);
   const end = holder.localToWorld(new T.Vector3(x, 0, 0).addScaledVector(inlet, seat));
   inlet.transformDirection(holder.matrixWorld);
-  const [length, offset, rise] = bends[cylinder - 1];
+  const [length, offset, rise] = rig.pipe.bends[cylinder - 1];
   const bend = start.clone().addScaledVector(out, length);
-  const approach = end.clone().addScaledVector(inlet, 0.34);
+  const approach = end.clone().addScaledVector(inlet, rig.pipe.approach);
   const height = end.y + rise;
   const path = formedPipe([
     start,

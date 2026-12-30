@@ -1,0 +1,37 @@
+{
+  "schema": "cruiser.catalog.1",
+  "platform": "lc80",
+  "engine": "1HD-T",
+  "release": "lc80-adf94f4d4b8e9453d470f4ef",
+  "template": "rotary-delivery.v1",
+  "viewerRevision": "9b0eaeb065b6add5dbe8945ef22cdd13de71d0bd5857671269b916550fcf35ad",
+  "profiles": [
+    {
+      "id": "hdj81-jp-199201-vx-at",
+      "model": "HDJ81",
+      "month": "1992-01",
+      "market": "JP",
+      "trim": "VX",
+      "options": {
+        "transmission": 1,
+        "engine": 0
+      }
+    },
+    {
+      "id": "hdj80-1hdt",
+      "model": "HDJ80",
+      "options": {
+        "engine": 0
+      }
+    },
+    {
+      "id": "hdj80-1hdt-manual",
+      "model": "HDJ80",
+      "options": {
+        "chassis": 0,
+        "transmission": 0,
+        "engine": 0
+      }
+    }
+  ]
+}

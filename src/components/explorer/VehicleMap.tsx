@@ -66,6 +66,7 @@ import {
   sizeLabel,
   readBody,
   readElevation,
+  type BodyKey,
   type Elevation,
 } from "./dimensions";
 import { ReferenceData, ElevationControls } from "./BodyReference";
@@ -131,6 +132,9 @@ import { PumpPanel } from "./PumpPanel";
 import type { PumpId } from "./pumpParts";
 import { ids, parts, type Part } from "./parts";
 import { engineModes } from "./motion";
+import { FactoryPicker, useFactoryReference } from "./FactoryReference";
+import { choicesOf, labelOf } from "./catalogProfiles";
+import { DeliveryPositions } from "./DeliveryPositions";
 import { closedProfile } from "./assemblyExample";
 import { ServiceStudy } from "./ServiceStudy";
 import { studySlice, type Slice } from "./studySequence";
@@ -547,6 +551,7 @@ export function VehicleMap({
   startAssembled = false,
   startSection = false,
   initialCylinder = 0,
+  initialConfiguration,
   initialSubset,
   initialBody,
   initialPanel,
@@ -584,6 +589,7 @@ export function VehicleMap({
   startAssembled?: boolean;
   startSection?: boolean;
   initialCylinder?: number;
+  initialConfiguration?: string;
   initialSubset?: string;
   initialBody?: string;
   initialPanel?: string;
@@ -601,15 +607,18 @@ export function VehicleMap({
     truck?.market,
   ].join("/");
   const [options, setOptions] = useState<{ scope: string; data: Profile }>();
+  const factory = useFactoryReference(initialConfiguration, !session && !local && !truck && !garage.loading);
+  const preset = factory.selected;
   const engineMismatch =
     session?.vehicle.engineCode === "1HZ" ||
     (!!truck?.engine && truck.engine.toUpperCase() !== "1HD-T");
   const profile = useMemo(() => {
     const view =
-      options?.scope === scope ? options.data : referenceProfile(truck);
+      preset ? choicesOf(preset) : options?.scope === scope ? options.data : referenceProfile(truck);
     return engineMismatch ? { ...view, engine: "1" } : view;
-  }, [scope, options, engineMismatch, truck]);
+  }, [scope, options, engineMismatch, truck, preset]);
   function compare(data: Profile) {
+    factory.request("");
     setOptions({ scope, data });
   }
   const [reference, setReference] = useState<FuelBook | undefined>(local?.fuel);
@@ -699,7 +708,12 @@ export function VehicleMap({
   function hideBuild(){
     visitBuild(current=>current?.active?{...current,active:false}:current);
   }
-  const [body, setBody] = useState(() => readBody(initialBody));
+  // Body dimensions are an independent comparison. Use an existing 1HD-T
+  // illustration for each family unless the visitor explicitly picked a shell.
+  const [chosenBody, setBody] = useState<BodyKey | undefined>(() =>
+    initialBody ? readBody(initialBody) : undefined,
+  );
+  const body = chosenBody ?? (preset?.model === "HDJ80" ? "uk92" : defaultBody);
   const [plane, setPlane] = useState<Elevation | undefined>(() =>
     !initial ? readElevation(initialElevation) : undefined,
   );
@@ -722,7 +736,7 @@ export function VehicleMap({
         : 100,
   );
   const [station, chooseStation] = useState(
-    belongsToPair(initialComponent, initialCylinder) ? initialCylinder : 0,
+    (initial === "pump" && initialComponent === "delivery") || belongsToPair(initialComponent, initialCylinder) ? initialCylinder : 0,
   );
   const headView = solo && selected === "valvetrain";
   const bottomView = solo && selected === "bottom";
@@ -798,6 +812,7 @@ export function VehicleMap({
   const host = useRef<HTMLDivElement>(null);
   const engine = useRef<ReturnType<typeof scene> | null>(null);
   const active = solo ? component : null;
+  const deliveryPosition = selected === "pump" && active === "delivery" ? station : 0;
   const [subset, chooseSubset] = useState<string | undefined>(initialSubset);
   const sub = solo ? findSubset(selected, subset, active) : undefined;
   const [entry, transfer] = useState<import("./engineCycle").PumpTransfer>();
@@ -1153,7 +1168,10 @@ export function VehicleMap({
     setMotion("");
     setDetail(0);
   }
-  const pickPiece = useEffectEvent(reveal);
+  const pickPiece = useEffectEvent((id: string, position?: number) => {
+    if (selected === "pump") chooseStation(id === "delivery" ? position ?? 0 : 0);
+    reveal(id);
+  });
   // The stock carrier has a modeled hinge. Touring equipment remains
   // explicitly removable until the aftermarket bracket is identified.
   const carrier = touring && exteriorKit.spare;
@@ -1217,7 +1235,7 @@ export function VehicleMap({
             search("");
             scrollInfo();
           },
-          (id) => pickPiece(id),
+          (id, n) => pickPiece(id, n),
           (hit) => {
             collapse(false);
             select(null);
@@ -1248,7 +1266,7 @@ export function VehicleMap({
       step?.example ?? hubSample ?? example,
       touring,
       cut,
-      holderPosition || cylinder,
+      deliveryPosition || holderPosition || cylinder,
       sub?.parts,
       body,
       elevation,
@@ -1286,6 +1304,7 @@ export function VehicleMap({
     solo,
     state,
     holderPosition,
+    deliveryPosition,
     hood,
     row,
     mapEnabled,
@@ -1393,7 +1412,7 @@ export function VehicleMap({
     else url.searchParams.delete("panel");
     if (picked?.side === -1) url.searchParams.set("side", "rh");
     else url.searchParams.delete("side");
-    if (body !== defaultBody || elevation) url.searchParams.set("shell", body);
+    if ((chosenBody && (preset || body !== defaultBody)) || elevation) url.searchParams.set("shell", body);
     else url.searchParams.delete("shell");
     if (elevation) url.searchParams.set("elevation", elevation);
     else url.searchParams.delete("elevation");
@@ -1403,14 +1422,17 @@ export function VehicleMap({
     else url.searchParams.delete("trace");
     if (sub) url.searchParams.set("focus", sub.id);
     else url.searchParams.delete("focus");
-    if (cylinder || (solo && holderPosition))
-      url.searchParams.set("cylinder", String(cylinder || holderPosition));
+    if (cylinder || (solo && holderPosition) || deliveryPosition)
+      url.searchParams.set("cylinder", String(cylinder || holderPosition || deliveryPosition));
     else url.searchParams.delete("cylinder");
     if (large) url.searchParams.set("workspace", "1");
     else url.searchParams.delete("workspace");
     if (meterEntry) url.searchParams.set("view", "meter");
     else if (view) url.searchParams.set("view", view);
     else url.searchParams.delete("view");
+    if (preset) url.searchParams.set("configuration", preset.id);
+    else if (!garage.loading && (!factory.requested || !factory.enabled || factory.status !== "local"))
+      url.searchParams.delete("configuration");
     if (active) url.searchParams.set("component", active);
     else url.searchParams.delete("component");
     if (url.href !== window.location.href)
@@ -1430,9 +1452,16 @@ export function VehicleMap({
     large,
     view,
     holderPosition,
+    deliveryPosition,
+    preset,
+    factory.requested,
+    factory.enabled,
+    factory.status,
+    garage.loading,
     cylinder,
     sub,
     body,
+    chosenBody,
     elevation,
     picked,
   ]);
@@ -1785,7 +1814,13 @@ export function VehicleMap({
     </div>
   );
   const bodyReference = (
-    <ReferenceData imperial={imperial} body={body} change={setBody} measuring={!!elevation} />
+    <>
+      <ReferenceData imperial={imperial} body={body} change={setBody} measuring={!!elevation} />
+      {!elevation && <FactoryPicker state={factory} change={(p) => {
+        setOptions(undefined);
+        factory.request(p?.id ?? "");
+      }} />}
+    </>
   );
   const rightLabel = planning ? "plan" : "inspector";
   const content = (
@@ -1806,6 +1841,9 @@ export function VehicleMap({
         mapEnabled && plainTruck ? (hood ? "open" : "closed") : undefined
       }
       data-holder={holderPosition || undefined}
+      data-configuration={preset?.id}
+      data-transmission={profile.transmission}
+      data-delivery={deliveryPosition || undefined}
       data-workspace={large || undefined}
       data-gloves={controls?.gloves || undefined}
       data-tray={large ? tray : undefined}
@@ -2722,6 +2760,23 @@ export function VehicleMap({
               ))}
           </div>
         )}
+        {preset && selected && !planning && (
+          <p className={styles.prompt}>{labelOf(preset)} · Reference</p>
+        )}
+        {solo && !route && !planning && (
+          <DeliveryPositions
+            assembly={selected}
+            component={active}
+            station={deliveryPosition || holderPosition}
+            holderControls={quickFocus}
+            choose={pumpView ? chooseStation : pointTo}
+            visit={(part, id, n) => {
+              jump(part, id);
+              if (part === "pump") chooseStation(n);
+              if (part === "injectors") pointTo(n);
+            }}
+          />
+        )}
         {mapEnabled && selected && active && !route && partDetail(selected,active) &&
           <button className={styles.inspect} onClick={()=>openBuilder(undefined,selected+"."+active)}>
             Request inspection
@@ -2739,6 +2794,7 @@ export function VehicleMap({
         )}
         {quickFocus && (
           <TruckFocus
+            comparison={preset && labelOf(preset)}
             site={deskSite}
             planning={planning}
             open={hood}
