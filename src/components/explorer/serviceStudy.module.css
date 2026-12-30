@@ -25,3 +25,17 @@
 .clearance table {width:100%;font-size:12px;text-align:right;font-variant-numeric:tabular-nums;margin:8px 0}
 .clearance th:first-child {text-align:left}
 .clearance td,.clearance th {padding:3px;border-bottom:1px solid #dbcab0}
+
+@media (max-width:850px) {
+  .study[data-axle-study] .body {padding:0 10px 12px;gap:6px}
+  .study[data-axle-study] :is(button,select,summary) {min-height:44px;touch-action:manipulation}
+  .study[data-axle-study] select {font-size:16px}
+  .study[data-axle-study] .controls button {flex:1}
+  .study[data-axle-study] output {font-size:14px;font-weight:700;min-width:52px;text-align:center}
+  .study[data-axle-study] input {margin:0;min-height:28px}
+  .study[data-axle-study] .path {border:0;padding:0}
+  .study[data-axle-study] summary {padding:12px 10px;color:#812b16;background:#f3e7d4;border-radius:4px}
+  .study[data-axle-study] .chain {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:6px}
+  .study[data-axle-study] .chain button {padding:6px;font-size:13px}
+  .study[data-axle-study] .line {font-weight:600}
+}

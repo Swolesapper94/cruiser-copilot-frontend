@@ -132,7 +132,7 @@ import { choicesOf, labelOf } from "./catalogProfiles";
 import { DeliveryPositions } from "./DeliveryPositions";
 import { closedProfile } from "./assemblyExample";
 import { ServiceStudy } from "./ServiceStudy";
-import { studySlice, type Slice } from "./studySequence";
+import { studyOrder, studySlice, type Slice } from "./studySequence";
 import { MotionPlayer } from "./MotionPlayer";
 import { optionsFor, illustratedProfile } from "./motion";
 import styles from "./explorer.module.css";
@@ -958,7 +958,8 @@ export function VehicleMap({
     injectorView &&
     (route?.id === "needle" ? exposed : section && detail === 0);
   const [sequence,walk]=useState<Slice>();
-  const studyScope=JSON.stringify([selected,sub?.id,profile]);
+  const scopeForStudy = (part: Part | null, subset?: string) => JSON.stringify([part, subset, profile]);
+  const studyScope = scopeForStudy(selected, sub?.id);
   const studying=solo && !!selected && !route && !cut && !closeup && !cylinder && (!graphOpen || selected!=="pump") && !large;
   const step=studying && sequence?.scope===studyScope && sequence.active===active ? sequence : undefined;
   if (sequence && !step) walk(undefined);
@@ -2601,12 +2602,17 @@ export function VehicleMap({
             setDetail(index===0?0:100);
           }}
           follow={(group,key)=>{
-            walk(undefined);
-            if(group===selected){
+            // A location reached through Follow the front axle is a stop in
+            // the study. The selected race and the Refit count must agree.
+            const sample = closedProfile(group, profile, key, undefined, hubSample?.coupling);
+            const ids = studyOrder(group, sample).map(item => item.id);
+            const at = ids.indexOf(key) + 1;
+            if (group === selected) {
               chooseSubset(undefined);
               setComponent(key);
               setDetail(100);
-            } else follow(group,key);
+            } else follow(group, key);
+            walk(at ? studySlice(scopeForStudy(group), ids, at, sample) : undefined);
           }}
           run={sub && !state && optionsFor(selected,step?.example??profile).length ? ()=>{
             const first=optionsFor(selected,step?.example??profile)[0];

@@ -1439,3 +1439,10 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
   line-height: 1.4;
   color: var(--caption);
 }
+
+@media (max-width:850px) {
+  /* Leave room for touch refit controls without opening a full-height sheet. */
+  .explorer[data-map]:not([data-collapsed],[data-sheet]):has([data-axle-study]) .stage {
+    height:clamp(214px,40%,420px);
+  }
+}
