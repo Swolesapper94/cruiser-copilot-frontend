@@ -131,10 +131,19 @@ export function bayLabels(
       if (fast) continue;
       // Start at the assembly centre, then try the visible faces of a few
       // sub-mesh bounds. The same first intersection must own the site.
-      for (let i = -1; i < Math.min(objects.length, 8); i++) {
-        const bounds = i < 0 ? box : new T.Box3().setFromObject(objects[i]);
+      const batches = Math.min(objects.length, 8);
+      // The line union can obscure a holder's centre. Also try the two
+      // shoulders and crown, still requiring the nearest hit to be its own.
+      const probes = batches + (cylinder ? 3 : 0);
+      for (let i = -1; i < probes; i++) {
+        const bounds = i < 0 || i >= batches ? box : new T.Box3().setFromObject(objects[i]);
         bounds.getCenter(point);
-        if (i % 2 === 0)
+        if (i >= batches) {
+          const offset = [-0.28, 0.28, 0][i - batches];
+          point.x += offset * (box.max.x - box.min.x);
+          point.y = T.MathUtils.lerp(box.min.y, box.max.y, 0.85);
+          point.z = T.MathUtils.lerp(box.min.z, box.max.z, 0.8);
+        } else if (i % 2 === 0)
           point.y = T.MathUtils.lerp(point.y, bounds.max.y, 0.65);
         point.project(camera);
         if (

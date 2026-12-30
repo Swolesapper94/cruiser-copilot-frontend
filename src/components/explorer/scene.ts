@@ -1025,8 +1025,10 @@ export function scene(
                                                         4.26,
                                                         9,
                                                       );
+    // Look across the row. A lengthwise sightline puts the raised
+    // crossover between the camera and the fourth holder.
     const direction = bay?.row
-      ? new T.Vector3(-5.3, 9.6, -9)
+      ? new T.Vector3(-3, 12, -9)
       : bay
         ? new T.Vector3(-8.3, 5.7, 9)
         : defaultDirection;

@@ -75,6 +75,11 @@ test("hidden targets, touch cancellation, empty space and six installed holders 
   // Projection pins are hidden during camera motion. Check all six at rest.
   await map.locator("canvas[data-separation]:not([data-moving])").waitFor();
   await expect(map.locator("[data-cylinder] button:visible")).toHaveCount(6);
+  // The crossover spans C3 and C4. Hit the visible metal beneath the C4
+  // pin, independently of the label button and without looking through it.
+  await canvas.click({ position: await anchor('[data-cylinder="4"]') });
+  await expect(map).toHaveAttribute("data-holder", "4");
+  await expect(total(page)).toHaveText("Empty");
   for (let n = 1; n <= 6; n++) {
     await click("Select holder C" + n);
     await expect(map).toHaveAttribute("data-holder", String(n));
