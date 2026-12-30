@@ -1,0 +1,96 @@
+.truck,
+.history {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  color: var(--ink);
+}
+.truck {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--brick);
+  border-radius: 5px;
+  padding: 12px 12px 0;
+}
+.truck header,
+.history summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.truck svg,
+.history svg {
+  flex-shrink: 0;
+}
+.truck header,
+.history time {
+  color: var(--brick);
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.truck strong {
+  display: block;
+  margin-block: 6px 2px;
+  font-size: 16px;
+}
+.truck select {
+  min-width: 0;
+  font-weight: 650;
+  min-height: 44px;
+  margin-bottom: 4px;
+}
+.truck {
+  min-inline-size: 0;
+}
+.truck details {
+  margin-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+.truck details[open],
+.history[open] {
+  padding-bottom: 10px;
+}
+.truck summary,
+.history summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  font-weight: 600;
+}
+.history,
+.context > p {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding-inline: 12px;
+  border-radius: 5px;
+}
+.history summary::after {
+  content: "+";
+  margin-left: auto;
+}
+.history[open] summary::after {
+  content: "−";
+}
+.history strong {
+  display: block;
+  margin: 6px 0;
+}
+.history p,
+.context > p {
+  padding-block: 6px;
+}
+.history a,
+.history button,
+.truck a {
+  display: block;
+  min-height: 44px;
+  padding: 10px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--brick);
+}
+.context:empty {
+  display: none;
+}

@@ -38,6 +38,12 @@ on:
       - scripts/check-records.ts
       - src/components/explorer/recalls.ts
       - src/components/explorer/VehicleMap.tsx
+      - src/components/explorer/Explorer.tsx
+      - src/components/garage/SessionHistory.tsx
+      - src/components/garage/WorkshopLog.tsx
+      - src/components/vehicle/DiagnosisEntry.tsx
+      - src/app/identify/page.tsx
+      - src/lib/client/account.ts
       - src/components/explorer/bay.ts
       - src/components/explorer/scene.ts
       - src/components/explorer/cabinTrim.ts
@@ -244,7 +250,7 @@ jobs:
 
       - name: Location history, recall review, private Garage and controls
         if: matrix.suite == 'records'
-        run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 records.spec.ts history.spec.ts garage-controls.spec.ts vehicle-evidence.spec.ts
+        run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 records.spec.ts history.spec.ts garage-controls.spec.ts vehicle-evidence.spec.ts garage-diagnosis.spec.ts
       - name: Product and physical kit comparisons, proposals and scoped undo
         if: matrix.suite == 'comparisons'
         run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 part-comparison.spec.ts filter-counter.spec.ts

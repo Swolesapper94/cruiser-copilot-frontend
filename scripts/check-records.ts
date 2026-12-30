@@ -14,6 +14,7 @@ import {
 import { defaultRegistry, choicesOf, parseRegistry } from "../src/components/explorer/catalogProfiles";
 import { linkedEquipment, showValues } from "../src/components/explorer/fuelBook";
 import { compatible } from "../src/components/records/useGarage";
+import { diagnosticProfile, previousCases, relevantWork } from "../src/components/records/diagnosticContext";
 import type { Vehicle } from "../src/types";
 
 const seat = "injectors.seat";
@@ -296,4 +297,42 @@ console.log(
   assert.throws(() => parseRegistry({ ...defaultRegistry, profiles: [...profiles, manual] }));
   assert.throws(() => parseRegistry({ ...defaultRegistry, viewerRevision: "other" }));
   assert.throws(() => parseRegistry({ ...defaultRegistry, profiles: [{ ...extra, options: { engine: 0, transmission: 99 } }] }));
+}
+
+// A signed-in diagnostic case inherits a bounded projection, never a copy of
+// the owner's evidence. These fixtures describe no production truck.
+{
+  const row = (target: string, kind: Relation, part: string, date = "2025-04-09") => ({
+    ...entry(kind, part, date), targets: [target], id: (target + kind + part).replace(/[^a-zA-Z0-9]/g,""),
+    note: "PRIVATE-NOTE", source: "PRIVATE-REF",
+  });
+  const truck = recordSchema.parse({
+    ...base, engine: "1HD-T", year: 1991, month: "1992-01", market: "Japan", model: "U-HDJ81V-RNPEX",
+    entries: [
+      row("pump","factory","ORIGINAL-1"), row("pump","fitted","DEMO-123"),
+      row("pump.acsd","fitted","DEMO-2"), row("filter.head","service","SERVICE-2"),
+      row("filter.can","ordered","UNFITTED-0"),row("automatic","fitted","CASE-123"),
+      row("turbo.intake","factory","AB-12"),row("turbo.intake","fitted","ab12"),
+    ],
+  });
+  const f = diagnosticProfile(truck).fields;
+  assert.deepEqual(f, {frameFamily:"HDJ81",modelCode:"HDJ81V-RNPEX",productionYear:1992,
+    market:"Japan",pumpModel:"DEMO-123",acsdConfiguration:"present",transmission:"automatic",
+    modifications:["Pump differs from factory identifier"]});
+  assert.deepEqual(diagnosticProfile(base).fields,{frameFamily:"HDJ81",modifications:[]});
+  const changed = (...rows: RecordEntry[]) => diagnosticProfile({...truck,entries:[...rows,...truck.entries]}).fields;
+  assert.equal(changed(row("pump","fitted","DEMO-456")).pumpModel, undefined);
+  assert.equal(changed(row("pump","conflict","DIFFERENT")).acsdConfiguration, undefined);
+  assert.equal(changed(row("pump","removed","DEMO-123","2025-05-01")).pumpModel,undefined);
+  assert.equal(changed(row("pump","fitted","DEMO-4","2025-04-10")).acsdConfiguration,undefined);
+  assert.equal(changed(row("pump.acsd","removed","DEMO-2","2025-04-10")).acsdConfiguration,"absent");
+  assert.equal(changed(row("manual","fitted","OTHER-1")).transmission,undefined);
+  assert.equal(diagnosticProfile({...truck,model:"HDJ81-1234567",entries:[row("pump","ordered","P-2")]}).fields.modelCode,undefined);
+  assert.equal(diagnosticProfile({...truck,entries:[row("pump","factory","CATALOG-1")]}).fields.pumpModel,undefined);
+  assert.equal(changed(row("pump","fitted","SERIAL 987654","2025-04-10")).pumpModel,undefined);
+  assert.equal(relevantWork(truck,"wont-start").length,1);
+  assert.equal(relevantWork(truck,"noise").length,0);
+  const past = ["first","second","third"].map(id=>({id,vehicleId:id,complaint:"Same issue",vehicle:"HDJ81",stage:"open",updatedAt:"2025-01-01"}));
+  assert.deepEqual(previousCases("a",{first:"a",second:"b",third:"a"},past,"third").map(r=>r.id),["first"]);
+  console.log("PASS active truck snapshot, conflicting equipment, chronology and linked history");
 }

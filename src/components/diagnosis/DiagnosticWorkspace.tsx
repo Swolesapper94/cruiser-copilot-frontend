@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ResultMap } from "./ResultMap";
 import { RepairLinks } from "../repair/RepairLinks";
+import { CaseHistoryHint } from "../records/CaseContext";
 import { WorkshopLog } from "../garage/WorkshopLog";
 import {
   Sparkles,
@@ -213,6 +214,8 @@ export function DiagnosticWorkspace({ sessionId }: { sessionId: string }) {
         <SafetyGateBanner gates={update.safetyGates} />
         {visitedChecks && (
           <div hidden={view !== "Checks"} className="space-y-4">
+            <CaseHistoryHint session={session} recentWork={update.nextQuestion?.id === "recent-work"}
+              onOpen={() => changeView("History")} />
             <RepairLinks payload={payload} startedOnly />
             {update.recommendedTest && (
               <button

@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useSyncExternalStore } from "react";
-import { useAccount, saveFleet } from "../../lib/client/account";
+import { useAccount, saveFleet, accountSnapshot } from "../../lib/client/account";
 import { z } from "zod";
 import { plateCode, recordSchema, type TruckRecord } from "./record";
 import type { Vehicle } from "../../types";
@@ -137,7 +137,7 @@ export function useGarage(seed?: TruckRecord, vehicle?: Vehicle) {
   }
   function link(id: string) {
     if (account.preview) return; // Practice cases never attach to the recovered record.
-    if (record) save({ ...state, cases: { ...state.cases, [id]: record.id } });
+    if (record) return save({ ...state, cases: { ...state.cases, [id]: record.id } });
   }
   return {
     state,
@@ -149,6 +149,12 @@ export function useGarage(seed?: TruckRecord, vehicle?: Vehicle) {
     vehicle,
     error,
     cloud,
+    privateCase: cloud && !account.preview,
+    matchesSnapshot: () => {
+      const latest = accountSnapshot();
+      return cloud && latest.fleet === snap && latest.version === account.version &&
+        latest.until === account.until;
+    },
     blocked,
     loading: blocked && account.phase === "loading",
     library:

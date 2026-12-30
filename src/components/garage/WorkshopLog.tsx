@@ -6,6 +6,7 @@ import { Plus, History } from "lucide-react";
 import { api, type SessionPayload } from "@/lib/client/api";
 import { sessionHistory } from "@/lib/client/session-history";
 import { Records, Entry, TargetOptions } from "../records/Records";
+import { startGarageCase } from "../records/startGarageCase";
 import { compatible, useGarage } from "../records/useGarage";
 import type { RecordEntry } from "../records/record";
 import { destination } from "../explorer/graph";
@@ -65,6 +66,9 @@ export function WorkshopLog({
       ignore = true;
     };
   }, [session.id, session.vehicle.id, cases, record]);
+  const linked = garage.privateCase && !!cases[session.vehicle.id];
+  const reuse = linked && record?.engine?.toUpperCase() === "1HD-T";
+  const needsReview = garage.blocked || garage.error || (linked && !reuse);
   const canMap =
     session.vehicle.series === "80" && session.vehicle.engineCode === "1HD-T";
   const entries: Array<
@@ -219,11 +223,13 @@ export function WorkshopLog({
               const complaint = String(
                 new FormData(e.currentTarget).get("complaint"),
               ).trim();
-              if (!complaint) return;
+              if (!complaint || busy || needsReview) return;
               setBusy(true);
               try {
-                const result = await api.createSession(complaint, session.id);
-                router.push("/diagnose/" + result.session.id);
+                const next = reuse
+                  ? await startGarageCase(garage, complaint, false)
+                  : (await api.createSession(complaint, session.id)).session;
+                router.push("/diagnose/" + next.id);
               } catch {
                 setMessage("Could not open the new case.");
                 setBusy(false);
@@ -231,7 +237,9 @@ export function WorkshopLog({
             }}
           >
             <p className="text-sm text-shop-muted">
-              Reuse this vehicle’s details and start a fresh interview.
+              {needsReview ? <Link href="/garage">Review the linked vehicle and engine in Garage first.</Link> : reuse
+                ? "Start a fresh interview using the current Garage details for " + record.name + "."
+                : "Reuse this vehicle’s details and start a fresh interview."}
             </p>
             <label className="block text-sm">
               New complaint
@@ -242,7 +250,7 @@ export function WorkshopLog({
                 className="field mt-1"
               />
             </label>
-            <button className="btn-secondary" disabled={busy}>
+            <button className="btn-secondary" disabled={busy || !!needsReview}>
               Start new case
             </button>
           </form>

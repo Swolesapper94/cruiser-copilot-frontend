@@ -1,7 +1,11 @@
-import { VehicleWizard } from "@/components/vehicle/VehicleWizard";
+import { DiagnosisEntry } from "@/components/vehicle/DiagnosisEntry";
 import Link from "next/link";
 
-export default function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ another?: string }>;
+}) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -15,7 +19,7 @@ export default function HomePage() {
           Continue with a saved vehicle →
         </Link>
       </div>
-      <VehicleWizard />
+      <DiagnosisEntry another={(await searchParams).another === "1"} />
     </div>
   );
 }

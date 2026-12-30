@@ -220,5 +220,5 @@ export function saveFleet(fleet: string, previous: string) {
   if (new Blob([fleet]).size > 1900000)
     throw Error("Garage too large. Export a backup before editing.");
   set({ fleet });
-  void flush();
+  return flush();
 }

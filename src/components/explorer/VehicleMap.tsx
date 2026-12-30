@@ -646,7 +646,8 @@ export function VehicleMap({
   const owner = useAccount();
   const mapEnabled = !session && !children;
   const [planning, planMode] = useState(!!initialWork || !!initialNoStart);
-  const [troubleshooting, disclose] = useState(!!initialNoStart);
+  const [caseOpen, disclose] = useState<boolean | undefined>(initialNoStart || undefined);
+  const troubleshooting = caseOpen ?? (garage.privateCase && !!truck);
   const historyAccess=useRef<HistoryAccess>(null);
   const [mount, highlightMount] = useState<MountPreview>();
   const comparing=useRef(false);
@@ -1008,6 +1009,7 @@ export function VehicleMap({
     }
   }
   const hasCase = !!renderCase;
+  const savedTruck = garage.privateCase && !!truck;
   // Keep existing Garage bookmarks and shared links working after moving the form.
   useEffect(() => {
     if (!mapEnabled || !hasCase) return;
@@ -1016,6 +1018,8 @@ export function VehicleMap({
       planMode(true);
       collapse(false);
       disclose(true);
+      // A direct Garage launch should put the symptom control within reach.
+      if (savedTruck && window.matchMedia("(max-width:850px)").matches) expandSheet(true);
       scrollInfo();
     }
     const frame = requestAnimationFrame(openCase);
@@ -1024,7 +1028,7 @@ export function VehicleMap({
       cancelAnimationFrame(frame);
       window.removeEventListener("hashchange", openCase);
     };
-  }, [mapEnabled, hasCase]);
+  }, [mapEnabled, hasCase, savedTruck]);
   function pick(id: Part) {
     collapse(false);
     pointTo(0);

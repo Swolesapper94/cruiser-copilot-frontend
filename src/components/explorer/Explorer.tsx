@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { parts, type Part } from "./parts";
 import { partDetail } from "./graph";
@@ -9,6 +9,8 @@ import styles from "./explorer.module.css";
 import { useRouter } from "next/navigation";
 import type { Garage } from "../records/useGarage";
 import type { DiagnosticSession } from "../../types";
+import { ActiveTruck, RelatedHistory } from "../records/CaseContext";
+import { startGarageCase } from "../records/startGarageCase";
 import { api } from "@/lib/client/api";
 
 const noStart = "Cranks normally but won’t start";
@@ -36,83 +38,131 @@ function StartCase({
   component: string | null;
 }) {
   const truck = garage.record;
+  const fromGarage = !!(garage.privateCase && truck);
+  const needsConfirmation = !!truck && (!fromGarage || !truck.engine);
+  const submitting = useRef(false);
   const [model, setModel] = useState(truck?.family ?? "");
   const [confirmed, setConfirmed] = useState(false);
   const router = useRouter();
   const [symptom, setSymptom] = useState(visual ? noStart : "");
-  const recordOnly = !!symptom &&
+  const recordOnly =
+    !!symptom &&
     !["hard-start", "wont-start", "smoke"].includes(symptoms[symptom]);
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  if (garage.error || (garage.blocked && !garage.loading))
+    return (
+      <p role="alert" className={styles.prompt}>
+        Check Garage access before starting a case.
+      </p>
+    );
   if (truck?.engine && truck.engine.toUpperCase() !== "1HD-T")
     return (
-      <p className={styles.prompt}>
-        Fuel diagnosis requires a 1HD-T. You can still browse the truck and record its history.{" "}
-        <a href="/identify">Identify another vehicle</a>
-      </p>
+      <div className={styles.start}>
+        {fromGarage && (
+          <ActiveTruck garage={garage} busy={busy} onError={setError} />
+        )}
+        <p className={styles.prompt}>
+          Fuel diagnosis requires a 1HD-T. You can still browse the truck and
+          record its history.
+        </p>
+        <a href="/identify?another=1">Identify another vehicle</a>
+        {error && <p role="alert">{error}</p>}
+      </div>
     );
   return (
     <form
       className={styles.start}
       onSubmit={async (e) => {
         e.preventDefault();
+        if (
+          busy ||
+          submitting.current ||
+          garage.blocked ||
+          (needsConfirmation && !confirmed)
+        )
+          return;
+        submitting.current = true;
         setBusy(true);
         setError("");
         try {
-          const { session } = await api.createSession(
-            [
-              symptom,
-              part ? "Selected area: " + parts[part][1] : "",
-              component && part
-                ? "Viewed component: " + partDetail(part, component)?.name
-                : "",
-              notes.trim(),
-            ]
-              .filter(Boolean)
-              .join(" · "),
-          );
-          await api.patchVehicle(session.id, {
-            manufacturer: "Toyota",
-            modelName: "Land Cruiser",
-            series: "80",
-            engineCode: "1HD-T",
-            ...(model === "HDJ80" || model === "HDJ81"
-              ? { frameFamily: model }
-              : model
-                ? { modelCode: model }
-                : {}),
-            modifications: [],
-          });
-          if (truck) garage.link(session.vehicle.id);
-          await api.answer(session.id, "complaint-category", symptoms[symptom]);
-          if (symptom === noStart) {
-            await api.answer(session.id, "cranking-speed", "normal");
-            await api.answer(session.id, "does-it-start", "never-starts");
+          const complaint = [
+            symptom,
+            part ? "Selected area: " + parts[part][1] : "",
+            component && part
+              ? "Viewed component: " + partDetail(part, component)?.name
+              : "",
+            notes.trim(),
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          const answers: [string, string][] = [
+            ["complaint-category", symptoms[symptom]],
+          ];
+          if (symptom === noStart)
+            answers.push(
+              ["cranking-speed", "normal"],
+              ["does-it-start", "never-starts"],
+            );
+          let id: string;
+          if (fromGarage) {
+            const session = await startGarageCase(
+              garage,
+              complaint,
+              confirmed,
+              answers,
+            );
+            id = session.id;
+          } else {
+            const { session } = await api.createSession(complaint);
+            id = session.id;
+            await api.patchVehicle(id, {
+              manufacturer: "Toyota",
+              modelName: "Land Cruiser",
+              series: "80",
+              engineCode: "1HD-T",
+              ...(model === "HDJ80" || model === "HDJ81"
+                ? { frameFamily: model }
+                : model
+                  ? { modelCode: model }
+                  : {}),
+              modifications: [],
+            });
+            if (truck) await garage.link(session.vehicle.id);
+            for (const [question, value] of answers)
+              await api.answer(id, question, value);
           }
-          router.push(
-            "/diagnose/" + session.id + (part ? "?assembly=" + part : ""),
-          );
+          router.push("/diagnose/" + id + (part ? "?assembly=" + part : ""));
         } catch {
+          submitting.current = false;
           setBusy(false);
-          setError("Could not start the case. Check the API connection.");
+          setError(
+            fromGarage
+              ? "Case link not confirmed. Review saved cases and the active vehicle in Garage before retrying."
+              : "Could not start the case. Check the API connection.",
+          );
         }
       }}
     >
-      <label>
-        Vehicle model
-        <select
-          disabled={garage.loading || !!truck}
-          value={model}
-          onChange={(e) => setModel(e.target.value)}
-        >
-          <option value="">80 Series · unconfirmed</option>
-          <option>HDJ80</option>
-          <option>HDJ81</option>
-          <option>HDJ81V</option>
-        </select>
-      </label>
-      {truck && (
+      {fromGarage ? (
+        <ActiveTruck garage={garage} busy={busy} onError={setError} />
+      ) : (
+        <label>
+          Vehicle model
+          <select
+            disabled={garage.loading || !!truck}
+            value={model}
+            onChange={(e) => setModel(e.target.value)}
+          >
+            <option value="">80 Series · unconfirmed</option>
+            <option>HDJ80</option>
+            <option>HDJ81</option>
+            <option>HDJ81V</option>
+          </select>
+        </label>
+      )}
+      {truck && needsConfirmation && (
         <label>
           <input
             type="checkbox"
@@ -131,7 +181,7 @@ function StartCase({
         Observed symptom
         <select
           required
-          disabled={garage.loading}
+          disabled={garage.loading || busy}
           value={symptom}
           onChange={(e) => setSymptom(e.target.value)}
         >
@@ -146,7 +196,7 @@ function StartCase({
       <label>
         Observations
         <textarea
-          disabled={garage.loading}
+          disabled={garage.loading || busy}
           rows={2}
           maxLength={1800}
           value={notes}
@@ -162,7 +212,12 @@ function StartCase({
             : "Guided checks cover starting and smoke. Other symptoms can be saved for a shop."}
       </p>
       <button
-        disabled={garage.blocked || busy || (!!truck && !confirmed)}
+        disabled={
+          garage.blocked ||
+          busy ||
+          (needsConfirmation && !confirmed) ||
+          (fromGarage && garage.sync !== "saved")
+        }
         className={styles.primary}
       >
         {busy
@@ -174,7 +229,23 @@ function StartCase({
               : "Diagnose " + (model || "80 Series") + " · 1HD-T"}
         <ArrowRight size={16} />
       </button>
-      <a href="/identify">Identify another vehicle</a>
+      {fromGarage && (
+        <>
+          <p>
+            {garage.sync === "saved"
+              ? "Saves a private case for " + truck.name + "."
+              : garage.sync === "saving"
+                ? "Saving Garage changes…"
+                : "Resolve Garage sync before starting a case."}
+          </p>
+          <RelatedHistory
+            garage={garage}
+            category={symptoms[symptom]}
+            part={part ?? undefined}
+          />
+        </>
+      )}
+      <a href="/identify?another=1">Identify another vehicle</a>
       {error && <p role="alert">{error}</p>}
     </form>
   );
@@ -217,7 +288,8 @@ export function Explorer(props: {
                 <StartCase
                   key={
                     (garage.record?.id ?? "generic") +
-                    String(props.initialNoStart)
+                    String(props.initialNoStart) +
+                    (garage.privateCase ? ":signed" : ":local")
                   }
                   visual={props.initialNoStart}
                   garage={garage}

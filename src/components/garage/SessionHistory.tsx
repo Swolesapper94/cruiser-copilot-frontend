@@ -22,11 +22,23 @@ export function SessionHistory() {
     () => "[]",
   );
   const sessions = useMemo(() => sessionHistory(snapshot), [snapshot]);
-  const vehicles = new Map<string, typeof sessions>();
+  // Each fresh case has its own vehicle snapshot. Only the Garage link
+  // can group different snapshots under one physical truck.
+  const vehicles = new Map<string, { label: string; cases: typeof sessions }>();
+  const trucks = new Map(garage.state.trucks.map((t) => [t.id, t]));
   for (const session of sessions) {
-    const key = session.vehicleId || session.id;
-    const group = vehicles.get(key) ?? [];
-    group.push(session);
+    const truck =
+      garage.privateCase && garage.sync === "saved" && session.vehicleId
+        ? trucks.get(garage.state.cases[session.vehicleId])
+        : undefined;
+    const key = truck
+      ? "truck:" + truck.id
+      : "snapshot:" + (session.vehicleId || session.id);
+    const group = vehicles.get(key) ?? {
+      label: truck ? truck.name + " · " + truck.family : session.vehicle,
+      cases: [],
+    };
+    group.cases.push(session);
     vehicles.set(key, group);
   }
   const [error, setError] = useState("");
@@ -38,12 +50,18 @@ export function SessionHistory() {
           <p className="label-caps text-practical">Vehicle history</p>
           <h1 className="mt-2 text-3xl">Garage</h1>
         </div>
-        <Link
-          className="btn-primary"
-          href={garage.record ? "/#diagnosis" : "/identify"}
-        >
-          Troubleshoot a symptom
-        </Link>
+        {garage.blocked || garage.error ? (
+          <button className="btn-primary" disabled>
+            {garage.loading ? "Loading Garage…" : "Check Garage access"}
+          </button>
+        ) : (
+          <Link
+            className="btn-primary"
+            href={garage.record ? "/#diagnosis" : "/identify"}
+          >
+            Troubleshoot a symptom
+          </Link>
+        )}
       </div>
       <div>
         <p className="mt-3 text-sm leading-6 text-shop-muted">
@@ -65,10 +83,10 @@ export function SessionHistory() {
           {error}
         </p>
       )}
-      {Array.from(vehicles, ([id, cases]) => (
+      {Array.from(vehicles, ([id, { label, cases }]) => (
         <section key={id} className="panel overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-shop-line bg-shop-raised p-5">
-            <h2 className="text-lg">{cases[0].vehicle}</h2>
+            <h2 className="text-lg [overflow-wrap:anywhere]">{label}</h2>
             <span className="label-caps text-practical">
               {cases.length} {cases.length === 1 ? "case" : "cases"}
             </span>

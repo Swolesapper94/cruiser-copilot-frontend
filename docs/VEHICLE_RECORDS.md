@@ -170,3 +170,38 @@ From a selected holder, open Evidence → Open location history. A1–A7 and B1�
 In Vehicle records choose Review recalls. With no reviews the status is Not checked. Review is read-only until you choose Record recall review and save. Enter the issuer, covered market, campaign if known, reference, result and review dates, reviewer and match basis. Keep full identifiers out of these fields. A potential match is appropriate for incomplete coverage. A confirmed open campaign or scoped negative requires an applicable authoritative result and exact match. A Japanese-market result requires matching vehicle market evidence. A negative is limited to the cited search. Reconcile conflicting reports explicitly. Link dated completion evidence to an open campaign for the same truck and location to document a remedy. Neither that remedy nor service, purchase, delivery or proposal history identifies a replacement.
 
 Full Export retains the linked event history and positions. A legacy copy omits structured reviews, cylinder-specific service and positions. Keep a full backup first. Guest edits stay on this browser. Check the private sync status before closing a signed-in record. If another device saved first, export the unsaved version and review the current truck before resubmitting. Opening a record never converts it. No campaign lookup, identifier submission, automatic authorization, invoice adjustment or manufacturer notification occurs.
+
+## Start a diagnosis for the active truck
+
+1. Sign in and select the truck under **Garage → My vehicles**. Choose
+   **Troubleshoot a symptom**. You can also open **Work** on the truck.
+2. Check **Active Garage vehicle**. With several trucks, use the vehicle
+   selector to switch. A switch clears the previous truck's symptom and notes.
+   **Identify another vehicle** still opens the identification steps.
+3. Open **Case details** to check the recorded pump and cold advance device.
+   Choose **Observed symptom**. For normal cranking without ignition, choose
+   **Cranks normally but won’t start → Start visual diagnosis**. If cranking
+   speed is uncertain, use **Will not start** and answer the cranking question.
+4. In **Checks**, open **Recent history** for the linked truck's previous
+   cases and related service. **View workshop timeline** shows the underlying
+   entries. History can help you answer whether the trouble followed a repair.
+   Reading it supplies no diagnostic answers.
+
+A saved 1HD-T skips engine confirmation. A blank engine needs an explicit
+confirmation for this case only. Other engines stay outside the guided 1HD-T
+flow. Guest records keep the local confirmation step. The read-only preview
+cannot create a private link.
+
+The case uses a snapshot of recorded fields. A full matching model code and
+market can carry over. A recorded build month supplies the year without
+inventing a day. Transmission type, pump identifier and cold advance status
+require compatible fitted or removal evidence at their own targets. A device
+observation predating a replaced pump cannot identify the new device. Factory
+entries, proposed builds, purchased parts and the selected illustration cannot
+verify fitment. Disputed fields stay unresolved. The diagnostic request excludes
+record sources, photos, service notes and previous complaint text.
+
+The app rechecks the signed-in Garage before starting. It saves a new case
+and links that case vehicle to the selected record. It never updates installed
+hardware. If the link fails after creation, check **Garage → Saved cases**
+before retrying. A case can exist without a confirmed vehicle link.
