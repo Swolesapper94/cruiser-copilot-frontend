@@ -86,10 +86,17 @@ test("follows pump mechanism links, reads FU locators and checks the HDJ81V prod
   await map.getByLabel("Vehicle model").selectOption("HDJ81V");
   await map.getByLabel("Observed symptom").selectOption("Will not start");
   await map.getByRole("button", { name: /Diagnose HDJ81V/ }).click();
-  // The handoff creates a session and loads a separate diagnosis route.
-  await expect(page).toHaveURL(/\/diagnose\/[^/?#]+\?assembly=pump(?:&|$)/, {
-    timeout: 15000,
-  });
+  // Navigation can finish while the case still says "Loading session".
+  // Check the route and the first usable question within the same window.
+  const handoff = { timeout: 15000 };
+  await Promise.all([
+    expect(page).toHaveURL(/\/diagnose\/[^/?#]+\?assembly=pump(?:&|$)/, handoff),
+    expect(
+      page
+        .getByRole("region", { name: "Current question" })
+        .getByRole("heading", { name: /crank at normal speed/ }),
+    ).toBeVisible(handoff),
+  ]);
   await expect(page.getByText(/80 Series · 1HD-T HDJ81V/)).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /Viewed component: Distributive head/ }),
