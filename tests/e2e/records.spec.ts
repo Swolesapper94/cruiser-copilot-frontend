@@ -175,17 +175,12 @@ test("appearance and diagnosis inputs wait for the interactive truck", async ({
   // The planner host enables View options after hydration. Releasing the
   // scripts alone doesn't tell us the truck has attached its controls.
   await options.and(page.locator(":enabled")).waitFor();
-  await openTroubleshooting(page);
-  const symptom = page.getByLabel("Observed symptom");
-  await symptom.selectOption("Will not start");
-  // No layout shift between pointer-down and pointer-up on an inspector link.
+  // The symptom field stays hidden until Work opens. Check actual readiness
+  // here, independently of the live canvas interaction in garage-controls.
+  await page.getByLabel("Observed symptom").and(page.locator(":enabled"))
+    .waitFor({ state: "attached" });
+  await expect(page.getByRole("button", { name: "Work", exact: true })).toBeVisible();
   expect(Math.abs((await mapTop()) - initialTop)).toBeLessThan(1);
-  await options.click();
-  await page.getByRole("button", { name: "Forest", exact: true }).click();
-  await expect(symptom).toHaveValue("Will not start");
-  await expect(options).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByRole("button", { name: "Forest", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByLabel("Assembly separation")).toHaveValue("0");
 });
 
 test("links private photo pins to components without persisting images or asserting fitment", async ({

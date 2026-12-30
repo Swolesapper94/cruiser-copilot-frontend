@@ -259,7 +259,11 @@ jobs:
           npm run test:e2e -- --project=${{ matrix.project }} --retries=0 records.spec.ts history.spec.ts garage-controls.spec.ts vehicle-evidence.spec.ts garage-diagnosis.spec.ts
       - name: Product and physical kit comparisons, proposals and scoped undo
         if: matrix.suite == 'comparisons'
-        run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 part-comparison.spec.ts filter-counter.spec.ts
+        env:
+          CRUISER_E2E_BUILT: "1"
+        run: |
+          npm run build:preview
+          npm run test:e2e -- --project=${{ matrix.project }} --retries=0 part-comparison.spec.ts filter-counter.spec.ts
       - name: Engine, pump motion and instruments
         if: matrix.suite == 'engine'
         run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 advance.spec.ts boost.spec.ts governor.spec.ts engine.spec.ts meter.spec.ts metering.spec.ts pair.spec.ts running-pump.spec.ts running.spec.ts

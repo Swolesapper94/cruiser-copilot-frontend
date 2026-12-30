@@ -1,4 +1,5 @@
 import { voice } from "./voice-fixture";
+import { openTroubleshooting } from "./workspace-controls";
 import { expect, test, type Page, type Locator } from "@playwright/test";
 
 const guide = "/repair/proc-injection-pump-timing";
@@ -19,6 +20,32 @@ function observe(page: Page) {
   });
   return errors;
 }
+test("changing truck paint keeps the diagnosis and the same live canvas", async ({
+  page,
+}) => {
+  const errors = observe(page);
+  await page.goto("/");
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const canvas = map.locator("canvas[data-separation]:not([data-moving])");
+  const original = await canvas.elementHandle();
+  const mapTop = () =>
+    map.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const initialTop = await mapTop();
+  await openTroubleshooting(page);
+  const symptom = page.getByLabel("Observed symptom");
+  await symptom.selectOption("Will not start");
+  expect(Math.abs((await mapTop()) - initialTop)).toBeLessThan(1);
+  const options = button(page, "View options");
+  await options.click();
+  await button(page, "Forest").click();
+  await expect(symptom).toHaveValue("Will not start");
+  await expect(options).toHaveAttribute("aria-expanded", "true");
+  await expect(button(page, "Forest")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Assembly separation")).toHaveValue("0");
+  expect(await canvas.evaluate((el, first) => el === first, original)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test("pump timing tool, exploded head and gloved ontology retain the viewing position", async ({
   page,
 }) => {

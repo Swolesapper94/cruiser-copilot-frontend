@@ -437,9 +437,9 @@ test("without WebGL, keyboard and navigation discard a proposal and scope undo k
   await check();
 });
 
-test("physical kit picks follow the hinge, route and privacy boundary", async ({
-  page,
-}) => {
+// Exercise both sequences with real picks. Each starts on a fresh truck so
+// the front-route checks don't depend on a previous hood animation.
+async function openPhysicalKit(page: Page) {
   test.setTimeout(160000);
   const { click, button, total, panel, check } = await start(page);
   const map = page.getByRole("region", { name: "Live vehicle map" });
@@ -457,6 +457,8 @@ test("physical kit picks follow the hinge, route and privacy boundary", async ({
       .getByText("Unknown", { exact: true }),
   ).toHaveCount(3);
   const pick = async (id: string) => {
+    // The renderer intentionally unpublishes its projected target in motion.
+    await map.locator("canvas[data-kit]:not([data-moving])").waitFor();
     await expect(canvas).toHaveAttribute("data-kit-focus", /.+,/);
     const p = await canvas.evaluate((c) => {
       const [x, y] = c.getAttribute("data-kit-focus")!.split(",").map(Number);
@@ -467,6 +469,13 @@ test("physical kit picks follow the hinge, route and privacy boundary", async ({
     else await canvas.click({ position: p });
     await expect(button(id)).toHaveAttribute("aria-pressed", "true");
   };
+  return { click, button, total, panel, check, map, canvas, pick };
+}
+
+test("physical kit picks follow the hood hinge without leaving stale targets", async ({
+  page,
+}) => {
+  const { click, total, panel, check, map, canvas, pick } = await openPhysicalKit(page);
   await pick("Thermo fan");
   await click("Checks");
   await panel.getByRole("button", { name: /Hood & movement/ }).click();
@@ -490,6 +499,16 @@ test("physical kit picks follow the hinge, route and privacy boundary", async ({
   await pick("Bonnet scoop");
   await expect(panel).toContainText("450 × 470 × 60");
   await click("Open hood");
+  await expect(map).toHaveAttribute("data-hood", "open");
+  await pick("Thermo fan");
+  await expect(total).toHaveText("Empty");
+  await check();
+});
+
+test("physical kit picks switch routes and clear on reference and cancel", async ({
+  page,
+}) => {
+  const { click, button, total, panel, check, canvas, pick } = await openPhysicalKit(page);
   await click("Front mount");
   await expect(canvas).toHaveAttribute("data-kit", "IK-801HZ-S2F");
   await expect(panel).toContainText("automatic cooler");
