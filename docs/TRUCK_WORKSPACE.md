@@ -2,7 +2,7 @@
 
 The vehicle map and the service planner share a visit. Explore identifies a part. Work offers scope changes. Neither mode treats the rendering as evidence of installed equipment.
 
-The service comparison uses January 1992, Japanese market, HDJ81V-RNPEX, 1HD-T automatic, Toyota catalog 791140. Exterior style and body reference are independent illustration controls. The dimensions selector retains its own dated body sources. Confirm each service application separately.
+The service comparison uses January 1992, Japanese market, HDJ81V-RNPEX, 1HD-T automatic, Toyota catalog 791140. The Classic exterior and body reference are illustrative. The dimensions selector retains its own dated body sources. Confirm each service application separately.
 
 ## Quick locations and the Component Map
 
@@ -14,10 +14,17 @@ Try **Systems → Drivetrain → A442F** in the strip. Choose **View component m
 
 The strip reads the existing assembly IDs. Each new thumbnail is an offline render of the corresponding model. Run `node scripts/render-locations.mjs` with Playwright Chromium installed to refresh them. Supply one or more assembly IDs after the script name to regenerate just those cards. The five original images retain their custom framing. `npm run check:model` checks for a WebP for every location.
 
+## Controls around the model
+
+- The bottom toolbar stays above **Quick locations** in Explore, Build and Work. Use **− / +** to zoom and the diagonal arrows to expand. On smaller screens the cube and layers icons mark the two ends of the slider.
+- Drag the slider between **Assemble** and **Explode** for the truck or an isolated assembly. Select **Panels** or tap a body surface to work on that surface. The slider then controls **Refit** through **Separate**. Choose **View parts** to open its complete exploded assembly.
+- In **Panels**, choose a panel and side in the top row. Open a door or tailgate and choose **Look inside**. The RHD and LHD buttons appear in the cabin. **Back outside** keeps the door open. The back arrow returns to the truck.
+- **View** groups reset, markers when available, image export and truck settings. On the truck, change paint, steering side or units here. With a panel selected, its approximate dimensions appear here too. Choose **Dimensions** to see the body reference. Escape dismisses the menu before exiting an expanded workspace.
+
 ## The two drawers
 
 - **Explore** keeps the 3D model between Systems and Inspector. Pick a system to filter the assembly list. Search covers all systems. Isolating an assembly changes the list to its components. Use **Show whole truck** to return.
-- **Inspector** shows the selected location. On the whole truck, the January 1992 catalog baseline stays separate from the dated body reference and the Classic or Touring appearance. Changing the reference or styling never changes installed equipment.
+- **Inspector** shows the selected location. On the whole truck, the January 1992 catalog baseline stays separate from the dated body reference and the Classic appearance. Changing the reference or paint never changes installed equipment.
 - **Work** puts the five service locations above the system groups. Their targets come from the service operations. Choosing one focuses the part. Use the right drawer to choose a position, compare parts, preview work or review the visit. Opening a location never adds it to the visit.
 - On desktop, collapse either drawer from its heading. The icon on the remaining rail reopens it. On a phone, tap **Systems** below the truck. The lower drawer expands with the diagonal arrows, collapses with its heading and scrolls independently. Use the mode switch to go back to the same part.
 

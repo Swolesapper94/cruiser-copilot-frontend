@@ -158,19 +158,17 @@ test("appearance and diagnosis inputs wait for the interactive truck", async ({
     await ready;
     await route.continue();
   });
-  const touring = page.getByRole("button", { name: "Touring", exact: true });
+  const options = page.getByRole("button", { name: "View options", exact: true });
   const mapTop = () => page.getByRole("region", { name: "Live vehicle map" })
     .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
   let initialTop: number;
   try {
     await page.goto("/", { waitUntil: "commit" });
-    await expect(touring).toBeVisible();
-    await expect(touring).toBeDisabled();
+    await expect(options).toBeVisible();
+    await expect(options).toBeDisabled();
     initialTop = await mapTop();
     await expect(page.getByLabel("Observed symptom")).toBeDisabled();
-    await expect(
-      page.getByRole("button", { name: "Classic", exact: true }),
-    ).toBeDisabled();
+    await expect(page.getByRole("button", { name: /^(Classic|Touring)$/ })).toHaveCount(0);
   } finally {
     release();
   }
@@ -179,9 +177,11 @@ test("appearance and diagnosis inputs wait for the interactive truck", async ({
   await symptom.selectOption("Will not start");
   // No layout shift between pointer-down and pointer-up on an inspector link.
   expect(Math.abs((await mapTop()) - initialTop)).toBeLessThan(1);
-  await touring.click();
+  await options.click();
+  await page.getByRole("button", { name: "Forest", exact: true }).click();
   await expect(symptom).toHaveValue("Will not start");
-  await expect(touring).toHaveAttribute("aria-pressed", "true");
+  await expect(options).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("button", { name: "Forest", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByLabel("Assembly separation")).toHaveValue("0");
 });
 
@@ -197,9 +197,8 @@ test("links private photo pins to components without persisting images or assert
     buffer: Buffer.from(JSON.stringify(value)),
   });
   await page.goto("/");
-  await expect(button("Classic")).toHaveAttribute("aria-pressed", "true");
-  await button("Touring").click();
-  await expect(button("Touring")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Classic")).toHaveCount(0);
+  await expect(button("Touring")).toHaveCount(0);
   await expect(page.getByLabel("Assembly separation")).toHaveValue("0");
   await button("My vehicles").click();
   const dialog = page.getByRole("dialog", { name: "Vehicle records" });
@@ -341,6 +340,7 @@ test("opens a private kit locally and restores photos without duplicating histor
     );
     await button("Close vehicle records").click();
     await expect(button("Photos · 1")).toBeVisible();
+    await expect(page.locator("canvas[data-separation]")).toHaveAttribute("data-exterior", "classic");
   };
   await button("My vehicles").click();
   await open();

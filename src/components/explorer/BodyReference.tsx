@@ -127,7 +127,7 @@ export function ReferenceData({
           ))}
         </dl>
         <p>
-          Stock reference in {imperial?"inches":"mm"}. Width excludes mirrors. Touring accessories are
+          Stock reference in {imperial?"inches":"mm"}. Width excludes mirrors. Accessory dimensions are
           excluded. Panel shapes and trim are illustrative.
         </p>
         <p>Model angles from vertical · Windscreen ≈ {rake.windscreen}° · Rear glass ≈ {rake.backlight}°. Estimated from the side profile. Verify on the truck.</p>
