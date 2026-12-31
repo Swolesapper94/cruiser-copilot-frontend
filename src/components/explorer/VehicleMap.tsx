@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import { buildSites, slots, inspections, quickResults, type Slot } from "./buildChoices";
+import { buildSites, slots, inspections, quickResults, matchesPart, partWords, type Slot } from "./buildChoices";
 import {
   Modes,
   TruckDock,
@@ -680,6 +680,19 @@ export function VehicleMap({
     initialBuild ? {active: true} : undefined,
   );
   const [showBuild,previewBuild]=useState(false);
+  const [requestCount,setRequestCount]=useState(0);
+  const [workJobs,setWorkJobs]=useState("");
+  // A reference body never owns the active request. A different Garage
+  // vehicle must start with its own clean in-memory draft.
+  const project=JSON.stringify([scope,garage.cloud,owner.phase,owner.until]);
+  const [lastProject,setProject]=useState(project);
+  if(lastProject!==project){
+    setProject(project);
+    setRequestCount(0);
+    setWorkJobs("");
+    previewBuild(false);
+    if(builder)visitBuild({active:builder.active});
+  }
   // The same in-memory comparison as the exploded dashboard. This is
   // not an observation about fitted equipment and never writes to Garage.
   const driveSide = profile.fasciaSide === "1" ? "LHD" : "RHD";
@@ -692,11 +705,11 @@ export function VehicleMap({
     setSwing(value);
   }
   const [spans,setSpans]=useState<number[]>();
-  function openBuilder(slot?:Slot,request?:string) {
+  function openBuilder(slot?:Slot,request?:string,estimate=false) {
     if(large)exitWorkspace();
     expandSheet(false);
     setTray(null);
-    visitBuild({active:true,slot,request});
+    visitBuild({active:true,slot,request,estimate});
   }
   function hideBuild(){
     visitBuild(current=>current?.active?{...current,active:false}:current);
@@ -1576,6 +1589,17 @@ export function VehicleMap({
     follow(d.assembly, d.id);
   }
   const shortcuts = quickResults(term);
+  const words = partWords(term);
+  function foundPart(id:Part,p:{id:string;name:string}){
+    if(!words.length)return false;
+    const name=searchLabel(id,p);
+    if(matchesPart(name,words))return true;
+    const alias=inspections.find(item=>item[1]===id)?.[3]??"";
+    return words.length>1 && words.some(word=>matchesPart(name,[word])) &&
+      matchesPart([name,systems[id].name,alias].join(" "),words) &&
+      (!words.includes("lh")||/\bLH\b/i.test(name)) && (!words.includes("rh")||/\bRH\b/i.test(name)) &&
+      (!words.includes("bearing")||/bearing/i.test(name));
+  }
   function focusStudy(id: Part, focus: string) {
     if (large) setTray(null);
     follow(id, null);
@@ -1595,13 +1619,11 @@ export function VehicleMap({
   const visible = ids.filter((id) =>
     inMap && !term
       ? parts[id][0] === category
-      : [
-          ...parts[id].slice(0, 3),
-          ...systems[id].parts.map((p) => searchLabel(id,p)),
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(term),
+      : !term || (!!words.length && (
+          matchesPart(parts[id].slice(0,3).join(" "),words) ||
+          shortcuts.parts.some(row=>row[1]===id) ||
+          systems[id].parts.some(p=>foundPart(id,p))
+        )),
   );
   const title = node?.name ?? group?.name;
   const ambiguousDiff = selected === "axles" && active === "diff";
@@ -1854,7 +1876,7 @@ export function VehicleMap({
       data-gloves={controls?.gloves || undefined}
       data-tray={large ? tray : undefined}
     >
-      {builder && <BuildStudio key={body} visit={builder} body={body} close={hideBuild} stage={engine} status={state} imperial={imperial}
+      {builder && <BuildStudio key={project} visit={builder} reportCount={setRequestCount} workJobs={workJobs} body={body} close={hideBuild} stage={engine} status={state} imperial={imperial}
         visible={showBuild} showPreview={previewBuild}
         truckView={!solo && !amount && !elevation && !mount}
         whole={()=>{whole();select(null);setAmount(0)}}
@@ -2246,6 +2268,8 @@ export function VehicleMap({
                 <SystemPicker current={category} choose={setCategory} />
               )}
               {shortcuts.parts.length>0 && <h4>Inspect together</h4>}
+              {shortcuts.parts.some(r=>r[1]==="rearFull") && shortcuts.parts.some(r=>r[1]==="rearSemi") &&
+                <p>Check your rear axle design before choosing a wheel end.</p>}
               {shortcuts.parts.map(([label,id,focus])=>(
                 <button key={id} onClick={()=>focusStudy(id,focus)}>
                   <Focus size={14}/>{label} {equipmentNote(id)}
@@ -2290,7 +2314,7 @@ export function VehicleMap({
                     systems[id].parts
                       .filter(
                         (p) =>
-                          searchLabel(id,p).toLowerCase().includes(term),
+                          foundPart(id,p),
                       )
                       .map((p) => (
                         <button
@@ -2308,7 +2332,8 @@ export function VehicleMap({
                       ))}
                 </div>
               ))}
-              {!visible.length && !linked.length && !shortcuts.parts.length && !shortcuts.builds.length && <p>No matching parts</p>}
+              {!visible.length && !linked.length && !shortcuts.parts.length && !shortcuts.builds.length && <><p>No matching parts. Try fewer words or browse a system.</p>
+                  <button onClick={()=>search("")}>Browse all systems</button></>}
             </div>
           </>
         )}
@@ -2604,7 +2629,7 @@ export function VehicleMap({
             </div>
           </section>
         )}
-        {planning && inMap && <Link className={styles.inspect} href="/repair/proc-injection-pump-timing">
+        {planning && inMap && selected==="pump" && <Link className={styles.inspect} href="/repair/proc-injection-pump-timing">
           Repair guide preview · Injection pump timing
         </Link>}
         <div ref={mountPlan} className={truckStyle.mapHost} />
@@ -2664,7 +2689,7 @@ export function VehicleMap({
             }}
           />
         )}
-        {mapEnabled && selected && active && !route && partDetail(selected,active) &&
+        {mapEnabled && selected && active && !route && (!planning || large || servicePart && (selected!=="turbo" || active==="intake")) && partDetail(selected,active) &&
           <button className={styles.inspect} onClick={()=>openBuilder(undefined,selected+"."+active)}>
             Request inspection
           </button>}
@@ -2893,6 +2918,14 @@ export function VehicleMap({
               mapEnabled
                 ? {
                     planning: planning && !large,
+                    request: !local && renderCase ? {
+                      count: requestCount,
+                      report: setWorkJobs,
+                      open: ()=>openBuilder(undefined,undefined,true),
+                      inspect: selected && active && !route && partDetail(selected,active)
+                        ? ()=>openBuilder(undefined,selected+"."+active) : undefined,
+                      symptom: ()=>{disclose(true); collapse(false); scrollInfo();},
+                    } : undefined,
                     host: planHost,
                     records:{
                       truck, open:(part,site,recalls)=>historyAccess.current?.open(part,site,recalls),

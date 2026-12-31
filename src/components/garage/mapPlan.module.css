@@ -232,3 +232,8 @@
 
 .examples summary { cursor:pointer; color:var(--caption); font-weight:600; padding:7px 0 }
 .examples .try { width:100%; justify-content:flex-start }
+
+.unsupported {display:grid;gap:8px;overflow-wrap:anywhere}
+.unsupported summary {cursor:pointer;padding:10px 0;font-weight:650}
+.unsupported button {width:100%;text-align:left}
+.unsupported details button {justify-content:flex-start;border-top:1px solid var(--rule);padding:8px 0}

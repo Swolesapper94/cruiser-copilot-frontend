@@ -8,6 +8,7 @@ import {Clearances} from "./Clearances";
 import {buildSites, slots, tabs, type Slot} from "./buildChoices";
 import {destination, systems} from "./graph";
 import {Delivery, PricingFields, Tracking} from "./QuotePanels";
+import {requestOptions} from "./serviceRequest";
 import {products, reference, observed, today, totals, type Product, type Proposal, type TruckSpec} from "./shopQuote";
 import {addRepair, empty, importRequest, knownParts, linesFor, modify, removeRepair, restoreVisual,
   review, saveVisual, supported, usd, vehicleChange, type ShopDraft} from "./shopDraft";
@@ -20,7 +21,7 @@ const cameras:Record<string,number[]> = {
 };
 const corners=["Front RH","Front LH","Rear RH","Rear LH"];
 const categoryFor=(key:Slot)=>Object.keys(tabs).find(tab=>tabs[tab].includes(key))??"Body";
-export type Visit={active:boolean;slot?:Slot;request?:string};
+export type Visit={active:boolean;slot?:Slot;request?:string;estimate?:boolean};
 
 function Still({rear,mask,alt}:{rear:boolean;mask:number;alt:string}){
   const pos=mask%8;
@@ -30,14 +31,17 @@ function Still({rear,mask,alt}:{rear:boolean;mask:number;alt:string}){
   }}/></div>;
 }
 
-export default function BuildStudio({visit,body,record,close,inspect,stage,status,visible,showPreview,whole,truckView,imperial}:{
+export default function BuildStudio({visit,reportCount,workJobs,body,record,close,inspect,stage,status,visible,showPreview,whole,truckView,imperial}:{
+  reportCount:(count:number)=>void;workJobs:string;
   visit:Visit;body:BodyKey;stage:RefObject<ReturnType<typeof scene>|null>;
   imperial:boolean;status:string;visible:boolean;showPreview:(value:boolean)=>void;whole:()=>void;truckView:boolean;
   record?:TruckRecord;close:()=>void;inspect:(id:string)=>void;
 }){
   const scroll=useRef<HTMLDivElement>(null);
 
-  const storageKey="cruiser.visual-build.v1."+body;
+  // Pin the save destination when the editor opens. A later shell change is
+  // a visual comparison only and must not redirect a save to a different key.
+  const [storageKey]=useState(()=>"cruiser.visual-build.v1."+body);
   const [draft,setDraft]=useState<ShopDraft>(()=>{
     let d=empty;
     try{d=restoreVisual(localStorage.getItem(storageKey))??empty}catch{/* optional storage */}
@@ -52,7 +56,7 @@ export default function BuildStudio({visit,body,record,close,inspect,stage,statu
   const [notice,announce]=useState("");
   const [compare,compareWithStock]=useState(false);
   const [slot,select]=useState<Slot>(visit.slot??"front");
-  const [tab,show]=useState(visit.request?"Cost":categoryFor(slot));
+  const [tab,show]=useState(visit.request||visit.estimate?"Cost":categoryFor(slot));
   const [picked,identify]=useState("");
   const [sep,separate]=useState(0);
   const [travel,move]=useState([0,0,0,0]);
@@ -65,6 +69,10 @@ export default function BuildStudio({visit,body,record,close,inspect,stage,statu
   const {choices}=draft.build;
   const extras=slots.filter(k=>choices[k]!==0);
   const site=buildSites[slot],lines=linesFor(draft);
+  const proposed=requestOptions(workJobs);
+  const omitted=proposed.filter(item=>!draft.repairs.some(r=>r.target===item.target &&
+    r.symptom===item.symptom && r.equipment===item.equipment));
+  useEffect(()=>{reportCount(lines.length)},[reportCount,lines.length]);
   const result=review(draft,asOf);
   const estimate=result.estimate,summary=estimate&&totals(estimate);
   const parts=knownParts(estimate);
@@ -79,7 +87,8 @@ export default function BuildStudio({visit,body,record,close,inspect,stage,statu
         setRequest(undefined);
         if(draft.repairs.length>=12&&!draft.repairs.some(r=>r.target===visit.request))announce("Limit of 12 inspections reached.");
         setDraft(addRepair(draft,visit.request));show("Cost");
-      }else if(visit.slot)chooseSlot(visit.slot);
+      }else if(visit.estimate)cost();
+      else if(visit.slot)chooseSlot(visit.slot);
     }
   }
   useEffect(()=>{
@@ -244,9 +253,32 @@ export default function BuildStudio({visit,body,record,close,inspect,stage,statu
             const file=e.target.files?.[0];e.currentTarget.value="";if(file)void readProposal(file)
           }}/></label>
         </div>:tab==="Cost"?request&&request.asOf===asOf?
-          <Delivery active={visit.active} request={request} close={()=>setRequest(undefined)} remember={setReceipt}/>:
+          <>
+            {omitted.length>0 && <p role="status">{omitted.length} Work {omitted.length===1?"proposal is":"proposals are"} outside this request. Edit estimate to include work.</p>}
+            <Delivery active={visit.active} request={request} close={()=>setRequest(undefined)} remember={setReceipt}/>
+          </>:
           <div className={s.form}>
             <h3>Shop estimate</h3>
+            {proposed.length>0 && <section aria-label="Service plan proposals" className={s.summary}>
+              <b>From Work · {omitted.length} not included</b>
+              <p>Choose what to ask the shop to assess. Only these descriptions transfer. No private rates, practice data or authorization.</p>
+              {proposed.map(item=>{
+                const existing=draft.repairs.find(r=>r.target===item.target);
+                return <div className={s.line} key={item.target}>
+                  <b>{item.symptom}</b>
+                  <p>{item.equipment}</p>
+                  {!omitted.includes(item)?<span>In your shop request</span>:existing?
+                    <p role="status">An inspection already covers this location. Review its notes below before changing scope. No duplicate added.</p>:
+                    <button className={s.secondary} disabled={draft.repairs.length>=12} onClick={()=>{
+                      const next=addRepair(draft,item.target);
+                      if(next===draft){announce("Cannot add this location. Review the current inspections.");return;}
+                      setDraft({...next,repairs:next.repairs.map(r=>r.target===item.target?item:r)});
+                      announce("Added for shop assessment only.");
+                    }}>Add to shop request · {destination(item.target).name}</button>}
+                </div>;
+              })}
+              {draft.repairs.length>=12 && <p>Limit of 12 inspections reached.</p>}
+            </section>}
             <p>Review and share a draft, or request a quote with a shop invitation. <button className={styles.changeTruck} onClick={()=>show("My truck")}>Check vehicle details</button></p>
             <button className={s.primary} disabled={!result.request} onClick={()=>{if(result.request)setRequest(result.request)}}>Review request <ChevronRight/></button>
             {result.issue&&<p role="status">{result.issue}</p>}

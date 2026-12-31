@@ -24,6 +24,13 @@ export type MapDesk = {
   planning: boolean;
   highlightMount: (preview?: MountPreview) => void;
   open: () => void;
+  request?: {
+    count: number;
+    open: () => void;
+    report: (jobs: string) => void;
+    inspect?: () => void;
+    symptom: () => void;
+  };
 };
 
 const holder = serviceOperations.holder.target;

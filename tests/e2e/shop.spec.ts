@@ -2,6 +2,8 @@ import { test, expect } from "@playwright/test";
 import { products, emptyTruck, totals, reference, observed } from "../../src/components/explorer/shopQuote";
 import { empty, addRepair, modify, review, importRequest, saveVisual, restoreVisual, vehicleChange,
   removeRepair, textRequest } from "../../src/components/explorer/shopDraft";
+import { requestOptions } from "../../src/components/explorer/serviceRequest";
+import { quickResults } from "../../src/components/explorer/buildChoices";
 import { buildSites } from "../../src/components/explorer/buildChoices";
 import { destination } from "../../src/components/explorer/graph";
 
@@ -125,4 +127,78 @@ test("Garage links directly to Build and Work", async ({page}) => {
     await page.getByRole("button", {name: "Explore", exact: true}).click();
     await expect(page).not.toHaveURL(/[?&](work|build)=1/);
   }
+});
+
+test("rear bearing aliases keep both axle options and side",()=>{
+  for(const term of ["rear wheel bearing","rear hub bearing","LH rear bearing","bearings rear right"]){
+    const options=quickResults(term).parts;
+    expect(options.map(r=>r[1])).toEqual(["rearFull","rearSemi"]);
+    expect(options.every(r=>r[2]===(term.includes("right")?"right":"left"))).toBe(true);
+  }
+});
+test("the public request groups repeated targets and carries no private values",()=>{
+  const options=requestOptions("filter,filter,inspect,replace,injectors.holder@1,injectors.holder@5,private-data");
+  expect(options.map(item=>item.target)).toEqual(["filter.can","pump.body","injectors.holder"]);
+  expect(options[2].symptom).toContain("C1, C5");
+  expect(JSON.stringify(options)).not.toContain("private-data");
+  expect(review({...empty,repairs:options},observed).request?.lines).toHaveLength(3);
+});
+
+test("body comparison does not own the unsaved visual build",async({page})=>{
+  const button=(name:string)=>page.getByRole("button",{name,exact:true});
+  await page.goto("/?build=1");
+  if((page.viewportSize()?.width??1000)<=850)await button("Parts").click();
+  await button("Add Deluxe front bumper").click();
+  for(const body of ["uk92","jp91spare"]){
+    await button("Explore").click();
+    await page.getByRole("combobox",{name:"Body reference"}).selectOption(body);
+    await button("Build").click();
+    await button("Cost").click();
+    await expect(page.getByRole("button",{name:/Remove ARB · Deluxe front bumper/})).toBeVisible();
+  }
+});
+
+test("unsupported inspection and proposed service share one opt-in request",async({page})=>{
+  test.setTimeout(100000);
+  const button=(name:string)=>page.getByRole("button",{name,exact:true});
+  await page.goto("/?assembly=rearFull&component=leftInner");
+  await button("Work").click();
+  await expect(page.getByRole("link",{name:/Repair guide preview/})).toHaveCount(0);
+  await expect(button("Review service work")).toHaveCount(0);
+  await button("Request inspection · LH inner bearing").click();
+  await page.getByLabel("Symptom",{exact:true}).fill("Noise on turns");
+  await button("Work").click();
+  await expect(page.getByRole("button",{name:/Shop request · 1/})).toBeVisible();
+  await button("Find Fuel filter").click();
+  await button("Preview work · Fuel filter service").click();
+  await button("Add to plan").click();
+  await page.getByRole("button",{name:/Shop request · 1 · Choose/}).click();
+  const ui=page.getByRole("region",{name:"Build studio"});
+  await expect(ui.getByText(/From Work · 1 not included/)).toBeVisible();
+  await ui.getByRole("button",{name:/Add to shop request · Filter canister/}).click();
+  await expect(ui.getByText(/From Work · 0 not included/)).toBeVisible();
+  await button("Review request").click();
+  const preview=ui.locator("pre").first();
+  await expect(preview).toContainText("Noise on turns");
+  await expect(preview).toContainText("Proposed work: Fuel filter service");
+  await expect(preview).not.toContainText("Shop only");
+  expect((await preview.innerText()).match(/LH inner bearing/g)).toHaveLength(1);
+});
+
+test("a symptom stays with the original area through a map detour",async({page})=>{
+  const button=(name:string)=>page.getByRole("button",{name,exact:true});
+  await page.goto("/?work=1");
+  await button("Find Fuel filter").click();
+  await button("Troubleshoot a symptom").click();
+  await page.getByLabel("Observed symptom").selectOption("Noise or vibration");
+  await page.getByLabel("Observations",{exact:true}).fill("Noise at filter");
+  await button("Explore").click();
+  await button("Find Radiator").click();
+  await button("Work").click();
+  const pin=page.getByRole("group",{name:"Case location"});
+  await expect(pin).toContainText("Related location · Fuel filter");
+  await pin.getByRole("button",{name:/Use Radiator/}).click();
+  await expect(pin).toContainText("Related location · Radiator");
+  await button("Use whole truck").click();
+  await expect(pin).toContainText("Related location · Whole truck");
 });

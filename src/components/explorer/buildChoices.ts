@@ -63,7 +63,7 @@ export const inspections:Inspection[]=[
   ["Front U-joint","frontProp","slip","prop shaft driveshaft drive shaft front prop shaft front driveshaft front drive shaft u joint universal joint"],
   ["Rear U-joint","rearProp","slip","prop shaft driveshaft drive shaft rear prop shaft rear driveshaft rear drive shaft u joint universal joint"],
   ["Full-floating rear wheel end","rearFull","left","rear axle internals full float rear hub wheel bearing half shaft"],
-  ["Semi-floating rear wheel end","rearSemi","left","rear axle internals semi float rear shaft wheel bearing half shaft"],
+  ["Semi-floating rear wheel end","rearSemi","left","rear axle internals semi float rear shaft wheel bearing half shaft rear hub"],
 ];
 const buildTerms:Partial<Record<Slot,string>>={
   front:"front bumper bull bar bullbar winch bumper",
@@ -76,10 +76,29 @@ const buildTerms:Partial<Record<Slot,string>>={
   lights:"driving lights light bar",winch:"winch", protection:"skid plates bash plate",recovery:"recovery points",
 };
 export const normalized=(s:string)=>s.toLowerCase().replace(/[-_\s]+/g," ").trim();
+// Keep compound identifiers searchable while allowing shop terms in any order.
+export function partWords(value:string){
+  return normalized(value).replace(/\b(left|l h)\b/g,"lh").replace(/\b(right|r h)\b/g,"rh")
+    .replace(/\bbearings\b/g,"bearing").replace(/\bhubs\b/g,"hub").split(/\s+/).filter(Boolean);
+}
+export function matchesPart(label:string, words:string[]){
+  const haystack=normalized(label);
+  return words.every(word=>haystack.includes(word));
+}
 export function quickResults(query:string){
-  const term=normalized(query);
+  const term=normalized(query),words=partWords(term);
+  const right=words.includes("rh");
+  const found:Inspection[]=[];
+  if(term.length>=2 && words.length){
+    for(const [name,id,focus,aliases] of inspections){
+      const rear=id==="rearFull"||id==="rearSemi";
+      if(!matchesPart(aliases+" "+name+(rear?" lh rh":""),words))continue;
+      const side=rear && (right||words.includes("lh"));
+      found.push([side?(right?"RH ":"LH ")+name:name,id,rear&&right?"right":focus,aliases]);
+    }
+  }
   return {
-    parts:term.length<2 ? [] : inspections.filter(item=>item[3].includes(term)),
-    builds:term.length<2 ? [] : slots.filter(k=>buildTerms[k]?.includes(term)),
+    parts:found,
+    builds:term.length<2||!words.length ? [] : slots.filter(k=>matchesPart(buildTerms[k]??"",words)),
   };
 }
