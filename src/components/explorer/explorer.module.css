@@ -1446,3 +1446,19 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
     height:clamp(214px,40%,420px);
   }
 }
+
+.caseTarget {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.caseTarget button {
+  padding: 7px;
+  color: var(--brick);
+  text-align: left;
+  font-weight: 600;
+}

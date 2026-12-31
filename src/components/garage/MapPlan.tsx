@@ -21,7 +21,8 @@ import {
   type Estimate,
   type Visit,
 } from "../explorer/estimate";
-import type { ServiceInput } from "../explorer/servicePlan";
+import { serviceOperations, type ServiceInput } from "../explorer/servicePlan";
+import { destination } from "../explorer/graph";
 import { HolderSelector } from "../explorer/TruckTools";
 import { amount } from "./EstimatePanel";
 import { actionsFor, editJob, locationFor, type MapDesk } from "./workActions";
@@ -78,6 +79,15 @@ export function MapPlan(props: Props) {
     highlightMount({route:chargeRoute,sku,planned:true,pick:item=>open({job:"intercooler",view,item})});
     return ()=>highlightMount();
   },[overlay,planning,intercooler,sku,chargeRoute,highlightMount,view]);
+  const report = desk.request?.report;
+  const shareable = !b.synthetic && !input.context.mismatch && !input.synthetic;
+  const jobsForShop = shareable ? b.jobs.join(",") : "";
+  useEffect(() => {
+    report?.(jobsForShop);
+    return () => report?.("");
+  }, [report, jobsForShop]);
+  const supported = actionsFor(desk.site).length > 0 || desk.site.part === "injectors";
+  const location = desk.site.part && destination([desk.site.part,desk.site.component].filter(Boolean).join(".")).name;
   if (!desk.host) return null;
   const facts=<SiteInspector desk={desk} input={input} value={b} draft={props.draft} temporary={compare?.job && jobName(compare.job)}/>;
 
@@ -198,13 +208,21 @@ export function MapPlan(props: Props) {
                 </div>
               );
             })}
-            {!b.jobs.length && !actionsFor(desk.site).length && desk.site.part !== "injectors" && (
-              <p>
-                {desk.site.part
-                  ? "No direct service action here. Choose a work location in Systems."
-                  : "Select a part on the truck or choose a work location in Systems."}
-              </p>
-            )}
+            {!supported && !b.synthetic && <section className={s.unsupported}>
+              {location && <>
+                <strong>{location}</strong>
+                <p>No guided service plan for this location yet. You can still request an inspection or describe a symptom.</p>
+                {desk.request?.inspect && <button className={s.primary} onClick={desk.request.inspect}>
+                  Request inspection · {location}
+                </button>}
+                {desk.request && <button onClick={desk.request.symptom}>Record a symptom here</button>}
+              </>}
+              <details open={!location && !b.jobs.length}>
+                <summary>See supported jobs</summary>
+                {Object.entries(serviceOperations).map(([id,op])=>
+                  <button key={id} onClick={()=>desk.locate(locationFor(id))}>{op.name} · {op.intent}</button>)}
+              </details>
+            </section>}
           </div>
           {!!b.jobs.length && (
             <div className={s.totals}>
@@ -226,13 +244,17 @@ export function MapPlan(props: Props) {
               )}
             </div>
           )}
-          <button
-            className={s.primary}
-            onClick={() => review(b.jobs.length ? "Estimate" : "Scope")}
-          >
-            {b.jobs.length ? "Review estimate" : "Review service work"}
-            <ArrowRight size={17} />
-          </button>
+          {desk.request && !b.synthetic && (!!desk.request.count || !!jobsForShop) && <>
+            <button className={s.primary} onClick={desk.request.open}>
+              Shop request · {desk.request.count} {jobsForShop ? "· Choose work to include" : "· Review"}
+            </button>
+            <p>Only items you add in Build go to the shop. Review first. No work authorized.</p>
+          </>}
+          {(b.jobs.length>0 || supported || !location || b.synthetic) &&
+            <button className={b.jobs.length || supported || b.synthetic ? s.primary : s.inspect} onClick={() => review(b.jobs.length ? "Estimate" : "Scope")}>
+              {b.jobs.length ? "Review estimate" : "Review service work"}
+              <ArrowRight size={17} />
+            </button>}
           {(example || props.partsExample) && (
             <details className={s.examples}>
               <summary>Practice examples</summary>

@@ -29,8 +29,8 @@ const symptoms: Record<string, string> = {
 function StartCase({
   visual,
   garage,
-  part,
-  component,
+  part: viewedPart,
+  component: viewedComponent,
 }: {
   visual?: boolean;
   garage: Garage;
@@ -49,6 +49,14 @@ function StartCase({
     !!symptom &&
     !["hard-start", "wont-start", "smoke"].includes(symptoms[symptom]);
   const [notes, setNotes] = useState("");
+  // Browsing must never reassign a pending complaint to another component.
+  const [pinned, pin] = useState<{part:Part|null;component:string|null}>();
+  const viewed = {part:viewedPart,component:viewedComponent};
+  const {part,component} = pinned ?? viewed;
+  function place(p: Part | null, id: string | null) {
+    return p ? [parts[p][1], partDetail(p,id)?.name].filter(Boolean).join(" / ") : "Whole truck";
+  }
+  function keepLocation() { if (!pinned) pin(viewed); }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (garage.error || (garage.blocked && !garage.loading))
@@ -183,7 +191,7 @@ function StartCase({
           required
           disabled={garage.loading || busy}
           value={symptom}
-          onChange={(e) => setSymptom(e.target.value)}
+          onChange={(e) => { keepLocation(); setSymptom(e.target.value); }}
         >
           <option value="" disabled>
             Choose a symptom
@@ -200,10 +208,16 @@ function StartCase({
           rows={2}
           maxLength={1800}
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
+          onChange={(e) => { keepLocation(); setNotes(e.target.value); }}
           placeholder="What changed, and when?"
         />
       </label>
+      <div className={styles.caseTarget} aria-label="Case location" role="group">
+        <strong>Related location · {place(part,component)}</strong>
+        {pinned && (part !== viewedPart || component !== viewedComponent) && viewedPart &&
+          <button type="button" disabled={busy} onClick={()=>pin(viewed)}>Use {place(viewedPart,viewedComponent)} instead</button>}
+        {part && <button type="button" disabled={busy} onClick={()=>pin({part:null,component:null})}>Use whole truck</button>}
+      </div>
       <p>
         {symptom === noStart
           ? "Use only for normal cranking with no ignition. If unsure, select Will not start. RM172E · EM-6–7."

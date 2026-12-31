@@ -86,7 +86,7 @@ export function ServicePlanner({target, follow, disabled, map, ...context}: Cont
     </div>
   </dialog>;
   return <>
-    {!map?.planning && <button disabled={disabled} className={s.launch} onClick={launch}>
+    {!map?.planning && (!map || !map.site.part || active || selection) && <button disabled={disabled} className={s.launch} onClick={launch}>
       <ClipboardList size={17} /> {selection ? "Resume service plan" : finding?.label ?? "Review service work"}
     </button>}
     {finding && typeof document !== "undefined" ? createPortal(desk, document.body) : desk}
