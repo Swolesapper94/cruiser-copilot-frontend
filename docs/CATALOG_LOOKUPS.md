@@ -54,3 +54,40 @@ Bundling `src/components/explorer/fuelBook.ts` with esbuild
 75,717 to 75,771 bytes with `gzip -n`. No new dependencies or API changes.
 Reverting the frontend change alone restores the previous lookup with the
 same backend and catalog.
+
+## P2 · Compare factory drawings
+
+Start in **Explore → Truck → Inspector** with no Garage truck open. Scroll to
+**Compare variants** by the factory reference selector. On a phone, expand
+the inspector or scroll inside it. A Garage record or diagnostic session keeps
+its own equipment context.
+
+1. With all options selected, open the comparison. HDJ80 manual and HDJ81
+   automatic appear side by side. If you already chose a reference it opens
+   on the left. The arrows swap the columns. Both headings are selectors.
+2. Under **Differences**, search for `flywheel` or `drive plate`. Check the
+   equipment requirement and which column offers **Open**. The transmission
+   drawings include expandable component lists. The source page shown is an
+   assembly reference. Verify the exact gearbox and installed part separately.
+3. Clear the search. Under **Shared**, find `injectors.holder`. Both columns
+   permit the same drawing. Neither establishes part interchangeability.
+   Under **Unresolved**, search for `pump.acsd`. Check the actual cold-start
+   equipment before relying on that drawing.
+4. Dismiss with Escape or the close button to leave the reference untouched.
+   **Open** switches to the chosen reference and drawing in the existing
+   explorer. The normal component link survives reload. Comparing or opening
+   a drawing never records a finding, adds work or confirms an installation.
+
+The initial pair has 88 differences, 1,039 shared drawings and 376 unresolved
+drawings. Each assembly and component counts once. The totals do not count
+physical instances. The HDJ81 reference is Japanese, VX, January 1992.
+The HDJ80 manual profile supplies neither market nor month. Its illustrative
+body shell cannot supply them. Neither profile pins a gearbox code. H151F
+and A442F name the manual drawings, pending hardware evidence.
+
+The comparison uses the public registry and P1 rule index, including parent
+requirements. Bundled references work when the registry is unavailable.
+The backend exports `variantComparison.ts` and validates the same comparison
+against PostgreSQL with `npm run catalog:compare`. The paired workflow checks
+all fifteen exports. To test locally run `npm run check:catalog` and, with the
+scripted API running, `npm run test:e2e -- --retries=0 catalog-profile.spec.ts`.

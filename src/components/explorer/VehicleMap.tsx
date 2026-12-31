@@ -1053,7 +1053,7 @@ export function VehicleMap({
     if (id && !route && !cut && detail < 48 && !closeup) setDetail(100);
     scrollInfo();
   }
-  function jump(group: Part, id: string | null) {
+  function jump(group: Part, id: string | null, drawingProfile = profile) {
     expandSheet(false);
     listAll(false);
     if (group !== "injectors" || group !== selected) pointTo(0);
@@ -1070,7 +1070,7 @@ export function VehicleMap({
       !belongsToPair(id, cylinder)
     )
       chooseStation(0);
-    setComponent(id && available(profile, group + "." + id) ? id : null);
+    setComponent(id && available(drawingProfile, group + "." + id) ? id : null);
     setDetail(stayInSection ? 0 : 100);
     setCloseup(false);
     isolate(true);
@@ -1140,7 +1140,7 @@ export function VehicleMap({
     setLabels(false);
     setMotion("");
   }
-  function inspectAssembly(id: Part) {
+  function inspectAssembly(id: Part, piece: string | null = null, drawingProfile = profile) {
     // A quick jump outside the engine bay opens the assembly on its own.
     // Use the normal selection path so the inspector and planner follow it.
     whole();
@@ -1150,8 +1150,8 @@ export function VehicleMap({
     pointTo(0);
     setLabels(false);
     setMotion("");
-    jump(id, null);
-    setDetail(0);
+    jump(id, piece, drawingProfile);
+    if (!piece) setDetail(0);
   }
   function toggleHood() {
     if (!comparing.current) locate({ part: null });
@@ -1816,9 +1816,15 @@ export function VehicleMap({
   const bodyReference = (
     <>
       <ReferenceData imperial={imperial} body={body} change={setBody} measuring={!!elevation} />
-      {!elevation && <FactoryPicker state={factory} change={(p) => {
+      {!elevation && <FactoryPicker state={factory} change={(p, alias) => {
         setOptions(undefined);
         factory.request(p?.id ?? "");
+        if (p && alias) {
+          // Both changes land together. Validate the destination against the
+          // new reference even if the old one excluded the component.
+          const target = destination(alias);
+          inspectAssembly(target.assembly, target.id, choicesOf(p));
+        }
       }} />}
     </>
   );

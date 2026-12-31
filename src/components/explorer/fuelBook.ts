@@ -1,4 +1,5 @@
 import fuel from "./fuel.json";
+import { indexRequirements, matchOption } from "./variantComparison";
 import type { PumpFact, PumpDiagnostics } from "../../types/pump";
 import { readPumpBook } from "./pumpBook";
 
@@ -24,16 +25,7 @@ export const optionKeys = Object.keys(fuel.options) as Option[];
 // Only the bundled viewer's rules are indexed. A compatible registry can
 // change profiles, so always evaluate the current choices in restriction().
 // Keep the full drawing alias and the original rule order.
-const rulesByTarget = new Map<string, string[]>();
-for (const [rule, targets] of Object.entries(fuel.optionalParts)) {
-  for (const target of new Set(targets)) {
-    const rules = rulesByTarget.get(target);
-    if (rules) rules.push(rule);
-    else rulesByTarget.set(target, [rule]);
-  }
-}
-
-export const requirements = (id: string) => rulesByTarget.get(id)?.slice() ?? [];
+export const requirements = indexRequirements(fuel.optionalParts);
 
 function requirement(rule: string) {
   const [key, value] = rule.split(":") as [Option, string];
@@ -50,7 +42,7 @@ export function restriction(profile: Profile, rules: string[]) {
   const terms = rules.map(requirement);
   const conflict = terms.some(
     ({ key, value }) =>
-      profile[key] && !value.split(",").includes(profile[key]),
+      matchOption(profile[key], value) === "excluded",
   );
   const pending = terms.some(({ key }) => !profile[key]);
   return { conflict, pending, label: terms.map((t) => t.label).join(" · ") };

@@ -90,3 +90,123 @@ test("an unrecognized configuration stays unselected when the registry is unavai
   ).toHaveValue("");
   await expect(page).not.toHaveURL(/configuration=/);
 });
+
+test("compare factory drawings without edits, then follow a specific component across references", async ({
+  page,
+}) => {
+  test.setTimeout(150000);
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  page.on("request", (req) => {
+    if (
+      req.url().includes("/api/") &&
+      !["GET", "HEAD", "OPTIONS"].includes(req.method())
+    )
+      errors.push("Unexpected write");
+  });
+  await page.goto("/");
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const trigger = map.getByRole("button", { name: "Compare variants" });
+  const picker = map.getByLabel("Factory reference", { exact: true });
+  const modal = page.getByRole("dialog", { name: "Compare variants" });
+  const left = modal.getByLabel("Left variant");
+  const right = modal.getByLabel("Right variant");
+  const query = modal.getByRole("searchbox");
+  const manual = "hdj80-1hdt-manual",
+    auto = "hdj81-jp-199201-vx-at";
+  await expect(trigger).toBeVisible({ timeout: 60000 });
+  await trigger.click();
+  await expect(left).toHaveValue(manual);
+  await expect(right).toHaveValue(auto);
+  await expect(
+    modal.getByRole("button", { name: /88\s*Differences/ }),
+  ).toBeVisible();
+  await expect(modal.getByText("RM184E MT-3", { exact: true })).toBeVisible();
+  await expect(modal.getByText("RM184E AT-3", { exact: true })).toBeVisible();
+  expect(await modal.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await modal.getByRole("button", { name: /1039\s*Shared/ }).click();
+  await query.fill("injectors.holder");
+  await expect(
+    modal.getByRole("button", { name: /Open Nozzle holder/ }),
+  ).toHaveCount(2);
+  await query.clear();
+  await modal.getByRole("button", { name: /376\s*Unresolved/ }).click();
+  await query.fill("pump.acsd");
+  await expect(modal.getByText("Check", { exact: true })).toHaveCount(2);
+  await expect(
+    modal.getByRole("button", { name: /Open Cold start/ }),
+  ).toHaveCount(0);
+  await query.clear();
+  await modal.getByRole("button", { name: "Swap variants" }).click();
+  await expect(right).toHaveValue(manual);
+  await right.selectOption("hdj80-1hdt");
+  await modal.getByRole("button", { name: /Unresolved/ }).click();
+  await query.fill("manual.case");
+  await expect(modal.getByText("Excluded", { exact: true })).toBeVisible();
+  await expect(modal.getByText("Check", { exact: true })).toBeVisible();
+  await modal.getByRole("button", { name: "Close comparison" }).focus();
+  await page.keyboard.press("Escape");
+  await expect(modal).toHaveCount(0);
+  await expect(picker).toHaveValue("");
+  await expect(page).not.toHaveURL(/configuration=|assembly=/);
+
+  await picker.selectOption(auto);
+  await expect(map).toHaveAttribute("data-transmission", "1");
+  await trigger.click();
+  await expect(left).toHaveValue(auto);
+  await query.fill("flywheel");
+  await expect(
+    modal.getByRole("button", { name: /Open Flywheel.*HDJ81/ }),
+  ).toHaveCount(0);
+  await modal.getByRole("button", { name: /Open Flywheel.*HDJ80/ }).click();
+  await expect(modal).toHaveCount(0);
+  await expect(map).toHaveAttribute("data-configuration", manual);
+  await expect(page).toHaveURL(/assembly=bottom/);
+  await expect(page).toHaveURL(/component=flywheel/);
+  await page.reload();
+  await expect(map).toHaveAttribute("data-configuration", manual, {
+    timeout: 60000,
+  });
+  await expect(page).toHaveURL(/component=flywheel/);
+  expect(errors).toEqual([]);
+});
+
+test("included drawings work offline with no WebGL and keep the automatic converter distinct", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await page.route("**/api/catalog/v1/registry", (r) =>
+    r.fulfill({ status: 503 }),
+  );
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value: function (kind: string, ...rest: unknown[]) {
+        return kind.includes("webgl")
+          ? null
+          : Reflect.apply(get, this, [kind, ...rest]);
+      },
+    });
+  });
+  await page.goto("/?configuration=hdj80-1hdt-manual");
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  await expect(map.getByText("Using included references")).toBeVisible({
+    timeout: 60000,
+  });
+  await map.getByRole("button", { name: "Compare variants" }).click();
+  const modal = page.getByRole("dialog", { name: "Compare variants" });
+  await modal
+    .getByRole("region", { name: "A442F automatic", exact: true })
+    .locator("summary")
+    .click();
+  await modal
+    .getByRole("button", {
+      name: /Open Converter cover and impeller for HDJ81/,
+    })
+    .click();
+  await expect(map).toHaveAttribute("data-transmission", "1");
+  await expect(page).toHaveURL(/assembly=automatic/);
+  await expect(page).toHaveURL(/component=converter/);
+});

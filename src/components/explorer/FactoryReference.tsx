@@ -5,6 +5,7 @@ import {
   labelOf,
   type FactoryReference,
 } from "./catalogProfiles";
+import { VariantReview } from "./VariantReview";
 import s from "./explorer.module.css";
 
 export function useFactoryReference(
@@ -56,11 +57,19 @@ export function FactoryPicker({
   change,
 }: {
   state: ReturnType<typeof useFactoryReference>;
-  change: (p?: FactoryReference) => void;
+  change: (p?: FactoryReference, alias?: string) => void;
 }) {
   if (!state.enabled) return null;
   return (
     <div className={s.referencePicker}>
+      {state.profiles.length > 1 && (
+        <VariantReview
+          profiles={state.profiles}
+          active={state.selected}
+          inspect={change}
+          openRegistry={() => state.open(true)}
+        />
+      )}
       <label>
         Factory reference
         <select

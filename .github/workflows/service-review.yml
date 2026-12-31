@@ -41,6 +41,10 @@ on:
       - src/components/explorer/fuelBook.ts
       - src/components/explorer/fuel.json
       - src/components/explorer/catalogProfiles.ts
+      - src/components/explorer/FactoryReference.tsx
+      - src/components/explorer/VariantReview.tsx
+      - src/components/explorer/variants.module.css
+      - src/components/explorer/variantComparison.ts
       - src/components/explorer/configurationRegistry.json
       - src/components/explorer/recalls.ts
       - src/components/explorer/VehicleMap.tsx
@@ -118,7 +122,7 @@ concurrency:
 
 # Use one immutable producer revision for the three independent gates.
 env:
-  PAIRED_BACKEND: 01d5567b61007956292f9f226971113388511708
+  PAIRED_BACKEND: 44731e27bf8073d69e4c9a9e4c0d1bd72809e7dc
 
 jobs:
   diagnostic-contract:
@@ -165,13 +169,13 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: companion/package-lock.json
-      - name: Compare all fourteen viewer, catalog and shop exports
+      - name: Compare all fifteen viewer, catalog and shop exports
         working-directory: companion
         run: |
           npm ci
           mkdir -p ../exported
           ./node_modules/.bin/tsx src/scripts/export-explorer.ts ../exported
-          for f in vehicle.json fuel.json configurationRegistry.json deliveryRig.json servicePlan.ts sourcing.ts labor.ts estimate.ts estimateExample.ts partComparison.ts upgradeComparison.ts intercooler.ts recalls.ts shopQuote.ts; do
+          for f in vehicle.json fuel.json configurationRegistry.json deliveryRig.json servicePlan.ts sourcing.ts labor.ts estimate.ts estimateExample.ts partComparison.ts upgradeComparison.ts intercooler.ts recalls.ts shopQuote.ts variantComparison.ts; do
             cmp "../exported/$f" "../src/components/explorer/$f"
           done
   browser:

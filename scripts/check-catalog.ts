@@ -27,6 +27,7 @@ import {
   defaultRegistry,
   parseRegistry,
 } from "../src/components/explorer/catalogProfiles";
+import { compareVariants } from "../src/components/explorer/variantComparison";
 import { optionalParts } from "../src/components/explorer/fuel.json";
 import {
   pumpView,
@@ -110,6 +111,20 @@ import { readOwnerInput } from "./privateSources";
     const profile = choicesOf(entry);
     assert.equal(linkedEquipment(profile, "manual.case"), entry !== auto);
     assert.equal(linkedEquipment(profile, "automatic.converter"), entry === auto);
+  }
+  const manual = defaultRegistry.profiles.find((p) => p.id === "hdj80-1hdt-manual")!;
+  for (const entry of [auto, next.profiles[0], auto]) {
+    const report = compareVariants(graph.systems, requirements, manual, entry);
+    assert.equal(report.rows.length, aliases.length);
+    for (const row of report.rows) {
+      for (const [profile, status] of [[manual, row.a], [entry, row.b]] as const) {
+        const choices = choicesOf(profile);
+        const rules = [...requirements(row.assembly), ...requirements(row.alias)];
+        const { pending, conflict } = restriction(choices, rules);
+        assert.equal(status, conflict ? "excluded" : pending ? "unknown" : "reference", row.alias);
+        assert.equal(status !== "excluded", linkedEquipment(choices, row.alias));
+      }
+    }
   }
   assert.throws(() => parseRegistry({ ...next, viewerRevision: "incompatible" }));
   console.log("Equipment rules and profile isolation passed for", aliases.length, "aliases");
