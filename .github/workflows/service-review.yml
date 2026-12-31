@@ -40,6 +40,8 @@ on:
       - src/components/explorer/graph.ts
       - src/components/explorer/fuelBook.ts
       - src/components/explorer/fuel.json
+      - next.config.ts
+      - src/app/api/catalog/v1/registry/route.ts
       - src/components/explorer/catalogProfiles.ts
       - src/components/explorer/FactoryReference.tsx
       - src/components/explorer/VariantReview.tsx

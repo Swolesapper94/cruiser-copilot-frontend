@@ -408,6 +408,14 @@ same-origin rewrite. Only the API project has access to its private store.
 Use a separate API for preview deployments and keep production credentials
 out of preview builds.
 
+A protected Vercel preview without an API origin serves the public, pinned
+`configurationRegistry.json` at `GET /api/catalog/v1/registry`. The
+`X-Cruiser-Catalog: paired-export` response header identifies this snapshot.
+It follows the preview commit. No Garage, authentication or write endpoints
+are provided by this route. With an API origin set, all API requests go to
+that backend first. A backend error stays visible to the caller. Production
+requires its configured API even if the public export is present.
+
 For the single-owner garage, configure a separate private store on the
 production API. Open **Sign in → First time? Use setup code** once and save
 a unique password in your password manager. On another device choose

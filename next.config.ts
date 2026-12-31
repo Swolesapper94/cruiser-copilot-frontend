@@ -17,9 +17,15 @@ const proxy =
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   async rewrites() {
-    return proxy
-      ? [{ source: "/api/:path*", destination: proxy + "/api/:path*" }]
-      : [];
+    // An explicit API (including the local scripted API) must take precedence
+    // over the standalone preview registry route in the app directory.
+    return {
+      beforeFiles: proxy
+        ? [{ source: "/api/:path*", destination: proxy + "/api/:path*" }]
+        : [],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async headers() {
     if (!hosted) return [];

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { GET } from "../../src/app/api/catalog/v1/registry/route";
 import registry from "../../src/components/explorer/configurationRegistry.json";
 
 test("factory references switch in one viewer and accept compatible backend additions", async ({
@@ -209,4 +210,36 @@ test("included drawings work offline with no WebGL and keep the automatic conver
   await expect(map).toHaveAttribute("data-transmission", "1");
   await expect(page).toHaveURL(/assembly=automatic/);
   await expect(page).toHaveURL(/component=converter/);
+});
+
+test("standalone preview serves only the published registry and defers to a configured API", async () => {
+  const prior = process.env;
+  try {
+    process.env = { ...prior, VERCEL: "1", VERCEL_ENV: "preview" };
+    delete process.env.CRUISER_API_ORIGIN;
+    const response = GET();
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
+    expect(response.headers.get("X-Cruiser-Catalog")).toBe("paired-export");
+    expect(await response.json()).toEqual(registry);
+    process.env.CRUISER_API_ORIGIN = "https://api.example.invalid";
+    expect(GET().status).toBe(404);
+    delete process.env.CRUISER_API_ORIGIN;
+    process.env.VERCEL_ENV = "production";
+    expect(GET().status).toBe(404);
+    delete process.env.VERCEL;
+    delete process.env.VERCEL_ENV;
+    expect(GET().status).toBe(404);
+  } finally {
+    process.env = prior;
+  }
+});
+
+test("the paired API owns the registry URL when the proxy is configured", async ({
+  request,
+}) => {
+  const response = await request.get("/api/catalog/v1/registry");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["x-cruiser-catalog"]).toBeUndefined();
+  expect(await response.json()).toEqual(registry);
 });
