@@ -198,6 +198,21 @@ test("included drawings work offline with no WebGL and keep the automatic conver
   });
   await map.getByRole("button", { name: "Compare variants" }).click();
   const modal = page.getByRole("dialog", { name: "Compare variants" });
+  await modal.getByRole("button", { name: /Unresolved/ }).click();
+  await modal.getByRole("button", { name: "Review equipment" }).click();
+  await modal.getByLabel("Equipment check").selectOption("heater");
+  await modal.getByRole("combobox", { name: /^Left · / }).selectOption("0");
+  await modal.getByRole("combobox", { name: /^Right · / }).selectOption("0");
+  await expect(modal.getByRole("status")).toContainText("372 of 376");
+  await modal.getByLabel("Equipment check").selectOption("chassis");
+  await expect(
+    modal.getByText("HDJ80 · Reference", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    modal.getByRole("combobox", { name: /^Right · / }).locator("option"),
+  ).toHaveCount(2);
+  await modal.getByRole("button", { name: "Back to drawings" }).click();
+  await modal.getByRole("button", { name: /88\s*Differences/ }).click();
   await modal
     .getByRole("region", { name: "A442F automatic", exact: true })
     .locator("summary")
@@ -242,4 +257,106 @@ test("the paired API owns the registry URL when the proxy is configured", async 
   expect(response.status()).toBe(200);
   expect(response.headers()["x-cruiser-catalog"]).toBeUndefined();
   expect(await response.json()).toEqual(registry);
+});
+
+test("equipment trials follow their reference without writing to the truck", async ({
+  page,
+}) => {
+  test.setTimeout(130000);
+  const writes: string[] = [];
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  page.on("request", (r) => {
+    if (
+      r.url().includes("/api/") &&
+      !["GET", "HEAD", "OPTIONS"].includes(r.method())
+    )
+      writes.push(r.method());
+  });
+  await page.goto("/");
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const trigger = map.getByRole("button", { name: "Compare variants" });
+  await expect(trigger).toBeVisible({ timeout: 60000 });
+  const store = () =>
+    page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
+  const url = page.url();
+  const initial = await store();
+  const registryResponse = page.waitForResponse((r) =>
+    r.url().endsWith("/api/catalog/v1/registry"),
+  );
+  await trigger.click();
+  await registryResponse;
+  const dialog = page.getByRole("dialog", { name: "Compare variants" });
+  const click = (name: string | RegExp) =>
+    dialog.getByRole("button", { name }).click();
+  const check = dialog.getByLabel("Equipment check", { exact: true });
+  const left = dialog.getByRole("combobox", { name: /^Left · / });
+  const right = dialog.getByRole("combobox", { name: /^Right · / });
+  const pending = dialog.getByRole("status");
+  await click(/376\s*Unresolved/);
+  await dialog.getByRole("searchbox").fill("pump.acsd");
+  const acsd = dialog.getByRole("button", { name: /Check Cold start.*HDJ80/ });
+  await acsd.focus();
+  await page.keyboard.press("Enter");
+  await expect(check).toBeFocused();
+  await expect(check).toHaveValue("acsd");
+  await expect(check.locator("option")).toHaveCount(45);
+  await left.selectOption("0");
+  await expect(pending).toContainText("376 of 376");
+  await right.selectOption("1");
+  await expect(pending).toContainText("375 of 376");
+  await expect(pending).toContainText("89 differences");
+  await expect(
+    dialog.getByRole("button", { name: /Open Cold start/ }),
+  ).toHaveCount(0);
+  await click("Swap variants");
+  await expect(left).toHaveValue("1");
+  await expect(right).toHaveValue("0");
+  await click(/Reset/);
+  await expect(pending).toContainText("376 of 376");
+  await click("Back to drawings");
+  await expect(dialog.getByRole("searchbox")).toHaveValue("pump.acsd");
+  await expect(acsd).toBeVisible();
+  await click("Review equipment");
+  await expect(check).toHaveValue("rearbrake");
+  await left.selectOption("0");
+  await right.selectOption("1");
+  await expect(pending).toContainText("330 of 376");
+  await expect(pending).toContainText("19 of 65 unresolved");
+  await dialog
+    .getByRole("button", { name: "Rear axle design" })
+    .first()
+    .click();
+  await expect(check).toHaveValue("rearend");
+  await left.selectOption("0");
+  await right.selectOption("1");
+  await expect(pending).toContainText("278 of 376");
+  await check.selectOption("rearbrake");
+  await expect(right).toHaveValue("1");
+  await expect(
+    dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).resolves.toBe(true);
+  await dialog.getByLabel("Right variant").selectOption("hdj80-1hdt");
+  await expect(check).toHaveCount(0);
+  await click(/Unresolved/);
+  await click("Review equipment");
+  await check.selectOption("rearbrake");
+  await expect(left).toHaveValue("");
+  await expect(right).toHaveValue("");
+  await left.selectOption("0");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await trigger.click();
+  await click(/376\s*Unresolved/);
+  await click("Review equipment");
+  await expect(left).toHaveValue("");
+  await expect(right).toHaveValue("");
+  await click("Close comparison");
+  await expect(
+    map.getByLabel("Factory reference", { exact: true }),
+  ).toHaveValue("");
+  expect(page.url()).toBe(url);
+  expect(await store()).toBe(initial);
+  expect(writes).toEqual([]);
+  expect(errors).toEqual([]);
 });

@@ -91,3 +91,36 @@ The backend exports `variantComparison.ts` and validates the same comparison
 against PostgreSQL with `npm run catalog:compare`. The paired workflow checks
 all fifteen exports. To test locally run `npm run check:catalog` and, with the
 scripted API running, `npm run test:e2e -- --retries=0 catalog-profile.spec.ts`.
+
+## P3 review · What is still unknown?
+
+In **Explore → Truck → Inspector → Compare variants**, choose the HDJ80
+manual and January HDJ81 automatic. Open **Unresolved → Review equipment**.
+The selector ranks the 45 equipment questions by affected drawing count.
+A drawing can depend on more than one choice. The totals count each drawing
+once, even if several questions apply. Expand a component group to see its
+requirements and follow a second missing choice in either column.
+
+* Try **Rear service brake**. Select **Disc with parking shoes** on the
+  left and **Service drum** on the right. The group has 19 drawings still
+  waiting on another check. The comparison has 330 unresolved overall.
+  Choose **Rear axle design**, then **Full-floating** and **Semi-floating**
+  respectively. The comparison now has 278 unresolved. These choices are
+  hypothetical. Check the actual axle and brakes separately.
+* Use **Back to drawings**, search for `pump.acsd`, then select **Check**
+  beside the cold start device. Choose **ACSD fitted** on one side.
+  Only one column changes. Choose **Without ACSD** on the other side.
+  One drawing moves from unresolved to different for this preview.
+* **Shown** means the trial options permit a drawing. **Excluded** means
+  an applicable rule conflicts. An unanswered question remains unknown.
+  The group name links to a missing second check when needed. Options
+  supplied by the published reference stay fixed.
+* **Swap variants** moves each trial with its column. **Reset all** clears
+  the trial. Going back restores the original search and drawings. Closing,
+  replacing a reference or loading a different catalog discards choices.
+  No trial values go into links, storage, vehicle history, work or pricing.
+  Opening a drawing still uses the original public comparison.
+
+The same shared module powers the backend `catalog:compare` report and
+the offline comparison. Run the catalog-profile Playwright suite against the
+scripted API for keyboard, touch, offline and isolation checks.

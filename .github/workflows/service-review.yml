@@ -45,6 +45,8 @@ on:
       - src/components/explorer/catalogProfiles.ts
       - src/components/explorer/FactoryReference.tsx
       - src/components/explorer/VariantReview.tsx
+      - src/components/explorer/equipmentLabels.ts
+      - src/components/explorer/FuelPanel.tsx
       - src/components/explorer/variants.module.css
       - src/components/explorer/variantComparison.ts
       - src/components/explorer/configurationRegistry.json
@@ -124,7 +126,7 @@ concurrency:
 
 # Use one immutable producer revision for the three independent gates.
 env:
-  PAIRED_BACKEND: 44731e27bf8073d69e4c9a9e4c0d1bd72809e7dc
+  PAIRED_BACKEND: 5587477417f4f68680a95d71ee0506871262c328
 
 jobs:
   diagnostic-contract:

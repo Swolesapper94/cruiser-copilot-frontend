@@ -44,6 +44,7 @@ export function useFactoryReference(
   return {
     enabled,
     profiles: registry.profiles,
+    release: registry.release,
     selected,
     requested,
     request,
@@ -64,6 +65,7 @@ export function FactoryPicker({
     <div className={s.referencePicker}>
       {state.profiles.length > 1 && (
         <VariantReview
+          release={state.release}
           profiles={state.profiles}
           active={state.selected}
           inspect={change}

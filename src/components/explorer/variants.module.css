@@ -289,3 +289,125 @@
     font-size: 12px;
   }
 }
+
+.review .reviewTrigger {
+  width: calc(100% - 2 * var(--gutter));
+  margin: 10px var(--gutter) 0;
+  background: var(--tint);
+  color: var(--brick-dark);
+  border: 1px solid var(--rule);
+}
+.trial {
+  padding: 4px var(--gutter) 14px;
+}
+.trialBar {
+  display: flex;
+  justify-content: space-between;
+}
+.trialBar button {
+  color: var(--brick-dark);
+  padding-inline: 0;
+}
+.trialBar button:disabled {
+  color: var(--caption);
+  cursor: default;
+}
+.trial h3 {
+  font-size: 18px;
+}
+.trial p {
+  font-size: 13px;
+  color: var(--caption);
+  margin: 2px 0 10px;
+}
+.trial > select,
+.choice > span,
+.trialPair strong {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  min-height: 44px;
+  border: 1px solid var(--rule-deep);
+  border-radius: 5px;
+  background: white;
+  font-size: 16px;
+  color: var(--ink);
+  font-weight: 550;
+}
+.trialPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-block: 10px;
+}
+.trialPair label {
+  color: var(--caption);
+  font-size: 12px;
+  font-weight: 650;
+}
+.choice {
+  display: block;
+  position: relative;
+}
+.choice > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.choice svg {
+  flex-shrink: 0;
+}
+.choice select {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 16px;
+  cursor: pointer;
+}
+.choice:focus-within {
+  outline: 3px solid var(--brick);
+  border-radius: 5px;
+}
+.trialPair strong {
+  font-size: 13px;
+  background: var(--linen);
+}
+.impact {
+  display: grid;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper);
+  background: var(--dash);
+  border-radius: 5px;
+  padding: 10px 12px;
+}
+.impact strong {
+  color: var(--amber);
+}
+.impact span {
+  font-size: 12px;
+}
+.outcome {
+  font-size: 12px;
+  text-align: center;
+  color: var(--caption);
+  overflow-wrap: anywhere;
+}
+.outcome[data-state="reference"] {
+  font-weight: 700;
+  color: var(--ink);
+}
+.outcome[data-state="unknown"] {
+  color: var(--brick-dark);
+}
+.review .outcome button {
+  width: 100%;
+  margin-top: 3px;
+  font-size: 12px;
+  padding: 4px;
+}
