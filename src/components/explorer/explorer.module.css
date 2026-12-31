@@ -1462,3 +1462,15 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
   text-align: left;
   font-weight: 600;
 }
+
+.location,.views,.recent { padding: 12px 14px; border-bottom: 1px solid var(--hair); }
+.location h2 { font-size: 20px; line-height: 1.16; margin: 5px 0; }
+.location p { line-height: 1.45; font-size: 14px; margin: 6px 0; }
+.location small,.views small { color: var(--caption); font-size: 12px; }
+.views { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.views strong { grid-column: 1 / -1; font-size: 13px; }
+.views button,.recent button { background: var(--paper); border: 1px solid var(--hair); border-radius: 6px; font-size: 13px; padding: 7px 5px; min-height: 40px; }
+.views button:hover,.recent button:hover { background: var(--tint); }
+.recent button { width: 100%; margin-top: 3px; text-align: left; }
+@media(max-width:850px){.views,.location {padding: 8px 12px}.caseTarget button {min-height:42px}}
+.sectionTitle { margin:12px 14px 4px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--caption) }

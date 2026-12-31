@@ -58,7 +58,7 @@ export function PricingFields({lines,costs,change,estimate,shop=false,remove,ins
       const p=l.kind==="build"&&findProduct(l.product);
       const suggested=!shop&&p?reference(p):null;
       return <section key={id} className={s.line}>
-        <div className={s.lineTitle}><strong>{l.kind==="inspection"?"Inspect · ":""}{label(l)}</strong>
+        <div className={s.lineTitle}><strong>{l.kind==="inspection"?"Inspect · ":p?"Supplier part · ":"Custom concept · "}{label(l)}</strong>
           {remove&&<button aria-label={"Remove "+label(l)} onClick={()=>remove(l)}><X size={15}/></button>}</div>
         {p&&<p>{p.availability} · {p.check} <a href={p.url} target="_blank" rel="noreferrer">Listing ↗</a></p>}
         {l.kind==="inspection"&&<>
@@ -128,7 +128,7 @@ export function Tracking({code,setCode}:{code:string;setCode:(v:string)=>void}){
   </details>;
 }
 
-export function Delivery({request,close,remember,active}:{active:boolean;request:Proposal;close:()=>void;remember:(code:string)=>void}){
+export function Delivery({request,close,remember,active,onExport}:{onExport:()=>void;active:boolean;request:Proposal;close:()=>void;remember:(code:string)=>void}){
   const [invite,setInvite]=useState(""), [recipient,setRecipient]=useState<{shop:string;id:string}>();
   const [confirmed,confirm]=useState(false),[pending,wait]=useState(false),[error,setError]=useState("");
   const [receipt,setReceipt]=useState(""),[delivered,show]=useState<RequestRecord>();
@@ -145,12 +145,14 @@ export function Delivery({request,close,remember,active}:{active:boolean;request
   function download(){
     const url=URL.createObjectURL(new Blob([JSON.stringify(request,null,2)],{type:"application/json"}));
     const a=document.createElement("a");a.href=url;a.download="Cruiser-request-"+today()+".json";
-    a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+    a.click();onExport();setTimeout(()=>URL.revokeObjectURL(url),5000);
   }
   const mail="mailto:?subject=80%20Series%20shop%20estimate&body="+encodeURIComponent(summary);
   return <div className={s.form}>
     <button className={s.secondary} disabled={pending} onClick={close}>← Edit estimate</button>
-    <h3>Review request</h3>
+    <h3>Review shop request</h3>
+    <p>Preview only. Export creates a private JSON file you can import from Estimate.</p>
+    {request.lines.map(l=>l.kind==="build"?<p key={l.slot}>{l.product?"Supplier part":"Custom concept"} · {label(l)}</p>:null)}
     <p>Only the details below are shared. Remove personal information before sending. Photos and Garage records stay private.</p>
     <pre>{summary}</pre>
     {active&&createPortal(<article className={s.paper}><h1>Cruiser Copilot</h1><pre>{summary}</pre></article>,document.body)}
@@ -159,7 +161,7 @@ export function Delivery({request,close,remember,active}:{active:boolean;request
         try{await navigator.clipboard.writeText(summary);setError("Copied for email.")}catch{setError("Select the request text to copy.")}
       }}>Copy for email</button>}
       <button onClick={()=>window.print()}><Printer size={15}/> Print / PDF</button>
-      <button onClick={download}><Download size={15}/> Export JSON</button>
+      <button onClick={download}><Download size={15}/> Export shop request</button>
     </div>
     <h3>Send to a shop</h3>
     {delivered?<ReceiptResult record={delivered}/>:<>
@@ -180,7 +182,7 @@ export function Delivery({request,close,remember,active}:{active:boolean;request
     {receipt&&<div className={s.result}><strong>Save this private receipt</strong>
       <code>{receipt}</code><button className={s.secondary} onClick={async()=>{
         try{await navigator.clipboard.writeText(receipt);setError("Receipt copied.")}catch{setError("Select your receipt to copy it.")}
-      }}>Copy receipt</button><p>Use Track a request in Cost for up to 30 days. Anyone with the receipt can view the request.</p></div>}
+      }}>Copy receipt</button><p>Use Track a request in Estimate for up to 30 days. Anyone with the receipt can view the request.</p></div>}
   </div>;
 }
 

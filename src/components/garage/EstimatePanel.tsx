@@ -439,6 +439,8 @@ export function EstimatePanel({
           </small>
         </div>
       </div>
+      <h3>Compare estimates</h3>
+      <p>Pin the current estimate as A, then change the plan to compare the two totals.</p>
       <div className={s.bar}>
         <button
           className={s.primary}

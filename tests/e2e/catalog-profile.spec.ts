@@ -107,9 +107,9 @@ test("compare factory drawings without edits, then follow a specific component a
   });
   await page.goto("/");
   const map = page.getByRole("region", { name: "Live vehicle map" });
-  const trigger = map.getByRole("button", { name: "Compare variants" });
+  const trigger = map.getByRole("button", { name: "Compare factory drawings" });
   const picker = map.getByLabel("Factory reference", { exact: true });
-  const modal = page.getByRole("dialog", { name: "Compare variants" });
+  const modal = page.getByRole("dialog", { name: "Compare factory drawings" });
   const left = modal.getByLabel("Left variant");
   const right = modal.getByLabel("Right variant");
   const query = modal.getByRole("searchbox");
@@ -196,8 +196,8 @@ test("included drawings work offline with no WebGL and keep the automatic conver
   await expect(map.getByText("Using included references")).toBeVisible({
     timeout: 60000,
   });
-  await map.getByRole("button", { name: "Compare variants" }).click();
-  const modal = page.getByRole("dialog", { name: "Compare variants" });
+  await map.getByRole("button", { name: "Compare factory drawings" }).click();
+  const modal = page.getByRole("dialog", { name: "Compare factory drawings" });
   await modal.getByRole("button", { name: /Unresolved/ }).click();
   await modal.getByRole("button", { name: "Review equipment" }).click();
   await modal.getByRole("button", { name: "Inspection checklist" }).click();
@@ -283,7 +283,7 @@ test("equipment trials follow their reference without writing to the truck", asy
   });
   await page.goto("/");
   const map = page.getByRole("region", { name: "Live vehicle map" });
-  const trigger = map.getByRole("button", { name: "Compare variants" });
+  const trigger = map.getByRole("button", { name: "Compare factory drawings" });
   await expect(trigger).toBeVisible({ timeout: 60000 });
   const store = () =>
     page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
@@ -294,7 +294,7 @@ test("equipment trials follow their reference without writing to the truck", asy
   );
   await trigger.click();
   await registryResponse;
-  const dialog = page.getByRole("dialog", { name: "Compare variants" });
+  const dialog = page.getByRole("dialog", { name: "Compare factory drawings" });
   const click = (name: string | RegExp) =>
     dialog.getByRole("button", { name }).click();
   const check = dialog.getByLabel("Equipment check", { exact: true });
@@ -384,14 +384,14 @@ test("inspection priorities and predicted drawing outcomes follow each reference
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  const trigger = page.getByRole("button", { name: "Compare variants" });
+  const trigger = page.getByRole("button", { name: "Compare factory drawings" });
   await expect(trigger).toBeVisible({ timeout: 60000 });
   const store = () =>
     page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
   const state = await store();
   const url = page.url();
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "Compare variants" });
+  const dialog = page.getByRole("dialog", { name: "Compare factory drawings" });
   const button = (name: RegExp | string) =>
     dialog.getByRole("button", { name });
   const list = dialog.getByRole("region", { name: "Inspection checklist" });
@@ -495,8 +495,8 @@ test("trial assemblies borrow the truck canvas, follow each side and return it w
     page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
   const prior = await store(),
     url = page.url();
-  await map.getByRole("button", { name: "Compare variants" }).click();
-  const dialog = page.getByRole("dialog", { name: "Compare variants" });
+  await map.getByRole("button", { name: "Compare factory drawings" }).click();
+  const dialog = page.getByRole("dialog", { name: "Compare factory drawings" });
   const click = (name: string | RegExp) =>
     dialog.getByRole("button", { name }).click();
   await click(/376\s*Unresolved/);

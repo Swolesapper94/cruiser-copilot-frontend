@@ -31,24 +31,24 @@ function Still({rear,mask,alt}:{rear:boolean;mask:number;alt:string}){
   }}/></div>;
 }
 
-export default function BuildStudio({visit,reportCount,workJobs,body,record,close,inspect,stage,status,visible,showPreview,whole,truckView,imperial}:{
+export default function BuildStudio({visit,reportCount,workJobs,body,record,close,inspect,stage,status,visible,showPreview,whole,returnView,truckView,imperial}:{
   reportCount:(count:number)=>void;workJobs:string;
   visit:Visit;body:BodyKey;stage:RefObject<ReturnType<typeof scene>|null>;
-  imperial:boolean;status:string;visible:boolean;showPreview:(value:boolean)=>void;whole:()=>void;truckView:boolean;
+  imperial:boolean;status:string;visible:boolean;showPreview:(value:boolean)=>void;whole:()=>void;returnView?:{name:string;restore:()=>void};truckView:boolean;
   record?:TruckRecord;close:()=>void;inspect:(id:string)=>void;
 }){
   const scroll=useRef<HTMLDivElement>(null);
 
   // Pin the save destination when the editor opens. A later shell change is
   // a visual comparison only and must not redirect a save to a different key.
-  const [storageKey]=useState(()=>"cruiser.visual-build.v1."+body);
+  const [storageKey]=useState(()=>"cruiser.visual-build.v1."+(record?"garage."+record.id:body));
   const [draft,setDraft]=useState<ShopDraft>(()=>{
     let d=empty;
     try{d=restoreVisual(localStorage.getItem(storageKey))??empty}catch{/* optional storage */}
     return visit.request?addRepair(d,visit.request):d;
   });
   const [oldBuild]=useState(()=>{
-    if(body!=="jp91spare")return false;
+    if(record||body!=="jp91spare")return false;
     try{return !!restoreVisual(localStorage.getItem("cruiser.visual-build.v1.jp92"))}
     catch{return false}
   });
@@ -56,13 +56,20 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
   const [notice,announce]=useState("");
   const [compare,compareWithStock]=useState(false);
   const [slot,select]=useState<Slot>(visit.slot??"front");
-  const [tab,show]=useState(visit.request||visit.estimate?"Cost":categoryFor(slot));
+  const [tab,setTab]=useState(()=>visit.request||visit.estimate?"Estimate":
+    !visit.slot&&window.matchMedia("(max-width:850px)").matches?"Parts":categoryFor(slot));
   const [picked,identify]=useState("");
   const [sep,separate]=useState(0);
   const [travel,move]=useState([0,0,0,0]);
   const offline=status.includes("WebGL");
   const [rear,turn]=useState(false);
-  const [expanded,expand]=useState(false);
+  const [expanded,expand]=useState(tab==="Estimate");
+  const [undo,setUndo]=useState<{before:ShopDraft;after:ShopDraft;message:string}>();
+  const [exported,setExported]=useState<ShopDraft>();
+  function show(next:string){
+    setTab(next);
+    expand(next==="My truck"||next==="Estimate");
+  }
   const [photo,setPhoto]=useState("");
   const [receipt,setReceipt]=useState(""),[request,setRequest]=useState<Proposal>();
   const [asOf,setDay]=useState(today);
@@ -73,6 +80,25 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
   const omitted=proposed.filter(item=>!draft.repairs.some(r=>r.target===item.target &&
     r.symptom===item.symptom && r.equipment===item.equipment));
   useEffect(()=>{reportCount(lines.length)},[reportCount,lines.length]);
+  const hasLabor=Object.values(draft.costs.hours).some(Boolean);
+  const hasEntries=hasLabor||Object.values(draft.costs.parts).some(Boolean)||
+    !!(draft.costs.tax||draft.costs.freight||draft.costs.shared||draft.costs.fees);
+  const warn=exported!==draft && (draft.repairs.length>0||!!draft.zip||hasLabor||
+    !!(draft.costs.tax||draft.costs.freight||draft.costs.shared||draft.costs.fees||draft.costs.rate));
+  useEffect(()=>{
+    if(!warn)return;
+    function leaving(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=true}
+    function navigating(e:MouseEvent){
+      const link=e.target instanceof Element?e.target.closest("a"):null;
+      if(!link||link.target==="_blank"||link.download||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
+      const to=new URL(link.href,location.href);
+      if(!/^https?:$/.test(to.protocol)||to.origin===location.origin&&to.pathname===location.pathname&&to.search===location.search)return;
+      if(!window.confirm("Leave this draft? Inspection notes and estimate details will be lost. Export the shop request first to keep them."))e.preventDefault();
+    }
+    window.addEventListener("beforeunload",leaving);
+    document.addEventListener("click",navigating,true);
+    return ()=>{window.removeEventListener("beforeunload",leaving);document.removeEventListener("click",navigating,true)};
+  },[warn]);
   const result=review(draft,asOf);
   const estimate=result.estimate,summary=estimate&&totals(estimate);
   const parts=knownParts(estimate);
@@ -86,8 +112,8 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
       if(visit.request){
         setRequest(undefined);
         if(draft.repairs.length>=12&&!draft.repairs.some(r=>r.target===visit.request))announce("Limit of 12 inspections reached.");
-        setDraft(addRepair(draft,visit.request));show("Cost");
-      }else if(visit.estimate){setRequest(undefined);show("Cost")}
+        setDraft(addRepair(draft,visit.request));show("Estimate");
+      }else if(visit.estimate){setRequest(undefined);show("Estimate")}
       else if(visit.slot)chooseSlot(visit.slot);
     }
   }
@@ -114,6 +140,12 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
       show(categoryFor(key));select(key);identify(label);
     }:undefined);
   },[stage,status,choices,compare,sep,travel,visit.active,visible,modified,truckView,body]);
+  useEffect(()=>{
+    const media=window.matchMedia("(max-width:850px)");
+    function adjust(){if(!media.matches&&tab==="Parts")setTab(categoryFor(slot))}
+    media.addEventListener("change",adjust);
+    return ()=>media.removeEventListener("change",adjust);
+  },[slot,tab]);
   useLayoutEffect(()=>{scroll.current?.scrollTo({top:0})},[tab,request,visit]);
   useEffect(()=>()=>{if(photo)URL.revokeObjectURL(photo)},[photo]);
   useEffect(()=>{
@@ -130,6 +162,10 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
     setRequest(undefined);
     const updated=modify(draft,k,n,p);
     const linked=slots.filter(id=>id!==k&&choices[id]!==updated.build.choices[id]);
+    const replaced=[k,...linked].some(id=>draft.picks[id]&&draft.picks[id]!==updated.picks[id]);
+    const repriced=[k,...linked].some(id=>draft.costs.parts[id]||draft.costs.hours[id]);
+    if(replaced||repriced||linked.length)setUndo({before:draft,after:updated,
+      message:[replaced?"Supplier listing removed.":"",repriced?"Price and hours cleared.":"",linked.length?"Linked options updated.":""].filter(Boolean).join(" ")});
     setDraft(updated);
     if(linked.length)announce("Also changed "+linked.map(id=>buildSites[id].options[updated.build.choices[id]]).join(", ")+".");
     if(tab==="Parts")show("Parts");
@@ -140,7 +176,7 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
     }
   }
   function save(){
-    try{localStorage.setItem(storageKey,saveVisual(draft));announce("Saved visual options and parts prices on this device.")}
+    try{localStorage.setItem(storageKey,saveVisual(draft));announce("Saved visuals and parts prices only. Export to keep the full request.")}
     catch{announce("Local saving unavailable. Export your request instead.")}
   }
   function reset(){
@@ -149,11 +185,13 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
     announce("Cleared this draft. Save to replace the stored build.");
   }
   function cost(){
-    setRequest(undefined);show("Cost");announce("");scroll.current?.scrollTo({top:0});
+    setRequest(undefined);show("Estimate");announce("");scroll.current?.scrollTo({top:0});
   }
   function updateTruck(truck:TruckSpec){
+    if(hasEntries&&!window.confirm("Changing vehicle details clears entered prices, hours and charges. Keep the shop rate and continue?"))return;
     setRequest(undefined);
     const next=vehicleChange(draft,truck);
+    if(draft.picks.front&&!next.picks.front)setUndo({before:draft,after:next,message:"Airbags exclude the ARB bumper. Removed from draft."});
     setDraft(next);
     if(draft.picks.front&&!next.picks.front)announce("ARB bumper removed. Incompatible with airbags.");
     else if(lines.length)announce("Vehicle changed. Recheck pricing and installation.");
@@ -164,9 +202,12 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
       const next=importRequest(JSON.parse(await file.text()));
       if(!next)throw Error();
       if(!window.confirm("Replace this draft with the imported request? Review vehicle details and costs before sharing."))return;
-      setPhoto("");setDraft(next);cost();announce("Request imported. Recheck amounts and fitment.");
+      setPhoto("");setDraft(next);cost();announce("Imported. Recheck dates, prices, charges and fitment.");
     }catch{announce("Invalid or incompatible Cruiser request. Nothing changed.")}
   }
+  const importer=<label>Import shop request<input type="file" accept=".json,application/json" onChange={e=>{
+    const file=e.target.files?.[0];e.currentTarget.value="";if(file)void readProposal(file)
+  }}/></label>;
   const storefront=<div className={styles.storefront}>
     <h3><Package/> Shop parts</h3>
     <p>80 Series · US catalog</p>
@@ -175,7 +216,7 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
       return <div className={styles.card} key={p.id} data-picked={active}>
         <button aria-pressed={active} aria-label={(active?"Remove ":"Add ")+p.name} disabled={!allowed}
           onClick={()=>active?edit(p.slot,0):edit(p.slot,p.variant,p)}>
-          <span><small>{p.brand}</small><strong>{p.name}</strong>
+          <span><small>Supplier part · {p.brand}</small><strong>{p.name}</strong>
             <span>{!allowed?"Excluded · airbags":reference(p,asOf)!==null?usd(reference(p,asOf)):"Ask shop"}</span>
           </span>{active?<Check/>:<Plus/>}
         </button>
@@ -212,24 +253,34 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
     <aside className={styles.editor}>
       <header className={styles.header}>
         <div><strong>Build</strong></div>
-        <button aria-pressed={compare} onClick={()=>compareWithStock(!compare)}><Columns2/>Compare</button>
-        <button onClick={save} className={styles.save} aria-label="Save build"><Save/><span>Save build</span></button>
+        <button aria-pressed={compare&&(truckView||offline)} onClick={()=>{
+          if(!truckView&&!offline){whole();compareWithStock(true);expand(false);scroll.current?.scrollTo({top:0})}
+          else compareWithStock(!compare);
+          if(!compare||!truckView){
+            const focus=choices[slot]?slot:extras[0];
+            turn(focus==="rear");
+            stage.current?.orient(focus==="rear"?cameras.Rear:focus==="roof"?cameras.Roof:focus==="side"?cameras.Side:cameras.Front);
+          }
+        }}><Columns2/>{truckView||offline?"Stock vs build":"Compare on truck"}</button>
+        <button onClick={save} className={styles.save} title="Saves visual options and parts prices on this device only" aria-label="Save visual build"><Save/><span>Save visual build</span></button>
         <button aria-label="Close build" onClick={()=>{chooseSlot("front");close()}}><X/></button>
       </header>
 
-      <nav aria-label="Build categories">{["Parts",...Object.keys(tabs),"Cost"].map(t=>
+      <nav aria-label="Build categories">{["Parts",...Object.keys(tabs),"Estimate"].map(t=>
         <button key={t} data-parts={t==="Parts"} aria-pressed={tab===t} onClick={()=>{
-          if(tabs[t])chooseSlot(tabs[t][0]);else if(t==="Cost")cost();else show(t)
+          if(tabs[t])chooseSlot(tabs[t][0]);else if(t==="Estimate")cost();else show(t)
         }}>{t}</button>
       )}<button className={styles.resize} aria-label={expanded?"Reduce controls":"Expand controls"}
         aria-expanded={expanded} onClick={()=>expand(!expanded)}>{expanded?<Minimize2/>:<Maximize2/>}</button></nav>
       <div className={styles.scroll} ref={scroll}>
+        {returnView&&<button className={styles.returnTruck} onClick={()=>{compareWithStock(false);returnView.restore()}}>Back to {returnView.name}</button>}
         {!truckView&&!offline&&<button className={styles.returnTruck} onClick={whole}>View build on whole truck</button>}
 
         {tab==="Parts"?storefront:tab==="My truck"?<div className={s.form}>
           <h3>My truck</h3>
           {oldBuild&&<Link className={s.secondary} href="/?shell=jp92&build=1" target="_blank" rel="noopener">Open saved August 1992 VX in a new tab</Link>}
           <p>Use your own vehicle details for fitment review. The illustration keeps its reference dimensions.</p>
+          <p>Airbags exclude the ARB bumper. Selecting Fitted removes it from the draft.</p>
           {lines.length>0&&<p>Changing vehicle details clears entered costs and hours. Your shop rate stays in place.</p>}
           {record&&<button className={s.secondary} onClick={()=>updateTruck({...truck,chassis:record.family,
             engine:record.engine??"",market:record.market??"",year:String(record.year??record.month?.slice(0,4)??""),
@@ -249,16 +300,17 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
           }}/></label>
           {picture}{photo&&<button className={s.secondary} onClick={()=>setPhoto("")}>Remove photo</button>}
           <p>Side-by-side reference only. Photos stay in this tab and are excluded from requests.</p>
-          <label>Import request<input type="file" accept=".json,application/json" onChange={e=>{
-            const file=e.target.files?.[0];e.currentTarget.value="";if(file)void readProposal(file)
-          }}/></label>
-        </div>:tab==="Cost"?request&&request.asOf===asOf?
+          {importer}
+        </div>:tab==="Estimate"?request&&request.asOf===asOf?
           <>
             {omitted.length>0 && <p role="status">{omitted.length} Work {omitted.length===1?"proposal is":"proposals are"} outside this request. Edit estimate to include work.</p>}
-            <Delivery active={visit.active} request={request} close={()=>setRequest(undefined)} remember={setReceipt}/>
+            <Delivery onExport={()=>setExported(draft)} active={visit.active} request={request} close={()=>setRequest(undefined)} remember={setReceipt}/>
           </>:
           <div className={s.form}>
             <h3>Shop estimate</h3>
+            <p>{record?"Active vehicle · "+record.name:"Guest project · 80 Series"} · {truck.chassis||"Vehicle details pending"}</p>
+            <p>Save visual build keeps options and parts prices on this device. To keep inspection notes and charges, review and export your shop request.</p>
+            {importer}
             {proposed.length>0 && <section aria-label="Service plan proposals" className={s.summary}>
               <b>From Work · {omitted.length} not included</b>
               <p>Choose what to ask the shop to assess. Only these descriptions transfer. No private rates, practice data or authorization.</p>
@@ -280,7 +332,6 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
               {draft.repairs.length>=12 && <p>Limit of 12 inspections reached.</p>}
             </section>}
             <p>Review and share a draft, or request a quote with a shop invitation. <button className={styles.changeTruck} onClick={()=>show("My truck")}>Check vehicle details</button></p>
-            <button className={s.primary} disabled={!result.request} onClick={()=>{if(result.request)setRequest(result.request)}}>Review request <ChevronRight/></button>
             {result.issue&&<p role="status">{result.issue}</p>}
             <Tracking code={receipt} setCode={setReceipt}/>
             <label>Delivery ZIP · optional<input value={draft.zip} maxLength={10}
@@ -289,7 +340,6 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
               inspection={(target,field,value)=>setDraft({...draft,repairs:draft.repairs.map(r=>r.target===target?{...r,[field]:value}:r)})}
               remove={l=>setDraft(l.kind==="inspection"?removeRepair(draft,l.target):modify(draft,l.slot as Slot,0))}/>
             {!!entered?.length&&<p>Entered subtotal · {usd(entered.reduce((a,v)=>a+(v.parts??0),0))}</p>}
-            <button className={s.primary} disabled={!result.request} onClick={()=>setRequest(result.request)}>Review and share</button>
           </div>:<>
           <div className={styles.rows}>
             {tabs[tab].map(k=><label key={k} data-active={slot===k}>
@@ -299,6 +349,8 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
               </select>
             </label>)}
           </div>
+          {!!choices[slot]&&<p><b>{draft.picks[slot]?"Supplier part":"Custom concept"}</b> · {site.options[choices[slot]]}
+            {draft.picks[slot]&&" · Changing this option removes the listing and resets its pricing."}</p>}
           {p&&<section className={styles.product}>
             <strong>{p.brand} · {p.sku??p.name}</strong><p>{p.check}</p>
             <button disabled={!supported(truck,p)} onClick={()=>draft.picks[p.slot]?edit(p.slot,0):edit(p.slot,p.variant,p)}>
@@ -338,7 +390,11 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
         </div>
       </div>
       <footer><button onClick={reset}><RotateCcw/>Reset</button>
-        <span role="status">{notice || (draft.repairs.length?draft.repairs.length+(draft.repairs.length===1?" inspection":" inspections"):"Preview only")}</span>
+        {undo?.after===draft?<><span role="status">{undo.message}</span><button onClick={()=>{
+          setDraft(undo.before);setRequest(undefined);setUndo(undefined);announce("Previous draft restored.");
+        }}>Undo</button></>:<span role="status">{notice || (draft.repairs.length?draft.repairs.length+(draft.repairs.length===1?" inspection":" inspections"):"Preview only")}</span>}
+        {tab==="Estimate"&&(!request||request.asOf!==asOf)&&<button className={s.primary} disabled={!result.request}
+          onClick={()=>{setRequest(result.request);expand(true)}}>Review shop request <ChevronRight/></button>}
       </footer>
     </aside>
   </section>;

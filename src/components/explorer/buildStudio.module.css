@@ -174,3 +174,25 @@
  .studio[data-expanded=true] {grid-template-rows:145px 0 minmax(0,1fr) 51px}
  .bar {padding:4px 9px}
 }
+
+.editor .header .save span { display: inline; }
+.editor .header button { line-height: 1.18; min-width: 0; }
+.editor footer { flex-wrap: wrap; gap: 4px 8px; }
+.editor footer span {flex:1; min-width: 70px; line-height:1.25}
+.editor footer button {font-size:12px; min-height:36px; padding:5px 8px}
+.editor footer button:last-child:not(:first-child) {margin-left:auto}
+@media(max-width:850px) {
+  .editor .header button { min-height: 37px; }
+  .editor .header .save svg {display:none}
+  .editor nav {gap:1px}
+  .editor nav button {min-width:0;font-size:clamp(10px,3vw,12px);min-height:36px}
+  .studio:not([data-expanded=true]) {grid-template-rows:clamp(161px,38%,400px) 58px minmax(0,1fr) 51px}
+  .editor footer span {font-size:11px}
+  .editor .scroll {scroll-padding-block:12px}
+}
+@media(max-width:380px) {
+  .editor .header button {font-size:11px;padding:5px}
+  .editor .header div strong {font-size:14px}
+  .editor footer {gap:4px}
+  .editor footer button {padding-inline:4px}
+}

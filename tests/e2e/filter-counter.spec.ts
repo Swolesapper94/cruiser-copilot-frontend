@@ -48,7 +48,7 @@ test("the two filter seals never default to the element in an empty visit", asyn
     [/^06 Filter head/, "Verify the filter head"],
   ] as const) {
     await part(page, piece).click();
-    await click(page, "Compare parts");
+    await click(page, "Compare replacement parts");
     await expect(panel).toContainText(label);
     await expect(panel).not.toContainText("Element with gasket");
     await expect(panel.getByRole("article")).toHaveCount(0);
@@ -57,7 +57,7 @@ test("the two filter seals never default to the element in an empty visit", asyn
     await expect(total).toHaveText("Empty");
   }
   await part(page, /^08 Filter canister/).click();
-  await click(page, "Compare parts");
+  await click(page, "Compare replacement parts");
   await expect(panel).toContainText("Element with gasket");
   await expect(panel).toContainText("No verified options");
   await expect(total).toHaveText("Empty");
@@ -71,14 +71,14 @@ test("declining switch transfer in Scope keeps the switch seal out of the order"
   const desk = page.getByRole("dialog", { name: "Service plan" });
   const panel = page.getByRole("region", { name: "Part comparison" });
   await part(page, /^15 Switch O-ring/).click();
-  await click(page, "Compare parts");
+  await click(page, "Compare replacement parts");
   await click(page, "Check equipment in Scope");
   await desk.getByRole("button", { name: "Fuel filter", exact: true }).click();
   await desk.getByLabel("Filter head comparison").selectOption("standard");
   await desk.getByLabel("Transfer warning switch").selectOption("no");
   await click(page, "Close service plan");
   await part(page, /^15 Switch O-ring/).click();
-  await click(page, "Compare parts");
+  await click(page, "Compare replacement parts");
   await expect(panel).toContainText("No switch transfer");
   await expect(panel).not.toContainText("Element with gasket");
   await expect(panel.getByRole("article")).toHaveCount(0);
@@ -96,16 +96,16 @@ test("switch transfer and a job-level comparison stay separate", async ({page}) 
   const total = page.getByLabel("Current draft total");
   await expect(total).toHaveText("$246.00");
   await part(page, /^15 Switch O-ring/).click();
-  await click(page, "Compare parts");
+  await click(page, "Compare replacement parts");
   await expect(panel).toContainText(/Switch O-ring\s*·\s*warning switch/);
   await expect(panel).not.toContainText("DEMO-OEM");
   await panel.getByRole("button", { name: "Back" }).click();
   await part(page, /^17 Drain plug O-ring/).click();
-  await click(page, "Compare parts");
+  await click(page, "Compare replacement parts");
   await expect(panel).toContainText("Inspect only");
   await expect(panel.getByRole("article")).toHaveCount(0);
   await panel.getByRole("button", { name: "Back" }).click();
-  await click(page, "Compare parts for Fuel filter service");
+  await click(page, "Compare replacement parts for Fuel filter service");
   await expect(panel).toContainText("Element with gasket");
   await expect(panel.getByRole("article")).toHaveCount(4);
   await expect(total).toHaveText("$246.00");
@@ -127,7 +127,7 @@ test("parts requests are explicit, stay on the exact piece and contain only publ
   ] as const) {
     await part(page,key).click();
     await expect(link).toHaveCount(linkCount);
-    await counter.getByText("Preview parts request").click();
+    await counter.getByText("Ask a supplier about fit").click();
     await counter.getByRole("button", {name:"Copy parts request"}).click();
     await expect(counter.getByRole("status")).toHaveText(/Copied/);
     const copy = await page.locator("html").getAttribute("data-copied");

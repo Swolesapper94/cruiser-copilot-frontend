@@ -660,6 +660,7 @@ export function VehicleMap({
     initial === "injectors" ? initialCylinder : 0,
   );
   const [selected, setSelected] = useState(initial);
+  const [recent,rememberLocation]=useState<Part[]>([]);
   const [systemsClosed, closeSystems] = useState(false);
   const [expandedSheet, expandSheet] = useState(false);
   const [category, setCategory] = useState<SystemName>(
@@ -670,7 +671,10 @@ export function VehicleMap({
   const select = useCallback(
     (id: Part | null) => {
       setSelected(id);
-      if (id) setCategory(parts[id][0]);
+      if (id) {
+        setCategory(parts[id][0]);
+        rememberLocation(list=>list[0]===id?list:[id,...list.filter(item=>item!==id)].slice(0,4));
+      }
     },
     [setSelected, setCategory],
   );
@@ -685,9 +689,12 @@ export function VehicleMap({
   // A reference body never owns the active request. A different Garage
   // vehicle must start with its own clean in-memory draft.
   const project=JSON.stringify([scope,garage.cloud,owner.phase,owner.until]);
+  const [returnView,setReturnView]=useState<{name:string;restore:()=>void}>();
   const [lastProject,setProject]=useState(project);
   if(lastProject!==project){
     setProject(project);
+    rememberLocation([]);
+    setReturnView(undefined);
     setRequestCount(0);
     setWorkJobs("");
     previewBuild(false);
@@ -712,6 +719,7 @@ export function VehicleMap({
     visitBuild({active:true,slot,request,estimate});
   }
   function hideBuild(){
+    returnView?.restore();
     visitBuild(current=>current?.active?{...current,active:false}:current);
   }
   // Body dimensions are an independent comparison. Use an existing 1HD-T
@@ -883,7 +891,8 @@ export function VehicleMap({
   const openRunning = useEffectEvent((event: Event) => {
     if (!joinEngine()) return;
     event.preventDefault();
-    hideBuild();
+    setReturnView(undefined);
+    visitBuild(v=>v?{...v,active:false}:v);
     planMode(false);
     expandSheet(false);
     collapse(false);
@@ -1022,7 +1031,6 @@ export function VehicleMap({
     }
   }
   const hasCase = !!renderCase;
-  const savedTruck = garage.privateCase && !!truck;
   // Keep existing Garage bookmarks and shared links working after moving the form.
   useEffect(() => {
     if (!mapEnabled || !hasCase) return;
@@ -1032,7 +1040,7 @@ export function VehicleMap({
       collapse(false);
       disclose(true);
       // A direct Garage launch should put the symptom control within reach.
-      if (savedTruck && window.matchMedia("(max-width:850px)").matches) expandSheet(true);
+      if (window.matchMedia("(max-width:850px)").matches) expandSheet(true);
       scrollInfo();
     }
     const frame = requestAnimationFrame(openCase);
@@ -1041,7 +1049,7 @@ export function VehicleMap({
       cancelAnimationFrame(frame);
       window.removeEventListener("hashchange", openCase);
     };
-  }, [mapEnabled, hasCase, savedTruck]);
+  }, [mapEnabled, hasCase]);
   function pick(id: Part) {
     collapse(false);
     pointTo(0);
@@ -1751,6 +1759,7 @@ export function VehicleMap({
           )}
         </details>
       )}
+      {inMap && !planning && <h4>Connections</h4>}
       <Connections
         cylinder={cylinder}
         group={selected}
@@ -1823,6 +1832,30 @@ export function VehicleMap({
     select(null);
     setAmount(0);
   }
+  function compareTruck() {
+    // Preserve the assembly, its side, separation and navigation history.
+    setReturnView({name:group?.name??(elevation?"body dimensions":"previous view"),restore:()=>{
+      setReturnView(undefined);
+      select(selected);
+      isolate(solo);
+      setComponent(component);
+      setAmount(amount);
+      setDetail(detail);
+      setPlane(plane);
+      chooseSurface(surface);
+      setTrail(trail);
+      chooseSubset(subset);
+      chooseStation(station);
+      setSection(section);
+      setCloseup(closeup);
+      pointTo(holder);
+      openHood(hood);
+      showRow(row);
+      setMotion(motion);
+    }});
+    overview();
+  }
+  const lead = inMap && !planning && !picked && !route && !pumpView && !closeup && !!selected;
   const panelsButton = (
     <button
       className={styles.panelsButton}
@@ -1879,11 +1912,12 @@ export function VehicleMap({
       {builder && <BuildStudio key={project} visit={builder} reportCount={setRequestCount} workJobs={workJobs} body={body} close={hideBuild} stage={engine} status={state} imperial={imperial}
         visible={showBuild} showPreview={previewBuild}
         truckView={!solo && !amount && !elevation && !mount}
-        whole={()=>{whole();select(null);setAmount(0)}}
+        whole={compareTruck} returnView={returnView}
         record={local||session?undefined:truck??undefined}
         inspect={(key)=>{
           const target=destination(key);
-          hideBuild();
+          setReturnView(undefined);
+          visitBuild(v=>v?{...v,active:false}:v);
           planMode(false);
           setTray(null);
           follow(target.assembly,target.id);
@@ -1897,7 +1931,7 @@ export function VehicleMap({
             hideBuild();
             planMode(mode);
             if (window.matchMedia("(max-width:850px)").matches) search("");
-            expandSheet(false);
+            expandSheet(mode && !!troubleshooting && window.matchMedia("(max-width:850px)").matches);
             listAll(false);
             collapse(false);
             scrollInfo();
@@ -2265,7 +2299,14 @@ export function VehicleMap({
                 </div>
               )}
               {inMap && !term && (
-                <SystemPicker current={category} choose={setCategory} />
+                <>
+                  <SystemPicker current={category} choose={setCategory} />
+                  {recent.some(id=>id!==selected&&available(profile,id))&&<div className={styles.recent}>
+                    <h4>Recent assemblies</h4>
+                    {recent.filter(id=>id!==selected&&available(profile,id)).slice(0,3).map(id=>
+                      <button key={id} aria-label={"Revisit "+systems[id].name} onClick={()=>inspectAssembly(id)}>{systems[id].name}</button>)}
+                  </div>}
+                </>
               )}
               {shortcuts.parts.length>0 && <h4>Inspect together</h4>}
               {shortcuts.parts.some(r=>r[1]==="rearFull") && shortcuts.parts.some(r=>r[1]==="rearSemi") &&
@@ -2618,7 +2659,7 @@ export function VehicleMap({
               type="button"
               aria-expanded={troubleshooting}
               aria-controls="case-fields"
-              onClick={() => disclose(!troubleshooting)}
+              onClick={() => {disclose(!troubleshooting);expandSheet(!troubleshooting);scrollInfo()}}
             >
               <Stethoscope size={18} />
               Troubleshoot a symptom
@@ -2632,7 +2673,22 @@ export function VehicleMap({
         {planning && inMap && selected==="pump" && <Link className={styles.inspect} href="/repair/proc-injection-pump-timing">
           Repair guide preview · Injection pump timing
         </Link>}
+        {lead && selected && current && group && <section className={styles.location} aria-label="Selected location">
+          <small>Truck › {current[0]}{node?" › "+group.name:""}</small>
+          <h2>{title}{holderPosition?" · C"+holderPosition:""}</h2>
+          <p>{node?.role ?? group.scope}</p>
+          {equipmentNote(target) ? <p className={styles.prompt}>Comparison only · {equipmentNote(target)}</p>
+            : <small>Reference drawing · Verify equipment on the truck</small>}
+        </section>}
+        {inMap && selected && !solo && !picked && !route && <section className={styles.views} role="group" aria-label="Open assembly">
+          <strong>Open assembly</strong>
+          <button onClick={inspectSite}>Assembled <small>0%</small></button>
+          <button onClick={()=>{inspectSite();setSection(false);setDetail(100)}}>Exploded <small>100%</small></button>
+        </section>}
+        {inMap && selected && !planning && !picked && !route && servicePart && (selected!=="turbo"||deskSite.component==="intake") &&
+          <button className={styles.inspect} onClick={()=>{planMode(true);disclose(false);collapse(false);expandSheet(false);scrollInfo()}}>Plan service in Work</button>}
         <div ref={mountPlan} className={truckStyle.mapHost} />
+        {lead && studying && <h4 className={styles.sectionTitle}>How it works</h4>}
         {studying && selected && <ServiceStudy
           assembly={selected} active={active} subset={sub?.parts} profile={profile} step={step} hubSample={hubSample}
           ready={!state}
@@ -2691,10 +2747,10 @@ export function VehicleMap({
         )}
         {mapEnabled && selected && active && !route && (!planning || large || servicePart && (selected!=="turbo" || active==="intake")) && partDetail(selected,active) &&
           <button className={styles.inspect} onClick={()=>openBuilder(undefined,selected+"."+active)}>
-            Request inspection
+            Add inspection to shop request
           </button>}
         {!planning && !route && buildSlot && <button className={styles.inspect} onClick={()=>openBuilder(buildSlot)}>Build · {buildSites[buildSlot].label}</button>}
-        {selected && !planning && equipmentNote(selected) && <p className={styles.prompt}>Comparison only · {equipmentNote(selected)}</p>}
+        {!lead && selected && !planning && equipmentNote(selected) && <p className={styles.prompt}>Comparison only · {equipmentNote(selected)}</p>}
         {selected && active && !planning && !session && !local && !route &&
           (selected === "filter" || selected === "injectors") && (
           <PartsRequest
@@ -2723,7 +2779,8 @@ export function VehicleMap({
         )}
         {showReference && !selected && (
           <div className={styles.reference}>
-            <h4>Body reference</h4>
+            <h4>Reference options</h4>
+            <p>{truck ? "Garage · "+(truck.model||truck.family) : "Guest project · 80 Series"} · Illustration changes leave your truck and draft unchanged.</p>
             {bodyReference}
           </div>
         )}
@@ -2895,6 +2952,7 @@ export function VehicleMap({
         {focusKey && renderMark?.(focusKey)}
         <Records
           key={JSON.stringify([owner.phase,owner.until,garage.cloud])}
+          confirmVehicleChange={requestCount>0}
           access={historyAccess}
           garage={garage}
           position={deskSite.component==="holder"&&holderPosition?holderSite(holderPosition):undefined}
@@ -2924,7 +2982,7 @@ export function VehicleMap({
                       open: ()=>openBuilder(undefined,undefined,true),
                       inspect: selected && active && !route && partDetail(selected,active)
                         ? ()=>openBuilder(undefined,selected+"."+active) : undefined,
-                      symptom: ()=>{disclose(true); collapse(false); scrollInfo();},
+                      symptom: ()=>{disclose(true); expandSheet(true); collapse(false); scrollInfo();},
                     } : undefined,
                     host: planHost,
                     records:{
@@ -2990,8 +3048,8 @@ export function VehicleMap({
               <PanelDetails pick={picked} profile={profile} />
             ) : current && group && selected ? (
               <>
-                <h4>{node ? group.name : current[0]}</h4>
-                <h2>{title}</h2>
+                {!lead && <><h4>{node ? group.name : current[0]}</h4>
+                <h2>{title}</h2></>}
                 {solo && switchKey && (
                   <div
                     className={styles.cylinders}
@@ -3107,7 +3165,7 @@ export function VehicleMap({
                     )}
                   </div>
                 )}
-                <p>{node?.role ?? group.scope}</p>
+                {!lead && <p>{node?.role ?? group.scope}</p>}
                 {solo && selected && electrical(selected) && (
                   <p className={styles.prompt}>
                     {!available(profile, selected) ||
@@ -3272,7 +3330,7 @@ export function VehicleMap({
                     spray checks.
                   </p>
                 )}
-                {!solo && (
+                {!inMap && !solo && (
                   <button
                     className={styles.inspect}
                     onClick={() => jump(selected, null)}
@@ -3281,6 +3339,7 @@ export function VehicleMap({
                     Isolate assembly
                   </button>
                 )}
+                {lead && group.sources.length > 0 && <h4>References</h4>}
                 {group.sources.length > 0 && (
                   <details className={styles.sources} key={selected}>
                     <summary>

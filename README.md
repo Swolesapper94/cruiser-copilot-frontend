@@ -10,6 +10,16 @@ of the diagnostic decisions itself. Every ranking, gate, locked specification
 and recommended test comes from the [`cruiser-copilot-backend`](https://github.com/Swolesapper94/cruiser-copilot-backend)
 API. This app is a thin, honest renderer of that API's response.
 
+## Explore, Build and Work
+
+- **Explore** identifies a location on the truck. Open it assembled or exploded. Body and factory references are comparisons. They do not confirm installed equipment or replace a vehicle in Garage.
+- **Build** compares visual choices to stock. **Save visual build** stores options and parts prices on this device. **Estimate → Review shop request → Export shop request** creates a private JSON file with request details. Import it from Estimate and recheck fitment and amounts. Review alone sends nothing.
+- **Work** starts a symptom or a service plan. A symptom keeps its original location until changed. **Ask shop for pricing** opens Estimate, where the owner chooses what to include. Service proposals transfer as requests for assessment. Private shop rates, practice data and case records stay out of the transfer. Sending a request never authorizes work.
+
+To verify the handoff, choose the LH inner bearing, add an inspection, enter a note and switch to Work. Preview fuel filter service and add it to the plan. Open the pricing request and add the filter explicitly. Check that the preview contains the note and each location once. Leave the request unsent.
+
+The backend's `src/scripts/export-explorer.ts` owns the four public graphs and eleven shared rule modules marked in `.gitattributes`. Change their sources in the paired backend and regenerate the copies. Keep the service workflow's byte comparisons enabled.
+
 ## Non-negotiables
 
 1. OEM and community content are shown as separate, labelled groups — never
@@ -240,7 +250,7 @@ exports and run the model, flow, records and browser checks.
 
 ### 1HD-T rotary distributor pump
 
-Open `/?assembly=pump` or select Injection pump and Isolate assembly.
+Open `/?assembly=pump` or select Injection pump and Open assembly → Exploded.
 The truck and isolated view share one model. Pick any of the thirteen reference groups
 in the model or list. Follow the relation buttons, expand the manual citation
 for printed and PDF pages, or use Inspect for an individual close-up. The
@@ -327,7 +337,7 @@ values, estimates and illustrative panel surfaces.
 The explorer covers 76 assemblies and 1,207 selectable component groups.
 These counts describe the model.
 A group can represent several matching pieces, such as the six piston and
-rod assemblies. Select **Isolate assembly**, choose a group and use **Inspect**
+rod assemblies. Select **Open assembly → Exploded**, choose a group and use **Inspect**
 for a close-up. The assembly slider moves rigid groups along authored paths.
 Movement is for visibility and implies no service sequence.
 

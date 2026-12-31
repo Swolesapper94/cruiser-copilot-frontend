@@ -324,7 +324,7 @@ test("preview, apply and undo touch only B, never actual intake, history or reca
   await expand();
   await expect(facts).toContainText("PIPE-ONE");
   await expect(facts).toContainText("Kit fitment unverified");
-  await click("Compare parts");
+  await click("Compare replacement parts");
   await click("Top mount");
   await click("HPD IK-801HZ-T");
   await expect(facts).toContainText("Temporary preview");

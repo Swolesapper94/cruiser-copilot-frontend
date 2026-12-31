@@ -237,3 +237,6 @@
 .unsupported summary {cursor:pointer;padding:10px 0;font-weight:650}
 .unsupported button {width:100%;text-align:left}
 .unsupported details button {justify-content:flex-start;border-top:1px solid var(--rule);padding:8px 0}
+
+.ownerSteps { display:grid; gap:5px; margin: 6px 0; padding:10px; background:var(--tint); border:1px solid var(--hair); border-radius:6px; }
+.ownerSteps button { justify-content:flex-start; text-align:left; min-height:40px; background:var(--paper); border:1px solid var(--hair); border-radius:5px; }

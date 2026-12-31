@@ -35,3 +35,49 @@ jobs:
       - run: npm run check:evidence
       - run: npm run build
       - run: npm audit --audit-level=high
+
+  # Catch guest workflow regressions before merging. The full service matrix
+  # still runs on main against the paired backend.
+  owner-journeys:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, mobile, reduced-motion]
+    env:
+      CRUISER_E2E_BUILT: "1"
+      NEXT_PUBLIC_API_BASE_URL: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/checkout@v4
+        with:
+          repository: Swolesapper94/cruiser-copilot-backend
+          ref: 6952eabc1c7c7cbbb225472dbbca3c319f5e3baf
+          path: paired-api
+          persist-credentials: false
+      - name: Start the scripted API on this runner
+        env:
+          HOST: 127.0.0.1
+          PORT: 4000
+          NODE_ENV: test
+          DIAGNOSTIC_MODE: scripted
+        run: |
+          mv paired-api "$RUNNER_TEMP/paired-api"
+          cd "$RUNNER_TEMP/paired-api"
+          npm ci
+          ./node_modules/.bin/tsx src/server.ts > "$RUNNER_TEMP/api.log" 2>&1 < /dev/null &
+          curl -fsS --retry 12 --retry-delay 1 --retry-connrefused http://127.0.0.1:4000/health
+          curl -fsS http://127.0.0.1:4000/api/assemblies/1hd-t/injection-pump > /dev/null
+      - run: npm ci
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - run: npm run build:preview
+      - name: Explore, Build and Work guest paths
+        run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 shop.spec.ts build-studio.spec.ts

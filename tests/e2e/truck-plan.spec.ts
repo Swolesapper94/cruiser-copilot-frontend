@@ -459,7 +459,7 @@ test("the charge pipe is pickable over the rocker cover and leads to turbo.intak
   await expect(total(page)).toHaveText("Empty");
   await map.locator("canvas[data-separation]:not([data-moving])").waitFor();
   await capture("pipe-pick");
-  await button(page,"Inspect assembly").click();
+  await button(page,"Assembled 0%").click();
   await expect(page).toHaveURL(/assembly=turbo&view=assembled&component=intake/);
   await expect(canvas).not.toHaveAttribute("data-crossover-focus");
   await expect(total(page)).toHaveText("Empty");

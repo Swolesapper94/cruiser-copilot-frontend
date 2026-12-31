@@ -443,6 +443,7 @@ type Props = {
   standalone?: boolean;
   importKit?: (data: unknown) => Promise<void>;
   kitOpen?: boolean;
+  confirmVehicleChange?: boolean;
 };
 export function Records({
   access,
@@ -453,6 +454,7 @@ export function Records({
   standalone,
   importKit,
   kitOpen,
+  confirmVehicleChange,
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const upload = useRef<HTMLInputElement>(null);
@@ -646,6 +648,7 @@ export function Records({
                   value={r?.id ?? ""}
                   onChange={(e) =>
                     write(() => {
+                      if(confirmVehicleChange&&!window.confirm("Switch vehicles? The current draft will close. Export your shop request first to keep its details."))return;
                       garage.activate(e.target.value);
                       locate(undefined);
                       filter("");

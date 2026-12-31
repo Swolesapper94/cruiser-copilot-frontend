@@ -468,9 +468,9 @@ export function TruckFocus({
       )}
       {!solo && (
         <div className={s.links}>
-          {part && part !== "engine" && !(planning && holder) && (
+          {holder && !planning && (
             <button onClick={inspect}>
-              {holder ? "Inspect holder in 3D" : "Inspect assembly"}
+              Inspect holder in 3D
             </button>
           )}
           {(!part || part === "engine") && (
