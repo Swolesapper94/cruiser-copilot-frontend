@@ -1162,6 +1162,16 @@ body:has(.explorer[data-workspace]) {overflow:hidden;overscroll-behavior:none}
   .explorer[data-collapsed] .stage {flex:1}
   /* Leave the highlighted clearance area visible above the expanded sheet. */
   .explorer[data-sheet]:has([data-mount]) .inspector { top: 42% }
+  /* Leave the live canvas and its toolbar above an open symptom form. */
+  .explorer[data-map][data-planning][data-sheet]:not([data-building]):has(.triage > button[aria-expanded=true]) {
+    --case-stage: clamp(228px, 36%, 380px);
+  }
+  .explorer[data-map][data-planning][data-sheet]:not([data-building]):has(.triage > button[aria-expanded=true]) .stage {
+    height: var(--case-stage);
+  }
+  .explorer[data-map][data-planning][data-sheet]:not([data-building]):has(.triage > button[aria-expanded=true]) .inspector {
+    top: var(--case-stage);
+  }
   .explorer[data-sheet] .inspector {
     position:absolute;
     inset:17% 0 0;

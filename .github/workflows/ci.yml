@@ -81,3 +81,9 @@ jobs:
       - run: npm run build:preview
       - name: Explore, Build and Work guest paths
         run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 shop.spec.ts build-studio.spec.ts
+      - name: Mobile drawer and camera interaction
+        if: matrix.project == 'mobile'
+        run: npm run test:e2e -- --project=mobile --retries=0 panels.spec.ts garage-controls.spec.ts -g "changing truck paint|one truck, paint"
+      - name: Symptom to visual diagnosis
+        if: matrix.project == 'chromium'
+        run: npm run test:e2e -- --project=chromium --retries=0 visual-diagnosis.spec.ts
