@@ -87,6 +87,11 @@ test("one truck, paint, camera and open panels survive Explore, Build and Work",
       // The drawer is lazy-loaded independently of the persistent scene.
       const studio=page.getByRole("region",{name:"Build studio"});
       await studio.waitFor();
+      if ((page.viewportSize()?.width ?? 1000) <= 850) {
+        await expect(btn("Parts")).toHaveAttribute("aria-pressed", "true");
+        await expect(btn("Add Deluxe front bumper")).toBeVisible();
+        await click("Body");
+      }
       await expect(studio.getByLabel("Front bumper",{exact:true})).toBeVisible();
     }
     await expect(btn(mode)).toHaveAttribute("aria-pressed","true");
