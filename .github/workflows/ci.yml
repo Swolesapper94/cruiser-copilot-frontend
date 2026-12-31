@@ -35,3 +35,30 @@ jobs:
       - run: npm run check:evidence
       - run: npm run build
       - run: npm audit --audit-level=high
+
+  # Catch guest workflow regressions before merging. The full service matrix
+  # still runs on main against the paired backend.
+  owner-journeys:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, mobile, reduced-motion]
+    env:
+      CRUISER_E2E_BUILT: "1"
+      NEXT_PUBLIC_API_BASE_URL: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - run: npm run build:preview
+      - name: Explore, Build and Work guest paths
+        run: npm run test:e2e -- --project=${{ matrix.project }} --retries=0 shop.spec.ts build-studio.spec.ts

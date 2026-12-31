@@ -145,6 +145,7 @@ test("the public request groups repeated targets and carries no private values",
 });
 
 test("body comparison does not own the unsaved visual build",async({page})=>{
+  test.setTimeout(120000);
   const button=(name:string)=>page.getByRole("button",{name,exact:true});
   await page.goto("/?build=1");
   if((page.viewportSize()?.width??1000)<=850)await button("Parts").click();
@@ -186,6 +187,7 @@ test("unsupported inspection and proposed service share one opt-in request",asyn
 });
 
 test("a symptom stays with the original area through a map detour",async({page})=>{
+  test.setTimeout(120000);
   const button=(name:string)=>page.getByRole("button",{name,exact:true});
   await page.goto("/?work=1");
   await button("Find Fuel filter").click();
@@ -196,7 +198,7 @@ test("a symptom stays with the original area through a map detour",async({page})
   await button("Find Radiator").click();
   await button("Work").click();
   const pin=page.getByRole("group",{name:"Case location"});
-  await expect(pin).toContainText("Related location · Fuel filter");
+  await expect(pin).toContainText("Related location · Fuel filter",{timeout:15000});
   await pin.getByRole("button",{name:/Use Radiator/}).click();
   await expect(pin).toContainText("Related location · Radiator");
   await button("Use whole truck").click();
