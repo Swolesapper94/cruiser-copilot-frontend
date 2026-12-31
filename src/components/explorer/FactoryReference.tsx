@@ -5,6 +5,7 @@ import {
   labelOf,
   type FactoryReference,
 } from "./catalogProfiles";
+import type { TrialViewer } from "./TrialAssembly";
 import { VariantReview } from "./VariantReview";
 import s from "./explorer.module.css";
 
@@ -54,9 +55,11 @@ export function useFactoryReference(
 }
 
 export function FactoryPicker({
+  viewer,
   state,
   change,
 }: {
+  viewer: TrialViewer;
   state: ReturnType<typeof useFactoryReference>;
   change: (p?: FactoryReference, alias?: string) => void;
 }) {
@@ -65,6 +68,7 @@ export function FactoryPicker({
     <div className={s.referencePicker}>
       {state.profiles.length > 1 && (
         <VariantReview
+          viewer={viewer}
           release={state.release}
           profiles={state.profiles}
           active={state.selected}

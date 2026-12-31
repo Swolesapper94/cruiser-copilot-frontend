@@ -58,6 +58,7 @@ import {
   componentMeshes,
   ontologyStage,
   type BenchView,
+  type TrialMotion,
 } from "./ontologyStage";
 import { destination, systems, partDetail } from "./graph";
 import type { Part } from "./parts";
@@ -1797,17 +1798,39 @@ export function scene(
     profile: Profile,
     cylinder: number,
     bench?: BenchView,
+    trial?: {assembly: Part; allowed: ReadonlySet<string>},
   ) {
     tooltip.hidden = true;
     settleView();
     // The ontology borrows geometry, but its instances need rest transforms.
     drive?.reset();
     const before = canvas.nextSibling;
+    // A trial may show only resolved drawing aliases for this reference.
+    // It never gets the illustrative defaults from closedProfile().
+    const travel: TrialMotion | undefined = trial ? new Map() : undefined;
+    if (trial && travel) {
+      const {assembly, allowed} = trial;
+      if (assembly === "pump") {
+        for (const t of (detailed ??= pumpLevel(true)).tracks)
+          if (allowed.has(t.id)) travel.set(t.mesh, t.travel);
+      } else {
+        loadDetails(assembly);
+        if (assembly === "injectors") loadInjector(false);
+        const tracks = items.get(assembly)!.tracks.filter(t =>
+          allowed.has(t.mesh.name) &&
+          (!t.cabinSide || (profile.fasciaSide !== undefined &&
+            t.cabinSide === (profile.fasciaSide === "1" ? 1 : -1))) &&
+          installed(t, bodies[reference], false, touringKit, profile.quarterType));
+        const resolved = new Set(componentMeshes(assembly, tracks, profile, 0, false));
+        for (const t of tracks) if(resolved.has(t.mesh)) travel.set(t.mesh,t.travel);
+      }
+    }
     const stage = ontologyStage(
       field,
       renderer,
       environment,
       (key) => {
+        if (travel) return [...travel.keys()];
         const { assembly, id } = destination(key);
         if (assembly === "pump") {
           const full = (detailed ??= pumpLevel(true));
@@ -1840,10 +1863,13 @@ export function scene(
       shading.prepare,
       software,
       bench,
+      travel,
     );
     network = stage;
     return {
       update: stage.update,
+      pick: stage.pick,
+      parts: travel ? [...new Set(Array.from(travel.keys(), mesh => mesh.name))] : [],
       dispose() {
         if (network !== stage) return;
         stage.dispose();

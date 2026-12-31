@@ -28,6 +28,7 @@ import {
   parseRegistry,
 } from "../src/components/explorer/catalogProfiles";
 import { compareVariants, reviewEquipment } from "../src/components/explorer/variantComparison";
+import { groupsFor } from "../src/components/explorer/trialAssemblies";
 import { inspectionHints } from "../src/components/explorer/equipmentLabels";
 import { optionalParts, options } from "../src/components/explorer/fuel.json";
 import {
@@ -127,6 +128,35 @@ import { readOwnerInput } from "./privateSources";
       }
     }
   }
+  // Cross-check both sides of each trial against the complete public
+  // comparison, including its parent gates and unaffected hardware.
+  const pair = compareVariants(graph.systems, requirements, manual, auto);
+  const initial = reviewEquipment(pair, options, manual, auto);
+  let tried = 0;
+  for (const q of initial.questions) {
+    for (const side of ["a", "b"] as const) {
+      for (const {value} of q[side === "a" ? "left" : "right"]) {
+        const answer = { [q.key]: value };
+        const left = side === "a" ? answer : {};
+        const right = side === "b" ? answer : {};
+        const report = reviewEquipment(pair, options, manual, auto, left, right);
+        const groups = groupsFor(pair, report, q.key, side);
+        const exact = compareVariants(graph.systems, requirements,
+          { ...manual, options: {...manual.options, ...left} },
+          { ...auto, options: {...auto.options, ...right} });
+        const shown = new Set(Array.from(groups).flatMap(([id, names]) =>
+          [id, ...Array.from(names, name => id + "." + name)]));
+        const affected = new Set(initial.rows
+          .filter(row => (side === "a" ? row.missingA : row.missingB).includes(q.key))
+          .map(row => row.assembly));
+        assert.deepEqual(shown, new Set(exact.rows
+          .filter(row => affected.has(row.assembly) && row[side] === "reference")
+          .map(row => row.alias)), q.key + " " + side + " " + value);
+        tried++;
+      }
+    }
+  }
+  console.log("Trial assembly eligibility passed", tried, "equipment choices");
   // The generic HDJ80 also needs a transmission check. Cover every
   // published pair and require a concrete prompt for each actionable key.
   for (const [i, a] of defaultRegistry.profiles.entries()) {

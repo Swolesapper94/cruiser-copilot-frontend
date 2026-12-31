@@ -45,6 +45,9 @@ on:
       - src/components/explorer/catalogProfiles.ts
       - src/components/explorer/FactoryReference.tsx
       - src/components/explorer/VariantReview.tsx
+      - src/components/explorer/TrialAssembly.tsx
+      - src/components/explorer/trialAssemblies.ts
+      - src/components/explorer/ontologyStage.ts
       - src/components/explorer/InspectionChecklist.tsx
       - src/components/explorer/equipmentLabels.ts
       - src/components/explorer/FuelPanel.tsx

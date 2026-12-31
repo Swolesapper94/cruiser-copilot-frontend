@@ -11,6 +11,11 @@ import {
   X,
 } from "lucide-react";
 import { labelOf, type FactoryReference } from "./catalogProfiles";
+import {
+  TrialAssembly,
+  type TrialFocus,
+  type TrialViewer,
+} from "./TrialAssembly";
 import { InspectionChecklist } from "./InspectionChecklist";
 import { labels } from "./equipmentLabels";
 import { requirements, restriction, type Option } from "./fuelBook";
@@ -25,6 +30,7 @@ import {
 import s from "./variants.module.css";
 
 type Props = {
+  viewer: TrialViewer;
   profiles: FactoryReference[];
   release: string;
   active?: FactoryReference;
@@ -62,6 +68,7 @@ export function VariantReview(props: Props) {
 }
 
 function Comparison({
+  viewer,
   profiles,
   release,
   active,
@@ -165,6 +172,7 @@ function Comparison({
           </div>
           {target ? (
             <EquipmentReview
+              viewer={viewer}
               key={JSON.stringify([
                 release,
                 ...[a, b].sort((p, q) => p.id.localeCompare(q.id)),
@@ -394,6 +402,7 @@ function Drawings({
 // This subtree only receives public data. Discard it on exit or a new pair.
 // Key the temporary choices by profile so swapping columns preserves identity.
 function EquipmentReview({
+  viewer,
   a,
   b,
   base,
@@ -402,6 +411,7 @@ function EquipmentReview({
 }: {
   a: FactoryReference;
   b: FactoryReference;
+  viewer: TrialViewer;
   base: ReturnType<typeof compareVariants>;
   target: Target;
   back: () => void;
@@ -412,6 +422,7 @@ function EquipmentReview({
   const [key, choose] = useState("");
   const [list, showList] = useState(!!target.list);
   const [profileId, select] = useState(target.side === "b" ? b.id : a.id);
+  const focusTrial = useRef<TrialFocus | null>(null);
   const listTrigger = useRef<HTMLButtonElement>(null);
   const report = useMemo(
     () =>
@@ -459,6 +470,13 @@ function EquipmentReview({
     setChoices(next);
     select(id);
   }
+  const trials = ([a, b] as const).flatMap((profile, i) => {
+    const answers = choices.get(profile.id);
+    if (!answers || answers[question.key] === undefined) return [];
+    return [
+      { profile, side: i === 0 ? ("a" as const) : ("b" as const), answers },
+    ];
+  });
   function picker(p: FactoryReference, side: "left" | "right") {
     const options = question[side];
     const fixed = p.options[question.key];
@@ -504,27 +522,40 @@ function EquipmentReview({
     const missing = side === "a" ? info.missingA : info.missingB;
     return (
       <div className={s.outcome} data-state={row[side]}>
-        {row[side] === "unknown"
-          ? missing.map((k) =>
-              k === question.key ? (
-                <span key={k}>Unknown</span>
-              ) : (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => {
-                    choose(k);
-                    control.current?.focus();
-                    control.current?.scrollIntoView({ block: "center" });
-                  }}
-                >
-                  {name(k)}
-                </button>
-              ),
-            )
-          : row[side] === "excluded"
-            ? "Excluded"
-            : "Shown"}
+        {row[side] === "unknown" ? (
+          missing.map((k) =>
+            k === question.key ? (
+              <span key={k}>Unknown</span>
+            ) : (
+              <button
+                key={k}
+                type="button"
+                onClick={() => {
+                  choose(k);
+                  control.current?.focus();
+                  control.current?.scrollIntoView({ block: "center" });
+                }}
+              >
+                {name(k)}
+              </button>
+            ),
+          )
+        ) : row[side] === "excluded" ? (
+          "Excluded"
+        ) : !viewer.state && trials.some((entry) => entry.side === side) ? (
+          <button
+            type="button"
+            className={s.reveal}
+            aria-label={`Preview ${row.name} in 3D on ${side === "a" ? "left" : "right"}`}
+            onClick={() =>
+              focusTrial.current?.((side === "a" ? a : b).id, row.alias)
+            }
+          >
+            <Box size={14} /> 3D
+          </button>
+        ) : (
+          "Shown"
+        )}
       </div>
     );
   }
@@ -593,6 +624,19 @@ function EquipmentReview({
               {picker(a, "left")}
               {picker(b, "right")}
             </div>
+            {!!trials.length && (
+              <TrialAssembly
+                key={JSON.stringify([question.key, ...Array.from(choices)])}
+                focusRef={focusTrial}
+                viewer={viewer}
+                base={base}
+                report={report}
+                field={question.key}
+                entries={trials}
+                active={profileId}
+                select={select}
+              />
+            )}
             <div className={s.impact} role="status">
               <strong>
                 This group ·{" "}

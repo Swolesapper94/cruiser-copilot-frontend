@@ -209,6 +209,9 @@ test("included drawings work offline with no WebGL and keep the automatic conver
   await modal.getByRole("combobox", { name: /^Left · / }).selectOption("0");
   await modal.getByRole("combobox", { name: /^Right · / }).selectOption("0");
   await expect(modal.getByRole("status")).toContainText("372 of 376");
+  const offline = modal.getByRole("region", { name: "Trial assembly" });
+  await expect(offline).toContainText("3D needs WebGL");
+  await expect(offline.locator("canvas")).toHaveCount(0);
   await modal.getByLabel("Equipment check").selectOption("chassis");
   await expect(
     modal.getByText("HDJ80 · Reference", { exact: true }),
@@ -468,6 +471,111 @@ test("inspection priorities and predicted drawing outcomes follow each reference
   await expect(dialog).toHaveCount(0);
   expect(page.url()).toBe(url);
   expect(await store()).toBe(state);
+  expect(writes).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("trial assemblies borrow the truck canvas, follow each side and return it without edits", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const writes: string[] = [],
+    errors: string[] = [];
+  page.on("request", (r) => {
+    if (!["GET", "HEAD", "OPTIONS"].includes(r.method()))
+      writes.push(r.method());
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  const map = page.getByRole("region", { name: "Live vehicle map" });
+  const canvas = map.locator("canvas[data-separation]");
+  await expect(canvas).toBeVisible({ timeout: 60000 });
+  const original = await canvas.elementHandle();
+  const store = () =>
+    page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
+  const prior = await store(),
+    url = page.url();
+  await map.getByRole("button", { name: "Compare variants" }).click();
+  const dialog = page.getByRole("dialog", { name: "Compare variants" });
+  const click = (name: string | RegExp) =>
+    dialog.getByRole("button", { name }).click();
+  await click(/376\s*Unresolved/);
+  await click("Inspection checklist");
+  await click(/^Inspect HDJ81/);
+  await dialog
+    .locator("summary")
+    .filter({ hasText: "Rear service brake" })
+    .click();
+  await click("Try Service drum on right");
+  const view = dialog.getByRole("region", { name: "Trial assembly" });
+  const model = view.locator("canvas");
+  await expect(model).toHaveAttribute("data-models", "rearDrum");
+  expect(await model.evaluate((el, initial) => el === initial, original)).toBe(
+    true,
+  );
+  const part = view.getByLabel("Highlight trial part");
+  await dialog
+    .getByRole("region", { name: "Rear drum brake", exact: true })
+    .locator("summary")
+    .click();
+  await click("Preview Rear service drum in 3D on right");
+  await expect(part).toHaveValue("drum");
+  await expect(view).toBeFocused();
+  await click("Recenter 3D view");
+  await expect(part).toHaveValue("");
+  const spread = view.getByRole("slider", { name: "Explode trial assembly" });
+  await spread.press("End");
+  await expect(model).toHaveAttribute("data-trial-spread", "100");
+  const orbit = view.getByRole("group", { name: "Rotate trial assembly" });
+  await orbit.press("ArrowRight");
+  await expect(orbit).toHaveAttribute("data-yaw", /^[1-9]/);
+  const check = dialog.getByLabel("Equipment check", { exact: true });
+  const left = dialog.getByRole("combobox", { name: /^Left · / });
+  const right = dialog.getByRole("combobox", { name: /^Right · / });
+  await left.selectOption("0");
+  await expect(model).toHaveAttribute("data-models", "rearDisc");
+  await click("Preview right HDJ81");
+  await expect(model).toHaveAttribute("data-models", "rearDrum");
+  await click("Swap variants");
+  await expect(model).toHaveAttribute("data-models", "rearDrum");
+  await expect(
+    view.getByRole("button", { name: "Preview left HDJ81" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await left.selectOption("2");
+  await expect(model).toHaveCount(0);
+  await expect(view).toContainText(/excluded/i);
+  await check.selectOption("rearend");
+  await left.selectOption("1");
+  await expect(model).toHaveCount(0);
+  await expect(view).toContainText(/excluded/i);
+  await check.selectOption("rearbrake");
+  await left.selectOption("1");
+  await view.getByLabel("Affected assembly").selectOption("rearSemi");
+  await expect(model).toHaveAttribute("data-models", "rearSemi");
+  await check.selectOption("acsd");
+  await right.selectOption("0");
+  await expect(model).toHaveAttribute("data-models", "pump");
+  await expect(model).toHaveAttribute("data-trial-parts", /\bacsd\b/);
+  await expect(part).toHaveValue("acsd");
+  await right.selectOption("1");
+  await expect(model).toHaveAttribute("data-models", "pump");
+  await expect(model).not.toHaveAttribute("data-trial-parts", /\bacsd\b/);
+  await click(/Reset all/);
+  await expect(view).toHaveCount(0);
+  await expect(canvas).not.toHaveAttribute("data-models", /.+/);
+  await left.selectOption("0");
+  await expect(model).toHaveAttribute("data-models", "pump");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(canvas).toBeVisible();
+  expect(await canvas.evaluate((el, initial) => el === initial, original)).toBe(
+    true,
+  );
+  await expect(
+    map.getByLabel("Factory reference", { exact: true }),
+  ).toHaveValue("");
+  expect(page.url()).toBe(url);
+  expect(await store()).toBe(prior);
   expect(writes).toEqual([]);
   expect(errors).toEqual([]);
 });

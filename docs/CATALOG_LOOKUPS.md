@@ -155,3 +155,32 @@ Rank reflects drawing coverage only. Check the actual equipment independently.
 Use existing records and safely visible labels. Leave uncertain options
 unknown and refer concealed hardware, electrics and brakes to a specialist.
 The public comparison cannot complete private Garage inspection tasks.
+
+## P4 · Preview a trial in 3D
+
+Open **Compare variants → Unresolved → Review equipment**. Choose **Rear
+service brake**, **Disc with parking shoes** on HDJ80 and **Service drum**
+on HDJ81. The same preview opens when trying an answer in **Inspection
+checklist**. Switch the side above the model to compare both trials. The
+last side you edited is selected first.
+
+- Drag or use the arrow keys to turn the model. Use the zoom buttons and
+  **Explode** slider, then tap a part or select its name. A **3D** action
+  beside an eligible drawing takes you back to the corresponding side,
+  assembly and highlighted part. Recenter restores the 3D view only.
+- For a dependent assembly, keep service drums on HDJ81 and try **Rear
+  axle design → Semi-floating** there. Changing back to disc brakes removes
+  that axle from the preview. For a single component, try the cold start
+  device on the pump. **ACSD fitted** highlights it and **Without ACSD**
+  shows the remaining eligible pump parts.
+- **Reset all**, changing the comparison pair, leaving the trial or closing
+  the comparison clears temporary choices. **Swap variants** keeps each
+  choice with its own reference. No trial updates the truck, configuration
+  link, Garage, service scope or installed equipment.
+
+The preview uses the Component Map's shared canvas and the original part
+geometry and explosion tracks. Both parent and component need a permitted
+drawing. Unsupported or pending items stay out of the model. Other permitted
+parts provide context. Some drawing groups have no individual mesh. The
+table remains available when WebGL is unavailable. Rendered shapes illustrate
+the trial and cannot establish the actual build, fitment or compatibility.

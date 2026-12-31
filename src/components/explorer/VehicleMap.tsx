@@ -1816,7 +1816,7 @@ export function VehicleMap({
   const bodyReference = (
     <>
       <ReferenceData imperial={imperial} body={body} change={setBody} measuring={!!elevation} />
-      {!elevation && <FactoryPicker state={factory} change={(p, alias) => {
+      {!elevation && <FactoryPicker viewer={{engine,state}} state={factory} change={(p, alias) => {
         setOptions(undefined);
         factory.request(p?.id ?? "");
         if (p && alias) {

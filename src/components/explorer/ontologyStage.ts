@@ -48,23 +48,34 @@ export function componentMeshes(
 
 // Instances borrow the explorer's geometries. Local materials keep their
 // machining shaders without the amber selection tint of the underlying map.
-function instance(key: string, sources: Hardware[]) {
+export type TrialMotion = Map<Hardware, T.Vector3>;
+type TrialPose = { spread: number; selected: string; zoom: number };
+
+function instance(key: string, sources: Hardware[], travel?: TrialMotion) {
   const model = new T.Group();
   const bounds = new T.Box3();
   const materials = new Map<T.MeshStandardMaterial, T.MeshStandardMaterial>();
+  const tracks: { mesh: Hardware; delta: T.Vector3 }[] = [];
   for (const source of sources) {
-    let material = materials.get(source.material);
+    let material = travel ? undefined : materials.get(source.material);
     if (!material) {
       material = source.material.clone();
       material.onBeforeCompile = source.material.onBeforeCompile;
       material.customProgramCacheKey = source.material.customProgramCacheKey;
       material.emissive.setScalar(0);
-      materials.set(source.material, material);
+      materials.set(travel ? material : source.material, material);
     }
     const mesh = new T.Mesh(source.geometry, material);
     mesh.layers.mask = source.layers.mask;
-    mesh.scale.copy(source.scale);
-    mesh.quaternion.copy(source.quaternion);
+    mesh.name = source.name;
+    if (travel) {
+      // Only the trial clones move. The underlying truck may still have
+      // a rotated panel or an exploded assembly in a different profile.
+      tracks.push({ mesh, delta: travel.get(source)! });
+    } else {
+      mesh.scale.copy(source.scale);
+      mesh.quaternion.copy(source.quaternion);
+    }
     // Vertex positions already carry the assembled offsets. The map's
     // per-mesh translations are only for explosion and panel separation.
     model.add(mesh);
@@ -86,7 +97,25 @@ function instance(key: string, sources: Hardware[]) {
     h: number,
     pose: ViewPose,
     depth: number,
+    trial?: TrialPose,
   ) {
+    if (travel && trial) {
+      // Refit from local bounds at this separation, independent of orbit.
+      bounds.makeEmpty();
+      for (const { mesh, delta } of tracks) {
+        mesh.position.copy(delta).multiplyScalar(trial.spread / 100);
+        mesh.material.emissive.setHex(
+          mesh.name === trial.selected ? 0x9e3708 : 0,
+        );
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        bounds.union(
+          box.copy(mesh.geometry.boundingBox!).translate(mesh.position),
+        );
+      }
+      bounds.getCenter(center);
+      for (const { mesh } of tracks) mesh.position.sub(center);
+      bounds.translate(center.negate());
+    }
     model.rotation.set(0.43 + pose.pitch, -0.62 + pose.yaw, spin, "ZXY");
     model.updateMatrix();
     box.copy(bounds).applyMatrix4(model.matrix).getSize(size);
@@ -95,7 +124,7 @@ function instance(key: string, sources: Hardware[]) {
       h / Math.max(size.y, 0.00001),
       (Math.max(w, h) * 1.6) / Math.max(size.z, 0.00001),
     );
-    pivot.scale.setScalar(scale * 0.98);
+    pivot.scale.setScalar(scale * 0.98 * (trial?.zoom ?? 1));
     pivot.position.set(x, y, depth);
   }
   return {
@@ -129,7 +158,9 @@ export function ontologyStage(
   prepare: (camera: T.Camera, fast: boolean, world: T.Scene) => void,
   software: boolean,
   bench?: BenchView,
+  travel?: TrialMotion,
 ) {
+  let trial: TrialPose | undefined;
   const canvas = renderer.domElement;
   const world = new T.Scene();
   world.environment = environment;
@@ -184,7 +215,7 @@ export function ontologyStage(
       if (!item) {
         const sources = bench?.meshes ?? resolve(k);
         if (!sources.length) continue;
-        item = instance(k, sources);
+        item = instance(k, sources, travel);
         world.add(item.pivot);
         models.set(k, item);
       }
@@ -198,6 +229,7 @@ export function ontologyStage(
         area.height,
         primary ? pose : orbit,
         depth,
+        trial,
       );
       bench?.project(item.locate, w, h);
       anchor.dataset.rendered = "true";
@@ -211,6 +243,12 @@ export function ontologyStage(
     prepare(camera, fast, world);
     renderer.render(world, camera);
     canvas.dataset.models = Array.from(visible).join(" ");
+    if (trial && travel) {
+      canvas.dataset.trialSpread = String(trial.spread);
+      canvas.dataset.trialParts = [
+        ...new Set(Array.from(travel.keys(), (m) => m.name)),
+      ].join(" ");
+    }
   }
   function refresh() {
     if (disposed) return;
@@ -219,7 +257,29 @@ export function ontologyStage(
   const observer = new ResizeObserver(refresh);
   observer.observe(field);
   return {
-    update(central: ViewPose, outer: ViewPose, dragging: boolean) {
+    pick(x: number, y: number) {
+      if (!travel || !trial || disposed) return;
+      const rect = field.getBoundingClientRect();
+      const ray = new T.Raycaster();
+      ray.setFromCamera(
+        new T.Vector2(
+          (2 * (x - rect.left)) / rect.width - 1,
+          1 - (2 * (y - rect.top)) / rect.height,
+        ),
+        camera,
+      );
+      return ray.intersectObjects(
+        [...models.values()].map((m) => m.pivot),
+        true,
+      )[0]?.object.name;
+    },
+    update(
+      central: ViewPose,
+      outer: ViewPose,
+      dragging: boolean,
+      inspection?: TrialPose,
+    ) {
+      trial = inspection;
       pose = central;
       orbit = outer;
       clearTimeout(settle);
@@ -237,6 +297,8 @@ export function ontologyStage(
       models.forEach((m) => m.dispose());
       models.clear();
       delete canvas.dataset.models;
+      delete canvas.dataset.trialSpread;
+      delete canvas.dataset.trialParts;
       world.clear();
     },
   };
