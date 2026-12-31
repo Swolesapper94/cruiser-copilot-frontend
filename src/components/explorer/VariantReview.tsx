@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowLeftRight,
   SlidersHorizontal,
+  ClipboardList,
   Box,
   ChevronDown,
   Columns2,
@@ -10,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { labelOf, type FactoryReference } from "./catalogProfiles";
+import { InspectionChecklist } from "./InspectionChecklist";
 import { labels } from "./equipmentLabels";
 import { requirements, restriction, type Option } from "./fuelBook";
 import fuel from "./fuel.json";
@@ -35,6 +37,7 @@ const filters = {
   unresolved: "Unresolved",
   excluded: "Excluded",
 };
+type Target = { alias?: string; side?: "a" | "b"; list?: boolean };
 type Filter = keyof typeof filters;
 type Row = ReturnType<typeof compareVariants>["rows"][number];
 
@@ -81,10 +84,10 @@ function Comparison({
   const [pair, setPair] = useState([first.id, other.id]);
   const [category, filter] = useState<Filter>("different");
   const [term, search] = useState("");
-  const [target, review] = useState<{ alias?: string; side?: "a" | "b" }>();
-  const check = (alias?: string, side?: "a" | "b") => {
+  const [target, review] = useState<Target>();
+  const check = (alias?: string, side?: "a" | "b", list = false) => {
     dialog.current?.scrollTo(0, 0);
-    review({ alias, side });
+    review({ alias, side, list });
   };
   const [a, b] = pair.map((id) => profiles.find((p) => p.id === id));
   const result = useMemo(
@@ -202,13 +205,22 @@ function Comparison({
                 )}
               </div>
               {category === "unresolved" && result.counts.unresolved > 0 && (
-                <button
-                  type="button"
-                  className={s.reviewTrigger}
-                  onClick={() => check()}
-                >
-                  <SlidersHorizontal size={16} /> Review equipment
-                </button>
+                <div className={s.reviewActions}>
+                  <button
+                    type="button"
+                    className={s.reviewTrigger}
+                    onClick={() => check()}
+                  >
+                    <SlidersHorizontal size={16} /> Review equipment
+                  </button>
+                  <button
+                    type="button"
+                    className={s.reviewTrigger}
+                    onClick={() => check(undefined, undefined, true)}
+                  >
+                    <ClipboardList size={16} /> Inspection checklist
+                  </button>
+                </div>
               )}
               <div className={s.search}>
                 <Search size={17} />
@@ -391,13 +403,16 @@ function EquipmentReview({
   a: FactoryReference;
   b: FactoryReference;
   base: ReturnType<typeof compareVariants>;
-  target: { alias?: string; side?: "a" | "b" };
+  target: Target;
   back: () => void;
 }) {
   const [choices, setChoices] = useState<Map<string, Record<string, number>>>(
     () => new Map(),
   );
   const [key, choose] = useState("");
+  const [list, showList] = useState(!!target.list);
+  const [profileId, select] = useState(target.side === "b" ? b.id : a.id);
+  const listTrigger = useRef<HTMLButtonElement>(null);
   const report = useMemo(
     () =>
       reviewEquipment(
@@ -418,8 +433,10 @@ function EquipmentReview({
     ) ?? report.questions[0];
   const control = useRef<HTMLSelectElement>(null);
   useEffect(() => {
-    control.current?.focus({ preventScroll: true });
-  }, []);
+    const element = list ? listTrigger.current : control.current;
+    element?.closest("dialog")?.scrollTo(0, 0);
+    element?.focus({ preventScroll: true });
+  }, [list]);
   if (!question)
     return (
       <button type="button" onClick={back}>
@@ -433,13 +450,14 @@ function EquipmentReview({
     (n, c) => n + Object.keys(c).length,
     0,
   );
-  function update(id: string, value: string) {
+  function update(id: string, value: string, field = question.key) {
     const next = new Map(choices);
     const values = { ...next.get(id) };
-    if (value === "") delete values[question.key];
-    else values[question.key] = Number(value);
+    if (value === "") delete values[field];
+    else values[field] = Number(value);
     next.set(id, values);
     setChoices(next);
+    select(id);
   }
   function picker(p: FactoryReference, side: "left" | "right") {
     const options = question[side];
@@ -475,6 +493,9 @@ function EquipmentReview({
               : fuel.options[question.key as Option][fixed] + " · Reference"}
           </strong>
         )}
+        <span className={s.sideCount} aria-live="polite">
+          {report.inspection[side].unresolved} unresolved on {side}
+        </span>
       </label>
     );
   }
@@ -511,8 +532,13 @@ function EquipmentReview({
     <>
       <section className={s.trial} aria-label="Equipment preview">
         <div className={s.trialBar}>
-          <button type="button" onClick={back}>
-            <ArrowLeft size={16} /> Back to drawings
+          <button
+            ref={listTrigger}
+            type="button"
+            onClick={() => (list ? showList(false) : back())}
+          >
+            <ArrowLeft size={16} />{" "}
+            {list ? "Equipment preview" : "Back to drawings"}
           </button>
           <button
             type="button"
@@ -522,47 +548,70 @@ function EquipmentReview({
             Reset all{total ? " (" + total + ")" : ""}
           </button>
         </div>
-        <h3>Equipment preview</h3>
-        <p>
-          Try equipment on either side. Leaving this preview clears your
-          choices. Fitment stays unverified.
-        </p>
-        <select
-          ref={control}
-          aria-label="Equipment check"
-          value={question.key}
-          onChange={(e) => choose(e.target.value)}
-        >
-          {report.questions.map((q) => (
-            <option key={q.key} value={q.key}>
-              {[a, b].some((p) => choices.get(p.id)?.[q.key] !== undefined)
-                ? "• "
-                : ""}
-              {name(q.key)} · {q.count} {q.count === 1 ? "drawing" : "drawings"}
-            </option>
-          ))}
-        </select>
-        <div className={s.trialPair}>
-          {picker(a, "left")}
-          {picker(b, "right")}
-        </div>
-        <div className={s.impact} role="status">
-          <strong>
-            This group ·{" "}
-            {rows.filter((r) => r.category === "unresolved").length} of{" "}
-            {rows.length} unresolved
-          </strong>
-          <span>
-            Across both references · {report.counts.unresolved} of{" "}
-            {base.counts.unresolved} still unresolved
-          </span>
-          <span>
-            {report.counts.different} differences · {report.counts.shared}{" "}
-            shared · {report.counts.excluded} excluded on both
-          </span>
-        </div>
+        {list ? (
+          <InspectionChecklist
+            report={report}
+            a={a}
+            b={b}
+            profileId={profileId}
+            select={select}
+            trial={(field, value) => {
+              choose(field);
+              if (value !== undefined) update(profileId, String(value), field);
+              showList(false);
+            }}
+          />
+        ) : (
+          <>
+            <div className={s.checkTitle}>
+              <h3>Equipment preview</h3>
+              <button type="button" onClick={() => showList(true)}>
+                <ClipboardList size={16} /> Inspection checklist
+              </button>
+            </div>
+            <p>
+              Try equipment on either side. Returning to drawings clears your
+              choices. Fitment stays unverified.
+            </p>
+            <select
+              ref={control}
+              aria-label="Equipment check"
+              value={question.key}
+              onChange={(e) => choose(e.target.value)}
+            >
+              {report.questions.map((q) => (
+                <option key={q.key} value={q.key}>
+                  {[a, b].some((p) => choices.get(p.id)?.[q.key] !== undefined)
+                    ? "• "
+                    : ""}
+                  {name(q.key)} · {q.count}{" "}
+                  {q.count === 1 ? "drawing" : "drawings"}
+                </option>
+              ))}
+            </select>
+            <div className={s.trialPair}>
+              {picker(a, "left")}
+              {picker(b, "right")}
+            </div>
+            <div className={s.impact} role="status">
+              <strong>
+                This group ·{" "}
+                {rows.filter((r) => r.category === "unresolved").length} of{" "}
+                {rows.length} unresolved
+              </strong>
+              <span>
+                Across both references · {report.counts.unresolved} of{" "}
+                {base.counts.unresolved} still unresolved
+              </span>
+              <span>
+                {report.counts.different} differences · {report.counts.shared}{" "}
+                shared · {report.counts.excluded} excluded on both
+              </span>
+            </div>
+          </>
+        )}
       </section>
-      <Drawings a={a} b={b} term="" rows={rows} preview={status} />
+      {!list && <Drawings a={a} b={b} term="" rows={rows} preview={status} />}
     </>
   );
 }

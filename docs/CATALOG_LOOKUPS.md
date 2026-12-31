@@ -124,3 +124,34 @@ requirements and follow a second missing choice in either column.
 The same shared module powers the backend `catalog:compare` report and
 the offline comparison. Run the catalog-profile Playwright suite against the
 scripted API for keyboard, touch, offline and isolation checks.
+
+## P4 review · Which equipment should I check first?
+
+Open **Explore → Truck → Inspector → Compare variants → Unresolved →
+Inspection checklist**. Use the public references outside a Garage or
+diagnostic session. On a phone expand the inspector first. Choose a side.
+The initial HDJ80 manual has 44 open checks and the January HDJ81 automatic
+has 45. Each has 376 unresolved drawings. A drawing can depend on more than
+one check. The list counts a drawing only once in the total for that side.
+
+1. Choose **HDJ81**. Steering assist comes first. Any listed answer settles
+   48 drawings. Search for **service drum** and expand **Rear service brake**.
+   The checklist offers observation prompts and assembly page references.
+   These help locate evidence. A page reference does not prove fitment.
+2. Read **46 of 65** as the minimum number of affected drawings settled
+   across the possible answers. With service drums, 21 drawings become
+   available and 25 are excluded. Another 19 depend on rear axle design.
+   **View drawings without choosing** keeps both references untouched.
+3. Try **Service drum**. The two-column preview still has 376 unresolved
+   because the HDJ80 side is untouched. Reopen **Inspection checklist**.
+   HDJ81 now has 330 unresolved. **Rear axle design** moves to the top.
+   Try **Semi-floating** and return to the checklist. HDJ81 has 278 left.
+4. Swap variants to move the trial with its reference, or use **Reset all**
+   to return both to 376. Closing, changing the reference pair or returning
+   to drawings clears the preview. The checklist uses the same trial choices
+   as **Review equipment**. Nothing writes to the Garage, billing or history.
+
+Rank reflects drawing coverage only. Check the actual equipment independently.
+Use existing records and safely visible labels. Leave uncertain options
+unknown and refer concealed hardware, electrics and brakes to a specialist.
+The public comparison cannot complete private Garage inspection tasks.

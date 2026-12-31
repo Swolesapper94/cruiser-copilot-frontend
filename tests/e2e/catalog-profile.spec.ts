@@ -200,6 +200,11 @@ test("included drawings work offline with no WebGL and keep the automatic conver
   const modal = page.getByRole("dialog", { name: "Compare variants" });
   await modal.getByRole("button", { name: /Unresolved/ }).click();
   await modal.getByRole("button", { name: "Review equipment" }).click();
+  await modal.getByRole("button", { name: "Inspection checklist" }).click();
+  await expect(
+    modal.getByRole("button", { name: /^Inspect HDJ80/ }),
+  ).toContainText("376 unresolved");
+  await modal.getByRole("button", { name: "Equipment preview" }).click();
   await modal.getByLabel("Equipment check").selectOption("heater");
   await modal.getByRole("combobox", { name: /^Left · / }).selectOption("0");
   await modal.getByRole("combobox", { name: /^Right · / }).selectOption("0");
@@ -357,6 +362,102 @@ test("equipment trials follow their reference without writing to the truck", asy
   ).toHaveValue("");
   expect(page.url()).toBe(url);
   expect(await store()).toBe(initial);
+  expect(writes).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("inspection priorities and predicted drawing outcomes follow each reference, never the Garage", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const writes: string[] = [];
+  page.on("request", (r) => {
+    if (
+      r.url().includes("/api/") &&
+      !["GET", "HEAD", "OPTIONS"].includes(r.method())
+    )
+      writes.push(r.method());
+  });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Compare variants" });
+  await expect(trigger).toBeVisible({ timeout: 60000 });
+  const store = () =>
+    page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
+  const state = await store();
+  const url = page.url();
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "Compare variants" });
+  const button = (name: RegExp | string) =>
+    dialog.getByRole("button", { name });
+  const list = dialog.getByRole("region", { name: "Inspection checklist" });
+  const rows = list.locator("summary");
+  const right = button(/^Inspect HDJ81/);
+  const open = button("Inspection checklist");
+  await button(/376\s*Unresolved/).click();
+  await open.focus();
+  await page.keyboard.press("Enter");
+  await expect(rows).toHaveCount(44);
+  await right.click();
+  await expect(rows).toHaveCount(45);
+  await expect(rows.first()).toContainText("Steering assist");
+  await expect(rows.first()).toContainText("48 of 48");
+  const find = list.getByRole("searchbox");
+  await find.fill("service drum");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("46 of 65");
+  await rows.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    list.getByText(/Photograph the rear service brake/),
+  ).toBeVisible();
+  await expect(
+    list.getByText(/May also need · Rear axle design/),
+  ).toBeVisible();
+  await expect(list.getByText("Preview on HDJ81 · Right")).toBeVisible();
+  const drum = button("Try Service drum on right");
+  await expect(drum).toContainText("21 shown · 25 excluded · 19 pending");
+  await expect(
+    dialog.evaluate((e) => e.scrollWidth <= e.clientWidth),
+  ).resolves.toBe(true);
+  await drum.click();
+  const field = dialog.getByLabel("Equipment check", { exact: true });
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("rearbrake");
+  const leftChoice = dialog.getByRole("combobox", { name: /^Left · / });
+  const rightChoice = dialog.getByRole("combobox", { name: /^Right · / });
+  await expect(rightChoice).toHaveValue("1");
+  await expect(leftChoice).toHaveValue("");
+  await expect(dialog.getByText("330 unresolved on right")).toBeVisible();
+  await expect(dialog.getByText("376 unresolved on left")).toBeVisible();
+  await expect(dialog.getByRole("status")).toContainText("376 of 376");
+  await open.click();
+  await expect(right).toContainText("330 unresolved");
+  await expect(rows.first()).toContainText("Rear axle design");
+  await expect(rows.first()).toContainText("52 of 52");
+  await button("Swap variants").click();
+  await expect(right).toHaveAttribute("aria-pressed", "true");
+  await expect(right).toContainText("Left");
+  await rows.first().click();
+  await expect(list.getByText("Preview on HDJ81 · Left")).toBeVisible();
+  await button("Try Semi-floating on left").click();
+  await expect(leftChoice).toHaveValue("1");
+  await expect(rightChoice).toHaveValue("");
+  await open.click();
+  await expect(right).toContainText("278 unresolved");
+  await expect(button(/^Inspect HDJ80/)).toContainText("376 unresolved");
+  await button(/Reset all/).click();
+  await expect(right).toContainText("376 unresolved");
+  await find.fill("cold start");
+  await rows.click();
+  await button("View drawings without choosing").click();
+  await expect(field).toHaveValue("acsd");
+  await expect(button(/Reset all/)).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  expect(page.url()).toBe(url);
+  expect(await store()).toBe(state);
   expect(writes).toEqual([]);
   expect(errors).toEqual([]);
 });

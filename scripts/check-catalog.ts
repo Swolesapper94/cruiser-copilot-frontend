@@ -27,8 +27,9 @@ import {
   defaultRegistry,
   parseRegistry,
 } from "../src/components/explorer/catalogProfiles";
-import { compareVariants } from "../src/components/explorer/variantComparison";
-import { optionalParts } from "../src/components/explorer/fuel.json";
+import { compareVariants, reviewEquipment } from "../src/components/explorer/variantComparison";
+import { inspectionHints } from "../src/components/explorer/equipmentLabels";
+import { optionalParts, options } from "../src/components/explorer/fuel.json";
 import {
   pumpView,
   assemblyView,
@@ -123,6 +124,20 @@ import { readOwnerInput } from "./privateSources";
         const { pending, conflict } = restriction(choices, rules);
         assert.equal(status, conflict ? "excluded" : pending ? "unknown" : "reference", row.alias);
         assert.equal(status !== "excluded", linkedEquipment(choices, row.alias));
+      }
+    }
+  }
+  // The generic HDJ80 also needs a transmission check. Cover every
+  // published pair and require a concrete prompt for each actionable key.
+  for (const [i, a] of defaultRegistry.profiles.entries()) {
+    for (const b of defaultRegistry.profiles.slice(i + 1)) {
+      const result = compareVariants(graph.systems, requirements, a, b);
+      const { inspection } = reviewEquipment(result, options, a, b);
+      for (const side of [inspection.left, inspection.right]) {
+        for (const q of side.checks) {
+          assert(Object.hasOwn(inspectionHints, q.key), q.key);
+          assert(q.outcomes.length > 0, q.key);
+        }
       }
     }
   }
