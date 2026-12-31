@@ -193,6 +193,8 @@ function ReviewVisit({ desk, clear, partsExample, startExample, exitExample, pro
       </div>
     </section>
     {view === "Scope" && <section className={s.card}>
+      <details open={!desk || desk.site.part==="injectors" || !!selected.length}>
+      <summary>Injector holder work</summary>
       <h3>Which holders need work?</h3>
       <div role="group" aria-label="Service cylinders" className={s.bar+" "+s.numbers}>
         {cylinders.map((c) => <button key={c} aria-pressed={selected.includes(c)}
@@ -202,7 +204,8 @@ function ReviewVisit({ desk, clear, partsExample, startExample, exitExample, pro
         <button onClick={() => update({holders:[...cylinders]})}>All holders</button>
         <button onClick={() => update({holders:[]})}>No holders</button>
       </div>
-      <h3>Other work</h3>
+      </details>
+      <h3>Service jobs</h3>
       <div className={s.bar}>
         <button aria-pressed={!!input.filter} onClick={() => update({filter:!input.filter})}>Fuel filter</button>
         <button aria-pressed={!!input.radiator} onClick={() => update({radiator:!input.radiator})}>Radiator</button>

@@ -51,7 +51,7 @@ test("truck and component motion is reversible, scrubbable and respects reduced 
   await press("Assemble truck");
   await at(0);
   await press("Find Fuel filter");
-  await press("Inspect assembly");
+  await press("Assembled 0%");
   await expect(page).toHaveURL(/assembly=filter/);
   await at(0);
   await press("Explode components");

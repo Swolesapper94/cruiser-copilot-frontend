@@ -78,6 +78,7 @@ test("reviews cooling and proposed charge routes without asserting a kit or open
   await button("Scope").click();
   await desk.getByLabel("Proposed intercooler location").selectOption("top");
   await expect(desk.getByText(/shared front access/)).toHaveCount(0);
+  await desk.getByText("Injector holder work",{exact:true}).click();
   await button("C2").click();
   await button("C5").click();
   await desk.getByLabel("Intake pipe comparison").selectOption("original");
@@ -121,6 +122,10 @@ test("assembly links, browsing and reload only focus parts, even without WebGL",
     await page.goto("/?assembly=" + link);
     await click("Review service work");
     await expect(desk.getByText(/One visit · 0 holders · 0 filter/)).toBeVisible();
+    if(!link.startsWith("injectors")){
+      await expect(desk.getByRole("button",{name:"C5",exact:true})).toBeHidden();
+      await desk.getByText("Injector holder work",{exact:true}).click();
+    }
     for (const name of ["Radiator", "Fuel filter", "Intercooler proposal", "C5"])
       await expect(desk.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "false");
     await expect(desk.getByLabel("Injection pump work")).toHaveValue("off");
@@ -137,7 +142,7 @@ test("assembly links, browsing and reload only focus parts, even without WebGL",
   await expect(desk.getByRole("button", { name: "C2", exact: true })).toHaveAttribute("aria-pressed","true");
   await expect(desk.getByRole("button", { name: "Radiator", exact: true })).toHaveAttribute("aria-pressed","false");
   await click("Close service plan");
-  await click("Inspect assembly");
+  await click("Assembled 0%");
   await expect(page).toHaveURL(/assembly=radiator/);
   await page.reload();
   await click("Review service work");

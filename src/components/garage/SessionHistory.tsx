@@ -57,7 +57,7 @@ export function SessionHistory() {
         ) : (
           <Link
             className="btn-primary"
-            href={garage.record ? "/#diagnosis" : "/identify"}
+            href="/#diagnosis"
           >
             Troubleshoot a symptom
           </Link>

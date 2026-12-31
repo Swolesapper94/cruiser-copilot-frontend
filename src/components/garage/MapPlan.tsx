@@ -224,6 +224,13 @@ export function MapPlan(props: Props) {
               </details>
             </section>}
           </div>
+          {!!b.jobs.length && !b.synthetic && <section className={s.next} aria-label="Next steps">
+            <strong>Your next steps</strong>
+            <button onClick={()=>review("Scope")}>Confirm equipment</button>
+            <button onClick={()=>review("Steps")}>Review proposed work</button>
+            <p>You confirm the vehicle and equipment. The shop verifies fit, parts prices and labor. Unknown charges stay pending.</p>
+            {input.context.mismatch&&<p>Check your equipment against the reference before adding this work to a request.</p>}
+          </section>}
           {!!b.jobs.length && (
             <div className={s.totals}>
               <div>
@@ -246,12 +253,12 @@ export function MapPlan(props: Props) {
           )}
           {desk.request && !b.synthetic && (!!desk.request.count || !!jobsForShop) && <>
             <button className={s.primary} onClick={desk.request.open}>
-              Shop request · {desk.request.count} {jobsForShop ? "· Choose work to include" : "· Review"}
+              {jobsForShop?"Ask shop for pricing":"Review shop request"} · {desk.request.count} included
             </button>
-            <p>Only items you add in Build go to the shop. Review first. No work authorized.</p>
+            <p>Choose items in Estimate before sharing. Private plan costs stay here. No work is authorized.</p>
           </>}
           {(b.jobs.length>0 || supported || !location || b.synthetic) &&
-            <button className={b.jobs.length || supported || b.synthetic ? s.primary : s.inspect} onClick={() => review(b.jobs.length ? "Estimate" : "Scope")}>
+            <button className={b.synthetic ? s.primary : s.inspect} onClick={() => review(b.jobs.length ? "Estimate" : "Scope")}>
               {b.jobs.length ? "Review estimate" : "Review service work"}
               <ArrowRight size={17} />
             </button>}
@@ -348,16 +355,6 @@ function Action({
         {input.context.mismatch && jobs.length > 0 && (
           <p>Application withheld. Check the vehicle and equipment in Scope.</p>
         )}
-        {jobs.map((job) => (
-          <button
-            key={"compare-" + job}
-            className={s.compare}
-            onClick={() => compareJob(job)}
-          >
-            <GitCompareArrows size={16} /> Compare parts
-            {jobs.length > 1 ? " · " + jobName(job) : ""}
-          </button>
-        ))}
         {jobs.map((job) => {
           const included = b.jobs.includes(job);
           return (
@@ -376,6 +373,16 @@ function Action({
             </button>
           );
         })}
+        {jobs.map((job) => (
+          <button
+            key={"compare-" + job}
+            className={s.compare}
+            onClick={() => compareJob(job)}
+          >
+            <GitCompareArrows size={16} /> Compare replacement parts
+            {jobs.length > 1 ? " · " + jobName(job) : ""}
+          </button>
+        ))}
       </div>
     );
   const { job, add } = pending;

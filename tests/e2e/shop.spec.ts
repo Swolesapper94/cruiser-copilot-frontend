@@ -57,7 +57,7 @@ test("Build, Work and Explore stay in the current truck and keep an inspection a
   });
   const button=(name:string)=>page.getByRole("button",{name,exact:true});
   await page.goto("/?assembly=rearFull&component=rightInner");
-  await button("Request inspection").click();
+  await button("Add inspection to shop request").click();
   const ui=page.getByRole("region",{name:"Build studio"});
   await expect(ui).toBeVisible({timeout:30000});
   await expect(ui.getByText(/Inspect · .*RH inner bearing/)).toBeVisible();
@@ -74,9 +74,9 @@ test("Build, Work and Explore stay in the current truck and keep an inspection a
   await button("Explore").click();
   await expect(page).toHaveURL(/assembly=rearFull.*component=rightInner/);
   await button("Build").click();
-  await button("Cost").click();
+  await button("Estimate").click();
   await expect(ui.getByLabel("Symptom")).toHaveValue("Rough on turns");
-  await button("Review request").click();
+  await button("Review shop request").click();
   const summary=ui.locator("pre").first();
   for(const word of ["3411050","SS82R","Roof rack","RH inner bearing","Rough on turns","Installed estimate · Pending"])
     await expect(summary).toContainText(word);
@@ -153,7 +153,7 @@ test("body comparison does not own the unsaved visual build",async({page})=>{
     await button("Explore").click();
     await page.getByRole("combobox",{name:"Body reference"}).selectOption(body);
     await button("Build").click();
-    await button("Cost").click();
+    await button("Estimate").click();
     await expect(page.getByRole("button",{name:/Remove ARB · Deluxe front bumper/})).toBeVisible();
   }
 });
@@ -168,16 +168,16 @@ test("unsupported inspection and proposed service share one opt-in request",asyn
   await button("Request inspection · LH inner bearing").click();
   await page.getByLabel("Symptom",{exact:true}).fill("Noise on turns");
   await button("Work").click();
-  await expect(page.getByRole("button",{name:/Shop request · 1/})).toBeVisible();
+  await expect(page.getByRole("button",{name:/Review shop request · 1 included/})).toBeVisible();
   await button("Find Fuel filter").click();
   await button("Preview work · Fuel filter service").click();
   await button("Add to plan").click();
-  await page.getByRole("button",{name:/Shop request · 1 · Choose/}).click();
+  await page.getByRole("button",{name:/Ask shop for pricing · 1 included/}).click();
   const ui=page.getByRole("region",{name:"Build studio"});
   await expect(ui.getByText(/From Work · 1 not included/)).toBeVisible();
   await ui.getByRole("button",{name:/Add to shop request · Filter canister/}).click();
   await expect(ui.getByText(/From Work · 0 not included/)).toBeVisible();
-  await button("Review request").click();
+  await button("Review shop request").click();
   const preview=ui.locator("pre").first();
   await expect(preview).toContainText("Noise on turns");
   await expect(preview).toContainText("Proposed work: Fuel filter service");
@@ -201,4 +201,49 @@ test("a symptom stays with the original area through a map detour",async({page})
   await expect(pin).toContainText("Related location · Radiator");
   await button("Use whole truck").click();
   await expect(pin).toContainText("Related location · Whole truck");
+});
+
+test("supplier to custom changes can be undone before review",async({page})=>{
+  test.setTimeout(120000);
+  const button=(name:string)=>page.getByRole("button",{name,exact:true});
+  await page.goto("/?build=1");
+  const ui=page.getByRole("region",{name:"Build studio"});
+  if((page.viewportSize()?.width??1000)<=850)
+    await expect(button("Parts")).toHaveAttribute("aria-pressed","true",{timeout:30000});
+  await button("Add Deluxe front bumper").click();
+  await button("Estimate").click();
+  await ui.getByLabel("Hours · 1",{exact:true}).fill("3");
+  await button("Body").click();
+  const front=ui.getByLabel("Front bumper",{exact:true});
+  const option=await front.inputValue();
+  await front.selectOption(option==="1"?"2":"1");
+  await expect(ui.getByText("Custom concept",{exact:true})).toBeVisible();
+  await ui.getByRole("button",{name:"Undo",exact:true}).click();
+  await expect(front).toHaveValue(option);
+  await button("Estimate").click();
+  await expect(ui.getByLabel("Hours · 1",{exact:true})).toHaveValue("3");
+  await expect(ui.getByText(/Supplier part · ARB · Deluxe/)).toBeVisible();
+  await expect(button("Review shop request")).toHaveCount(1);
+});
+test("open both assembly views and return from a full truck comparison",async({page})=>{
+  test.setTimeout(120000);
+  const button=(name:string)=>page.getByRole("button",{name,exact:true});
+  await page.goto("/");
+  await button("Find Fuel filter").click();
+  const separation=page.getByLabel("Assembly separation",{exact:true});
+  await button("Assembled 0%").click();
+  await expect(separation).toHaveValue("0");
+  await button("Back to engine bay").click();
+  await button("Exploded 100%").click();
+  await expect(separation).toHaveValue("100");
+  await button("Build").click();
+  const studio=page.getByRole("region",{name:"Build studio"});
+  await button("Compare on truck").click();
+  await expect(studio.getByText("Stock",{exact:true})).toBeVisible();
+  await studio.getByRole("button",{name:"Back to Fuel filter",exact:true}).click();
+  await expect(button("Compare on truck")).toHaveAttribute("aria-pressed","false");
+  await expect(studio.getByRole("button",{name:/Estimate · 0/})).toBeVisible();
+  await button("Explore").click();
+  await expect(separation).toHaveValue("100");
+  await expect(page).toHaveURL(/assembly=filter/);
 });

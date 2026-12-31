@@ -25,7 +25,7 @@ test("explores the truck, isolates a pump and carries the observed symptom into 
   await page
     .getByRole("button", { name: "Injection pump", exact: true })
     .click();
-  await page.getByRole("button", { name: "Isolate assembly" }).click();
+  await page.getByRole("button", { name: "Exploded 100%" }).click();
   await page.getByLabel("Explode components").click();
   await expect(page.getByLabel("Assembly separation")).toHaveValue("100");
   await openTroubleshooting(page);

@@ -60,7 +60,7 @@ export function VariantReview(props: Props) {
           open(true);
         }}
       >
-        <Columns2 size={16} /> Compare variants
+        <Columns2 size={16} /> Compare factory drawings
       </button>
       {opened && <Comparison {...props} close={() => open(false)} />}
     </>
@@ -143,7 +143,7 @@ function Comparison({
   return (
     <dialog
       ref={dialog}
-      aria-label="Compare variants"
+      aria-label="Compare factory drawings"
       className={s.review}
       onCancel={close}
       onKeyDown={(e) => e.stopPropagation()}
@@ -151,7 +151,7 @@ function Comparison({
       <header>
         <div>
           <span>Land Cruiser 80 · 1HD-T</span>
-          <h2>Compare variants</h2>
+          <h2>Compare factory drawings</h2>
         </div>
         <button type="button" onClick={close} aria-label="Close comparison">
           <X size={21} />

@@ -14,6 +14,7 @@ import { startGarageCase } from "../records/startGarageCase";
 import { api } from "@/lib/client/api";
 
 const noStart = "Cranks normally but won’t start";
+const guided = (category:string) => ["hard-start", "wont-start", "smoke"].includes(category);
 const symptoms: Record<string, string> = {
   "Hard to start": "hard-start",
   [noStart]: "wont-start",
@@ -47,7 +48,7 @@ function StartCase({
   const [symptom, setSymptom] = useState(visual ? noStart : "");
   const recordOnly =
     !!symptom &&
-    !["hard-start", "wont-start", "smoke"].includes(symptoms[symptom]);
+    !guided(symptoms[symptom]);
   const [notes, setNotes] = useState("");
   // Browsing must never reassign a pending complaint to another component.
   const [pinned, pin] = useState<{part:Part|null;component:string|null}>();
@@ -196,11 +197,16 @@ function StartCase({
           <option value="" disabled>
             Choose a symptom
           </option>
-          {Object.keys(symptoms).map((s) => (
-            <option key={s}>{s}</option>
-          ))}
+          {[true,false].map(hasGuide=><optgroup key={String(hasGuide)} label={hasGuide?"Guided checks":"Record for a shop"}>
+            {Object.keys(symptoms).filter(s=>guided(symptoms[s])===hasGuide).map(s=><option key={s}>{s}</option>)}
+          </optgroup>)}
         </select>
       </label>
+      {symptom==="Will not start" && <div className={styles.caseTarget}>
+        <strong>Does the engine crank normally?</strong>
+        <button type="button" disabled={busy} onClick={()=>setSymptom(noStart)}>Yes, it cranks normally</button>
+        <span>If no or unsure, continue without recording normal cranking.</span>
+      </div>}
       <label>
         Observations
         <textarea

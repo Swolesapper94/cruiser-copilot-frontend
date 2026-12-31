@@ -48,6 +48,7 @@ test("build, compare, save locally and return to an inspection node",async({page
   const dlg=page.getByRole("region",{name:"Build studio"});
   await expect(dlg).toBeVisible({timeout:45000});
   await expect(page.getByRole("region",{name:"Live vehicle map"}).locator("canvas")).toBeVisible();
+  await button(page,"Body").click();
   await dlg.getByLabel("Front bumper",{exact:true}).selectOption("2");
   await dlg.getByLabel("Rear bumper",{exact:true}).selectOption("3");
   await dlg.getByLabel("Sill protection",{exact:true}).selectOption("1");
@@ -60,14 +61,14 @@ test("build, compare, save locally and return to an inspection node",async({page
   await button(page,"Equipment").click();
   await dlg.getByLabel("Snorkel",{exact:true}).selectOption("1");
   await button(page,"Rear").click();
-  await button(page,"Compare").click();
+  await button(page,"Stock vs build").click();
   await expect(dlg.getByText("Stock",{exact:true})).toBeVisible();
   await dlg.getByLabel("Explode build").press("End");
   await expect(dlg.getByText("100%")).toBeVisible();
-  await button(page,"Cost").click();
+  await button(page,"Estimate").click();
   await dlg.getByLabel("Parts $ · 1",{exact:true}).fill("450.25");
   await expect(dlg.getByText(/Entered subtotal/)).toContainText("$450.25");
-  await button(page,"Save build").click();
+  await button(page,"Save visual build").click();
   await button(page,"Close build").click();
   await enter.click();
   await expect(dlg.getByLabel("Front bumper",{exact:true})).toHaveValue("2",{timeout:30000});
