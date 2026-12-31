@@ -250,8 +250,8 @@ export function MapPlan(props: Props) {
             </button>
             <p>Only items you add in Build go to the shop. Review first. No work authorized.</p>
           </>}
-          {(b.jobs.length>0 || supported || b.synthetic) &&
-            <button className={s.primary} onClick={() => review(b.jobs.length ? "Estimate" : "Scope")}>
+          {(b.jobs.length>0 || supported || !location || b.synthetic) &&
+            <button className={b.jobs.length || supported || b.synthetic ? s.primary : s.inspect} onClick={() => review(b.jobs.length ? "Estimate" : "Scope")}>
               {b.jobs.length ? "Review estimate" : "Review service work"}
               <ArrowRight size={17} />
             </button>}
