@@ -87,7 +87,7 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
         setRequest(undefined);
         if(draft.repairs.length>=12&&!draft.repairs.some(r=>r.target===visit.request))announce("Limit of 12 inspections reached.");
         setDraft(addRepair(draft,visit.request));show("Cost");
-      }else if(visit.estimate)cost();
+      }else if(visit.estimate){setRequest(undefined);show("Cost")}
       else if(visit.slot)chooseSlot(visit.slot);
     }
   }
@@ -114,7 +114,7 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
       show(categoryFor(key));select(key);identify(label);
     }:undefined);
   },[stage,status,choices,compare,sep,travel,visit.active,visible,modified,truckView,body]);
-  useLayoutEffect(()=>{scroll.current?.scrollTo({top:0})},[tab,request,visit.request]);
+  useLayoutEffect(()=>{scroll.current?.scrollTo({top:0})},[tab,request,visit]);
   useEffect(()=>()=>{if(photo)URL.revokeObjectURL(photo)},[photo]);
   useEffect(()=>{
     const refresh=()=>setDay(today());
