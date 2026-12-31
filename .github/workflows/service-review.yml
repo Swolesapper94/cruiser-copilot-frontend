@@ -118,7 +118,7 @@ concurrency:
 
 # Use one immutable producer revision for the three independent gates.
 env:
-  PAIRED_BACKEND: 367a937a1d76003eb68bb10e72e7b7272eab3961
+  PAIRED_BACKEND: 01d5567b61007956292f9f226971113388511708
 
 jobs:
   diagnostic-contract:
