@@ -57,6 +57,25 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: actions/checkout@v4
+        with:
+          repository: Swolesapper94/cruiser-copilot-backend
+          ref: 6952eabc1c7c7cbbb225472dbbca3c319f5e3baf
+          path: paired-api
+          persist-credentials: false
+      - name: Start the scripted API on this runner
+        env:
+          HOST: 127.0.0.1
+          PORT: 4000
+          NODE_ENV: test
+          DIAGNOSTIC_MODE: scripted
+        run: |
+          mv paired-api "$RUNNER_TEMP/paired-api"
+          cd "$RUNNER_TEMP/paired-api"
+          npm ci
+          ./node_modules/.bin/tsx src/server.ts > "$RUNNER_TEMP/api.log" 2>&1 < /dev/null &
+          curl -fsS --retry 12 --retry-delay 1 --retry-connrefused http://127.0.0.1:4000/health
+          curl -fsS http://127.0.0.1:4000/api/assemblies/1hd-t/injection-pump > /dev/null
       - run: npm ci
       - run: ./node_modules/.bin/playwright install --with-deps chromium
       - run: npm run build:preview

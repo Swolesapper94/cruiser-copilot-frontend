@@ -219,6 +219,7 @@ function StartCase({
         />
       </label>
       <div className={styles.caseTarget} aria-label="Case location" role="group">
+        {symptom && <span>{truck?.name || model || "80 Series · unconfirmed"} · 1HD-T · {symptom}</span>}
         <strong>Related location · {place(part,component)}</strong>
         {pinned && (part !== viewedPart || component !== viewedComponent) && viewedPart &&
           <button type="button" disabled={busy} onClick={()=>pin(viewed)}>Use {place(viewedPart,viewedComponent)} instead</button>}

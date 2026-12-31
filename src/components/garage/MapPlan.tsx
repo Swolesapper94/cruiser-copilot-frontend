@@ -189,7 +189,7 @@ export function MapPlan(props: Props) {
                     <ChevronRight size={16} />
                   </button>
                   <button
-                    aria-label={"Compare parts for " + jobName(job)}
+                    aria-label={"Compare replacement parts for " + jobName(job)}
                     onClick={() => compareJob(job)}
                   >
                     <GitCompareArrows size={17} />
@@ -224,15 +224,22 @@ export function MapPlan(props: Props) {
               </details>
             </section>}
           </div>
-          {!!b.jobs.length && !b.synthetic && <section className={s.next} aria-label="Next steps">
+          {!!b.jobs.length && !b.synthetic && <section className={s.ownerSteps} aria-label="Next steps">
             <strong>Your next steps</strong>
             <button onClick={()=>review("Scope")}>Confirm equipment</button>
             <button onClick={()=>review("Steps")}>Review proposed work</button>
             <p>You confirm the vehicle and equipment. The shop verifies fit, parts prices and labor. Unknown charges stay pending.</p>
             {input.context.mismatch&&<p>Check your equipment against the reference before adding this work to a request.</p>}
           </section>}
+          {desk.request && !b.synthetic && (!!desk.request.count || !!jobsForShop) && <>
+            <button className={s.primary} onClick={desk.request.open}>
+              {jobsForShop?"Ask shop for pricing":"Review shop request"} · {desk.request.count} included
+            </button>
+            <p>Choose items in Estimate before sharing. Private plan costs stay here. No work is authorized.</p>
+          </>}
           {!!b.jobs.length && (
             <div className={s.totals}>
+              {!b.synthetic && <strong>Workshop estimate · Private</strong>}
               <div>
                 Parts {b.units !== null && "· " + b.units + " units"}
                 <b>{amount(b.parts, b.code)}</b>
@@ -251,12 +258,6 @@ export function MapPlan(props: Props) {
               )}
             </div>
           )}
-          {desk.request && !b.synthetic && (!!desk.request.count || !!jobsForShop) && <>
-            <button className={s.primary} onClick={desk.request.open}>
-              {jobsForShop?"Ask shop for pricing":"Review shop request"} · {desk.request.count} included
-            </button>
-            <p>Choose items in Estimate before sharing. Private plan costs stay here. No work is authorized.</p>
-          </>}
           {(b.jobs.length>0 || supported || !location || b.synthetic) &&
             <button className={b.synthetic ? s.primary : s.inspect} onClick={() => review(b.jobs.length ? "Estimate" : "Scope")}>
               {b.jobs.length ? "Review estimate" : "Review service work"}

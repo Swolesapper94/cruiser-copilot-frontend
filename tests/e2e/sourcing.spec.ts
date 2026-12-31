@@ -410,7 +410,7 @@ test("first shared offer, revision and clearing name both physical sites before 
 
   // The same two sites are protected by an inline confirmation when
   // previewing the offer through the comparison panel instead.
-  await btn("Compare parts").click();
+  await btn("Compare replacement parts").click();
   const comparison = desk.getByRole("region", { name: "Part comparison" });
   await comparison.getByLabel("Comparison position").selectOption(sites[1]);
   await comparison.getByText("Supplier offers (2)").click();

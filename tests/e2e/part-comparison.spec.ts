@@ -101,7 +101,7 @@ test("compare in the bay, preview separately, apply once and undo with A intact"
   await click("Work");
   await expect(panel).toHaveCount(0);
   await expect(total).toHaveText("$246.00");
-  await click("Compare parts for Fuel filter service");
+  await click("Compare replacement parts for Fuel filter service");
   await click("Preview · DEMO-OEM");
   await button("Apply to plan").dblclick();
   await expect(total).toHaveText("$252.00");
@@ -152,7 +152,7 @@ test("list fallback distinguishes C5 and C2 and leaves the proposed intake unpri
   await page.getByText("Practice examples", { exact: true }).click();
   await click("Try parts comparison");
   await click("Close service plan");
-  await click("Compare parts for Fuel filter service");
+  await click("Compare replacement parts for Fuel filter service");
   await panel
     .getByRole("button", { name: /Review current · TRAINING-/ })
     .click();
@@ -177,11 +177,11 @@ test("list fallback distinguishes C5 and C2 and leaves the proposed intake unpri
   await expect(panel).toContainText("60 min shared");
   await click("Add Injector holder C5 and apply");
   await expect(total).toHaveText("$282.00");
-  await click("Compare parts for Injector holder C5");
+  await click("Compare replacement parts for Injector holder C5");
   await click("Preview · DEMO-OE-HOLDER");
   await click("Apply to plan · on hold");
   await expect(total).toHaveText("On hold");
-  await click("Compare parts for Injector holder C2");
+  await click("Compare replacement parts for Injector holder C2");
   await expect(panel.locator('[data-current="true"]')).toContainText(
     "TRAINING-",
   );
@@ -420,7 +420,7 @@ test("without WebGL, keyboard and navigation discard a proposal and scope undo k
   const select = desk.getByLabel("Proposed intercooler location");
   await select.selectOption("top");
   await click("Close service plan");
-  await click("Compare parts for Intercooler proposal");
+  await click("Compare replacement parts for Intercooler proposal");
   await expect(button("Top mount")).toHaveAttribute("aria-pressed", "true");
   await click("Front mount");
   await click("Update proposed route");
@@ -672,7 +672,7 @@ test("proposal revisions, removed scope and vehicle boundaries never inherit a p
   await expect(total).toHaveText("Empty");
   await click("Undo");
   await expect(total).toHaveText("On hold");
-  await click("Compare parts for Intercooler proposal");
+  await click("Compare replacement parts for Intercooler proposal");
   await expect(button("HPD IK-801HZ-T")).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -978,7 +978,7 @@ test("ordinary standalone study • no holders, priced through the evidence edit
     ).toHaveText(value);
   await click("Close service plan");
   await expect(total).toHaveText("$1,290.00");
-  await click("Compare parts for Intercooler proposal");
+  await click("Compare replacement parts for Intercooler proposal");
   await expect(panel).toContainText("Reviewed pair");
   await click("Cancel");
   for (const choice of ["changed", "unknown"]) {
@@ -990,7 +990,7 @@ test("ordinary standalone study • no holders, priced through the evidence edit
     await expect(table.locator("tfoot")).toContainText("On hold");
     await click("Close service plan");
     await expect(total).toHaveText("On hold");
-    await click("Compare parts for Intercooler proposal");
+    await click("Compare replacement parts for Intercooler proposal");
     await expect(
       panel
         .getByLabel("Performance comparison")

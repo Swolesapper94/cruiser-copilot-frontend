@@ -847,7 +847,7 @@ export function Sourcing({
         <span>Private draft</span>
       </div>
       <div className={s.bar}>
-        <button onClick={()=>compare("")}>Compare parts</button>
+        <button onClick={()=>compare("")}>Compare replacement parts</button>
         {controls.undo && <button onClick={controls.undo}>Undo part choice</button>}
         {startComparison && <button onClick={startComparison}>Try parts comparison</button>}
       </div>
@@ -1180,7 +1180,7 @@ export function Sourcing({
                   ))}
                 </>
               )}
-              {r.kind==="required" && <button onClick={()=>compare(r.id)}>Compare parts · {r.slot.title} · {r.slot.place}</button>}
+              {r.kind==="required" && <button onClick={()=>compare(r.id)}>Compare replacement parts · {r.slot.title} · {r.slot.place}</button>}
               {!!r.fit.options.length && (
                 <label>
                   Replacement at {r.slot.place}

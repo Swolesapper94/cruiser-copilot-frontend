@@ -105,7 +105,7 @@ test("switch transfer and a job-level comparison stay separate", async ({page}) 
   await expect(panel).toContainText("Inspect only");
   await expect(panel.getByRole("article")).toHaveCount(0);
   await panel.getByRole("button", { name: "Back" }).click();
-  await click(page, "Compare parts for Fuel filter service");
+  await click(page, "Compare replacement parts for Fuel filter service");
   await expect(panel).toContainText("Element with gasket");
   await expect(panel.getByRole("article")).toHaveCount(4);
   await expect(total).toHaveText("$246.00");

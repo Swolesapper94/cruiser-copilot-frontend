@@ -1931,7 +1931,7 @@ export function VehicleMap({
             hideBuild();
             planMode(mode);
             if (window.matchMedia("(max-width:850px)").matches) search("");
-            expandSheet(false);
+            expandSheet(mode && !!troubleshooting && window.matchMedia("(max-width:850px)").matches);
             listAll(false);
             collapse(false);
             scrollInfo();

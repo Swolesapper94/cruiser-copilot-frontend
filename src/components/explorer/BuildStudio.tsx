@@ -41,14 +41,14 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
 
   // Pin the save destination when the editor opens. A later shell change is
   // a visual comparison only and must not redirect a save to a different key.
-  const [storageKey]=useState(()=>"cruiser.visual-build.v1."+body);
+  const [storageKey]=useState(()=>"cruiser.visual-build.v1."+(record?"garage."+record.id:body));
   const [draft,setDraft]=useState<ShopDraft>(()=>{
     let d=empty;
     try{d=restoreVisual(localStorage.getItem(storageKey))??empty}catch{/* optional storage */}
     return visit.request?addRepair(d,visit.request):d;
   });
   const [oldBuild]=useState(()=>{
-    if(body!=="jp91spare")return false;
+    if(record||body!=="jp91spare")return false;
     try{return !!restoreVisual(localStorage.getItem("cruiser.visual-build.v1.jp92"))}
     catch{return false}
   });
@@ -80,9 +80,11 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
   const omitted=proposed.filter(item=>!draft.repairs.some(r=>r.target===item.target &&
     r.symptom===item.symptom && r.equipment===item.equipment));
   useEffect(()=>{reportCount(lines.length)},[reportCount,lines.length]);
-  const hasEntries=Object.values(draft.costs.hours).some(Boolean)||Object.values(draft.costs.parts).some(Boolean)||
+  const hasLabor=Object.values(draft.costs.hours).some(Boolean);
+  const hasEntries=hasLabor||Object.values(draft.costs.parts).some(Boolean)||
     !!(draft.costs.tax||draft.costs.freight||draft.costs.shared||draft.costs.fees);
-  const warn=exported!==draft && (draft.repairs.length>0||!!draft.zip||hasEntries);
+  const warn=exported!==draft && (draft.repairs.length>0||!!draft.zip||hasLabor||
+    !!(draft.costs.tax||draft.costs.freight||draft.costs.shared||draft.costs.fees||draft.costs.rate));
   useEffect(()=>{
     if(!warn)return;
     function leaving(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=true}
@@ -278,7 +280,7 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
           <h3>My truck</h3>
           {oldBuild&&<Link className={s.secondary} href="/?shell=jp92&build=1" target="_blank" rel="noopener">Open saved August 1992 VX in a new tab</Link>}
           <p>Use your own vehicle details for fitment review. The illustration keeps its reference dimensions.</p>
-          <p>Airbags exclude the ARB bumper. Selecting Yes removes it from the draft.</p>
+          <p>Airbags exclude the ARB bumper. Selecting Fitted removes it from the draft.</p>
           {lines.length>0&&<p>Changing vehicle details clears entered costs and hours. Your shop rate stays in place.</p>}
           {record&&<button className={s.secondary} onClick={()=>updateTruck({...truck,chassis:record.family,
             engine:record.engine??"",market:record.market??"",year:String(record.year??record.month?.slice(0,4)??""),
@@ -306,6 +308,7 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
           </>:
           <div className={s.form}>
             <h3>Shop estimate</h3>
+            <p>{record?"Active vehicle · "+record.name:"Guest project · 80 Series"} · {truck.chassis||"Vehicle details pending"}</p>
             <p>Save visual build keeps options and parts prices on this device. To keep inspection notes and charges, review and export your shop request.</p>
             {importer}
             {proposed.length>0 && <section aria-label="Service plan proposals" className={s.summary}>
