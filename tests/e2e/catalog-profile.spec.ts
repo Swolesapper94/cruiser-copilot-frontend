@@ -415,7 +415,12 @@ test("inspection priorities and predicted drawing outcomes follow each reference
   await expect(
     list.getByText(/May also need · Rear axle design/),
   ).toBeVisible();
-  await expect(list.getByText("Preview on HDJ81 · Right")).toBeVisible();
+  await expect(
+    list
+      .locator("details[open]")
+      .filter({ hasText: "Rear service brake" })
+      .getByText("Preview on HDJ81 · Right"),
+  ).toBeVisible();
   const drum = button("Try Service drum on right");
   await expect(drum).toContainText("21 shown · 25 excluded · 19 pending");
   await expect(
@@ -440,7 +445,12 @@ test("inspection priorities and predicted drawing outcomes follow each reference
   await expect(right).toHaveAttribute("aria-pressed", "true");
   await expect(right).toContainText("Left");
   await rows.first().click();
-  await expect(list.getByText("Preview on HDJ81 · Left")).toBeVisible();
+  await expect(
+    list
+      .locator("details[open]")
+      .filter({ hasText: "Rear axle design" })
+      .getByText("Preview on HDJ81 · Left"),
+  ).toBeVisible();
   await button("Try Semi-floating on left").click();
   await expect(leftChoice).toHaveValue("1");
   await expect(rightChoice).toHaveValue("");
