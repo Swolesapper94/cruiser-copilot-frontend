@@ -230,7 +230,13 @@ export async function answer(data: Query, apiKey?: string): Promise<JessReply> {
   const fallback = local(data, eligible);
   let pick = fallback;
   const task = new Investigation(ctx, data, uniq([...ids, ...(pair ?? [])]));
-  if (apiKey) {
+  // Exact page IDs resolve against the index, even if the model is offline.
+  if (pageSearch) {
+    engine = "Manual index";
+    pick = { intent: "manual", target: "" };
+    task.run("find_manual", { query: q.slice(0, 160) });
+    lookups = task.calls;
+  } else if (apiKey) {
     const model =
       process.env.JESS_OPENAI_MODEL === "gpt-6.1-terra"
         ? "gpt-6.1-terra"
@@ -278,7 +284,12 @@ export async function answer(data: Query, apiKey?: string): Promise<JessReply> {
     return reply(pick.intent, "", "Estimate", pick.target);
   }
   const manual = fallback.intent === "manual" || pick.intent === "manual";
-  const docs = manual ? ctx.references(q) : [];
+  const docs =
+    pageSearch && q.length <= 160
+      ? task.matched
+      : manual
+        ? ctx.references(q)
+        : [];
   const refs = pageSearch ? docs.filter((d) => d.score === 100) : docs;
   if (pageSearch && !refs.length)
     return reply(

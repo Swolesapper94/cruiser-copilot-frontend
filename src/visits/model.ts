@@ -1,4 +1,4 @@
-import { referenceSchema } from "../lib/jess/reference";
+import { referenceSchema, baseReference } from "../lib/jess/reference";
 import { z } from "zod";
 import { buildSites, type Slot } from "../components/explorer/buildChoices";
 import { systems, destination } from "../components/explorer/graph";
@@ -74,6 +74,15 @@ export const blankWish = (): Wish => ({
   notes: "",
   airbags: "unknown",
 });
+// A free-text vehicle label is never evidence of installed equipment.
+export function wishReference(wish: Wish) {
+  return (
+    wish.reference ??
+    (wish.body === defaultBody && wish.vehicle === blankWish().vehicle
+      ? baseReference
+      : { pack: baseReference.pack, profile: "" })
+  );
+}
 export function identity(i: Item) {
   return i.build ? "build." + i.build.slot : i.key + "." + i.action;
 }

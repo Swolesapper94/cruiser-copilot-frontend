@@ -349,3 +349,13 @@ test("the interactive review saves a rating and note without including private v
   await first.getByRole("combobox").selectOption("Not run");
   await expect(page.getByText(/0 of \d+ reviewed/)).toBeVisible();
 });
+
+test("a guided question waits for the requested vehicle configuration",async({page})=>{
+  test.setTimeout(95000);
+  await page.goto("/?configuration=hdj80-1hdt-manual&ask=conflict");
+  const dialog=page.getByRole("dialog",{name:"Ask Jess"});
+  await expect(dialog.getByRole("textbox")).toHaveValue("Show me the automatic transmission.",{timeout:65000});
+  await expect(dialog).toContainText("HDJ80");
+  await dialog.getByRole("button",{name:"Send question"}).click();
+  await expect(dialog).toContainText("excluded by the selected configuration");
+});

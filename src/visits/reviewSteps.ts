@@ -74,7 +74,7 @@ export const chapters: Chapter[] = [
       test(
         "rpm",
         "Change speed while the engine runs",
-        "/?trace=running",
+        "/?assembly=bottom&trace=running",
         "Explore → How it works → Running 1HD-T",
         "With the engine running, drag the RPM slider slowly and then quickly. Motion should continue as speed changes. Pause, resume and return to the truck.",
       ),
@@ -158,7 +158,7 @@ export const chapters: Chapter[] = [
         "wheels",
         "Inspect the wheels and build options",
         "/?build=1",
-        "Build → wheels → rim style and color → front bumper",
+        "Build → Stance → Wheel design → Body → Front bumper",
         "Change the rims and orbit the front wheel. Look for brake surfaces poking through solid metal. Add the ARB bumper and inspect the updated truck and estimate.",
       ),
       test(

@@ -6,6 +6,7 @@ import {
   amount,
   latest,
   titleOf,
+  wishReference,
   totals,
   usd,
   type PublicVisit,
@@ -100,7 +101,7 @@ function Summary({
         <div className={s.row}>
           <Jess
             key={selected.join()}
-            reference={v.wish.reference}
+            reference={wishReference(v.wish)}
             current={focus}
             estimate={estimate}
             onShow={preview}

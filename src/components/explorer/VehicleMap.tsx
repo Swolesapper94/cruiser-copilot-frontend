@@ -2092,7 +2092,7 @@ export function VehicleMap({
         {inMap && !planning && !builder?.active && !session && !local && (
           <Jess
             key={JSON.stringify(assistantReference)}
-            guide reference={assistantReference}
+            guide={!garage.loading && (!factory.requested || !!preset || !factory.enabled || factory.status !== "local")} reference={assistantReference}
             label={preset?.model??"Explore"}
             onView={(key,action,routeId)=>{
               const {assembly,id}=destination(key);

@@ -12,6 +12,7 @@ import {
   stage,
   suggested,
   titleOf,
+  wishReference,
   totals,
   usd,
   type Draft,
@@ -392,7 +393,7 @@ function Editor({
   }
   function add(item: Item) {
     if (d.rows.length >= 32) {
-      warn("This preview supports up to 32 items.");
+      warn("This demo supports up to 32 items.");
       return;
     }
     const i = d.rows.findIndex((r) => identity(r.item) === identity(item));
@@ -427,7 +428,7 @@ function Editor({
             ? "Click or right-click a part to add work. Search also works on mobile."
             : "Select any component to view it."}
         </Vehicle>
-        <Jess reference={v.wish.reference} current={key} onShow={focus} />
+        <Jess reference={wishReference(v.wish)} current={key} onShow={focus} />
         <section className={s.panel}>
           <small>
             Original request · {v.wish.vehicle} · Airbags {v.wish.airbags}
@@ -901,7 +902,13 @@ export function Shop() {
               <input
                 maxLength={100}
                 value={draft.vehicle}
-                onChange={(e) => make({ ...draft, vehicle: e.target.value })}
+                onChange={(e) =>
+                  make({
+                    ...draft,
+                    vehicle: e.target.value,
+                    reference: undefined,
+                  })
+                }
               />
             </label>
             <label>
@@ -925,7 +932,7 @@ export function Shop() {
                 cancel={() => pick("")}
                 add={(i) => {
                   if (draft.items.length >= 32) {
-                    report("This preview supports up to 32 items.");
+                    report("This demo supports up to 32 items.");
                     return;
                   }
                   if (draft.items.some((x) => identity(x) === identity(i))) {

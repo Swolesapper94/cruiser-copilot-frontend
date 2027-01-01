@@ -32,7 +32,7 @@ import {
 import s from "./visits.module.css";
 export type Choices = {
   extra: Item[];
-  restored?: Pick<Wish, "vehicle" | "airbags">;
+  restored?: Pick<Wish, "vehicle" | "airbags" | "reference">;
   edits: Record<string, Item>;
   label: string;
   notes: string;
@@ -94,7 +94,7 @@ export function OwnerList({
   );
   const wish: Wish = {
     ...blankWish(),
-    reference,
+    reference: (!vehicle && c.restored?.reference) || reference,
     body,
     vehicle:
       vehicle ||
@@ -129,7 +129,7 @@ export function OwnerList({
       return;
     }
     if (wish.items.length >= 32) {
-      notice("The preview supports up to 32 items.");
+      notice("The demo supports up to 32 items.");
       return;
     }
     change({ extra: [...c.extra, i] });
@@ -172,7 +172,11 @@ export function OwnerList({
       extra: w.items,
       label: w.label,
       notes: w.notes,
-      restored: { vehicle: w.vehicle, airbags: w.airbags },
+      restored: {
+        vehicle: w.vehicle,
+        airbags: w.airbags,
+        reference: w.reference,
+      },
     });
     notice("List loaded. Review vehicle details before sharing.");
   }
