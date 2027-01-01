@@ -493,14 +493,14 @@ export function EstimatePanel({
       ) : (
         <>
           <ComparisonTable a={a} b={b} diff={diff} />
-          <small>
-            ¹ Discount is deducted. Shop only shows landed cost. The difference
-            compares this visit with A, excluding any separate-order
-            assumptions.
-          </small>
+          {(a || b.discount !== null || b.landed !== null) && <small>
+            {(a || b.discount !== null) && "¹ Discount is deducted. "}
+            {(a || b.landed !== null) && "Shop only shows landed cost. "}
+            {a && "The difference compares this visit with A, excluding any separate-order assumptions."}
+          </small>}
           <p className={css.status}>
-            Known selling lines {amount(b.known, b.code)} · {b.knownMinutes}{" "}
-            known technician minutes ·{" "}
+            {b.known !== null && <>Known selling lines {amount(b.known, b.code)} · </>}
+            {b.knownMinutes > 0 && <>{b.knownMinutes} known technician minutes · </>}
             {b.available ? "Supply confirmed" : "Supply pending"} ·{" "}
             {b.equipped ? "Tools confirmed" : "Tools pending"} ·{" "}
             {b.qualified ? "Skills confirmed" : "Skills pending"}
