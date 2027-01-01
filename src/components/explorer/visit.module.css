@@ -114,6 +114,10 @@
   justify-content: space-between;
   gap: 12px;
 }
+.heading > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .heading {
   margin-bottom: 22px;
   flex-wrap: wrap;
@@ -225,6 +229,8 @@
 }
 .switch {
   top: 14px;
+  width: max-content;
+  white-space: nowrap;
 }
 .switch:empty {
   display: none;
@@ -484,6 +490,9 @@
   .card {
     gap: 14px;
     padding: 15px;
+  }
+  .switch button {
+    padding: 8px 10px;
   }
   .caption {
     padding: 12px;

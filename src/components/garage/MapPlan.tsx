@@ -260,15 +260,12 @@ export function MapPlan(props: Props) {
                 Labor {b.minutes !== null && "· " + b.minutes + " min"}
                 <b>{amount(b.charge, b.laborCode)}</b>
               </div>
-              {b.errors[0] && (
-                <button
-                  className={s.reason}
-                  onClick={() => review(b.errors[0].section)}
-                >
-                  {b.errors[0].section} · {b.errors[0].reason}
-                </button>
-              )}
             </div>
+          )}
+          {!!b.jobs.length && b.errors[0] && (
+            <button className={s.reason} onClick={() => review(b.errors[0].section)}>
+              {b.errors[0].section} · {b.errors[0].reason}
+            </button>
           )}
           {(b.jobs.length>0 || supported || !location || b.synthetic) &&
             <button className={b.synthetic ? s.primary : s.inspect} onClick={() => review(b.jobs.length ? "Estimate" : "Scope")}>

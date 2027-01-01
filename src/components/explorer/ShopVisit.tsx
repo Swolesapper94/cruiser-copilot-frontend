@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Box,
   ChevronRight,
@@ -50,6 +50,12 @@ export function ShopVisit({
   const [own, fromOwner] = useState(false);
   const [revision, revise] = useState(1);
   const [focus, select] = useState("");
+  const preview = useRef<HTMLElement>(null);
+  function showPart(id: string) {
+    select(id);
+    if (window.matchMedia("(max-width: 850px)").matches)
+      preview.current?.scrollIntoView({ block: "nearest" });
+  }
   const [later, defer] = useState<string[]>([]);
   const [copied, copy] = useState("");
   const [checked, check] = useState(false);
@@ -254,7 +260,7 @@ export function ShopVisit({
               return (
                 <div key={id} className={s.item}>
                   <div className={s.between}>
-                    <button className={s.textBtn} onClick={() => select(id)}>
+                    <button className={s.textBtn} onClick={() => showPart(id)}>
                       {title(row.line)}
                     </button>
                     <button
@@ -334,7 +340,7 @@ export function ShopVisit({
               stay pending.
             </p>
           </section>
-          <section className={s.card}>
+          <section className={s.card} ref={preview}>
             <div className={s.mini}>
               <VisitModel
                 body={selectedBody}
@@ -380,7 +386,7 @@ export function ShopVisit({
       )}
       {step === "customer" && (
         <div className={s.split}>
-          <section className={s.visual}>
+          <section className={s.visual} ref={preview}>
             <VisitModel
               body={selectedBody}
               lines={rows.map((r) => r.line)}
@@ -403,7 +409,7 @@ export function ShopVisit({
                 key={keyOf(line)}
                 className={s.pick}
                 aria-pressed={focus === keyOf(line)}
-                onClick={() => select(keyOf(line))}
+                onClick={() => showPart(keyOf(line))}
               >
                 <span>
                   {title(line)}

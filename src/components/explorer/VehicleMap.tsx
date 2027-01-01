@@ -1440,6 +1440,7 @@ export function VehicleMap({
     if (children || session || local) return;
     const url = new URL(window.location.href);
     url.searchParams.delete("practice");
+    if (started && !desk) url.searchParams.delete("visit");
     // Links from Garage and case pages can open a mode without carrying a draft.
     if (!builder?.active) url.searchParams.delete("build");
     if (!planning) {
@@ -1482,6 +1483,8 @@ export function VehicleMap({
     children,
     session,
     local,
+    started,
+    desk,
     builder?.active,
     planning,
     selected,
