@@ -222,6 +222,39 @@ export async function answer(data: Query, apiKey?: string): Promise<JessReply> {
       "Check estimate",
     );
   }
+  // A scope question refers to the proposed work, not every part on the truck.
+  // Match only quoted IDs. The browser supplies the published wording.
+  if (
+    data.surface === "customer" &&
+    /\b(cover|covers|covered|include|includes|included|scope)\b/.test(q) &&
+    !/\b(total|cost|price|how much|tax|discount|labor charge)\b/.test(q)
+  ) {
+    const terms = tokens(q).filter(
+      (t) =>
+        !/^(cover|covered|include|included|scope|inspection|inspect|replacement|replace|repair|upgrade|estimate|quote|proposed|also|job|line|item|as|well)$/.test(
+          t,
+        ),
+    );
+    const matches = data.quoted.filter((key) => {
+      if (!ctx.allows(key)) return false;
+      if (!terms.length)
+        return /\b(it|this|that)\b/.test(q) && key === data.current;
+      const labels = new Set(ctx.nodes.get(key)?.labels.flatMap(tokens));
+      return terms.every((t) => labels.has(t));
+    });
+    if (matches.length) {
+      engine = "Published estimate";
+      if (matches.length === 1)
+        return reply("scope", "", "Estimate", matches[0]);
+      return reply(
+        "clarify",
+        "Which estimate item do you mean?",
+        "Estimate",
+        "",
+        matches,
+      );
+    }
+  }
   const pair = endpoints(ctx, q);
   if (pair?.some((k) => !ctx.allows(k)))
     return blocked(pair.find((k) => !ctx.allows(k))!);

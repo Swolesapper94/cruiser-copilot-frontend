@@ -242,6 +242,28 @@ async function test() {
       current: "filter.can",
       quoted,
     };
+    const scope = await answer(
+      { ...quote, question: "Does the bearing inspection cover replacement?" },
+      "mock",
+    );
+    assert.equal(scope.intent, "scope");
+    assert.equal(scope.key, "rearFull.leftInner");
+    const scopeText = renderEstimate(scope, estimate).body;
+    assert.match(scopeText, /rearFull.leftInner/);
+    assert.doesNotMatch(scopeText, /filter.can|grille.bumper/);
+    const ambiguous = await answer(
+      {
+        ...quote,
+        quoted: [...quoted, "rearFull.rightInner"],
+        question: "Does the bearing inspection cover replacement?",
+      },
+      "mock",
+    );
+    assert.equal(ambiguous.intent, "clarify");
+    assert.deepEqual(ambiguous.related, [
+      "rearFull.leftInner",
+      "rearFull.rightInner",
+    ]);
     const without = await answer(
       { ...quote, question: "How much without the bumper?" },
       "mock",
