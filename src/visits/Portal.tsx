@@ -99,7 +99,8 @@ function Summary({
         </div>
         <div className={s.row}>
           <Jess
-            key={focus + "-" + selected.join()}
+            key={selected.join()}
+            reference={v.wish.reference}
             current={focus}
             estimate={estimate}
             onShow={preview}
@@ -440,7 +441,7 @@ export function Portal() {
           <span className={s.brand}>
             Goode’s <i>Offroad</i>
           </span>
-          <small>Customer portal · Preview</small>
+          <small>Customer portal · Demo</small>
         </div>
         <button
           className={s.btn}

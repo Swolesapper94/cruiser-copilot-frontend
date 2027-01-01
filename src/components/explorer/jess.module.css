@@ -138,3 +138,64 @@ button.trigger {
 .panel section button {
   margin-bottom: 5px;
 }
+.panel header {
+  z-index: 2;
+}
+.panel header small {
+  max-width: 340px;
+  line-height: 1.5;
+}
+.fact,
+.walk,
+.tour,
+.caution {
+  border-radius: 8px;
+  border: 1px solid #decfbc;
+  background: #f9f4eb;
+  padding: 12px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.panel details.fact {
+  font-size: 14px;
+}
+.fact summary {
+  color: #87331c;
+}
+.walk ol,
+.tour div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+}
+.walk li button {
+  padding: 7px;
+  font-size: 13px;
+  text-align: left;
+}
+.tour {
+  color: #332a24;
+  font: 14px/1.4 var(--font-sans);
+  margin: 8px 12px;
+  flex-shrink: 0;
+}
+.tour strong {
+  display: block;
+}
+.tour div {
+  margin-bottom: 0;
+}
+.tour button {
+  background: #fff;
+  padding: 5px 8px;
+  border: 1px solid #dfceb8;
+  border-radius: 5px;
+  color: #80280f;
+  font-size: 13px;
+}
+.tour button:disabled {
+  opacity: 0.5;
+}

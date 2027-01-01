@@ -453,3 +453,7 @@ main.root {
     color: black;
   }
 }
+.root[data-owner="true"] {padding:clamp(14px,2vw,24px);gap:16px;}
+.root[data-owner="true"] .grid{gap:16px}
+.root[data-owner="true"] h2{font-size:clamp(21px,2vw,29px)}
+.root summary + .row {margin-top:12px}

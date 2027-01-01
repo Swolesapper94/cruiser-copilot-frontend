@@ -3,6 +3,8 @@ import { answer, query } from "../src/lib/jess";
 import { renderEstimate } from "../src/lib/jessClient";
 import { JESS_PROMPT } from "../src/lib/jessPrompt";
 import vehicle from "../src/components/explorer/vehicle.json";
+import { cruiser, library } from "../src/lib/jess/catalog";
+import { questions } from "../src/lib/jess/examples";
 import { POST } from "../src/app/jess/ask/route";
 
 async function test() {
@@ -22,7 +24,14 @@ async function test() {
       }),
     );
   for (const key of keys) {
-    const r = await ask("What does it do?", key);
+    const r = await answer(
+      query.parse({
+        surface: "explore",
+        question: "What does it do?",
+        current: key,
+        reference: { pack: cruiser.id, profile: "" },
+      }),
+    );
     assert.equal(r.key, key);
     assert.ok(r.body);
     assert.ok(r.related.every((k) => set.has(k)));
@@ -54,6 +63,82 @@ async function test() {
   );
   assert.equal((await ask("Show me a bearing")).intent, "clarify");
   assert.equal((await ask("xyzzy abczzz", "filter.can")).intent, "unknown");
+  const run = (id: string, profile?: string) =>
+    answer(
+      query.parse({
+        question: questions[id],
+        surface: "explore",
+        reference: { pack: cruiser.id, profile },
+      }),
+    );
+  const walk = await run("trace");
+  assert.equal(walk.walk?.keys.length, 9);
+  assert.ok(walk.walk?.keys.includes("filter.can"));
+  assert.ok((await run("checks")).sources.length);
+  assert.ok((await run("symptoms")).topics?.[0].observations.length);
+  assert.equal((await run("motion")).animation?.id, "charge");
+  assert.equal((await run("manual")).sources[0]?.pages[0].printedPage, "FU-4");
+  assert.equal((await run("unknown")).sources.length, 0);
+  assert.equal((await run("unknown")).source, "No indexed page");
+  assert.match((await run("conflict", "hdj80-1hdt-manual")).body, /excluded/);
+  assert.ok(
+    (await run("pending", "hdj80-1hdt")).unconfirmed?.includes("Manual"),
+  );
+  assert.equal((await run("pending")).key, "");
+  assert.equal(
+    (await run("pending", "hdj80-1hdt-manual")).key,
+    "bottom.flywheel",
+  );
+  assert.equal(
+    (await run("pending", "missing")).source,
+    "Reference unavailable",
+  );
+  const other = library([
+    {
+      id: "sample",
+      label: "Different vehicle",
+      engine: "E",
+      release: "test",
+      profiles: [{ id: "base", model: "New", options: {} }],
+      defaultProfile: "base",
+      options: {},
+      restrictions: {},
+      systems: {
+        unit: {
+          name: "Unit",
+          scope: "",
+          sources: [],
+          parts: ["one", "two", "three"].map((id) => ({
+            id,
+            name: id,
+            role: "role",
+          })),
+        },
+      },
+      links: {
+        "unit.one": [{ relation: "New relation", target: "unit.two" }],
+        "unit.three": [{ relation: "Another relation", target: "unit.two" }],
+      },
+      routes: [],
+      animations: [],
+      circuits: [],
+      symptoms: {},
+      modes: [],
+      checks: {},
+      operations: [],
+    },
+  ])
+    .get("sample")!
+    .resolve()!;
+  assert.deepEqual(other.trace("unit.one", "unit.three")?.steps, [
+    "one · New relation · two",
+    "three · Another relation · two",
+  ]);
+  assert.equal(other.allows("filter.can"), false);
+  assert.doesNotMatch(
+    JESS_PROMPT,
+    /Cruiser 80|HDJ81|1HD-T|New relation|filter\.can/,
+  );
   const estimate = {
     revision: 1,
     lines: quoted.map((key, i) => ({
@@ -160,6 +245,53 @@ async function test() {
       "AI unavailable · reference search",
     );
     assert.equal(called, 2);
+    const passes: Record<string, unknown>[] = [];
+    globalThis.fetch = async (_, init) => {
+      const body = JSON.parse(String(init?.body));
+      passes.push(body);
+      if (passes.length === 1)
+        return Response.json({
+          output: [
+            {
+              type: "function_call",
+              name: "trace_connections",
+              arguments: JSON.stringify({
+                from: "tank.screen",
+                to: "pump.feed",
+                route: "",
+              }),
+              call_id: "abc",
+            },
+          ],
+        });
+      return Response.json({
+        output: [
+          {
+            type: "message",
+            content: [
+              {
+                type: "output_text",
+                text: JSON.stringify({
+                  intent: "trace",
+                  target: "tank.screen",
+                  evidence: ["tank.screen", "lines.union"],
+                  explanation: "This path includes the filter.",
+                }),
+              },
+            ],
+          },
+        ],
+      });
+    };
+    const trace = await answer({ ...data, question: questions.trace }, "mock");
+    assert.equal(passes.length, 2);
+    assert.match(
+      JSON.stringify(passes[1].input),
+      /function_call_output.*lines.union/,
+    );
+    assert.equal(trace.engine, "GPT-6 Luna");
+    assert.ok(trace.lookups.includes("Relationship trace"));
+    assert.equal(trace.walk?.keys.length, 9);
   } finally {
     globalThis.fetch = real;
   }

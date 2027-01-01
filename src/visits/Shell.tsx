@@ -8,5 +8,8 @@ export function Shell({
   children: ReactNode;
   site: ReactNode;
 }) {
-  return usePathname().startsWith("/customer/") ? children : site;
+  const path = usePathname();
+  return path.startsWith("/customer/") || path === "/visit-guide"
+    ? children
+    : site;
 }

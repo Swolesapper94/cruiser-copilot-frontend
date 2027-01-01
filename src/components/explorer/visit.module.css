@@ -539,3 +539,7 @@
     background: transparent;
   }
 }
+.content[data-project="true"] { padding:0; background:#f7f3eb; }
+@media(min-width:870px){
+  .content[data-project="true"] .model { height:clamp(320px,48dvh,450px) }
+}

@@ -1,4 +1,5 @@
 "use client";
+import {selection} from "@/lib/jess/reference";
 import dynamic from "next/dynamic";
 import { Jess } from "./Jess";
 import { buildSites, slots, inspections, quickResults, matchesPart, partWords, type Slot } from "./buildChoices";
@@ -614,6 +615,7 @@ export function VehicleMap({
       preset ? choicesOf(preset) : options?.scope === scope ? options.data : referenceProfile(truck);
     return engineMismatch ? { ...view, engine: "1" } : view;
   }, [scope, options, engineMismatch, truck, preset]);
+  const assistantReference = selection(preset?.id, profile, !truck && !preset && !Object.keys(profile).length);
   function compare(data: Profile) {
     factory.request("");
     setOptions({ scope, data });
@@ -692,7 +694,7 @@ export function VehicleMap({
   const [desk, setDesk] = useState<import("./VisitDesk").Entry>();
   const [started, setStarted] = useState(false);
   function showDesk(page: import("./VisitDesk").Entry["page"], target?:string) {
-    if(page==="shop" && process.env.NEXT_PUBLIC_JESS_PREVIEW!=="off"){ window.open("/workshop", "_blank","noopener");return; }
+    if(page==="shop"){ window.open("/workshop", "_blank","noopener");return; }
     visitBuild(current => current ?? {active:false});
     setDesk({page, target});
   }
@@ -702,7 +704,7 @@ export function VehicleMap({
     if (page !== "shop" && page !== "customer" && page !== "project") return;
     const frame = requestAnimationFrame(() => {
       setStarted(true);
-      if(page==="shop"&&process.env.NEXT_PUBLIC_JESS_PREVIEW!=="off")location.replace("/workshop");else showDesk(page);
+      if(page==="shop")location.replace("/workshop");else if(page==="customer")location.replace("/customer/estimate"+location.hash);else showDesk(page);
     });
     return () => cancelAnimationFrame(frame);
   }, [started, garage.loading, mapEnabled, local]);
@@ -1934,7 +1936,7 @@ export function VehicleMap({
       data-tray={large ? tray : undefined}
     >
       {(builder || (inMap && !local && !garage.loading)) && <BuildStudio key={project}
-        desk={desk} dismiss={()=>setDesk(undefined)} service={service}
+        assistantReference={assistantReference} desk={desk} dismiss={()=>setDesk(undefined)} service={service}
         openBuild={slot=>{setDesk(undefined);openBuilder(slot)}}
         visit={builder ?? idleBuild} reportCount={setRequestCount} workJobs={workJobs} body={body} close={hideBuild} stage={engine} status={state} imperial={imperial}
         visible={showBuild} showPreview={previewBuild}
@@ -2089,7 +2091,17 @@ export function VehicleMap({
         )}
         {inMap && !planning && !builder?.active && !session && !local && (
           <Jess
-            key={selected + "." + active}
+            key={JSON.stringify(assistantReference)}
+            guide reference={assistantReference}
+            label={preset?.model??"Explore"}
+            onView={(key,action,routeId)=>{
+              const {assembly,id}=destination(key);
+              listAll(false);search("");setTray(null);chooseSurface(undefined);setPlane(undefined);
+              inspectAssembly(assembly,id);
+              if(action==="motion"&&routeId&&optionsFor(assembly,profile).some(r=>r.id===routeId)){
+                setMotion(routeId);setDetail(motionSeparation(assembly));setExposed(true);
+              } else setDetail(action==="assemble"?0:100);
+            }}
             current={selected ? selected + (active ? "." + active : "") : ""}
             onAdd={target=>showDesk("inspection",target)}
             onShow={(target) => { listAll(false); search(""); visitRecord(target); }}

@@ -1,19 +1,33 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MessageCircle, ArrowRight, X, Box } from "lucide-react";
 import { askJess, type Estimate, type Reply } from "@/lib/jessClient";
+import { questions } from "@/lib/jess/examples";
+import { baseReference, type ReferenceSelection } from "@/lib/jess/reference";
 import { JESS_PROMPT } from "@/lib/jessPrompt";
 import { destination } from "./graph";
 import s from "./jess.module.css";
 
 export function Jess({
   current,
+  reference = baseReference,
+  label = "Vehicle reference",
+  onView,
+  guide,
   onShow,
   estimate,
   onForward,
   onAdd,
 }: {
+  reference?: ReferenceSelection;
+  label?: string;
+  guide?: boolean;
+  onView?: (
+    key: string,
+    action: "assemble" | "explode" | "motion",
+    route?: string,
+  ) => void;
   onAdd?: (target: string) => void;
   onForward?: (question: string, about: string) => void;
   current: string;
@@ -29,7 +43,39 @@ export function Jess({
   const dialog = useRef<HTMLDialogElement>(null);
   const lock = useRef(false);
   const last = history.at(-1);
-  const context = last?.reply.key || current;
+  const [tour, travel] = useState<{ keys: string[]; step: number }>();
+  const [lastSelection, rememberSelection] = useState(current);
+  const context =
+    current !== lastSelection ? current : last?.reply.key || current;
+  useEffect(() => {
+    if (!guide) return;
+    const url = new URL(location.href),
+      id = url.searchParams.get("ask");
+    if (!id || !Object.hasOwn(questions, id)) return;
+    const frame = requestAnimationFrame(() => {
+      write(questions[id]);
+      setOpen(true);
+      const next = new URL(location.href);
+      next.searchParams.delete("ask");
+      window.history.replaceState(window.history.state, "", next);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [guide]);
+
+  function follow(keys: string[], step: number) {
+    dialog.current?.close();
+    travel({ keys, step });
+    onShow(keys[step]);
+  }
+  function view(action: "assemble" | "explode" | "motion") {
+    const r = last?.reply;
+    if (!r) return;
+    dialog.current?.close();
+    travel(undefined);
+    if (action === "motion" && r.animation)
+      onView?.(r.animation.assembly, action, r.animation.id);
+    else onView?.(r.key, action);
+  }
   async function send(q: string, part = context) {
     q = q.trim();
     if (lock.current || !q) return;
@@ -38,7 +84,8 @@ export function Jess({
     fail("");
     status("");
     try {
-      const reply = await askJess(q, part, estimate);
+      rememberSelection(current);
+      const reply = await askJess(q, part, estimate, reference);
       record((h) => [...h.slice(-7), { question: q, reply }]);
       write("");
     } catch {
@@ -48,7 +95,7 @@ export function Jess({
       lock.current = false;
     }
   }
-  if (process.env.NEXT_PUBLIC_JESS_PREVIEW === "off") return null;
+
   const examples = estimate
     ? [
         "What does the fuel filter do?",
@@ -66,6 +113,28 @@ export function Jess({
         <MessageCircle size={16} />
         Ask Jess
       </button>
+      {tour && (
+        <div className={s.tour} aria-label="Jess route">
+          <span>
+            Jess · {tour.step + 1} of {tour.keys.length}
+          </span>
+          <strong>{destination(tour.keys[tour.step]).name}</strong>
+          <div>
+            <button
+              disabled={!tour.step}
+              onClick={() => follow(tour.keys, tour.step - 1)}
+            >
+              Back
+            </button>
+            {tour.step < tour.keys.length - 1 && (
+              <button onClick={() => follow(tour.keys, tour.step + 1)}>
+                Next part →
+              </button>
+            )}
+            <button onClick={() => travel(undefined)}>End tour</button>
+          </div>
+        </div>
+      )}
       {open &&
         createPortal(
           <dialog
@@ -83,7 +152,8 @@ export function Jess({
               <div>
                 <strong>Ask Jess</strong>
                 <small>
-                  {estimate ? "Customer estimate" : "Explore"} · HDJ81 reference
+                  {estimate ? "Customer estimate" : "Reference"} ·{" "}
+                  {last?.reply.reference ?? label}
                 </small>
               </div>
               <button
@@ -123,6 +193,62 @@ export function Jess({
                     <small>
                       {last.reply.engine} · {last.reply.source}
                     </small>
+                    {last.reply.unconfirmed?.length ? (
+                      <p className={s.caution}>
+                        Comparison only. Verify{" "}
+                        {last.reply.unconfirmed.join(", ")}.
+                      </p>
+                    ) : null}
+                    {last.reply.walk && (
+                      <div className={s.walk}>
+                        <strong>{last.reply.walk.title}</strong>
+                        {last.reply.walk.steps.map((line, i) => (
+                          <p key={i}>{line}</p>
+                        ))}
+                        <ol>
+                          {last.reply.walk.keys.map((k, i) => (
+                            <li key={i}>
+                              <button
+                                onClick={() => follow(last.reply.walk!.keys, i)}
+                              >
+                                {i + 1} · {destination(k).name}
+                              </button>
+                            </li>
+                          ))}
+                        </ol>
+                        <button
+                          className={s.primary}
+                          onClick={() => follow(last.reply.walk!.keys, 0)}
+                        >
+                          Walk through in 3D
+                        </button>
+                      </div>
+                    )}
+                    {last.reply.topics?.map((topic, i) => (
+                      <details
+                        className={s.fact}
+                        key={topic.name}
+                        open={i === 0}
+                      >
+                        <summary>{topic.name}</summary>
+                        <p>{topic.observations.join(" · ")}</p>
+                        {topic.supports && <p>{topic.supports}</p>}
+                        {!!topic.checks.length && (
+                          <p>
+                            <strong>Shop checks</strong>
+                            <br />
+                            {topic.checks.join(" · ")}
+                          </p>
+                        )}
+                        {!!topic.alternatives.length && (
+                          <p>
+                            <strong>Other checks</strong>
+                            <br />
+                            {topic.alternatives.join(" · ")}
+                          </p>
+                        )}
+                      </details>
+                    ))}
                     {last.reply.key && (
                       <button
                         className={s.primary}
@@ -134,13 +260,33 @@ export function Jess({
                         <Box size={17} /> Show in 3D
                       </button>
                     )}
-                    {"animation" in last.reply && last.reply.animation && (
+                    {onView && last.reply.key && (
+                      <div className={s.choices}>
+                        <button onClick={() => view("explode")}>
+                          Explode assembly
+                        </button>
+                        <button onClick={() => view("assemble")}>
+                          Assemble
+                        </button>
+                      </div>
+                    )}
+                    {onView && last.reply.animation && (
+                      <button
+                        className={s.primary}
+                        onClick={() => view("motion")}
+                      >
+                        Watch {last.reply.animation.label}
+                      </button>
+                    )}
+                    {!onView && last.reply.animation && (
                       <a
                         className={s.primary}
                         target="_blank"
                         rel="noopener"
                         href={
-                          "/?assembly=" +
+                          "/?configuration=" +
+                          encodeURIComponent(reference.profile ?? "") +
+                          "&assembly=" +
                           encodeURIComponent(last.reply.animation.assembly) +
                           "&trace=" +
                           encodeURIComponent(last.reply.animation.id)
@@ -148,6 +294,47 @@ export function Jess({
                       >
                         Watch {last.reply.animation.label} ↗
                       </a>
+                    )}
+                    {!!(
+                      last.reply.sources?.length || last.reply.lookups?.length
+                    ) && (
+                      <details
+                        className={s.fact}
+                        key={history.length + "refs"}
+                        open={last.reply.intent === "manual"}
+                      >
+                        <summary>
+                          Sources and lookups · {last.reply.sources.length}{" "}
+                          references
+                        </summary>
+                        {last.reply.lookups.length > 0 && (
+                          <p>{last.reply.lookups.join(" → ")}</p>
+                        )}
+                        {last.reply.sources.map((ref) => (
+                          <p key={ref.label}>
+                            <strong>{ref.label}</strong>
+                            <br />
+                            {ref.pages
+                              .map(
+                                (p) =>
+                                  p.manual +
+                                  " " +
+                                  p.printedPage +
+                                  " (PDF " +
+                                  p.pdfPage +
+                                  ")",
+                              )
+                              .join(" · ")}
+                            {ref.note && (
+                              <>
+                                <br />
+                                {ref.note}
+                              </>
+                            )}
+                          </p>
+                        ))}
+                        <small>Reference index · {last.reply.release}</small>
+                      </details>
                     )}
                     {onAdd && last.reply.key.includes(".") && (
                       <button

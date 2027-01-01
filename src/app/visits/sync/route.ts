@@ -8,8 +8,11 @@ const reply = (data: unknown, status = 200) =>
       "Referrer-Policy": "no-referrer",
     },
   });
+let minute = 0,
+  writes = 0;
 export async function POST(req: Request) {
   if (
+    process.env.VERCEL_ENV !== "production" &&
     process.env.VERCEL_ENV !== "preview" &&
     process.env.NODE_ENV !== "development"
   )
@@ -52,6 +55,18 @@ export async function POST(req: Request) {
     );
   }
   try {
+    if (cmd.op !== "desk" && cmd.op !== "open") {
+      const now = Math.floor(Date.now() / 60000);
+      if (now !== minute) {
+        minute = now;
+        writes = 0;
+      }
+      if (++writes > 80)
+        return reply(
+          { error: "The demo is busy. Try again in a minute." },
+          429,
+        );
+    }
     return reply(await transact(cmd, persistent()));
   } catch (e) {
     if (e instanceof VisitError) return reply({ error: e.message }, e.status);

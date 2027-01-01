@@ -44,6 +44,8 @@ export const initialChoices = (): Choices => ({
   notes: "",
 });
 export function OwnerList({
+  reference,
+  quick,
   body,
   lines,
   remove,
@@ -54,6 +56,8 @@ export function OwnerList({
   airbags,
   vehicle,
 }: {
+  reference: import("@/lib/jess/reference").ReferenceSelection;
+  quick: { bearing?(): void; filter?(): void; bumper?(): void };
   body: BodyKey;
   lines: Line[];
   remove: (l: Line) => void;
@@ -90,6 +94,7 @@ export function OwnerList({
   );
   const wish: Wish = {
     ...blankWish(),
+    reference,
     body,
     vehicle:
       vehicle ||
@@ -207,7 +212,7 @@ export function OwnerList({
     }
   });
   return (
-    <div className={s.root}>
+    <div className={s.root} data-owner="true">
       <div className={s.between}>
         <div>
           <small>Owner · {wish.vehicle}</small>
@@ -262,6 +267,33 @@ export function OwnerList({
                 </button>
               )}
             </div>
+            <details>
+              <summary>Quick additions from Work and Build</summary>
+              <div className={s.row}>
+                {quick.bearing &&
+                  !wish.items.some((t) => t.key === "rearFull.leftInner") && (
+                    <button className={s.btn} onClick={quick.bearing}>
+                      Left rear bearing inspection
+                    </button>
+                  )}
+                {quick.filter &&
+                  !wish.items.some((t) => t.key === "filter.can") && (
+                    <button className={s.btn} onClick={quick.filter}>
+                      Add fuel filter service
+                    </button>
+                  )}
+                {quick.bumper &&
+                  !wish.items.some((t) => t.build?.slot === "front") && (
+                    <button className={s.btn} onClick={quick.bumper}>
+                      Add ARB Deluxe bumper
+                    </button>
+                  )}
+                <small>
+                  These choices update your service plan and build. Check bumper
+                  compatibility before ordering.
+                </small>
+              </div>
+            </details>
             {msg && (
               <p role="status" className={s.warning}>
                 {msg}
@@ -348,8 +380,7 @@ export function OwnerList({
               />
             </label>
             <p>
-              Preview only. Use sample information and leave out personal
-              details.
+              Shop demo. Use sample information and leave out personal details.
             </p>
             <div className={s.row}>
               <button
@@ -417,6 +448,14 @@ export function OwnerList({
               shop import your list into Cruiser Copilot. Neither action sends a
               message.
             </small>
+            {share &&
+              !extras.length &&
+              !Object.keys(c.edits).length &&
+              !c.notes && (
+                <button className={s.link} onClick={share}>
+                  Review sharing options
+                </button>
+              )}
             <details>
               <summary>Bring a file or use another shop</summary>
               <label>
@@ -435,14 +474,6 @@ export function OwnerList({
                   }}
                 />
               </label>
-              {share &&
-                !extras.length &&
-                !Object.keys(c.edits).length &&
-                !c.notes && (
-                  <button className={s.link} onClick={share}>
-                    Other shops · original Garage request options
-                  </button>
-                )}
             </details>
             {prior && !sent && (
               <a href={prior} target="_blank" rel="noopener" className={s.link}>

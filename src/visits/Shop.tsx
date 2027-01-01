@@ -427,7 +427,7 @@ function Editor({
             ? "Click or right-click a part to add work. Search also works on mobile."
             : "Select any component to view it."}
         </Vehicle>
-        <Jess key={key} current={key} onShow={focus} />
+        <Jess reference={v.wish.reference} current={key} onShow={focus} />
         <section className={s.panel}>
           <small>
             Original request · {v.wish.vehicle} · Airbags {v.wish.airbags}
@@ -821,7 +821,7 @@ export function Shop() {
           <span className={s.brand}>
             Goode’s <i>Offroad</i>
           </span>
-          <small>Shop workspace · Preview</small>
+          <small>Shop workspace · Demo</small>
         </div>
         <div className={s.row}>
           <a
@@ -1040,8 +1040,8 @@ export function Shop() {
             <section className={s.panel}>
               <h3>Owner requests</h3>
               <p>
-                Open the owner list here or copy its link to another signed-in
-                preview device. Requests will arrive in this workspace.
+                Open the owner list here or copy its link to another device.
+                Requests will arrive in this workspace.
               </p>
               <div className={s.row}>
                 <a

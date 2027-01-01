@@ -285,7 +285,10 @@ export async function transact(
 }
 // A dedicated private Blob, encrypted with the branch secret. Only encrypted payloads leave this function.
 export function persistent(): Storage {
-  const secret = process.env.VISIT_PREVIEW_KEY;
+  const secret =
+    process.env.VERCEL_ENV === "production"
+      ? process.env.VISIT_LIVE_KEY
+      : process.env.VISIT_PREVIEW_KEY;
   if (!secret || !/^[0-9a-f]{64}$/.test(secret))
     throw new VisitError("Shared preview storage is unavailable.", 503);
   const key = Buffer.from(secret, "hex");

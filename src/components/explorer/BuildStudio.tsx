@@ -34,7 +34,8 @@ function Still({rear,mask,alt}:{rear:boolean;mask:number;alt:string}){
   }}/></div>;
 }
 
-export default function BuildStudio({desk,dismiss,service,openBuild,visit,reportCount,workJobs,body,record,close,inspect,stage,status,visible,showPreview,whole,returnView,truckView,imperial}:{
+export default function BuildStudio({assistantReference,desk,dismiss,service,openBuild,visit,reportCount,workJobs,body,record,close,inspect,stage,status,visible,showPreview,whole,returnView,truckView,imperial}:{
+  assistantReference:import("@/lib/jess/reference").ReferenceSelection;
   desk?:Entry;dismiss:()=>void;openBuild:(slot:Slot)=>void;
   service:RefObject<((jobs:string[],add:boolean)=>void)|null>;
   reportCount:(count:number)=>void;workJobs:string;
@@ -245,7 +246,7 @@ export default function BuildStudio({desk,dismiss,service,openBuild,visit,report
   const truck=draft.truck;
   const picture=photo&&<div role="img" aria-label="Local vehicle photo" className={styles.photo} style={{backgroundImage:"url("+photo+")"}}/>;
   return <>
-    {desk && <VisitDesk ownerList={ownerList} editOwnerList={editOwnerList} entry={desk} draft={draft} workJobs={workJobs} service={service}
+    {desk && <VisitDesk assistantReference={assistantReference} ownerList={ownerList} editOwnerList={editOwnerList} entry={desk} draft={draft} workJobs={workJobs} service={service}
       save={next=>{setDraft(next);setRequest(undefined);setUndo(undefined)}}
       dismiss={dismiss} openBuild={openBuild} inspect={target=>{dismiss();inspect(target)}}
       remember={setReceipt} body={body}/>}

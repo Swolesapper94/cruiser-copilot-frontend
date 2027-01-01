@@ -1,3 +1,4 @@
+import type { ReferenceSelection } from "./jess/reference";
 import type { answer } from "./jess";
 export type Reply = Awaited<ReturnType<typeof answer>>;
 export type Estimate = {
@@ -97,17 +98,19 @@ export async function askJess(
   question: string,
   current: string,
   estimate?: Estimate,
+  reference?: ReferenceSelection,
 ): Promise<Reply> {
   const res = await fetch("/jess/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      reference,
       question,
       current,
       surface: estimate ? "customer" : "explore",
       quoted: [...new Set(estimate?.lines.map((l) => l.key) ?? [])],
     }),
-    signal: AbortSignal.timeout(16000),
+    signal: AbortSignal.timeout(29000),
   });
   if (!res.ok) throw Error("Lookup unavailable");
   const r: Reply = await res.json();

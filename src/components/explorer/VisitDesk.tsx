@@ -1,25 +1,13 @@
 "use client";
-import {OwnerList,type Choices} from "@/visits/OwnerList";
+import { OwnerList, type Choices } from "@/visits/OwnerList";
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Plus,
-  Store,
-  Trash2,
-  X,
-  Pencil,
-  Box,
-  ChevronRight,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Store, X, Box } from "lucide-react";
 import {
   addRepair,
   modify,
   removeRepair,
   supported,
-  usd,
   type ShopDraft,
 } from "./shopDraft";
 import { keyOf, type Line } from "./shopQuote";
@@ -29,14 +17,7 @@ import { destination } from "./graph";
 import { requestOptions } from "./serviceRequest";
 import { Delivery } from "./QuotePanels";
 import { VisitModel } from "./VisitModel";
-import {
-  bearing,
-  filter,
-  bumper,
-  partsPrice,
-  projectFor,
-  title,
-} from "./visit";
+import { bearing, filter, bumper, projectFor } from "./visit";
 import { ShopVisit } from "./ShopVisit";
 import s from "./visit.module.css";
 
@@ -45,8 +26,9 @@ export type Entry = {
   target?: string;
 };
 type Props = {
-  ownerList:Choices;
-  editOwnerList:(v:Choices)=>void;
+  assistantReference: import("@/lib/jess/reference").ReferenceSelection;
+  ownerList: Choices;
+  editOwnerList: (v: Choices) => void;
   entry: Entry;
   draft: ShopDraft;
   save: (next: ShopDraft) => void;
@@ -60,13 +42,14 @@ type Props = {
 };
 
 export function VisitDesk({
-  ownerList, editOwnerList,
+  assistantReference,
+  ownerList,
+  editOwnerList,
   entry,
   draft,
   save,
   workJobs,
   service,
-  inspect,
   openBuild,
   dismiss,
   remember,
@@ -80,7 +63,7 @@ export function VisitDesk({
     () => draft.repairs.find((r) => r.target === target)?.symptom ?? "",
   );
   const [notice, report] = useState("");
-  const { lines, proposed, share } = projectFor(draft, workJobs);
+  const { lines, share } = projectFor(draft, workJobs);
   const existing = draft.repairs.find((r) => r.target === target);
   const inspection: Line = {
     kind: "inspection",
@@ -90,7 +73,7 @@ export function VisitDesk({
   };
   const inspectionView = page === "inspection";
   const owner = page === "project" || inspectionView;
-  const known = lines.map(partsPrice).filter((p) => p !== null);
+
   const has = (key: string) => lines.some((l) => keyOf(l) === key);
 
   useLayoutEffect(() => {
@@ -168,214 +151,105 @@ export function VisitDesk({
           <X />
         </button>
       </header>
-      <div className={s.content} ref={content}>
-        {page==="project" && process.env.NEXT_PUBLIC_JESS_PREVIEW!=="off" ?
-          <OwnerList choices={ownerList} save={editOwnerList} lines={lines} body={body} airbags={draft.truck.airbags}
-            vehicle={[draft.truck.year,draft.truck.chassis,draft.truck.engine,draft.truck.market].filter(Boolean).join(" · ")}
-            remove={remove} build={()=>openBuild("front")} share={share.request?()=>go("share"):undefined} />
-          : owner && (
-          <>
-            <div className={s.heading}>
-              <div>
-                <small>Owner &nbsp; / &nbsp; {bodies[body].label}</small>
-                <h2>
-                  {inspectionView ? "Request an inspection" : "My Project"}
-                </h2>
-              </div>
-              <button className={s.btn} onClick={() => process.env.NEXT_PUBLIC_JESS_PREVIEW==="off"?go("shop"):window.open("/workshop","_blank","noopener")}>
-                <Store /> Shop view
-              </button>
-            </div>
-            <div className={s.split}>
-              <div className={s.visual}>
-                <VisitModel
-                  lines={lines}
-                  selected={inspectionView ? inspection : undefined}
-                  body={body}
-                />
-                <div className={s.caption}>
-                  <Box />
-                  {inspectionView
-                    ? inspectionTarget.name
-                    : "Land Cruiser 80 · Illustrative build"}
-                  <span>Drag to rotate</span>
+      <div
+        className={s.content}
+        data-project={page === "project"}
+        ref={content}
+      >
+        {page === "project" ? (
+          <OwnerList
+            reference={assistantReference}
+            quick={{
+              bearing: !has(bearing) ? () => change(bearing) : undefined,
+              filter: !has(filter)
+                ? () => service.current?.(["filter"], true)
+                : undefined,
+              bumper:
+                !has("front") && supported(draft.truck, bumper)
+                  ? () => save(modify(draft, "front", bumper.variant, bumper))
+                  : undefined,
+            }}
+            choices={ownerList}
+            save={editOwnerList}
+            lines={lines}
+            body={body}
+            airbags={draft.truck.airbags}
+            vehicle={[
+              draft.truck.year,
+              draft.truck.chassis,
+              draft.truck.engine,
+              draft.truck.market,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            remove={remove}
+            build={() => openBuild("front")}
+            share={share.request ? () => go("share") : undefined}
+          />
+        ) : (
+          owner && (
+            <>
+              <div className={s.heading}>
+                <div>
+                  <small>Owner &nbsp; / &nbsp; {bodies[body].label}</small>
+                  <h2>
+                    {inspectionView ? "Request an inspection" : "My Project"}
+                  </h2>
                 </div>
+                <button
+                  className={s.btn}
+                  onClick={() => window.open("/workshop", "_blank", "noopener")}
+                >
+                  <Store /> Shop view
+                </button>
               </div>
-              {inspectionView ? (
-                <section className={s.card}>
-                  <small>Inspection only</small>
-                  <h3>{inspectionTarget.name}</h3>
-                  <p>
-                    Describe what you noticed. The shop can investigate before
-                    you decide whether to replace anything.
-                  </p>
-                  <label>
-                    Your observation
-                    <input
-                      placeholder="Grinding noise when turning left"
-                      value={note}
-                      maxLength={160}
-                      onChange={(e) => write(e.target.value)}
-                    />
-                  </label>
-                  <button className={s.primary} onClick={add}>
-                    {existing
-                      ? "Save observation"
-                      : "Add inspection to My Project"}
-                    <ArrowRight />
-                  </button>
-                  <button className={s.textBtn} onClick={() => go("project")}>
-                    Back to My Project
-                  </button>
-                  {notice && <p role="status">{notice}</p>}
-                </section>
-              ) : (
-                <section className={s.card}>
-                  <div className={s.between}>
-                    <h3>One visit · {lines.length}</h3>
-                    <span className={s.badge}>Private draft</span>
+              <div className={s.split}>
+                <div className={s.visual}>
+                  <VisitModel
+                    lines={lines}
+                    selected={inspectionView ? inspection : undefined}
+                    body={body}
+                  />
+                  <div className={s.caption}>
+                    <Box />
+                    {inspectionView
+                      ? inspectionTarget.name
+                      : "Land Cruiser 80 · Illustrative build"}
+                    <span>Drag to rotate</span>
                   </div>
-                  {!lines.length && (
+                </div>
+                {inspectionView ? (
+                  <section className={s.card}>
+                    <small>Inspection only</small>
+                    <h3>{inspectionTarget.name}</h3>
                     <p>
-                      Start with a concern, a service or an upgrade. You can add
-                      all three here.
+                      Describe what you noticed. The shop can investigate before
+                      you decide whether to replace anything.
                     </p>
-                  )}
-                  {lines.map((line) => {
-                    const id = keyOf(line);
-                    const work =
-                      line.kind === "inspection" &&
-                      proposed.some((p) => p.target === id);
-                    return (
-                      <div className={s.projectRow} key={id}>
-                        <button
-                          className={s.rowName}
-                          onClick={() =>
-                            line.kind === "build"
-                              ? openBuild(line.slot as Slot)
-                              : inspect(id)
-                          }
-                        >
-                          <strong>
-                            {title(line)} <ChevronRight />
-                          </strong>
-                          <span>
-                            {line.kind === "build"
-                              ? "Upgrade"
-                              : work
-                                ? "Service · Work"
-                                : "Inspection"}
-                          </span>
-                        </button>
-                        <b>
-                          {partsPrice(line) === null
-                            ? "To quote"
-                            : usd(partsPrice(line))}
-                        </b>
-                        {line.kind === "inspection" &&
-                          draft.repairs.some((r) => r.target === id) && (
-                            <button
-                              aria-label={"Edit " + title(line)}
-                              onClick={() => change(id)}
-                            >
-                              <Pencil />
-                            </button>
-                          )}
-                        <button
-                          aria-label={"Remove " + title(line)}
-                          onClick={() => {
-                            remove(line);
-                            report("");
-                          }}
-                        >
-                          <Trash2 />
-                        </button>
-                        {line.kind === "inspection" && line.symptom && (
-                          <p>{line.symptom}</p>
-                        )}
-                      </div>
-                    );
-                  })}
-                  <div className={s.quick}>
-                    {!has(bearing) && (
-                      <button className={s.btn} onClick={() => change(bearing)}>
-                        <Plus /> Left rear bearing inspection
-                      </button>
-                    )}
-                    {!has(filter) && (
-                      <button
-                        className={s.btn}
-                        onClick={() => {
-                          if (service.current) {
-                            service.current(["filter"], true);
-                            report("Fuel filter service added to Work.");
-                          } else
-                            report(
-                              "Return to your regular Work plan and verify your vehicle before adding a service.",
-                            );
-                        }}
-                      >
-                        <Plus /> Add fuel filter service
-                      </button>
-                    )}
-                    {!has("front") && supported(draft.truck, bumper) && (
-                      <button
-                        className={s.btn}
-                        onClick={() => {
-                          save(modify(draft, "front", bumper.variant, bumper));
-                          report(
-                            "ARB excludes vehicles with airbags. Confirm equipment and fit before ordering.",
-                          );
-                        }}
-                      >
-                        <Plus /> Add ARB Deluxe bumper
-                      </button>
-                    )}
-                    <button
-                      className={s.textBtn}
-                      onClick={() => openBuild("front")}
-                    >
-                      Customize in Build <ArrowRight />
+                    <label>
+                      Your observation
+                      <input
+                        placeholder="Grinding noise when turning left"
+                        value={note}
+                        maxLength={160}
+                        onChange={(e) => write(e.target.value)}
+                      />
+                    </label>
+                    <button className={s.primary} onClick={add}>
+                      {existing
+                        ? "Save observation"
+                        : "Add inspection to My Project"}
+                      <ArrowRight />
                     </button>
-                  </div>
-                  {!!lines.length && (
-                    <>
-                      <div className={s.summary}>
-                        <div className={s.between}>
-                          <strong>Known parts subtotal</strong>
-                          <b>
-                            {known.length
-                              ? usd(known.reduce<number>((a, b) => a + b, 0))
-                              : "Awaiting quote"}
-                          </b>
-                        </div>
-                        <p>
-                          {known.length} of {lines.length} items have reference
-                          prices. Confirm fit, labor, freight and tax with your
-                          shop.
-                        </p>
-                      </div>
-                      <button
-                        className={s.primary}
-                        disabled={!share.request}
-                        onClick={() => go("share")}
-                      >
-                        Review sharing options <ArrowRight />
-                      </button>
-                      {!share.request && (
-                        <p role="alert">
-                          {draft.repairs.length + proposed.length > 12
-                            ? "A request allows up to 12 inspection locations."
-                            : "Check the vehicle and shorten any combined inspection notes before sharing."}
-                        </p>
-                      )}
-                    </>
-                  )}
-                  {notice && <p role="status">{notice}</p>}
-                </section>
-              )}
-            </div>
-          </>
+                    <button className={s.textBtn} onClick={() => go("project")}>
+                      Back to My Project
+                    </button>
+                    {notice && <p role="status">{notice}</p>}
+                  </section>
+                ) : null}
+              </div>
+            </>
+          )
         )}
         {page === "share" && share.request && (
           <>
@@ -405,7 +279,10 @@ export function VisitDesk({
                   Have an invitation? Use the code below the summary to confirm
                   the recipient. A request never authorizes repairs.
                 </p>
-                <button className={s.btn} onClick={() => process.env.NEXT_PUBLIC_JESS_PREVIEW==="off"?go("shop"):window.open("/workshop","_blank","noopener")}>
+                <button
+                  className={s.btn}
+                  onClick={() => window.open("/workshop", "_blank", "noopener")}
+                >
                   Preview the shop inbox <ArrowRight />
                 </button>
               </section>

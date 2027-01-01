@@ -1,3 +1,4 @@
+import { referenceSchema } from "../lib/jess/reference";
 import { z } from "zod";
 import { buildSites, type Slot } from "../components/explorer/buildChoices";
 import { systems, destination } from "../components/explorer/graph";
@@ -56,6 +57,7 @@ export type Item = z.infer<typeof item>;
 const unique = (items: Item[]) =>
   new Set(items.map(identity)).size === items.length;
 export const requestSchema = z.strictObject({
+  reference: referenceSchema.optional(),
   label: text(60).min(1),
   vehicle: text(100).min(1),
   body: z.enum(bodyKeys),

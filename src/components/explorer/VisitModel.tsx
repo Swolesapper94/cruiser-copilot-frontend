@@ -35,6 +35,7 @@ export function VisitModel({
     reference ||
     (selected?.kind === "inspection" ? selected.target : undefined);
   const changes = JSON.stringify(equipment(lines));
+  const upgrades = lines.some((l) => l.kind === "build");
   useEffect(() => {
     let live = true;
     const container = host.current!;
@@ -56,6 +57,7 @@ export function VisitModel({
           },
           undefined,
           pick,
+          true,
         );
         stage.current.labels(false);
         setState("");
@@ -91,15 +93,14 @@ export function VisitModel({
       undefined,
       body,
     );
-    if (!part && !original)
+    if (!part && !original && upgrades)
       model.build({
         build: JSON.parse(changes),
         compare: false,
         separation: 0,
         travel: [0, 0, 0, 0],
       });
-  }, [target, changes, body, original, assembled, state]);
-  const upgrades = lines.some((l) => l.kind === "build");
+  }, [target, changes, body, original, assembled, state, upgrades]);
   return (
     <div className={s.model}>
       <div
