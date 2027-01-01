@@ -178,6 +178,9 @@ test("unsupported inspection and proposed service share one opt-in request",asyn
   await expect(button("Review My Project · 1")).toBeVisible();
   await button("Find Fuel filter").click();
   await button("Preview work · Fuel filter service").click();
+  const pending=page.getByRole("region",{name:"Work preview"});
+  await expect(pending).toContainText("Awaiting quote");
+  await expect(pending).not.toContainText("On hold");
   await button("Add to plan").click();
   await button("Review My Project · 2").click();
   await button("Review sharing options").click();
@@ -314,12 +317,13 @@ test("owner quick additions synchronize with Work and Build in both directions",
   await click("Work");
   await expect(page.getByRole("button",{name:"Locate Fuel filter service"})).toBeVisible();
   await click("Review My Project · 3");
-  await click("Remove Fuel filter service");
+  await dialog.getByRole("button",{name:"Remove Fuel filter service",exact:true}).click();
   await expect(dialog.getByRole("heading",{name:"One visit · 2"})).toBeVisible();
   await click("Close visit");
   await expect(page.getByRole("button",{name:"Locate Fuel filter service"})).toHaveCount(0);
   await click("Build");
   await click("Estimate");
-  await expect(page.getByLabel("Symptom",{exact:true})).toHaveValue("Grinding on turns");
-  await expect(page.getByRole("button",{name:/Remove ARB · Deluxe front bumper/})).toBeVisible();
+  const studio=page.getByRole("region",{name:"Build studio"});
+  await expect(studio.getByLabel("Symptom",{exact:true})).toHaveValue("Grinding on turns");
+  await expect(studio.getByRole("button",{name:/Remove ARB · Deluxe front bumper/})).toBeVisible();
 });
