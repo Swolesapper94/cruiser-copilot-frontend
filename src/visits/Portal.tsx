@@ -388,20 +388,24 @@ function Summary({
 export function Portal() {
   const [v, read] = useState<PublicVisit>(),
     [error, report] = useState(""),
+    [readError, warn] = useState(""),
     [busy, wait] = useState(false);
   const seq = useRef(0);
   async function refresh() {
     const access = location.hash.slice(1),
       n = ++seq.current;
     if (!/^[a-f0-9]{32}\.[a-f0-9]{32}$/.test(access)) {
-      report("Open the private link on your estimate to see your visit.");
+      warn("Open the private link on your estimate to see your visit.");
       return;
     }
     try {
       const data = await call({ op: "open", access });
-      if (n === seq.current) read(data.visit);
+      if (n === seq.current) {
+        warn("");
+        read(data.visit);
+      }
     } catch (e) {
-      if (n === seq.current) report((e as Error).message);
+      if (n === seq.current) warn((e as Error).message);
     }
   }
   useEffect(() => {
@@ -425,6 +429,7 @@ export function Portal() {
     try {
       const result = await call(cmd);
       seq.current++;
+      warn("");
       read(result.visit);
       return true;
     } catch (e) {
@@ -455,9 +460,9 @@ export function Portal() {
           Refresh
         </button>
       </div>
-      {error && (
+      {(error || readError) && (
         <p role="alert" className={s.warning}>
-          {error}
+          {error || readError}
         </p>
       )}
       {v ? (
@@ -468,7 +473,7 @@ export function Portal() {
           busy={busy}
         />
       ) : (
-        !error && <p>Opening your estimate…</p>
+        !error && !readError && <p>Opening your estimate…</p>
       )}
       <footer className={s.foot}>
         Goode’s Offroad · Independent demonstration · Sample USD prices and tax

@@ -1,3 +1,4 @@
+import { switchWithDraft } from "./vehicle-switch";
 import { expect, test, type Page } from "@playwright/test";
 async function review(page: Page, expectedVehicle?: string) {
   test.setTimeout(150000);
@@ -706,7 +707,7 @@ test("clearing a plan or changing vehicles cannot transfer inspection evidence",
       await btn("Close service plan").click();
       await page.getByRole("button", { name: "Open vehicle records" }).click();
       const records = page.getByRole("dialog", { name: "Vehicle records" });
-      await records.getByLabel("Active vehicle").selectOption(vehicle);
+      await switchWithDraft(page, records, vehicle, true);
       await records
         .getByRole("button", { name: "Close vehicle records" })
         .click();

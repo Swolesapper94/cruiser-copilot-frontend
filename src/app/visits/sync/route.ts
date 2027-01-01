@@ -67,7 +67,19 @@ export async function POST(req: Request) {
           429,
         );
     }
-    return reply(await transact(cmd, persistent()));
+    try {
+      return reply(await transact(cmd, persistent()));
+    } catch (e) {
+      // Two tabs may stamp the first view simultaneously. Read the latest
+      // record once. Never replay a customer decision or shop mutation.
+      if (
+        cmd.op === "open" &&
+        e instanceof Error &&
+        /precondition|already exists/i.test(e.message)
+      )
+        return reply(await transact(cmd, persistent()));
+      throw e;
+    }
   } catch (e) {
     if (e instanceof VisitError) return reply({ error: e.message }, e.status);
     if (e instanceof Error && /precondition|already exists/i.test(e.message))
