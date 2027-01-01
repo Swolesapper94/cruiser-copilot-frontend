@@ -44,6 +44,7 @@ export function Jess({
       lock.current = false;
     }
   }
+  if (process.env.NEXT_PUBLIC_JESS_PREVIEW === "off") return null;
   const examples = estimate
     ? [
         "What does the fuel filter do?",

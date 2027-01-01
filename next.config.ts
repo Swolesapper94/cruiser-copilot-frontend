@@ -52,6 +52,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   env: {
     NEXT_PUBLIC_APP_NAME: "Cruiser Copilot",
+    NEXT_PUBLIC_JESS_PREVIEW: process.env.VERCEL_ENV === "production" ? "off" : "on",
     ...(hosted || origin ? { NEXT_PUBLIC_API_BASE_URL: "" } : {}),
   },
 };
