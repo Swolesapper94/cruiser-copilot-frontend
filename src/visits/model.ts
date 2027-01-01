@@ -271,6 +271,7 @@ export type PublicVisit = {
   wish: Wish;
   at: string;
   quotes: Revision[];
+  revising?: boolean;
   messages: Message[];
   started?: string;
   closed?: string;
@@ -287,6 +288,7 @@ export type Workspace = { intake: string; visits: Visit[] };
 export const latest = (v: PublicVisit) => v.quotes.at(-1);
 export function stage(v: PublicVisit) {
   const q = latest(v);
+  if (q && (v.revising || ("dirty" in v && v.dirty))) return "Shop is revising";
   return v.closed
     ? "Closed"
     : v.started

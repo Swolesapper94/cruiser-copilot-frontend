@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, Plus, RefreshCw, Trash2 } from "lucide-react";
 import {
@@ -8,8 +9,6 @@ import {
   example,
   identity,
   latest,
-  nameOf,
-  projectRow,
   stage,
   suggested,
   titleOf,
@@ -295,7 +294,14 @@ function Lines({
                   </label>
                   {r.photo && (
                     <>
-                      <img alt="Inspection" className={s.photo} src={r.photo} />
+                      <Image
+                        unoptimized
+                        width={640}
+                        height={480}
+                        alt="Inspection"
+                        className={s.photo}
+                        src={r.photo}
+                      />
                       <label className={s.check}>
                         <input
                           type="checkbox"
@@ -555,7 +561,10 @@ function Editor({
                     <b>{titleOf(r.item)}</b>
                     <p>{r.info}</p>
                     {r.sharePhoto && r.photo && (
-                      <img
+                      <Image
+                        unoptimized
+                        width={640}
+                        height={480}
                         className={s.photo}
                         src={r.photo}
                         alt="Shared inspection"

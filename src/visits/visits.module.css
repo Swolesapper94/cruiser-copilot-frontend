@@ -361,7 +361,14 @@ main.root {
   margin-left: 25px;
   background: #eff3e8;
 }
+.root [role="alert"].warning {
+  position: sticky;
+  top: 8px;
+  z-index: 8;
+}
 .photo {
+  height: auto;
+  object-fit: contain;
   max-height: 250px;
   max-width: 100%;
   border-radius: 8px;

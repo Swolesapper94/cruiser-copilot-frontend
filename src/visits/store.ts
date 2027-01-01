@@ -5,7 +5,7 @@ import {
   randomBytes,
   createHash,
 } from "node:crypto";
-import { get, put } from "@vercel/blob";
+import { get, put, head } from "@vercel/blob";
 import {
   requestSchema,
   draftSchema,
@@ -89,7 +89,18 @@ const hash = (text: string) =>
   createHash("sha256").update(text).digest("hex").slice(0, 32);
 function publicVisit(v: Visit): PublicVisit {
   const { id, wish, at, quotes, messages, started, closed, done, summary } = v;
-  return { id, wish, at, quotes, messages, started, closed, done, summary };
+  return {
+    id,
+    wish,
+    at,
+    quotes,
+    messages,
+    started,
+    closed,
+    done,
+    summary,
+    revising: !!quotes.length && v.dirty,
+  };
 }
 const deny = () =>
   new VisitError("This preview link is invalid or expired.", 404);
@@ -278,13 +289,23 @@ export function persistent(): Storage {
   if (!secret || !/^[0-9a-f]{64}$/.test(secret))
     throw new VisitError("Shared preview storage is unavailable.", 503);
   const key = Buffer.from(secret, "hex");
+  // Read the identity representation. Compressed GET responses may include a
+  // weak HTTP validator, while conditional writes require the storage ETag.
+  const fetchRecord = (path: string) =>
+    get(path, {
+      access: "private",
+      useCache: false,
+      headers: { "Accept-Encoding": "identity" },
+    });
+  let original: Buffer | undefined;
   return {
     async read(path) {
-      const data = await get(path, { access: "private", useCache: false });
+      const data = await fetchRecord(path);
       if (!data) return;
       if (!data.stream || !data.blob.etag)
         throw new VisitError("Storage read interrupted.", 503);
       const bytes = Buffer.from(await new Response(data.stream).arrayBuffer());
+      original = bytes;
       const decipher = createDecipheriv(
         "aes-256-gcm",
         key,
@@ -312,12 +333,40 @@ export function persistent(): Storage {
       const cipher = createCipheriv("aes-256-gcm", key, iv);
       cipher.setAAD(Buffer.from(path));
       const body = Buffer.concat([cipher.update(raw), cipher.final()]);
-      await put(path, Buffer.concat([iv, cipher.getAuthTag(), body]), {
-        access: "private",
-        addRandomSuffix: false,
-        ttlDays: 30,
-        ...(etag ? { ifMatch: etag } : { allowOverwrite: false }),
-      });
+      const encrypted = Buffer.concat([iv, cipher.getAuthTag(), body]);
+      const commit = (match?: string) =>
+        put(path, encrypted, {
+          access: "private",
+          addRandomSuffix: false,
+          ttlDays: 30,
+          ...(match
+            ? { ifMatch: match, allowOverwrite: true }
+            : { allowOverwrite: false }),
+        });
+      try {
+        await commit(etag?.replace(/^W\//, ""));
+      } catch (e) {
+        if (
+          !etag ||
+          !original ||
+          !(e instanceof Error) ||
+          !/precondition|already exists/i.test(e.message)
+        )
+          throw e;
+        // Obtain the API's canonical validator. Never retry over a different
+        // record, even when another write raced between HEAD and GET.
+        const meta = await head(path);
+        const current = await fetchRecord(path);
+        if (
+          !meta.etag ||
+          !current?.stream ||
+          !original.equals(
+            Buffer.from(await new Response(current.stream).arrayBuffer()),
+          )
+        )
+          throw e;
+        await commit(meta.etag);
+      }
     },
   };
 }

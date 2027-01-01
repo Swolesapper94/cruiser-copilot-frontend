@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Box, MessageCircle, RefreshCw, Printer, Check } from "lucide-react";
 import {
@@ -143,6 +144,15 @@ function Summary({
           </div>
         </div>
         <div className={s.stack}>
+          {v.revising && (
+            <div className={s.callout} role="status">
+              <strong>The shop is updating this estimate.</strong>
+              <p>
+                The last published prices are shown for reference. Review the
+                new revision when it arrives.
+              </p>
+            </div>
+          )}
           {prior && q && (
             <div className={s.callout}>
               <b>Updated estimate · Revision {q.number}</b>
@@ -227,7 +237,10 @@ function Summary({
                         </small>
                       )}
                       {r.photo && (
-                        <img
+                        <Image
+                          unoptimized
+                          width={640}
+                          height={480}
                           className={s.photo}
                           src={r.photo}
                           alt={"Inspection · " + titleOf(r.item)}
@@ -246,7 +259,7 @@ function Summary({
                           <Box size={16} />
                           {r.item.build ? "Compare in 3D" : "See in 3D"}
                         </button>
-                        {!decision && (
+                        {!decision && !v.revising && (
                           <button
                             className={s.chip}
                             aria-label={
@@ -269,7 +282,7 @@ function Summary({
                     </article>
                   );
                 })}
-                {!decision && (
+                {!decision && !v.revising && (
                   <div className={s.row}>
                     <button className={s.btn} onClick={() => choose(requested)}>
                       Select requested only
@@ -288,7 +301,7 @@ function Summary({
                   basis={q}
                   label={v.closed ? "Final demo total" : "Selected total"}
                 />
-                {!decision ? (
+                {v.revising ? null : !decision ? (
                   !review ? (
                     <button className={s.primary} onClick={() => show(true)}>
                       Review {selected.length ? "my choices" : "deferral"}
