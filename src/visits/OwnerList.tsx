@@ -1,0 +1,502 @@
+"use client";
+import { useState } from "react";
+import { Printer, Download, Trash2, ArrowRight, Store } from "lucide-react";
+import {
+  actions,
+  blankWish,
+  example,
+  fromLine,
+  identity,
+  nameOf,
+  requestSchema,
+  type Wish,
+  type Item,
+} from "./model";
+import { type Line } from "../components/explorer/shopQuote";
+import {
+  bodies,
+  defaultBody,
+  type BodyKey,
+} from "../components/explorer/dimensions";
+import { Vehicle, Priority, SearchParts, ActionPicker, Copy } from "./Common";
+import {
+  fresh,
+  customerURL,
+  operator,
+  download,
+  printList,
+  call,
+  importList,
+} from "./client";
+import s from "./visits.module.css";
+export type Choices = {
+  extra: Item[];
+  edits: Record<string, Item>;
+  label: string;
+  notes: string;
+};
+export const initialChoices = (): Choices => ({
+  extra: [],
+  edits: {},
+  label: "My Land Cruiser",
+  notes: "",
+});
+export function OwnerList({
+  body,
+  lines,
+  remove,
+  choices: c,
+  save,
+  build,
+  share,
+  airbags,
+  vehicle,
+}: {
+  body: BodyKey;
+  lines: Line[];
+  remove: (l: Line) => void;
+  choices: Choices;
+  save: (next: Choices) => void;
+  build: () => void;
+  share?: () => void;
+  airbags: Wish["airbags"];
+  vehicle: string;
+}) {
+  const [key, pick] = useState(""),
+    [focus, view] = useState(""),
+    [msg, notice] = useState(""),
+    [busy, wait] = useState(false);
+  const [sent, receipt] = useState<{
+    url: string;
+    id: string;
+    data: string;
+    paired: boolean;
+  }>();
+  const [intake, pair] = useState(
+    () => new URLSearchParams(location.hash.slice(1)).get("inbox") || "",
+  );
+  const [confirm, review] = useState(false);
+  const [nonce, renew] = useState(fresh);
+  const base = lines.map(fromLine),
+    items = base.map((i) =>
+      c.edits[identity(i)]
+        ? { ...i, ...c.edits[identity(i)], build: i.build }
+        : i,
+    );
+  const extras = c.extra.filter(
+    (i) => !base.some((t) => identity(t) === identity(i)),
+  );
+  const wish: Wish = {
+    ...blankWish(),
+    body,
+    vehicle:
+      vehicle ||
+      (body === defaultBody ? blankWish().vehicle : bodies[body].label),
+    label: c.label,
+    airbags,
+    items: [...items, ...extras],
+    notes: c.notes,
+  };
+  const valid = requestSchema.safeParse(wish).success;
+  const [stored, stash] = useState(() => {
+    try {
+      return !!localStorage.getItem("cruiser.wishlist." + body);
+    } catch {
+      return false;
+    }
+  });
+  function change(next: Partial<Choices>) {
+    save({ ...c, ...next });
+    notice("");
+    review(false);
+    renew(fresh());
+  }
+  function select(k: string) {
+    pick(k);
+    view(k);
+  }
+  function add(i: Item) {
+    if (wish.items.some((t) => identity(t) === identity(i))) {
+      notice("Already on your list. You can edit that line below.");
+      return;
+    }
+    if (wish.items.length >= 32) {
+      notice("The preview supports up to 32 items.");
+      return;
+    }
+    change({ extra: [...c.extra, i] });
+    pick("");
+  }
+  function update(idx: number, i?: Item) {
+    const original = wish.items[idx];
+    if (
+      i &&
+      wish.items.some((t, n) => n !== idx && identity(t) === identity(i))
+    ) {
+      notice("This action is already on your list.");
+      return;
+    }
+    if (idx < base.length) {
+      const edits = { ...c.edits },
+        id = identity(base[idx]);
+      if (i) edits[id] = i;
+      else {
+        delete edits[id];
+        remove(lines[idx]);
+      }
+      change({ edits, extra: c.extra.filter((t) => identity(t) !== id) });
+    } else
+      change({
+        extra: c.extra.flatMap((t) => (t === original ? (i ? [i] : []) : [t])),
+      });
+    if (!i) view("");
+  }
+  function restore(w: Wish) {
+    if (w.body !== body) {
+      notice("Choose the same vehicle reference before loading this list.");
+      return;
+    }
+    if (wish.items.length) {
+      notice("Start with an empty project before loading another list.");
+      return;
+    }
+    change({ extra: w.items, label: w.label, notes: w.notes });
+    notice("List loaded. Review vehicle details before sharing.");
+  }
+  async function submit() {
+    if (!valid || busy) return;
+    wait(true);
+    notice("");
+    try {
+      const inbox = intake
+        ? intake.split("#inbox=").at(-1)!
+        : (await call({ op: "desk", shop: operator() })).desk!.intake;
+      const result = await call({ op: "request", wish, intake: inbox, nonce });
+      const url = customerURL(result.access!);
+      receipt({
+        url,
+        id: result.id!,
+        data: JSON.stringify(wish),
+        paired: !intake,
+      });
+      review(false);
+      try {
+        localStorage.setItem("cruiser.visit.last." + body, url);
+      } catch {}
+    } catch (e) {
+      notice((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
+  const unchanged = sent?.data === JSON.stringify(wish);
+  const [prior] = useState(() => {
+    try {
+      const u = localStorage.getItem("cruiser.visit.last." + body);
+      return u?.startsWith(location.origin + "/customer/estimate#") ? u : "";
+    } catch {
+      return "";
+    }
+  });
+  return (
+    <div className={s.root}>
+      <div className={s.between}>
+        <div>
+          <small>Owner · {wish.vehicle}</small>
+          <h2>My Project</h2>
+        </div>
+        <a className={s.btn} href="/workshop" target="_blank" rel="noopener">
+          <Store size={17} />
+          Shop workspace
+        </a>
+      </div>
+      <div className={s.grid}>
+        <div className={s.sticky}>
+          <Vehicle items={wish.items} focus={focus} body={body} onPick={select}>
+            Select a part on the truck or search the reference. Changes here
+            never authorize work.
+          </Vehicle>
+        </div>
+        <div className={s.stack}>
+          <section className={s.panel}>
+            <div className={s.between}>
+              <h3>What would you like done?</h3>
+              <span className={s.tag}>{wish.items.length} items</span>
+            </div>
+            <SearchParts pick={select} />
+            {key && (
+              <ActionPicker
+                key={key}
+                target={key}
+                add={add}
+                cancel={() => pick("")}
+              />
+            )}
+            <div className={s.between}>
+              <button className={s.link} onClick={build}>
+                Customize in Build <ArrowRight size={14} />
+              </button>
+              {!wish.items.length && (
+                <button
+                  className={s.link}
+                  onClick={() => restore({ ...example(), body })}
+                >
+                  Load sample list
+                </button>
+              )}
+            </div>
+            {msg && (
+              <p role="status" className={s.warning}>
+                {msg}
+              </p>
+            )}
+            {wish.items.map((i, n) => (
+              <div key={n} className={s.item}>
+                <div className={s.between}>
+                  <button
+                    className={s.link}
+                    onClick={() => {
+                      pick("");
+                      view(i.key);
+                    }}
+                  >
+                    {n + 1}. {nameOf(i)}
+                  </button>
+                  <button
+                    className={s.link}
+                    aria-label={"Remove " + nameOf(i)}
+                    onClick={() => update(n)}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+                <div className={s.fields}>
+                  <label>
+                    Requested action
+                    <select
+                      value={i.action}
+                      disabled={!!i.build}
+                      onChange={(e) =>
+                        update(n, {
+                          ...i,
+                          action: e.target.value as Item["action"],
+                        })
+                      }
+                    >
+                      {actions.map((a) => (
+                        <option key={a}>{a}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <Priority
+                    value={i.priority}
+                    change={(priority) => update(n, { ...i, priority })}
+                  />
+                </div>
+                <label>
+                  What you noticed or want
+                  <input
+                    maxLength={480}
+                    placeholder="Optional details for the mechanic"
+                    value={i.note}
+                    onChange={(e) => update(n, { ...i, note: e.target.value })}
+                  />
+                </label>
+              </div>
+            ))}
+            {!wish.items.length && (
+              <p>
+                Search for a service item above. Parts from Build and service
+                requests from Work also appear here.
+              </p>
+            )}
+          </section>
+          <section className={s.panel}>
+            <label>
+              Project name
+              <input
+                maxLength={60}
+                value={c.label}
+                onChange={(e) => change({ label: e.target.value })}
+              />
+            </label>
+            <label>
+              Other requests and visit notes
+              <textarea
+                maxLength={600}
+                placeholder="Anything else your mechanic should know?"
+                value={c.notes}
+                onChange={(e) => change({ notes: e.target.value })}
+              />
+            </label>
+            <p>
+              Preview only. Use sample information and leave out personal
+              details.
+            </p>
+            <div className={s.row}>
+              <button
+                className={s.btn}
+                disabled={!valid}
+                onClick={() => {
+                  try {
+                    printList(wish);
+                  } catch (e) {
+                    notice((e as Error).message);
+                  }
+                }}
+              >
+                <Printer size={15} />
+                Print / Save PDF
+              </button>
+              <button
+                className={s.btn}
+                disabled={!valid}
+                onClick={() => download(wish)}
+              >
+                <Download size={15} />
+                Take a digital copy
+              </button>
+              <button
+                className={s.btn}
+                disabled={!valid}
+                onClick={() => {
+                  try {
+                    localStorage.setItem(
+                      "cruiser.wishlist." + body,
+                      JSON.stringify(wish),
+                    );
+                    stash(true);
+                    notice(
+                      "Saved on this browser. Load it from an empty project.",
+                    );
+                  } catch {
+                    notice("Use a digital copy instead.");
+                  }
+                }}
+              >
+                Save on device
+              </button>
+              {stored && (
+                <button
+                  className={s.link}
+                  onClick={() => {
+                    const data = requestSchema.safeParse(
+                      JSON.parse(
+                        localStorage.getItem("cruiser.wishlist." + body) ||
+                          "null",
+                      ),
+                    );
+                    if (data.success) restore(data.data);
+                  }}
+                >
+                  Load saved list
+                </button>
+              )}
+            </div>
+            <details>
+              <summary>Bring a file or use another shop</summary>
+              <label>
+                Import a Cruiser project
+                <input
+                  type="file"
+                  accept=".json"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (f)
+                      try {
+                        restore(await importList(f));
+                      } catch (err) {
+                        notice((err as Error).message);
+                      }
+                  }}
+                />
+              </label>
+              {share &&
+                !extras.length &&
+                !Object.keys(c.edits).length &&
+                !c.notes && (
+                  <button className={s.link} onClick={share}>
+                    Other shops · original Garage request options
+                  </button>
+                )}
+            </details>
+            {prior && !sent && (
+              <a href={prior} target="_blank" rel="noopener" className={s.link}>
+                Track previous request ↗
+              </a>
+            )}
+            {unchanged && sent ? (
+              <>
+                <h3>Delivered to the test shop</h3>
+                <a
+                  className={s.primary}
+                  target="_blank"
+                  rel="noopener"
+                  href={sent.url}
+                >
+                  Track my visit ↗
+                </a>
+                <Copy text={sent.url} label="Copy private customer link" />
+                {sent.paired && (
+                  <a
+                    className={s.btn}
+                    target="_blank"
+                    rel="noopener"
+                    href={"/workshop#" + sent.id}
+                  >
+                    Open as shop ↗
+                  </a>
+                )}
+              </>
+            ) : confirm ? (
+              <div className={s.item}>
+                <h3>Goode’s Offroad · test shop</h3>
+                <p>
+                  Share {wish.items.length} items, project name, vehicle
+                  reference, airbag status ({airbags}) and notes for an
+                  estimate. Photos, Garage history and prices stay private. No
+                  real shop receives this demo.
+                </p>
+                <label>
+                  Shop intake link (optional)
+                  <input
+                    placeholder="Use this browser’s demo shop"
+                    value={intake}
+                    onChange={(e) => pair(e.target.value)}
+                  />
+                </label>
+                <p>
+                  {intake
+                    ? "Using the linked test workspace."
+                    : "This browser’s private shop workspace will receive the request. For another device, paste its intake link above."}
+                </p>
+                <button
+                  className={s.primary}
+                  disabled={busy || !valid}
+                  onClick={submit}
+                >
+                  {busy ? "Sending…" : "Send to Goode’s Offroad"}
+                </button>
+                <button className={s.link} onClick={() => review(false)}>
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                className={s.primary}
+                disabled={!valid}
+                onClick={() => review(true)}
+              >
+                Request a quote <ArrowRight size={16} />
+              </button>
+            )}
+            {!valid && !!wish.items.length && (
+              <p>Check the project name and remove duplicate entries.</p>
+            )}
+            {msg && <p role="status">{msg}</p>}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+import { Shell } from "@/visits/Shell";
 import { BookOpenCheck } from "lucide-react";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
@@ -22,19 +23,25 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <div className="mx-auto flex min-h-dvh w-full max-w-[1680px] flex-col px-2.5 pb-7 sm:px-6">
-          <Navigation />
-          <GarageNotice />
-          <main className="flex-1">{children}</main>
+        <Shell
+          site={
+            <div className="mx-auto flex min-h-dvh w-full max-w-[1680px] flex-col px-2.5 pb-7 sm:px-6">
+              <Navigation />
+              <GarageNotice />
+              <main className="flex-1">{children}</main>
 
-          <Disclaimer />
-          <Link
-            href="/review"
-            className="mt-3 self-end flex items-center gap-2 text-xs text-shop-muted hover:text-shop-text"
-          >
-            <BookOpenCheck size={14} /> Evidence review
-          </Link>
-        </div>
+              <Disclaimer />
+              <Link
+                href="/review"
+                className="mt-3 self-end flex items-center gap-2 text-xs text-shop-muted hover:text-shop-text"
+              >
+                <BookOpenCheck size={14} /> Evidence review
+              </Link>
+            </div>
+          }
+        >
+          {children}
+        </Shell>
       </body>
     </html>
   );

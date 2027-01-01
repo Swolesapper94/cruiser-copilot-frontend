@@ -84,6 +84,8 @@ export const query = z
   .strict();
 type Query = z.infer<typeof query>;
 const intents = [
+  "trace",
+  "failure",
   "locate",
   "explain",
   "connections",
@@ -97,7 +99,14 @@ const intents = [
   "unknown",
   "shop",
 ] as const;
-const result = z.object({ intent: z.enum(intents), target: id }).strict();
+const result = z
+  .object({
+    intent: z.enum(intents),
+    target: id,
+    explanation: z.string().max(650).optional(),
+    evidence: z.array(id).max(8).optional(),
+  })
+  .strict();
 type Choice = z.infer<typeof result>;
 const quoteIntents = new Set(["scope", "price", "all", "selected", "exclude"]);
 const tokens = (text: string) =>
@@ -150,6 +159,11 @@ function candidates({ question, current, quoted }: Query) {
       ),
     ),
   ];
+  if (current) {
+    const neighbours = links[current] ?? [];
+    for (const n of neighbours.slice(0, 5))
+      if (nodes.has(n.target) && !ids.includes(n.target)) ids.push(n.target);
+  }
   return { ids, ranked };
 }
 const protectedQuestion =
@@ -187,7 +201,59 @@ function local(
             : /\b(where|show|locate|find)\b/.test(q)
               ? "locate"
               : "explain";
+  if (/\b(trace|flow|route|animation)\b/.test(q))
+    return { intent: "trace", target };
+  if (/\b(failure|fails|clogged|blocked)\b/.test(q))
+    return { intent: "failure", target };
   return { intent, target };
+}
+// Expand a bounded portion of the public vehicle graph for each question.
+const inverse = new Map<string, string[]>();
+for (const [origin, edges] of Object.entries(links))
+  for (const e of edges) {
+    if (!inverse.has(e.target)) inverse.set(e.target, []);
+    inverse.get(e.target)!.push(origin);
+  }
+function packet(key: string, full: boolean) {
+  const node = nodes.get(key)!;
+  const facts = {
+    id: key,
+    assembly: vehicle.systems[node.system].name,
+    name: node.name,
+    role: node.text.slice(0, 280),
+  };
+  if (!full) return facts;
+  const mode = fuel.modes.filter((m) => m.parts.includes(key)).slice(0, 4);
+  const op = Object.values(vehicle.serviceOperations).find(
+    (o) => o.target === key,
+  );
+  const trace = vehicle.motion.routes.find(
+    (r) => r.assembly === key || r.paths.some((p) => p.includes(key)),
+  );
+  return {
+    ...facts,
+    connections: (links[key] ?? [])
+      .slice(0, 6)
+      .map((e) => [e.relation, e.target, nodes.get(e.target)?.name]),
+    incoming: inverse.get(key)?.slice(0, 3),
+    motion: trace?.detail,
+    paths: fuel.routes
+      .filter((r) => r.parts.includes(key))
+      .slice(0, 2)
+      .map((r) => ({ name: r.name, path: r.parts.slice(0, 15) })),
+    possibilities: mode.map((m) => ({
+      topic: m.name,
+      symptoms: m.observations
+        .map((s) => fuel.symptoms[s as keyof typeof fuel.symptoms])
+        .filter(Boolean),
+    })),
+    checks: [
+      ...new Set([...(op?.checks ?? []), ...mode.flatMap((m) => m.direct)]),
+    ]
+      .slice(0, 4)
+      .map((k) => fuel.checks[k as keyof typeof fuel.checks]?.name)
+      .filter(Boolean),
+  };
 }
 async function interpret(
   data: Query,
@@ -197,15 +263,9 @@ async function interpret(
 ) {
   const payload = {
     ...data,
-    candidates: ids.map((key) => {
-      const n = nodes.get(key)!;
-      return {
-        id: key,
-        assembly: vehicle.systems[n.system].name,
-        name: n.name,
-        description: n.text.slice(0, 180),
-      };
-    }),
+    candidates: ids.map((key, i) =>
+      packet(key, i < 4 || key === data.current || data.quoted.includes(key)),
+    ),
   };
   const response = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
@@ -221,7 +281,7 @@ async function interpret(
       reasoning: { effort: "none" },
       instructions: JESS_PROMPT,
       input: JSON.stringify(payload),
-      max_output_tokens: 180,
+      max_output_tokens: 440,
       text: {
         format: {
           type: "json_schema",
@@ -232,8 +292,13 @@ async function interpret(
             properties: {
               intent: { type: "string", enum: intents },
               target: { type: "string", enum: ["", ...ids] },
+              explanation: { type: "string" },
+              evidence: {
+                type: "array",
+                items: { type: "string", enum: ids.length ? ids : [""] },
+              },
             },
-            required: ["intent", "target"],
+            required: ["intent", "target", "explanation", "evidence"],
             additionalProperties: false,
           },
         },
@@ -256,6 +321,8 @@ async function interpret(
   );
   if (choice.target && !ids.includes(choice.target))
     throw Error("Unknown target");
+  if (choice.evidence?.some((k) => !ids.includes(k)))
+    throw Error("Unsupported evidence");
   return choice;
 }
 export async function answer(data: Query, apiKey?: string) {
@@ -355,7 +422,18 @@ export async function answer(data: Query, apiKey?: string) {
     path,
     ...system.sources.slice(0, 2).map((s) => s.manual + " " + s.printedPage),
   ].join(" · ");
-  const related = [...new Set(edges.map((e) => e.target))].slice(0, 5);
+  const pathRecord = fuel.routes.find((r) => r.parts.includes(target));
+  const topics = fuel.modes.filter((m) => m.parts.includes(target)).slice(0, 4);
+  const evidence = pick.evidence ?? [];
+  const related = [
+    ...new Set([
+      ...evidence,
+      ...edges.map((e) => e.target),
+      ...(inverse.get(target) ?? []),
+    ]),
+  ]
+    .filter((k) => k !== target && nodes.has(k))
+    .slice(0, 6);
   let body = node.name + " — " + node.text;
   if (intent === "locate")
     body = "Open " + path + " in the 3D reference. " + node.text;
@@ -377,5 +455,55 @@ export async function answer(data: Query, apiKey?: string) {
         ". These are topics to verify with the shop."
       : "No published inspection checklist for this component. Ask the shop what they plan to check.";
   if (intent === "explain" && route) body += " " + route.detail;
-  return reply(intent, body, source, target, related);
+  if (intent === "failure") {
+    if (!topics.length) return shop();
+    body =
+      "Possible reference topics include " +
+      topics.map((m) => m.name).join(", ") +
+      ". A shop inspection is needed to establish the cause.";
+  }
+  if (intent === "trace" && !route && !pathRecord && !edges.length)
+    return unknown();
+  if (intent === "trace") body = route?.detail ?? node.text;
+  const prose = pick.explanation?.trim();
+  if (
+    prose &&
+    evidence.includes(target) &&
+    ["explain", "connections", "trace", "failure"].includes(intent) &&
+    !/[0-9$%<>]|https?:|www\.|\b(guarantee|safe to drive|approved|authorized|replace it|you must|your mechanic found)\b/i.test(
+      prose,
+    )
+  )
+    body = prose;
+  if (pathRecord && (intent === "trace" || intent === "connections")) {
+    body +=
+      "\n" +
+      pathRecord.name +
+      " · " +
+      pathRecord.parts
+        .map((k) => nodes.get(k)?.name)
+        .filter(Boolean)
+        .join(" → ");
+    for (const k of pathRecord.parts)
+      if (
+        k !== target &&
+        nodes.has(k) &&
+        !related.includes(k) &&
+        related.length < 10
+      )
+        related.push(k);
+  }
+  const cited = [
+    ...new Set(
+      evidence.filter((k) => k !== target).map((k) => nodes.get(k)!.name),
+    ),
+  ];
+  const hint = cited.length ? " · Also used " + cited.join(", ") : "";
+  const resp = reply(intent, body, source + hint, target, related);
+  if (route && nodes.has(route.assembly))
+    return {
+      ...resp,
+      animation: { id: route.id, assembly: route.assembly, label: route.name },
+    };
+  return resp;
 }

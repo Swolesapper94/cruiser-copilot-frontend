@@ -1,4 +1,6 @@
 "use client";
+import {initialChoices} from "@/visits/OwnerList";
+import {fromLine,identity} from "@/visits/model";
 import Link from "next/link";
 import { VisitDesk, type Entry } from "./VisitDesk";
 import {useEffect, useLayoutEffect, useRef, useState, type RefObject} from "react";
@@ -55,6 +57,7 @@ export default function BuildStudio({desk,dismiss,service,openBuild,visit,report
     try{return !!restoreVisual(localStorage.getItem("cruiser.visual-build.v1.jp92"))}
     catch{return false}
   });
+  const [ownerList,editOwnerList]=useState(initialChoices);
   const [last,remember]=useState(visit);
   const [notice,announce]=useState("");
   const [compare,compareWithStock]=useState(false);
@@ -82,7 +85,8 @@ export default function BuildStudio({desk,dismiss,service,openBuild,visit,report
   const proposed=requestOptions(workJobs);
   const omitted=proposed.filter(item=>!draft.repairs.some(r=>r.target===item.target &&
     r.symptom===item.symptom && r.equipment===item.equipment));
-  const projectCount = lines.length + proposed.filter(item=>!draft.repairs.some(r=>r.target===item.target)).length;
+  const extraCount=ownerList.extra.filter(i=>!lines.some(l=>identity(fromLine(l))===identity(i))&&!proposed.some(l=>i.key===l.target&&i.action==="Inspect")).length;
+  const projectCount = lines.length + extraCount + proposed.filter(item=>!draft.repairs.some(r=>r.target===item.target)).length;
   useEffect(()=>{reportCount(projectCount)},[reportCount,projectCount]);
   const hasLabor=Object.values(draft.costs.hours).some(Boolean);
   const hasEntries=hasLabor||Object.values(draft.costs.parts).some(Boolean)||
@@ -241,7 +245,7 @@ export default function BuildStudio({desk,dismiss,service,openBuild,visit,report
   const truck=draft.truck;
   const picture=photo&&<div role="img" aria-label="Local vehicle photo" className={styles.photo} style={{backgroundImage:"url("+photo+")"}}/>;
   return <>
-    {desk && <VisitDesk entry={desk} draft={draft} workJobs={workJobs} service={service}
+    {desk && <VisitDesk ownerList={ownerList} editOwnerList={editOwnerList} entry={desk} draft={draft} workJobs={workJobs} service={service}
       save={next=>{setDraft(next);setRequest(undefined);setUndo(undefined)}}
       dismiss={dismiss} openBuild={openBuild} inspect={target=>{dismiss();inspect(target)}}
       remember={setReceipt} body={body}/>}

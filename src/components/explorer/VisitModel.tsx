@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import type { scene } from "./scene";
-import { destination } from "./graph";
+import { destination, systems, partDetail } from "./graph";
 import type { BodyKey } from "./dimensions";
 import type { Line } from "./shopQuote";
 import { equipment, title } from "./visit";
@@ -13,19 +13,27 @@ export function VisitModel({
   lines,
   selected,
   reference,
+  onPick,
   body,
 }: {
   lines: Line[];
   selected?: Line;
   reference?: string;
+  onPick?: (key: string) => void;
   body: BodyKey;
 }) {
+  const picker = useRef({ onPick, reference });
+  useEffect(() => {
+    picker.current = { onPick, reference };
+  }, [onPick, reference]);
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<ReturnType<typeof scene> | null>(null);
   const [state, setState] = useState("Loading 3D view…");
   const [original, compare] = useState(false);
   const [assembled, assemble] = useState(false);
-  const target = reference || (selected?.kind === "inspection" ? selected.target : undefined);
+  const target =
+    reference ||
+    (selected?.kind === "inspection" ? selected.target : undefined);
   const changes = JSON.stringify(equipment(lines));
   useEffect(() => {
     let live = true;
@@ -33,10 +41,21 @@ export function VisitModel({
     import("./scene")
       .then(({ scene }) => {
         if (!live) return;
+        const pick = (group: keyof typeof systems, id?: string) => {
+          if (!Object.hasOwn(systems, group)) return;
+          picker.current.onPick?.(
+            id && partDetail(group, id) ? group + "." + id : group,
+          );
+        };
         stage.current = scene(
           container,
-          () => {},
-          () => {},
+          (group, _, id) => pick(group, id),
+          (id) => {
+            const key = picker.current.reference;
+            if (key) pick(destination(key).assembly, id);
+          },
+          undefined,
+          pick,
         );
         stage.current.labels(false);
         setState("");
@@ -88,7 +107,11 @@ export function VisitModel({
         ref={host}
         role="img"
         aria-label={
-          reference ? destination(reference).name + " in 3D" : selected ? title(selected) + " in 3D" : "Land Cruiser in 3D"
+          reference
+            ? destination(reference).name + " in 3D"
+            : selected
+              ? title(selected) + " in 3D"
+              : "Land Cruiser in 3D"
         }
       />
       {state && <p className={s.loading}>{state}</p>}

@@ -1,4 +1,5 @@
 "use client";
+import {OwnerList,type Choices} from "@/visits/OwnerList";
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -44,6 +45,8 @@ export type Entry = {
   target?: string;
 };
 type Props = {
+  ownerList:Choices;
+  editOwnerList:(v:Choices)=>void;
   entry: Entry;
   draft: ShopDraft;
   save: (next: ShopDraft) => void;
@@ -57,6 +60,7 @@ type Props = {
 };
 
 export function VisitDesk({
+  ownerList, editOwnerList,
   entry,
   draft,
   save,
@@ -165,7 +169,11 @@ export function VisitDesk({
         </button>
       </header>
       <div className={s.content} ref={content}>
-        {owner && (
+        {page==="project" && process.env.NEXT_PUBLIC_JESS_PREVIEW!=="off" ?
+          <OwnerList choices={ownerList} save={editOwnerList} lines={lines} body={body} airbags={draft.truck.airbags}
+            vehicle={[draft.truck.year,draft.truck.chassis,draft.truck.engine,draft.truck.market].filter(Boolean).join(" · ")}
+            remove={remove} build={()=>openBuild("front")} share={share.request?()=>go("share"):undefined} />
+          : owner && (
           <>
             <div className={s.heading}>
               <div>
@@ -174,7 +182,7 @@ export function VisitDesk({
                   {inspectionView ? "Request an inspection" : "My Project"}
                 </h2>
               </div>
-              <button className={s.btn} onClick={() => go("shop")}>
+              <button className={s.btn} onClick={() => process.env.NEXT_PUBLIC_JESS_PREVIEW==="off"?go("shop"):window.open("/workshop","_blank","noopener")}>
                 <Store /> Shop view
               </button>
             </div>
@@ -397,7 +405,7 @@ export function VisitDesk({
                   Have an invitation? Use the code below the summary to confirm
                   the recipient. A request never authorizes repairs.
                 </p>
-                <button className={s.btn} onClick={() => go("shop")}>
+                <button className={s.btn} onClick={() => process.env.NEXT_PUBLIC_JESS_PREVIEW==="off"?go("shop"):window.open("/workshop","_blank","noopener")}>
                   Preview the shop inbox <ArrowRight />
                 </button>
               </section>

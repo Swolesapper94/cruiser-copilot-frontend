@@ -127,3 +127,14 @@ button.trigger {
   margin-top: 12px;
   font-size: 13px;
 }
+
+.panel a.primary {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  text-decoration: none;
+}
+.panel section button {
+  margin-bottom: 5px;
+}

@@ -692,6 +692,7 @@ export function VehicleMap({
   const [desk, setDesk] = useState<import("./VisitDesk").Entry>();
   const [started, setStarted] = useState(false);
   function showDesk(page: import("./VisitDesk").Entry["page"], target?:string) {
+    if(page==="shop" && process.env.NEXT_PUBLIC_JESS_PREVIEW!=="off"){ window.open("/workshop", "_blank","noopener");return; }
     visitBuild(current => current ?? {active:false});
     setDesk({page, target});
   }
@@ -701,7 +702,7 @@ export function VehicleMap({
     if (page !== "shop" && page !== "customer" && page !== "project") return;
     const frame = requestAnimationFrame(() => {
       setStarted(true);
-      showDesk(page);
+      if(page==="shop"&&process.env.NEXT_PUBLIC_JESS_PREVIEW!=="off")location.replace("/workshop");else showDesk(page);
     });
     return () => cancelAnimationFrame(frame);
   }, [started, garage.loading, mapEnabled, local]);
@@ -2090,6 +2091,7 @@ export function VehicleMap({
           <Jess
             key={selected + "." + active}
             current={selected ? selected + (active ? "." + active : "") : ""}
+            onAdd={target=>showDesk("inspection",target)}
             onShow={(target) => { listAll(false); search(""); visitRecord(target); }}
           />
         )}

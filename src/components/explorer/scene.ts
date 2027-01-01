@@ -67,6 +67,7 @@ export function scene(
   choose: (p: Part, cylinder?: number, component?: string) => void,
   pickComponent: (id: string, visualStation?: number) => void,
   pickSurface?: (item: PanelPick) => void,
+  menu?: (part: Part, id: string) => void,
 ) {
   const items = makeTruck(false);
   let diagnosis: DiagnosticView | undefined;
@@ -1554,6 +1555,14 @@ export function scene(
   }
   function assemblyOf(p: T.Object3D): Part {
     return p.parent === pump.root ? "pump" : p.userData.assembly;
+  }
+  if (menu) {
+    canvas.oncontextmenu = e => {
+      const part = hit(e);
+      if (!part) return;
+      e.preventDefault();
+      menu(solo && selected ? selected : assemblyOf(part), part.name);
+    };
   }
   canvas.onpointerdown = (e) => {
     tap = !tap && e.isPrimary && e.button === 0 ? e : undefined;

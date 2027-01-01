@@ -11,7 +11,11 @@ export function Jess({
   current,
   onShow,
   estimate,
+  onForward,
+  onAdd,
 }: {
+  onAdd?: (target: string) => void;
+  onForward?: (question: string, about: string) => void;
   current: string;
   onShow: (key: string) => void;
   estimate?: Estimate;
@@ -130,7 +134,47 @@ export function Jess({
                         <Box size={17} /> Show in 3D
                       </button>
                     )}
-                    {last.reply.handoff && (
+                    {"animation" in last.reply && last.reply.animation && (
+                      <a
+                        className={s.primary}
+                        target="_blank"
+                        rel="noopener"
+                        href={
+                          "/?assembly=" +
+                          encodeURIComponent(last.reply.animation.assembly) +
+                          "&trace=" +
+                          encodeURIComponent(last.reply.animation.id)
+                        }
+                      >
+                        Watch {last.reply.animation.label} ↗
+                      </a>
+                    )}
+                    {onAdd && last.reply.key.includes(".") && (
+                      <button
+                        onClick={() => {
+                          dialog.current?.close();
+                          onAdd(last.reply.key);
+                        }}
+                      >
+                        Add to My Project
+                      </button>
+                    )}
+                    {onForward && (
+                      <button
+                        onClick={() => {
+                          dialog.current?.close();
+                          onForward(
+                            last.question,
+                            last.reply.key
+                              ? destination(last.reply.key).name
+                              : "Estimate",
+                          );
+                        }}
+                      >
+                        Review question for the shop →
+                      </button>
+                    )}
+                    {!onForward && last.reply.handoff && (
                       <button
                         onClick={async () => {
                           try {
