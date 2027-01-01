@@ -1,7 +1,7 @@
 import { SiteInspector } from "../records/SiteInspector";
 import type { Draft } from "../explorer/sourcing";
 import type { ItemId } from "../explorer/intercooler";
-import { useEffect, useState } from "react";
+import { useEffect, useImperativeHandle, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowRight,
@@ -86,6 +86,16 @@ export function MapPlan(props: Props) {
     report?.(jobsForShop);
     return () => report?.("");
   }, [report, jobsForShop]);
+  // Project edits use the same scope and evidence invalidation as Work.
+  const service = desk.request?.service;
+  useImperativeHandle(shareable ? service : null, () =>
+    (jobs: string[], add: boolean) => {
+      guardPlanChange();
+      props.controls.forget();
+      remember(undefined);
+      open(undefined);
+      apply(jobs.reduce((work, id) => editJob(work, id, add), input.work));
+    });
   const supported = actionsFor(desk.site).length > 0 || desk.site.part === "injectors";
   const location = desk.site.part && destination([desk.site.part,desk.site.component].filter(Boolean).join(".")).name;
   if (!desk.host) return null;
@@ -132,9 +142,13 @@ export function MapPlan(props: Props) {
           </button>
         )}
         <b aria-label="Current draft total">
-          {b.jobs.length ? amount(b.total, b.code) : "Empty"}
+          {b.jobs.length ? b.total === null && !b.synthetic ? "Awaiting quote" : amount(b.total, b.code) : "Empty"}
         </b>
       </div>
+      {desk.request && !job && !b.synthetic && <div className={s.intake}>
+        <button onClick={desk.request.shop}>Create a customer estimate <ArrowRight size={16}/></button>
+        {!b.jobs.length && <p>Choose a service below or select a component on the truck to plan work for this visit.</p>}
+      </div>}
       {b.synthetic && !job && (
         <div className={s.example}>
           <FlaskConical size={14} /> Synthetic example · fictional prices
@@ -232,12 +246,10 @@ export function MapPlan(props: Props) {
             {input.context.mismatch&&<p>Check your equipment against the reference before adding this work to a request.</p>}
           </section>}
           {desk.request && !b.synthetic && (!!desk.request.count || !!jobsForShop) && <>
-            <button className={s.primary} onClick={desk.request.open}>
-              {jobsForShop?"Ask shop for pricing":"Review shop request"} · {desk.request.count} included
-            </button>
-            <p>Choose items in Estimate before sharing. Private plan costs stay here. No work is authorized.</p>
+            <button className={s.primary} onClick={desk.request.project}>Review My Project · {desk.request.count}</button>
+            <p>Review your visit before choosing a shop. Nothing has been sent.</p>
           </>}
-          {!!b.jobs.length && (
+          {!!b.jobs.length && (b.synthetic || b.total !== null) && (
             <div className={s.totals}>
               {!b.synthetic && <strong>Workshop estimate · Private</strong>}
               <div>
@@ -248,15 +260,12 @@ export function MapPlan(props: Props) {
                 Labor {b.minutes !== null && "· " + b.minutes + " min"}
                 <b>{amount(b.charge, b.laborCode)}</b>
               </div>
-              {b.errors[0] && (
-                <button
-                  className={s.reason}
-                  onClick={() => review(b.errors[0].section)}
-                >
-                  {b.errors[0].section} · {b.errors[0].reason}
-                </button>
-              )}
             </div>
+          )}
+          {!!b.jobs.length && b.errors[0] && (
+            <button className={s.reason} onClick={() => review(b.errors[0].section)}>
+              {b.errors[0].section} · {b.errors[0].reason}
+            </button>
           )}
           {(b.jobs.length>0 || supported || !location || b.synthetic) &&
             <button className={b.synthetic ? s.primary : s.inspect} onClick={() => review(b.jobs.length ? "Estimate" : "Scope")}>
@@ -398,6 +407,7 @@ function Action({
   const delta = comparison?.delta ?? c;
   const signed = (n: number | null) =>
     n === null ? "On hold" : (n > 0 ? "+" : "") + n + " min";
+  const pendingPrice = !c.synthetic && c.total === null;
   const share = add ? c : b;
   const holds = Object.values(graph.plan.holds).filter((h) => h.family === job);
   const reason =
@@ -407,27 +417,26 @@ function Action({
       <strong>
         {add ? "Add" : "Remove"} · {jobName(job)}
       </strong>
-      <div className={s.differences}>
-        <div>
-          Parts<b>{amount(delta.parts, c.code, true)}</b>
+      {(!pendingPrice || [delta.parts, delta.charge, delta.minutes, delta.total].some(value => value !== null)) && (
+        <div className={s.differences}>
+          {(!pendingPrice || delta.parts !== null) && <div>Parts<b>{amount(delta.parts, c.code, true)}</b></div>}
+          {(!pendingPrice || delta.charge !== null) && <div>Labor<b>{amount(delta.charge, c.laborCode, true)}</b></div>}
+          {(!pendingPrice || delta.minutes !== null) && <div>Time<b>{signed(delta.minutes)}</b></div>}
+          {(!pendingPrice || delta.total !== null) && <div>Change<b>{amount(delta.total, c.code, true)}</b></div>}
         </div>
-        <div>
-          Labor<b>{amount(delta.charge, c.laborCode, true)}</b>
-        </div>
-        <div>
-          Time<b>{signed(delta.minutes)}</b>
-        </div>
-        <div>
-          Change<b>{amount(delta.total, c.code, true)}</b>
-        </div>
-      </div>
+      )}
       {share.savedMinutes !== null && share.savedMinutes > 0 && (
         <details>
           <summary>{share.savedMinutes} min shared · counted once</summary>
           <p>{share.shared.join(" · ")}</p>
         </details>
       )}
-      {(!c.priced || (comparison && !comparison.valid)) && (
+      {pendingPrice && c.jobs.length > 0 ? (
+        <>
+          <p>{desk.request && !input.context.mismatch ? "Review this visit in My Project, then choose a mechanic for pricing." : "Check the vehicle and pricing in the service plan."} No work is authorized.</p>
+          {reason && <details><summary>What still needs checking?</summary><p>{reason}</p></details>}
+        </>
+      ) : (!c.priced || (comparison && !comparison.valid)) && (
         <p>
           {!c.jobs.length
             ? "This leaves an empty visit."
@@ -445,7 +454,7 @@ function Action({
           </details>
         )}
       <div className={s.next}>
-        After change <b>{c.jobs.length ? amount(c.total, c.code) : "Empty"}</b>
+        After change <b>{!c.jobs.length ? "Empty" : pendingPrice ? "Awaiting quote" : amount(c.total, c.code)}</b>
       </div>
       <div className={s.confirm}>
         <button onClick={() => preview(undefined)}>Cancel</button>

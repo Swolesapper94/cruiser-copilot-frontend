@@ -299,6 +299,7 @@ function ComparisonTable({
 }) {
   type Metric = keyof Comparison["delta"];
   function row(title: string, key: Metric) {
+    if (!a && b[key] === null && key !== "total") return null;
     const render = (m: Estimate, n: number | null, delta = false) =>
       key === "minutes" || key === "units"
         ? number(n, delta)
@@ -439,6 +440,12 @@ export function EstimatePanel({
           </small>
         </div>
       </div>
+      {!b.priced && b.jobs.length > 0 && !a && <div className={css.scope}>
+        <strong>Awaiting a quote</strong>
+        <span>Verify the equipment, confirm parts and labor, then review charges and dates. Missing prices stay out of the total.</span>
+        <div className={s.bar}>{["Scope", "Parts", "Labor"].map(section =>
+          <button key={section} onClick={() => tab(section)}>Review {section.toLowerCase()}</button>)}</div>
+      </div>}
       <h3>Compare estimates</h3>
       <p>Pin the current estimate as A, then change the plan to compare the two totals.</p>
       <div className={s.bar}>
@@ -486,14 +493,14 @@ export function EstimatePanel({
       ) : (
         <>
           <ComparisonTable a={a} b={b} diff={diff} />
-          <small>
-            ¹ Discount is deducted. Shop only shows landed cost. The difference
-            compares this visit with A, excluding any separate-order
-            assumptions.
-          </small>
+          {(a || b.discount !== null || b.landed !== null) && <small>
+            {(a || b.discount !== null) && "¹ Discount is deducted. "}
+            {(a || b.landed !== null) && "Shop only shows landed cost. "}
+            {a && "The difference compares this visit with A, excluding any separate-order assumptions."}
+          </small>}
           <p className={css.status}>
-            Known selling lines {amount(b.known, b.code)} · {b.knownMinutes}{" "}
-            known technician minutes ·{" "}
+            {b.known !== null && <>Known selling lines {amount(b.known, b.code)} · </>}
+            {b.knownMinutes > 0 && <>{b.knownMinutes} known technician minutes · </>}
             {b.available ? "Supply confirmed" : "Supply pending"} ·{" "}
             {b.equipped ? "Tools confirmed" : "Tools pending"} ·{" "}
             {b.qualified ? "Skills confirmed" : "Skills pending"}
@@ -510,7 +517,7 @@ export function EstimatePanel({
               ))}
             </div>
           )}
-          <div className={css.scope}>
+          {(b.minutes !== null || !!a) && <div className={css.scope}>
             <strong>Labor · combined vs separate</strong>
             <span>
               Separate visits · {number(b.separate.minutes)} min ·{" "}
@@ -533,7 +540,7 @@ export function EstimatePanel({
               Shared work is already reflected in combined labor. No further
               deduction applies.
             </small>
-          </div>
+          </div>}
           <strong>Checks before relying on B</strong>
           {b.laborOnly && (
             <p>Confirmed inspection only. No replacement demand.</p>

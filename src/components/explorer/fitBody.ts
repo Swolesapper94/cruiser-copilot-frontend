@@ -132,11 +132,20 @@ export function fitBody(items: AssemblyMap, b: BodyReference) {
           X = end * axle + dx * scale;
           Y = Math.max(0, radius + dy * scale - 0.0003);
           Z = (side * trackWidth) / 2 + (z - side * 0.881) * sz;
+        } else if (id === "brakes") {
+          // Only fit the truck illustration. The isolated service model keeps
+          // its original proportions. Center both ends on the wheel datum
+          // and keep the entire casting inside the smallest 15-inch barrel.
+          sx = sy = 0.71;
+          sz = 0.66;
+          X = end * axle + (x - end * 1.43) * sx;
+          Y = radius + (y - 0.423) * sy;
+          Z = side * (b.frontTrack / 2000 - 0.038) + (z - side * 0.888) * sz;
         } else if (axleParts) {
           sx = sy = 1;
           sz = (x < 0 ? b.frontTrack : b.rearTrack) / 1762;
           X = x + end * (axle - 1.43);
-          Y = y - (id === "brakes" ? 0.423 : 0.409) + radius;
+          Y = y - 0.409 + radius;
           Z = z * sz;
         } else {
           const ix = longitudinal.segment(x),

@@ -26,6 +26,9 @@ export type MapDesk = {
   open: () => void;
   request?: {
     count: number;
+    project: () => void;
+    shop: () => void;
+    service: import("react").RefObject<((jobs: string[], add: boolean) => void) | null>;
     open: () => void;
     report: (jobs: string) => void;
     inspect?: () => void;

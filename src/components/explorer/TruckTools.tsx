@@ -146,11 +146,13 @@ const captions: Partial<Record<Part, string>> = {
 };
 
 export function Modes({
-  build,
+  project, count, build,
   building,
   planning,
   change,
 }: {
+  project?: () => void;
+  count: number;
   build: () => void;
   building: boolean;
   planning: boolean;
@@ -173,6 +175,7 @@ export function Modes({
           <ClipboardList />
           Work
         </button>
+        {project && <button className={s.project} onClick={project}>My Project <span>{count}</span></button>}
       </div>,
       host,
     )

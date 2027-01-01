@@ -536,7 +536,7 @@ test("catalog-only geometry stays proposed until clear", async ({ page }) => {
   await click("Compare replacement parts");
   await click("Top mount");
   await click("Add proposal to plan");
-  await expect(total).toHaveText("On hold");
+  await expect(total).toHaveText("Awaiting quote");
   await expect(canvas).toHaveCount(1);
   await click("Review estimate");
   await click("Scope");
@@ -667,11 +667,11 @@ test("proposal revisions, removed scope and vehicle boundaries never inherit a p
   await click("Add proposal to plan");
   await expect(total).toHaveText("Empty");
   await propose();
-  await expect(total).toHaveText("On hold");
+  await expect(total).toHaveText("Awaiting quote");
   await click("Remove Intercooler proposal");
   await expect(total).toHaveText("Empty");
   await click("Undo");
-  await expect(total).toHaveText("On hold");
+  await expect(total).toHaveText("Awaiting quote");
   await click("Compare replacement parts for Intercooler proposal");
   await expect(button("HPD IK-801HZ-T")).toHaveAttribute(
     "aria-pressed",
@@ -846,7 +846,7 @@ test("ordinary standalone study • no holders, priced through the evidence edit
     if (action === "cancel") await click("Cancel");
     else await button("Add proposal to plan").dblclick();
   }
-  await expect(total).toHaveText("On hold");
+  await expect(total).toHaveText("Awaiting quote");
   await expect(button("Remove Intercooler proposal")).toHaveCount(1);
   await click("Remove Intercooler proposal");
   await expect(total).toHaveText("Empty");
@@ -989,7 +989,7 @@ test("ordinary standalone study • no holders, priced through the evidence edit
     await click("Estimate");
     await expect(table.locator("tfoot")).toContainText("On hold");
     await click("Close service plan");
-    await expect(total).toHaveText("On hold");
+    await expect(total).toHaveText("Awaiting quote");
     await click("Compare replacement parts for Intercooler proposal");
     await expect(
       panel

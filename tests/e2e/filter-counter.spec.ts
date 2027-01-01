@@ -127,7 +127,7 @@ test("parts requests are explicit, stay on the exact piece and contain only publ
   ] as const) {
     await part(page,key).click();
     await expect(link).toHaveCount(linkCount);
-    await counter.getByText("Ask a supplier about fit").click();
+    await counter.getByText("Find a replacement · Check fit with a supplier").click();
     await counter.getByRole("button", {name:"Copy parts request"}).click();
     await expect(counter.getByRole("status")).toHaveText(/Copied/);
     const copy = await page.locator("html").getAttribute("data-copied");

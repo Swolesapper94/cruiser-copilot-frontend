@@ -52,3 +52,7 @@ pump-reference.json
 HDJ81*Index.json
 HDJ81*Callouts.json
 Review_baseline.json
+
+# Generated interactive preview assets
+/public/goodes-visit.js
+/public/goodes-visit.html

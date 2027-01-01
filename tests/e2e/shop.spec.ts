@@ -1,3 +1,4 @@
+import { commands, transact, type Storage } from "../../src/visits/store";
 import { test, expect } from "@playwright/test";
 import { products, emptyTruck, totals, reference, observed } from "../../src/components/explorer/shopQuote";
 import { empty, addRepair, modify, review, importRequest, saveVisual, restoreVisual, vehicleChange,
@@ -57,11 +58,15 @@ test("Build, Work and Explore stay in the current truck and keep an inspection a
   });
   const button=(name:string)=>page.getByRole("button",{name,exact:true});
   await page.goto("/?assembly=rearFull&component=rightInner");
-  await button("Add inspection to shop request").click();
+  await button("Add inspection to project").click();
+  await page.getByLabel("Your observation").fill("Rough on turns");
+  await button("Add inspection to My Project").click();
+  await button("Customize in Build").click();
   const ui=page.getByRole("region",{name:"Build studio"});
   await expect(ui).toBeVisible({timeout:30000});
+  await button("Estimate").click();
   await expect(ui.getByText(/Inspect · .*RH inner bearing/)).toBeVisible();
-  await ui.getByLabel("Symptom").fill("Rough on turns");
+  await expect(ui.getByLabel("Symptom")).toHaveValue("Rough on turns");
   const small=(page.viewportSize()?.width??1000)<=850;
   if(small)await button("Parts").click();
   await button("Add Deluxe front bumper").click();
@@ -167,13 +172,27 @@ test("unsupported inspection and proposed service share one opt-in request",asyn
   await expect(page.getByRole("link",{name:/Repair guide preview/})).toHaveCount(0);
   await expect(button("Review service work")).toHaveCount(0);
   await button("Request inspection · LH inner bearing").click();
-  await page.getByLabel("Symptom",{exact:true}).fill("Noise on turns");
-  await button("Work").click();
-  await expect(page.getByRole("button",{name:/Review shop request · 1 included/})).toBeVisible();
+  await page.getByLabel("Your observation").fill("Noise on turns");
+  await button("Add inspection to My Project").click();
+  await button("Close visit").click();
+  await expect(button("Work")).toHaveAttribute("aria-pressed","true");
+  await expect(button("Review My Project · 1")).toBeVisible();
   await button("Find Fuel filter").click();
   await button("Preview work · Fuel filter service").click();
+  const pending=page.getByRole("region",{name:"Work preview"});
+  await expect(pending).toContainText("Awaiting quote");
+  await expect(pending).not.toContainText("On hold");
   await button("Add to plan").click();
-  await page.getByRole("button",{name:/Ask shop for pricing · 1 included/}).click();
+  await button("Review My Project · 2").click();
+  await button("Review sharing options").click();
+  const summary=page.getByRole("dialog",{name:"Visit preview"}).locator("pre").first();
+  await expect(summary).toContainText("Noise on turns");
+  await expect(summary).toContainText("Proposed work: Fuel filter service");
+  await expect(summary).not.toContainText("Shop only");
+  await button("Close visit").click();
+  // Preserve the older, manually curated export from Build as well.
+  await button("Build").click();
+  await button("Estimate").click();
   const ui=page.getByRole("region",{name:"Build studio"});
   await expect(ui.getByText(/From Work · 1 not included/)).toBeVisible();
   await ui.getByRole("button",{name:/Add to shop request · Filter canister/}).click();
@@ -248,4 +267,105 @@ test("open both assembly views and return from a full truck comparison",async({p
   await button("Explore").click();
   await expect(separation).toHaveValue("100");
   await expect(page).toHaveURL(/assembly=filter/);
+});
+
+test("the shop can start a visit without owner intake and see the customer's selected subtotal",async({page})=>{
+  test.setTimeout(175000);
+  const db=new Map<string,NonNullable<Awaited<ReturnType<Storage["read"]>>>>();
+  let version=0;
+  const storage:Storage={
+    async read(key){return structuredClone(db.get(key))},
+    async write(key,value,etag){expect(db.get(key)?.etag).toBe(etag);db.set(key,structuredClone({data:value,etag:String(++version)}))},
+  };
+  await page.route("**/visits/sync",async route=>{
+    const json=await transact(commands.parse(route.request().postDataJSON()),storage);
+    await route.fulfill({json});
+  });
+  await page.goto("/workshop");
+  const click=(name:string|RegExp)=>page.getByRole("button",{name,exact:typeof name==="string"}).click();
+  // Wait for the matching mutation, not a periodic desk refresh. Publication
+  // and confirmation both rebuild the 3D viewer on software-rendered runners.
+  async function submit(op:string,name:string){
+    const response=page.waitForResponse(r=>r.url().endsWith("/visits/sync")&&r.request().postDataJSON().op===op,{timeout:30000});
+    await click(name);
+    expect((await response).ok()).toBe(true);
+  }
+  await click("Sample visit");
+  await click("Create estimate draft");
+  await click(/Upgrade · .*bumper/i);
+  await page.getByLabel("Selling price each").fill("1499.95");
+  await click("Done editing");
+  await expect(page.getByText("$2,257.41",{exact:true}).first()).toBeVisible({timeout:20000});
+  await page.getByRole("checkbox",{name:/I reviewed fitment/}).check();
+  await submit("publish","Publish estimate");
+  await expect(page.getByText("Published revision 1",{exact:true})).toBeVisible({timeout:30000});
+  const link=page.getByRole("link",{name:/Open customer portal/});
+  await expect(link).toBeVisible({timeout:20000});
+  await page.goto((await link.getAttribute("href"))!);
+  await click("Select requested only");
+  await click("Review my choices");
+  await page.getByRole("checkbox",{name:/Confirm 2 selected/}).check();
+  await submit("decide","Confirm in demo · $258.71");
+  await expect(page.getByText(/Decision recorded/)).toBeVisible({timeout:30000});
+  await expect(page.getByText("Deferred",{exact:true}).first()).toBeVisible({timeout:20000});
+});
+
+test("owner quick additions synchronize with Work and Build in both directions",async({page})=>{
+  test.setTimeout(120000);
+  await page.goto("/?visit=project");
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  const quick=page.getByText("Quick additions from Work and Build");
+  await quick.click();
+  await click("Left rear bearing inspection");
+  await page.getByLabel("Your observation").fill("Grinding on turns");
+  await click("Add inspection to My Project");
+  await quick.click();
+  await click("Add fuel filter service");
+  await click("Add ARB Deluxe bumper");
+  const dialog=page.getByRole("dialog",{name:"Visit preview"});
+  await expect(dialog.getByText("3 items",{exact:true})).toBeVisible();
+  await click("Close visit");
+  await click("Work");
+  await expect(page.getByRole("button",{name:"Locate Fuel filter service"})).toBeVisible();
+  await click("Review My Project · 3");
+  await dialog.getByRole("button",{name:"Remove Fuel filter",exact:true}).click();
+  await expect(dialog.getByText("2 items",{exact:true})).toBeVisible();
+  await click("Close visit");
+  await expect(page.getByRole("button",{name:"Locate Fuel filter service"})).toHaveCount(0);
+  await click("Build");
+  await click("Estimate");
+  const studio=page.getByRole("region",{name:"Build studio"});
+  await expect(studio.getByLabel("Symptom",{exact:true})).toHaveValue("Grinding on turns");
+  await expect(studio.getByRole("button",{name:/Remove ARB · Deluxe front bumper/})).toBeVisible();
+});
+
+test("the interactive review saves a rating and note without including private visit links",async({page})=>{
+  await page.goto("/visit-guide");
+  await expect(page.getByText("Saved in this browser")).toBeVisible();
+  const first=page.getByRole("article").first();
+  await expect(first.getByRole("link")).toHaveAttribute("href","/?ask=locate");
+  await first.getByRole("combobox").selectOption("Fail");
+  await first.getByRole("textbox").fill("Verify the thermostat");
+  await page.reload();
+  await expect(first.getByRole("textbox")).toHaveValue("Verify the thermostat");
+  await expect(first.getByRole("combobox")).toHaveValue("Fail");
+  await expect(page.getByText(/0 passed · 1 failed/)).toBeVisible();
+  const download=page.waitForEvent("download");
+  await page.getByRole("button",{name:"Save notes"}).click();
+  const {readFile}=await import("node:fs/promises");
+  const report=await readFile(await (await download).path(),"utf-8");
+  expect(report).toContain("[Fail]\nVerify the thermostat");
+  expect(report).not.toContain("/customer/estimate#");
+  await first.getByRole("combobox").selectOption("Not run");
+  await expect(page.getByText(/0 of \d+ reviewed/)).toBeVisible();
+});
+
+test("a guided question waits for the requested vehicle configuration",async({page})=>{
+  test.setTimeout(95000);
+  await page.goto("/?configuration=hdj80-1hdt-manual&ask=conflict");
+  const dialog=page.getByRole("dialog",{name:"Ask Jess"});
+  await expect(dialog.getByRole("textbox")).toHaveValue("Show me the automatic transmission.",{timeout:65000});
+  await expect(dialog).toContainText("HDJ80");
+  await dialog.getByRole("button",{name:"Send question"}).click();
+  await expect(dialog).toContainText("excluded by the selected configuration");
 });

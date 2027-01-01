@@ -1,5 +1,8 @@
 "use client";
+import {initialChoices} from "@/visits/OwnerList";
+import {fromLine,identity} from "@/visits/model";
 import Link from "next/link";
+import { VisitDesk, type Entry } from "./VisitDesk";
 import {useEffect, useLayoutEffect, useRef, useState, type RefObject} from "react";
 import {ArrowUpRight, Check, Columns2, Plus, Save, RotateCcw, X, Maximize2, Minimize2, Package, ChevronRight, CarFront} from "lucide-react";
 import {bodies, distanceLabel, type BodyKey} from "./dimensions";
@@ -31,7 +34,10 @@ function Still({rear,mask,alt}:{rear:boolean;mask:number;alt:string}){
   }}/></div>;
 }
 
-export default function BuildStudio({visit,reportCount,workJobs,body,record,close,inspect,stage,status,visible,showPreview,whole,returnView,truckView,imperial}:{
+export default function BuildStudio({assistantReference,desk,dismiss,service,openBuild,visit,reportCount,workJobs,body,record,close,inspect,stage,status,visible,showPreview,whole,returnView,truckView,imperial}:{
+  assistantReference:import("@/lib/jess/reference").ReferenceSelection;
+  desk?:Entry;dismiss:()=>void;openBuild:(slot:Slot)=>void;
+  service:RefObject<((jobs:string[],add:boolean)=>void)|null>;
   reportCount:(count:number)=>void;workJobs:string;
   visit:Visit;body:BodyKey;stage:RefObject<ReturnType<typeof scene>|null>;
   imperial:boolean;status:string;visible:boolean;showPreview:(value:boolean)=>void;whole:()=>void;returnView?:{name:string;restore:()=>void};truckView:boolean;
@@ -52,6 +58,7 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
     try{return !!restoreVisual(localStorage.getItem("cruiser.visual-build.v1.jp92"))}
     catch{return false}
   });
+  const [ownerList,editOwnerList]=useState(initialChoices);
   const [last,remember]=useState(visit);
   const [notice,announce]=useState("");
   const [compare,compareWithStock]=useState(false);
@@ -79,7 +86,9 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
   const proposed=requestOptions(workJobs);
   const omitted=proposed.filter(item=>!draft.repairs.some(r=>r.target===item.target &&
     r.symptom===item.symptom && r.equipment===item.equipment));
-  useEffect(()=>{reportCount(lines.length)},[reportCount,lines.length]);
+  const extraCount=ownerList.extra.filter(i=>!lines.some(l=>identity(fromLine(l))===identity(i))&&!proposed.some(l=>i.key===l.target&&i.action==="Inspect")).length;
+  const projectCount = lines.length + extraCount + proposed.filter(item=>!draft.repairs.some(r=>r.target===item.target)).length;
+  useEffect(()=>{reportCount(projectCount)},[reportCount,projectCount]);
   const hasLabor=Object.values(draft.costs.hours).some(Boolean);
   const hasEntries=hasLabor||Object.values(draft.costs.parts).some(Boolean)||
     !!(draft.costs.tax||draft.costs.freight||draft.costs.shared||draft.costs.fees);
@@ -92,6 +101,13 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
       const link=e.target instanceof Element?e.target.closest("a"):null;
       if(!link||link.target==="_blank"||link.download||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
       const to=new URL(link.href,location.href);
+      // The engine menu can retarget the existing canvas without unloading
+      // this draft. Keep the normal warning when the map cannot handle it.
+      if (to.origin===location.origin && to.pathname==="/" && to.search==="?assembly=bottom&trace=running" &&
+          !window.dispatchEvent(new Event("cruiser-running-engine",{cancelable:true}))) {
+        e.preventDefault();
+        return;
+      }
       if(!/^https?:$/.test(to.protocol)||to.origin===location.origin&&to.pathname===location.pathname&&to.search===location.search)return;
       if(!window.confirm("Leave this draft? Inspection notes and estimate details will be lost. Export the shop request first to keep them."))e.preventDefault();
     }
@@ -120,7 +136,7 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
   useEffect(()=>{
     if(!visit.active)return;
     function escape(event:KeyboardEvent){
-      if(event.key==="Escape"&&!event.defaultPrevented)close();
+      if(event.key==="Escape"&&!event.defaultPrevented&&!document.querySelector("dialog[open]"))close();
     }
     window.addEventListener("keydown",escape);
     return ()=>window.removeEventListener("keydown",escape);
@@ -229,7 +245,12 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
   const costs=draft.costs;
   const truck=draft.truck;
   const picture=photo&&<div role="img" aria-label="Local vehicle photo" className={styles.photo} style={{backgroundImage:"url("+photo+")"}}/>;
-  return <section className={styles.studio} aria-label="Build studio" data-studio={visit.active?"active":"idle"} data-expanded={expanded}
+  return <>
+    {desk && <VisitDesk assistantReference={assistantReference} ownerList={ownerList} editOwnerList={editOwnerList} entry={desk} draft={draft} workJobs={workJobs} service={service}
+      save={next=>{setDraft(next);setRequest(undefined);setUndo(undefined)}}
+      dismiss={dismiss} openBuild={openBuild} inspect={target=>{dismiss();inspect(target)}}
+      remember={setReceipt} body={body}/>}
+    <section className={styles.studio} aria-label="Build studio" data-studio={visit.active?"active":"idle"} data-expanded={expanded}
     aria-hidden={!visit.active} inert={!visit.active} onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();close()}}}>
     <aside className={styles.catalog} aria-label="Supplier catalog">{storefront}</aside>
     <div className={styles.viewport}>
@@ -397,5 +418,5 @@ export default function BuildStudio({visit,reportCount,workJobs,body,record,clos
           onClick={()=>{setRequest(result.request);expand(true)}}>Review shop request <ChevronRight/></button>}
       </footer>
     </aside>
-  </section>;
+  </section></>;
 }

@@ -67,6 +67,8 @@ export function scene(
   choose: (p: Part, cylinder?: number, component?: string) => void,
   pickComponent: (id: string, visualStation?: number) => void,
   pickSurface?: (item: PanelPick) => void,
+  menu?: (part: Part, id: string) => void,
+  compact = false,
 ) {
   const items = makeTruck(false);
   let diagnosis: DiagnosticView | undefined;
@@ -853,6 +855,11 @@ export function scene(
           (bay?.row ? 1.36 : bay ? 0.97 : 1.053 + 0.102 * panelTravelRatio)) /
           slope +
         size.z * 0.35;
+      // Give project cards a consistent inset, including the nearest bumper
+      // and clearance for the controls. Leave the full explorer unchanged.
+      if (compact && !solo && !bay) {
+        distance = Math.max(size.y * 1.28, size.x / aspect * 1.12) / (2 * slope) + size.z / 2;
+      }
       // The nearest face of the truck bounds the width at the bumper.
       // Retain the established close-up framing for the injector row.
       fittedAspect = !bay
@@ -1554,6 +1561,14 @@ export function scene(
   }
   function assemblyOf(p: T.Object3D): Part {
     return p.parent === pump.root ? "pump" : p.userData.assembly;
+  }
+  if (menu) {
+    canvas.oncontextmenu = e => {
+      const part = hit(e);
+      if (!part) return;
+      e.preventDefault();
+      menu(solo && selected ? selected : assemblyOf(part), part.name);
+    };
   }
   canvas.onpointerdown = (e) => {
     tap = !tap && e.isPrimary && e.button === 0 ? e : undefined;

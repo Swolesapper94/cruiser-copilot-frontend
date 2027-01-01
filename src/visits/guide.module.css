@@ -1,0 +1,500 @@
+.guide {
+  --rust: #992f19;
+  --ink: #282321;
+  background: #f8f6f1;
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.5;
+  font-family: var(--font-sans);
+  padding-bottom: 4rem;
+}
+.wrap {
+  width: min(1080px, 92%);
+  margin: auto;
+}
+.hero {
+  background: #292422;
+  color: #fffaf3;
+  padding: 34px 0 38px;
+  border-top: 5px solid #b7371c;
+}
+.brand,
+.brand > div,
+.brand a,
+.toolbar > .wrap,
+.progress div,
+.actions div,
+.actions button,
+.title,
+.guide nav,
+.guide h3 a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand,
+.toolbar > .wrap {
+  justify-content: space-between;
+}
+.brand > div {
+  letter-spacing: 0.08em;
+  gap: 6px;
+  font-size: 18px;
+}
+.brand b {
+  font-weight: 900;
+}
+.brand i {
+  width: 39px;
+  height: 21px;
+  transform: skewX(-22deg);
+  background: var(--stripe);
+  margin: 0 10px 0 5px;
+}
+.brand small {
+  border: 1px solid #8f8070;
+  color: #ffe6c6;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 20px;
+  padding: 3px 10px;
+  text-transform: uppercase;
+  margin-left: 6px;
+}
+.brand a {
+  color: #ffe6c6;
+  font-weight: 600;
+  gap: 4px;
+}
+.hero h1 {
+  font-size: clamp(32px, 4.4vw, 51px);
+  margin: 28px 0 14px;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+  font-weight: 820;
+}
+.hero p {
+  color: #ede4d9;
+  font-size: 18px;
+  max-width: 840px;
+}
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: white;
+  border-bottom: 1px solid #dfd8ce;
+  box-shadow: 0 3px 7px #241d1205;
+  padding: 17px 0;
+}
+.progress strong {
+  font-weight: 750;
+  font-size: 17px;
+}
+.progress span {
+  display: block;
+  margin-top: 4px;
+  color: var(--rust);
+  font-weight: 600;
+  font-size: 14px;
+}
+.progress progress {
+  accent-color: var(--rust);
+  width: 150px;
+  height: 12px;
+}
+.actions {
+  display: grid;
+  gap: 5px;
+}
+.actions small {
+  color: #65594f;
+  text-align: right;
+}
+.actions div {
+  gap: 8px;
+}
+.actions button,
+.guide select {
+  font-weight: 680;
+  padding: 10px 16px;
+  border-radius: 9px;
+  border: 1px solid #d9d0c6;
+  background: #fff;
+  cursor: pointer;
+  gap: 7px;
+}
+.guide svg {
+  height: 17px;
+  width: 17px;
+  stroke-width: 2.3;
+}
+.actions button:first-child {
+  background: var(--rust);
+  color: #fff;
+  border-color: var(--rust);
+}
+.actions button:hover,
+.guide select:hover {
+  border-color: var(--rust);
+  filter: brightness(0.94);
+}
+.guide a:hover,
+.guide nav a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.guide nav {
+  gap: 12px 25px;
+  margin: 30px auto 36px;
+  font-weight: 700;
+  color: var(--rust);
+}
+.guide section {
+  scroll-margin-top: 132px;
+  margin-bottom: 46px;
+}
+.title span,
+.number {
+  font-weight: 760;
+  color: var(--rust);
+  font-variant-numeric: tabular-nums;
+}
+.title span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #f6e4db;
+}
+.title h2 {
+  font-size: clamp(24px, 3.4vw, 32px);
+  letter-spacing: -0.035em;
+  font-weight: 780;
+  line-height: 1.15;
+}
+.title small {
+  margin-left: auto;
+  color: #65594f;
+  font-weight: 600;
+}
+.guide section > p {
+  font-size: 17px;
+  margin: 12px 0 21px;
+  max-width: 900px;
+  color: #615750;
+}
+.sheet {
+  border: 1px solid #e0d9d0;
+  background: white;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.sheet article {
+  display: grid;
+  grid-template-columns: 27px 1fr 136px;
+  gap: 8px 16px;
+  align-items: start;
+  padding: 26px 30px;
+}
+.sheet article + article {
+  border-top: 1px solid #e5dfd9;
+}
+.number {
+  padding-top: 3px;
+}
+.guide h3 {
+  font-size: 21px;
+  font-weight: 740;
+  line-height: 1.3;
+  letter-spacing: -0.018em;
+}
+.guide h3 a {
+  display: inline;
+  overflow-wrap: anywhere;
+}
+.guide h3 svg {
+  display: inline;
+  color: var(--rust);
+  vertical-align: baseline;
+  margin-left: 3px;
+}
+.guide select {
+  grid-column: 3;
+  grid-row: 1/3;
+  width: 100%;
+  background: #faf9f7;
+  min-height: 44px;
+}
+.sheet [data-status="Pass"] select,
+.sheet [data-status="Pass"] .number {
+  background: #e5f4ea;
+  color: #185e42;
+  border-color: #b9d8c6;
+}
+.sheet [data-status="Pass"] .number {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  height: 27px;
+  padding: 0;
+}
+.sheet [data-status="Fail"] select {
+  background: #ffede8;
+  color: #932718;
+  border-color: #e9afa3;
+}
+.sheet [data-status="Skip"] select {
+  background: #fff3da;
+  color: #704706;
+}
+.body {
+  grid-column: 2;
+}
+.body b {
+  font-weight: 650;
+  color: var(--rust);
+}
+.body q {
+  display: block;
+  font-weight: 660;
+  margin-top: 12px;
+}
+.body p {
+  color: #584f48;
+  margin: 7px 0 9px;
+}
+.guide textarea {
+  grid-column: 2/-1;
+  border: 1px solid #ded7cf;
+  border-radius: 10px;
+  padding: 11px 14px;
+  width: 100%;
+  resize: vertical;
+  min-height: 62px;
+  font: inherit;
+  background: #fcfbfa;
+  color: var(--ink);
+}
+.guide textarea::placeholder {
+  color: #766d65;
+}
+.guide :focus-visible {
+  outline: 3px solid #dd7428;
+  outline-offset: 2px;
+}
+.paper {
+  display: none;
+}
+.guide footer {
+  font-size: 17px;
+  color: #574a40;
+}
+@media (max-width: 830px) {
+  .toolbar {
+    padding: 10px 0;
+  }
+  .toolbar > .wrap {
+    gap: 7px;
+  }
+  .progress {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 15px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .progress span {
+    margin: 0;
+  }
+  .actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+  }
+  .actions button {
+    font-size: 14px;
+    padding: 9px 11px;
+  }
+  .guide section {
+    scroll-margin-top: 180px;
+  }
+  .sheet article {
+    padding: 22px;
+    grid-template-columns: 24px 1fr 115px;
+    column-gap: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .hero {
+    padding: 22px 0;
+  }
+  .brand > div {
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    gap: 4px;
+  }
+  .brand i {
+    width: 26px;
+    height: 15px;
+    margin-right: 5px;
+  }
+  .brand a,
+  .brand small {
+    font-size: 12px;
+  }
+  .brand small {
+    padding: 2px 5px;
+    margin-left: 1px;
+    font-size: 10px;
+  }
+  .hero p,
+  .guide section > p {
+    font-size: 15px;
+  }
+  .progress progress {
+    width: 104px;
+  }
+  .progress strong {
+    font-size: 15px;
+  }
+  .progress span {
+    font-size: 13px;
+  }
+  .actions small {
+    font-size: 12px;
+  }
+  .actions button {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .actions svg {
+    display: none;
+  }
+  .guide nav {
+    gap: 11px 18px;
+    font-size: 14px;
+    margin: 20px auto 28px;
+  }
+  .title {
+    gap: 8px;
+  }
+  .title h2 {
+    flex: 1;
+  }
+  .title small {
+    display: none;
+  }
+  .title span {
+    width: 33px;
+    height: 33px;
+  }
+  .sheet article {
+    grid-template-columns: 1fr 99px;
+    padding: 17px;
+    gap: 10px;
+  }
+  .number {
+    display: none !important;
+  }
+  .guide h3 {
+    font-size: 18px;
+  }
+  .guide select {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 8px;
+    font-size: 14px;
+  }
+  .body,
+  .guide textarea {
+    grid-column: 1/-1;
+  }
+  .body {
+    font-size: 15px;
+  }
+  .sheet {
+    border-radius: 14px;
+  }
+}
+@media print {
+  .guide {
+    padding: 0;
+    background: white;
+  }
+  .guide .hero {
+    padding: 0;
+    color: black;
+    background: white;
+    border: 0;
+  }
+  .guide .hero h1 {
+    font-size: 26px;
+  }
+  .guide .hero p,
+  .guide nav,
+  .actions,
+  .guide textarea,
+  .guide select,
+  .brand a,
+  .guide footer,
+  .brand small,
+  .guide svg {
+    display: none;
+  }
+  .toolbar {
+    position: static;
+  }
+  .sheet {
+    overflow: visible;
+  }
+  .sheet article {
+    break-inside: avoid;
+    padding: 10px;
+    display: block;
+  }
+  .guide .sheet .number {
+    float: left;
+    margin-right: 10px;
+  }
+  .paper {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .body,
+  .guide section > p {
+    font-size: 12px;
+  }
+  .guide h3 {
+    font-size: 17px;
+  }
+  .title h2 {
+    font-size: 21px;
+  }
+  .guide section {
+    margin: 14px 0;
+  }
+}
+
+.progress progress {
+  appearance: none;
+  border: none;
+  overflow: hidden;
+  background: #eee8e0;
+  border-radius: 20px;
+}
+.progress progress::-webkit-progress-bar {
+  background: #eee8e0;
+}
+.progress progress::-webkit-progress-value {
+  background: var(--rust);
+  border-radius: 20px;
+}
+.progress progress::-moz-progress-bar {
+  background: var(--rust);
+}

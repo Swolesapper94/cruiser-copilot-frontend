@@ -245,13 +245,13 @@ test("no WebGL · use the same visit, preserve holds and separate inspection, re
     .getByRole("button", { name: "C5" })
     .press("Enter");
   await click("Preview replacement · Injector holder C5");
-  await expect(preview(page)).toContainText("On hold");
+  await expect(preview(page)).toContainText("Awaiting quote");
   await click("Find Fuel filter");
   await expect(preview(page)).toHaveCount(0);
   await expect(total(page)).toHaveText("Empty");
   await click("Preview work · Fuel filter service");
   await click("Add to plan");
-  await expect(total(page)).toHaveText("On hold");
+  await expect(total(page)).toHaveText("Awaiting quote");
   await click("Find Pump");
   await click("Preview work · Pump inspection and timing check");
   await click("Add to plan");
@@ -264,7 +264,7 @@ test("no WebGL · use the same visit, preserve holds and separate inspection, re
   await click("Find Truck");
   await click("Intake & upgrade");
   await click("Preview work · Intercooler proposal");
-  await expect(preview(page)).toContainText("On hold");
+  await expect(preview(page)).toContainText("Awaiting quote");
   await click("Cancel");
   await click("Review estimate");
   const desk = page.getByRole("dialog", { name: "Service plan" });
@@ -336,7 +336,7 @@ test("truck drawers browse systems and work locations without changing the visit
   await click("Select holder C5");
   await click("Preview replacement · Injector holder C5");
   await click("Add to plan");
-  await expect(total(page)).toHaveText("On hold");
+  await expect(total(page)).toHaveText("Awaiting quote");
   const c5 = () =>
     map
       .locator('[data-cylinder="5"]')
@@ -357,7 +357,7 @@ test("truck drawers browse systems and work locations without changing the visit
   await expect(button(page, "Inspect holder in 3D")).toBeVisible();
   await click("Work");
   await expect(button(page, "Locate Injector holder C5")).toHaveCount(1);
-  await expect(total(page)).toHaveText("On hold");
+  await expect(total(page)).toHaveText("Awaiting quote");
   await expect(button(page, "Explore")).toBeInViewport();
   expect(await scene.evaluate((el) => el.isConnected)).toBe(true);
   await check();
