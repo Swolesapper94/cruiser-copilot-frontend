@@ -1,6 +1,7 @@
 "use client";
 import {
   useEffectEvent,
+  useLayoutEffect,
   useMemo,
   useEffect,
   useRef,
@@ -185,7 +186,7 @@ function Panel({
   const count = channels.length;
   const total = steps.length;
   const time = useRef(entry?.t ?? 0);
-  const refresh = useRef(() => {});
+  const refresh = useRef<(resume?: boolean) => void>(() => {});
   const hydraulic = route.domain === "hydraulic";
   const [trace, showTrace] = useState(hydraulic);
   const slider = useRef<HTMLInputElement>(null);
@@ -193,10 +194,9 @@ function Panel({
   const reading = useRef<HTMLSpanElement>(null);
   const canTrace = !together && route.id !== "cycle" && route.id !== "valves";
   const overlays = trace && canTrace;
-  useEffect(() => {
-    if (busy || !engineRef.current) return;
-    const engine = engineRef.current;
-    // Changing the example or load must not teleport the shaft mid-turn.
+  // Keep a single running clock and trace while the slider emits input.
+  // Apply the new operating point at the current mechanical phase.
+  useLayoutEffect(() => {
     const prior = travel.current;
     if (prior.point !== point) {
       const t = time.current;
@@ -204,8 +204,14 @@ function Panel({
         point,
         offset: prior.offset + prior.point.at(t).angle - point.at(t).angle,
       };
+      refresh.current(playing);
     }
+  }, [point, playing]);
+  useEffect(() => {
+    if (busy || !engineRef.current) return;
+    const engine = engineRef.current;
     function operate(play: boolean) {
+      const point = travel.current.point;
       const t = time.current;
       const state = point.at(t);
       state.angle += travel.current.offset;
@@ -234,6 +240,7 @@ function Panel({
       previous = 0,
       frame = 0;
     function paint() {
+      const point = travel.current.point;
       const at = time.current % total;
       cursor.current?.style.setProperty("--at", String(at / total));
       if (slider.current) slider.current.value = String(at);
@@ -312,6 +319,7 @@ function Panel({
       }
     }
     function tick(now: number) {
+      const point = travel.current.point;
       if (
         previous &&
         !document.hidden &&
@@ -352,8 +360,8 @@ function Panel({
       },
     );
     if (together) canvas.parentElement?.append(strip);
-    refresh.current = () => {
-      operate(false);
+    refresh.current = (resume = false) => {
+      operate(resume);
       paint();
     };
     operate(playing);
@@ -376,7 +384,6 @@ function Panel({
     together,
     count,
     nozzle,
-    point,
     blind,
     expanded,
     inspect,

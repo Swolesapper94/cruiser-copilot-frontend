@@ -525,3 +525,8 @@
 @container (max-width: 420px) {
   .title strong { font-size: clamp(11px, 8cqw - 15px, 17px); font-stretch: 98%; letter-spacing: .04em }
 }
+.modes .project {min-width:auto;background:var(--brick);color:#fff;white-space:nowrap}
+.project span {border-radius:12px;min-width:19px;padding:2px 4px;background:var(--paper);color:var(--brick);font-size:12px}
+@media(max-width:1250px){.modes button{min-width:auto;padding-inline:10px}.modes svg{display:none}}
+@media(max-width:850px){.modes button{font-size:12px;gap:4px;padding-inline:6px}}
+@media(max-width:739px){.modes .project{flex:1.5}}

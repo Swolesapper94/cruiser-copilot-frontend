@@ -58,8 +58,8 @@ export function PartsRequest({ group, piece, mismatch }: Props) {
       )}
       {question && (
         <details onToggle={() => setResult(undefined)}>
-          <summary>Ask a supplier about fit</summary>
-          <p>Copy this question for the seller. This leaves the shop request unchanged.</p>
+          <summary>Find a replacement · Check fit with a supplier</summary>
+          <p>Optional parts inquiry. Copy this to a seller before ordering. Nothing is sent or added to My Project.</p>
           <p className={s.request}>{request}</p>
           <button type="button" onClick={copy}>
             {result === "copied" ? <Check size={15} /> : <Copy size={15} />}

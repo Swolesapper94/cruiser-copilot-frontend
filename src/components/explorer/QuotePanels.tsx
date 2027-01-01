@@ -163,9 +163,9 @@ export function Delivery({request,close,remember,active,onExport}:{onExport:()=>
       <button onClick={()=>window.print()}><Printer size={15}/> Print / PDF</button>
       <button onClick={download}><Download size={15}/> Export shop request</button>
     </div>
-    <h3>Send to a shop</h3>
+    <details open={!!delivered || !!receipt}><summary>Have a shop invitation?</summary>
     {delivered?<ReceiptResult record={delivered}/>:<>
-      <p>Get a one-use code from a participating Garage. Sending requests a quote and authorizes no work.</p>
+      <p>Only use a code provided by your shop. Check the recipient before sharing. You can also print or email the request to any mechanic.</p>
       <label>Shop invitation<input value={invite} autoComplete="off" disabled={pending||!!receipt} maxLength={32}
         onChange={e=>{setInvite(e.target.value.trim());setRecipient(undefined);confirm(false);setError("")}}/></label>
       {!recipient?<button className={s.secondary} disabled={pending||!/^[a-f0-9]{32}$/.test(invite)} onClick={async()=>{
@@ -178,6 +178,7 @@ export function Delivery({request,close,remember,active,onExport}:{onExport:()=>
         <button className={s.primary} disabled={!confirmed||pending} onClick={send}>{pending?"Sending…":"Send request"}</button>
       </>}
     </>}
+    </details>
     {error&&<p role="alert">{error}</p>}
     {receipt&&<div className={s.result}><strong>Save this private receipt</strong>
       <code>{receipt}</code><button className={s.secondary} onClick={async()=>{

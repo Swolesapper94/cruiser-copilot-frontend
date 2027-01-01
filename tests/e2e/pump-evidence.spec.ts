@@ -39,7 +39,8 @@ test("pump evidence keeps training, the build, the installed tag and a shop repo
   const modal = page.getByRole("dialog", { name: "Component map" });
   const study = modal.getByRole("region", { name: "Running injection pump" });
   await expect(study.locator("canvas")).toBeVisible({ timeout: 70000 });
-  await study.getByRole("button", { name: "Pump calibration" }).click();
+  await study.getByRole("button", { name: "Advanced simulation · Pump reference" }).click();
+  await study.getByText("Use a local reference file").click();
   await study.locator("input[type=file]").setInputFiles({
     name: "unreviewed.json",
     mimeType: "application/json",

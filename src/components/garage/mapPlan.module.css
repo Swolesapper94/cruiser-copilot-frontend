@@ -236,7 +236,12 @@
 .unsupported {display:grid;gap:8px;overflow-wrap:anywhere}
 .unsupported summary {cursor:pointer;padding:10px 0;font-weight:650}
 .unsupported button {width:100%;text-align:left}
-.unsupported details button {justify-content:flex-start;border-top:1px solid var(--rule);padding:8px 0}
+.unsupported details {min-width:0}
+.unsupported details button, .unsupported details button:last-child, .unsupported details button:nth-child(2) {width:100%;text-align:left;justify-content:flex-start;border-top:1px solid var(--rule);padding:8px 0}
 
 .ownerSteps { display:grid; gap:5px; margin: 6px 0; padding:10px; background:var(--tint); border:1px solid var(--hair); border-radius:6px; }
 .ownerSteps button { justify-content:flex-start; text-align:left; min-height:40px; background:var(--paper); border:1px solid var(--hair); border-radius:5px; }
+.intake {display:grid;gap:8px}
+.intake button {border:1px solid var(--rule);border-radius:5px;background:var(--linen);color:var(--brick);padding:8px}
+.head b[aria-label] {font-size:14px;text-align:right}
+.unsupported details > button:nth-child(n) {width:100%;min-width:0;text-align:left;justify-content:flex-start}

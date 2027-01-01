@@ -1,7 +1,7 @@
 import { SiteInspector } from "../records/SiteInspector";
 import type { Draft } from "../explorer/sourcing";
 import type { ItemId } from "../explorer/intercooler";
-import { useEffect, useState } from "react";
+import { useEffect, useImperativeHandle, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowRight,
@@ -86,6 +86,16 @@ export function MapPlan(props: Props) {
     report?.(jobsForShop);
     return () => report?.("");
   }, [report, jobsForShop]);
+  // Project edits use the same scope and evidence invalidation as Work.
+  const service = desk.request?.service;
+  useImperativeHandle(shareable ? service : null, () =>
+    (jobs: string[], add: boolean) => {
+      guardPlanChange();
+      props.controls.forget();
+      remember(undefined);
+      open(undefined);
+      apply(jobs.reduce((work, id) => editJob(work, id, add), input.work));
+    });
   const supported = actionsFor(desk.site).length > 0 || desk.site.part === "injectors";
   const location = desk.site.part && destination([desk.site.part,desk.site.component].filter(Boolean).join(".")).name;
   if (!desk.host) return null;
@@ -132,9 +142,13 @@ export function MapPlan(props: Props) {
           </button>
         )}
         <b aria-label="Current draft total">
-          {b.jobs.length ? amount(b.total, b.code) : "Empty"}
+          {b.jobs.length ? b.total === null && !b.synthetic ? "Awaiting quote" : amount(b.total, b.code) : "Empty"}
         </b>
       </div>
+      {desk.request && !job && !b.synthetic && <div className={s.intake}>
+        <button onClick={desk.request.shop}>Create a customer estimate <ArrowRight size={16}/></button>
+        {!b.jobs.length && <p>Choose a service below or select a component on the truck to plan work for this visit.</p>}
+      </div>}
       {b.synthetic && !job && (
         <div className={s.example}>
           <FlaskConical size={14} /> Synthetic example · fictional prices
@@ -232,12 +246,10 @@ export function MapPlan(props: Props) {
             {input.context.mismatch&&<p>Check your equipment against the reference before adding this work to a request.</p>}
           </section>}
           {desk.request && !b.synthetic && (!!desk.request.count || !!jobsForShop) && <>
-            <button className={s.primary} onClick={desk.request.open}>
-              {jobsForShop?"Ask shop for pricing":"Review shop request"} · {desk.request.count} included
-            </button>
-            <p>Choose items in Estimate before sharing. Private plan costs stay here. No work is authorized.</p>
+            <button className={s.primary} onClick={desk.request.project}>Review My Project · {desk.request.count}</button>
+            <p>Review your visit before choosing a shop. Nothing has been sent.</p>
           </>}
-          {!!b.jobs.length && (
+          {!!b.jobs.length && (b.synthetic || b.total !== null) && (
             <div className={s.totals}>
               {!b.synthetic && <strong>Workshop estimate · Private</strong>}
               <div>

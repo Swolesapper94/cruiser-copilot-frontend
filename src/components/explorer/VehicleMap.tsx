@@ -140,6 +140,7 @@ import type { scene } from "./scene";
 import type { PumpReference, PumpFact } from "../../types/pump";
 import { findSubset, subassemblies } from "./subassemblies";
 const noWebGL = "3D needs WebGL\u00a02. Use the assembly list to continue.";
+const idleBuild = {active:false};
 const BuildStudio = dynamic(() => import("./BuildStudio"), {ssr:false});
 type Choice = { key: keyof Profile; label: string; values: string[] };
 const endChoice: Choice = {
@@ -686,6 +687,23 @@ export function VehicleMap({
   const [showBuild,previewBuild]=useState(false);
   const [requestCount,setRequestCount]=useState(0);
   const [workJobs,setWorkJobs]=useState("");
+  const service = useRef<((jobs:string[], add:boolean)=>void) | null>(null);
+  const [desk, setDesk] = useState<import("./VisitDesk").Entry>();
+  const [started, setStarted] = useState(false);
+  function showDesk(page: import("./VisitDesk").Entry["page"], target?:string) {
+    visitBuild(current => current ?? {active:false});
+    setDesk({page, target});
+  }
+  useEffect(() => {
+    if (started || garage.loading || !mapEnabled || local) return;
+    const page = new URLSearchParams(location.search).get("visit");
+    if (page !== "shop" && page !== "customer" && page !== "project") return;
+    const frame = requestAnimationFrame(() => {
+      setStarted(true);
+      showDesk(page);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [started, garage.loading, mapEnabled, local]);
   // A reference body never owns the active request. A different Garage
   // vehicle must start with its own clean in-memory draft.
   const project=JSON.stringify([scope,garage.cloud,owner.phase,owner.until]);
@@ -695,6 +713,7 @@ export function VehicleMap({
     setProject(project);
     rememberLocation([]);
     setReturnView(undefined);
+    setDesk(undefined);
     setRequestCount(0);
     setWorkJobs("");
     previewBuild(false);
@@ -1909,7 +1928,10 @@ export function VehicleMap({
       data-gloves={controls?.gloves || undefined}
       data-tray={large ? tray : undefined}
     >
-      {builder && <BuildStudio key={project} visit={builder} reportCount={setRequestCount} workJobs={workJobs} body={body} close={hideBuild} stage={engine} status={state} imperial={imperial}
+      {(builder || (inMap && !local && !garage.loading)) && <BuildStudio key={project}
+        desk={desk} dismiss={()=>setDesk(undefined)} service={service}
+        openBuild={slot=>{setDesk(undefined);openBuilder(slot)}}
+        visit={builder ?? idleBuild} reportCount={setRequestCount} workJobs={workJobs} body={body} close={hideBuild} stage={engine} status={state} imperial={imperial}
         visible={showBuild} showPreview={previewBuild}
         truckView={!solo && !amount && !elevation && !mount}
         whole={compareTruck} returnView={returnView}
@@ -1924,6 +1946,7 @@ export function VehicleMap({
         }}/>}
       {inMap && planHost && (
         <Modes
+          count={requestCount} project={!local ? ()=>showDesk("project") : undefined}
           build={()=>{if(!builder?.active)openBuilder()}}
           building={!!builder?.active}
           planning={planning}
@@ -2746,8 +2769,8 @@ export function VehicleMap({
           />
         )}
         {mapEnabled && selected && active && !route && (!planning || large || servicePart && (selected!=="turbo" || active==="intake")) && partDetail(selected,active) &&
-          <button className={styles.inspect} onClick={()=>openBuilder(undefined,selected+"."+active)}>
-            Add inspection to shop request
+          <button className={styles.inspect} onClick={()=>showDesk("inspection",selected+"."+active)}>
+            Add inspection to project
           </button>}
         {!planning && !route && buildSlot && <button className={styles.inspect} onClick={()=>openBuilder(buildSlot)}>Build · {buildSites[buildSlot].label}</button>}
         {!lead && selected && !planning && equipmentNote(selected) && <p className={styles.prompt}>Comparison only · {equipmentNote(selected)}</p>}
@@ -2977,11 +3000,12 @@ export function VehicleMap({
                 ? {
                     planning: planning && !large,
                     request: !local && renderCase ? {
-                      count: requestCount,
+                      count: requestCount, service,
+                      project: ()=>showDesk("project"), shop: ()=>showDesk("shop"),
                       report: setWorkJobs,
                       open: ()=>openBuilder(undefined,undefined,true),
                       inspect: selected && active && !route && partDetail(selected,active)
-                        ? ()=>openBuilder(undefined,selected+"."+active) : undefined,
+                        ? ()=>showDesk("inspection",selected+"."+active) : undefined,
                       symptom: ()=>{disclose(true); expandSheet(true); collapse(false); scrollInfo();},
                     } : undefined,
                     host: planHost,

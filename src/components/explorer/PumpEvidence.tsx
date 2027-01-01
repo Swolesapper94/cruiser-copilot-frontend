@@ -145,11 +145,13 @@ function Access() {
         {error ??
           (garage.cloud
             ? "Loading private references…"
-            : "Sign in to use the garage library, or open your reviewed JSON on this device.")}
+            : "Sign in for the Garage library or select a verified 1HD-T pump reference from this device.")}
       </p>
       {garage.cloud && error && <button onClick={() => load()}>Retry</button>}
       {(!garage.cloud || error) && (
-        <label>
+        <details>
+          <summary>Use a local reference file</summary>
+          <label>
           Open private reference
           <input
             type="file"
@@ -160,7 +162,8 @@ function Access() {
               e.currentTarget.value = "";
             }}
           />
-        </label>
+          </label>
+        </details>
       )}
     </div>
   );
@@ -409,7 +412,7 @@ export function BenchControl({
         onClick={() => edit(!editing)}
       >
         <BookOpen size={16} />
-        {active ? "Change test point" : "Pump calibration"}
+        {active ? "Change test point" : "Advanced simulation · Pump reference"}
         <span aria-hidden="true">{editing ? "−" : "+"}</span>
       </button>
       {active && (
@@ -435,7 +438,7 @@ export function BenchControl({
       )}
       {editing && (
         <div className={s.inner}>
-          <p>1HD-T training · No truck calibration selected</p>
+          <p>Optional technician tool. Compare the 1HD-T simulation with reviewed bench data. The standard engine runs without a file.</p>
           <Picker
             origin={origin}
             active={active}
