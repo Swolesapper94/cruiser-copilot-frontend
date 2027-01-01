@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "profile:catalog": "esbuild scripts/profile-catalog.ts --bundle --platform=node --outfile=out/profile-catalog.cjs && node out/profile-catalog.cjs",
     "build:pump-book": "node scripts/build-pump-book.mjs",
+    "check:visits": "esbuild scripts/check-visits.ts --bundle --platform=node --outfile=out/check-visits.cjs && node out/check-visits.cjs",
     "check:jess": "esbuild scripts/check-jess.ts --bundle --platform=node --outfile=out/check-jess.cjs && node out/check-jess.cjs",
     "check:contract": "esbuild scripts/check-contract.ts --bundle --platform=node --outfile=out/check-contract.cjs && node out/check-contract.cjs && node out/check-contract.cjs --account",
     "check:model": "esbuild scripts/check-model.ts --bundle --platform=node --outfile=out/check-model.cjs && node out/check-model.cjs",

@@ -352,6 +352,41 @@ export async function answer(data: Query, apiKey?: string) {
       "Shop confirmation needed",
     );
   if (protectedQuestion.test(norm(data.question))) return shop();
+  // An explicit price exclusion is a calculation. Resolve it against the
+  // quoted IDs before any provider can interpret it as a full-estimate request.
+  const question = norm(data.question);
+  const exclude =
+    /\b(?:without|skip|excluding|exclude|omitting|minus|leave out|take off)\b(.*)/.exec(
+      question,
+    );
+  if (
+    data.surface === "customer" &&
+    exclude &&
+    /\b(how much|price|cost|total|estimate|quote|save|pay|amount|bill|subtotal)\b/.test(
+      question,
+    )
+  ) {
+    engine = "Estimate calculator";
+    const terms = tokens(exclude[1]).filter(
+      (t) =>
+        !/^(upgrade|inspection|replacement|repair|option|optional|replacing|replaced|today)$/.test(
+          t,
+        ),
+    );
+    const matches = data.quoted.filter((key) => {
+      if (!terms.length)
+        return /\b(it|this|that)\b/.test(exclude[1]) && data.current === key;
+      const labels = new Set(nodes.get(key)?.labels.flatMap(tokens));
+      return terms.every((t) => labels.has(t));
+    });
+    if (matches.length === 1 && !/\b(and|or|plus|except)\b/.test(exclude[1]))
+      return reply("exclude", "", "Estimate", matches[0]);
+    return reply(
+      "unknown",
+      "Which single item should I leave out? Use the line name or select the services you want to see their total.",
+      "Check estimate",
+    );
+  }
   let pick = local(data, ranked);
   if (apiKey) {
     const model =

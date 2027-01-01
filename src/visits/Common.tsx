@@ -317,7 +317,9 @@ export function Thread({
     <section className={s.panel} id="messages">
       <div className={s.between}>
         <h3>{customer ? "Ask the shop" : "Inbox"}</h3>
-        <small>{v.messages.length} messages</small>
+        <small>
+          {v.messages.length} {v.messages.length === 1 ? "message" : "messages"}
+        </small>
       </div>
       {!v.messages.length && (
         <p>

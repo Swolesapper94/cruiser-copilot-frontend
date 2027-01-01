@@ -122,6 +122,36 @@ async function test() {
         ],
       });
     };
+    const quote = {
+      surface: "customer" as const,
+      current: "filter.can",
+      quoted,
+    };
+    const without = await answer(
+      { ...quote, question: "How much without the bumper?" },
+      "mock",
+    );
+    assert.equal(without.engine, "Estimate calculator");
+    assert.match(renderEstimate(without, estimate).body, /\$264\.13/);
+    assert.equal(
+      (
+        await answer(
+          { ...quote, question: "Total excluding the filter and bumper?" },
+          "mock",
+        )
+      ).intent,
+      "unknown",
+    );
+    assert.equal(
+      (
+        await answer(
+          { ...quote, question: "What is the total without the radiator?" },
+          "mock",
+        )
+      ).intent,
+      "unknown",
+    );
+    assert.equal(called, 0);
     const r = await answer(data, "mock");
     assert.equal(r.key, "radiator.thermostat");
     assert.match(r.engine, /^GPT-/);
