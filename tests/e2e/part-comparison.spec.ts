@@ -1,3 +1,4 @@
+import { switchWithDraft } from "./vehicle-switch";
 import { exampleKit } from "../../src/components/explorer/estimateExample";
 import {
   topSku,
@@ -680,7 +681,17 @@ test("proposal revisions, removed scope and vehicle boundaries never inherit a p
   for (const id of ["beta", "alpha"]) {
     await click("Open vehicle records");
     const records = page.getByRole("dialog", { name: "Vehicle records" });
-    await records.getByLabel("Active vehicle").selectOption(id);
+    if (id === "beta") {
+      await switchWithDraft(page, records, id, false);
+      await records.getByRole("button", { name: "Close vehicle records" }).click();
+      await expect(button("Open vehicle records")).toContainText("alpha");
+      await expect(total).toHaveText("Awaiting quote");
+      await expect(panel).toHaveCount(1);
+      await click("Open vehicle records");
+      await switchWithDraft(page, records, id, true);
+    } else {
+      await records.getByLabel("Active vehicle").selectOption(id);
+    }
     await records
       .getByRole("button", { name: "Close vehicle records" })
       .click();
