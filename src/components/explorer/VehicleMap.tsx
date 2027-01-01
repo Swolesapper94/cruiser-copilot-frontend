@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { Jess } from "./Jess";
 import { buildSites, slots, inspections, quickResults, matchesPart, partWords, type Slot } from "./buildChoices";
 import {
   Modes,
@@ -2084,6 +2085,13 @@ export function VehicleMap({
             </span>
             {systemsClosed ? <PanelLeftOpen /> : <PanelLeftClose />}
           </button>
+        )}
+        {inMap && !planning && !builder?.active && !session && !local && (
+          <Jess
+            key={selected + "." + active}
+            current={selected ? selected + (active ? "." + active : "") : ""}
+            onShow={(target) => { listAll(false); search(""); visitRecord(target); }}
+          />
         )}
         {solo && group && selected ? (
           <>

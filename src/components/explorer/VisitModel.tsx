@@ -12,10 +12,12 @@ import s from "./visit.module.css";
 export function VisitModel({
   lines,
   selected,
+  reference,
   body,
 }: {
   lines: Line[];
   selected?: Line;
+  reference?: string;
   body: BodyKey;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -23,7 +25,7 @@ export function VisitModel({
   const [state, setState] = useState("Loading 3D view…");
   const [original, compare] = useState(false);
   const [assembled, assemble] = useState(false);
-  const target = selected?.kind === "inspection" ? selected.target : undefined;
+  const target = reference || (selected?.kind === "inspection" ? selected.target : undefined);
   const changes = JSON.stringify(equipment(lines));
   useEffect(() => {
     let live = true;
@@ -86,7 +88,7 @@ export function VisitModel({
         ref={host}
         role="img"
         aria-label={
-          selected ? title(selected) + " in 3D" : "Land Cruiser in 3D"
+          reference ? destination(reference).name + " in 3D" : selected ? title(selected) + " in 3D" : "Land Cruiser in 3D"
         }
       />
       {state && <p className={s.loading}>{state}</p>}

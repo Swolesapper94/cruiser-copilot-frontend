@@ -23,6 +23,9 @@ import {
   title,
   type ServiceLine,
 } from "./visit";
+import { Jess } from "./Jess";
+import { destination } from "./graph";
+import { buildSites, type Slot } from "./buildChoices";
 import { VisitModel } from "./VisitModel";
 import s from "./visit.module.css";
 
@@ -44,14 +47,19 @@ export function ShopVisit({
   scroll: () => void;
 }) {
   const [step, setStep] = useState<Step>(customer ? "customer" : "intake");
-  const [shop, brand] = useState("Hill Country 4x4");
+  const [shop, brand] = useState("Goode’s Offroad");
   const [name, rename] = useState("Alex Rivera");
   const [rows, setRows] = useState(example);
   const [own, fromOwner] = useState(false);
   const [revision, revise] = useState(1);
   const [focus, select] = useState("");
   const preview = useRef<HTMLElement>(null);
+  const [reference, lookUp] = useState("");
+  function targetOf(line: Line) {
+    return line.kind === "build" ? buildSites[line.slot as Slot]?.targets[0] ?? "" : line.target;
+  }
   function showPart(id: string) {
+    lookUp("");
     select(id);
     if (window.matchMedia("(max-width: 850px)").matches)
       preview.current?.scrollIntoView({ block: "nearest" });
@@ -68,7 +76,7 @@ export function ShopVisit({
   const vehicle = own ? bodies[body].label : "1992 HDJ81 · 1HD-T automatic";
   const sampleOnly =
     !own &&
-    shop === "Hill Country 4x4" &&
+    shop === "Goode’s Offroad" &&
     name === "Alex Rivera" &&
     JSON.stringify(rows) === JSON.stringify(example) &&
     revision === 1;
@@ -79,7 +87,7 @@ export function ShopVisit({
     setStep(to);
     scroll();
     copy("");
-    if (to === "customer") select("");
+    if (to === "customer") { select(""); lookUp(""); }
   }
   function load(source: "owner" | "blank" | "sample") {
     fromOwner(source === "owner");
@@ -391,18 +399,32 @@ export function ShopVisit({
               body={selectedBody}
               lines={rows.map((r) => r.line)}
               selected={active?.line}
+              reference={reference}
             />
             <div className={s.caption}>
               <Box />
-              {active ? title(active.line) : "Proposed work"}
+              {reference ? destination(reference).name : active ? title(active.line) : "Proposed work"}
               <span>Drag to rotate</span>
             </div>
             <p>
-              {active?.reason ??
+              {reference ? "HDJ81 reference only. Your estimate is unchanged." : active?.reason ??
                 "Select an item to see the component or compare the proposed equipment with the original truck."}
             </p>
           </section>
           <section className={s.card}>
+            <Jess
+              key={JSON.stringify([revision, focus, reference, later])}
+              current={reference || (active ? targetOf(active.line) : "")}
+              estimate={{ revision, lines: rows.map(row => ({
+                key: targetOf(row.line), title: title(row.line), note: row.reason,
+                part: price(row.parts), labor: price(row.labor), selected: !later.includes(keyOf(row.line))
+              })) }}
+              onShow={target => {
+                const row = rows.find(r => targetOf(r.line) === target);
+                showPart(row ? keyOf(row.line) : "");
+                if (!row) lookUp(target);
+              }}
+            />
             <small>Proposed services · USD</small>
             {rows.map(({ line, ...rest }) => (
               <button
