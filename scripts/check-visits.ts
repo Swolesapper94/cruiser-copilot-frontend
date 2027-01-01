@@ -7,7 +7,7 @@ import {
   requestSchema,
   stage,
 } from "../src/visits/model";
-import { importList } from "../src/visits/client";
+import { importList, requestText } from "../src/visits/client";
 
 async function check() {
   const data = new Map<
@@ -30,6 +30,12 @@ async function check() {
   const desk = async () => (await run({ op: "desk", shop })).desk!;
   const intake = (await desk()).intake;
   const wish = example();
+  const copy = requestText(wish);
+  assert.match(copy, /Inspect · Left rear inner bearing/);
+  assert.match(copy, /Left rear wheel noise/);
+  assert.match(copy, /Optional/);
+  assert.match(copy, /does not authorize/);
+  assert.doesNotMatch(copy, /https?:|\$|internal|access/);
   assert.deepEqual(
     await importList(new File([JSON.stringify(wish)], "demo.json")),
     wish,

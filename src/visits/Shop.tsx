@@ -348,10 +348,14 @@ function Lines({
   );
 }
 function Editor({
+  summary,
+  note,
   v,
   send,
   busy,
 }: {
+  summary: string;
+  note: (v: string) => void;
   v: Visit;
   send: (c: Command) => Promise<boolean>;
   busy: boolean;
@@ -362,7 +366,6 @@ function Editor({
     [editing, edit] = useState(-1),
     [key, focus] = useState(""),
     [target, pick] = useState(""),
-    [summary, note] = useState(""),
     [error, warn] = useState(""),
     [editingQuote, revise] = useState(v.dirty);
   const q = latest(v),
@@ -388,6 +391,10 @@ function Editor({
     warn("");
   }
   function add(item: Item) {
+    if (d.rows.length >= 32) {
+      warn("This preview supports up to 32 items.");
+      return;
+    }
     const i = d.rows.findIndex((r) => identity(r.item) === identity(item));
     if (i >= 0) {
       edit(i);
@@ -482,7 +489,10 @@ function Editor({
           {showDraft && (
             <>
               <div className={s.between}>
-                <h3>Estimate · {d.rows.length} items</h3>
+                <h3>
+                  Estimate · {d.rows.length}{" "}
+                  {d.rows.length === 1 ? "item" : "items"}
+                </h3>
                 <small>{dirty ? "Unsaved changes" : "Private draft"}</small>
               </div>
               <SearchParts pick={select} />
@@ -729,7 +739,8 @@ function Editor({
   );
 }
 export function Shop() {
-  const [desk, set] = useState<Workspace>(),
+  const [summary, note] = useState(""),
+    [desk, set] = useState<Workspace>(),
     [current, choose] = useState(""),
     [tab, show] = useState(tabs[0]),
     [error, report] = useState(""),
@@ -784,6 +795,7 @@ export function Shop() {
     }
   }
   function open(id: string) {
+    note("");
     choose(id);
     history.replaceState(null, "", location.pathname + (id ? "#" + id : ""));
     window.scrollTo(0, 0);
@@ -841,7 +853,7 @@ export function Shop() {
           className={s.link}
           onClick={() => {
             if (
-              (draft || visit) &&
+              (draft || (visit && !visit.closed)) &&
               !window.confirm("Return to projects? Unsaved edits will be lost.")
             )
               return;
@@ -855,6 +867,8 @@ export function Shop() {
       ) : null}
       {visit ? (
         <Editor
+          summary={summary}
+          note={note}
           key={visit.id + "." + visit.version}
           v={visit}
           busy={busy}
@@ -910,6 +924,10 @@ export function Shop() {
                 key={target}
                 cancel={() => pick("")}
                 add={(i) => {
+                  if (draft.items.length >= 32) {
+                    report("This preview supports up to 32 items.");
+                    return;
+                  }
                   if (draft.items.some((x) => identity(x) === identity(i))) {
                     report("Already included.");
                     return;
@@ -921,7 +939,11 @@ export function Shop() {
             )}
             {draft.items.map((i, n) => (
               <div className={s.between} key={identity(i)}>
-                <b>{titleOf(i)}</b>
+                <div>
+                  <b>{titleOf(i)}</b>
+                  <small>{i.priority}</small>
+                  {i.note && <p>{i.note}</p>}
+                </div>
                 <button
                   onClick={() =>
                     make({
@@ -939,6 +961,7 @@ export function Shop() {
               className={s.primary}
               disabled={
                 busy ||
+                draft.items.length > 32 ||
                 !draft.items.length ||
                 !draft.label.trim() ||
                 !draft.vehicle.trim()
@@ -1001,7 +1024,7 @@ export function Shop() {
                   <div>
                     <small>
                       {v.id.slice(0, 6)} · {stage(v)} · {v.messages.length}{" "}
-                      messages
+                      {v.messages.length === 1 ? "message" : "messages"}
                     </small>
                     <strong>{v.wish.label}</strong>
                     <p>

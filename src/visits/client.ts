@@ -50,16 +50,53 @@ export async function importList(file: File) {
     throw new Error("Choose a valid Cruiser project JSON file.");
   }
 }
+export function requestText(w: Wish) {
+  const wish = requestSchema.parse(w);
+  return [
+    "Service request · " + wish.label,
+    wish.vehicle + " · Airbags " + wish.airbags,
+    "",
+    ...wish.items.map(
+      (item, index) =>
+        index +
+        1 +
+        ". " +
+        titleOf(item) +
+        " (" +
+        item.priority +
+        ")" +
+        (item.note ? "\n" + item.note : ""),
+    ),
+    wish.notes && "Visit notes · " + wish.notes,
+    "",
+    "Please quote parts, labor and tax separately. This request does not authorize work or purchases.",
+  ]
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n");
+}
 export function printList(w: Wish) {
   const win = window.open("", "_blank");
   if (!win) throw new Error("Allow the print window and try again.");
   win.opener = null;
   const doc = win.document;
   doc.title = "Cruiser Copilot · Service request";
+  const meta = doc.createElement("meta");
+  meta.name = "viewport";
+  meta.content = "width=device-width, initial-scale=1";
+  doc.head.appendChild(meta);
+  const style = doc.createElement("style");
+  style.textContent =
+    "section{break-inside:avoid}p{white-space:pre-wrap}h3,p{margin:8px 0}hr{margin:15px 0;border:0;border-top:1px solid #cbbdab}button{font:inherit;color:white;background:#913419;padding:8px 16px;border:0;border-radius:6px;cursor:pointer}@media print{button{display:none}body{padding:0!important}}";
+  doc.head.appendChild(style);
+  const print = doc.createElement("button");
+  print.textContent = "Print / Save PDF";
+  print.onclick = () => win.print();
+  doc.body.append(print, doc.createElement("hr"));
+  let container: HTMLElement = doc.body;
   const tag = (kind: string, value: string) => {
     const el = doc.createElement(kind);
     el.textContent = value;
-    doc.body.appendChild(el);
+    container.appendChild(el);
   };
   doc.body.style.cssText =
     "font:16px/1.55 system-ui;color:#27221f;padding:5%;max-width:780px;margin:auto;overflow-wrap:anywhere";
@@ -76,9 +113,10 @@ export function printList(w: Wish) {
       w.airbags +
       "    /    " +
       w.items.length +
-      " items for review",
+      (w.items.length === 1 ? " item for review" : " items for review"),
   );
   for (const [i, l] of w.items.entries()) {
+    container = doc.body.appendChild(doc.createElement("section"));
     tag("hr", "");
     tag("h3", "☐  " + (i + 1) + ". " + titleOf(l));
     tag("p", l.priority + (l.note ? " — " + l.note : ""));
@@ -89,6 +127,7 @@ export function printList(w: Wish) {
         "     /     Shop notes _____________________________________",
     );
   }
+  container = doc.body;
   tag("hr", "");
   tag("p", w.notes);
   tag(

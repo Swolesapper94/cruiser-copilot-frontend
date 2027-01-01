@@ -25,12 +25,14 @@ import {
   operator,
   download,
   printList,
+  requestText,
   call,
   importList,
 } from "./client";
 import s from "./visits.module.css";
 export type Choices = {
   extra: Item[];
+  restored?: Pick<Wish, "vehicle" | "airbags">;
   edits: Record<string, Item>;
   label: string;
   notes: string;
@@ -91,9 +93,10 @@ export function OwnerList({
     body,
     vehicle:
       vehicle ||
+      c.restored?.vehicle ||
       (body === defaultBody ? blankWish().vehicle : bodies[body].label),
     label: c.label,
-    airbags,
+    airbags: airbags === "unknown" ? (c.restored?.airbags ?? airbags) : airbags,
     items: [...items, ...extras],
     notes: c.notes,
   };
@@ -160,7 +163,12 @@ export function OwnerList({
       notice("Start with an empty project before loading another list.");
       return;
     }
-    change({ extra: w.items, label: w.label, notes: w.notes });
+    change({
+      extra: w.items,
+      label: w.label,
+      notes: w.notes,
+      restored: { vehicle: w.vehicle, airbags: w.airbags },
+    });
     notice("List loaded. Review vehicle details before sharing.");
   }
   async function submit() {
@@ -221,7 +229,9 @@ export function OwnerList({
           <section className={s.panel}>
             <div className={s.between}>
               <h3>What would you like done?</h3>
-              <span className={s.tag}>{wish.items.length} items</span>
+              <span className={s.tag}>
+                {wish.items.length} {wish.items.length === 1 ? "item" : "items"}
+              </span>
             </div>
             <SearchParts pick={select} />
             {key && (
@@ -239,7 +249,14 @@ export function OwnerList({
               {!wish.items.length && (
                 <button
                   className={s.link}
-                  onClick={() => restore({ ...example(), body })}
+                  onClick={() =>
+                    restore({
+                      ...example(),
+                      body,
+                      vehicle: wish.vehicle,
+                      airbags: wish.airbags,
+                    })
+                  }
                 >
                   Load sample list
                 </button>
@@ -295,7 +312,8 @@ export function OwnerList({
                 </div>
                 <label>
                   What you noticed or want
-                  <input
+                  <textarea
+                    rows={2}
                     maxLength={480}
                     placeholder="Optional details for the mechanic"
                     value={i.note}
@@ -348,6 +366,7 @@ export function OwnerList({
                 <Printer size={15} />
                 Print / Save PDF
               </button>
+              {valid && <Copy text={requestText(wish)} label="Copy request" />}
               <button
                 className={s.btn}
                 disabled={!valid}
@@ -393,6 +412,11 @@ export function OwnerList({
                 </button>
               )}
             </div>
+            <small>
+              Copy a readable request for text or email. The digital copy lets a
+              shop import your list into Cruiser Copilot. Neither action sends a
+              message.
+            </small>
             <details>
               <summary>Bring a file or use another shop</summary>
               <label>
@@ -452,10 +476,11 @@ export function OwnerList({
               <div className={s.item}>
                 <h3>Goode’s Offroad · test shop</h3>
                 <p>
-                  Share {wish.items.length} items, project name, vehicle
-                  reference, airbag status ({airbags}) and notes for an
-                  estimate. Photos, Garage history and prices stay private. No
-                  real shop receives this demo.
+                  Share {wish.items.length}{" "}
+                  {wish.items.length === 1 ? "item" : "items"}, project name,
+                  vehicle reference, airbag status ({wish.airbags}) and notes
+                  for an estimate. Photos, Garage history and prices stay
+                  private. No real shop receives this demo.
                 </p>
                 <label>
                   Shop intake link (optional)

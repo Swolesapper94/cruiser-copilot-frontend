@@ -5,7 +5,7 @@ const steps = [
   [
     "01 · Owner",
     "Build a list",
-    "Open My Project. Choose Load sample list or search for a bearing, fuel filter and bumper. Add a note. Try Print / Save PDF and Take a digital copy. Neither action sends anything.",
+    "Open My Project and choose Load sample list to match the totals below. Add a note. Try Print / Save PDF, Copy request for email or text, and Take a digital copy for shop import. These actions keep the list with you.",
   ],
   [
     "02 · Owner",
@@ -20,7 +20,7 @@ const steps = [
   [
     "04 · Estimate",
     "Check the shop math",
-    "Open the filter, change its price to $50 and see the total update. Restore $45. Add a private note. Review and publish the sample. Expect $2,257.41 including tax.",
+    "If the catalog price has expired, use $1,499.95 as the sample bumper price. Open the filter, change its price to $50 and see the total update. Restore $45. Add a private note. Review and publish the sample. Expect $2,257.41 including tax.",
   ],
   [
     "05 · Customer",
@@ -35,7 +35,7 @@ const steps = [
   [
     "07 · Conversation",
     "Ask the service advisor",
-    "Ask whether the inspection fee counts toward a repair. Review the question before sending it to the shop. In the shop inbox reply, then refresh the customer tab. Only the forwarded question should appear.",
+    "Ask whether the inspection fee counts toward a repair. Review the question before sending it to the shop. Reply in the shop inbox, then refresh the customer tab. Only the forwarded question should appear.",
   ],
   [
     "08 · Revision",
@@ -50,7 +50,7 @@ const steps = [
   [
     "10 · Customer",
     "Reconcile the summary",
-    "Refresh the portal and verify two completed services, one deferred upgrade, the closing note and the same amount. Check the closed record in Shop → History.",
+    "Refresh the portal and verify two completed services, one deferred upgrade, the closing note and the same amount. In the shop, return to Projects and choose History to reopen the closed visit.",
   ],
 ];
 export function Guide() {

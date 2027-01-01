@@ -194,7 +194,9 @@ function Summary({
                     : "Proposed work"
                   : "Requested items"}
               </h2>
-              <small>{items.length} items</small>
+              <small>
+                {items.length} {items.length === 1 ? "item" : "items"}
+              </small>
             </div>
             {!q ? (
               v.wish.items.map((i, n) => (
@@ -321,7 +323,8 @@ function Summary({
                           checked={agreed}
                           onChange={(e) => check(e.target.checked)}
                         />
-                        Confirm {selected.length} selected items for{" "}
+                        Confirm {selected.length} selected{" "}
+                        {selected.length === 1 ? "item" : "items"} for{" "}
                         {usd(total)} in the demo. No actual work or payment is
                         authorized.
                       </label>
