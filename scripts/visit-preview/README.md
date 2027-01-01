@@ -1,14 +1,21 @@
-# Jess preview
+# Jess and shop demos
 
-Use a Vercel preview with Standard Protection enabled. The optional API credential is a server-only secret, restricted to Responses write in a dedicated project and scoped only to the reviewed branch. Never put it into a public variable or a local HTML file. Usage can be filtered by project and key on the OpenAI dashboard. No model is called without the key.
+## Review the application
 
-The server searches the full exported public HDJ81 graph. The model sees a shortlist of public records, the current part ID, the quoted part IDs and the typed question. It returns a lookup type and a validated target. Prices, tax, choices and advisor notes stay in the browser. The app does not send the rest of the chat history. Do not type personal information into the input. The reference is a catalog snapshot. Vehicle-specific diagnosis and fit require shop confirmation.
+Open [the interactive site review](https://cruiser-copilot.vercel.app/visit-guide) or choose **Test plan** in the shop. It covers Explore, equipment-specific questions, Work, Build, My Project, the sample estimate and the customer’s decision. Responses and comments stay in browser storage. Copy results or save notes to share a report. Use fictional data. A private customer URL grants access to its visit and should stay out of reports.
 
-## Click tests
+## How Jess receives the reference
 
-1. Open / and select Ask Jess. Choose “Where is the thermostat?” then Show in 3D. Check the radiator view opens at the thermostat. View Jess’s instructions shows the exact prompt. A successful model lookup displays the model label. Reference search can operate without the model.
-2. Open /?visit=customer and ask “How much without the bumper?” Expect $255 before tax for the sample visit. The estimate remains unchanged.
-3. Open /goodes-visit.html. Follow the clickable test plan, add the bumper, prepare the simulated messages and open the customer link. Ask Jess “How much without the bumper?” Expect $258.71 including the simulated tax. Ask whether the inspection fee counts toward a repair. Forward the question to the demo shop, reply as the advisor, and complete the walkthrough. No real messages, orders or approvals are sent.
-4. Run npm run check:jess to verify reference coverage, mock the provider contract, check invalid inputs and validate sample totals independently of browser tests.
+- The instructions in `src/lib/jessPrompt.ts` define behavior. The adapter in `src/lib/jess/catalog.ts` loads the bundled vehicle export, diagnostic tables and profiles. Each new platform supplies a separate pack. The viewer also needs its own compatible assets and registry entry.
+- The app sends a question, surface, current component ID, quoted component IDs and a vehicle selection. The server resolves the selection against the matching pack. A changed or missing profile must never silently switch to another vehicle.
+- The server builds a graph from the records. Its traversal preserves relationship names, direction and applicability. New records and edges in the supported format appear after a fresh export and build. Only a change in data shape or a new kind of operation needs adapter or tool work.
+- The provider can request read-only searches, paths, failure scenarios, inspection topics, manual references and animation targets. The server limits calls and validates returned identifiers. The interface exposes the source, compatible 3D controls and any equipment caveats. Model outages fall back to reference search.
+- Exact page IDs use the manual index directly. A locator cannot establish a procedure or specification. The linked checks are summaries. Prices and decisions come from the published visit. The provider receives no private notes, files, access links or price fields from the estimate.
 
-Run npm run build before npm start. The preview build script regenerates the standalone walkthrough from the application scene, data, and lookup client. Production builds exclude the walkthrough and disable Jess. The per-instance traffic throttle supplements deployment protection and is insufficient for a public launch.
+## Deployment
+
+Use server-only variables. Configure a dedicated restricted `JESS_OPENAI_API_KEY` in each environment that should use the model. Without a key, local reference search works. The visits API uses a private Blob store with `BLOB_READ_WRITE_TOKEN` and a separate random 32-byte hex secret for each environment. Use `VISIT_LIVE_KEY` on production and `VISIT_PREVIEW_KEY` on preview. Keep existing keys stable for the life of stored visits. The sample shop receives no real messages, payments or work orders.
+
+The old `/goodes-visit.html` walkthrough is a local and preview fixture. Production builds remove it. The live owner, shop and customer pages use `/?visit=project`, `/workshop` and the generated private portal link.
+
+Run `npm run check:jess` and `npm run check:visits` to verify the graph and simulated visits. The browser suite in `tests/e2e/shop.spec.ts` checks the user paths and saves no production records.

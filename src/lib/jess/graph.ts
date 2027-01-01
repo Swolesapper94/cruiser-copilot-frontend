@@ -253,9 +253,9 @@ export class VehicleGraph {
         });
     }
   }
-  resolve(view: View = {}) {
+  resolve(view: View = {}, profiles: Profile[] = this.data.profiles) {
     const id = view.profile ?? this.data.defaultProfile;
-    const p = this.data.profiles.find((p) => p.id === id);
+    const p = profiles.find((p) => p.id === id);
     if (id && !p) return;
     const options: Record<string, string> = {};
     for (const [name, value] of Object.entries({

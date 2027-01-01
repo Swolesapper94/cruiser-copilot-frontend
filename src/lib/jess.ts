@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { catalog, cruiser } from "./jess/catalog";
+import { catalog, resolveReference } from "./jess/catalog";
 import { norm, tokens, type Context, type Walk, type Page } from "./jess/graph";
 import { investigate, Investigation, type Choice } from "./jess/tools";
 import { referenceSchema } from "./jess/reference";
@@ -114,9 +114,7 @@ function endpoints(ctx: Context, text: string) {
   if (ids[0] && ids[1] && ids[0] !== ids[1]) return [ids[0], ids[1]];
 }
 export async function answer(data: Query, apiKey?: string): Promise<JessReply> {
-  const ctx = catalog
-    .get(data.reference?.pack ?? cruiser.id)
-    ?.resolve(data.reference);
+  const ctx = await resolveReference(data.reference);
   const q = norm(data.question);
   let engine = "Reference search",
     lookups: string[] = [];

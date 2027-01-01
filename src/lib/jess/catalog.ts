@@ -1,3 +1,5 @@
+import { parseRegistry } from "../../components/explorer/catalogProfiles";
+import type { ReferenceSelection } from "./reference";
 import vehicle from "../../components/explorer/vehicle.json";
 import fuel from "../../components/explorer/fuel.json";
 import registry from "../../components/explorer/configurationRegistry.json";
@@ -71,3 +73,30 @@ export function library(packs: Pack[]) {
   return out;
 }
 export const catalog = library([cruiser]);
+
+// Match compatible profiles added by the paired catalog after this export.
+// Do not forward questions, cookies or customer-supplied URLs to that service.
+export async function resolveReference(selection?: ReferenceSelection) {
+  const graph = catalog.get(selection?.pack ?? cruiser.id);
+  if (!graph) return;
+  const profile = selection?.profile;
+  if (!profile || graph.data.profiles.some((p) => p.id === profile))
+    return graph.resolve(selection);
+  const base = process.env.CRUISER_API_ORIGIN;
+  if (!base || graph.data.id !== registry.platform) return;
+  try {
+    const url = new URL(base);
+    if (url.protocol !== "https:" || url.origin !== base) return;
+    const response = await fetch(url.origin + "/api/catalog/v1/registry", {
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(3000),
+      next: { revalidate: 120 },
+    });
+    if (!response.ok) return;
+    const remote = parseRegistry(await response.json());
+    return graph.resolve(selection, remote.profiles);
+  } catch {
+    return;
+  }
+}

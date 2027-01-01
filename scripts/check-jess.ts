@@ -5,6 +5,7 @@ import { JESS_PROMPT } from "../src/lib/jessPrompt";
 import vehicle from "../src/components/explorer/vehicle.json";
 import { cruiser, library } from "../src/lib/jess/catalog";
 import { questions } from "../src/lib/jess/examples";
+import registry from "../src/components/explorer/configurationRegistry.json";
 import { POST } from "../src/app/jess/ask/route";
 
 async function test() {
@@ -185,6 +186,35 @@ async function test() {
     413,
   );
   const real = globalThis.fetch;
+  const origin = process.env.CRUISER_API_ORIGIN;
+  try {
+    process.env.CRUISER_API_ORIGIN = "https://catalog.example";
+    const extra = {
+      ...registry.profiles.find((p) => p.id === "hdj80-1hdt-manual")!,
+      id: "new-configuration",
+    };
+    globalThis.fetch = async (url, init) => {
+      assert.equal(url, "https://catalog.example/api/catalog/v1/registry");
+      assert.equal(init?.body, undefined);
+      return Response.json({ ...registry, profiles: [extra] });
+    };
+    assert.equal((await run("pending", extra.id)).key, "bottom.flywheel");
+    assert.equal((await run("conflict", extra.id)).source, "Variant rules");
+    globalThis.fetch = async () =>
+      Response.json({
+        ...registry,
+        viewerRevision: "mismatch",
+        profiles: [extra],
+      });
+    assert.equal(
+      (await run("pending", extra.id)).source,
+      "Reference unavailable",
+    );
+  } finally {
+    globalThis.fetch = real;
+    if (origin === undefined) delete process.env.CRUISER_API_ORIGIN;
+    else process.env.CRUISER_API_ORIGIN = origin;
+  }
   try {
     let called = 0;
     globalThis.fetch = async (url, init) => {

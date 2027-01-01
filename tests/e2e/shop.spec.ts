@@ -270,7 +270,7 @@ test("open both assembly views and return from a full truck comparison",async({p
 });
 
 test("the shop can start a visit without owner intake and see the customer's selected subtotal",async({page})=>{
-  test.setTimeout(120000);
+  test.setTimeout(175000);
   const db=new Map<string,NonNullable<Awaited<ReturnType<Storage["read"]>>>>();
   let version=0;
   const storage:Storage={
@@ -283,21 +283,31 @@ test("the shop can start a visit without owner intake and see the customer's sel
   });
   await page.goto("/workshop");
   const click=(name:string|RegExp)=>page.getByRole("button",{name,exact:typeof name==="string"}).click();
+  // Wait for the matching mutation, not a periodic desk refresh. Publication
+  // and confirmation both rebuild the 3D viewer on software-rendered runners.
+  async function submit(op:string,name:string){
+    const response=page.waitForResponse(r=>r.url().endsWith("/visits/sync")&&r.request().postDataJSON().op===op,{timeout:30000});
+    await click(name);
+    expect((await response).ok()).toBe(true);
+  }
   await click("Sample visit");
   await click("Create estimate draft");
   await click(/Upgrade · .*bumper/i);
   await page.getByLabel("Selling price each").fill("1499.95");
+  await click("Done editing");
+  await expect(page.getByText("$2,257.41",{exact:true}).first()).toBeVisible({timeout:20000});
   await page.getByRole("checkbox",{name:/I reviewed fitment/}).check();
-  await click("Publish estimate");
+  await submit("publish","Publish estimate");
+  await expect(page.getByText("Published revision 1",{exact:true})).toBeVisible({timeout:30000});
   const link=page.getByRole("link",{name:/Open customer portal/});
-  await expect(link).toBeVisible();
+  await expect(link).toBeVisible({timeout:20000});
   await page.goto((await link.getAttribute("href"))!);
   await click("Select requested only");
   await click("Review my choices");
   await page.getByRole("checkbox",{name:/Confirm 2 selected/}).check();
-  await click("Confirm in demo · $258.71");
-  await expect(page.getByText(/Decision recorded/)).toBeVisible();
-  await expect(page.getByText("Deferred",{exact:true}).first()).toBeVisible();
+  await submit("decide","Confirm in demo · $258.71");
+  await expect(page.getByText(/Decision recorded/)).toBeVisible({timeout:30000});
+  await expect(page.getByText("Deferred",{exact:true}).first()).toBeVisible({timeout:20000});
 });
 
 test("owner quick additions synchronize with Work and Build in both directions",async({page})=>{
