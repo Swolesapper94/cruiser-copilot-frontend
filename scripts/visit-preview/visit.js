@@ -1,3 +1,4 @@
+import { JESS_PROMPT } from "../../src/lib/jessPrompt";
 import { askJess } from "../../src/lib/jessClient";
 import { scene } from "../../src/components/explorer/scene";
 import { stock } from "../../src/components/explorer/buildChoices";
@@ -1178,7 +1179,7 @@ const Owner = (() => {
  <div class="offer">${[...req, ...opt].map((l) => `<div class="between"><span>${l.optional ? "Optional · " : ""}${E(l.title)}</span><b>${usd(amount([l]).total)}</b></div>`).join("")}${req.length ? `<div class="between"><b>Requested work</b><strong>${usd(amount(req).total)}</strong></div>` : ""}
  <small>Includes estimated tax. ${req.length && opt.length ? "Requested work excludes options." : ""}</small></div>
  ${b("emaillink", "Review estimate in 3D " + ico("right"), "primary wide")}
- <p>I’ll wait for your decision before starting work. You can ask me a question right from the estimate.</p><div class="sender"><b>Shop advisor</b> · Service advisor · Goode’s Offroad</div></div></div></article></div>
+ <p>I’ll wait for your decision before starting work. You can ask me a question right from the estimate.</p><div class="sender"><b>Service advisor</b> · Goode’s Offroad</div></div></div></article></div>
  <p class="reviewHint">Sample messages · No delivery to a phone or inbox · ${official}</p>`;
   }
   function details() {
@@ -1200,7 +1201,7 @@ const Owner = (() => {
       opt = optLines();
     const context = l
       ? `<h3>${l.action === "Inspect" ? "What’s being checked?" : l.slot ? "How would it look?" : "What’s included?"}</h3><p>${E(l.note || l.title)}</p>
- <p class="subtle">${l.action === "Inspect" ? "An inspection doesn’t include a replacement. Further work requires your approval." : l.key === bumper && l.slot ? "The winch is sold separately. The model illustrates appearance only." : E(facts[l.key] || node.role)}</p>
+ <p class="subtle">${l.action === "Inspect" ? "An inspection doesn’t include a replacement. Further work requires your approval." : l.key === bumper && l.slot ? "The winch is sold separately. The model illustrates appearance only." : E(node.role)}</p>
  <div class="row"><strong>${usd(amount([l]).total)} <small>incl. tax</small></strong>${b("change:" + l.id, chosen(l.id) ? "Selected · Remove" : "Select this work", chosen(l.id) ? "outline" : "primary")}</div>`
       : other
         ? `<h3>${E(node.name)}</h3><p>${E(node.role)}</p><p class="subtle">Vehicle reference only. Viewing this part doesn’t change your estimate.</p>`
@@ -1472,7 +1473,7 @@ const guided = [
     "sent",
     "Prepare delivery",
     "Review parts, labor and tax. Click Prepare text & email, then Create demo messages.",
-    "Only customer-facing descriptions and prices carry through. No live messages leave this tab.",
+    "Only customer-facing descriptions and prices carry through. No text or email is sent.",
     "Review the draft",
   ],
   [
@@ -1500,7 +1501,7 @@ const guided = [
     "ask",
     "Hand off to the shop",
     "Ask “Will the inspection fee count toward a repair?” then choose Ask the shop and send it within the demo. Or ask the shop directly.",
-    "Only the question you send goes to the shop. No approval occurs.",
+    "Only the question you forward and its linked part reach the demo shop. No approval occurs.",
     "Ask about the fee",
   ],
   [
@@ -1573,7 +1574,7 @@ function updateHead() {
     "Tap a service to see it in 3D.",
     "Ask Jess how a part works.",
     "Send a question to the shop in the demo.",
-    "Reply as the shop in the shop inbox.",
+    "Reply in the shop inbox.",
     "Choose work as Alex, then review the total.",
     "Close only the selected work in the shop inbox.",
     "Check Alex’s visit summary.",
@@ -1755,7 +1756,7 @@ function paintChat() {
   const bubble = (text, own = false) =>
     `<div class="bubbleChat ${own ? "own" : ""}">${E(text)}</div>`;
   $("log").innerHTML = bot
-    ? `${!V.dialog.length ? `<div class="welcome">${assistantSign}<h3>What would you like to understand?</h3><p>I can explain ${E(active?.name || "a part")}, show what it connects to or check the math on your estimate.</p><p>HDJ81 guide · ${Object.keys(nodes).length - Object.keys(systems).length} reference parts. I can’t inspect your truck or approve work.</p></div>` : ""}
+    ? `${!V.dialog.length ? `<div class="welcome">${assistantSign}<h3>What would you like to understand?</h3><p>I can explain ${E(active?.name || "a part")}, show what it connects to or check the math on your estimate.</p><p>HDJ81 guide · ${Object.keys(nodes).length - Object.keys(systems).length} reference parts. I can’t inspect your truck or approve work.</p><details><summary>View Jess’s instructions</summary><p style="text-align:left;white-space:pre-line">${E(JESS_PROMPT)}</p></details></div>` : ""}
  ${V.dialog
    .map(
      (
@@ -1769,7 +1770,7 @@ function paintChat() {
    .join("")}
  <div id="promptRow">${qs.map((q, i) => B("prompt:" + i, E(q), "bubbleQ")).join("")}</div>`
     : `<div class="welcome"><h3>Talk to the shop</h3><p>Only the question you send and the linked part reach the demo inbox. Your other questions aren’t forwarded to the shop.</p></div>${V.thread.map((t) => `<div class="chatmeta">Rev ${t.rev} · ${E(t.about)}</div>${bubble(t.q, true)}${t.reply ? '<div class="fromAdvisor">Shop advisor</div>' + bubble(t.reply) : '<span class="pending">Waiting for the shop · Demo inbox</span>'}`).join("")}
- ${unread() ? B("board", "Reply as the shop in the shop inbox →", "solid full") : V.thread.length ? B("backOwner", "Back to estimate →", "solid full") : ""}`;
+ ${unread() ? B("board", "Reply in the shop inbox →", "solid full") : V.thread.length ? B("backOwner", "Back to estimate →", "solid full") : ""}`;
   const label = bot ? "Ask Jess a question" : "Question for the shop";
   $("typeHere").innerHTML =
     ended && !bot
