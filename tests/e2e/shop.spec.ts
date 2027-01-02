@@ -362,6 +362,43 @@ test("the interactive review saves a rating and note without including private v
   await expect(page.getByText(/0 of \d+ reviewed/)).toBeVisible();
 });
 
+test("the visit checklist starts at 18 and preserves earlier retest notes",async({page})=>{
+  await page.goto("/visit-guide?retest=1");
+  await expect(page.getByRole("article")).toHaveCount(21);
+  await expect(page.getByText("Saved in this browser")).toBeVisible();
+  const first=page.getByRole("article").first().getByRole("textbox");
+  await first.fill("keep earlier review");
+  await page.getByRole("link",{name:"Start at #18"}).click();
+  await expect(page.getByRole("article")).toHaveCount(12);
+  await expect(page.getByText("Saved in this browser")).toBeVisible();
+  await expect(page.getByRole("link",{name:/See what the customer sees/})).toHaveAttribute("href","#test-send");
+  await expect(page.locator("#test-advisor [data-role]")).toHaveText(["Customer","Shop","Customer"]);
+  await page.getByRole("article").first().getByRole("combobox").selectOption("Pass");
+  await page.getByRole("link",{name:"All 21 retests"}).click();
+  await expect(page.getByRole("article")).toHaveCount(21);
+  await expect(first).toHaveValue("keep earlier review");
+  await expect(page.getByRole("combobox",{name:/Take a list/})).toHaveValue("Pass");
+});
+
+test("a Jess part highlight can be dismissed and shown again",async({page},info)=>{
+  test.setTimeout(120000);
+  await page.goto("/?ask=locate");
+  const dialog=page.getByRole("dialog",{name:"Ask Jess"});
+  await expect(dialog.getByRole("textbox")).toHaveValue("Where is the thermostat?",{timeout:65000});
+  await dialog.getByRole("button",{name:"Send question"}).click();
+  const show=dialog.getByRole("button",{name:"Show in 3D"});
+  const clear=page.getByRole("button",{name:"Clear highlight"});
+  await show.click({timeout:30000});
+  await clear.click();
+  await expect(clear).toHaveCount(0);
+  if (info.project.name==="mobile") return; // Keyboard shortcut on desktop.
+  await page.getByRole("button",{name:"Ask Jess",exact:true}).click();
+  await show.click();
+  await expect(clear).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(clear).toHaveCount(0);
+});
+
 test("a guided question waits for the requested vehicle configuration",async({page})=>{
   test.setTimeout(95000);
   await page.goto("/?configuration=hdj80-1hdt-manual&ask=conflict");
@@ -383,6 +420,15 @@ test("an owner request reaches Inbox before chat and the shop sees only the revi
   const receipt=page.getByRole("heading",{name:/Request #[A-F0-9]{6} received/});
   await expect(receipt).toBeVisible({timeout:25000});
   const id=(await receipt.innerText()).split(" ")[1];
+  const guide=await page.context().newPage();
+  await guide.goto("/visit-guide?retest=visit");
+  await expect(guide.getByRole("article")).toHaveCount(12);
+  await expect(guide.getByText(id,{exact:true})).toBeVisible();
+  const shopUrl=await page.getByRole("link",{name:/Open request as shop/}).getAttribute("href");
+  const customerUrl=await page.getByRole("link",{name:/Track my visit/}).getAttribute("href");
+  await expect(guide.getByRole("link",{name:/Override an estimate/})).toHaveAttribute("href",shopUrl!);
+  await expect(guide.getByRole("link",{name:/See what the customer/})).toHaveAttribute("href",new URL(customerUrl!).pathname+new URL(customerUrl!).hash);
+  await guide.close();
   const inbox=await page.getByRole("link",{name:/Open shop Inbox/}).getAttribute("href");
   expect(inbox).toBe("/workshop#inbox");
   await page.goto(inbox!);
@@ -425,11 +471,18 @@ test("an owner request reaches Inbox before chat and the shop sees only the revi
   await expect(page.getByText(question,{exact:true})).toHaveCount(0);
 });
 
-test("counter sheet shows the proposed vehicle and a picture for each request",async({page},info)=>{
+test("counter sheet shows the proposed vehicle and a picture for each request",async({page:guide},info)=>{
   test.skip(info.project.name!=="chromium","Desktop print workflow");
-  test.setTimeout(135000);
-  await page.goto("/?visit=project");
-  await page.getByRole("button",{name:"Load sample list"}).click();
+  test.setTimeout(160000);
+  await guide.goto("/visit-guide?retest=visit");
+  await expect(guide.getByRole("article")).toHaveCount(12);
+  const owner=guide.context().waitForEvent("page");
+  await guide.getByRole("link",{name:/Take a list to the counter/}).click();
+  const page=await owner;
+  const actions=page.getByRole("region",{name:"Project actions"});
+  await expect(actions).toBeInViewport({timeout:55000});
+  await actions.getByRole("button",{name:"Load sample list"}).click();
+  await expect(actions.getByRole("button",{name:"Request a quote"})).toBeEnabled();
   const opened=page.context().waitForEvent("page",{timeout:45000});
   await page.getByRole("button",{name:"Print / Save PDF"}).click();
   const sheet=await opened;
@@ -452,4 +505,8 @@ test("counter sheet shows the proposed vehicle and a picture for each request",a
     expect(img.visible).toBeGreaterThan(30);
   }
   await sheet.close();
+  await guide.bringToFront();
+  await guide.getByRole("link",{name:/Request a demo quote/}).click();
+  expect(guide.context().pages()).toHaveLength(2);
+  await expect(page.getByLabel("Project name")).toHaveValue("Alex Rivera");
 });

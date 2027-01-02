@@ -634,7 +634,14 @@ export function scene(
     });
   }
   const shown: T.Mesh[] = [];
-  let cue: {assembly:string; id:string|null; started:number}|undefined;
+  let cue: {assembly:string; id:string|null; started:number; onDismiss?:()=>void}|undefined;
+  function dismissCue() {
+    if (!cue) return;
+    const {onDismiss} = cue;
+    cue = undefined;
+    onDismiss?.();
+    requestDraw();
+  }
   const cueColor=new T.Color(0x00b6a0);
   // Apply a temporary emissive tint only for this render. Shared materials
   // must retain their normal selection and animation colors afterwards.
@@ -1252,6 +1259,7 @@ export function scene(
     selected = id;
     solo = isolate && !!id;
     active = solo ? component : null;
+    if (cue && (!solo || selected !== cue.assembly || (cue.id && active !== cue.id))) dismissCue();
     focus = closeup ? active : null;
     amount = percent / 100;
     tooltip.hidden = true;
@@ -1629,6 +1637,8 @@ export function scene(
       e.button !== 0
     )
       return;
+    // A click or tap dismisses Jess. Dragging the camera keeps the cue.
+    dismissCue();
     const p = hit(e);
     if (p) {
       const slot=previewing() && equipment?.slot(p as Track["mesh"]);
@@ -1947,8 +1957,8 @@ export function scene(
   resize();
   reset();
   return {
-    guide(key?:string) {
-      cue=key ? {...destination(key),started:performance.now()} : undefined;
+    guide(key?:string, onDismiss?:()=>void) {
+      cue=key ? {...destination(key),started:performance.now(),onDismiss} : undefined;
       requestDraw();
     },
     picture(thumbnail?:HTMLCanvasElement){

@@ -25,7 +25,7 @@ export function Jess({
 }: {
   variants?: { id: string; label: string }[];
   tourHost?: HTMLElement | null;
-  onCue?: (key?: string) => void;
+  onCue?: (key?: string, onDismiss?: () => void) => void;
   reference?: ReferenceSelection;
   label?: string;
   guide?: boolean;
@@ -70,9 +70,40 @@ export function Jess({
     });
     return () => cancelAnimationFrame(scroll);
   }, [open, last, pending, error]);
+  const [highlight, highlightPart] = useState("");
+  const clearHighlight = useCallback(() => {
+    highlightPart("");
+    cueRef.current?.();
+  }, []);
+  useEffect(() => {
+    if (!highlight || open) return;
+    function dismiss(event: KeyboardEvent) {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest("input,textarea,select,[contenteditable]")
+      )
+        return;
+      clearHighlight();
+    }
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [highlight, open, clearHighlight]);
+  function showPart(key: string) {
+    onShow(key);
+    if (onCue) {
+      highlightPart(key);
+      onCue(key, () => highlightPart(""));
+    }
+  }
   function endTour() {
     travel(undefined);
-    onCue?.();
+    clearHighlight();
   }
   const [tour, travel] = useState<{ keys: string[]; step: number }>();
   const [lastSelection, rememberSelection] = useState(current);
@@ -96,7 +127,7 @@ export function Jess({
   function follow(keys: string[], step: number) {
     dialog.current?.close();
     travel({ keys, step });
-    onShow(keys[step]);
+    showPart(keys[step]);
   }
   function view(action: "assemble" | "explode" | "motion") {
     const r = last?.reply;
@@ -149,6 +180,18 @@ export function Jess({
         <MessageCircle size={16} />
         Ask Jess
       </button>
+      {highlight &&
+        !tour &&
+        tourHost &&
+        createPortal(
+          <div className={s.tour}>
+            <strong>{destination(highlight).name}</strong>
+            <button onClick={clearHighlight} title="Clear highlight (Esc)">
+              Clear highlight
+            </button>
+          </div>,
+          tourHost,
+        )}
       {tour &&
         (tourHost || typeof document !== "undefined") &&
         createPortal(
@@ -165,8 +208,16 @@ export function Jess({
                 Back
               </button>
               {tour.step < tour.keys.length - 1 && (
-                <button onClick={() => follow(tour.keys, tour.step + 1)}>
+                <button
+                  className={s.next}
+                  onClick={() => follow(tour.keys, tour.step + 1)}
+                >
                   Next part →
+                </button>
+              )}
+              {highlight && (
+                <button onClick={clearHighlight} title="Clear highlight (Esc)">
+                  Clear highlight
                 </button>
               )}
               <button onClick={endTour}>End tour</button>
@@ -332,7 +383,8 @@ export function Jess({
                         className={s.primary}
                         onClick={() => {
                           dialog.current?.close();
-                          onShow(last.reply.key);
+                          travel(undefined);
+                          showPart(last.reply.key);
                         }}
                       >
                         <Box size={17} /> Show in 3D

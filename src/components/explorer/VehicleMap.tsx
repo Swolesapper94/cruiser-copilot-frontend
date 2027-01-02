@@ -2098,7 +2098,7 @@ export function VehicleMap({
             label={truck?.name || (assistantProfile ? labelOf(assistantProfile) : "Vehicle reference")}
             variants={factory.enabled?factory.profiles.map(p=>({id:p.id,label:labelOf(p)})):undefined}
             tourHost={tourHost}
-            onCue={key=>engine.current?.guide(key)}
+            onCue={(key, dismiss) => engine.current?.guide(key, dismiss)}
             onView={(key,action,routeId)=>{
               const {assembly,id}=destination(key);
               listAll(false);search("");setTray(null);chooseSurface(undefined);setPlane(undefined);
@@ -2109,7 +2109,7 @@ export function VehicleMap({
             }}
             current={selected ? selected + (active ? "." + active : "") : ""}
             onAdd={target=>showDesk("inspection",target)}
-            onShow={(target) => { listAll(false); search("");visitRecord(target);engine.current?.guide(target); }}
+            onShow={(target) => { listAll(false); search("");visitRecord(target); }}
           />
         )}
         {solo && group && selected ? (

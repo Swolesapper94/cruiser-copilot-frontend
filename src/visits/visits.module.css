@@ -453,6 +453,29 @@ main.root {
     color: black;
   }
 }
+.counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 14px 16px;
+  border: 1px solid #dfd2bf;
+  background: #fffaf2;
+  border-radius: 9px;
+}
+.counter .row {
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+@media (max-width: 800px) {
+  .counter .row {
+    justify-content: flex-start;
+  }
+  .counter button {
+    flex: auto;
+  }
+}
 .root[data-owner="true"] {
   padding: clamp(14px, 2vw, 24px);
   gap: 16px;
