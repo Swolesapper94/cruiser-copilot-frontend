@@ -99,9 +99,11 @@ function Summary({
                     : "Your request"}
           </h1>
           <p>
-            {q
-              ? "Review each item and explore the proposed work in 3D."
-              : "Your list reached the test shop. The estimate will appear here when published."}
+            {v.closed
+              ? "Check completed and deferred items below, then print your summary."
+              : q
+                ? "Review each item and explore the proposed work in 3D."
+                : "Your list reached the test shop. The estimate will appear here when published."}
           </p>
         </div>
         <div className={s.row}>
@@ -168,17 +170,27 @@ function Summary({
           )}
           {prior && q && (
             <div className={s.callout}>
-              <b>Updated estimate · Revision {q.number}</b>
-              <p>
-                The full estimate changed from{" "}
-                {usd(totals(prior.rows, prior).total)} to{" "}
-                {usd(totals(q.rows, q).total)}.{" "}
-                {decision
-                  ? "Your latest decision is shown below."
-                  : "Please review again. Earlier selections do not carry over."}
-              </p>
+              {!v.closed && (
+                <>
+                  <b>Updated estimate · Revision {q.number}</b>
+                  <p>
+                    The full estimate changed from{" "}
+                    {usd(totals(prior.rows, prior).total)} to{" "}
+                    {usd(totals(q.rows, q).total)}.{" "}
+                    {decision
+                      ? "Your latest decision is shown below."
+                      : "Please review again. Earlier selections do not carry over."}
+                  </p>
+                </>
+              )}
               <details>
                 <summary>Previous revisions</summary>
+                {v.closed && (
+                  <p>
+                    Revision {q.number} · {usd(totals(q.rows, q).total)} quoted
+                    before selections
+                  </p>
+                )}
                 {v.quotes.slice(0, -1).map((old) => (
                   <div key={old.number}>
                     <b>

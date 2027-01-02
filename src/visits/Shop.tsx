@@ -745,6 +745,7 @@ function Editor({
                     Visit summary for customer
                     <textarea
                       maxLength={500}
+                      disabled={busy}
                       value={summary}
                       onChange={(e) => note(e.target.value)}
                     />
@@ -823,6 +824,7 @@ export function Shop() {
     const frame = requestAnimationFrame(() => {
       const route = location.hash.slice(1);
       if (route === "inbox") show("Inbox");
+      else if (route === "history") show("History");
       else choose(route);
       void refresh();
     });
@@ -840,6 +842,8 @@ export function Shop() {
     try {
       const r = await call(cmd);
       seq.current++;
+      // A failed close must keep the draft note available for retry.
+      if (cmd.op === "close") note("");
       if (r.desk) set(r.desk);
       else await refresh();
       if (r.id) {
@@ -855,17 +859,24 @@ export function Shop() {
       wait(false);
     }
   }
-  function open(id: string) {
+  function listPath(page: string) {
+    return (
+      location.pathname + (page === "Projects" ? "" : "#" + page.toLowerCase())
+    );
+  }
+  function open(id: string, backTo = tab) {
+    show(backTo);
     note("");
     choose(id);
     history.replaceState(
       null,
       "",
-      location.pathname + (id ? "#" + id : tab === "Inbox" ? "#inbox" : ""),
+      id ? location.pathname + "#" + id : listPath(backTo),
     );
     window.scrollTo(0, 0);
   }
   const visit = desk?.visits.find((v) => v.id === current);
+  const backTo = visit?.closed ? "History" : tab;
   const inbox = desk?.visits.filter(inInbox) ?? [];
   const priority = (v: Visit) => (needsReply(v) ? 2 : !latest(v) ? 1 : 0);
   const visible = desk?.visits
@@ -939,20 +950,18 @@ export function Shop() {
           onClick={() => {
             if (
               (draft || unsaved || summary.trim()) &&
-              !window.confirm("Return to projects? Unsaved edits will be lost.")
+              !window.confirm(
+                "Return to " + backTo + "? Unsaved edits will be lost.",
+              )
             )
               return;
             make(undefined);
             dirty(false);
-            open("");
+            open("", backTo);
           }}
         >
           <ChevronLeft size={16} />
-          {tab === "Inbox"
-            ? "Inbox"
-            : tab === "History"
-              ? "History"
-              : "Projects"}
+          {backTo}
         </button>
       ) : null}
       {current && current !== "inbox" && !visit && desk && (
@@ -1110,11 +1119,7 @@ export function Shop() {
                     onClick={() => {
                       show(t);
                       void refresh();
-                      history.replaceState(
-                        null,
-                        "",
-                        location.pathname + (t === "Inbox" ? "#inbox" : ""),
-                      );
+                      history.replaceState(null, "", listPath(t));
                     }}
                   >
                     {t}
@@ -1212,11 +1217,13 @@ export function Shop() {
                                 )
                               : "—"}
                             <small>
-                              {q?.decision
-                                ? "Selected"
-                                : q
-                                  ? "Quoted"
-                                  : "To price"}
+                              {v.closed
+                                ? "Final"
+                                : q?.decision
+                                  ? "Selected"
+                                  : q
+                                    ? "Quoted"
+                                    : "To price"}
                             </small>
                           </td>
                         </tr>

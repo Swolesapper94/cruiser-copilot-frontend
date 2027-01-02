@@ -283,7 +283,7 @@ async function simulateDesk(page:import("@playwright/test").Page){
 }
 
 test("the shop can start a visit without owner intake and see the customer's selected subtotal",async({page})=>{
-  test.setTimeout(175000);
+  test.setTimeout(240000);
   await simulateDesk(page);
   await page.goto("/workshop");
   const click=(name:string|RegExp)=>page.getByRole("button",{name,exact:typeof name==="string"}).click();
@@ -303,6 +303,7 @@ test("the shop can start a visit without owner intake and see the customer's sel
   await page.getByRole("checkbox",{name:/I reviewed fitment/}).check();
   await submit("publish","Publish estimate");
   await expect(page.getByText("Published revision 1",{exact:true})).toBeVisible({timeout:30000});
+  const shopProject=page.url();
   const link=page.getByRole("link",{name:/View customer estimate/});
   await expect(link).toBeVisible({timeout:20000});
   await page.goto((await link.getAttribute("href"))!);
@@ -312,6 +313,21 @@ test("the shop can start a visit without owner intake and see the customer's sel
   await submit("decide","Confirm in demo · $258.71");
   await expect(page.getByText(/Decision recorded/)).toBeVisible({timeout:30000});
   await expect(page.getByText("Deferred",{exact:true}).first()).toBeVisible({timeout:20000});
+  await page.goto(shopProject);
+  await submit("start","Start selected work · Demo");
+  for(const name of [/Inspect · Left rear/,/Replace · Fuel filter/]){
+    const row=page.getByRole("row",{name});
+    await row.getByRole("button",{name:"Mark complete"}).click({timeout:25000});
+    await expect(row).toContainText("Completed",{timeout:20000});
+  }
+  await page.getByLabel("Visit summary for customer").fill("Ready for pickup");
+  await submit("close","Close demo visit");
+  await expect(page.getByText("Ready for pickup",{exact:true})).toBeVisible({timeout:25000});
+  // Playwright dismisses unexpected dialogs, so a spurious unsaved warning
+  // would leave the editor open and the History assertion below would fail.
+  await click("History");
+  await expect(page.getByRole("row",{name:/Alex Rivera.*Closed/})).toContainText("2 completed · 1 deferred",{timeout:15000});
+  await expect(page).toHaveURL(/workshop#history$/);
 });
 
 test("owner quick additions synchronize with Work and Build in both directions",async({page})=>{

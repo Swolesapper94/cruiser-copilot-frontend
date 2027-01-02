@@ -297,7 +297,7 @@ button.trigger {
 .tour {
   position: absolute;
   left: 50%;
-  bottom: 82px;
+  bottom: 94px;
   transform: translateX(-50%);
   z-index: 6;
   display: flex;

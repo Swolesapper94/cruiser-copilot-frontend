@@ -353,7 +353,7 @@ export const chapters: Chapter[] = [
         [
           [
             "Shop",
-            "Use the back button labeled Inbox or Projects → History → open the same request number.",
+            "Click History at the top of the closed visit → find the same request number → open Alex Rivera.",
           ],
           [
             "Customer",
