@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Printer, Download, Trash2, ArrowRight, Store } from "lucide-react";
 import {
   actions,
@@ -24,11 +24,11 @@ import {
   customerURL,
   operator,
   download,
-  printList,
   requestText,
   call,
   importList,
 } from "./client";
+import { printList } from "./printList";
 import s from "./visits.module.css";
 export type Choices = {
   extra: Item[];
@@ -78,6 +78,7 @@ export function OwnerList({
     data: string;
     paired: boolean;
   }>();
+  const confirmation = useRef<HTMLElement>(null);
   const [intake, pair] = useState(
     () => new URLSearchParams(location.hash.slice(1)).get("inbox") || "",
   );
@@ -180,24 +181,41 @@ export function OwnerList({
     });
     notice("List loaded. Review vehicle details before sharing.");
   }
+  function intakeFromHere() {
+    try {
+      return localStorage.getItem("cruiser.visit.ownIntake");
+    } catch {
+      return "";
+    }
+  }
   async function submit() {
     if (!valid || busy) return;
     wait(true);
     notice("");
     try {
-      const inbox = intake
-        ? intake.split("#inbox=").at(-1)!
+      const destination = intake.trim();
+      const inbox = destination
+        ? destination.split("#inbox=").at(-1)!
         : (await call({ op: "desk", shop: operator() })).desk!.intake;
       const result = await call({ op: "request", wish, intake: inbox, nonce });
       const url = customerURL(result.access!);
+      const paired = !destination || inbox === intakeFromHere();
       receipt({
         url,
         id: result.id!,
         data: JSON.stringify(wish),
-        paired: !intake,
+        paired,
       });
       review(false);
+      renew(fresh());
+      requestAnimationFrame(() => {
+        confirmation.current?.focus({ preventScroll: true });
+        confirmation.current?.scrollIntoView({ block: "center" });
+      });
       try {
+        localStorage.removeItem("cruiser.visit.last.shop");
+        localStorage.setItem("cruiser.visit.last", url);
+        if (paired) localStorage.setItem("cruiser.visit.last.shop", result.id!);
         localStorage.setItem("cruiser.visit.last." + body, url);
       } catch {}
     } catch (e) {
@@ -222,11 +240,168 @@ export function OwnerList({
           <small>Owner · {wish.vehicle}</small>
           <h2>My Project</h2>
         </div>
-        <a className={s.btn} href="/workshop" target="_blank" rel="noopener">
+        <a
+          className={s.btn}
+          href="/workshop#inbox"
+          target="_blank"
+          rel="noopener"
+        >
           <Store size={17} />
           Shop workspace
         </a>
       </div>
+      <section className={s.counter} aria-label="Project actions">
+        <div>
+          <h3>Take to the counter</h3>
+          <small>
+            {wish.items.length
+              ? (wish.label || "My Project") +
+                " · " +
+                wish.items.length +
+                (wish.items.length === 1 ? " item" : " items")
+              : "Add a part below or try a three-item sample."}
+          </small>
+        </div>
+        <div className={s.row}>
+          {!wish.items.length && (
+            <button
+              className={s.btn}
+              onClick={() =>
+                restore({
+                  ...example(),
+                  body,
+                  vehicle: wish.vehicle,
+                  airbags: wish.airbags,
+                })
+              }
+            >
+              Load sample list
+            </button>
+          )}
+          <button
+            className={s.btn}
+            disabled={!valid}
+            onClick={() => {
+              try {
+                printList(wish);
+              } catch (e) {
+                notice((e as Error).message);
+              }
+            }}
+          >
+            <Printer size={15} />
+            Print / Save PDF
+          </button>
+          <button
+            className={s.btn}
+            disabled={!valid}
+            onClick={() => download(wish)}
+          >
+            <Download size={15} />
+            Take a digital copy
+          </button>
+          {!unchanged && !confirm && (
+            <button
+              className={s.primary}
+              disabled={!valid}
+              onClick={() => {
+                notice("");
+                review(true);
+              }}
+            >
+              Request a quote <ArrowRight size={16} />
+            </button>
+          )}
+        </div>
+      </section>
+      {unchanged && sent ? (
+        <section
+          className={s.receipt}
+          ref={confirmation}
+          role="status"
+          tabIndex={-1}
+        >
+          <h3>Request #{sent.id.slice(0, 6).toUpperCase()} received</h3>
+          <p>Goode’s Offroad · {wish.items.length} items · Awaiting estimate</p>
+          <p>
+            {sent.paired
+              ? "Find this request in Shop workspace → Inbox in this browser."
+              : "This request went to the workspace that issued the intake link. Its Inbox is available in that shop’s browser."}
+          </p>
+          <a
+            className={s.primary}
+            target="_blank"
+            rel="noopener"
+            href={sent.url}
+          >
+            Track my visit ↗
+          </a>
+          <Copy text={sent.url} label="Copy private customer link" />
+          {sent.paired && (
+            <a
+              className={s.btn}
+              target="_blank"
+              rel="noopener"
+              href={"/workshop#" + sent.id}
+            >
+              Open request as shop ↗
+            </a>
+          )}
+          {sent.paired && (
+            <a
+              className={s.btn}
+              href="/workshop#inbox"
+              target="_blank"
+              rel="noopener"
+            >
+              Open shop Inbox ↗
+            </a>
+          )}
+        </section>
+      ) : confirm ? (
+        <div className={s.item}>
+          <h3>Goode’s Offroad · Request estimate</h3>
+          <p>
+            Share {wish.items.length}{" "}
+            {wish.items.length === 1 ? "item" : "items"}, project name, vehicle
+            reference, airbag status ({wish.airbags}) and notes for an estimate.
+            Photos, Garage history and prices stay private. No real shop
+            receives this demo.
+          </p>
+          <label>
+            Shop intake link (optional)
+            <input
+              placeholder="Use this browser’s demo shop"
+              value={intake}
+              onChange={(e) => pair(e.target.value)}
+            />
+          </label>
+          <p>
+            {intake
+              ? "Using the linked test workspace."
+              : "This request goes to Shop workspace → Inbox in this browser. To reach a shop on another device, paste its intake link above."}
+          </p>
+          <button
+            className={s.primary}
+            disabled={busy || !valid}
+            onClick={submit}
+          >
+            {busy ? "Sending…" : "Send to Goode’s Offroad"}
+          </button>
+          {msg && (
+            <p role="status" className={s.warning}>
+              {msg}
+            </p>
+          )}
+          <button className={s.link} onClick={() => review(false)}>
+            Cancel
+          </button>
+        </div>
+      ) : null}
+      {!valid && !!wish.items.length && (
+        <p>Check the project name and remove duplicate entries.</p>
+      )}
+
       <div className={s.grid}>
         <div className={s.sticky}>
           <Vehicle items={wish.items} focus={focus} body={body} onPick={select}>
@@ -242,7 +417,7 @@ export function OwnerList({
                 {wish.items.length} {wish.items.length === 1 ? "item" : "items"}
               </span>
             </div>
-            <SearchParts pick={select} />
+            <SearchParts pick={select} suggestions={false} />
             {key && (
               <ActionPicker
                 key={key}
@@ -255,50 +430,42 @@ export function OwnerList({
               <button className={s.link} onClick={build}>
                 Customize in Build <ArrowRight size={14} />
               </button>
-              {!wish.items.length && (
-                <button
-                  className={s.link}
-                  onClick={() =>
-                    restore({
-                      ...example(),
-                      body,
-                      vehicle: wish.vehicle,
-                      airbags: wish.airbags,
-                    })
-                  }
-                >
-                  Load sample list
-                </button>
-              )}
             </div>
-            <details>
-              <summary>Quick additions from Work and Build</summary>
-              <div className={s.row}>
-                {quick.bearing &&
-                  !wish.items.some((t) => t.key === "rearFull.leftInner") && (
-                    <button className={s.btn} onClick={quick.bearing}>
-                      Left rear bearing inspection
-                    </button>
-                  )}
-                {quick.filter &&
-                  !wish.items.some((t) => t.key === "filter.can") && (
-                    <button className={s.btn} onClick={quick.filter}>
-                      Add fuel filter service
-                    </button>
-                  )}
-                {quick.bumper &&
-                  !wish.items.some((t) => t.build?.slot === "front") && (
-                    <button className={s.btn} onClick={quick.bumper}>
-                      Add ARB Deluxe bumper
-                    </button>
-                  )}
-                <small>
-                  These choices update your service plan and build. Check bumper
-                  compatibility before ordering.
-                </small>
-              </div>
-            </details>
-            {msg && (
+            {((quick.bearing &&
+              !wish.items.some((t) => t.key === "rearFull.leftInner")) ||
+              (quick.filter &&
+                !wish.items.some((t) => t.key === "filter.can")) ||
+              (quick.bumper &&
+                !wish.items.some((t) => t.build?.slot === "front"))) && (
+              <section aria-label="Quick additions from Work and Build">
+                <strong>Quick additions from Work and Build</strong>
+                <div className={s.row}>
+                  {quick.bearing &&
+                    !wish.items.some((t) => t.key === "rearFull.leftInner") && (
+                      <button className={s.btn} onClick={quick.bearing}>
+                        Left rear bearing inspection
+                      </button>
+                    )}
+                  {quick.filter &&
+                    !wish.items.some((t) => t.key === "filter.can") && (
+                      <button className={s.btn} onClick={quick.filter}>
+                        Add fuel filter service
+                      </button>
+                    )}
+                  {quick.bumper &&
+                    !wish.items.some((t) => t.build?.slot === "front") && (
+                      <button className={s.btn} onClick={quick.bumper}>
+                        Add ARB Deluxe bumper
+                      </button>
+                    )}
+                  <small>
+                    These choices update your service plan and build. Check
+                    bumper compatibility before ordering.
+                  </small>
+                </div>
+              </section>
+            )}
+            {msg && !confirm && (
               <p role="status" className={s.warning}>
                 {msg}
               </p>
@@ -387,29 +554,7 @@ export function OwnerList({
               Shop demo. Use sample information and leave out personal details.
             </p>
             <div className={s.row}>
-              <button
-                className={s.btn}
-                disabled={!valid}
-                onClick={() => {
-                  try {
-                    printList(wish);
-                  } catch (e) {
-                    notice((e as Error).message);
-                  }
-                }}
-              >
-                <Printer size={15} />
-                Print / Save PDF
-              </button>
               {valid && <Copy text={requestText(wish)} label="Copy request" />}
-              <button
-                className={s.btn}
-                disabled={!valid}
-                onClick={() => download(wish)}
-              >
-                <Download size={15} />
-                Take a digital copy
-              </button>
               <button
                 className={s.btn}
                 disabled={!valid}
@@ -448,9 +593,7 @@ export function OwnerList({
               )}
             </div>
             <small>
-              Copy a readable request for text or email. The digital copy lets a
-              shop import your list into Cruiser Copilot. Neither action sends a
-              message.
+              Copy your list for text or email, or save it here for later.
             </small>
             {share &&
               !extras.length &&
@@ -484,76 +627,6 @@ export function OwnerList({
                 Track previous request ↗
               </a>
             )}
-            {unchanged && sent ? (
-              <>
-                <h3>Delivered to the test shop</h3>
-                <a
-                  className={s.primary}
-                  target="_blank"
-                  rel="noopener"
-                  href={sent.url}
-                >
-                  Track my visit ↗
-                </a>
-                <Copy text={sent.url} label="Copy private customer link" />
-                {sent.paired && (
-                  <a
-                    className={s.btn}
-                    target="_blank"
-                    rel="noopener"
-                    href={"/workshop#" + sent.id}
-                  >
-                    Open as shop ↗
-                  </a>
-                )}
-              </>
-            ) : confirm ? (
-              <div className={s.item}>
-                <h3>Goode’s Offroad · test shop</h3>
-                <p>
-                  Share {wish.items.length}{" "}
-                  {wish.items.length === 1 ? "item" : "items"}, project name,
-                  vehicle reference, airbag status ({wish.airbags}) and notes
-                  for an estimate. Photos, Garage history and prices stay
-                  private. No real shop receives this demo.
-                </p>
-                <label>
-                  Shop intake link (optional)
-                  <input
-                    placeholder="Use this browser’s demo shop"
-                    value={intake}
-                    onChange={(e) => pair(e.target.value)}
-                  />
-                </label>
-                <p>
-                  {intake
-                    ? "Using the linked test workspace."
-                    : "This browser’s private shop workspace will receive the request. For another device, paste its intake link above."}
-                </p>
-                <button
-                  className={s.primary}
-                  disabled={busy || !valid}
-                  onClick={submit}
-                >
-                  {busy ? "Sending…" : "Send to Goode’s Offroad"}
-                </button>
-                <button className={s.link} onClick={() => review(false)}>
-                  Cancel
-                </button>
-              </div>
-            ) : (
-              <button
-                className={s.primary}
-                disabled={!valid}
-                onClick={() => review(true)}
-              >
-                Request a quote <ArrowRight size={16} />
-              </button>
-            )}
-            {!valid && !!wish.items.length && (
-              <p>Check the project name and remove duplicate entries.</p>
-            )}
-            {msg && <p role="status">{msg}</p>}
           </section>
         </div>
       </div>

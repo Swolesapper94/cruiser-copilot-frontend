@@ -1,5 +1,8 @@
 import { questions } from "../lib/jess/examples";
+export type Role = "Owner" | "Shop" | "Customer";
+type Route = [Role, string, ...string[]];
 export type Step = {
+  route?: Route[];
   id: string;
   title: string;
   path: string;
@@ -36,28 +39,37 @@ const test = (
   path: string,
   expected: string,
 ): Step => ({ id, title, href, path, expected });
-const project = "/?visit=project",
-  shop = "/workshop",
-  portal = "customer";
+const project = "/?visit=project";
+function visit(
+  id: string,
+  title: string,
+  route: Route[],
+  expected: string,
+): Step {
+  const role = route[0][0];
+  const href =
+    role === "Owner" ? project : role === "Shop" ? "/workshop" : "customer";
+  return { id, title, route, href, expected, path: "" };
+}
 export const chapters: Chapter[] = [
   {
     id: "explore",
     tab: "Explore & Jess",
     title: "Explore with Jess",
     minutes: 6,
-    hint: "Open a title and send the drafted question. Look under Sources and lookups for the records behind the answer. Note whether you see GPT or reference search.",
+    hint: "Open a title and send the drafted question. Open Sources to check the records. Conversations should show your questions, answers and actions without model names or internal instructions.",
     steps: [
       ask(
         "locate",
         "Find a part and ask a follow-up",
         "Explore → Ask Jess → Show in 3D",
-        "Jess locates the thermostat in the cooling assembly. Reopen Jess and ask “What does it do?” She should retain the part. Try Explode assembly and Assemble.",
+        "Jess locates the thermostat in the cooling assembly. Click the empty background or Clear highlight to stop the teal highlight. Reopen Jess and ask “What does it do?” She should retain the part. Try Explode assembly and Assemble.",
       ),
       ask(
         "trace",
         "Follow fuel across assemblies",
         "Ask Jess → Walk through in 3D → Next part",
-        "The suction route has nine stops, including the filter and the feed pump. Move past the filter, go back one step and end the tour. The selected part should follow you.",
+        "The suction route has nine stops, including the filter and the feed pump. Move past the filter, go back one step, then try Clear highlight → Next part → End tour. Look for the teal highlight as the part changes. With reduced motion, it should stay steady.",
       ),
       ask(
         "links",
@@ -69,7 +81,7 @@ export const chapters: Chapter[] = [
         "motion",
         "Start a moving assembly",
         "Ask Jess → Watch → animation controls",
-        "Look for a charging animation. Confirm the alternator opens and plays. Check any equipment caveats before assuming a particular setup.",
+        "Look for a charging animation. The alternator should start assembled at 0% separation. Try Explode and then Assemble while it runs. Check any equipment caveats before assuming a particular setup.",
       ),
       test(
         "rpm",
@@ -90,15 +102,15 @@ export const chapters: Chapter[] = [
       ask(
         "variant",
         "Identify the active vehicle",
-        "Ask Jess → View Jess’s instructions",
-        "Verify the automatic HDJ81 catalog reference and selected equipment. The instructions describe how to use records. The vehicle details belong in the answer, outside the fixed instructions.",
+        "Ask Jess → check the reference in the header",
+        "Look for the HDJ81 automatic with the 1HD-T engine. The answer should describe each selection once and distinguish the catalog from the equipment on your truck.",
         "hdj81-jp-199201-vx-at",
       ),
       ask(
         "conflict",
         "Reject an incompatible drawing",
-        "Manual HDJ80 → Ask Jess",
-        "Jess should flag the automatic transmission as excluded, with no button leading to an incompatible assembly.",
+        "Open this title in a new guest tab → verify HDJ80 manual → Send question",
+        "Check the header first. An HDJ81 automatic would correctly show that transmission. For the HDJ80 manual, Jess should exclude it and offer no automatic drawing.",
         "hdj80-1hdt-manual",
       ),
       ask(
@@ -117,13 +129,13 @@ export const chapters: Chapter[] = [
       ask(
         "checks",
         "Find evidence for an inspection",
-        "Ask Jess → Sources and lookups",
-        "Verify filter inspection topics, cautions and printed or PDF page references. Check the distinction between service checks and assembly references.",
+        "Ask Jess → Sources",
+        "Look for seating and restriction, lower seal and priming checks. Expand Sources and check FU-4. A claim that no filter checks exist is a failure.",
       ),
       ask(
         "manual",
         "Find a documented page",
-        "Ask Jess → Sources and lookups",
+        "Ask Jess → Sources",
         "Expect a fuel filter reference to RM172E FU-4 with its PDF locator. The page index does not include the full manual text.",
       ),
       ask(
@@ -152,7 +164,7 @@ export const chapters: Chapter[] = [
         "Check the truck framing",
         project,
         "My Project → rotate → zoom → reset",
-        "At rest and after reset, both bumpers and all visible tires fit in the viewer. Resize the window. Check the truck proportions and the placement of zoom controls at phone width.",
+        "Load sample list. Before touching Original or Proposed, verify both bumpers and the tires fit. Reset should return to that framing. Resize the window. Check the truck proportions and the placement of zoom controls at phone width.",
       ),
       test(
         "wheels",
@@ -165,8 +177,8 @@ export const chapters: Chapter[] = [
         "work",
         "Keep service and upgrades together",
         "/?work=1",
-        "Work → Fuel filter → add service → My Project",
-        "Check the job labels at narrow widths. In My Project open Quick additions from Work and Build. Add the bumper if absent and a left rear bearing inspection. Enter “Grinding on turns”. Verify three distinct requests. Remove the filter and check that Work updates.",
+        "Work → Work locations → Fuel filter → Add fuel filter service → Review My Project · 1",
+        "Start with an empty project. Under Quick additions, choose Add ARB Deluxe bumper, then Left rear bearing inspection. Enter “Grinding on turns” and add it. Check for three distinct items. Remove the filter, close My Project and verify the service is gone from Work.",
       ),
       test(
         "pick",
@@ -182,42 +194,68 @@ export const chapters: Chapter[] = [
     tab: "Owner to shop",
     title: "Send a list and price the work",
     minutes: 6,
-    hint: "Use one browser for the rest of the review. Keep the owner, shop and customer tabs open. The sample uses two requested jobs, one optional upgrade and an illustrative parts tax of 8.25%.",
+    hint: "Start with the three-item sample so the prices below match. Keep the checklist open. Click a test title or a colored role to open that tab again.",
     steps: [
-      test(
+      visit(
         "pack",
         "Take a list to the counter",
-        project,
-        "Empty My Project → Load sample list → Take a digital copy",
-        "Add a sample note. Try Print / Save PDF and copy the request. Check the digital copy using Import an owner’s digital copy in the shop. Return to the owner tab for the next test.",
+        [
+          [
+            "Owner",
+            "My Project → Load sample list at the top. Look for Alex Rivera and 3 items.",
+            "Take to the counter → Print / Save PDF. Cancel the print dialog to inspect the sheet. Close the sheet tab and keep My Project open.",
+          ],
+        ],
+        "The sheet shows the proposed truck, a picture for each item and room for notes. Take a digital copy downloads a file for the shop. You can skip that file for this walkthrough.",
       ),
-      test(
+      visit(
         "send",
         "Request a demo quote",
-        project,
-        "Same owner tab → Request a quote → Send to Goode’s Offroad",
-        "From an empty project load the sample list if needed. Verify the destination and submit once. Open Track my visit and Open as shop. The customer should see a waiting state until publication.",
+        [
+          [
+            "Owner",
+            "In the same My Project tab, click Request a quote at the top.",
+            "Leave Shop intake link blank → Send to Goode’s Offroad once. Keep the receipt open.",
+          ],
+        ],
+        "Look for “Request #… received” and “Awaiting estimate”. Use that six-character number in the next step. If you already have a receipt, continue without sending again.",
       ),
-      test(
+      visit(
         "intake",
         "Inspect the incoming list",
-        shop,
-        "Shop projects → Projects → open the owner’s request",
-        "Confirm the note, rear bearing inspection, filter replacement and bumper upgrade arrived once. You can also start a separate walk-in with Sample visit → Create estimate draft.",
+        [
+          [
+            "Shop",
+            "Open the Shop link here or choose Open shop Inbox on the receipt.",
+            "Inbox → match your request number → click Alex Rivera in that row.",
+          ],
+        ],
+        "One request should show the left rear bearing inspection, fuel filter replacement and optional bumper. If it’s missing, check the preview address and browser profile, then click Refresh.",
       ),
-      test(
+      visit(
         "edit",
         "Override an estimate line",
-        shop,
-        "Open project → filter → Selling price each → Labor charge",
-        "Set the bumper price to $1,499.95 if needed. Use $375 bumper labor, $125 inspection labor and $85 filter labor. Change the filter from $45 to $50 and try changing labor. Restore $45 and $85. Add a private shop note.",
+        [
+          [
+            "Shop",
+            "In that request, click Replace · Fuel filter → Selling price each. Change $45 to $50, check the total, then restore $45. Leave Labor charge at $85.",
+            "Private notes and inspection photo → Internal technician notes → type “Counter test” → Done editing.",
+            "Open the bumper row → enter $1,499.95 if blank → check $375 labor → Done editing.",
+          ],
+        ],
+        "Check $125 labor for the inspection. Keep this tab open through #22 so the edits stay in your draft.",
       ),
-      test(
+      visit(
         "publish",
         "Publish a customer estimate",
-        shop,
-        "Review customer-facing work → check review box → Publish estimate",
-        "Expect $1,544.95 parts, $585 labor and $127.46 tax for $2,257.41. Check Preview text and email. Open the private customer portal. No actual message goes out.",
+        [
+          [
+            "Shop",
+            "Below the estimate total, open Review customer-facing work → check “I reviewed fitment…” → Publish estimate.",
+            "Open Preview text and email. For #23 use the Customer link in this guide or View customer estimate in the shop.",
+          ],
+        ],
+        "Look for $1,544.95 parts, $585 labor and $127.46 tax, totaling $2,257.41. No real text or email goes out.",
       ),
     ],
   },
@@ -225,57 +263,104 @@ export const chapters: Chapter[] = [
     id: "customer",
     tab: "Customer & closeout",
     title: "Review, revise and close",
-    minutes: 6,
-    hint: "Customer titles use the last sample request from this browser. If no link is saved, open the project in the shop and choose Open customer portal. Keep private links out of your comments.",
+    minutes: 7,
+    hint: "Follow the colored roles in order, using the same request. If the customer is still waiting for pricing, finish #22 and click Refresh. Keep private links out of your notes.",
     steps: [
-      test(
+      visit(
         "compare",
         "See what the customer sees",
-        portal,
-        "Customer portal → select bumper → Original / Proposed → filter",
-        "Compare the bumper and view the filter exploded. Verify the customer explanation and amount. No line starts selected. The private shop note must be absent.",
+        [
+          [
+            "Customer",
+            "Proposed work → bumper → Compare in 3D → switch between Original and Proposed.",
+            "Under the fuel filter, click See in 3D. Leave Select untouched.",
+          ],
+        ],
+        "The truck should change with the bumper choice. Verify the filter view and cost breakdown. No jobs should be selected and “Counter test” should be private.",
       ),
-      test(
+      visit(
         "cost",
         "Ask Jess about scope and cost",
-        portal,
-        "Customer portal → Ask Jess → review the estimate",
-        "Ask “Does the bearing inspection cover replacement?” Then ask “How much without the bumper?” Expect an inspection and a $258.71 subtotal including tax. Your selections should stay unchanged.",
+        [
+          [
+            "Customer",
+            "Ask Jess → type “Does the bearing inspection cover replacement?” → Send question.",
+            "In the same chat ask “How much without the bumper?” → Send question.",
+          ],
+        ],
+        "Expect inspection only, with a total of $258.71 including tax without the bumper. No selection should change.",
       ),
-      test(
+      visit(
         "advisor",
         "Send only the reviewed question",
-        portal,
-        "Ask Jess → Review question for the shop → send → shop Inbox",
-        "Ask “Will the inspection fee count toward a repair?” Review the handoff. Send a demo reply from the shop and refresh the customer tab. Verify the shop received only the forwarded question.",
+        [
+          [
+            "Customer",
+            "Ask Jess → “Will the inspection fee count toward a repair?” → Send question. Jess should refer you to the shop.",
+            "Review question for the shop → change the draft to “Can you credit the bearing inspection fee?” → Send question to shop.",
+          ],
+          [
+            "Shop",
+            "Reply to customer → enter “We’ll confirm at check-in.” → Send reply.",
+          ],
+          ["Customer", "Read shop reply → check the conversation."],
+        ],
+        "The thread should contain only the edited question and the shop reply. The rest of the Jess chat stays private.",
       ),
-      test(
+      visit(
         "decide",
         "Select just the requested work",
-        portal,
-        "Select requested only → Review my choices → confirm in demo",
-        "Expect two selected jobs, $258.71 including tax and a deferred bumper. Verify the same decision in the shop. Leave the work unstarted.",
+        [
+          [
+            "Customer",
+            "Below the last item, click Select requested only → Review my choices.",
+            "Check “Confirm 2 selected items…” → Confirm in demo · $258.71.",
+          ],
+        ],
+        "The inspection and filter are selected and the bumper is deferred. Leave the work unstarted so the shop can revise the estimate.",
       ),
-      test(
+      visit(
         "revise",
         "Require a new decision after repricing",
-        shop,
-        "Shop → Revise estimate → filter $50 → publish revision",
-        "Refresh the customer link. A fresh decision should be required. Ask Jess for the total without the bumper again. Select requested only and confirm $264.13 in the demo.",
+        [
+          [
+            "Shop",
+            "Revise estimate → Replace · Fuel filter → Selling price each → change $45 to $50 → Done editing.",
+            "Check “I reviewed fitment…” again → Publish revision 2.",
+          ],
+          [
+            "Customer",
+            "Refresh → check that the earlier decision cleared. Select requested only → Review my choices → check the confirmation box → Confirm in demo · $264.13.",
+          ],
+        ],
+        "Revision 2 requires a fresh decision. The new total for the same two jobs is $264.13.",
       ),
-      test(
+      visit(
         "finish",
         "Close only the selected jobs",
-        shop,
-        "Start selected work → Mark complete twice → Close demo visit",
-        "Add a closing note. The bumper must remain deferred. Return to Shop projects → History and reopen the closed visit.",
+        [
+          [
+            "Shop",
+            "After the new decision appears, click Start selected work · Demo.",
+            "Mark complete on the bearing inspection and filter. Enter “Ready for pickup” in Visit summary for customer → Close demo visit.",
+          ],
+        ],
+        "Only the two selected jobs can be completed. The bumper stays deferred.",
       ),
-      test(
+      visit(
         "reconcile",
         "Match the final summary",
-        portal,
-        "Customer portal → Refresh → final summary",
-        "Confirm two completed services, one deferred upgrade, $264.13 and the closing note. No payment or real work order should have been created. Copy your results and paste them back into chat.",
+        [
+          [
+            "Shop",
+            "Click History at the top of the closed visit → find the same request number → open Alex Rivera.",
+          ],
+          [
+            "Customer",
+            "Refresh → Your visit summary. Compare it with the shop’s closed visit.",
+          ],
+        ],
+        "Both sides should show two completed jobs, one deferred bumper, $264.13 and “Ready for pickup”. Return to this checklist → Copy results → paste into chat.",
       ),
     ],
   },

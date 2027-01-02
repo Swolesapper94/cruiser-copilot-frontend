@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MessageCircle, ArrowRight, X, Box } from "lucide-react";
 import { askJess, type Estimate, type Reply } from "@/lib/jessClient";
 import { questions } from "@/lib/jess/examples";
 import { baseReference, type ReferenceSelection } from "@/lib/jess/reference";
-import { JESS_PROMPT } from "@/lib/jessPrompt";
+
 import { destination } from "./graph";
 import s from "./jess.module.css";
 
@@ -19,7 +19,13 @@ export function Jess({
   estimate,
   onForward,
   onAdd,
+  variants,
+  tourHost,
+  onCue,
 }: {
+  variants?: { id: string; label: string }[];
+  tourHost?: HTMLElement | null;
+  onCue?: (key?: string, onDismiss?: () => void) => void;
   reference?: ReferenceSelection;
   label?: string;
   guide?: boolean;
@@ -41,8 +47,64 @@ export function Jess({
   const [error, fail] = useState("");
   const [copy, status] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
+  const mountDialog = useCallback((el: HTMLDialogElement | null) => {
+    dialog.current = el;
+    if (el && !el.open) el.showModal();
+  }, []);
   const lock = useRef(false);
   const last = history.at(-1);
+  const feed = useRef<HTMLElement>(null);
+  const cueRef = useRef(onCue);
+  useEffect(() => {
+    cueRef.current = onCue;
+  }, [onCue]);
+  useEffect(() => () => cueRef.current?.(), []);
+  const [sentText, displayQuestion] = useState("");
+  useEffect(() => {
+    if (!open) return;
+    const area = feed.current;
+    if (!area) return;
+    const scroll = requestAnimationFrame(() => {
+      const msg = area.querySelector<HTMLElement>("[data-current]");
+      area.scrollTop = msg ? msg.offsetTop - 12 : 0;
+    });
+    return () => cancelAnimationFrame(scroll);
+  }, [open, last, pending, error]);
+  const [highlight, highlightPart] = useState("");
+  const clearHighlight = useCallback(() => {
+    highlightPart("");
+    cueRef.current?.();
+  }, []);
+  useEffect(() => {
+    if (!highlight || open) return;
+    function dismiss(event: KeyboardEvent) {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest("input,textarea,select,[contenteditable]")
+      )
+        return;
+      clearHighlight();
+    }
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [highlight, open, clearHighlight]);
+  function showPart(key: string) {
+    onShow(key);
+    if (onCue) {
+      highlightPart(key);
+      onCue(key, () => highlightPart(""));
+    }
+  }
+  function endTour() {
+    travel(undefined);
+    clearHighlight();
+  }
   const [tour, travel] = useState<{ keys: string[]; step: number }>();
   const [lastSelection, rememberSelection] = useState(current);
   const context =
@@ -65,13 +127,13 @@ export function Jess({
   function follow(keys: string[], step: number) {
     dialog.current?.close();
     travel({ keys, step });
-    onShow(keys[step]);
+    showPart(keys[step]);
   }
   function view(action: "assemble" | "explode" | "motion") {
     const r = last?.reply;
     if (!r) return;
     dialog.current?.close();
-    travel(undefined);
+    endTour();
     if (action === "motion" && r.animation)
       onView?.(r.animation.assembly, action, r.animation.id);
     else onView?.(r.key, action);
@@ -80,6 +142,7 @@ export function Jess({
     q = q.trim();
     if (lock.current || !q) return;
     lock.current = true;
+    displayQuestion(q);
     wait(true);
     fail("");
     status("");
@@ -96,7 +159,7 @@ export function Jess({
     }
   }
 
-  const examples = estimate
+  const examples: string[] = estimate
     ? [
         "What does the fuel filter do?",
         "How much without the bumper?",
@@ -107,41 +170,65 @@ export function Jess({
         "Where is the thermostat?",
         "How does the alternator work?",
       ];
+  const suggestions: string[] =
+    context && !estimate && !last?.reply.handoff
+      ? ["What does it connect to?", "What does it do?"]
+      : examples;
   return (
     <>
       <button type="button" className={s.trigger} onClick={() => setOpen(true)}>
         <MessageCircle size={16} />
         Ask Jess
       </button>
-      {tour && (
-        <div className={s.tour} aria-label="Jess route">
-          <span>
-            Jess · {tour.step + 1} of {tour.keys.length}
-          </span>
-          <strong>{destination(tour.keys[tour.step]).name}</strong>
-          <div>
-            <button
-              disabled={!tour.step}
-              onClick={() => follow(tour.keys, tour.step - 1)}
-            >
-              Back
+      {highlight &&
+        !tour &&
+        tourHost &&
+        createPortal(
+          <div className={s.tour}>
+            <strong>{destination(highlight).name}</strong>
+            <button onClick={clearHighlight} title="Clear highlight (Esc)">
+              Clear highlight
             </button>
-            {tour.step < tour.keys.length - 1 && (
-              <button onClick={() => follow(tour.keys, tour.step + 1)}>
-                Next part →
+          </div>,
+          tourHost,
+        )}
+      {tour &&
+        (tourHost || typeof document !== "undefined") &&
+        createPortal(
+          <div className={s.tour} aria-label="Jess route">
+            <span aria-live="polite">
+              Jess · {tour.step + 1} of {tour.keys.length}
+            </span>
+            <strong>{destination(tour.keys[tour.step]).name}</strong>
+            <div>
+              <button
+                disabled={!tour.step}
+                onClick={() => follow(tour.keys, tour.step - 1)}
+              >
+                Back
               </button>
-            )}
-            <button onClick={() => travel(undefined)}>End tour</button>
-          </div>
-        </div>
-      )}
+              {tour.step < tour.keys.length - 1 && (
+                <button
+                  className={s.next}
+                  onClick={() => follow(tour.keys, tour.step + 1)}
+                >
+                  Next part →
+                </button>
+              )}
+              {highlight && (
+                <button onClick={clearHighlight} title="Clear highlight (Esc)">
+                  Clear highlight
+                </button>
+              )}
+              <button onClick={endTour}>End tour</button>
+            </div>
+          </div>,
+          tourHost ?? document.body,
+        )}
       {open &&
         createPortal(
           <dialog
-            ref={(el) => {
-              dialog.current = el;
-              if (el && !el.open) el.showModal();
-            }}
+            ref={mountDialog}
             className={s.panel}
             aria-label="Ask Jess"
             onClose={() => setOpen(false)}
@@ -152,8 +239,10 @@ export function Jess({
               <div>
                 <strong>Ask Jess</strong>
                 <small>
-                  {estimate ? "Customer estimate" : "Reference"} ·{" "}
-                  {last?.reply.reference ?? label}
+                  {last?.reply.reference ??
+                    (estimate
+                      ? "Your estimate · Rev " + estimate.revision
+                      : label)}
                 </small>
               </div>
               <button
@@ -163,36 +252,71 @@ export function Jess({
                 <X size={20} />
               </button>
             </header>
-            <section>
-              {!last && (
-                <p>
-                  What would you like to know about{" "}
+            <section ref={feed}>
+              {!last && !pending && (
+                <p className={s.hello}>
                   {estimate
-                    ? "the proposed work or a part"
-                    : "your Land Cruiser"}
-                  ?
+                    ? "Which part of your estimate would you like to go over?"
+                    : "What would you like to find or understand?"}
                 </p>
               )}
+              {variants && variants.length > 1 && (
+                <details className={s.variant}>
+                  <summary>Change vehicle reference</summary>
+                  {variants.map((v) => (
+                    <a
+                      key={v.id}
+                      target="_blank"
+                      rel="noopener"
+                      href={"/?configuration=" + encodeURIComponent(v.id)}
+                      aria-current={
+                        v.id === reference.profile ? "true" : undefined
+                      }
+                    >
+                      {v.label}
+                    </a>
+                  ))}
+                  <small>
+                    Opening another reference starts a new conversation.
+                  </small>
+                </details>
+              )}
               <div aria-live="polite">
-                {history.length > 1 && (
-                  <details>
-                    <summary>Earlier questions ({history.length - 1})</summary>
-                    {history.slice(0, -1).map(({ question, reply }, i) => (
-                      <p key={i}>
-                        <b>{question}</b>
-                        <br />
-                        {reply.body}
-                      </p>
-                    ))}
-                  </details>
+                {history
+                  .slice(0, pending ? history.length : -1)
+                  .map(({ question, reply }, i) => (
+                    <div key={i}>
+                      <p className={s.question}>{question}</p>
+                      <p className={s.answer}>{reply.body}</p>
+                    </div>
+                  ))}
+                {pending && (
+                  <p data-current className={s.question}>
+                    {sentText}
+                  </p>
                 )}
-                {last && (
+                {last && !pending && (
                   <>
-                    <h3>{last.question}</h3>
-                    <p>{last.reply.body}</p>
-                    <small>
-                      {last.reply.engine} · {last.reply.source}
-                    </small>
+                    <p data-current className={s.question}>
+                      {last.question}
+                    </p>
+                    <p className={s.answer}>{last.reply.body}</p>
+                    {onForward && (
+                      <button
+                        className={last.reply.handoff ? s.primary : s.forward}
+                        onClick={() => {
+                          dialog.current?.close();
+                          onForward(
+                            last.question,
+                            last.reply.key
+                              ? destination(last.reply.key).name
+                              : "Estimate",
+                          );
+                        }}
+                      >
+                        Review question for the shop →
+                      </button>
+                    )}
                     {last.reply.unconfirmed?.length ? (
                       <p className={s.caution}>
                         Comparison only. Verify{" "}
@@ -205,17 +329,22 @@ export function Jess({
                         {last.reply.walk.steps.map((line, i) => (
                           <p key={i}>{line}</p>
                         ))}
-                        <ol>
-                          {last.reply.walk.keys.map((k, i) => (
-                            <li key={i}>
-                              <button
-                                onClick={() => follow(last.reply.walk!.keys, i)}
-                              >
-                                {i + 1} · {destination(k).name}
-                              </button>
-                            </li>
-                          ))}
-                        </ol>
+                        <details>
+                          <summary>{last.reply.walk.keys.length} stops</summary>
+                          <ol>
+                            {last.reply.walk.keys.map((k, i) => (
+                              <li key={i}>
+                                <button
+                                  onClick={() =>
+                                    follow(last.reply.walk!.keys, i)
+                                  }
+                                >
+                                  {i + 1} · {destination(k).name}
+                                </button>
+                              </li>
+                            ))}
+                          </ol>
+                        </details>
                         <button
                           className={s.primary}
                           onClick={() => follow(last.reply.walk!.keys, 0)}
@@ -249,18 +378,19 @@ export function Jess({
                         )}
                       </details>
                     ))}
-                    {last.reply.key && (
+                    {last.reply.key && !last.reply.walk && (
                       <button
                         className={s.primary}
                         onClick={() => {
                           dialog.current?.close();
-                          onShow(last.reply.key);
+                          travel(undefined);
+                          showPart(last.reply.key);
                         }}
                       >
                         <Box size={17} /> Show in 3D
                       </button>
                     )}
-                    {onView && last.reply.key && (
+                    {onView && last.reply.key && !last.reply.walk && (
                       <div className={s.choices}>
                         <button onClick={() => view("explode")}>
                           Explode assembly
@@ -295,21 +425,13 @@ export function Jess({
                         Watch {last.reply.animation.label} ↗
                       </a>
                     )}
-                    {!!(
-                      last.reply.sources?.length || last.reply.lookups?.length
-                    ) && (
+                    {!!last.reply.sources?.length && (
                       <details
                         className={s.fact}
                         key={history.length + "refs"}
                         open={last.reply.intent === "manual"}
                       >
-                        <summary>
-                          Sources and lookups · {last.reply.sources.length}{" "}
-                          references
-                        </summary>
-                        {last.reply.lookups.length > 0 && (
-                          <p>{last.reply.lookups.join(" → ")}</p>
-                        )}
+                        <summary>Sources · {last.reply.sources.length}</summary>
                         {last.reply.sources.map((ref) => (
                           <p key={ref.label}>
                             <strong>{ref.label}</strong>
@@ -333,7 +455,6 @@ export function Jess({
                             )}
                           </p>
                         ))}
-                        <small>Reference index · {last.reply.release}</small>
                       </details>
                     )}
                     {onAdd && last.reply.key.includes(".") && (
@@ -344,21 +465,6 @@ export function Jess({
                         }}
                       >
                         Add to My Project
-                      </button>
-                    )}
-                    {onForward && (
-                      <button
-                        onClick={() => {
-                          dialog.current?.close();
-                          onForward(
-                            last.question,
-                            last.reply.key
-                              ? destination(last.reply.key).name
-                              : "Estimate",
-                          );
-                        }}
-                      >
-                        Review question for the shop →
                       </button>
                     )}
                     {!onForward && last.reply.handoff && (
@@ -380,28 +486,36 @@ export function Jess({
                     {copy && <small>{copy}</small>}
                   </>
                 )}
-                {pending && <p>Checking the reference…</p>}
+                {pending && <p className={s.answer}>Checking…</p>}
                 {error && <p>{error}</p>}
               </div>
               <div className={s.choices}>
-                {last?.reply.related.map((key) => (
-                  <button
-                    disabled={pending}
-                    key={key}
-                    onClick={() => send("What does this part do?", key)}
-                  >
-                    {destination(key).name}
-                  </button>
-                ))}
-                {(context
-                  ? ["What does it connect to?", "What does it do?"]
-                  : examples
-                ).map((q) => (
-                  <button key={q} disabled={pending} onClick={() => send(q)}>
-                    {q}
-                  </button>
-                ))}
+                {!pending &&
+                  last?.reply.related
+                    .slice(0, last.reply.intent === "clarify" ? 6 : 2)
+                    .map((key) => (
+                      <button
+                        disabled={pending}
+                        key={key}
+                        onClick={() => send("What does this part do?", key)}
+                      >
+                        {destination(key).name}
+                      </button>
+                    ))}
+                {!pending &&
+                  suggestions.map((q: string) => (
+                    <button
+                      key={q}
+                      disabled={pending}
+                      onClick={(e) => send(e.currentTarget.value)}
+                      value={q}
+                    >
+                      {q}
+                    </button>
+                  ))}
               </div>
+            </section>
+            <footer>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -424,14 +538,12 @@ export function Jess({
                 </button>
               </form>
               <small>
-                Questions and reference IDs may go to OpenAI. Omit personal
-                details. Verify fitted parts and repairs with your shop.
+                Leave personal details out of chat.{" "}
+                {onForward
+                  ? "Only questions you send to the shop are shared with it."
+                  : "Verify fitted equipment with your shop."}
               </small>
-              <details>
-                <summary>View Jess’s instructions</summary>
-                <p>{JESS_PROMPT}</p>
-              </details>
-            </section>
+            </footer>
           </dialog>,
           document.body,
         )}

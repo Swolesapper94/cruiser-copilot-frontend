@@ -269,8 +269,7 @@ test("open both assembly views and return from a full truck comparison",async({p
   await expect(page).toHaveURL(/assembly=filter/);
 });
 
-test("the shop can start a visit without owner intake and see the customer's selected subtotal",async({page})=>{
-  test.setTimeout(175000);
+async function simulateDesk(page:import("@playwright/test").Page){
   const db=new Map<string,NonNullable<Awaited<ReturnType<Storage["read"]>>>>();
   let version=0;
   const storage:Storage={
@@ -281,6 +280,11 @@ test("the shop can start a visit without owner intake and see the customer's sel
     const json=await transact(commands.parse(route.request().postDataJSON()),storage);
     await route.fulfill({json});
   });
+}
+
+test("the shop can start a visit without owner intake and see the customer's selected subtotal",async({page})=>{
+  test.setTimeout(240000);
+  await simulateDesk(page);
   await page.goto("/workshop");
   const click=(name:string|RegExp)=>page.getByRole("button",{name,exact:typeof name==="string"}).click();
   // Wait for the matching mutation, not a periodic desk refresh. Publication
@@ -293,13 +297,14 @@ test("the shop can start a visit without owner intake and see the customer's sel
   await click("Sample visit");
   await click("Create estimate draft");
   await click(/Upgrade · .*bumper/i);
-  await page.getByLabel("Selling price each").fill("1499.95");
+  await page.locator('[data-open="true"]').getByLabel("Selling price each").fill("1499.95");
   await click("Done editing");
   await expect(page.getByText("$2,257.41",{exact:true}).first()).toBeVisible({timeout:20000});
   await page.getByRole("checkbox",{name:/I reviewed fitment/}).check();
   await submit("publish","Publish estimate");
   await expect(page.getByText("Published revision 1",{exact:true})).toBeVisible({timeout:30000});
-  const link=page.getByRole("link",{name:/Open customer portal/});
+  const shopProject=page.url();
+  const link=page.getByRole("link",{name:/View customer estimate/});
   await expect(link).toBeVisible({timeout:20000});
   await page.goto((await link.getAttribute("href"))!);
   await click("Select requested only");
@@ -308,18 +313,31 @@ test("the shop can start a visit without owner intake and see the customer's sel
   await submit("decide","Confirm in demo · $258.71");
   await expect(page.getByText(/Decision recorded/)).toBeVisible({timeout:30000});
   await expect(page.getByText("Deferred",{exact:true}).first()).toBeVisible({timeout:20000});
+  await page.goto(shopProject);
+  await submit("start","Start selected work · Demo");
+  for(const name of [/Inspect · Left rear/,/Replace · Fuel filter/]){
+    const row=page.getByRole("row",{name});
+    await row.getByRole("button",{name:"Mark complete"}).click({timeout:25000});
+    await expect(row).toContainText("Completed",{timeout:20000});
+  }
+  await page.getByLabel("Visit summary for customer").fill("Ready for pickup");
+  await submit("close","Close demo visit");
+  await expect(page.getByText("Ready for pickup",{exact:true})).toBeVisible({timeout:25000});
+  // Playwright dismisses unexpected dialogs, so a spurious unsaved warning
+  // would leave the editor open and the History assertion below would fail.
+  await click("History");
+  await expect(page.getByRole("row",{name:/Alex Rivera.*Closed/})).toContainText("2 completed · 1 deferred",{timeout:15000});
+  await expect(page).toHaveURL(/workshop#history$/);
 });
 
 test("owner quick additions synchronize with Work and Build in both directions",async({page})=>{
   test.setTimeout(120000);
   await page.goto("/?visit=project");
   const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
-  const quick=page.getByText("Quick additions from Work and Build");
-  await quick.click();
+  await expect(page.getByRole("region",{name:"Quick additions from Work and Build"})).toBeVisible({timeout:55000});
   await click("Left rear bearing inspection");
   await page.getByLabel("Your observation").fill("Grinding on turns");
   await click("Add inspection to My Project");
-  await quick.click();
   await click("Add fuel filter service");
   await click("Add ARB Deluxe bumper");
   const dialog=page.getByRole("dialog",{name:"Visit preview"});
@@ -360,6 +378,43 @@ test("the interactive review saves a rating and note without including private v
   await expect(page.getByText(/0 of \d+ reviewed/)).toBeVisible();
 });
 
+test("the visit checklist starts at 18 and preserves earlier retest notes",async({page})=>{
+  await page.goto("/visit-guide?retest=1");
+  await expect(page.getByRole("article")).toHaveCount(21);
+  await expect(page.getByText("Saved in this browser")).toBeVisible();
+  const first=page.getByRole("article").first().getByRole("textbox");
+  await first.fill("keep earlier review");
+  await page.getByRole("link",{name:"Start at #18"}).click();
+  await expect(page.getByRole("article")).toHaveCount(12);
+  await expect(page.getByText("Saved in this browser")).toBeVisible();
+  await expect(page.getByRole("link",{name:/See what the customer sees/})).toHaveAttribute("href","#test-send");
+  await expect(page.locator("#test-advisor [data-role]")).toHaveText(["Customer","Shop","Customer"]);
+  await page.getByRole("article").first().getByRole("combobox").selectOption("Pass");
+  await page.getByRole("link",{name:"All 21 retests"}).click();
+  await expect(page.getByRole("article")).toHaveCount(21);
+  await expect(first).toHaveValue("keep earlier review");
+  await expect(page.getByRole("combobox",{name:/Take a list/})).toHaveValue("Pass");
+});
+
+test("a Jess part highlight can be dismissed and shown again",async({page},info)=>{
+  test.setTimeout(120000);
+  await page.goto("/?ask=locate");
+  const dialog=page.getByRole("dialog",{name:"Ask Jess"});
+  await expect(dialog.getByRole("textbox")).toHaveValue("Where is the thermostat?",{timeout:65000});
+  await dialog.getByRole("button",{name:"Send question"}).click();
+  const show=dialog.getByRole("button",{name:"Show in 3D"});
+  const clear=page.getByRole("button",{name:"Clear highlight"});
+  await show.click({timeout:30000});
+  await clear.click();
+  await expect(clear).toHaveCount(0);
+  if (info.project.name==="mobile") return; // Keyboard shortcut on desktop.
+  await page.getByRole("button",{name:"Ask Jess",exact:true}).click();
+  await show.click();
+  await expect(clear).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(clear).toHaveCount(0);
+});
+
 test("a guided question waits for the requested vehicle configuration",async({page})=>{
   test.setTimeout(95000);
   await page.goto("/?configuration=hdj80-1hdt-manual&ask=conflict");
@@ -368,4 +423,106 @@ test("a guided question waits for the requested vehicle configuration",async({pa
   await expect(dialog).toContainText("HDJ80");
   await dialog.getByRole("button",{name:"Send question"}).click();
   await expect(dialog).toContainText("excluded by the selected configuration");
+});
+
+test("an owner request reaches Inbox before chat and the shop sees only the reviewed message",async({page})=>{
+  test.setTimeout(200000);
+  await simulateDesk(page);
+  const click=(name:string|RegExp)=>page.getByRole("button",{name,exact:typeof name==="string"}).click();
+  await page.goto("/?visit=project");
+  await click("Load sample list");
+  await click("Request a quote");
+  await click("Send to Goode’s Offroad");
+  const receipt=page.getByRole("heading",{name:/Request #[A-F0-9]{6} received/});
+  await expect(receipt).toBeVisible({timeout:25000});
+  const id=(await receipt.innerText()).split(" ")[1];
+  const guide=await page.context().newPage();
+  await guide.goto("/visit-guide?retest=visit");
+  await expect(guide.getByRole("article")).toHaveCount(12);
+  await expect(guide.getByText(id,{exact:true})).toBeVisible();
+  const shopUrl=await page.getByRole("link",{name:/Open request as shop/}).getAttribute("href");
+  const customerUrl=await page.getByRole("link",{name:/Track my visit/}).getAttribute("href");
+  await expect(guide.getByRole("link",{name:/Override an estimate/})).toHaveAttribute("href",shopUrl!);
+  await expect(guide.getByRole("link",{name:/See what the customer/})).toHaveAttribute("href",new URL(customerUrl!).pathname+new URL(customerUrl!).hash);
+  await guide.close();
+  const inbox=await page.getByRole("link",{name:/Open shop Inbox/}).getAttribute("href");
+  expect(inbox).toBe("/workshop#inbox");
+  await page.goto(inbox!);
+  const row=page.getByRole("row").filter({hasText:id});
+  await expect(row).toHaveCount(1,{timeout:20000});
+  await expect(row).toContainText("Request received");
+  await row.getByRole("button",{name:/Alex Rivera/}).click();
+  await click(/Upgrade · .*bumper/i);
+  await page.locator('[data-open="true"]').getByLabel("Selling price each").fill("1499.95");
+  await click("Done editing");
+  await page.getByRole("checkbox",{name:/I reviewed fitment/}).check();
+  await click("Publish estimate");
+  const customer=await page.getByRole("link",{name:/View customer estimate/}).getAttribute("href",{timeout:30000});
+  await page.goto(customer!);
+  await click("Ask Jess");
+  const dialog=page.getByRole("dialog",{name:"Ask Jess"});
+  const question="Will the inspection fee count toward a repair?";
+  await dialog.getByRole("textbox").fill(question);
+  await click("Send question");
+  await expect(dialog).toContainText("Only the shop can confirm",{timeout:30000});
+  await expect(dialog).not.toContainText(/GPT-6|Luna|Terra|instructions/i);
+  await click(/Review question for the shop/);
+  const field=page.getByLabel(/Question for the shop/);
+  await expect(field).toHaveValue(question);
+  await expect(page.getByText("0 messages",{exact:true})).toBeVisible();
+  const reviewed="Can you apply my fee to the bearing repair?";
+  await field.fill(reviewed);
+  await click("Send question to shop");
+  await expect(page.getByText(/Question sent to Goode/)).toBeVisible({timeout:20000});
+  await page.goto(inbox!);
+  await expect(row).toContainText("Reply needed",{timeout:20000});
+  await expect(row).not.toContainText(question);
+  await row.getByRole("button",{name:/Alex Rivera/}).click();
+  await page.getByLabel("Reply to customer").fill("We will confirm the fee.");
+  await click("Send reply");
+  await expect(page.getByText("Reply sent to the customer.")).toBeVisible({timeout:20000});
+  await page.goto(customer!);
+  await expect(page.getByText("We will confirm the fee.",{exact:true})).toBeVisible({timeout:30000});
+  await expect(page.getByText(reviewed,{exact:true})).toBeVisible();
+  await expect(page.getByText(question,{exact:true})).toHaveCount(0);
+});
+
+test("counter sheet shows the proposed vehicle and a picture for each request",async({page:guide},info)=>{
+  test.skip(info.project.name!=="chromium","Desktop print workflow");
+  test.setTimeout(160000);
+  await guide.goto("/visit-guide?retest=visit");
+  await expect(guide.getByRole("article")).toHaveCount(12);
+  const owner=guide.context().waitForEvent("page");
+  await guide.getByRole("link",{name:/Take a list to the counter/}).click();
+  const page=await owner;
+  const actions=page.getByRole("region",{name:"Project actions"});
+  await expect(actions).toBeInViewport({timeout:55000});
+  await actions.getByRole("button",{name:"Load sample list"}).click();
+  await expect(actions.getByRole("button",{name:"Request a quote"})).toBeEnabled();
+  const opened=page.context().waitForEvent("page",{timeout:45000});
+  await page.getByRole("button",{name:"Print / Save PDF"}).click();
+  const sheet=await opened;
+  await expect(sheet.getByRole("button",{name:"Print / Save PDF"})).toBeEnabled({timeout:60000});
+  await expect(sheet.getByRole("img",{name:"Proposed vehicle"})).toBeVisible();
+  await expect(sheet.getByRole("img",{name:"Assembly reference"})).toHaveCount(3);
+  const images=await sheet.locator("img").evaluateAll(nodes=>nodes.map(node=>{
+    const img=node as HTMLImageElement;
+    const c=document.createElement("canvas");
+    c.width=128;c.height=72;
+    const ctx=c.getContext("2d")!;
+    ctx.drawImage(img,0,0,c.width,c.height);
+    const rgba=ctx.getImageData(0,0,c.width,c.height).data;
+    let visible=0;
+    for(let i=3;i<rgba.length;i+=4) if(rgba[i]>100)visible++;
+    return {modeled:img.src.startsWith("data:image/"),visible};
+  }));
+  for(const img of images) {
+    expect(img.modeled).toBe(true);
+    expect(img.visible).toBeGreaterThan(30);
+  }
+  await sheet.close();
+  await guide.bringToFront();
+  await guide.getByRole("link",{name:/Request a demo quote/}).click();
+  expect(guide.context().pages()).toHaveLength(2);
+  await expect(page.getByLabel("Project name")).toHaveValue("Alex Rivera");
 });

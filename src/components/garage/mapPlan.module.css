@@ -245,3 +245,7 @@
 .intake button {border:1px solid var(--rule);border-radius:5px;background:var(--linen);color:var(--brick);padding:8px}
 .head b[aria-label] {font-size:14px;text-align:right}
 .unsupported details > button:nth-child(n) {width:100%;min-width:0;text-align:left;justify-content:flex-start}
+
+.intake .ready { background:var(--brick);color:white;border-color:transparent }
+.intake .ready:hover { background:var(--brick-dark) }
+.actions .secondary,.actions .secondary:hover { color:var(--brick);background:var(--paper);border-color:var(--rule) }

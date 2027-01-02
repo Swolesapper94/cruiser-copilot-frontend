@@ -527,12 +527,26 @@ export class Context {
     return [...list].sort((a, b) => score(b) - score(a));
   }
   checks(key: string, q = "") {
-    const list = this.modes(key, q);
-    const codes = unique([
-      ...(this.graph.operations.get(key) ?? []),
-      ...list.flatMap((m) => m.direct),
-      ...list.flatMap((m) => m.alternatives),
-    ]);
+    // Assembly questions must include checks on eligible components.
+    // Keep component questions scoped to the exact part.
+    const children =
+      key === this.nodes.get(key)?.group
+        ? [...this.nodes.values()]
+            .filter(
+              (n) => n.group === key && n.key !== key && this.allows(n.key),
+            )
+            .map((n) => n.key)
+        : [];
+    const codes = unique(
+      [key, ...children].flatMap((k) => {
+        const list = this.modes(k, q);
+        return [
+          ...(this.graph.operations.get(k) ?? []),
+          ...list.flatMap((m) => m.direct),
+          ...list.flatMap((m) => m.alternatives),
+        ];
+      }),
+    );
     return codes.flatMap((id) => {
       const c = this.data.checks[id];
       if (!c || this.status(c.requires).conflicts.length) return [];

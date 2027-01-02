@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Box, MessageCircle, RefreshCw, Printer, Check } from "lucide-react";
 import {
   amount,
+  lineStage,
   latest,
   titleOf,
   wishReference,
@@ -11,15 +12,20 @@ import {
   usd,
   type PublicVisit,
 } from "./model";
-import { call } from "./client";
-import { Thread, Total, Vehicle, Status } from "./Common";
+import { watchVisits, call } from "./client";
+import { Phase, Thread, Total, Vehicle, Status } from "./Common";
 import { Jess } from "../components/explorer/Jess";
 import type { Command } from "./store";
 import s from "./visits.module.css";
 function jump(id: string) {
-  requestAnimationFrame(() =>
-    document.getElementById(id)?.scrollIntoView({ block: "start" }),
-  );
+  requestAnimationFrame(() => {
+    const section = document.getElementById(id);
+    const field = section?.querySelector("textarea");
+    if (id === "messages" && field) {
+      field.focus({ preventScroll: true });
+      field.scrollIntoView({ block: "center" });
+    } else section?.scrollIntoView({ block: "start" });
+  });
 }
 function Summary({
   v,
@@ -93,9 +99,11 @@ function Summary({
                     : "Your request"}
           </h1>
           <p>
-            {q
-              ? "Review each item and explore the proposed work in 3D."
-              : "Your list reached the test shop. The estimate will appear here when published."}
+            {v.closed
+              ? "Check completed and deferred items below, then print your summary."
+              : q
+                ? "Review each item and explore the proposed work in 3D."
+                : "Your list reached the test shop. The estimate will appear here when published."}
           </p>
         </div>
         <div className={s.row}>
@@ -116,7 +124,12 @@ function Summary({
           />
           <button className={s.btn} onClick={() => jump("messages")}>
             <MessageCircle size={16} />
-            {v.closed ? "Conversation" : "Ask the shop"} · {v.messages.length}
+            {v.closed
+              ? "Conversation"
+              : v.messages.at(-1)?.from === "Shop"
+                ? "Read shop reply"
+                : "Ask the shop"}{" "}
+            · {v.messages.length}
           </button>
         </div>
       </div>
@@ -157,17 +170,27 @@ function Summary({
           )}
           {prior && q && (
             <div className={s.callout}>
-              <b>Updated estimate · Revision {q.number}</b>
-              <p>
-                The full estimate changed from{" "}
-                {usd(totals(prior.rows, prior).total)} to{" "}
-                {usd(totals(q.rows, q).total)}.{" "}
-                {decision
-                  ? "Your latest decision is shown below."
-                  : "Please review again. Earlier selections do not carry over."}
-              </p>
+              {!v.closed && (
+                <>
+                  <b>Updated estimate · Revision {q.number}</b>
+                  <p>
+                    The full estimate changed from{" "}
+                    {usd(totals(prior.rows, prior).total)} to{" "}
+                    {usd(totals(q.rows, q).total)}.{" "}
+                    {decision
+                      ? "Your latest decision is shown below."
+                      : "Please review again. Earlier selections do not carry over."}
+                  </p>
+                </>
+              )}
               <details>
                 <summary>Previous revisions</summary>
+                {v.closed && (
+                  <p>
+                    Revision {q.number} · {usd(totals(q.rows, q).total)} quoted
+                    before selections
+                  </p>
+                )}
                 {v.quotes.slice(0, -1).map((old) => (
                   <div key={old.number}>
                     <b>
@@ -219,17 +242,7 @@ function Summary({
                   return (
                     <article key={i} className={s.item} data-selected={yes}>
                       <div className={s.between}>
-                        <small>
-                          {decision
-                            ? !yes
-                              ? "Deferred"
-                              : v.done.includes(i)
-                                ? "Completed"
-                                : v.started
-                                  ? "In progress"
-                                  : "Selected"
-                            : r.item.priority}
-                        </small>
+                        <Phase label={lineStage(v, i)} />
                         <strong>{usd(a.total)}</strong>
                       </div>
                       <h3>{titleOf(r.item)}</h3>
@@ -296,14 +309,16 @@ function Summary({
                     </button>
                   </div>
                 )}
-                <div className={s.between}>
-                  <span>Full estimate</span>
-                  <b>{usd(totals(rows, q).total)}</b>
-                </div>
+                {!decision && (
+                  <div className={s.between}>
+                    <span>Full estimate</span>
+                    <b>{usd(totals(rows, q).total)}</b>
+                  </div>
+                )}
                 <Total
                   rows={chosen}
                   basis={q}
-                  label={v.closed ? "Final demo total" : "Selected total"}
+                  label={v.closed ? "Final total" : "Selected total"}
                 />
                 {v.revising ? null : !decision ? (
                   !review ? (
@@ -360,8 +375,11 @@ function Summary({
                 ) : (
                   <p role="status" className={s.callout}>
                     {v.closed ? "Visit closed." : "Decision recorded."}{" "}
-                    {selected.length} selected · {rows.length - selected.length}{" "}
-                    deferred · {usd(decision.total)}. No payment collected.
+                    {v.closed
+                      ? v.done.length + " completed"
+                      : selected.length + " selected"}{" "}
+                    · {rows.length - selected.length} deferred ·{" "}
+                    {usd(decision.total)}. No payment collected.
                   </p>
                 )}
               </>
@@ -410,14 +428,12 @@ export function Portal() {
   }
   useEffect(() => {
     const frame = requestAnimationFrame(() => void refresh());
-    const timer = setInterval(() => {
-      if (!document.hidden) void refresh();
-    }, 12000);
+    const stop = watchVisits(refresh);
     const change = () => location.reload();
     window.addEventListener("hashchange", change);
     return () => {
       cancelAnimationFrame(frame);
-      clearInterval(timer);
+      stop();
       window.removeEventListener("hashchange", change);
     };
   }, []);
@@ -447,7 +463,7 @@ export function Portal() {
           <span className={s.brand}>
             Goode’s <i>Offroad</i>
           </span>
-          <small>Customer portal · Demo</small>
+          <small>Service estimate</small>
         </div>
         <button
           className={s.btn}

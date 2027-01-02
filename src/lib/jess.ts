@@ -142,7 +142,11 @@ export async function answer(data: Query, apiKey?: string): Promise<JessReply> {
   const shop = () =>
     reply(
       "shop",
-      "A shop advisor needs to confirm that. I can explain documented possibilities and estimate items. A technician needs to assess the vehicle, confirm shop policies or authorize work.",
+      /\b(fee|credit|waive\w*|discount|count toward\w*|refund)\b/.test(q)
+        ? "Only the shop can confirm how it applies fees or credits. Ask the advisor before you decide."
+        : /\b(safe|safety|drive|driving|urgent|danger)\b/.test(q)
+          ? "I can’t determine whether it’s safe to drive. Ask a qualified technician to assess the vehicle before driving."
+          : "A shop advisor needs to confirm this. I can explain what the parts do and what’s included in the estimate.",
       "Shop confirmation needed",
     );
   const unknown = () =>
@@ -176,7 +180,9 @@ export async function answer(data: Query, apiKey?: string): Promise<JessReply> {
       ctx.name(k) +
         " requires " +
         ctx.fit(k).conflicts.join(" and ") +
-        ". This drawing is excluded by the selected configuration. Check the vehicle details before comparing variants.",
+        ". This drawing is excluded by the selected configuration (" +
+        ctx.label +
+        ").",
       "Variant rules",
     );
   const best = ranked[0];
@@ -280,19 +286,34 @@ export async function answer(data: Query, apiKey?: string): Promise<JessReply> {
       engine = "AI unavailable · reference search";
     }
   }
+  // A model may have read only an assembly summary. Let actual indexed
+  // checks determine existence, applicability, and the displayed list.
+  if (
+    fallback.intent === "checks" &&
+    fallback.target &&
+    ctx.allows(fallback.target) &&
+    ctx.checks(fallback.target, q).length &&
+    pick.intent !== "shop"
+  ) {
+    pick = { intent: "checks", target: fallback.target };
+    if (!task.calls.includes("Inspection checks")) {
+      task.run("service_checks", { id: fallback.target });
+      lookups = task.calls;
+    }
+  }
   if (pick.intent === "shop") return shop();
   if (fallback.intent === "configuration" || pick.intent === "configuration") {
-    const selected = Object.entries(ctx.config.selected).map(
-      ([key, label]) => key + " · " + label,
-    );
+    const extras = Object.entries(ctx.config.selected)
+      .filter(([key]) => !["engine", "transmission"].includes(key))
+      .map(([key, label]) => key + " · " + label);
     return reply(
       "configuration",
       ctx.label +
-        "\n" +
-        (selected.length
-          ? selected.join("\n")
-          : "Equipment choices are unconfirmed.") +
-        "\nThis is a catalog reference. Confirm the equipment on the vehicle separately.",
+        (extras.length ? "\n" + extras.join("\n") : "") +
+        (ctx.config.selected.transmission
+          ? ""
+          : "\nTransmission unconfirmed.") +
+        "\nThis is the selected catalog reference. Installed equipment can differ.",
       "Catalog · " + ctx.config.profile,
     );
   }
@@ -436,16 +457,17 @@ export async function answer(data: Query, apiKey?: string): Promise<JessReply> {
       ".";
   }
   if (technical && !pageSearch) {
-    resp.topics = modes.slice(0, 3).map((m) => {
-      const f = ctx.failure(m);
-      return {
-        name: m.name,
-        observations: f.observations,
-        checks: f.checks,
-        alternatives: f.otherChecks,
-        supports: m.supports,
-      };
-    });
+    if (intent === "failure")
+      resp.topics = modes.slice(0, 3).map((m) => {
+        const f = ctx.failure(m);
+        return {
+          name: m.name,
+          observations: f.observations,
+          checks: f.checks,
+          alternatives: f.otherChecks,
+          supports: m.supports,
+        };
+      });
     for (const check of checks.slice(0, 4))
       cite(check.name, check.sources, check.caution);
   }
@@ -524,7 +546,7 @@ export async function answer(data: Query, apiKey?: string): Promise<JessReply> {
     evidence.includes(target) &&
     task.calls.length &&
     engine.startsWith("GPT-") &&
-    ["explain", "connections", "trace", "failure", "checks"].includes(intent) &&
+    ["explain", "connections", "trace", "failure"].includes(intent) &&
     !/[0-9$%<>]|https?:|www\.|\b(guarantee|safe to drive|approved|authorized|replace it|you must|your mechanic found)\b/i.test(
       prose,
     )

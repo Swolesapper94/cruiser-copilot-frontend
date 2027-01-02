@@ -11,6 +11,7 @@ test("animated operation uses the exploded mesh, keeps the slider and reopens th
   const btn = (name: string) => map.getByRole("button", { name, exact: true });
   await expect(layer).toHaveAttribute("data-parts", "6", { timeout: 80000 });
   await expect(layer).toHaveAttribute("data-step", "0");
+  await expect(map.getByLabel("Assembly separation")).toHaveValue("0");
   await btn("Show trace").click();
   await expect(btn("Hide trace")).toHaveAttribute("aria-pressed", "true");
   await btn("Hide trace").click();

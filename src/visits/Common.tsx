@@ -55,7 +55,13 @@ const quick = [
   "radiator.core",
   "airBox.inlet",
 ];
-export function SearchParts({ pick }: { pick: (key: string) => void }) {
+export function SearchParts({
+  pick,
+  suggestions = true,
+}: {
+  suggestions?: boolean;
+  pick: (key: string) => void;
+}) {
   const [q, set] = useState("");
   const words = q.trim().toLowerCase().split(/\s+/);
   const matches = names
@@ -98,13 +104,15 @@ export function SearchParts({ pick }: { pick: (key: string) => void }) {
           )}
         </div>
       ) : (
-        <div className={s.row}>
-          {quick.slice(0, 3).map((k) => (
-            <button className={s.chip} key={k} onClick={() => pick(k)}>
-              {nameOf(catalogItem(k, "Inspect"))}
-            </button>
-          ))}
-        </div>
+        suggestions && (
+          <div className={s.row}>
+            {quick.slice(0, 3).map((k) => (
+              <button className={s.chip} key={k} onClick={() => pick(k)}>
+                {nameOf(catalogItem(k, "Inspect"))}
+              </button>
+            ))}
+          </div>
+        )
       )}
     </div>
   );
@@ -287,14 +295,30 @@ export function Copy({ text, label }: { text: string; label: string }) {
     </>
   );
 }
+export function Phase({ label }: { label: string }) {
+  const tone = ["Completed", "Closed"].includes(label)
+    ? "done"
+    : ["In progress", "Selections received", "Selected"].includes(label)
+      ? "work"
+      : ["Deferred", "All deferred", "Optional"].includes(label)
+        ? "muted"
+        : ["Request received", "Requested"].includes(label)
+          ? "new"
+          : "wait";
+  return (
+    <span className={s.tag} data-tone={tone}>
+      {label}
+    </span>
+  );
+}
 export function Status({ v }: { v: PublicVisit }) {
   const q = latest(v);
   return (
     <div className={s.between}>
       <small>
-        Visit {v.id.slice(0, 6).toUpperCase()} {q ? " · Rev " + q.number : ""}
+        Visit #{v.id.slice(0, 6).toUpperCase()} {q ? " · Rev " + q.number : ""}
       </small>
-      <span className={s.tag}>{stage(v)}</span>
+      <Phase label={stage(v)} />
     </div>
   );
 }
@@ -312,11 +336,13 @@ export function Thread({
   about?: string;
 }) {
   const [msg, set] = useState(initial),
-    [busy, sending] = useState(false);
+    [busy, sending] = useState(false),
+    [delivered, confirm] = useState(false),
+    [reviewing, review] = useState(!!initial);
   return (
     <section className={s.panel} id="messages">
       <div className={s.between}>
-        <h3>{customer ? "Ask the shop" : "Inbox"}</h3>
+        <h3>{customer ? "Ask Goode’s Offroad" : "Conversation"}</h3>
         <small>
           {v.messages.length} {v.messages.length === 1 ? "message" : "messages"}
         </small>
@@ -324,7 +350,7 @@ export function Thread({
       {!v.messages.length && (
         <p>
           {customer
-            ? "Only messages you submit here reach the demo shop. Your Jess chat stays separate."
+            ? "Only the question you send here goes to the shop. Your chat with Jess stays private."
             : "Questions from the customer will appear here."}
         </p>
       )}
@@ -332,7 +358,7 @@ export function Thread({
         <div
           className={s.message}
           key={i}
-          data-self={customer === (m.from === "Customer")}
+          data-self={!!customer === (m.from === "Customer")}
         >
           <small>
             {m.from} · {m.revision ? "Rev " + m.revision : "Request"} ·{" "}
@@ -342,15 +368,32 @@ export function Thread({
           <div>{m.text}</div>
         </div>
       ))}
+      {delivered &&
+        v.messages.at(-1)?.from === (customer ? "Customer" : "Shop") && (
+          <p role="status" className={s.success}>
+            {customer
+              ? "Question sent to Goode’s Offroad. Their reply will appear here."
+              : "Reply sent to the customer."}
+          </p>
+        )}
       {!v.closed && (
         <>
+          {reviewing && (
+            <p className={s.callout}>
+              Review your question before sending it to Goode’s Offroad. Nothing
+              has been sent yet.
+            </p>
+          )}
           <label>
             {customer ? "Question for the shop" : "Reply to customer"}
-            {about ? " · " + about : ""}
+            {reviewing && about ? " · " + about : ""}
             <textarea
               maxLength={500}
               value={msg}
-              onChange={(e) => set(e.target.value)}
+              onChange={(e) => {
+                confirm(false);
+                set(e.target.value);
+              }}
               placeholder={
                 customer
                   ? "Will the inspection fee apply to any repair?"
@@ -364,7 +407,11 @@ export function Thread({
             onClick={async () => {
               sending(true);
               try {
-                if (await onSend(msg, about)) set("");
+                if (await onSend(msg, reviewing ? about : "")) {
+                  review(false);
+                  set("");
+                  confirm(true);
+                }
               } finally {
                 sending(false);
               }

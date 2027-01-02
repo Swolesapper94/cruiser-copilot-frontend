@@ -616,6 +616,7 @@ export function VehicleMap({
     return engineMismatch ? { ...view, engine: "1" } : view;
   }, [scope, options, engineMismatch, truck, preset]);
   const assistantReference = selection(preset?.id, profile, !truck && !preset && !Object.keys(profile).length);
+  const assistantProfile=preset ?? factory.profiles.find(p=>p.id===assistantReference.profile);
   function compare(data: Profile) {
     factory.request("");
     setOptions({ scope, data });
@@ -848,6 +849,7 @@ export function VehicleMap({
   const [meterEntry, consumeMeter] = useState(initialMeter);
   const [state, setState] = useState("Building the model…");
   const inspector = useRef<HTMLElement>(null);
+  const [tourHost,mountTour]=useState<HTMLDivElement|null>(null);
   const host = useRef<HTMLDivElement>(null);
   const engine = useRef<ReturnType<typeof scene> | null>(null);
   const active = solo ? component : null;
@@ -873,7 +875,7 @@ export function VehicleMap({
     };
   }, [playable, profile, motion]);
   function motionSeparation(assembly: Part | null) {
-    if (assembly === "alternator" || assembly === "automatic") return 62;
+    if (assembly === "automatic") return 62;
     return 0;
   }
   function switchMode(
@@ -2093,7 +2095,10 @@ export function VehicleMap({
           <Jess
             key={JSON.stringify(assistantReference)}
             guide={!garage.loading && (!factory.requested || !!preset || !factory.enabled || factory.status !== "local")} reference={assistantReference}
-            label={preset?.model??"Explore"}
+            label={truck?.name || (assistantProfile ? labelOf(assistantProfile) : "Vehicle reference")}
+            variants={factory.enabled?factory.profiles.map(p=>({id:p.id,label:labelOf(p)})):undefined}
+            tourHost={tourHost}
+            onCue={(key, dismiss) => engine.current?.guide(key, dismiss)}
             onView={(key,action,routeId)=>{
               const {assembly,id}=destination(key);
               listAll(false);search("");setTray(null);chooseSurface(undefined);setPlane(undefined);
@@ -2104,7 +2109,7 @@ export function VehicleMap({
             }}
             current={selected ? selected + (active ? "." + active : "") : ""}
             onAdd={target=>showDesk("inspection",target)}
-            onShow={(target) => { listAll(false); search(""); visitRecord(target); }}
+            onShow={(target) => { listAll(false); search("");visitRecord(target); }}
           />
         )}
         {solo && group && selected ? (
@@ -2516,6 +2521,7 @@ export function VehicleMap({
           </div>
         )}
         <div ref={host} className={styles.canvas} />
+        <div ref={mountTour} />
         {state && (
           <div className={styles.canvas} role="status">
             {state === noWebGL && inMap && !elevation && !picked ? (
@@ -3097,8 +3103,9 @@ export function VehicleMap({
               <PanelDetails pick={picked} profile={profile} />
             ) : current && group && selected ? (
               <>
-                {!lead && <><h4>{node ? group.name : current[0]}</h4>
-                <h2>{title}</h2></>}
+                {!lead && (planning && quickFocus && !node && selected!=="injectors"
+                  ? <h4>Part details &amp; references</h4>
+                  : <><h4>{node ? group.name : current[0]}</h4><h2>{title}</h2></>)}
                 {solo && switchKey && (
                   <div
                     className={styles.cylinders}

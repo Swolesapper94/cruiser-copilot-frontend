@@ -257,6 +257,81 @@
   font-weight: 650;
   color: var(--rust);
 }
+.mobileNumber {
+  display: none;
+}
+.sheet article {
+  scroll-margin-top: 146px;
+}
+.path {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 10px;
+  margin: 8px 0 14px;
+  align-items: start;
+}
+.path ol {
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+.path li + li {
+  margin-top: 7px;
+}
+.path li:only-child {
+  list-style: none;
+  margin-left: -1.3em;
+}
+.path li::marker {
+  color: #76675c;
+  font-weight: 650;
+}
+.guide .role {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 5px 8px;
+  font-size: 14px;
+  text-decoration: none;
+  font-weight: 700;
+  border-radius: 6px;
+  background: #fbe9d8;
+  color: #883409;
+}
+.guide .role:hover {
+  text-decoration: underline;
+}
+.guide [data-role="Shop"] {
+  color: #264b74;
+  background: #e6effb;
+}
+.guide [data-role="Customer"] {
+  color: #075f51;
+  background: #e1f4ed;
+}
+.guide section > p.receipt,
+.body p.notice {
+  border-left: 3px solid #c25530;
+  padding: 8px 12px;
+  background: #fff3e4;
+  color: #582d18;
+}
+@media (max-width: 600px) {
+  .path {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .guide .role {
+    justify-self: start;
+    min-height: 38px;
+  }
+  .mobileNumber {
+    display: inline;
+    color: var(--rust);
+  }
+}
 .body q {
   display: block;
   font-weight: 660;

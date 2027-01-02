@@ -79,6 +79,7 @@ export function VisitModel({
     const model = stage.current;
     if (!model || state) return;
     const part = target ? destination(target) : undefined;
+    model.scrub();
     model.build(undefined);
     model.update(
       part?.assembly ?? null,
@@ -100,6 +101,8 @@ export function VisitModel({
         separation: 0,
         travel: [0, 0, 0, 0],
       });
+    // Fit after applying the proposal, including the first async mount.
+    model.reset();
   }, [target, changes, body, original, assembled, state, upgrades]);
   return (
     <div className={s.model}>
