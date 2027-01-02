@@ -571,6 +571,7 @@ export function scene(
     if (previewing() && equipment?.modified()) drawBuild(view);
     else if (coarse && fast && (!solo || movement?.large))
       coarse.render(world, () => renderer.render(world, view));
+    else if(cue) guidedDraw(view);
     else renderer.render(world, view);
     projection();
     if(!splitView()){
@@ -633,6 +634,34 @@ export function scene(
     });
   }
   const shown: T.Mesh[] = [];
+  let cue: {assembly:string; id:string|null; started:number}|undefined;
+  const cueColor=new T.Color(0x00b6a0);
+  // Apply a temporary emissive tint only for this render. Shared materials
+  // must retain their normal selection and animation colors afterwards.
+  function guidedDraw(view:typeof camera){
+    if(!cue || cue.assembly!==selected || !solo || (cue.id && cue.id!==active)) {
+      renderer.render(world,view);
+      return;
+    }
+    const elapsed = performance.now()-cue.started;
+    const pulse=!prefersQuiet.matches && elapsed<2400;
+    const strength = pulse ? 1.15-.65*Math.cos(elapsed*Math.PI/400) : .92;
+    const restore=new Map<T.Color,T.Color>();
+    try{
+      for(const m of shown) {
+        if(cue.id && m.name!==cue.id && !(selected==="pump" && pump.tracks.some(t=>t.id===cue?.id && t.mesh===m))) continue;
+        for(const material of Array.isArray(m.material)?m.material:[m.material]){
+          if(!(material instanceof T.MeshStandardMaterial)|| restore.has(material.emissive))continue;
+          restore.set(material.emissive,material.emissive.clone());
+          material.emissive.copy(cueColor).multiplyScalar(strength);
+        }
+      }
+      renderer.render(world,view);
+      if(pulse && restore.size) requestDraw();
+    }finally{
+      restore.forEach((color,key)=>key.copy(color));
+    }
+  }
   // Reuse only visible model surfaces. No new kit, pick targets, bounds
   // or camera changes. The tint is a clearance review, not a fit check.
   const tint = new T.MeshBasicMaterial({
@@ -828,8 +857,10 @@ export function scene(
       projection
         .copy(inspection.bounds)
         .applyMatrix4(camera.matrixWorldInverse);
-    else
-      for (const mesh of region) {
+    else {
+      const measure=(parts:T.Mesh[])=>{
+      for (const mesh of parts) {
+        if(!mesh.visible)continue;
         mesh.updateWorldMatrix(true, false);
         if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
         matrix.multiplyMatrices(camera.matrixWorldInverse, mesh.matrixWorld);
@@ -837,6 +868,14 @@ export function scene(
           box.copy(mesh.geometry.boundingBox!).applyMatrix4(matrix),
         );
       }
+      };
+      if(compact && previewing() && equipment?.modified()){
+        // The build temporarily replaces stock wheels and moves the entire
+        // shell. Measure the very same pose that the next frame will draw.
+        equipment.settle();
+        equipment.withBuild(added=>measure([...region,...added]));
+      }else measure(region);
+    }
     const size = projection.getSize(new T.Vector3());
     const center = projection.getCenter(new T.Vector3());
     center.applyMatrix4(camera.matrixWorld);
@@ -858,7 +897,7 @@ export function scene(
       // Give project cards a consistent inset, including the nearest bumper
       // and clearance for the controls. Leave the full explorer unchanged.
       if (compact && !solo && !bay) {
-        distance = Math.max(size.y * 1.28, size.x / aspect * 1.12) / (2 * slope) + size.z / 2;
+        distance = Math.max(size.y * 1.42, size.x / aspect * 1.15) / (2 * slope) + size.z / 2;
       }
       // The nearest face of the truck bounds the width at the bumper.
       // Retain the established close-up framing for the injector row.
@@ -1908,6 +1947,20 @@ export function scene(
   resize();
   reset();
   return {
+    guide(key?:string) {
+      cue=key ? {...destination(key),started:performance.now()} : undefined;
+      requestDraw();
+    },
+    picture(thumbnail?:HTMLCanvasElement){
+      settleView(false);
+      draw();
+      if (!thumbnail) return canvas.toDataURL("image/png");
+      const ctx=thumbnail.getContext("2d");
+      if(!ctx)throw new Error("Thumbnail unavailable");
+      ctx.clearRect(0,0,thumbnail.width,thumbnail.height);
+      ctx.drawImage(canvas,0,0,thumbnail.width,thumbnail.height);
+      return thumbnail.toDataURL();
+    },
     finish(color:string,inches:boolean){
       imperial=inches;
       for(const {mesh} of truckTracks){

@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { commands, transact, type Storage } from "../src/visits/store";
 import {
   example,
+  inInbox,
+  needsReply,
+  lineStage,
   totals,
   latest,
   requestSchema,
@@ -59,6 +62,11 @@ async function check() {
   await assert.rejects(run({ op: "open", access: intake }), /expired/);
   await assert.rejects(run({ ...req, intake: access }), /expired/);
   const v = (await desk()).visits[0];
+  assert(inInbox(v));
+  assert(inInbox({ ...v, origin: undefined }));
+  assert.equal(v.messages.length, 0);
+  assert(!needsReply(v));
+  assert(!("origin" in (await open())));
   const draft = v.draft;
   // Fix the supplier example for the arithmetic test even after its reference expires.
   draft.rows[2].unit = 149995;
@@ -88,6 +96,7 @@ async function check() {
     text: "Credit toward repair?",
     about: "Bearing",
   });
+  assert(needsReply((await desk()).visits[0]));
   await run({
     ...base,
     op: "reply",
@@ -100,6 +109,8 @@ async function check() {
     (await open()).messages.map((m) => m.from),
     ["Customer", "Shop"],
   );
+  assert(!needsReply((await desk()).visits[0]));
+  assert(inInbox((await desk()).visits[0]));
   const choose = {
     op: "decide",
     access,
@@ -140,10 +151,16 @@ async function check() {
   const result = await open();
   assert.equal(stage(result), "Closed");
   assert.deepEqual(result.done, [0, 1]);
+  assert.deepEqual(
+    [0, 1, 2].map((i) => lineStage(result, i)),
+    ["Completed", "Completed", "Deferred"],
+  );
+  assert(!inInbox((await desk()).visits[0]));
   assert.equal(result.quotes[0].decision?.total, 25871);
   assert.equal(latest(result)?.decision?.total, 26413);
   await assert.rejects(run({ ...pub, version: 9 }), /closed/);
   const second = await run({ op: "create", shop, nonce: "c".repeat(32), wish });
+  assert(!inInbox((await desk()).visits.find((v) => v.id === second.id)!));
   await run({ ...pub, id: second.id });
   await run({ ...choose, access: second.access, selected: [], total: 0 });
   await run({ ...close, id: second.id, version: 2, summary: "All deferred" });

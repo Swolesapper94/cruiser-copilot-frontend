@@ -269,8 +269,7 @@ test("open both assembly views and return from a full truck comparison",async({p
   await expect(page).toHaveURL(/assembly=filter/);
 });
 
-test("the shop can start a visit without owner intake and see the customer's selected subtotal",async({page})=>{
-  test.setTimeout(175000);
+async function simulateDesk(page:import("@playwright/test").Page){
   const db=new Map<string,NonNullable<Awaited<ReturnType<Storage["read"]>>>>();
   let version=0;
   const storage:Storage={
@@ -281,6 +280,11 @@ test("the shop can start a visit without owner intake and see the customer's sel
     const json=await transact(commands.parse(route.request().postDataJSON()),storage);
     await route.fulfill({json});
   });
+}
+
+test("the shop can start a visit without owner intake and see the customer's selected subtotal",async({page})=>{
+  test.setTimeout(175000);
+  await simulateDesk(page);
   await page.goto("/workshop");
   const click=(name:string|RegExp)=>page.getByRole("button",{name,exact:typeof name==="string"}).click();
   // Wait for the matching mutation, not a periodic desk refresh. Publication
@@ -293,13 +297,13 @@ test("the shop can start a visit without owner intake and see the customer's sel
   await click("Sample visit");
   await click("Create estimate draft");
   await click(/Upgrade · .*bumper/i);
-  await page.getByLabel("Selling price each").fill("1499.95");
+  await page.locator('[data-open="true"]').getByLabel("Selling price each").fill("1499.95");
   await click("Done editing");
   await expect(page.getByText("$2,257.41",{exact:true}).first()).toBeVisible({timeout:20000});
   await page.getByRole("checkbox",{name:/I reviewed fitment/}).check();
   await submit("publish","Publish estimate");
   await expect(page.getByText("Published revision 1",{exact:true})).toBeVisible({timeout:30000});
-  const link=page.getByRole("link",{name:/Open customer portal/});
+  const link=page.getByRole("link",{name:/View customer estimate/});
   await expect(link).toBeVisible({timeout:20000});
   await page.goto((await link.getAttribute("href"))!);
   await click("Select requested only");
@@ -314,12 +318,10 @@ test("owner quick additions synchronize with Work and Build in both directions",
   test.setTimeout(120000);
   await page.goto("/?visit=project");
   const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
-  const quick=page.getByText("Quick additions from Work and Build");
-  await quick.click();
+  await expect(page.getByText("Quick additions from Work and Build")).toBeVisible();
   await click("Left rear bearing inspection");
   await page.getByLabel("Your observation").fill("Grinding on turns");
   await click("Add inspection to My Project");
-  await quick.click();
   await click("Add fuel filter service");
   await click("Add ARB Deluxe bumper");
   const dialog=page.getByRole("dialog",{name:"Visit preview"});
@@ -368,4 +370,56 @@ test("a guided question waits for the requested vehicle configuration",async({pa
   await expect(dialog).toContainText("HDJ80");
   await dialog.getByRole("button",{name:"Send question"}).click();
   await expect(dialog).toContainText("excluded by the selected configuration");
+});
+
+test("an owner request reaches Inbox before chat and the shop sees only the reviewed message",async({page})=>{
+  test.setTimeout(200000);
+  await simulateDesk(page);
+  const click=(name:string|RegExp)=>page.getByRole("button",{name,exact:typeof name==="string"}).click();
+  await page.goto("/?visit=project");
+  await click("Load sample list");
+  await click("Request a quote");
+  await click("Send to Goode’s Offroad");
+  const receipt=page.getByRole("heading",{name:/Request #[A-F0-9]{6} received/});
+  await expect(receipt).toBeVisible({timeout:25000});
+  const id=(await receipt.innerText()).split(" ")[1];
+  const inbox=await page.getByRole("link",{name:/Open shop Inbox/}).getAttribute("href");
+  expect(inbox).toBe("/workshop#inbox");
+  await page.goto(inbox!);
+  const row=page.getByRole("row").filter({hasText:id});
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText("Request received");
+  await row.getByRole("button",{name:/Alex Rivera/}).click();
+  await click(/Upgrade · .*bumper/i);
+  await page.locator('[data-open="true"]').getByLabel("Selling price each").fill("1499.95");
+  await click("Done editing");
+  await page.getByRole("checkbox",{name:/I reviewed fitment/}).check();
+  await click("Publish estimate");
+  const customer=await page.getByRole("link",{name:/View customer estimate/}).getAttribute("href",{timeout:30000});
+  await page.goto(customer!);
+  await click("Ask Jess");
+  const dialog=page.getByRole("dialog",{name:"Ask Jess"});
+  const question="Will the inspection fee count toward a repair?";
+  await dialog.getByRole("textbox").fill(question);
+  await click("Send question");
+  await expect(dialog).not.toContainText(/GPT-6|Luna|Terra|instructions/i);
+  await click(/Review question for the shop/);
+  const field=page.getByLabel(/Question for the shop/);
+  await expect(field).toHaveValue(question);
+  await expect(page.getByText("0 messages",{exact:true})).toBeVisible();
+  const reviewed="Can you apply my fee to the bearing repair?";
+  await field.fill(reviewed);
+  await click("Send question to shop");
+  await expect(page.getByText(/Question sent to Goode/)).toBeVisible();
+  await page.goto(inbox!);
+  await expect(row).toContainText("Reply needed");
+  await expect(row).not.toContainText(question);
+  await row.getByRole("button",{name:/Alex Rivera/}).click();
+  await page.getByLabel("Reply to customer").fill("We will confirm the fee.");
+  await click("Send reply");
+  await expect(page.getByText("Reply sent to the customer.")).toBeVisible();
+  await page.goto(customer!);
+  await expect(page.getByText("We will confirm the fee.",{exact:true})).toBeVisible();
+  await expect(page.getByText(reviewed,{exact:true})).toBeVisible();
+  await expect(page.getByText(question,{exact:true})).toHaveCount(0);
 });

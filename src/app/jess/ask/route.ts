@@ -53,11 +53,12 @@ export async function POST(req: Request) {
   } catch {
     return error(400);
   }
+  const result = await answer(
+    input,
+    count <= 12 ? process.env.JESS_OPENAI_API_KEY : undefined,
+  );
   return Response.json(
-    await answer(
-      input,
-      count <= 12 ? process.env.JESS_OPENAI_API_KEY : undefined,
-    ),
+    { ...result, engine: undefined },
     {
       headers: { "Cache-Control": "private, no-store" },
     },

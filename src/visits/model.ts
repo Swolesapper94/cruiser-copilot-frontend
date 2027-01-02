@@ -290,6 +290,7 @@ export type PublicVisit = {
   done: number[];
 };
 export type Visit = PublicVisit & {
+  origin?: "counter" | "owner";
   access: string;
   draft: Draft;
   version: number;
@@ -313,5 +314,27 @@ export function stage(v: PublicVisit) {
           : q
             ? "Awaiting customer"
             : "Request received";
+}
+// Older visits predate origin tracking. Keep unquoted requests discoverable.
+export function needsReply(v: PublicVisit) {
+  return !v.closed && v.messages.at(-1)?.from === "Customer";
+}
+export function inInbox(v: Visit) {
+  return (
+    !v.closed &&
+    (v.origin === "owner" ||
+      v.messages.length > 0 ||
+      (!v.origin && !v.quotes.length))
+  );
+}
+export function lineStage(v: PublicVisit, index: number) {
+  const q = latest(v);
+  if (!q?.decision) return q?.rows[index]?.item.priority ?? "Requested";
+  if (!q.decision.selected.includes(index)) return "Deferred";
+  return v.done.includes(index)
+    ? "Completed"
+    : v.started
+      ? "In progress"
+      : "Selected";
 }
 export const demo = "Goode’s Offroad";

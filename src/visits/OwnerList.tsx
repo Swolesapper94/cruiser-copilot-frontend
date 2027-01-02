@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Printer, Download, Trash2, ArrowRight, Store } from "lucide-react";
 import {
   actions,
@@ -24,11 +24,11 @@ import {
   customerURL,
   operator,
   download,
-  printList,
   requestText,
   call,
   importList,
 } from "./client";
+import { printList } from "./printList";
 import s from "./visits.module.css";
 export type Choices = {
   extra: Item[];
@@ -78,6 +78,7 @@ export function OwnerList({
     data: string;
     paired: boolean;
   }>();
+  const confirmation = useRef<HTMLElement>(null);
   const [intake, pair] = useState(
     () => new URLSearchParams(location.hash.slice(1)).get("inbox") || "",
   );
@@ -180,13 +181,21 @@ export function OwnerList({
     });
     notice("List loaded. Review vehicle details before sharing.");
   }
+  function intakeFromHere() {
+    try {
+      return localStorage.getItem("cruiser.visit.ownIntake");
+    } catch {
+      return "";
+    }
+  }
   async function submit() {
     if (!valid || busy) return;
     wait(true);
     notice("");
     try {
-      const inbox = intake
-        ? intake.split("#inbox=").at(-1)!
+      const destination = intake.trim();
+      const inbox = destination
+        ? destination.split("#inbox=").at(-1)!
         : (await call({ op: "desk", shop: operator() })).desk!.intake;
       const result = await call({ op: "request", wish, intake: inbox, nonce });
       const url = customerURL(result.access!);
@@ -194,10 +203,16 @@ export function OwnerList({
         url,
         id: result.id!,
         data: JSON.stringify(wish),
-        paired: !intake,
+        paired: !destination || inbox === intakeFromHere(),
       });
       review(false);
+      renew(fresh());
+      requestAnimationFrame(() => {
+        confirmation.current?.focus({ preventScroll: true });
+        confirmation.current?.scrollIntoView({ block: "center" });
+      });
       try {
+        localStorage.setItem("cruiser.visit.last", url);
         localStorage.setItem("cruiser.visit.last." + body, url);
       } catch {}
     } catch (e) {
@@ -222,7 +237,12 @@ export function OwnerList({
           <small>Owner · {wish.vehicle}</small>
           <h2>My Project</h2>
         </div>
-        <a className={s.btn} href="/workshop" target="_blank" rel="noopener">
+        <a
+          className={s.btn}
+          href="/workshop#inbox"
+          target="_blank"
+          rel="noopener"
+        >
           <Store size={17} />
           Shop workspace
         </a>
@@ -242,7 +262,7 @@ export function OwnerList({
                 {wish.items.length} {wish.items.length === 1 ? "item" : "items"}
               </span>
             </div>
-            <SearchParts pick={select} />
+            <SearchParts pick={select} suggestions={false} />
             {key && (
               <ActionPicker
                 key={key}
@@ -271,33 +291,40 @@ export function OwnerList({
                 </button>
               )}
             </div>
-            <details>
-              <summary>Quick additions from Work and Build</summary>
-              <div className={s.row}>
-                {quick.bearing &&
-                  !wish.items.some((t) => t.key === "rearFull.leftInner") && (
-                    <button className={s.btn} onClick={quick.bearing}>
-                      Left rear bearing inspection
-                    </button>
-                  )}
-                {quick.filter &&
-                  !wish.items.some((t) => t.key === "filter.can") && (
-                    <button className={s.btn} onClick={quick.filter}>
-                      Add fuel filter service
-                    </button>
-                  )}
-                {quick.bumper &&
-                  !wish.items.some((t) => t.build?.slot === "front") && (
-                    <button className={s.btn} onClick={quick.bumper}>
-                      Add ARB Deluxe bumper
-                    </button>
-                  )}
-                <small>
-                  These choices update your service plan and build. Check bumper
-                  compatibility before ordering.
-                </small>
-              </div>
-            </details>
+            {((quick.bearing &&
+              !wish.items.some((t) => t.key === "rearFull.leftInner")) ||
+              (quick.filter &&
+                !wish.items.some((t) => t.key === "filter.can")) ||
+              (quick.bumper &&
+                !wish.items.some((t) => t.build?.slot === "front"))) && (
+              <section aria-label="Quick additions from Work and Build">
+                <strong>Quick additions from Work and Build</strong>
+                <div className={s.row}>
+                  {quick.bearing &&
+                    !wish.items.some((t) => t.key === "rearFull.leftInner") && (
+                      <button className={s.btn} onClick={quick.bearing}>
+                        Left rear bearing inspection
+                      </button>
+                    )}
+                  {quick.filter &&
+                    !wish.items.some((t) => t.key === "filter.can") && (
+                      <button className={s.btn} onClick={quick.filter}>
+                        Add fuel filter service
+                      </button>
+                    )}
+                  {quick.bumper &&
+                    !wish.items.some((t) => t.build?.slot === "front") && (
+                      <button className={s.btn} onClick={quick.bumper}>
+                        Add ARB Deluxe bumper
+                      </button>
+                    )}
+                  <small>
+                    These choices update your service plan and build. Check
+                    bumper compatibility before ordering.
+                  </small>
+                </div>
+              </section>
+            )}
             {msg && (
               <p role="status" className={s.warning}>
                 {msg}
@@ -485,8 +512,22 @@ export function OwnerList({
               </a>
             )}
             {unchanged && sent ? (
-              <>
-                <h3>Delivered to the test shop</h3>
+              <section
+                className={s.receipt}
+                ref={confirmation}
+                role="status"
+                tabIndex={-1}
+              >
+                <h3>Request #{sent.id.slice(0, 6).toUpperCase()} received</h3>
+                <p>
+                  Goode’s Offroad · {wish.items.length} items · Awaiting
+                  estimate
+                </p>
+                <p>
+                  {sent.paired
+                    ? "Find this request in Shop workspace → Inbox in this browser."
+                    : "This request went to the workspace that issued the intake link. Its Inbox is available in that shop’s browser."}
+                </p>
                 <a
                   className={s.primary}
                   target="_blank"
@@ -503,13 +544,23 @@ export function OwnerList({
                     rel="noopener"
                     href={"/workshop#" + sent.id}
                   >
-                    Open as shop ↗
+                    Open request as shop ↗
                   </a>
                 )}
-              </>
+                {sent.paired && (
+                  <a
+                    className={s.btn}
+                    href="/workshop#inbox"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    Open shop Inbox ↗
+                  </a>
+                )}
+              </section>
             ) : confirm ? (
               <div className={s.item}>
-                <h3>Goode’s Offroad · test shop</h3>
+                <h3>Goode’s Offroad · Request estimate</h3>
                 <p>
                   Share {wish.items.length}{" "}
                   {wish.items.length === 1 ? "item" : "items"}, project name,
@@ -528,7 +579,7 @@ export function OwnerList({
                 <p>
                   {intake
                     ? "Using the linked test workspace."
-                    : "This browser’s private shop workspace will receive the request. For another device, paste its intake link above."}
+                    : "This request goes to Shop workspace → Inbox in this browser. To reach a shop on another device, paste its intake link above."}
                 </p>
                 <button
                   className={s.primary}

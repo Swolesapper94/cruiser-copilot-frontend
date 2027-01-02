@@ -144,6 +144,7 @@ export async function transact(
     if (book.visits.length >= 36)
       throw new VisitError("This test workspace is full.");
     const v: Visit = {
+      origin: cmd.op === "request" ? "owner" : "counter",
       id: random(),
       access: address + "." + random(),
       at: now,

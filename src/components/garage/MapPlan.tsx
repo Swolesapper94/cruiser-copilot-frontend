@@ -146,8 +146,10 @@ export function MapPlan(props: Props) {
         </b>
       </div>
       {desk.request && !job && !b.synthetic && <div className={s.intake}>
-        <button onClick={desk.request.shop}>Create a customer estimate <ArrowRight size={16}/></button>
-        {!b.jobs.length && <p>Choose a service below or select a component on the truck to plan work for this visit.</p>}
+        <button className={s.primary} onClick={desk.request.project}>
+          {desk.request.count ? "Review My Project · " + desk.request.count : "Open My Project"} <ArrowRight size={16}/>
+        </button>
+        <p>Add repairs and upgrades together in My Project. You can print the list or request a quote there.</p>
       </div>}
       {b.synthetic && !job && (
         <div className={s.example}>
@@ -231,7 +233,7 @@ export function MapPlan(props: Props) {
                 </button>}
                 {desk.request && <button onClick={desk.request.symptom}>Record a symptom here</button>}
               </>}
-              <details open={!location && !b.jobs.length}>
+              <details>
                 <summary>See supported jobs</summary>
                 {Object.entries(serviceOperations).map(([id,op])=>
                   <button key={id} onClick={()=>desk.locate(locationFor(id))}>{op.name} · {op.intent}</button>)}
@@ -245,10 +247,6 @@ export function MapPlan(props: Props) {
             <p>You confirm the vehicle and equipment. The shop verifies fit, parts prices and labor. Unknown charges stay pending.</p>
             {input.context.mismatch&&<p>Check your equipment against the reference before adding this work to a request.</p>}
           </section>}
-          {desk.request && !b.synthetic && (!!desk.request.count || !!jobsForShop) && <>
-            <button className={s.primary} onClick={desk.request.project}>Review My Project · {desk.request.count}</button>
-            <p>Review your visit before choosing a shop. Nothing has been sent.</p>
-          </>}
           {!!b.jobs.length && (b.synthetic || b.total !== null) && (
             <div className={s.totals}>
               {!b.synthetic && <strong>Workshop estimate · Private</strong>}
@@ -272,6 +270,7 @@ export function MapPlan(props: Props) {
               {b.jobs.length ? "Review estimate" : "Review service work"}
               <ArrowRight size={17} />
             </button>}
+          {desk.request && !b.synthetic && <button className={s.inspect} onClick={desk.request.shop}>Create a customer estimate <ArrowRight size={16}/></button>}
           {(example || props.partsExample) && (
             <details className={s.examples}>
               <summary>Practice examples</summary>
@@ -345,6 +344,10 @@ function Action({
             />
           </>
         )}
+        {desk.site.part==="filter" && jobs.includes("filter") && !b.jobs.includes("filter") &&
+          !input.context.mismatch && desk.request && !b.synthetic && (
+            <button className={s.primary} onClick={()=>commit({job:"filter",add:true},editJob(input.work,"filter",true))}>Add fuel filter service</button>
+          )}
         {desk.site.part === "filter" && (
           <p>
             Head · {input.work.head} / Switch transfer ·{" "}

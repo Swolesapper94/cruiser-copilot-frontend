@@ -75,7 +75,13 @@ async function test() {
   const walk = await run("trace");
   assert.equal(walk.walk?.keys.length, 9);
   assert.ok(walk.walk?.keys.includes("filter.can"));
-  assert.ok((await run("checks")).sources.length);
+  const checks = await run("checks");
+  assert.match(checks.body, /seating and restriction/i);
+  assert.ok(
+    checks.sources.some((s) => s.pages.some((p) => p.printedPage === "FU-4")),
+  );
+  const variant = await run("variant");
+  assert.equal(variant.body.match(/Automatic/gi)?.length, 1);
   assert.ok((await run("symptoms")).topics?.[0].observations.length);
   assert.equal((await run("motion")).animation?.id, "charge");
   assert.equal((await run("manual")).sources[0]?.pages[0].printedPage, "FU-4");
@@ -185,6 +191,13 @@ async function test() {
     (await call("https://test.example", "x".repeat(6100))).status,
     413,
   );
+  const publicReply = await (
+    await call(
+      "https://test.example",
+      JSON.stringify({ ...data, question: questions.safe }),
+    )
+  ).json();
+  assert(!("engine" in publicReply) && publicReply.handoff);
   const real = globalThis.fetch;
   const origin = process.env.CRUISER_API_ORIGIN;
   try {
@@ -344,6 +357,32 @@ async function test() {
     assert.equal(trace.engine, "GPT-6 Luna");
     assert.ok(trace.lookups.includes("Relationship trace"));
     assert.equal(trace.walk?.keys.length, 9);
+    globalThis.fetch = async () =>
+      Response.json({
+        output: [
+          {
+            type: "message",
+            content: [
+              {
+                type: "output_text",
+                text: JSON.stringify({
+                  intent: "explain",
+                  target: "filter",
+                  evidence: ["filter"],
+                  explanation: "No inspection records exist.",
+                }),
+              },
+            ],
+          },
+        ],
+      });
+    const inspected = await answer(
+      { ...data, question: questions.checks },
+      "mock",
+    );
+    assert.match(inspected.body, /seating and restriction/i);
+    assert.doesNotMatch(inspected.body, /No inspection records/);
+    assert.equal(inspected.intent, "checks");
   } finally {
     globalThis.fetch = real;
   }

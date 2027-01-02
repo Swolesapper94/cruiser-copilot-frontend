@@ -449,7 +449,7 @@ export function TruckFocus({
           )}
         </div>
       )}
-      <strong>{label}</strong>
+      {planning && part && !holder && !crossover ? <strong role="heading" aria-level={2}>{label}</strong> : <strong>{label}</strong>}
       {crossover && <p>1HD-T · 17113 · Compressed air flows from the turbo outlet across the rocker cover to the intake manifold. The air cleaner hose feeds the compressor inlet.</p>}
       {holder && !planning && (
         <HolderSelector cylinder={cylinder} choose={choose} />

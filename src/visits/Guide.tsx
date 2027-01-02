@@ -6,15 +6,42 @@ import s from "./guide.module.css";
 const options = ["Not run", "Pass", "Fail", "Skip"] as const;
 type Result = { status: string; note: string };
 const empty = { status: options[0], note: "" };
-const key = "cruiser.review.v2";
-const steps = chapters.flatMap((c) => c.steps);
+const allSteps = chapters.flatMap((c) => c.steps);
+const followUp = new Set([
+  "locate",
+  "trace",
+  "motion",
+  "variant",
+  "conflict",
+  "checks",
+  "safe",
+  "frame",
+  "work",
+  "pack",
+  "send",
+  "intake",
+  "edit",
+  "publish",
+  "compare",
+  "cost",
+  "advisor",
+  "decide",
+  "revise",
+  "finish",
+  "reconcile",
+]);
+const changed = chapters.map((ch) => ({
+  ...ch,
+  steps: ch.steps.filter((t) => followUp.has(t.id)),
+}));
+const rerunSteps = changed.flatMap((ch) => ch.steps);
 const num = (n: number) => String(n).padStart(2, "0");
-const count = (status: string, results: Record<string, Result>) =>
-  steps.filter((t) => results[t.id]?.status === status).length;
 function localPortal() {
   try {
     const u = new URL(
-      localStorage.getItem("cruiser.visit.last.jp91spare") ?? "",
+      localStorage.getItem("cruiser.visit.last") ??
+        localStorage.getItem("cruiser.visit.last.jp91spare") ??
+        "",
     );
     if (
       u.origin === location.origin &&
@@ -26,6 +53,21 @@ function localPortal() {
   return "/workshop";
 }
 export function Guide({ live }: { live: boolean }) {
+  const [rerun, select] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      select(new URLSearchParams(location.search).has("retest")),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return <Checklist key={String(rerun)} live={live} rerun={rerun} />;
+}
+function Checklist({ live, rerun }: { live: boolean; rerun: boolean }) {
+  const key = rerun ? "cruiser.review.handoffs.v1" : "cruiser.review.v2";
+  const steps = rerun ? rerunSteps : allSteps;
+  const sections = rerun ? changed : chapters;
+  const count = (status: string, results: Record<string, Result>) =>
+    steps.filter((t) => results[t.id]?.status === status).length;
   const [records, set] = useState<Record<string, Result>>({}),
     [storage, mark] = useState("Loading notes…"),
     [portal, link] = useState("/workshop"),
@@ -61,7 +103,7 @@ export function Guide({ live }: { live: boolean }) {
       window.removeEventListener("focus", refresh);
       window.removeEventListener("storage", refresh);
     };
-  }, []);
+  }, [steps, key]);
   function update(id: string, values: Partial<Result>) {
     const next = { ...records, [id]: { ...(records[id] ?? empty), ...values } };
     set(next);
@@ -83,7 +125,7 @@ export function Guide({ live }: { live: boolean }) {
       passed + " passed · " + failed + " failed · " + skipped + " skipped";
   function report() {
     return [
-      "Cruiser Copilot | " + env + " site review",
+      "Cruiser Copilot | " + env + (rerun ? " handoff retest" : " site review"),
       location.host + " · " + new Date().toLocaleDateString(),
       summary,
       totals,
@@ -91,7 +133,7 @@ export function Guide({ live }: { live: boolean }) {
       ...steps.map(({ id, title }, i) => {
         const r = records[id] ?? empty;
         return (
-          num(i + 1) +
+          num(allSteps.indexOf(steps[i]) + 1) +
           ". " +
           title +
           " [" +
@@ -139,11 +181,17 @@ export function Guide({ live }: { live: boolean }) {
               Open site <ArrowUpRight />
             </a>
           </div>
-          <h1>From first question to final estimate</h1>
+          <h1>
+            {rerun
+              ? "Jess and shop handoffs"
+              : "From first question to final estimate"}
+          </h1>
           <p>
             Test Jess, build a project and walk through a visit on both sides of
             the counter. Open any test title in a new tab. Use fictional details
-            only. Goode’s Offroad is a demo workspace.
+            only. Goode’s Offroad is a demo workspace.{" "}
+            {rerun &&
+              "Original test numbers are preserved. Retest notes are saved separately."}
           </p>
         </div>
       </header>
@@ -189,13 +237,16 @@ export function Guide({ live }: { live: boolean }) {
       </div>
       <div className={s.wrap}>
         <nav>
-          {chapters.map((c) => (
+          <a href={rerun ? "/visit-guide" : "/visit-guide?retest=1"}>
+            {rerun ? "All 29 tests" : "Retest changes"}
+          </a>
+          {sections.map((c) => (
             <a key={c.id} href={"#" + c.id}>
               {c.tab}
             </a>
           ))}
         </nav>
-        {chapters.map((c, i) => (
+        {sections.map((c, i) => (
           <section key={c.id} id={c.id}>
             <div className={s.title}>
               <span>{num(i + 1)}</span>
@@ -212,7 +263,7 @@ export function Guide({ live }: { live: boolean }) {
                       {r.status === "Pass" ? (
                         <Check />
                       ) : (
-                        num(steps.indexOf(t) + 1)
+                        num(allSteps.indexOf(t) + 1)
                       )}
                     </span>
                     <h3>

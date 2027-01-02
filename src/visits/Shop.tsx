@@ -20,6 +20,9 @@ import {
   type Row,
   type Visit,
   type Wish,
+  inInbox,
+  needsReply,
+  lineStage,
   type Workspace,
 } from "./model";
 import {
@@ -28,6 +31,7 @@ import {
   fresh,
   importList,
   intakeURL,
+  watchVisits,
   operator,
 } from "./client";
 import {
@@ -35,6 +39,7 @@ import {
   Copy,
   Priority,
   SearchParts,
+  Phase,
   Status,
   Thread,
   Total,
@@ -50,7 +55,7 @@ import type { Command } from "./store";
 import s from "./visits.module.css";
 
 const err = (e: unknown) => (e instanceof Error ? e.message : "Sync failed");
-const tabs = ["Projects", "Inbox", "History"];
+const tabs = ["Inbox", "Projects", "History"];
 function Field({
   label,
   n,
@@ -165,183 +170,192 @@ function Lines({
               </div>
               <b>{a.pending ? "Edit" : usd(a.total)}</b>
             </button>
-            {editing === i && (
-              <>
-                {r.item.note && <p className={s.callout}>{r.item.note}</p>}
-                <div className={s.fields}>
-                  <label>
-                    Action
-                    <select
-                      disabled={!!r.item.build}
-                      value={r.item.action}
-                      onChange={(e) => {
-                        const item = {
-                          ...r.item,
-                          action: e.target.value as Item["action"],
-                        };
+            <div
+              className={s.expand}
+              data-open={editing === i}
+              inert={editing !== i}
+            >
+              <div className={s.editBody}>
+                <div>
+                  {r.item.note && <p className={s.callout}>{r.item.note}</p>}
+                  <div className={s.fields}>
+                    <label>
+                      Action
+                      <select
+                        disabled={!!r.item.build}
+                        value={r.item.action}
+                        onChange={(e) => {
+                          const item = {
+                            ...r.item,
+                            action: e.target.value as Item["action"],
+                          };
+                          change({
+                            ...suggested(item, r.rate),
+                            internal: r.internal,
+                            photo: r.photo,
+                            sharePhoto: r.sharePhoto,
+                          });
+                        }}
+                      >
+                        {actions.map((a) => (
+                          <option key={a}>{a}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <Priority
+                      value={r.item.priority}
+                      change={(priority) =>
+                        change({ item: { ...r.item, priority } })
+                      }
+                    />
+                    <Field
+                      label="Quantity"
+                      whole
+                      max={100}
+                      n={r.qty}
+                      onChange={(qty) => change({ qty: qty ?? 1 })}
+                    />
+                    <Field
+                      label="Selling price each · $"
+                      n={r.unit}
+                      onChange={(unit) => change({ unit })}
+                    />
+                    <Field
+                      label="Labor hours"
+                      max={100000}
+                      n={r.hours}
+                      onChange={(hours) =>
                         change({
-                          ...suggested(item, r.rate),
-                          internal: r.internal,
-                          photo: r.photo,
-                          sharePhoto: r.sharePhoto,
-                        });
-                      }}
-                    >
-                      {actions.map((a) => (
-                        <option key={a}>{a}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <Priority
-                    value={r.item.priority}
-                    change={(priority) =>
-                      change({ item: { ...r.item, priority } })
-                    }
-                  />
-                  <Field
-                    label="Quantity"
-                    whole
-                    max={100}
-                    n={r.qty}
-                    onChange={(qty) => change({ qty: qty ?? 1 })}
-                  />
-                  <Field
-                    label="Selling price each · $"
-                    n={r.unit}
-                    onChange={(unit) => change({ unit })}
-                  />
-                  <Field
-                    label="Labor hours"
-                    max={100000}
-                    n={r.hours}
-                    onChange={(hours) =>
-                      change({
-                        hours,
-                        labor:
-                          hours === null
-                            ? null
-                            : Math.round((hours * r.rate) / 100),
-                      })
-                    }
-                  />
-                  <Field
-                    label="Hourly rate · $"
-                    n={r.rate}
-                    onChange={(rate) =>
-                      change({
-                        rate: rate ?? 0,
-                        labor:
-                          r.hours === null
-                            ? r.labor
-                            : rate === null
+                          hours,
+                          labor:
+                            hours === null
                               ? null
-                              : Math.round((r.hours * rate) / 100),
-                      })
-                    }
-                  />
-                  <Field
-                    label="Labor charge · $"
-                    n={r.labor}
-                    onChange={(labor) => change({ hours: null, labor })}
-                  />
-                  <div>
-                    <small>Estimated tax</small>
-                    <b>{a.pending ? "Pending" : usd(a.tax)}</b>
+                              : Math.round((hours * r.rate) / 100),
+                        })
+                      }
+                    />
+                    <Field
+                      label="Hourly rate · $"
+                      n={r.rate}
+                      onChange={(rate) =>
+                        change({
+                          rate: rate ?? 0,
+                          labor:
+                            r.hours === null
+                              ? r.labor
+                              : rate === null
+                                ? null
+                                : Math.round((r.hours * rate) / 100),
+                        })
+                      }
+                    />
+                    <Field
+                      label="Labor charge · $"
+                      n={r.labor}
+                      onChange={(labor) => change({ hours: null, labor })}
+                    />
+                    <div>
+                      <small>Estimated tax</small>
+                      <b>{a.pending ? "Pending" : usd(a.tax)}</b>
+                    </div>
                   </div>
-                </div>
-                <small>
-                  {label}
-                  {r.unit !== base.unit ? " · Shop override" : ""}
-                  {r.hours === null ? " · Flat labor" : ""}. Changing action
-                  resets suggested pricing.
-                </small>
-                <label>
-                  Customer explanation
-                  <textarea
-                    maxLength={600}
-                    value={r.info}
-                    onChange={(e) => change({ info: e.target.value })}
-                  />
-                </label>
-                <details>
-                  <summary>Private notes and inspection photo</summary>
+                  <small>
+                    {label}
+                    {r.unit !== base.unit ? " · Shop override" : ""}
+                    {r.hours === null ? " · Flat labor" : ""}. Changing action
+                    resets suggested pricing.
+                  </small>
                   <label>
-                    Internal technician notes
+                    Customer explanation
                     <textarea
                       maxLength={600}
-                      value={r.internal}
-                      onChange={(e) => change({ internal: e.target.value })}
+                      value={r.info}
+                      onChange={(e) => change({ info: e.target.value })}
                     />
                   </label>
-                  <label>
-                    Sample photo only
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={async (e) => {
-                        const f = e.target.files?.[0];
-                        if (f)
-                          try {
-                            change({
-                              photo: await resize(f),
-                              sharePhoto: false,
-                            });
-                            set("");
-                          } catch (e) {
-                            set(err(e));
-                          }
-                      }}
-                    />
-                  </label>
-                  {r.photo && (
-                    <>
-                      <Image
-                        unoptimized
-                        width={640}
-                        height={480}
-                        alt="Inspection"
-                        className={s.photo}
-                        src={r.photo}
+                  <details>
+                    <summary>Private notes and inspection photo</summary>
+                    <label>
+                      Internal technician notes
+                      <textarea
+                        maxLength={600}
+                        value={r.internal}
+                        onChange={(e) => change({ internal: e.target.value })}
                       />
-                      <label className={s.check}>
-                        <input
-                          type="checkbox"
-                          checked={r.sharePhoto}
-                          onChange={(e) =>
-                            change({ sharePhoto: e.target.checked })
-                          }
+                    </label>
+                    <label>
+                      Sample photo only
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (f)
+                            try {
+                              change({
+                                photo: await resize(f),
+                                sharePhoto: false,
+                              });
+                              set("");
+                            } catch (e) {
+                              set(err(e));
+                            }
+                        }}
+                      />
+                    </label>
+                    {r.photo && (
+                      <>
+                        <Image
+                          unoptimized
+                          width={640}
+                          height={480}
+                          alt="Inspection"
+                          className={s.photo}
+                          src={r.photo}
                         />
-                        Include this photo in the customer estimate
-                      </label>
-                      <button
-                        className={s.link}
-                        onClick={() =>
-                          change({ photo: undefined, sharePhoto: false })
-                        }
-                      >
-                        Remove photo
-                      </button>
-                    </>
-                  )}
-                  {why && <p>{why}</p>}
-                </details>
-                <div className={s.between}>
-                  <button
-                    className={s.link}
-                    onClick={() => {
-                      update({ ...d, rows: d.rows.filter((_, j) => j !== i) });
-                      edit(-1);
-                      pick("");
-                    }}
-                  >
-                    <Trash2 size={15} /> Remove
-                  </button>
-                  <button className={s.btn} onClick={() => edit(-1)}>
-                    Done editing
-                  </button>
+                        <label className={s.check}>
+                          <input
+                            type="checkbox"
+                            checked={r.sharePhoto}
+                            onChange={(e) =>
+                              change({ sharePhoto: e.target.checked })
+                            }
+                          />
+                          Include this photo in the customer estimate
+                        </label>
+                        <button
+                          className={s.link}
+                          onClick={() =>
+                            change({ photo: undefined, sharePhoto: false })
+                          }
+                        >
+                          Remove photo
+                        </button>
+                      </>
+                    )}
+                    {why && <p>{why}</p>}
+                  </details>
+                  <div className={s.between}>
+                    <button
+                      className={s.link}
+                      onClick={() => {
+                        update({
+                          ...d,
+                          rows: d.rows.filter((_, j) => j !== i),
+                        });
+                        edit(-1);
+                        pick("");
+                      }}
+                    >
+                      <Trash2 size={15} /> Remove
+                    </button>
+                    <button className={s.btn} onClick={() => edit(-1)}>
+                      Done editing
+                    </button>
+                  </div>
                 </div>
-              </>
-            )}
+              </div>
+            </div>
           </section>
         );
       })}
@@ -351,11 +365,13 @@ function Lines({
 function Editor({
   summary,
   note,
+  onDirty,
   v,
   send,
   busy,
 }: {
   summary: string;
+  onDirty: (dirty: boolean) => void;
   note: (v: string) => void;
   v: Visit;
   send: (c: Command) => Promise<boolean>;
@@ -408,11 +424,12 @@ function Editor({
     pick("");
   }
   useEffect(() => {
+    onDirty(dirty);
     if (!dirty) return;
     const before = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", before);
     return () => window.removeEventListener("beforeunload", before);
-  }, [dirty]);
+  }, [dirty, onDirty]);
   const selected = decision?.selected ?? [];
   const display = showDraft ? d.rows : (q?.rows ?? d.rows);
   return (
@@ -456,7 +473,7 @@ function Editor({
                 {q.viewed
                   ? "Viewed " + new Date(q.viewed).toLocaleString()
                   : "Awaiting first view"}{" "}
-                · Sample delivery only
+                · Link only
               </small>
               <div className={s.row}>
                 <a
@@ -465,7 +482,7 @@ function Editor({
                   rel="noopener"
                   href={link}
                 >
-                  Open customer portal ↗
+                  View customer estimate ↗
                 </a>
                 <Copy label="Copy private link" text={link} />
               </div>
@@ -477,7 +494,7 @@ function Editor({
                   questions.
                 </p>
                 <Copy
-                  label="Copy sample message"
+                  label="Copy message"
                   text={
                     "Goode’s Offroad · Your estimate is ready to review. " +
                     link
@@ -640,15 +657,7 @@ function Editor({
                   <button className={s.line} onClick={() => focus(r.item.key)}>
                     <div>
                       <strong>{titleOf(r.item)}</strong>
-                      <small>
-                        {!decision
-                          ? r.item.priority
-                          : !selected.includes(i)
-                            ? "Deferred"
-                            : v.done.includes(i)
-                              ? "Complete"
-                              : "Selected"}
-                      </small>
+                      <Phase label={lineStage(v, i)} />
                     </div>
                     <b>{usd(amount(r, q).total)}</b>
                   </button>
@@ -743,9 +752,11 @@ export function Shop() {
   const [summary, note] = useState(""),
     [desk, set] = useState<Workspace>(),
     [current, choose] = useState(""),
-    [tab, show] = useState(tabs[0]),
+    [tab, show] = useState("Projects"),
+    [readError, readFailure] = useState(""),
     [error, report] = useState(""),
     [busy, wait] = useState(false),
+    [unsaved, dirty] = useState(false),
     [draft, make] = useState<Wish>(),
     [target, pick] = useState(""),
     [nonce, renew] = useState(fresh);
@@ -754,22 +765,28 @@ export function Shop() {
     const request = ++seq.current;
     try {
       const r = await call({ op: "desk", shop: operator() });
-      if (request === seq.current) set(r.desk);
+      if (request === seq.current) {
+        set(r.desk);
+        readFailure("");
+        try {
+          localStorage.setItem("cruiser.visit.ownIntake", r.desk!.intake);
+        } catch {}
+      }
     } catch (e) {
-      if (request === seq.current) report(err(e));
+      if (request === seq.current) readFailure(err(e));
     }
   }
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      choose(location.hash.slice(1));
+      const route = location.hash.slice(1);
+      if (route === "inbox") show("Inbox");
+      else choose(route);
       void refresh();
     });
-    const timer = setInterval(() => {
-      if (!document.hidden) void refresh();
-    }, 12000);
+    const stop = watchVisits(refresh);
     return () => {
       cancelAnimationFrame(frame);
-      clearInterval(timer);
+      stop();
     };
   }, []);
   async function send(cmd: Command) {
@@ -798,17 +815,28 @@ export function Shop() {
   function open(id: string) {
     note("");
     choose(id);
-    history.replaceState(null, "", location.pathname + (id ? "#" + id : ""));
+    history.replaceState(
+      null,
+      "",
+      location.pathname + (id ? "#" + id : tab === "Inbox" ? "#inbox" : ""),
+    );
     window.scrollTo(0, 0);
   }
   const visit = desk?.visits.find((v) => v.id === current);
-  const visible = desk?.visits.filter((v) =>
-    tab === "History"
-      ? !!v.closed
-      : tab === "Inbox"
-        ? v.messages.length > 0
-        : !v.closed,
-  );
+  const inbox = desk?.visits.filter(inInbox) ?? [];
+  const priority = (v: Visit) => (needsReply(v) ? 2 : !latest(v) ? 1 : 0);
+  const visible = desk?.visits
+    .filter((v) =>
+      tab === "History" ? !!v.closed : tab === "Inbox" ? inInbox(v) : !v.closed,
+    )
+    .sort((a, b) =>
+      tab === "History"
+        ? (b.closed ?? "").localeCompare(a.closed ?? "")
+        : priority(b) - priority(a) ||
+          (b.messages.at(-1)?.at ?? b.at).localeCompare(
+            a.messages.at(-1)?.at ?? a.at,
+          ),
+    );
   function create(w: Wish) {
     make(w);
     renew(fresh());
@@ -822,9 +850,22 @@ export function Shop() {
           <span className={s.brand}>
             Goode’s <i>Offroad</i>
           </span>
-          <small>Shop workspace · Demo</small>
+          <small>Shop workspace</small>
         </div>
         <div className={s.row}>
+          {visit && (
+            <button
+              className={s.btn}
+              onClick={() =>
+                document
+                  .getElementById("messages")
+                  ?.scrollIntoView({ block: "center" })
+              }
+            >
+              {needsReply(visit) ? "Reply to customer" : "Conversation"} ·{" "}
+              {visit.messages.length}
+            </button>
+          )}
           <a
             className={s.link}
             href="/visit-guide"
@@ -844,9 +885,9 @@ export function Shop() {
           </button>
         </div>
       </div>
-      {error && (
+      {(error || readError) && (
         <p className={s.warning} role="alert">
-          {error}
+          {error || readError}
         </p>
       )}
       {visit || draft ? (
@@ -854,21 +895,33 @@ export function Shop() {
           className={s.link}
           onClick={() => {
             if (
-              (draft || (visit && !visit.closed)) &&
+              (draft || unsaved || summary.trim()) &&
               !window.confirm("Return to projects? Unsaved edits will be lost.")
             )
               return;
             make(undefined);
+            dirty(false);
             open("");
           }}
         >
           <ChevronLeft size={16} />
-          Projects
+          {tab === "Inbox"
+            ? "Inbox"
+            : tab === "History"
+              ? "History"
+              : "Projects"}
         </button>
       ) : null}
+      {current && current !== "inbox" && !visit && desk && (
+        <p className={s.warning} role="status">
+          This request belongs to another workspace. Open Inbox in the browser
+          that created the intake link.
+        </p>
+      )}
       {visit ? (
         <Editor
           summary={summary}
+          onDirty={dirty}
           note={note}
           key={visit.id + "." + visit.version}
           v={visit}
@@ -985,9 +1038,12 @@ export function Shop() {
         <>
           <div className={s.hero}>
             <div>
-              <small>Service desk · HDJ81</small>
+              <small>Goode’s Offroad</small>
               <h1>Shop projects</h1>
-              <p>Start at the counter or open a list sent by an owner.</p>
+              <p>
+                Find incoming requests and messages in Inbox. Projects includes
+                walk-ins.
+              </p>
             </div>
             <div className={s.row}>
               <button className={s.primary} onClick={() => create(blankWish())}>
@@ -999,7 +1055,7 @@ export function Shop() {
               </button>
             </div>
           </div>
-          <div className={s.grid}>
+          <div className={s.workspace}>
             <section className={s.panel}>
               <div className={s.row}>
                 {tabs.map((t) => (
@@ -1007,45 +1063,128 @@ export function Shop() {
                     className={s.chip}
                     aria-pressed={tab === t}
                     key={t}
-                    onClick={() => show(t)}
+                    aria-label={t}
+                    onClick={() => {
+                      show(t);
+                      void refresh();
+                      history.replaceState(
+                        null,
+                        "",
+                        location.pathname + (t === "Inbox" ? "#inbox" : ""),
+                      );
+                    }}
                   >
                     {t}
+                    {t === "Inbox" && " · " + inbox.length}
                   </button>
                 ))}
               </div>
               {!visible?.length && (
                 <p>
                   {tab === "Inbox"
-                    ? "Customer messages will appear here."
+                    ? "Owner requests and conversations appear here. For another browser, send the owner your intake link first."
                     : tab === "History"
                       ? "Closed visits will appear here."
                       : "Ready for the first request."}
                 </p>
               )}
-              {visible?.map((v) => (
-                <button
-                  key={v.id}
-                  className={s.line}
-                  onClick={() => open(v.id)}
-                >
-                  <div>
-                    <small>
-                      {v.id.slice(0, 6)} · {stage(v)} · {v.messages.length}{" "}
-                      {v.messages.length === 1 ? "message" : "messages"}
-                    </small>
-                    <strong>{v.wish.label}</strong>
-                    <p>
-                      {tab === "Inbox"
-                        ? v.messages.at(-1)?.text
-                        : v.wish.vehicle}
-                    </p>
-                  </div>
-                  <ArrowRight size={17} />
-                </button>
-              ))}
+              {!!visible?.length && (
+                <table className={s.queue}>
+                  <thead>
+                    <tr>
+                      <th>Project</th>
+                      <th>Status</th>
+                      <th>Latest activity</th>
+                      <th>Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visible.map((v) => {
+                      const q = latest(v),
+                        m = v.messages.at(-1);
+                      return (
+                        <tr key={v.id}>
+                          <td>
+                            <button
+                              className={s.projectLink}
+                              onClick={() => open(v.id)}
+                            >
+                              {v.wish.label} ↗
+                            </button>
+                            <small>
+                              #{v.id.slice(0, 6).toUpperCase()} ·{" "}
+                              {v.wish.vehicle}
+                            </small>
+                          </td>
+                          <td>
+                            <Phase label={stage(v)} />
+                            {needsReply(v) && (
+                              <small className={s.replyFlag}>
+                                Reply needed
+                              </small>
+                            )}
+                          </td>
+                          <td>
+                            {m && !v.closed ? (
+                              <button
+                                className={s.threadLink}
+                                onClick={() => {
+                                  open(v.id);
+                                  requestAnimationFrame(() =>
+                                    document
+                                      .getElementById("messages")
+                                      ?.scrollIntoView({ block: "center" }),
+                                  );
+                                }}
+                              >
+                                {m.from} · {m.text}
+                              </button>
+                            ) : (
+                              <span>
+                                {v.closed
+                                  ? v.done.length +
+                                    " completed · " +
+                                    ((q?.rows.length ?? 0) - v.done.length) +
+                                    " deferred"
+                                  : q
+                                    ? "Revision " + q.number
+                                    : (v.origin === "counter"
+                                        ? "Walk-in"
+                                        : "Owner list") +
+                                      " · " +
+                                      v.wish.items.length +
+                                      " items"}
+                              </span>
+                            )}
+                            <small>
+                              {new Date(
+                                v.closed ?? m?.at ?? q?.issued ?? v.at,
+                              ).toLocaleString()}
+                            </small>
+                          </td>
+                          <td>
+                            {q
+                              ? usd(
+                                  q.decision?.total ?? totals(q.rows, q).total,
+                                )
+                              : "—"}
+                            <small>
+                              {q?.decision
+                                ? "Selected"
+                                : q
+                                  ? "Quoted"
+                                  : "To price"}
+                            </small>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
             </section>
             <section className={s.panel}>
-              <h3>Owner requests</h3>
+              <h3>Receive an owner list</h3>
               <p>
                 Open the owner list here or copy its link to another device.
                 Requests will arrive in this workspace.
