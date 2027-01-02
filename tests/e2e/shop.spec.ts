@@ -423,3 +423,32 @@ test("an owner request reaches Inbox before chat and the shop sees only the revi
   await expect(page.getByText(reviewed,{exact:true})).toBeVisible();
   await expect(page.getByText(question,{exact:true})).toHaveCount(0);
 });
+
+test("counter sheet shows the proposed vehicle and a picture for each request",async({page},info)=>{
+  test.skip(info.project.name!=="chromium","Desktop print workflow");
+  test.setTimeout(135000);
+  await page.goto("/?visit=project");
+  await page.getByRole("button",{name:"Load sample list"}).click();
+  const opened=page.context().waitForEvent("page",{timeout:45000});
+  await page.getByRole("button",{name:"Print / Save PDF"}).click();
+  const sheet=await opened;
+  await expect(sheet.getByRole("button",{name:"Print / Save PDF"})).toBeEnabled({timeout:60000});
+  await expect(sheet.getByRole("img",{name:"Proposed vehicle"})).toBeVisible();
+  await expect(sheet.getByRole("img",{name:"Assembly reference"})).toHaveCount(3);
+  const images=await sheet.locator("img").evaluateAll(nodes=>nodes.map(node=>{
+    const img=node as HTMLImageElement;
+    const c=document.createElement("canvas");
+    c.width=128;c.height=72;
+    const ctx=c.getContext("2d")!;
+    ctx.drawImage(img,0,0,c.width,c.height);
+    const rgba=ctx.getImageData(0,0,c.width,c.height).data;
+    let visible=0;
+    for(let i=3;i<rgba.length;i+=4) if(rgba[i]>100)visible++;
+    return {modeled:img.src.startsWith("data:image/"),visible};
+  }));
+  for(const img of images) {
+    expect(img.modeled).toBe(true);
+    expect(img.visible).toBeGreaterThan(30);
+  }
+  await sheet.close();
+});

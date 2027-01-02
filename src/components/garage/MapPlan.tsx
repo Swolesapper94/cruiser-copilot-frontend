@@ -146,10 +146,10 @@ export function MapPlan(props: Props) {
         </b>
       </div>
       {desk.request && !job && !b.synthetic && <div className={s.intake}>
-        <button className={s.primary} onClick={desk.request.project}>
+        <button className={desk.request.count ? s.ready : undefined} onClick={desk.request.project}>
           {desk.request.count ? "Review My Project · " + desk.request.count : "Open My Project"} <ArrowRight size={16}/>
         </button>
-        <p>Add repairs and upgrades together in My Project. You can print the list or request a quote there.</p>
+        <p>{desk.request.count ? "Review, print or request a quote for your list." : "Keep repairs and upgrades together in one list."}</p>
       </div>}
       {b.synthetic && !job && (
         <div className={s.example}>
@@ -348,7 +348,7 @@ function Action({
           !input.context.mismatch && desk.request && !b.synthetic && (
             <button className={s.primary} onClick={()=>commit({job:"filter",add:true},editJob(input.work,"filter",true))}>Add fuel filter service</button>
           )}
-        {desk.site.part === "filter" && (
+        {desk.site.part === "filter" && (input.work.head!=="unknown" || (input.work.transfer && input.work.transfer!=="unknown")) && (
           <p>
             Head · {input.work.head} / Switch transfer ·{" "}
             {input.work.transfer ?? "unknown"}
@@ -373,6 +373,7 @@ function Action({
           return (
             <button
               key={job}
+              className={job==="filter" && desk.request && !b.synthetic ? s.secondary : undefined}
               disabled={!!input.context.mismatch && !included}
               onClick={() => preview({ job, add: !included })}
             >

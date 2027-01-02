@@ -337,7 +337,8 @@ export function Thread({
 }) {
   const [msg, set] = useState(initial),
     [busy, sending] = useState(false),
-    [delivered, confirm] = useState(false);
+    [delivered, confirm] = useState(false),
+    [reviewing, review] = useState(!!initial);
   return (
     <section className={s.panel} id="messages">
       <div className={s.between}>
@@ -367,16 +368,17 @@ export function Thread({
           <div>{m.text}</div>
         </div>
       ))}
-      {delivered && (
-        <p role="status" className={s.success}>
-          {customer
-            ? "Question sent to Goode’s Offroad. Their reply will appear here."
-            : "Reply sent to the customer."}
-        </p>
-      )}
+      {delivered &&
+        v.messages.at(-1)?.from === (customer ? "Customer" : "Shop") && (
+          <p role="status" className={s.success}>
+            {customer
+              ? "Question sent to Goode’s Offroad. Their reply will appear here."
+              : "Reply sent to the customer."}
+          </p>
+        )}
       {!v.closed && (
         <>
-          {initial && !delivered && (
+          {reviewing && (
             <p className={s.callout}>
               Review your question before sending it to Goode’s Offroad. Nothing
               has been sent yet.
@@ -384,7 +386,7 @@ export function Thread({
           )}
           <label>
             {customer ? "Question for the shop" : "Reply to customer"}
-            {about ? " · " + about : ""}
+            {reviewing && about ? " · " + about : ""}
             <textarea
               maxLength={500}
               value={msg}
@@ -405,7 +407,8 @@ export function Thread({
             onClick={async () => {
               sending(true);
               try {
-                if (await onSend(msg, about)) {
+                if (await onSend(msg, reviewing ? about : "")) {
+                  review(false);
                   set("");
                   confirm(true);
                 }

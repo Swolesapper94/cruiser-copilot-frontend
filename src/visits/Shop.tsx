@@ -173,6 +173,7 @@ function Lines({
             <div
               className={s.expand}
               data-open={editing === i}
+              aria-hidden={editing !== i}
               inert={editing !== i}
             >
               <div className={s.editBody}>
@@ -467,7 +468,13 @@ function Editor({
             <div className={s.item}>
               <div className={s.between}>
                 <b>Published revision {q.number}</b>
-                <b>{usd(totals(q.rows, q).total)}</b>
+                <b>
+                  {decision
+                    ? (v.closed ? "Final" : "Selected") +
+                      " · " +
+                      usd(decision.total)
+                    : usd(totals(q.rows, q).total)}
+                </b>
               </div>
               <small>
                 {q.viewed
@@ -651,36 +658,72 @@ function Editor({
           )}
           {!showDraft && q && (
             <>
-              <h3>{decision ? "Customer decisions" : "Published work"}</h3>
-              {q.rows.map((r, i) => (
-                <div className={s.item} key={i}>
-                  <button className={s.line} onClick={() => focus(r.item.key)}>
-                    <div>
-                      <strong>{titleOf(r.item)}</strong>
-                      <Phase label={lineStage(v, i)} />
-                    </div>
-                    <b>{usd(amount(r, q).total)}</b>
-                  </button>
-                  {v.started &&
-                    !v.closed &&
-                    selected.includes(i) &&
-                    !v.done.includes(i) && (
-                      <button
-                        className={s.btn}
-                        disabled={busy}
-                        onClick={() =>
-                          send({ ...base, op: "finishItem", index: i })
-                        }
-                      >
-                        Mark complete
-                      </button>
-                    )}
-                </div>
-              ))}
+              <h3>
+                {v.closed
+                  ? "Visit summary"
+                  : decision
+                    ? "Customer decisions"
+                    : "Published work"}
+              </h3>
+              <table className={s.workLines} aria-label="Service breakdown">
+                <thead>
+                  <tr>
+                    <th scope="col">Service</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">{decision ? "Included" : "With tax"}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {q.rows.map((r, i) => {
+                    const a = amount(r, q);
+                    const included = !decision || selected.includes(i);
+                    return (
+                      <tr key={i}>
+                        <th scope="row">
+                          <button
+                            className={s.projectLink}
+                            onClick={() => focus(r.item.key)}
+                          >
+                            {titleOf(r.item)}
+                          </button>
+                          <small>
+                            {usd(a.part)} parts · {usd(a.labor)} labor ·{" "}
+                            {usd(a.tax)} tax
+                          </small>
+                        </th>
+                        <td>
+                          <Phase label={lineStage(v, i)} />
+                          {v.started &&
+                            !v.closed &&
+                            included &&
+                            !v.done.includes(i) && (
+                              <button
+                                className={s.btn}
+                                disabled={busy}
+                                onClick={() =>
+                                  send({ ...base, op: "finishItem", index: i })
+                                }
+                              >
+                                Mark complete
+                              </button>
+                            )}
+                        </td>
+                        <td>{included ? usd(a.total) : "—"}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
               <Total
                 rows={decision ? selected.map((i) => q.rows[i]) : q.rows}
                 basis={q}
-                label={decision ? "Selected total" : "Published total"}
+                label={
+                  v.closed
+                    ? "Final total"
+                    : decision
+                      ? "Selected total"
+                      : "Published total"
+                }
               />
               {!locked && (
                 <button className={s.btn} onClick={() => revise(true)}>

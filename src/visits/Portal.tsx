@@ -297,10 +297,12 @@ function Summary({
                     </button>
                   </div>
                 )}
-                <div className={s.between}>
-                  <span>Full estimate</span>
-                  <b>{usd(totals(rows, q).total)}</b>
-                </div>
+                {!decision && (
+                  <div className={s.between}>
+                    <span>Full estimate</span>
+                    <b>{usd(totals(rows, q).total)}</b>
+                  </div>
+                )}
                 <Total
                   rows={chosen}
                   basis={q}
