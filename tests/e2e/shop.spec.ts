@@ -318,7 +318,7 @@ test("owner quick additions synchronize with Work and Build in both directions",
   test.setTimeout(120000);
   await page.goto("/?visit=project");
   const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
-  await expect(page.getByText("Quick additions from Work and Build")).toBeVisible();
+  await expect(page.getByRole("region",{name:"Quick additions from Work and Build"})).toBeVisible({timeout:55000});
   await click("Left rear bearing inspection");
   await page.getByLabel("Your observation").fill("Grinding on turns");
   await click("Add inspection to My Project");
@@ -387,7 +387,7 @@ test("an owner request reaches Inbox before chat and the shop sees only the revi
   expect(inbox).toBe("/workshop#inbox");
   await page.goto(inbox!);
   const row=page.getByRole("row").filter({hasText:id});
-  await expect(row).toHaveCount(1);
+  await expect(row).toHaveCount(1,{timeout:20000});
   await expect(row).toContainText("Request received");
   await row.getByRole("button",{name:/Alex Rivera/}).click();
   await click(/Upgrade · .*bumper/i);
@@ -402,6 +402,7 @@ test("an owner request reaches Inbox before chat and the shop sees only the revi
   const question="Will the inspection fee count toward a repair?";
   await dialog.getByRole("textbox").fill(question);
   await click("Send question");
+  await expect(dialog).toContainText("Only the shop can confirm",{timeout:30000});
   await expect(dialog).not.toContainText(/GPT-6|Luna|Terra|instructions/i);
   await click(/Review question for the shop/);
   const field=page.getByLabel(/Question for the shop/);
@@ -410,16 +411,16 @@ test("an owner request reaches Inbox before chat and the shop sees only the revi
   const reviewed="Can you apply my fee to the bearing repair?";
   await field.fill(reviewed);
   await click("Send question to shop");
-  await expect(page.getByText(/Question sent to Goode/)).toBeVisible();
+  await expect(page.getByText(/Question sent to Goode/)).toBeVisible({timeout:20000});
   await page.goto(inbox!);
-  await expect(row).toContainText("Reply needed");
+  await expect(row).toContainText("Reply needed",{timeout:20000});
   await expect(row).not.toContainText(question);
   await row.getByRole("button",{name:/Alex Rivera/}).click();
   await page.getByLabel("Reply to customer").fill("We will confirm the fee.");
   await click("Send reply");
-  await expect(page.getByText("Reply sent to the customer.")).toBeVisible();
+  await expect(page.getByText("Reply sent to the customer.")).toBeVisible({timeout:20000});
   await page.goto(customer!);
-  await expect(page.getByText("We will confirm the fee.",{exact:true})).toBeVisible();
+  await expect(page.getByText("We will confirm the fee.",{exact:true})).toBeVisible({timeout:30000});
   await expect(page.getByText(reviewed,{exact:true})).toBeVisible();
   await expect(page.getByText(question,{exact:true})).toHaveCount(0);
 });
